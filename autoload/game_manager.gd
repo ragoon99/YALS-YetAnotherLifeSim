@@ -9,11 +9,13 @@ var session: LifeSession
 
 var _generator := LifeGenerator.new()
 var _events := EventEngine.new()
+var _interactions := Interactions.new()
 
 
 func _ready() -> void:
 	_generator.load_data("res://data/names.json", "res://data/traits.json")
 	_events.load_dir("res://data/events")
+	_interactions.load_file("res://data/interactions.json")
 
 
 func has_save() -> bool:
@@ -25,7 +27,7 @@ func new_life(seed_value: int = -1, options: Dictionary = {}) -> void:
 	if seed_value < 0:
 		seed_value = randi()
 	var birth_year := Time.get_date_dict_from_system()["year"] as int
-	session = LifeSession.new(_generator.create(seed_value, birth_year, options), _events)
+	session = _make_session(_generator.create(seed_value, birth_year, options))
 	_save()
 
 
@@ -33,7 +35,7 @@ func continue_life() -> bool:
 	var state := SaveIO.load_state(save_path)
 	if state == null:
 		return false
-	session = LifeSession.new(state, _events)
+	session = _make_session(state)
 	return true
 
 
@@ -49,8 +51,24 @@ func choose(choice_index: int) -> Dictionary:
 	return result
 
 
+func interact(person_id: int, interaction_id: String) -> Dictionary:
+	var result := session.interact(person_id, interaction_id)
+	_save()
+	return result
+
+
+func do_activity(option_id: String) -> String:
+	var text := session.do_activity(option_id)
+	_save()
+	return text
+
+
 func summary() -> Dictionary:
 	return LifeSummary.build(session.state)
+
+
+func _make_session(state: GameState) -> LifeSession:
+	return LifeSession.new(state, _events, _generator.people, _interactions)
 
 
 # A finished life has nothing to continue, so its save is removed.

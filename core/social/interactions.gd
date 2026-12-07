@@ -1,0 +1,60 @@
+class_name Interactions
+extends RefCounted
+## Things the player can do with one person, loaded from data/interactions.json.
+## An interaction is shaped like an event choice (text/effects, or check/chance with
+## success/fail), plus filters: "kinds", "min_age" (player), "target_min_age", "requires_money".
+## Repeating interactions with the same person in one year has diminishing returns:
+## closeness changes are scaled by DIMINISHING_FACTOR ^ (interactions so far this year).
+
+const DIMINISHING_FACTOR := 0.5
+
+var interactions: Array[Dictionary] = []
+var _by_id: Dictionary = {}
+
+
+func load_file(path: String) -> void:
+	var data: Variant = DataLoader.load_json(path)
+	if typeof(data) == TYPE_DICTIONARY:
+		for i: Dictionary in data.get("interactions", []):
+			interactions.append(i)
+			_by_id[i["id"]] = i
+
+
+## [{"id", "label"}] for this person right now.
+func available(state: GameState, r: Relationship) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not r.is_alive():
+		return out
+	for i in interactions:
+		if is_allowed(state, r, i):
+			out.append({"id": i["id"], "label": TextFormat.line(i["label"])})
+	return out
+
+
+static func is_allowed(state: GameState, r: Relationship, i: Dictionary) -> bool:
+	if i.has("kinds") and r.kind not in i["kinds"]:
+		return false
+	if state.player.age < int(i.get("min_age", 0)):
+		return false
+	if r.person.age < int(i.get("target_min_age", 0)):
+		return false
+	return not i.has("requires_money") or state.player.money >= int(i["requires_money"])
+
+
+static func closeness_scale(r: Relationship) -> float:
+	return pow(DIMINISHING_FACTOR, r.interactions_this_year)
+
+
+## Returns {"text", "success", "rolled"} like EventEngine.resolve.
+func perform(state: GameState, people: People, r: Relationship, interaction_id: String) -> Dictionary:
+	var i: Dictionary = _by_id.get(interaction_id, {})
+	assert(not i.is_empty() and is_allowed(state, r, i), "interaction not allowed: " + interaction_id)
+	var result: Dictionary
+	if i.get("special", "") == "try_for_baby":
+		var text := Family.try_for_baby(state, people, r)
+		state.log_entry(text)
+		result = {"text": text, "success": true, "rolled": false}
+	else:
+		result = EventEngine.resolve_choice(state, i, r, closeness_scale(r))
+	r.interactions_this_year += 1
+	return result

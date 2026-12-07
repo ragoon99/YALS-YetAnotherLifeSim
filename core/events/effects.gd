@@ -3,22 +3,36 @@ extends RefCounted
 ## Applies effect lists from event data to the game state.
 ## Each effect is a one-key-type dictionary, e.g.:
 ##   {"stat": "happiness", "add": 5}   {"attr": "logic", "add": 2}
-##   {"xp": "strength", "amount": 3}   {"money": -200}
+##   {"xp": "strength", "amount": 3}   {"money": -200}   {"money": [20, 300]} (random range)
 ##   {"flag": "broke_arm"}             {"unflag": "broke_arm"}
 ##   {"trait": "hothead"}              {"log": "You moved to {city}."}
 ##   {"die": "a vending machine accident"}
+## Effects on the event's target person (ignored without a target):
+##   {"closeness": 8}   {"set_kind": "spouse"}   {"divorce": true}   {"target_dies": "a bear"}
 
-const KINDS: PackedStringArray = ["stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die"]
+const KINDS: PackedStringArray = [
+	"stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die",
+	"closeness", "set_kind", "divorce", "target_dies",
+]
+const TARGET_KINDS: PackedStringArray = ["closeness", "set_kind", "divorce", "target_dies"]
+const RELATION_KINDS: PackedStringArray = [
+	"mother", "father", "grandmother", "grandfather", "sibling", "child",
+	"friend", "partner", "spouse", "affair", "ex",
+]
 
 
-static func apply_all(state: GameState, effects: Array) -> void:
+## closeness_scale multiplies closeness changes (used for diminishing returns).
+static func apply_all(state: GameState, effects: Array, target: Relationship = null, closeness_scale := 1.0) -> void:
 	for effect: Dictionary in effects:
-		apply(state, effect)
+		apply(state, effect, target, closeness_scale)
 
 
-static func apply(state: GameState, effect: Dictionary) -> void:
+static func apply(state: GameState, effect: Dictionary, target: Relationship = null, closeness_scale := 1.0) -> void:
 	var p := state.player
 	var kind := _kind(effect)
+	if kind in TARGET_KINDS and target == null:
+		push_error("Effects: %s needs a target" % effect)
+		return
 	match kind:
 		"stat":
 			p.add_stat(effect["stat"], int(effect.get("add", 0)))
@@ -27,7 +41,7 @@ static func apply(state: GameState, effect: Dictionary) -> void:
 		"xp":
 			Attributes.add_xp(p, effect["xp"], float(effect.get("amount", 0)))
 		"money":
-			p.money += int(effect["money"])
+			p.money += _amount(state, effect["money"])
 		"flag":
 			p.flags[effect["flag"]] = true
 		"unflag":
@@ -36,10 +50,19 @@ static func apply(state: GameState, effect: Dictionary) -> void:
 			if effect["trait"] not in p.traits:
 				p.traits.append(effect["trait"])
 		"log":
-			state.log_entry(TextFormat.format(state, effect["log"]))
+			state.log_entry(TextFormat.format(state, effect["log"], target))
 		"die":
 			p.alive = false
 			p.flags["death_cause"] = effect["die"]
+		"closeness":
+			target.add_closeness(roundi(int(effect["closeness"]) * closeness_scale))
+		"set_kind":
+			target.kind = effect["set_kind"]
+		"divorce":
+			Family.divorce(state, target)
+		"target_dies":
+			target.person.alive = false
+			target.person.flags["death_cause"] = effect["target_dies"]
 		_:
 			push_error("Effects: unknown effect %s" % effect)
 
@@ -63,9 +86,27 @@ static func validate(effect: Dictionary) -> String:
 			if kind == "xp" and float(effect.get("amount", -1)) < 0.0:
 				return "xp effect needs a non-negative 'amount'"
 		"money":
-			if typeof(effect["money"]) not in [TYPE_INT, TYPE_FLOAT]:
-				return "money must be a number"
+			var m: Variant = effect["money"]
+			var is_range: bool = typeof(m) == TYPE_ARRAY and m.size() == 2
+			if typeof(m) not in [TYPE_INT, TYPE_FLOAT] and not is_range:
+				return "money must be a number or [min, max]"
+		"closeness":
+			if typeof(effect["closeness"]) not in [TYPE_INT, TYPE_FLOAT]:
+				return "closeness must be a number"
+		"set_kind":
+			if effect["set_kind"] not in RELATION_KINDS:
+				return "unknown relation kind '%s'" % effect["set_kind"]
 	return ""
+
+
+static func needs_target(effect: Dictionary) -> bool:
+	return _kind(effect) in TARGET_KINDS
+
+
+static func _amount(state: GameState, value: Variant) -> int:
+	if typeof(value) == TYPE_ARRAY:
+		return state.rng.randi_range(int(value[0]), int(value[1]))
+	return int(value)
 
 
 static func _kind(effect: Dictionary) -> String:

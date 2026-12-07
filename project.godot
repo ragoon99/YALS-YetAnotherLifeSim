@@ -1,11 +1,18 @@
 ; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
 
 config/name="Many Lives"
-config/features=PackedStringArray("4.7", "Mobile")
 run/main_scene="res://ui/main.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]
 
@@ -15,16 +22,16 @@ GameManager="*res://autoload/game_manager.gd"
 
 window/size/viewport_width=720
 window/size/viewport_height=1280
-window/handheld/orientation=1
 window/stretch/mode="canvas_items"
-
-[gui]
-
-theme/custom="res://ui/theme.tres"
+window/handheld/orientation=1
 
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
+[gui]
+
+theme/custom="res://ui/theme.tres"
 
 [rendering]
 

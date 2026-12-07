@@ -1,10 +1,6 @@
 class_name SaveIO
 extends RefCounted
-## Reads/writes GameState as versioned JSON. Older saves are upgraded via MIGRATIONS.
-
-## from_version -> Callable(Dictionary) -> Dictionary returning data at from_version + 1.
-## Add an entry here whenever GameState.SAVE_VERSION is bumped.
-const MIGRATIONS: Dictionary = {}
+## Reads/writes GameState as versioned JSON. Older saves are upgraded by _migrate_step().
 
 
 static func save(state: GameState, path: String) -> Error:
@@ -14,7 +10,8 @@ static func save(state: GameState, path: String) -> Error:
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
-	f.store_string(JSON.stringify(state.to_dict(), "\t"))
+	# full_precision keeps XP fractions exact, so a loaded life plays out like an unsaved one.
+	f.store_string(JSON.stringify(state.to_dict(), "\t", true, true))
 	f.close()
 	return DirAccess.rename_absolute(tmp, path)
 
@@ -41,10 +38,24 @@ static func migrate(data: Dictionary) -> Variant:
 		push_error("SaveIO: save version %d is newer than game (%d)" % [v, GameState.SAVE_VERSION])
 		return null
 	while v < GameState.SAVE_VERSION:
-		if not MIGRATIONS.has(v):
+		var upgraded: Variant = _migrate_step(v, data)
+		if upgraded == null:
 			push_error("SaveIO: no migration from version %d" % v)
 			return null
-		data = MIGRATIONS[v].call(data)
+		data = upgraded
 		v += 1
 		data["version"] = v
 	return data
+
+
+## Upgrades data from from_version to from_version + 1. Add a case whenever
+## GameState.SAVE_VERSION is bumped. Returns null if there is no migration.
+static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
+	match from_version:
+		1:
+			# v2: pending events carry a target person; relationships were added.
+			data["pending_events"] = data.get("pending_events", []).map(
+					func(id: String) -> Dictionary: return {"id": id, "target": 0})
+			data["relations"] = []
+			return data
+	return null

@@ -9,6 +9,7 @@ var _errors: Array[String] = []
 
 func _init() -> void:
 	_lint_events()
+	_lint_interactions()
 	_lint_traits()
 	_lint_names()
 	if _errors.is_empty():
@@ -47,6 +48,19 @@ func _lint_events() -> void:
 func _lint_event(where: String, ev: Dictionary) -> void:
 	if String(ev.get("text", "")).is_empty():
 		_err(where, "missing text")
+	var has_target := ev.has("target")
+	if has_target:
+		if typeof(ev["target"]) != TYPE_ARRAY or ev["target"].is_empty():
+			_err(where, "target must be a non-empty list of relation kinds")
+		else:
+			for kind: Variant in ev["target"]:
+				if kind not in Effects.RELATION_KINDS:
+					_err(where, "unknown target kind '%s'" % kind)
+	if ev.has("target_age"):
+		if not has_target:
+			_err(where, "target_age without target")
+		elif typeof(ev["target_age"]) != TYPE_ARRAY or ev["target_age"].size() != 2:
+			_err(where, "target_age must be [min, max]")
 	var cond_error := Conditions.validate(String(ev.get("when", "")))
 	if not cond_error.is_empty():
 		_err(where, "bad 'when': " + cond_error)
@@ -56,21 +70,49 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 		_err(where, "negative cooldown")
 	var choices: Array = ev.get("choices", [])
 	if choices.is_empty():
-		_lint_effects(where, ev.get("effects", []))
+		_lint_effects(where, ev.get("effects", []), has_target)
 		return
 	if ev.has("effects"):
 		_err(where, "has both 'effects' and 'choices'; put effects inside the choices")
 	for i in choices.size():
-		_lint_choice("%s choice %d" % [where, i], choices[i])
+		_lint_choice("%s choice %d" % [where, i], choices[i], has_target)
 
 
-func _lint_choice(where: String, choice: Dictionary) -> void:
+func _lint_interactions() -> void:
+	var path := "res://data/interactions.json"
+	var data: Variant = DataLoader.load_json(path)
+	if typeof(data) != TYPE_DICTIONARY or typeof(data.get("interactions")) != TYPE_ARRAY:
+		_err(path, "expected {\"interactions\": [...]}")
+		return
+	var ids := {}
+	for i: Dictionary in data["interactions"]:
+		var where := "interactions.json:%s" % i.get("id", "?")
+		if ids.has(i.get("id")):
+			_err(where, "duplicate id")
+		ids[i.get("id")] = true
+		for kind: Variant in i.get("kinds", []):
+			if kind not in Effects.RELATION_KINDS:
+				_err(where, "unknown kind '%s'" % kind)
+		if i.has("special"):
+			if i["special"] != "try_for_baby":
+				_err(where, "unknown special '%s'" % i["special"])
+			if String(i.get("label", "")).is_empty():
+				_err(where, "missing label")
+			continue
+		_lint_choice(where, i, true)
+	print("lint_content: checked %d interactions" % ids.size())
+
+
+func _lint_choice(where: String, choice: Dictionary, has_target: bool) -> void:
 	if String(choice.get("label", "")).is_empty():
 		_err(where, "missing label")
 	var rolled := choice.has("check") or choice.has("chance")
 	if choice.has("check"):
 		var check: Dictionary = choice["check"]
-		if check.get("attr") not in LifeConst.ATTRIBUTES:
+		if check.has("closeness"):
+			if not has_target:
+				_err(where, "closeness check needs an event target")
+		elif check.get("attr") not in LifeConst.ATTRIBUTES:
 			_err(where, "check uses unknown attribute '%s'" % check.get("attr"))
 		if typeof(check.get("dc")) not in [TYPE_INT, TYPE_FLOAT]:
 			_err(where, "check needs a numeric dc")
@@ -81,14 +123,14 @@ func _lint_choice(where: String, choice: Dictionary) -> void:
 			if not choice.has(branch):
 				_err(where, "rolled choice missing '%s'" % branch)
 			else:
-				_lint_effects("%s %s" % [where, branch], choice[branch].get("effects", []))
+				_lint_effects("%s %s" % [where, branch], choice[branch].get("effects", []), has_target)
 		if choice.has("effects"):
 			_err(where, "rolled choice has top-level effects; move them into success/fail")
 	else:
-		_lint_effects(where, choice.get("effects", []))
+		_lint_effects(where, choice.get("effects", []), has_target)
 
 
-func _lint_effects(where: String, effects: Variant) -> void:
+func _lint_effects(where: String, effects: Variant, has_target: bool) -> void:
 	if typeof(effects) != TYPE_ARRAY:
 		_err(where, "effects must be a list")
 		return
@@ -99,6 +141,8 @@ func _lint_effects(where: String, effects: Variant) -> void:
 		var problem := Effects.validate(effect)
 		if not problem.is_empty():
 			_err(where, problem)
+		elif Effects.needs_target(effect) and not has_target:
+			_err(where, "%s needs an event target" % effect)
 
 
 func _lint_traits() -> void:

@@ -1,10 +1,12 @@
 class_name LifeScreen
 extends Control
-## Main play screen: header, life feed, stats, attributes and the Age Up button.
+## Main play screen: header, tabbed pages (Life, People, Activities) and the popup.
 
 signal age_up_requested
 signal choice_made(index: int)
 signal result_closed
+signal person_selected(person_id: int)
+signal activity_selected(activity_id: String)
 
 @onready var _name: Label = %NameLabel
 @onready var _info: Label = %InfoLabel
@@ -13,6 +15,10 @@ signal result_closed
 @onready var _stats: GridContainer = %StatsGrid
 @onready var _attributes: GridContainer = %AttributesGrid
 @onready var _modal: EventModal = %EventModal
+@onready var _people: PeoplePage = %PeoplePage
+@onready var _activities: ActivitiesPage = %ActivitiesPage
+@onready var _pages: Array[Control] = [%LifePage, _people, _activities]
+@onready var _tabs: Array[Button] = [%LifeTab, %PeopleTab, %ActivitiesTab]
 
 var _bars: Dictionary = {}  # stat/attribute key -> {"label": Label, "bar": ProgressBar}
 var _rendered_entries := 0
@@ -24,23 +30,38 @@ func _ready() -> void:
 	_build_bars(_stats, LifeConst.BASIC_STATS)
 	_build_bars(_attributes, LifeConst.ATTRIBUTES)
 	%AgeUpButton.pressed.connect(age_up_requested.emit)
-	_scroll.get_v_scroll_bar().changed.connect(_on_feed_range_changed)
 	%AttributesToggle.toggled.connect(_attributes.set_visible)
+	_scroll.get_v_scroll_bar().changed.connect(_on_feed_range_changed)
 	_modal.choice_selected.connect(choice_made.emit)
 	_modal.dismissed.connect(result_closed.emit)
+	_people.person_selected.connect(person_selected.emit)
+	_activities.activity_selected.connect(activity_selected.emit)
+	var group := ButtonGroup.new()
+	for i in _tabs.size():
+		_tabs[i].button_group = group
+		_tabs[i].pressed.connect(show_tab.bind(i))
+	show_tab(0)
 	_modal.hide()
+
+
+func show_tab(index: int) -> void:
+	for i in _pages.size():
+		_pages[i].visible = i == index
+	_tabs[index].button_pressed = true
 
 
 func show_state(state: GameState) -> void:
 	var p := state.player
 	_name.text = p.full_name()
 	var traits: Array = p.traits.map(func(t: String) -> String: return t.capitalize())
-	_info.text = "Age %d  ·  %s  ·  %s" % [p.age, Format.money(p.money), ", ".join(traits)]
+	_info.text = "Age %d  ·  %s  ·  %s" % [p.age, TextFormat.money(p.money), ", ".join(traits)]
 	for key: String in _bars:
 		var value := Attributes.value_of(p, key)
 		_bars[key]["bar"].value = value
 		_bars[key]["label"].text = "%s %d" % [key.capitalize(), value]
 	_append_feed(state.life_log)
+	_people.show_people(state)
+	_activities.show_activities(Activities.available(state))
 
 
 func show_event(text: String, labels: Array[String]) -> void:

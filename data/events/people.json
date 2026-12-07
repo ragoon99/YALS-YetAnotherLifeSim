@@ -1,0 +1,142 @@
+{
+	"events": [
+		{
+			"id": "garage_cleanup",
+			"target": ["mother", "father"],
+			"when": "age >= 8 and age <= 20",
+			"text": "My {target_title} asked me to help clean out the garage.",
+			"choices": [
+				{"label": "Help out", "text": "We found three of my old drawings and a raccoon. The raccoon stayed.", "effects": [{"closeness": 8}, {"xp": "strength", "amount": 1}]},
+				{"label": "Suddenly remember homework", "text": "{target} saw through it immediately. Parents always do.", "effects": [{"closeness": -6}]}
+			]
+		},
+		{
+			"id": "sibling_borrowed",
+			"target": ["sibling"],
+			"target_age": [5, 30],
+			"when": "age >= 5 and age <= 18",
+			"text": "My {target_title} {target} borrowed my stuff without asking. Again.",
+			"choices": [
+				{"label": "Let it go", "text": "I let it go. I am a bigger person. Literally, in some cases.", "effects": [{"closeness": 3}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Demand it back", "check": {"attr": "charisma", "dc": 25},
+					"success": {"text": "{target} returned everything and even apologized. Shocking.", "effects": [{"closeness": 2}]},
+					"fail": {"text": "The argument escalated into a pillow war. Nobody won.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Tell on them", "text": "{target} got grounded. I got a reputation as a snitch.", "effects": [{"closeness": -10}]}
+			]
+		},
+		{
+			"id": "grandparent_story",
+			"target": ["grandmother", "grandfather"],
+			"when": "age >= 4 and age <= 30",
+			"weight": 6,
+			"text": "{target} told me the same story about the old days for the 12th time. I nodded at all the right parts.",
+			"effects": [{"closeness": 4}]
+		},
+		{
+			"id": "grandparent_cash",
+			"target": ["grandmother", "grandfather"],
+			"when": "age >= 5 and age <= 16",
+			"weight": 6,
+			"text": "{target} slipped me $20 'for candy'. Inflation has not reached grandparents.",
+			"effects": [{"money": 20}, {"closeness": 3}]
+		},
+		{
+			"id": "friend_secret",
+			"target": ["friend"],
+			"when": "age >= 8",
+			"text": "My friend {target} told me a huge secret.",
+			"choices": [
+				{"label": "Take it to the grave", "text": "Their secret is safe with me. Forever. Even though it's really good.", "effects": [{"closeness": 8}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Tell everyone", "text": "Gossip is a currency, and I am now rich. {target} is not speaking to me.", "effects": [{"closeness": -25}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "meet_the_parents",
+			"target": ["partner"],
+			"when": "age >= 16",
+			"text": "{target} wants me to meet their parents this weekend.",
+			"choices": [
+				{"label": "Charm them", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "Their parents loved me. Their dad showed me his lawnmower. That's basically adoption.", "effects": [{"closeness": 8}]},
+					"fail": {"text": "I called their mom by the wrong name. Twice.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Fake a sudden illness", "text": "{target} brought me soup. The guilt was worse than any illness.", "effects": [{"closeness": -8}]}
+			]
+		},
+		{
+			"id": "spouse_suspicious",
+			"target": ["spouse"],
+			"when": "age >= 18",
+			"weight": 4,
+			"cooldown": 12,
+			"text": "I found suspicious texts on {target}'s phone.",
+			"choices": [
+				{"label": "Confront them", "chance": 0.5,
+					"success": {"text": "It was a group chat planning my surprise party. I feel terrible.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "{target} confessed to an affair. I need to sit down.", "effects": [{"closeness": -30}, {"stat": "happiness", "add": -15}, {"flag": "was_cheated_on"}]}},
+				{"label": "Hire a private investigator ($500)", "check": {"attr": "perception", "dc": 30},
+					"success": {"text": "The investigator found nothing. {target} was buying me a gift. I am a monster.", "effects": [{"money": -500}, {"closeness": 2}]},
+					"fail": {"text": "The investigator's photos were very clear. {target} has been cheating.", "effects": [{"money": -500}, {"closeness": -30}, {"stat": "happiness", "add": -12}, {"flag": "was_cheated_on"}]}},
+				{"label": "File for divorce on the spot", "text": "I divorced {target} over some texts. Bold move.", "effects": [{"divorce": true}]}
+			]
+		},
+		{
+			"id": "forgot_anniversary",
+			"target": ["spouse"],
+			"when": "age >= 18",
+			"text": "It's our anniversary and I completely forgot.",
+			"choices": [
+				{"label": "Improvise a gift", "check": {"attr": "creativity", "dc": 35},
+					"success": {"text": "I made a heartfelt card from a cereal box. {target} cried (the good kind).", "effects": [{"closeness": 8}]},
+					"fail": {"text": "I gave {target} a gas station rose. They were not fooled.", "effects": [{"closeness": -6}]}},
+				{"label": "Confess", "text": "I told the truth. {target} appreciated the honesty slightly more than they hated the forgetting.", "effects": [{"closeness": -4}]},
+				{"label": "Blame the calendar app", "text": "I blamed technology. {target} blamed me.", "effects": [{"closeness": -10}]}
+			]
+		},
+		{
+			"id": "child_drawing",
+			"target": ["child"],
+			"target_age": [3, 9],
+			"weight": 6,
+			"text": "{target} drew a picture of our family. I'm the one with the enormous head.",
+			"effects": [{"closeness": 5}, {"stat": "happiness", "add": 3}]
+		},
+		{
+			"id": "teen_rebellion",
+			"target": ["child"],
+			"target_age": [13, 17],
+			"text": "{target} told me I'm 'literally the worst' and slammed their door.",
+			"choices": [
+				{"label": "Give them space", "text": "{target} came out three hours later for snacks. We're fine.", "effects": [{"closeness": 3}]},
+				{"label": "Ground them", "check": {"attr": "willpower", "dc": 35},
+					"success": {"text": "I held firm. {target} respects me now (they will never admit it).", "effects": [{"closeness": 2}]},
+					"fail": {"text": "I caved after two hours. {target} knows my weakness now.", "effects": [{"closeness": -4}]}},
+				{"label": "Yell back", "text": "Now there are two people slamming doors in this house.", "effects": [{"closeness": -10}, {"stat": "happiness", "add": -4}]}
+			]
+		},
+		{
+			"id": "parent_hospital",
+			"target": ["mother", "father"],
+			"target_age": [55, 120],
+			"weight": 6,
+			"text": "My {target_title} is in the hospital.",
+			"choices": [
+				{"label": "Visit every day", "text": "I visited {target} every day. The nurses know my coffee order now.", "effects": [{"closeness": 12}, {"stat": "happiness", "add": -3}]},
+				{"label": "Send flowers ($50)", "text": "I sent flowers. {target} said they were lovely, in a tone.", "effects": [{"money": -50}, {"closeness": 3}]},
+				{"label": "Too busy", "text": "I was too busy. {target} noticed.", "effects": [{"closeness": -12}]}
+			]
+		},
+		{
+			"id": "ex_texts",
+			"target": ["ex"],
+			"when": "age >= 16 and not has_relation('partner') and not has_relation('spouse')",
+			"weight": 5,
+			"text": "My ex {target} texted me 'u up?' at 2am.",
+			"choices": [
+				{"label": "Reply", "chance": 0.5,
+					"success": {"text": "One thing led to another. {target} and I are back together. Nobody is surprised.", "effects": [{"set_kind": "partner"}, {"closeness": 15}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "We talked until 4am and remembered exactly why we broke up.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Block them", "text": "I blocked {target}. Personal growth.", "effects": [{"stat": "happiness", "add": 2}, {"xp": "willpower", "amount": 1}]}
+			]
+		}
+	]
+}

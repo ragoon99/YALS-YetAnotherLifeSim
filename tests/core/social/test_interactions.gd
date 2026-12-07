@@ -1,0 +1,108 @@
+extends GutTest
+## Interactions and Activities.
+
+var people: People
+var interactions: Interactions
+var state: GameState
+
+
+func before_each():
+	people = People.new()
+	people.load_names("res://data/names.json")
+	interactions = Interactions.new()
+	interactions.load_file("res://data/interactions.json")
+	state = GameState.new_life(9, 2000)
+	state.player.age = 20
+
+
+func _add(kind: String, age: int, closeness := 50) -> Relationship:
+	var c := people.make(state, "female", age)
+	return state.add_relation(Relationship.create(c, kind, closeness, state.player.age))
+
+
+func _ids(r: Relationship) -> Array:
+	return interactions.available(state, r).map(func(a: Dictionary) -> String: return a["id"])
+
+
+func test_available_filters_by_kind_age_and_money():
+	var mom := _add("mother", 45)
+	var friend := _add("friend", 20)
+	var baby := _add("sibling", 0)
+	assert_has(_ids(mom), "ask_money")
+	assert_does_not_have(_ids(friend), "ask_money")
+	assert_has(_ids(friend), "prank")
+	assert_does_not_have(_ids(baby), "insult", "can't insult a baby")
+	assert_has(_ids(baby), "spend_time")
+	state.player.money = 0
+	assert_does_not_have(_ids(friend), "gift")
+	state.player.money = 50
+	assert_has(_ids(friend), "gift")
+
+
+func test_romantic_actions_by_kind():
+	var partner := _add("partner", 22)
+	var spouse := _add("spouse", 22)
+	assert_has(_ids(partner), "propose")
+	assert_does_not_have(_ids(partner), "divorce")
+	assert_has(_ids(spouse), "divorce")
+	assert_does_not_have(_ids(spouse), "propose")
+
+
+func test_dead_people_have_no_actions():
+	var gp := _add("grandmother", 80)
+	gp.person.alive = false
+	assert_eq(interactions.available(state, gp), [] as Array[Dictionary])
+
+
+func test_diminishing_returns():
+	var friend := _add("friend", 20, 10)
+	var gains: Array[int] = []
+	for i in 4:
+		var before := friend.closeness
+		interactions.perform(state, people, friend, "spend_time")
+		gains.append(friend.closeness - before)
+	assert_eq(gains, [8, 4, 2, 1] as Array[int])
+
+
+func test_propose_success_makes_spouse():
+	state.player.money = 10000
+	var partner := _add("partner", 22, 100)
+	var married := false
+	for i in 10:
+		if partner.kind == "partner":
+			interactions.perform(state, people, partner, "propose")
+		married = married or partner.kind == "spouse"
+	assert_true(married)
+
+
+func test_activities_available_by_age():
+	state.player.age = 4
+	assert_eq(Activities.available(state).size(), 0)
+	state.player.age = 17
+	var ids := Activities.available(state).map(func(a: Dictionary) -> String: return a["id"])
+	assert_eq(ids, ["meet", "date"])
+
+
+func test_date_while_committed_creates_affair():
+	state.player.set_stat("looks", 100)
+	state.player.set_attr("charisma", 100)
+	_add("spouse", 20)
+	for i in 10:
+		Activities.do_option(state, people, "date_male")
+	assert_gt(state.living(["affair"]).size(), 0)
+	assert_eq(state.living(["partner"]).size(), 0)
+
+
+func test_meet_people_makes_friends():
+	state.player.set_attr("charisma", 100)
+	for i in 10:
+		Activities.do_option(state, people, "meet")
+	assert_gt(state.living(["friend"]).size(), 5)
+
+
+
+func test_free_interactions_allowed_in_debt():
+	state.player.money = -500
+	var friend := _add("friend", 20)
+	assert_has(_ids(friend), "spend_time")
+	assert_does_not_have(_ids(friend), "gift")

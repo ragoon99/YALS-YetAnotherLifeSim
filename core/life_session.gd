@@ -1,22 +1,27 @@
 class_name LifeSession
 extends RefCounted
-## Runs one life: Age Up, yearly events, the player's choices and death.
+## Runs one life: Age Up, yearly events, the player's choices, people and activities.
 ## The UI talks only to this class (through GameManager).
 
 var state: GameState
 var events: EventEngine
+var people: People
+var interactions: Interactions
 var time := TimeService.new()
 ## Weight for 0, 1, 2, 3… events per year.
 var events_per_year_weights: Array = [25, 45, 22, 8]
 
 
-func _init(game_state: GameState, event_engine: EventEngine) -> void:
+func _init(game_state: GameState, event_engine: EventEngine, people_factory: People,
+		interaction_data: Interactions) -> void:
 	state = game_state
 	events = event_engine
+	people = people_factory
+	interactions = interaction_data
 	time.register(AgingSystem.new())
-	# Drop pending ids whose events were removed from the data since the save.
-	state.pending_events.assign(state.pending_events.filter(
-			func(id: String) -> bool: return not events.get_event(id).is_empty()))
+	time.register(RelationshipSystem.new(people))
+	# Drop pending events removed from the data, or whose target is gone, since the save.
+	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
 
 
 func is_over() -> bool:
@@ -36,11 +41,13 @@ func age_up() -> Array[String]:
 	if is_over():
 		return auto_texts
 	var count := maxi(state.rng.weighted_index(events_per_year_weights), 0)
-	for ev in events.roll(state, count):
+	for picked in events.roll(state, count):
+		var ev: Dictionary = picked["event"]
+		var target: Relationship = picked["target"]
 		if EventEngine.has_choices(ev):
-			state.pending_events.append(ev["id"])
+			state.pending_events.append({"id": ev["id"], "target": target.person.id if target else 0})
 		else:
-			auto_texts.append(events.apply_auto(state, ev))
+			auto_texts.append(events.apply_auto(state, ev, target))
 			if is_over():
 				break
 	return auto_texts
@@ -48,14 +55,58 @@ func age_up() -> Array[String]:
 
 ## The first event waiting for a choice, or {} if none.
 func current_event() -> Dictionary:
-	return events.get_event(state.pending_events[0]) if has_pending() else {}
+	return events.get_event(state.pending_events[0]["id"]) if has_pending() else {}
+
+
+## The person the current event is about, or null.
+func current_target() -> Relationship:
+	if not has_pending():
+		return null
+	return state.find_relation(int(state.pending_events[0]["target"]))
 
 
 ## Resolves the first pending event. Returns EventEngine.resolve's result.
 func choose(choice_index: int) -> Dictionary:
 	assert(has_pending(), "no pending event")
-	var ev := events.get_event(state.pending_events.pop_front())
-	var result := events.resolve(state, ev, choice_index)
+	var target := current_target()
+	var ev := events.get_event(state.pending_events.pop_front()["id"])
+	var result := events.resolve(state, ev, choice_index, target)
 	if is_over():
 		state.pending_events.clear()
 	return result
+
+
+func person_actions(person_id: int) -> Array[Dictionary]:
+	return interactions.available(state, state.find_relation(person_id))
+
+
+func interact(person_id: int, interaction_id: String) -> Dictionary:
+	return interactions.perform(state, people, state.find_relation(person_id), interaction_id)
+
+
+func activities() -> Array[Dictionary]:
+	return Activities.available(state)
+
+
+func activity_options(activity_id: String) -> Array[Dictionary]:
+	return Activities.options(state, activity_id)
+
+
+func activity_prompt(activity_id: String) -> String:
+	return Activities.prompt(state, activity_id)
+
+
+func do_activity(option_id: String) -> String:
+	var text := Activities.do_option(state, people, option_id)
+	state.log_entry(text)
+	return text
+
+
+func _pending_is_valid(p: Dictionary) -> bool:
+	var ev := events.get_event(p["id"])
+	if ev.is_empty():
+		return false
+	if ev.has("target"):
+		var r := state.find_relation(int(p["target"]))
+		return r != null and r.is_alive()
+	return true

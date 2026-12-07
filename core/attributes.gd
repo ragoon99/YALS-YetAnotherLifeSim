@@ -14,6 +14,7 @@ const BIRTH_SHARE := 0.15
 const ADULT_SHARE := 0.6
 const CHILD_GROWTH_RATE := 0.15
 const MIN_UNMET_FIT_CAP := 25
+const PROGRESS_UNITS := 1000  # attr_progress is stored in thousandths of a point
 
 
 static func random_potentials(rng: LifeRng) -> Dictionary:
@@ -36,7 +37,7 @@ static func inherit(rng: LifeRng, a: Dictionary, b: Dictionary) -> Dictionary:
 static func init_newborn(c: LifeCharacter) -> void:
 	for attr: String in LifeConst.ATTRIBUTES:
 		c.set_attr(attr, roundi(c.potentials[attr] * BIRTH_SHARE))
-		c.attr_progress[attr] = 0.0
+		c.attr_progress[attr] = 0
 
 
 ## Trained growth. Gains shrink near 100, and high potential learns faster.
@@ -102,7 +103,7 @@ static func _physical_decline_rate(age: int) -> float:
 
 # Accumulates fractional points; floor() keeps the carry correct for negative deltas too.
 static func _add_progress(c: LifeCharacter, attr: String, delta: float) -> void:
-	var progress: float = c.attr_progress.get(attr, 0.0) + delta
-	var whole := floori(progress)
-	c.attr_progress[attr] = progress - whole
+	var units: int = c.attr_progress.get(attr, 0) + roundi(delta * PROGRESS_UNITS)
+	var whole := floori(units / float(PROGRESS_UNITS))
+	c.attr_progress[attr] = units - whole * PROGRESS_UNITS
 	c.add_attr(attr, whole)

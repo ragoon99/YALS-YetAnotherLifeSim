@@ -13,7 +13,8 @@ var money: int = 0
 var stats: Dictionary = {}
 var attributes: Dictionary = {}
 var potentials: Dictionary = {}  # genetic ceiling per attribute; drives growth rate
-var attr_progress: Dictionary = {}  # fractional XP carried between whole points
+## XP carried between whole points, in thousandths (ints save to JSON exactly; floats don't).
+var attr_progress: Dictionary = {}
 var traits: Array[String] = []
 var flags: Dictionary = {}
 
@@ -24,7 +25,7 @@ func _init() -> void:
 	for a in LifeConst.ATTRIBUTES:
 		attributes[a] = 10
 		potentials[a] = 50
-		attr_progress[a] = 0.0
+		attr_progress[a] = 0
 
 
 func full_name() -> String:
@@ -91,7 +92,7 @@ static func from_dict(d: Dictionary) -> LifeCharacter:
 	for k in d.get("potentials", {}):
 		c.potentials[k] = int(d["potentials"][k])
 	for k in d.get("attr_progress", {}):
-		c.attr_progress[k] = float(d["attr_progress"][k])
+		c.attr_progress[k] = int(d["attr_progress"][k])
 	for t in d.get("traits", []):
 		c.traits.append(String(t))
 	c.flags = d.get("flags", {}).duplicate(true)

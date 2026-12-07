@@ -1,5 +1,8 @@
 extends Control
 ## Root scene: swaps screens and connects their signals to GameManager.
+## The life screen's popup is shared by events, people and activities; _mode says which.
+
+enum PopupMode { EVENT, PERSON, ACTIVITY }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
@@ -7,6 +10,9 @@ const OBITUARY := preload("res://ui/obituary.tscn")
 
 var _screen: Control
 var _life: LifeScreen
+var _mode := PopupMode.EVENT
+var _person_id := 0
+var _options: Array[Dictionary] = []  # actions or activity options shown in the popup
 
 
 func _ready() -> void:
@@ -36,29 +42,79 @@ func _show_life() -> void:
 	_life = _swap(LIFE_SCREEN) as LifeScreen
 	_life.age_up_requested.connect(_on_age_up)
 	_life.choice_made.connect(_on_choice)
-	_life.result_closed.connect(_next_step)
-	_life.show_state(GameManager.session.state)
+	_life.result_closed.connect(_on_result_closed)
+	_life.person_selected.connect(_open_person)
+	_life.activity_selected.connect(_open_activity)
+	_refresh()
 	_next_step()
 
 
 func _on_age_up() -> void:
 	GameManager.age_up()
-	_life.show_state(GameManager.session.state)
+	_refresh()
 	_next_step()
 
 
 func _on_choice(index: int) -> void:
-	var result := GameManager.choose(index)
-	_life.show_state(GameManager.session.state)
+	match _mode:
+		PopupMode.EVENT:
+			_show_result(GameManager.choose(index))
+		PopupMode.PERSON:
+			if index >= _options.size():  # "Close"
+				_life.hide_modal()
+				return
+			_show_result(GameManager.interact(_person_id, _options[index]["id"]))
+		PopupMode.ACTIVITY:
+			if index >= _options.size():  # "Cancel"
+				_life.hide_modal()
+				return
+			var text := GameManager.do_activity(_options[index]["id"])
+			_refresh()
+			_life.show_result(text, "")
+
+
+func _show_result(result: Dictionary) -> void:
+	_refresh()
 	var tag := ""
 	if result["rolled"]:
-		tag = "Success!" if result["success"] else "Failed"
+		tag = TextFormat.line("Success!" if result["success"] else "Failed")
 	_life.show_result(result["text"], tag)
 
 
-## After an action: show the obituary, the next pending event, or return to the feed.
+## After a person interaction, return to that person so the player can keep going.
+func _on_result_closed() -> void:
+	var session: LifeSession = GameManager.session
+	if _mode == PopupMode.PERSON and not session.is_over():
+		var r := session.state.find_relation(_person_id)
+		if r != null and r.is_alive():
+			_open_person(_person_id)
+			return
+	_next_step()
+
+
+func _open_person(person_id: int) -> void:
+	var r := GameManager.session.state.find_relation(person_id)
+	_mode = PopupMode.PERSON
+	_person_id = person_id
+	_options = GameManager.session.person_actions(person_id)
+	var text := "%s\n%s, %d\n%s" % [
+		r.title(), r.person.full_name(), r.person.age,
+		TextFormat.line("Closeness: %d/100") % r.closeness,
+	]
+	_life.show_event(text, _labels_plus(TextFormat.line("Close")))
+
+
+func _open_activity(activity_id: String) -> void:
+	var session: LifeSession = GameManager.session
+	_mode = PopupMode.ACTIVITY
+	_options = session.activity_options(activity_id)
+	_life.show_event(session.activity_prompt(activity_id), _labels_plus(TextFormat.line("Cancel")))
+
+
+## After an action: show the obituary, the next pending event, or return to the page.
 func _next_step() -> void:
 	var session: LifeSession = GameManager.session
+	_mode = PopupMode.EVENT
 	if session.is_over():
 		var obituary := _swap(OBITUARY) as Obituary
 		obituary.show_summary(GameManager.summary())
@@ -67,10 +123,22 @@ func _next_step() -> void:
 		var ev := session.current_event()
 		var labels: Array[String] = []
 		for choice: Dictionary in ev["choices"]:
-			labels.append(TranslationServer.translate(choice["label"]))
-		_life.show_event(TextFormat.format(session.state, ev["text"]), labels)
+			labels.append(TextFormat.format(session.state, choice["label"], session.current_target()))
+		_life.show_event(TextFormat.format(session.state, ev["text"], session.current_target()), labels)
 	else:
 		_life.hide_modal()
+
+
+func _refresh() -> void:
+	_life.show_state(GameManager.session.state)
+
+
+func _labels_plus(last: String) -> Array[String]:
+	var labels: Array[String] = []
+	for o in _options:
+		labels.append(o["label"])
+	labels.append(last)
+	return labels
 
 
 func _swap(scene: PackedScene) -> Control:

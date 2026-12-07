@@ -2,11 +2,14 @@ class_name EventEngine
 extends RefCounted
 ## Loads events from data, picks eligible ones each year, and resolves the player's choice.
 ##
-## Event: {"id", "text", "when"?, "weight"?, "once"?, "cooldown"?, "effects"? | "choices"?}
+## Event: {"id", "text", "when"?, "weight"?, "once"?, "cooldown"?, "target"?, "effects"? | "choices"?}
 ## "cooldown" is the number of years before a repeatable event can fire again.
+## "target" is a list of relation kinds (e.g. ["mother", "father"]); the event then needs a
+## living person of one of those kinds, picked at random, for {target} text and target effects.
+## "target_age": [min, max] further limits which people can be the target.
 ## Choice: {"label", "text"?, "effects"?}, or a roll with
-##   "check": {"attr": "agility", "dc": 55} or "chance": 0.3,
-##   and "success" / "fail" outcomes, each {"text"?, "effects"?}.
+##   "check": {"attr": "agility", "dc": 55} or {"closeness": true, "dc": 60} (target's closeness),
+##   or "chance": 0.3, and "success" / "fail" outcomes, each {"text"?, "effects"?}.
 ## Events without choices apply their effects at once and log their text.
 
 const DEFAULT_WEIGHT := 10.0
@@ -36,18 +39,23 @@ func get_event(id: String) -> Dictionary:
 
 func eligible(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var ctx := ConditionContext.new(state)
+	var inputs := Conditions.inputs_for(state)
 	for ev in events:
 		if ev.get("once", false) and state.seen_events.has(ev["id"]):
 			continue
 		if state.event_last_age.has(ev["id"]) and \
 				state.player.age - int(state.event_last_age[ev["id"]]) < int(ev.get("cooldown", DEFAULT_COOLDOWN)):
 			continue
-		if Conditions.evaluate(ev.get("when", ""), state):
+		if ev.has("target") and targets(state, ev).is_empty():
+			continue
+		if Conditions.evaluate(ev.get("when", ""), state, ctx, inputs):
 			out.append(ev)
 	return out
 
 
 ## Picks up to `count` distinct eligible events, weighted, and marks them seen.
+## Returns [{"event": Dictionary, "target": Relationship or null}].
 func roll(state: GameState, count: int) -> Array[Dictionary]:
 	var pool := eligible(state)
 	var picked: Array[Dictionary] = []
@@ -56,12 +64,27 @@ func roll(state: GameState, count: int) -> Array[Dictionary]:
 		var i := state.rng.weighted_index(weights)
 		if i < 0:
 			break
-		picked.append(pool[i])
+		var ev: Dictionary = pool[i]
+		var target: Relationship = null
+		if ev.has("target"):
+			target = state.rng.pick(targets(state, ev))
+		picked.append({"event": ev, "target": target})
 		pool.remove_at(i)
-	for ev in picked:
-		state.seen_events[ev["id"]] = int(state.seen_events.get(ev["id"], 0)) + 1
-		state.event_last_age[ev["id"]] = state.player.age
+	for p in picked:
+		var id: String = p["event"]["id"]
+		state.seen_events[id] = int(state.seen_events.get(id, 0)) + 1
+		state.event_last_age[id] = state.player.age
 	return picked
+
+
+## People who can be this event's target.
+static func targets(state: GameState, ev: Dictionary) -> Array[Relationship]:
+	var out := state.living(ev.get("target", []))
+	if ev.has("target_age"):
+		var lo := int(ev["target_age"][0])
+		var hi := int(ev["target_age"][1])
+		out = out.filter(func(r: Relationship) -> bool: return r.person.age >= lo and r.person.age <= hi)
+	return out
 
 
 static func has_choices(ev: Dictionary) -> bool:
@@ -69,33 +92,43 @@ static func has_choices(ev: Dictionary) -> bool:
 
 
 ## For events without choices: applies effects and logs the text.
-func apply_auto(state: GameState, ev: Dictionary) -> String:
-	var text := TextFormat.format(state, ev.get("text", ""))
+func apply_auto(state: GameState, ev: Dictionary, target: Relationship = null) -> String:
+	var text := TextFormat.format(state, ev.get("text", ""), target)
 	if not text.is_empty():
 		state.log_entry(text)
-	Effects.apply_all(state, ev.get("effects", []))
+	Effects.apply_all(state, ev.get("effects", []), target)
 	return text
 
 
 ## Applies the chosen option. Returns {"text": String, "success": bool, "rolled": bool}.
-func resolve(state: GameState, ev: Dictionary, choice_index: int) -> Dictionary:
-	var choice: Dictionary = ev["choices"][choice_index]
+func resolve(state: GameState, ev: Dictionary, choice_index: int, target: Relationship = null) -> Dictionary:
+	return resolve_choice(state, ev["choices"][choice_index], target)
+
+
+## Resolves one choice-shaped dictionary (also used by person interactions).
+static func resolve_choice(state: GameState, choice: Dictionary, target: Relationship = null,
+		closeness_scale := 1.0) -> Dictionary:
 	var outcome := choice
 	var rolled := false
 	var success := true
 	if choice.has("check") or choice.has("chance"):
 		rolled = true
-		success = state.rng.chance(success_chance(state, choice))
+		success = state.rng.chance(success_chance(state, choice, target))
 		outcome = choice.get("success" if success else "fail", {})
-	var text := TextFormat.format(state, outcome.get("text", ""))
+	var text := TextFormat.format(state, outcome.get("text", ""), target)
 	if not text.is_empty():
 		state.log_entry(text)
-	Effects.apply_all(state, outcome.get("effects", []))
+	Effects.apply_all(state, outcome.get("effects", []), target, closeness_scale)
 	return {"text": text, "success": success, "rolled": rolled}
 
 
-static func success_chance(state: GameState, choice: Dictionary) -> float:
+static func success_chance(state: GameState, choice: Dictionary, target: Relationship = null) -> float:
 	if choice.has("check"):
 		var check: Dictionary = choice["check"]
-		return Attributes.check_chance(state.player.get_attr(check["attr"]), int(check["dc"]))
+		var value := 0
+		if check.has("attr"):
+			value = state.player.get_attr(check["attr"])
+		elif check.get("closeness", false) and target != null:
+			value = target.closeness
+		return Attributes.check_chance(value, int(check["dc"]))
 	return float(choice.get("chance", 1.0))

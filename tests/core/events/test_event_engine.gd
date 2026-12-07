@@ -27,9 +27,11 @@ func test_roll_picks_distinct_and_marks_seen():
 	var picked := engine.roll(state, 3)
 	assert_eq(picked.size(), 3)
 	var ids := {}
-	for ev in picked:
+	for p in picked:
+		var ev: Dictionary = p["event"]
 		ids[ev["id"]] = true
 		assert_eq(state.seen_events[ev["id"]], 1)
+		assert_null(p["target"])
 	assert_eq(ids.size(), 3)
 
 
@@ -88,3 +90,48 @@ func test_cooldown_blocks_repeats():
 	assert_eq(ids, ["yearly"])
 	state.player.age += EventEngine.DEFAULT_COOLDOWN
 	assert_eq(engine.eligible(state).size(), 2)
+
+
+
+func _add_mom(age := 40, closeness := 50) -> Relationship:
+	var mom := LifeCharacter.new()
+	mom.id = 50
+	mom.first_name = "Ruth"
+	mom.gender = "female"
+	mom.age = age
+	return state.add_relation(Relationship.create(mom, "mother", closeness, 0))
+
+
+func test_targeted_event_needs_matching_living_person():
+	engine.add_event({"id": "t", "text": "x", "target": ["mother"]})
+	assert_eq(engine.eligible(state).size(), 0)
+	var mom := _add_mom()
+	assert_eq(engine.eligible(state).size(), 1)
+	mom.person.alive = false
+	assert_eq(engine.eligible(state).size(), 0)
+
+
+func test_target_age_filter():
+	engine.add_event({"id": "t", "text": "x", "target": ["mother"], "target_age": [55, 120]})
+	var mom := _add_mom(40)
+	assert_eq(engine.eligible(state).size(), 0)
+	mom.person.age = 60
+	assert_eq(engine.eligible(state).size(), 1)
+
+
+func test_roll_picks_target_and_effects_apply_to_it():
+	engine.add_event({"id": "t", "text": "{target} hugged me.", "target": ["mother"],
+			"effects": [{"closeness": 10}]})
+	var mom := _add_mom(40, 50)
+	var picked := engine.roll(state, 1)
+	assert_eq(picked[0]["target"], mom)
+	assert_eq(engine.apply_auto(state, picked[0]["event"], mom), "Ruth hugged me.")
+	assert_eq(mom.closeness, 60)
+
+
+func test_closeness_check_uses_target():
+	var mom := _add_mom(40, 100)
+	var choice := {"check": {"closeness": true, "dc": 50}}
+	assert_almost_eq(EventEngine.success_chance(state, choice, mom), 0.95, 0.001)
+	mom.closeness = 0
+	assert_almost_eq(EventEngine.success_chance(state, choice, mom), 0.05, 0.001)

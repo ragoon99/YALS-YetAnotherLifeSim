@@ -9,13 +9,18 @@ const INPUTS: PackedStringArray = ["age", "money", "year", "gender"]
 static var _cache: Dictionary = {}
 
 
-static func evaluate(src: String, state: GameState) -> bool:
+## Pass ctx and inputs when evaluating many conditions against the same state.
+static func evaluate(src: String, state: GameState, ctx: ConditionContext = null, inputs: Array = []) -> bool:
 	if src.strip_edges().is_empty():
 		return true
 	var expr := _parse(src)
 	if expr == null:
 		return false
-	var result: Variant = expr.execute(_inputs(state), ConditionContext.new(state), false)
+	if ctx == null:
+		ctx = ConditionContext.new(state)
+	if inputs.is_empty():
+		inputs = _inputs(state)
+	var result: Variant = expr.execute(inputs, ctx, false)
 	if expr.has_execute_failed():
 		push_error("Conditions: failed to run '%s': %s" % [src, expr.get_error_text()])
 		return false
@@ -48,6 +53,10 @@ static func _parse(src: String) -> Expression:
 		expr = null
 	_cache[src] = expr
 	return expr
+
+
+static func inputs_for(state: GameState) -> Array:
+	return _inputs(state)
 
 
 static func _inputs(state: GameState) -> Array:

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://ui/life_screen.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/event_modal.tscn" id="2_modal"]
+[ext_resource type="PackedScene" path="res://ui/people_page.tscn" id="3_people"]
+[ext_resource type="PackedScene" path="res://ui/activities_page.tscn" id="4_activities"]
 
 [node name="LifeScreen" type="Control"]
 layout_mode = 3
@@ -22,7 +24,7 @@ grow_vertical = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 32
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 16
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -39,16 +41,22 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
-[node name="FeedPanel" type="PanelContainer" parent="Margin/VBox"]
+[node name="LifePage" type="VBoxContainer" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="FeedPanel" type="PanelContainer" parent="Margin/VBox/LifePage"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="FeedScroll" type="ScrollContainer" parent="Margin/VBox/FeedPanel"]
+[node name="FeedScroll" type="ScrollContainer" parent="Margin/VBox/LifePage/FeedPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="FeedMargin" type="MarginContainer" parent="Margin/VBox/FeedPanel/FeedScroll"]
+[node name="FeedMargin" type="MarginContainer" parent="Margin/VBox/LifePage/FeedPanel/FeedScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 16
@@ -56,35 +64,73 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="FeedList" type="VBoxContainer" parent="Margin/VBox/FeedPanel/FeedScroll/FeedMargin"]
+[node name="FeedList" type="VBoxContainer" parent="Margin/VBox/LifePage/FeedPanel/FeedScroll/FeedMargin"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="StatsGrid" type="GridContainer" parent="Margin/VBox"]
+[node name="StatsGrid" type="GridContainer" parent="Margin/VBox/LifePage"]
 unique_name_in_owner = true
 layout_mode = 2
 columns = 4
 
-[node name="AttributesToggle" type="Button" parent="Margin/VBox"]
+[node name="AttributesToggle" type="Button" parent="Margin/VBox/LifePage"]
 unique_name_in_owner = true
 layout_mode = 2
 toggle_mode = true
 text = "Attributes"
 flat = true
 
-[node name="AttributesGrid" type="GridContainer" parent="Margin/VBox"]
+[node name="AttributesGrid" type="GridContainer" parent="Margin/VBox/LifePage"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 columns = 4
 
-[node name="AgeUpButton" type="Button" parent="Margin/VBox"]
+[node name="AgeUpButton" type="Button" parent="Margin/VBox/LifePage"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "Age Up +"
+
+[node name="PeoplePage" parent="Margin/VBox" instance=ExtResource("3_people")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ActivitiesPage" parent="Margin/VBox" instance=ExtResource("4_activities")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="TabBar" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LifeTab" type="Button" parent="Margin/VBox/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Life"
+
+[node name="PeopleTab" type="Button" parent="Margin/VBox/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "People"
+
+[node name="ActivitiesTab" type="Button" parent="Margin/VBox/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Activities"
 
 [node name="EventModal" parent="." instance=ExtResource("2_modal")]
 unique_name_in_owner = true

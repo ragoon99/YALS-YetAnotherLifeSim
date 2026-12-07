@@ -47,3 +47,17 @@ func test_newer_version_rejected():
 	d["version"] = GameState.SAVE_VERSION + 1
 	assert_null(SaveIO.migrate(d))
 	assert_push_error("newer than game")
+
+
+func test_migrates_v1_save():
+	var v1 := {
+		"version": 1, "year": 2010, "player": LifeCharacter.new().to_dict(),
+		"rng": {"seed": "1", "state": "1"}, "life_log": [],
+		"pending_events": ["crayon_wall"],
+	}
+	var migrated: Dictionary = SaveIO.migrate(v1)
+	assert_eq(migrated["version"], GameState.SAVE_VERSION)
+	assert_eq(migrated["pending_events"], [{"id": "crayon_wall", "target": 0}])
+	var s := GameState.from_dict(migrated)
+	assert_eq(s.relations.size(), 0)
+	assert_eq(s.pending_events[0]["id"], "crayon_wall")

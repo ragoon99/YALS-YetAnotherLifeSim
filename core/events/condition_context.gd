@@ -28,3 +28,12 @@ func attr(key: String) -> int:
 
 func seen(event_id: String) -> bool:
 	return _state.seen_events.has(event_id)
+
+
+## True if the player has a living relation of this kind ("spouse", "friend"…).
+func has_relation(kind: String) -> bool:
+	return not _state.living([kind]).is_empty()
+
+
+func relation_count(kind: String) -> int:
+	return _state.living([kind]).size()

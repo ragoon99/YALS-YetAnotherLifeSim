@@ -18,7 +18,7 @@ func show_summary(summary: Dictionary) -> void:
 		"%d – %d" % [summary["born"], summary["died"]],
 		"",
 		"Died at %d from %s." % [summary["age"], summary["cause"]],
-		"Money left behind: %s" % Format.money(summary["money"]),
+		"Money left behind: %s" % TextFormat.money(summary["money"]),
 		"Best known for: %s" % ", ".join(top),
 		"",
 		"Life score: %d" % summary["score"],

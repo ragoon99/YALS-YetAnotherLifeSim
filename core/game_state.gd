@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
@@ -10,7 +10,11 @@ var rng: LifeRng = LifeRng.new()
 var life_log: Array[Dictionary] = []  # {"age": int, "text": String}
 var seen_events: Dictionary = {}  # event id -> times seen
 var event_last_age: Dictionary = {}  # event id -> player age when last seen
-var pending_events: Array[String] = []  # choice events waiting for the player, saved so app kills lose nothing
+## Choice events waiting for the player: {"id": String, "target": int (person id, 0 = none)}.
+## Saved so an app kill loses nothing.
+var pending_events: Array[Dictionary] = []
+var relations: Array[Relationship] = []
+var next_person_id: int = 2  # 1 is the player
 
 
 static func new_life(seed_value: int, birth_year: int) -> GameState:
@@ -24,6 +28,32 @@ func log_entry(text: String) -> void:
 	life_log.append({"age": player.age, "text": text})
 
 
+func take_person_id() -> int:
+	next_person_id += 1
+	return next_person_id - 1
+
+
+func add_relation(r: Relationship) -> Relationship:
+	relations.append(r)
+	return r
+
+
+func find_relation(person_id: int) -> Relationship:
+	for r in relations:
+		if r.person.id == person_id:
+			return r
+	return null
+
+
+## Living relations, optionally only of the given kinds.
+func living(kinds: Array = []) -> Array[Relationship]:
+	var out: Array[Relationship] = []
+	for r in relations:
+		if r.is_alive() and (kinds.is_empty() or r.kind in kinds):
+			out.append(r)
+	return out
+
+
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
@@ -33,7 +63,9 @@ func to_dict() -> Dictionary:
 		"life_log": life_log.duplicate(true),
 		"seen_events": seen_events.duplicate(),
 		"event_last_age": event_last_age.duplicate(),
-		"pending_events": pending_events.duplicate(),
+		"pending_events": pending_events.duplicate(true),
+		"relations": relations.map(func(r: Relationship) -> Dictionary: return r.to_dict()),
+		"next_person_id": next_person_id,
 	}
 
 
@@ -48,6 +80,9 @@ static func from_dict(d: Dictionary) -> GameState:
 		s.seen_events[k] = int(d["seen_events"][k])
 	for k in d.get("event_last_age", {}):
 		s.event_last_age[k] = int(d["event_last_age"][k])
-	for id in d.get("pending_events", []):
-		s.pending_events.append(String(id))
+	for e in d.get("pending_events", []):
+		s.pending_events.append({"id": String(e.get("id", "")), "target": int(e.get("target", 0))})
+	for r in d.get("relations", []):
+		s.relations.append(Relationship.from_dict(r))
+	s.next_person_id = int(d.get("next_person_id", 2))
 	return s

@@ -26,7 +26,7 @@ func test_round_trip_through_json():
 	c.set_attr("charisma", 71)
 	c.traits.append("Ambitious")
 	c.flags["in_school"] = true
-	var back := LifeCharacter.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	var back := LifeCharacter.from_dict(JSON.parse_string(JSON.stringify(c.to_dict(), "", true, true)))
 	assert_eq(back.to_dict(), c.to_dict())
 	assert_typeof(back.age, TYPE_INT)
 	assert_eq(back.full_name(), "Ada Vance")

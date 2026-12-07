@@ -1,0 +1,133 @@
+extends GutTest
+## RelationshipSystem, Family and Relationship.
+
+var people: People
+var state: GameState
+var system: RelationshipSystem
+
+
+func before_each():
+	people = People.new()
+	people.load_names("res://data/names.json")
+	state = GameState.new_life(3, 2000)
+	state.player.first_name = "Kai"
+	state.player.last_name = "Ferris"
+	system = RelationshipSystem.new(people)
+
+
+func _add(kind: String, age: int, closeness := 50, gender := "female") -> Relationship:
+	var c := people.make(state, gender, age)
+	return state.add_relation(Relationship.create(c, kind, closeness, state.player.age))
+
+
+func test_relationship_round_trip():
+	var r := _add("friend", 20, 42)
+	r.interactions_this_year = 2
+	var back := Relationship.from_dict(JSON.parse_string(JSON.stringify(r.to_dict(), "", true, true)))
+	assert_eq(back.to_dict(), r.to_dict())
+
+
+func test_titles():
+	assert_eq(_add("mother", 40).title(), "Mom")
+	assert_eq(_add("spouse", 30, 50, "male").title(), "Husband")
+	assert_eq(_add("sibling", 10, 50, "female").title(), "Sister")
+
+
+func test_people_make_grows_to_age():
+	var adult := people.make(state, "male", 30)
+	var baby := people.make(state, "male", 0)
+	assert_eq(adult.age, 30)
+	assert_gt(adult.get_attr("strength") + adult.get_attr("logic"), baby.get_attr("strength") + baby.get_attr("logic"))
+	assert_ne(adult.id, baby.id)
+
+
+func test_yearly_aging_decay_and_reset():
+	var friend := _add("friend", 20, 50)
+	friend.interactions_this_year = 3
+	system.on_year(state)
+	assert_eq(friend.person.age, 21)
+	assert_eq(friend.closeness, 50 - RelationshipSystem.DECAY["friend"])
+	assert_eq(friend.interactions_this_year, 0)
+
+
+func test_faded_friend_is_dropped():
+	var friend := _add("friend", 20, 1)
+	system.on_year(state)
+	assert_false(friend in state.relations)
+	assert_string_contains(state.life_log[-1]["text"], "drifted apart")
+
+
+func test_npc_death_is_logged():
+	var gp := _add("grandmother", 99, 80)
+	gp.person.set_stat("health", 0)
+	system.on_year(state)
+	assert_false(gp.is_alive())
+	assert_string_contains(state.life_log[-1]["text"], "My grandma")
+
+
+func test_younger_siblings_can_be_born():
+	_add("mother", 25)
+	_add("father", 27, 50, "male")
+	for i in 40:
+		system.on_year(state)
+		state.player.age = mini(state.player.age + 1, 10)
+	var sibs := state.living(["sibling"])
+	assert_between(sibs.size(), 1, RelationshipSystem.MAX_SIBLINGS)
+
+
+func test_affair_discovery_can_end_marriage():
+	state.player.money = 1000
+	var spouse := _add("spouse", 30, 30, "male")
+	_add("affair", 28, 50)
+	for i in 50:
+		if spouse.kind != "spouse":
+			break
+		system.on_year(state)
+	assert_eq(spouse.kind, "ex")
+	assert_lte(state.player.money, 500)
+
+
+func test_divorce_splits_money():
+	state.player.money = 1001
+	var spouse := _add("spouse", 30)
+	Family.divorce(state, spouse)
+	assert_eq(spouse.kind, "ex")
+	assert_eq(state.player.money, 501)
+
+
+func test_divorce_with_debt_keeps_debt():
+	state.player.money = -400
+	Family.divorce(state, _add("spouse", 30))
+	assert_eq(state.player.money, -400)
+
+
+func test_baby_chance():
+	state.player.gender = "male"
+	state.player.age = 30
+	assert_almost_eq(Family.baby_chance(state, _add("spouse", 28)), 0.5, 0.001)
+	assert_almost_eq(Family.baby_chance(state, _add("spouse", 50)), 0.0, 0.001)
+	assert_eq(Family.baby_chance(state, _add("spouse", 28, 50, "male")), 0.0, "needs adoption")
+	state.player.age = 15
+	assert_eq(Family.baby_chance(state, _add("partner", 15)), 0.0, "too young")
+
+
+func test_try_for_baby_eventually_has_child():
+	state.player.gender = "male"
+	state.player.age = 25
+	var spouse := _add("spouse", 25)
+	for i in 30:
+		Family.try_for_baby(state, people, spouse)
+	var kids := state.living(["child"])
+	assert_gt(kids.size(), 0)
+	assert_eq(kids[0].person.age, 0)
+	assert_eq(kids[0].person.last_name, state.player.last_name)
+
+
+func test_adopt_costs_money():
+	state.player.age = 30
+	state.player.money = Family.ADOPTION_COST
+	assert_true(Family.can_adopt(state))
+	Family.adopt(state, people)
+	assert_eq(state.player.money, 0)
+	assert_eq(state.living(["child"]).size(), 1)
+	assert_false(Family.can_adopt(state))

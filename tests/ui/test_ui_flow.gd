@@ -74,3 +74,66 @@ func test_continue_restores_life():
 		assert_eq((_screen(main2).get_node("%NameLabel") as Label).text, name)
 	else:
 		pass_test("life ended early; nothing to continue")
+
+
+func _modal(life: LifeScreen) -> EventModal:
+	return life.get_node("%EventModal") as EventModal
+
+
+func _modal_buttons(life: LifeScreen) -> Array[Node]:
+	return _modal(life).get_node("%Choices").get_children()
+
+
+func _start_life_without_pending(main: Control) -> LifeScreen:
+	_press(_screen(main), "NewLifeButton")
+	var life := _screen(main) as LifeScreen
+	while _modal(life).visible:
+		(_modal_buttons(life)[0] as Button).pressed.emit()
+	return life
+
+
+func test_people_tab_interaction_returns_to_person():
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 10  # newborns can't interact yet
+	_press(life, "PeopleTab")
+	assert_true(life.get_node("%PeoplePage").visible)
+	var mom := GameManager.session.state.living(["mother"])[0]
+	var before := mom.closeness
+	life.person_selected.emit(mom.person.id)
+	assert_true(_modal(life).visible)
+	assert_string_contains((_modal(life).get_node("%Text") as Label).text, mom.person.first_name)
+	var buttons := _modal_buttons(life)
+	assert_eq((buttons[0] as Button).text, "Spend time together")
+	assert_eq((buttons[-1] as Button).text, "Close")
+	(buttons[0] as Button).pressed.emit()  # spend time
+	assert_gt(mom.closeness, before - 1)
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK on the result
+	assert_true(_modal(life).visible, "person sheet reopens")
+	(_modal_buttons(life)[-1] as Button).pressed.emit()  # Close
+	assert_false(_modal(life).visible)
+
+
+func test_people_page_lists_family():
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var rows := 0
+	for child in life.get_node("%PeoplePage").get_node("%List").get_children():
+		if child is HBoxContainer:
+			rows += 1
+	assert_eq(rows, GameManager.session.state.relations.size())
+
+
+func test_activity_meet_people():
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 20
+	life.show_state(GameManager.session.state)
+	var log_size := GameManager.session.state.life_log.size()
+	life.activity_selected.emit("meet")
+	var buttons := _modal_buttons(life)
+	assert_eq((buttons[-1] as Button).text, "Cancel")
+	(buttons[0] as Button).pressed.emit()
+	assert_eq(GameManager.session.state.life_log.size(), log_size + 1, "result logged")
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
+	assert_false(_modal(life).visible)
