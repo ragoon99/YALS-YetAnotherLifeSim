@@ -9,3 +9,6 @@ export_presets.cfg
 
 # OS
 .DS_Store
+
+# Local plan
+PLAN.md

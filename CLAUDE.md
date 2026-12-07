@@ -36,4 +36,4 @@ and [Best practices](https://docs.godotengine.org/en/stable/tutorials/best_pract
   Control containers and a shared Theme, not hard-coded positions.
 
 ## Plan
-- Full design and roadmap: `.claude/notes/life-sim-plan.md`. Progress notes: `.claude/notes/life-sim.md` (both gitignored).
+- Design and roadmap: `PLAN.md` (keep the roadmap status current). Progress notes: `.claude/notes/life-sim.md`. Both are gitignored.
