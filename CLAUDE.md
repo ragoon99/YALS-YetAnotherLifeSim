@@ -14,6 +14,3 @@
 
 ## Plan
 - Full design and roadmap: `.claude/notes/life-sim-plan.md`. Progress notes: `.claude/notes/life-sim.md` (both gitignored).
-
-## Git
-- Commit messages must not include a `Co-Authored-By` line or any other AI/co-author attribution.

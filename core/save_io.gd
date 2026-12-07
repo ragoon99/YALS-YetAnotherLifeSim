@@ -1,0 +1,50 @@
+class_name SaveIO
+extends RefCounted
+## Reads/writes GameState as versioned JSON. Older saves are upgraded via MIGRATIONS.
+
+## from_version -> Callable(Dictionary) -> Dictionary returning data at from_version + 1.
+## Add an entry here whenever GameState.SAVE_VERSION is bumped.
+const MIGRATIONS: Dictionary = {}
+
+
+static func save(state: GameState, path: String) -> Error:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	# Write to a temp file then rename, so a crash mid-write can't corrupt the save.
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_string(JSON.stringify(state.to_dict(), "\t"))
+	f.close()
+	return DirAccess.rename_absolute(tmp, path)
+
+
+## Returns null if the file is missing, unreadable, or from a newer version.
+static func load_state(path: String) -> GameState:
+	if not FileAccess.file_exists(path):
+		return null
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK \
+			or typeof(json.data) != TYPE_DICTIONARY:
+		push_error("SaveIO: corrupt save at %s (%s)" % [path, json.get_error_message()])
+		return null
+	var data: Variant = json.data
+	data = migrate(data)
+	if data == null:
+		return null
+	return GameState.from_dict(data)
+
+
+static func migrate(data: Dictionary) -> Variant:
+	var v := int(data.get("version", 1))
+	if v > GameState.SAVE_VERSION:
+		push_error("SaveIO: save version %d is newer than game (%d)" % [v, GameState.SAVE_VERSION])
+		return null
+	while v < GameState.SAVE_VERSION:
+		if not MIGRATIONS.has(v):
+			push_error("SaveIO: no migration from version %d" % v)
+			return null
+		data = MIGRATIONS[v].call(data)
+		v += 1
+		data["version"] = v
+	return data

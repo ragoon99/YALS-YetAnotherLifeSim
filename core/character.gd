@@ -1,0 +1,89 @@
+class_name LifeCharacter
+extends RefCounted
+## A person: the player or an NPC. Plain data plus clamped stat/attribute setters.
+
+var id: int = 0
+var first_name: String = ""
+var last_name: String = ""
+var gender: String = ""
+var age: int = 0
+var alive: bool = true
+var country: String = ""
+var money: int = 0
+var stats: Dictionary = {}
+var attributes: Dictionary = {}
+var traits: Array[String] = []
+var flags: Dictionary = {}
+
+
+func _init() -> void:
+	for s in LifeConst.BASIC_STATS:
+		stats[s] = 50
+	for a in LifeConst.ATTRIBUTES:
+		attributes[a] = 10
+
+
+func full_name() -> String:
+	return ("%s %s" % [first_name, last_name]).strip_edges()
+
+
+func get_stat(key: String) -> int:
+	assert(stats.has(key), "unknown stat: " + key)
+	return stats[key]
+
+
+func set_stat(key: String, value: int) -> void:
+	assert(stats.has(key), "unknown stat: " + key)
+	stats[key] = clampi(value, LifeConst.STAT_MIN, LifeConst.STAT_MAX)
+
+
+func add_stat(key: String, delta: int) -> void:
+	set_stat(key, get_stat(key) + delta)
+
+
+func get_attr(key: String) -> int:
+	assert(attributes.has(key), "unknown attribute: " + key)
+	return attributes[key]
+
+
+func set_attr(key: String, value: int) -> void:
+	assert(attributes.has(key), "unknown attribute: " + key)
+	attributes[key] = clampi(value, LifeConst.STAT_MIN, LifeConst.STAT_MAX)
+
+
+func add_attr(key: String, delta: int) -> void:
+	set_attr(key, get_attr(key) + delta)
+
+
+func has_flag(key: String) -> bool:
+	return flags.has(key)
+
+
+func to_dict() -> Dictionary:
+	return {
+		"id": id, "first_name": first_name, "last_name": last_name, "gender": gender,
+		"age": age, "alive": alive, "country": country, "money": money,
+		"stats": stats.duplicate(), "attributes": attributes.duplicate(),
+		"traits": traits.duplicate(), "flags": flags.duplicate(true),
+	}
+
+
+# JSON turns ints into floats, so numeric fields are cast back to int here.
+static func from_dict(d: Dictionary) -> LifeCharacter:
+	var c := LifeCharacter.new()
+	c.id = int(d.get("id", 0))
+	c.first_name = d.get("first_name", "")
+	c.last_name = d.get("last_name", "")
+	c.gender = d.get("gender", "")
+	c.age = int(d.get("age", 0))
+	c.alive = d.get("alive", true)
+	c.country = d.get("country", "")
+	c.money = int(d.get("money", 0))
+	for k in d.get("stats", {}):
+		c.stats[k] = int(d["stats"][k])
+	for k in d.get("attributes", {}):
+		c.attributes[k] = int(d["attributes"][k])
+	for t in d.get("traits", []):
+		c.traits.append(String(t))
+	c.flags = d.get("flags", {}).duplicate(true)
+	return c
