@@ -1,0 +1,85 @@
+{
+	"events": [
+		{
+			"id": "school_dance",
+			"when": "age >= 13 and age <= 17",
+			"text": "The school dance is tonight. My crush is standing alone by the snack table.",
+			"choices": [
+				{"label": "Ask them to dance", "check": {"attr": "charisma", "dc": 30},
+					"success": {"text": "We danced badly but together. Best night of my life (so far).", "effects": [{"stat": "happiness", "add": 10}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "They said 'maybe later'. Later never came. Neither did my appetite.", "effects": [{"stat": "happiness", "add": -8}]}},
+				{"label": "Guard the snacks", "text": "I ate eleven mini pizzas. No regrets. Some heartburn.", "effects": [{"stat": "health", "add": -1}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "tryouts",
+			"when": "age >= 13 and age <= 17 and not has_flag('on_team')",
+			"text": "Sports tryouts are this week.",
+			"choices": [
+				{"label": "Go all out", "check": {"attr": "endurance", "dc": 30},
+					"success": {"text": "I made the team! The coach yells at me now, which apparently means he cares.", "effects": [{"flag": "on_team"}, {"xp": "endurance", "amount": 4}, {"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I passed out during warm-ups. Warm-ups!", "effects": [{"stat": "happiness", "add": -6}, {"xp": "endurance", "amount": 1}]}},
+				{"label": "Skip it", "text": "I watched from the bleachers and gave everyone a score.", "effects": [{"xp": "perception", "amount": 1}]}
+			]
+		},
+		{
+			"id": "team_season",
+			"when": "has_flag('on_team') and age <= 18",
+			"weight": 8,
+			"cooldown": 1,
+			"text": "Another season with the team. My legs have filed a complaint.",
+			"effects": [{"xp": "endurance", "amount": 3}, {"xp": "agility", "amount": 3}, {"stat": "health", "add": 2}]
+		},
+		{
+			"id": "cheat_exam",
+			"when": "age >= 13 and age <= 18",
+			"text": "A classmate is selling the answers to the final exam.",
+			"choices": [
+				{"label": "Buy the answers", "chance": 0.6,
+					"success": {"text": "I aced the exam. My conscience got a C-.", "effects": [{"money": -20}, {"stat": "smarts", "add": 1}, {"flag": "cheater"}]},
+					"fail": {"text": "The answers were for a different exam. I failed AND paid for it.", "effects": [{"money": -20}, {"stat": "smarts", "add": -3}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Study instead", "check": {"attr": "willpower", "dc": 30},
+					"success": {"text": "I studied hard and passed with honor and caffeine.", "effects": [{"stat": "smarts", "add": 4}, {"xp": "logic", "amount": 3}, {"xp": "willpower", "amount": 2}]},
+					"fail": {"text": "I fell asleep on my textbook. I now know chapter 4 by face imprint only.", "effects": [{"stat": "smarts", "add": -1}]}},
+				{"label": "Report the seller", "text": "The seller got suspended. I am now feared and slightly respected.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "garage_band",
+			"when": "age >= 14 and age <= 19",
+			"text": "Some friends want me to join their garage band, Existential Toast.",
+			"choices": [
+				{"label": "Join on keytar", "check": {"attr": "creativity", "dc": 30},
+					"success": {"text": "Our first gig had 14 people. Two of them weren't our parents.", "effects": [{"xp": "creativity", "amount": 4}, {"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 7}, {"flag": "was_in_band"}]},
+					"fail": {"text": "The band broke up over 'creative differences' (me).", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Become their manager", "text": "I negotiated a gig at a laundromat. Paid in quarters.", "effects": [{"money": 15}, {"xp": "charisma", "amount": 2}]}
+			]
+		},
+		{
+			"id": "first_job_offer",
+			"when": "age >= 15 and age <= 18",
+			"once": true,
+			"text": "The local burger place is hiring teenagers who can survive a deep fryer.",
+			"choices": [
+				{"label": "Take the job", "text": "I smell like fries now. Permanently. But I'm rich (by teen standards).", "effects": [{"money": 900}, {"xp": "endurance", "amount": 2}, {"stat": "happiness", "add": -2}]},
+				{"label": "Focus on school", "text": "I chose knowledge over nuggets.", "effects": [{"stat": "smarts", "add": 2}]}
+			]
+		},
+		{
+			"id": "growth_spurt",
+			"when": "age >= 12 and age <= 15",
+			"once": true,
+			"weight": 8,
+			"text": "I grew four inches in one summer. My jeans are now shorts.",
+			"effects": [{"stat": "looks", "add": 3}, {"xp": "strength", "amount": 2}]
+		},
+		{
+			"id": "acne",
+			"when": "age >= 13 and age <= 17",
+			"once": true,
+			"weight": 6,
+			"text": "A pimple the size of a small moon appeared on picture day.",
+			"effects": [{"stat": "looks", "add": -2}, {"stat": "happiness", "add": -3}]
+		}
+	]
+}

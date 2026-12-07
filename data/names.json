@@ -1,0 +1,7 @@
+{
+	"first": {
+		"female": ["Ava", "Mia", "Zoe", "Nora", "Ivy", "Lena", "Maya", "Ruby", "Iris", "Clara", "Hana", "Priya", "Sofia", "Amara", "Leah", "Tess"],
+		"male": ["Leo", "Max", "Eli", "Owen", "Kai", "Noah", "Ravi", "Theo", "Felix", "Jonah", "Mateo", "Omar", "Hugo", "Ezra", "Finn", "Arlo"]
+	},
+	"last": ["Hart", "Okafor", "Lindqvist", "Moreno", "Patel", "Brennan", "Castillo", "Nakamura", "Whitlock", "Duarte", "Kowalski", "Ferris", "Achebe", "Sato", "Holloway", "Reyes", "Quinn", "Varga", "Mbeki", "Larkin"]
+}

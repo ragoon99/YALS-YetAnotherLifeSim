@@ -5,6 +5,11 @@ config_version=5
 
 config/name="Many Lives"
 config/features=PackedStringArray("4.7", "Mobile")
+run/main_scene="res://ui/main.tscn"
+
+[autoload]
+
+GameManager="*res://autoload/game_manager.gd"
 
 [display]
 
@@ -12,6 +17,10 @@ window/size/viewport_width=720
 window/size/viewport_height=1280
 window/handheld/orientation=1
 window/stretch/mode="canvas_items"
+
+[gui]
+
+theme/custom="res://ui/theme.tres"
 
 [editor_plugins]
 

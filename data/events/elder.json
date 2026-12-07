@@ -1,0 +1,57 @@
+{
+	"events": [
+		{
+			"id": "reading_glasses",
+			"when": "age >= 45 and age <= 60",
+			"once": true,
+			"weight": 8,
+			"text": "I can no longer read menus without holding them at arm's length. I got reading glasses.",
+			"effects": [{"money": -80}, {"stat": "looks", "add": -1}]
+		},
+		{
+			"id": "back_pain",
+			"when": "age >= 40",
+			"weight": 6,
+			"text": "I hurt my back picking up a sock.",
+			"choices": [
+				{"label": "Start yoga", "text": "I can touch my toes again. We are reunited.", "effects": [{"money": -200}, {"xp": "agility", "amount": 3}, {"stat": "health", "add": 3}]},
+				{"label": "Complain about it", "text": "I told everyone about my back. Several times. Each.", "effects": [{"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "crossword_champion",
+			"when": "age >= 55",
+			"text": "The neighborhood crossword tournament is this weekend.",
+			"choices": [
+				{"label": "Compete", "check": {"attr": "logic", "dc": 40},
+					"success": {"text": "I won! The trophy is a pencil glued to a rock.", "effects": [{"stat": "happiness", "add": 7}, {"xp": "logic", "amount": 3}]},
+					"fail": {"text": "I lost to a 9-year-old. She was very gracious about it.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "logic", "amount": 1}]}},
+				{"label": "Heckle from the sidelines", "text": "I was escorted out for shouting 'seven letters, starts with Q!'", "effects": [{"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "health_scare",
+			"when": "age >= 50",
+			"weight": 6,
+			"text": "My doctor wants to run 'a few tests'. Doctors never want just a few.",
+			"choices": [
+				{"label": "Get the tests", "text": "Caught it early. My doctor high-fived me, which felt unprofessional.", "effects": [{"money": -1500}, {"stat": "health", "add": 6}]},
+				{"label": "Ignore it", "chance": 0.6,
+					"success": {"text": "It was nothing. I feel smug.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "It was not nothing.", "effects": [{"stat": "health", "add": -15}]}}
+			]
+		},
+		{
+			"id": "memoir",
+			"when": "age >= 60",
+			"once": true,
+			"text": "I've decided my life story deserves a book.",
+			"choices": [
+				{"label": "Write the memoir", "check": {"attr": "creativity", "dc": 45},
+					"success": {"text": "My memoir sold 2,000 copies. My mother bought 400.", "effects": [{"money": 6000}, {"stat": "happiness", "add": 8}]},
+					"fail": {"text": "I wrote three pages, then a grocery list. The list was better.", "effects": [{"stat": "happiness", "add": -2}]}},
+				{"label": "Tell stories at dinner instead", "text": "My family has heard the fishing story 41 times now.", "effects": [{"xp": "charisma", "amount": 2}]}
+			]
+		}
+	]
+}

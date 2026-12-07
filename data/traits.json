@@ -1,0 +1,12 @@
+{
+	"traits": [
+		{"id": "ambitious", "name": "Ambitious", "potential": {"willpower": 8, "logic": 3}},
+		{"id": "lazy", "name": "Lazy", "potential": {"willpower": -10, "endurance": -4}},
+		{"id": "charming", "name": "Charming", "potential": {"charisma": 10}},
+		{"id": "hothead", "name": "Hothead", "potential": {"strength": 5, "willpower": -5, "charisma": -3}},
+		{"id": "dreamer", "name": "Dreamer", "potential": {"creativity": 10, "perception": -3}},
+		{"id": "nerd", "name": "Nerd", "potential": {"logic": 10, "strength": -4}},
+		{"id": "athletic", "name": "Athletic", "potential": {"agility": 6, "endurance": 6}},
+		{"id": "observant", "name": "Observant", "potential": {"perception": 10}}
+	]
+}

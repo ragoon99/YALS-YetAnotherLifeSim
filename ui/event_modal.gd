@@ -1,0 +1,40 @@
+class_name EventModal
+extends Control
+## Overlay that shows an event with its choices, then the outcome.
+
+signal choice_selected(index: int)
+signal dismissed
+
+@onready var _text: Label = %Text
+@onready var _choices: VBoxContainer = %Choices
+
+
+func show_event(text: String, labels: Array[String]) -> void:
+	_text.text = text
+	_clear_choices()
+	for i in labels.size():
+		_add_button(labels[i], choice_selected.emit.bind(i))
+	show()
+
+
+## tag: "" for plain choices, otherwise e.g. "Success!" / "Failed".
+func show_result(text: String, tag: String) -> void:
+	_text.text = text if tag.is_empty() else "%s\n\n%s" % [tag, text]
+	_clear_choices()
+	_add_button("OK", dismissed.emit)
+	show()
+
+
+func _add_button(label: String, on_pressed: Callable) -> void:
+	var button := Button.new()
+	button.text = label
+	button.custom_minimum_size.y = 88
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.pressed.connect(on_pressed)
+	_choices.add_child(button)
+
+
+func _clear_choices() -> void:
+	for child in _choices.get_children():
+		_choices.remove_child(child)
+		child.queue_free()

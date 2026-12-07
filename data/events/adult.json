@@ -1,0 +1,109 @@
+{
+	"events": [
+		{
+			"id": "gym_membership",
+			"when": "age >= 18 and age <= 60",
+			"text": "A gym near me is offering a 'new year, new you' membership.",
+			"choices": [
+				{"label": "Sign up and actually go", "check": {"attr": "willpower", "dc": 35},
+					"success": {"text": "I went every week. My mirror is starting to flirt with me.", "effects": [{"money": -300}, {"xp": "strength", "amount": 5}, {"xp": "endurance", "amount": 5}, {"stat": "health", "add": 5}, {"stat": "looks", "add": 2}]},
+					"fail": {"text": "I went twice. The gym thanks me for my donation.", "effects": [{"money": -300}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Run in the park for free", "text": "I jogged twice a week and got chased by a goose once.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "health", "add": 3}]},
+				{"label": "Stay on the couch", "text": "My couch and I have never been closer.", "effects": [{"stat": "health", "add": -2}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "night_class",
+			"when": "age >= 18 and age <= 65",
+			"text": "The community college is offering night classes.",
+			"choices": [
+				{"label": "Learn to code", "text": "I wrote 'Hello World' and the world did not reply. Still, progress.", "effects": [{"money": -400}, {"xp": "logic", "amount": 5}, {"stat": "smarts", "add": 3}]},
+				{"label": "Take a painting class", "text": "I painted a bowl of fruit. The teacher called it 'brave'.", "effects": [{"money": -250}, {"xp": "creativity", "amount": 5}, {"stat": "happiness", "add": 3}]},
+				{"label": "Take public speaking", "text": "I gave a speech without fainting. Personal best.", "effects": [{"money": -250}, {"xp": "charisma", "amount": 5}]},
+				{"label": "Skip it", "text": "I decided my brain is full.", "effects": []}
+			]
+		},
+		{
+			"id": "lottery_ticket",
+			"when": "age >= 18",
+			"weight": 6,
+			"text": "A gas station clerk insists today is my lucky day and offers me a lottery ticket.",
+			"choices": [
+				{"label": "Buy one", "chance": 0.08,
+					"success": {"text": "I won $5,000! The clerk now claims to be my financial advisor.", "effects": [{"money": 5000}, {"stat": "happiness", "add": 10}]},
+					"fail": {"text": "I lost. The clerk said tomorrow is also my lucky day.", "effects": [{"money": -5}]}},
+				{"label": "Decline", "text": "I kept my $5. The clerk looked personally offended.", "effects": []}
+			]
+		},
+		{
+			"id": "wallet_found",
+			"when": "age >= 16",
+			"text": "I found a wallet on the sidewalk with $300 inside.",
+			"choices": [
+				{"label": "Return it", "text": "The owner cried and hugged me. Karma owes me one.", "effects": [{"stat": "happiness", "add": 6}, {"flag": "good_samaritan"}]},
+				{"label": "Keep the cash", "chance": 0.85,
+					"success": {"text": "I kept the cash. My conscience is sending me passive-aggressive thoughts.", "effects": [{"money": 300}, {"stat": "happiness", "add": -2}]},
+					"fail": {"text": "A security camera caught me. I paid it back plus 'emotional damages'.", "effects": [{"money": -200}, {"stat": "happiness", "add": -8}]}}
+			]
+		},
+		{
+			"id": "pickpocket_attempt",
+			"when": "age >= 18",
+			"text": "Someone on a crowded train is reaching for my bag.",
+			"choices": [
+				{"label": "Grab their wrist", "check": {"attr": "perception", "dc": 35},
+					"success": {"text": "I caught them mid-grab. The whole train applauded.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "I grabbed the wrong wrist. That was a very confused grandmother.", "effects": [{"money": -150}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Pretend I didn't notice", "text": "My bag is lighter now. So is my faith in humanity.", "effects": [{"money": -150}]}
+			]
+		},
+		{
+			"id": "viral_post",
+			"when": "age >= 16 and age <= 70",
+			"weight": 6,
+			"text": "A joke I posted online is going viral.",
+			"choices": [
+				{"label": "Post a follow-up", "check": {"attr": "creativity", "dc": 40},
+					"success": {"text": "Lightning struck twice. I am briefly internet-famous.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "charisma", "amount": 3}, {"money": 250}]},
+					"fail": {"text": "The follow-up flopped. The internet has moved on to a cat on a skateboard.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Delete everything and go outside", "text": "I touched grass. It was fine.", "effects": [{"stat": "health", "add": 1}, {"xp": "willpower", "amount": 2}]}
+			]
+		},
+		{
+			"id": "skydiving",
+			"when": "age >= 18 and age <= 70",
+			"weight": 5,
+			"text": "A friend bought us skydiving vouchers.",
+			"choices": [
+				{"label": "Jump", "chance": 0.995,
+					"success": {"text": "I jumped out of a perfectly good airplane and loved it.", "effects": [{"stat": "happiness", "add": 10}, {"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "The parachute had other plans.", "effects": [{"die": "a skydiving accident"}]}},
+				{"label": "Hold my friend's sandwich", "text": "I held the sandwich. It was a good sandwich.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "burnout",
+			"when": "age >= 22 and age <= 60 and stat('happiness') < 40",
+			"weight": 7,
+			"text": "I'm exhausted. Everything feels gray, including my lunch.",
+			"choices": [
+				{"label": "Take a vacation", "text": "I went somewhere with no Wi-Fi. I am a new person.", "effects": [{"money": -1200}, {"stat": "happiness", "add": 12}]},
+				{"label": "See a therapist", "text": "Turns out talking about feelings helps. Who knew?", "effects": [{"money": -600}, {"stat": "happiness", "add": 8}, {"xp": "willpower", "amount": 3}]},
+				{"label": "Push through", "check": {"attr": "willpower", "dc": 50},
+					"success": {"text": "I powered through on spite and coffee.", "effects": [{"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "I did not push through. I pushed into a wall.", "effects": [{"stat": "health", "add": -6}, {"stat": "happiness", "add": -6}]}}
+			]
+		},
+		{
+			"id": "side_hustle",
+			"when": "age >= 20 and age <= 65",
+			"text": "I have an idea for a side hustle: artisanal ice cubes.",
+			"choices": [
+				{"label": "Go for it", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "People paid $9 per ice cube. I don't understand it either.", "effects": [{"money": 4000}, {"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "My inventory melted. Literally.", "effects": [{"money": -800}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Keep it as a shower thought", "text": "The idea lives on in my heart, frozen.", "effects": []}
+			]
+		}
+	]
+}

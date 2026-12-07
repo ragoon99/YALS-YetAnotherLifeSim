@@ -11,6 +11,8 @@
 - Tests (GUT 9.7.1, config in `.gutconfig.json`):
   `/home/ragoon/App/godot472b4.x86_64 --headless --path . -s addons/gut/gut_cmdln.gd`
   - Single test file: append `-gselect=test_name.gd`. Single test: `-gunit_test_name=test_func`.
+- Content lint (exit 1 on problems): `... --headless --path . -s tools/lint_content.gd`
+- Balance simulation: `... --headless --path . -s tools/simulate.gd -- --lives 1000 --seed 1`
 
 ## Godot guidelines
 Follow the official Godot docs (stable):

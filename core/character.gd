@@ -12,6 +12,8 @@ var country: String = ""
 var money: int = 0
 var stats: Dictionary = {}
 var attributes: Dictionary = {}
+var potentials: Dictionary = {}  # genetic ceiling per attribute; drives growth rate
+var attr_progress: Dictionary = {}  # fractional XP carried between whole points
 var traits: Array[String] = []
 var flags: Dictionary = {}
 
@@ -21,6 +23,8 @@ func _init() -> void:
 		stats[s] = 50
 	for a in LifeConst.ATTRIBUTES:
 		attributes[a] = 10
+		potentials[a] = 50
+		attr_progress[a] = 0.0
 
 
 func full_name() -> String:
@@ -64,6 +68,7 @@ func to_dict() -> Dictionary:
 		"id": id, "first_name": first_name, "last_name": last_name, "gender": gender,
 		"age": age, "alive": alive, "country": country, "money": money,
 		"stats": stats.duplicate(), "attributes": attributes.duplicate(),
+		"potentials": potentials.duplicate(), "attr_progress": attr_progress.duplicate(),
 		"traits": traits.duplicate(), "flags": flags.duplicate(true),
 	}
 
@@ -83,6 +88,10 @@ static func from_dict(d: Dictionary) -> LifeCharacter:
 		c.stats[k] = int(d["stats"][k])
 	for k in d.get("attributes", {}):
 		c.attributes[k] = int(d["attributes"][k])
+	for k in d.get("potentials", {}):
+		c.potentials[k] = int(d["potentials"][k])
+	for k in d.get("attr_progress", {}):
+		c.attr_progress[k] = float(d["attr_progress"][k])
 	for t in d.get("traits", []):
 		c.traits.append(String(t))
 	c.flags = d.get("flags", {}).duplicate(true)

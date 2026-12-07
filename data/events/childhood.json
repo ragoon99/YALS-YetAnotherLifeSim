@@ -1,0 +1,105 @@
+{
+	"events": [
+		{
+			"id": "first_word",
+			"when": "age == 1",
+			"once": true,
+			"text": "My first word was \"no\". My parents saw it as a sign of leadership.",
+			"effects": [{"stat": "happiness", "add": 3}, {"xp": "charisma", "amount": 2}]
+		},
+		{
+			"id": "crayon_wall",
+			"when": "age >= 2 and age <= 5",
+			"text": "I found a box of crayons and a very large, very white wall.",
+			"choices": [
+				{"label": "Create a masterpiece", "text": "My mural was confiscated by the authorities (my mom). Art is suffering.", "effects": [{"xp": "creativity", "amount": 4}, {"stat": "happiness", "add": 4}]},
+				{"label": "Draw on paper like a civilized toddler", "text": "I drew a horse. It looked like a potato. Everyone clapped anyway.", "effects": [{"xp": "creativity", "amount": 2}]}
+			]
+		},
+		{
+			"id": "tall_tree",
+			"when": "age >= 6 and age <= 11",
+			"text": "The neighborhood kids dared me to climb the tallest tree on the block.",
+			"choices": [
+				{"label": "Climb it", "check": {"attr": "agility", "dc": 20},
+					"success": {"text": "I reached the top and briefly ruled the neighborhood.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "agility", "amount": 3}]},
+					"fail": {"text": "I fell out of the tree and hit every branch on the way down.", "effects": [{"stat": "health", "add": -12}, {"flag": "broke_arm"}]}},
+				{"label": "Say trees are for squirrels", "text": "The kids called me a chicken. I am at peace with my choices.", "effects": [{"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "lemonade_stand",
+			"when": "age >= 7 and age <= 12",
+			"text": "I opened a lemonade stand. Business plan: sugar, water, charm.",
+			"choices": [
+				{"label": "Charm the neighbors", "check": {"attr": "charisma", "dc": 20},
+					"success": {"text": "I sold out by noon and learned the joy of profit margins.", "effects": [{"money": 40}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "I sold one cup. To my dad. He wanted a refund.", "effects": [{"money": 1}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Add a secret ingredient", "chance": 0.5,
+					"success": {"text": "My mystery lemonade became a local legend.", "effects": [{"money": 60}, {"xp": "creativity", "amount": 3}]},
+					"fail": {"text": "The secret ingredient was salt. The health inspector was a 9-year-old named Doug, and he shut me down.", "effects": [{"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "spelling_bee",
+			"when": "age >= 8 and age <= 12",
+			"text": "I made it to the final round of the school spelling bee. The word was 'onomatopoeia'.",
+			"choices": [
+				{"label": "Sound it out confidently", "check": {"attr": "logic", "dc": 25},
+					"success": {"text": "I spelled it perfectly and got a trophy shaped like a bee.", "effects": [{"stat": "smarts", "add": 4}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I spelled it 'a-n-a-m-a-t-o-p-e-a'. The crowd made a noise that sounded like disappointment.", "effects": [{"stat": "happiness", "add": -5}]}},
+				{"label": "Fake a sneeze and leave", "text": "My sneeze performance was critically acclaimed.", "effects": [{"xp": "creativity", "amount": 2}]}
+			]
+		},
+		{
+			"id": "bully_lunch",
+			"when": "age >= 7 and age <= 13",
+			"text": "A bigger kid demanded my lunch money.",
+			"choices": [
+				{"label": "Stand my ground", "check": {"attr": "strength", "dc": 25},
+					"success": {"text": "The bully backed off. My lunch money and my dignity survived.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "I lost the lunch money AND the argument. Mostly the argument.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Talk my way out", "check": {"attr": "charisma", "dc": 25},
+					"success": {"text": "I convinced the bully that my lunch money was cursed. It worked.", "effects": [{"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "My speech was moving. The bully still took the money.", "effects": [{"money": -5}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Hand it over", "text": "I paid the toll. Taxes start early.", "effects": [{"money": -5}, {"stat": "happiness", "add": -4}]}
+			]
+		},
+		{
+			"id": "science_fair",
+			"when": "age >= 9 and age <= 13",
+			"text": "The science fair is next week.",
+			"choices": [
+				{"label": "Build a volcano (a classic)", "text": "My volcano erupted on cue. So did the judge's coffee.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 2}]},
+				{"label": "Attempt cold fusion", "check": {"attr": "logic", "dc": 35},
+					"success": {"text": "It didn't work, but my teacher said 'huh, interesting', which basically means I won.", "effects": [{"xp": "logic", "amount": 5}, {"stat": "smarts", "add": 5}]},
+					"fail": {"text": "My project was a jar of tap water labeled 'FUSION (PENDING)'.", "effects": [{"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "stray_kitten",
+			"when": "age >= 5 and age <= 12",
+			"weight": 6,
+			"text": "A stray kitten followed me home and stared at me like it paid rent.",
+			"effects": [{"stat": "happiness", "add": 6}, {"xp": "perception", "amount": 1}]
+		},
+		{
+			"id": "piano_lessons",
+			"when": "age >= 6 and age <= 12",
+			"once": true,
+			"text": "My parents signed me up for piano lessons.",
+			"choices": [
+				{"label": "Practice every day", "text": "I can now play 'Chopsticks' at a professional level.", "effects": [{"xp": "creativity", "amount": 4}, {"xp": "willpower", "amount": 3}, {"flag": "plays_piano"}]},
+				{"label": "Hide under the bed during lessons", "text": "The piano teacher quit. I was declared the winner.", "effects": [{"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "chickenpox",
+			"when": "age >= 3 and age <= 10",
+			"once": true,
+			"weight": 5,
+			"text": "I got chickenpox and looked like a connect-the-dots puzzle for two weeks.",
+			"effects": [{"stat": "health", "add": -5}, {"stat": "looks", "add": -1}]
+		}
+	]
+}
