@@ -85,15 +85,13 @@ static func from_dict(d: Dictionary) -> LifeCharacter:
 	c.alive = d.get("alive", true)
 	c.country = d.get("country", "")
 	c.money = int(d.get("money", 0))
-	for k in d.get("stats", {}):
-		c.stats[k] = int(d["stats"][k])
-	for k in d.get("attributes", {}):
-		c.attributes[k] = int(d["attributes"][k])
-	for k in d.get("potentials", {}):
-		c.potentials[k] = int(d["potentials"][k])
-	for k in d.get("attr_progress", {}):
-		c.attr_progress[k] = int(d["attr_progress"][k])
-	for t in d.get("traits", []):
+	c.stats.merge(DataLoader.int_values(d.get("stats", {})), true)
+	c.attributes.merge(DataLoader.int_values(d.get("attributes", {})), true)
+	c.potentials.merge(DataLoader.int_values(d.get("potentials", {})), true)
+	c.attr_progress.merge(DataLoader.int_values(d.get("attr_progress", {})), true)
+	var saved_traits: Array = d.get("traits", [])
+	for t: Variant in saved_traits:
 		c.traits.append(String(t))
-	c.flags = d.get("flags", {}).duplicate(true)
+	var saved_flags: Dictionary = d.get("flags", {})
+	c.flags = saved_flags.duplicate(true)
 	return c

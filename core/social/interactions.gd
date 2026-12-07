@@ -13,11 +13,10 @@ var _by_id: Dictionary = {}
 
 
 func load_file(path: String) -> void:
-	var data: Variant = DataLoader.load_json(path)
-	if typeof(data) == TYPE_DICTIONARY:
-		for i: Dictionary in data.get("interactions", []):
-			interactions.append(i)
-			_by_id[i["id"]] = i
+	var defs: Array = DataLoader.load_dict(path).get("interactions", [])
+	for i: Dictionary in defs:
+		interactions.append(i)
+		_by_id[i["id"]] = i
 
 
 ## [{"id", "label"}] for this person right now.

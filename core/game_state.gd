@@ -46,7 +46,7 @@ func find_relation(person_id: int) -> Relationship:
 
 
 ## Living relations, optionally only of the given kinds.
-func living(kinds: Array = []) -> Array[Relationship]:
+func living(kinds: Array[String] = []) -> Array[Relationship]:
 	var out: Array[Relationship] = []
 	for r in relations:
 		if r.is_alive() and (kinds.is_empty() or r.kind in kinds):
@@ -74,15 +74,16 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.year = int(d.get("year", 2000))
 	s.player = LifeCharacter.from_dict(d.get("player", {}))
 	s.rng = LifeRng.from_dict(d.get("rng", {}))
-	for e in d.get("life_log", []):
+	var saved_log: Array = d.get("life_log", [])
+	for e: Dictionary in saved_log:
 		s.life_log.append({"age": int(e.get("age", 0)), "text": String(e.get("text", ""))})
-	for k in d.get("seen_events", {}):
-		s.seen_events[k] = int(d["seen_events"][k])
-	for k in d.get("event_last_age", {}):
-		s.event_last_age[k] = int(d["event_last_age"][k])
-	for e in d.get("pending_events", []):
+	s.seen_events = DataLoader.int_values(d.get("seen_events", {}))
+	s.event_last_age = DataLoader.int_values(d.get("event_last_age", {}))
+	var saved_pending: Array = d.get("pending_events", [])
+	for e: Dictionary in saved_pending:
 		s.pending_events.append({"id": String(e.get("id", "")), "target": int(e.get("target", 0))})
-	for r in d.get("relations", []):
+	var saved_relations: Array = d.get("relations", [])
+	for r: Dictionary in saved_relations:
 		s.relations.append(Relationship.from_dict(r))
 	s.next_person_id = int(d.get("next_person_id", 2))
 	return s

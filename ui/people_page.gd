@@ -5,13 +5,13 @@ extends ScrollContainer
 signal person_selected(person_id: int)
 
 ## Section title -> relation kinds, in display order.
-const SECTIONS := [
-	["Love life", ["spouse", "partner", "affair"]],
-	["Family", ["mother", "father", "grandmother", "grandfather", "sibling"]],
-	["Children", ["child"]],
-	["Friends", ["friend"]],
-	["Exes", ["ex"]],
-]
+const SECTIONS := {
+	"Love life": ["spouse", "partner", "affair"],
+	"Family": ["mother", "father", "grandmother", "grandfather", "sibling"],
+	"Children": ["child"],
+	"Friends": ["friend"],
+	"Exes": ["ex"],
+}
 
 @onready var _list: VBoxContainer = %List
 
@@ -20,11 +20,13 @@ func show_people(state: GameState) -> void:
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
-	for section: Array in SECTIONS:
-		var living := state.living(section[1])
+	for title: String in SECTIONS:
+		var kinds: Array[String] = []
+		kinds.assign(SECTIONS[title])
+		var living := state.living(kinds)
 		if living.is_empty():
 			continue
-		_add_header(TextFormat.line(section[0]))
+		_add_header(TextFormat.line(title))
 		for r in living:
 			_add_row(r)
 	var dead := state.relations.filter(func(r: Relationship) -> bool: return not r.is_alive())

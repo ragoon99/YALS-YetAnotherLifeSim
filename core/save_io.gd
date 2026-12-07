@@ -54,7 +54,8 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 	match from_version:
 		1:
 			# v2: pending events carry a target person; relationships were added.
-			data["pending_events"] = data.get("pending_events", []).map(
+			var pending: Array = data.get("pending_events", [])
+			data["pending_events"] = pending.map(
 					func(id: String) -> Dictionary: return {"id": id, "target": 0})
 			data["relations"] = []
 			return data

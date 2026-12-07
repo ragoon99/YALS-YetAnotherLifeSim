@@ -1,7 +1,7 @@
 extends GutTest
 
 
-func test_money():
+func test_money() -> void:
 	assert_eq(TextFormat.money(0), "$0")
 	assert_eq(TextFormat.money(999), "$999")
 	assert_eq(TextFormat.money(1000), "$1,000")

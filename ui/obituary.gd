@@ -5,14 +5,18 @@ extends MarginContainer
 signal new_life_requested
 
 @onready var _details: Label = %Details
+@onready var _new_life: Button = %NewLifeButton
 
 
 func _ready() -> void:
-	%NewLifeButton.pressed.connect(new_life_requested.emit)
+	_new_life.pressed.connect(new_life_requested.emit)
 
 
 func show_summary(summary: Dictionary) -> void:
-	var top: Array = summary["top_attributes"].map(func(a: String) -> String: return a.capitalize())
+	var top_keys: Array[String] = summary["top_attributes"]
+	var top := PackedStringArray()
+	for key in top_keys:
+		top.append(key.capitalize())
 	_details.text = "\n".join([
 		summary["name"],
 		"%d – %d" % [summary["born"], summary["died"]],

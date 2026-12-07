@@ -9,10 +9,9 @@ var traits: Array[Dictionary] = []
 
 func load_data(names_path: String, traits_path: String) -> void:
 	people.load_names(names_path)
-	var t: Variant = DataLoader.load_json(traits_path)
-	if typeof(t) == TYPE_DICTIONARY:
-		for tr_def: Dictionary in t.get("traits", []):
-			traits.append(tr_def)
+	var trait_defs: Array = DataLoader.load_dict(traits_path).get("traits", [])
+	for tr_def: Dictionary in trait_defs:
+		traits.append(tr_def)
 
 
 ## options may override "first_name", "last_name", "gender".
@@ -59,7 +58,7 @@ func _add_grandparents(state: GameState, parents: Array[LifeCharacter]) -> void:
 		# The father's side shares the family name; the mother's side has her maiden name.
 		var family_name := state.player.last_name if parent.gender == "male" else people.random_last_name(rng)
 		var base_age := parent.age + clampi(roundi(rng.gauss(28.0, 5.0)), 18, 45)
-		for gender in ["female", "male"]:
+		for gender: String in ["female", "male"]:
 			var age := base_age + rng.randi_range(-3, 3)
 			if age > rng.gauss(80.0, 8.0):
 				continue

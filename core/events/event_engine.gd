@@ -21,10 +21,9 @@ var _by_id: Dictionary = {}
 
 func load_dir(dir: String) -> void:
 	for path in DataLoader.json_files(dir):
-		var data: Variant = DataLoader.load_json(path)
-		if typeof(data) == TYPE_DICTIONARY:
-			for ev: Dictionary in data.get("events", []):
-				add_event(ev)
+		var file_events: Array = DataLoader.load_dict(path).get("events", [])
+		for ev: Dictionary in file_events:
+			add_event(ev)
 
 
 func add_event(ev: Dictionary) -> void:
@@ -79,7 +78,9 @@ func roll(state: GameState, count: int) -> Array[Dictionary]:
 
 ## People who can be this event's target.
 static func targets(state: GameState, ev: Dictionary) -> Array[Relationship]:
-	var out := state.living(ev.get("target", []))
+	var kinds: Array[String] = []
+	kinds.assign(ev.get("target", []))
+	var out := state.living(kinds)
 	if ev.has("target_age"):
 		var lo := int(ev["target_age"][0])
 		var hi := int(ev["target_age"][1])
@@ -88,7 +89,8 @@ static func targets(state: GameState, ev: Dictionary) -> Array[Relationship]:
 
 
 static func has_choices(ev: Dictionary) -> bool:
-	return not ev.get("choices", []).is_empty()
+	var choices: Array = ev.get("choices", [])
+	return not choices.is_empty()
 
 
 ## For events without choices: applies effects and logs the text.

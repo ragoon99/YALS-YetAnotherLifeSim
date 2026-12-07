@@ -5,11 +5,12 @@ extends MarginContainer
 signal new_life_requested
 signal continue_requested
 
+@onready var _new_life: Button = %NewLifeButton
 @onready var _continue: Button = %ContinueButton
 
 
 func _ready() -> void:
-	%NewLifeButton.pressed.connect(new_life_requested.emit)
+	_new_life.pressed.connect(new_life_requested.emit)
 	_continue.pressed.connect(continue_requested.emit)
 
 

@@ -25,6 +25,9 @@ and [Best practices](https://docs.godotengine.org/en/stable/tutorials/best_pract
   `_ready`…), public methods, private methods, inner classes.
 - Format: tabs, two blank lines between functions, trailing commas in multiline collections.
 - Use static typing everywhere (typed vars, params, returns, typed arrays).
+  Enforced in `project.godot`: `untyped_declaration`, `unsafe_property_access` and
+  `unsafe_method_access` are errors. Raw JSON values may stay `Variant`/`Array`; cast them
+  to a typed local before calling methods on them (`var list: Array = d.get("x", [])`).
 - Scenes: each scene should work on its own without depending on its parents. "Call down,
   signal up": parents call methods on children, children emit signals to parents.
 - Use autoloads only for real global state/services (GameManager, SaveManager, ProfileManager).

@@ -8,29 +8,31 @@ signal result_closed
 signal person_selected(person_id: int)
 signal activity_selected(activity_id: String)
 
+var _bars: Dictionary = {}  # stat/attribute key -> {"label": Label, "bar": ProgressBar}
+var _rendered_entries := 0
+var _last_feed_age := -1
+var _follow_feed := false  # scroll to the newest entry once the layout has grown
+
 @onready var _name: Label = %NameLabel
 @onready var _info: Label = %InfoLabel
 @onready var _scroll: ScrollContainer = %FeedScroll
 @onready var _feed: VBoxContainer = %FeedList
 @onready var _stats: GridContainer = %StatsGrid
 @onready var _attributes: GridContainer = %AttributesGrid
+@onready var _age_up: Button = %AgeUpButton
+@onready var _attributes_toggle: Button = %AttributesToggle
 @onready var _modal: EventModal = %EventModal
 @onready var _people: PeoplePage = %PeoplePage
 @onready var _activities: ActivitiesPage = %ActivitiesPage
 @onready var _pages: Array[Control] = [%LifePage, _people, _activities]
 @onready var _tabs: Array[Button] = [%LifeTab, %PeopleTab, %ActivitiesTab]
 
-var _bars: Dictionary = {}  # stat/attribute key -> {"label": Label, "bar": ProgressBar}
-var _rendered_entries := 0
-var _last_feed_age := -1
-var _follow_feed := false  # scroll to the newest entry once the layout has grown
-
 
 func _ready() -> void:
 	_build_bars(_stats, LifeConst.BASIC_STATS)
 	_build_bars(_attributes, LifeConst.ATTRIBUTES)
-	%AgeUpButton.pressed.connect(age_up_requested.emit)
-	%AttributesToggle.toggled.connect(_attributes.set_visible)
+	_age_up.pressed.connect(age_up_requested.emit)
+	_attributes_toggle.toggled.connect(_attributes.set_visible)
 	_scroll.get_v_scroll_bar().changed.connect(_on_feed_range_changed)
 	_modal.choice_selected.connect(choice_made.emit)
 	_modal.dismissed.connect(result_closed.emit)
@@ -53,7 +55,9 @@ func show_tab(index: int) -> void:
 func show_state(state: GameState) -> void:
 	var p := state.player
 	_name.text = p.full_name()
-	var traits: Array = p.traits.map(func(t: String) -> String: return t.capitalize())
+	var traits := PackedStringArray()
+	for t in p.traits:
+		traits.append(t.capitalize())
 	_info.text = "Age %d  ·  %s  ·  %s" % [p.age, TextFormat.money(p.money), ", ".join(traits)]
 	for key: String in _bars:
 		var value := Attributes.value_of(p, key)

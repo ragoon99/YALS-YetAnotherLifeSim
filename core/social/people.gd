@@ -5,14 +5,13 @@ extends RefCounted
 const GENDERS: Array[String] = ["female", "male"]
 
 var first_names: Dictionary = {}  # gender -> Array of names
-var last_names: Array = []
+var last_names: Array[String] = []
 
 
 func load_names(path: String) -> void:
-	var names: Variant = DataLoader.load_json(path)
-	if typeof(names) == TYPE_DICTIONARY:
-		first_names = names.get("first", {})
-		last_names = names.get("last", [])
+	var names := DataLoader.load_dict(path)
+	first_names = names.get("first", {})
+	last_names.assign(names.get("last", []))
 
 
 func random_gender(rng: LifeRng) -> String:

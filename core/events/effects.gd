@@ -87,7 +87,7 @@ static func validate(effect: Dictionary) -> String:
 				return "xp effect needs a non-negative 'amount'"
 		"money":
 			var m: Variant = effect["money"]
-			var is_range: bool = typeof(m) == TYPE_ARRAY and m.size() == 2
+			var is_range := typeof(m) == TYPE_ARRAY and (m as Array).size() == 2
 			if typeof(m) not in [TYPE_INT, TYPE_FLOAT] and not is_range:
 				return "money must be a number or [min, max]"
 		"closeness":

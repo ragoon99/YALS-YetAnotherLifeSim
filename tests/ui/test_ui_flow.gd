@@ -5,17 +5,17 @@ const MAIN := preload("res://ui/main.tscn")
 const TEST_SAVE := "user://test_saves/ui_flow.json"
 
 
-func before_each():
+func before_each() -> void:
 	GameManager.save_path = TEST_SAVE
 	DirAccess.remove_absolute(TEST_SAVE)
 
 
 # Screens are freed with queue_free(); let frames pass so GUT doesn't report them as orphans.
-func after_each():
+func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func after_all():
+func after_all() -> void:
 	GameManager.save_path = GameManager.DEFAULT_SAVE_PATH
 
 
@@ -36,13 +36,13 @@ func _step(life: LifeScreen) -> void:
 		_press(life, "AgeUpButton")
 
 
-func test_menu_without_save_disables_continue():
+func test_menu_without_save_disables_continue() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	assert_is(_screen(main), MainMenu)
 	assert_true((_screen(main).get_node("%ContinueButton") as Button).disabled)
 
 
-func test_play_full_life_to_obituary():
+func test_play_full_life_to_obituary() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	_press(_screen(main), "NewLifeButton")
 	assert_is(_screen(main), LifeScreen)
@@ -56,7 +56,7 @@ func test_play_full_life_to_obituary():
 	assert_false(FileAccess.file_exists(TEST_SAVE), "finished life's save removed")
 
 
-func test_continue_restores_life():
+func test_continue_restores_life() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	_press(_screen(main), "NewLifeButton")
 	for i in 20:
@@ -92,12 +92,12 @@ func _start_life_without_pending(main: Control) -> LifeScreen:
 	return life
 
 
-func test_people_tab_interaction_returns_to_person():
+func test_people_tab_interaction_returns_to_person() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	GameManager.session.state.player.age = 10  # newborns can't interact yet
 	_press(life, "PeopleTab")
-	assert_true(life.get_node("%PeoplePage").visible)
+	assert_true((life.get_node("%PeoplePage") as PeoplePage).visible)
 	var mom := GameManager.session.state.living(["mother"])[0]
 	var before := mom.closeness
 	life.person_selected.emit(mom.person.id)
@@ -114,7 +114,7 @@ func test_people_tab_interaction_returns_to_person():
 	assert_false(_modal(life).visible)
 
 
-func test_people_page_lists_family():
+func test_people_page_lists_family() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	var rows := 0
@@ -124,7 +124,7 @@ func test_people_page_lists_family():
 	assert_eq(rows, GameManager.session.state.relations.size())
 
 
-func test_activity_meet_people():
+func test_activity_meet_people() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	GameManager.session.state.player.age = 20

@@ -14,6 +14,17 @@ static func load_json(path: String) -> Variant:
 	return json.data
 
 
+## Like load_json, for files whose top level must be an object. Returns {} on any problem.
+static func load_dict(path: String) -> Dictionary:
+	var data: Variant = load_json(path)
+	if data == null:
+		return {}
+	if typeof(data) != TYPE_DICTIONARY:
+		push_error("DataLoader: %s must contain a JSON object" % path)
+		return {}
+	return data
+
+
 ## Sorted list of *.json files in a directory, as full paths.
 static func json_files(dir: String) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -21,4 +32,12 @@ static func json_files(dir: String) -> PackedStringArray:
 		if f.ends_with(".json"):
 			out.append(dir.path_join(f))
 	out.sort()
+	return out
+
+
+## Copy of a {String: number} dictionary with int values (JSON numbers load as floats).
+static func int_values(src: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in src:
+		out[k] = int(src[k])
 	return out

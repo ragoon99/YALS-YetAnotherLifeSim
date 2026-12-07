@@ -33,7 +33,7 @@ func pick(items: Array) -> Variant:
 ## Returns an index into weights, or -1 if all weights are <= 0.
 func weighted_index(weights: Array) -> int:
 	var total := 0.0
-	for w in weights:
+	for w: Variant in weights:
 		total += maxf(float(w), 0.0)
 	if total <= 0.0:
 		return -1

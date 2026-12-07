@@ -4,7 +4,7 @@ const DIR := "user://test_saves"
 var path := DIR + "/slot.json"
 
 
-func after_each():
+func after_each() -> void:
 	for f in DirAccess.get_files_at(DIR):
 		DirAccess.remove_absolute(DIR + "/" + f)
 
@@ -20,7 +20,7 @@ func _sample_state() -> GameState:
 	return s
 
 
-func test_save_and_load_round_trip():
+func test_save_and_load_round_trip() -> void:
 	var s := _sample_state()
 	assert_eq(SaveIO.save(s, path), OK)
 	var loaded := SaveIO.load_state(path)
@@ -29,11 +29,11 @@ func test_save_and_load_round_trip():
 	assert_eq(loaded.rng.randf(), s.rng.randf(), "rng resumes at the same point")
 
 
-func test_missing_file_returns_null():
+func test_missing_file_returns_null() -> void:
 	assert_null(SaveIO.load_state(DIR + "/nope.json"))
 
 
-func test_corrupt_file_returns_null():
+func test_corrupt_file_returns_null() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string("{not json")
@@ -42,14 +42,14 @@ func test_corrupt_file_returns_null():
 	assert_push_error("corrupt save")
 
 
-func test_newer_version_rejected():
+func test_newer_version_rejected() -> void:
 	var d := _sample_state().to_dict()
 	d["version"] = GameState.SAVE_VERSION + 1
 	assert_null(SaveIO.migrate(d))
 	assert_push_error("newer than game")
 
 
-func test_migrates_v1_save():
+func test_migrates_v1_save() -> void:
 	var v1 := {
 		"version": 1, "year": 2010, "player": LifeCharacter.new().to_dict(),
 		"rng": {"seed": "1", "state": "1"}, "life_log": [],

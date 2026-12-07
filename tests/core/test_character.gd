@@ -1,13 +1,13 @@
 extends GutTest
 
 
-func test_defaults_cover_all_stats_and_attributes():
+func test_defaults_cover_all_stats_and_attributes() -> void:
 	var c := LifeCharacter.new()
 	assert_eq(c.stats.keys().size(), LifeConst.BASIC_STATS.size())
 	assert_eq(c.attributes.keys().size(), LifeConst.ATTRIBUTES.size())
 
 
-func test_stats_and_attributes_clamp():
+func test_stats_and_attributes_clamp() -> void:
 	var c := LifeCharacter.new()
 	c.add_stat("health", 500)
 	assert_eq(c.get_stat("health"), 100)
@@ -15,7 +15,7 @@ func test_stats_and_attributes_clamp():
 	assert_eq(c.get_attr("logic"), 0)
 
 
-func test_round_trip_through_json():
+func test_round_trip_through_json() -> void:
 	var c := LifeCharacter.new()
 	c.id = 3
 	c.first_name = "Ada"

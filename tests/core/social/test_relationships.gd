@@ -6,7 +6,7 @@ var state: GameState
 var system: RelationshipSystem
 
 
-func before_each():
+func before_each() -> void:
 	people = People.new()
 	people.load_names("res://data/names.json")
 	state = GameState.new_life(3, 2000)
@@ -20,20 +20,20 @@ func _add(kind: String, age: int, closeness := 50, gender := "female") -> Relati
 	return state.add_relation(Relationship.create(c, kind, closeness, state.player.age))
 
 
-func test_relationship_round_trip():
+func test_relationship_round_trip() -> void:
 	var r := _add("friend", 20, 42)
 	r.interactions_this_year = 2
 	var back := Relationship.from_dict(JSON.parse_string(JSON.stringify(r.to_dict(), "", true, true)))
 	assert_eq(back.to_dict(), r.to_dict())
 
 
-func test_titles():
+func test_titles() -> void:
 	assert_eq(_add("mother", 40).title(), "Mom")
 	assert_eq(_add("spouse", 30, 50, "male").title(), "Husband")
 	assert_eq(_add("sibling", 10, 50, "female").title(), "Sister")
 
 
-func test_people_make_grows_to_age():
+func test_people_make_grows_to_age() -> void:
 	var adult := people.make(state, "male", 30)
 	var baby := people.make(state, "male", 0)
 	assert_eq(adult.age, 30)
@@ -41,7 +41,7 @@ func test_people_make_grows_to_age():
 	assert_ne(adult.id, baby.id)
 
 
-func test_yearly_aging_decay_and_reset():
+func test_yearly_aging_decay_and_reset() -> void:
 	var friend := _add("friend", 20, 50)
 	friend.interactions_this_year = 3
 	system.on_year(state)
@@ -50,14 +50,14 @@ func test_yearly_aging_decay_and_reset():
 	assert_eq(friend.interactions_this_year, 0)
 
 
-func test_faded_friend_is_dropped():
+func test_faded_friend_is_dropped() -> void:
 	var friend := _add("friend", 20, 1)
 	system.on_year(state)
 	assert_false(friend in state.relations)
 	assert_string_contains(state.life_log[-1]["text"], "drifted apart")
 
 
-func test_npc_death_is_logged():
+func test_npc_death_is_logged() -> void:
 	var gp := _add("grandmother", 99, 80)
 	gp.person.set_stat("health", 0)
 	system.on_year(state)
@@ -65,7 +65,7 @@ func test_npc_death_is_logged():
 	assert_string_contains(state.life_log[-1]["text"], "My grandma")
 
 
-func test_younger_siblings_can_be_born():
+func test_younger_siblings_can_be_born() -> void:
 	_add("mother", 25)
 	_add("father", 27, 50, "male")
 	for i in 40:
@@ -75,7 +75,7 @@ func test_younger_siblings_can_be_born():
 	assert_between(sibs.size(), 1, RelationshipSystem.MAX_SIBLINGS)
 
 
-func test_affair_discovery_can_end_marriage():
+func test_affair_discovery_can_end_marriage() -> void:
 	state.player.money = 1000
 	var spouse := _add("spouse", 30, 30, "male")
 	_add("affair", 28, 50)
@@ -87,7 +87,7 @@ func test_affair_discovery_can_end_marriage():
 	assert_lte(state.player.money, 500)
 
 
-func test_divorce_splits_money():
+func test_divorce_splits_money() -> void:
 	state.player.money = 1001
 	var spouse := _add("spouse", 30)
 	Family.divorce(state, spouse)
@@ -95,13 +95,13 @@ func test_divorce_splits_money():
 	assert_eq(state.player.money, 501)
 
 
-func test_divorce_with_debt_keeps_debt():
+func test_divorce_with_debt_keeps_debt() -> void:
 	state.player.money = -400
 	Family.divorce(state, _add("spouse", 30))
 	assert_eq(state.player.money, -400)
 
 
-func test_baby_chance():
+func test_baby_chance() -> void:
 	state.player.gender = "male"
 	state.player.age = 30
 	assert_almost_eq(Family.baby_chance(state, _add("spouse", 28)), 0.5, 0.001)
@@ -111,7 +111,7 @@ func test_baby_chance():
 	assert_eq(Family.baby_chance(state, _add("partner", 15)), 0.0, "too young")
 
 
-func test_try_for_baby_eventually_has_child():
+func test_try_for_baby_eventually_has_child() -> void:
 	state.player.gender = "male"
 	state.player.age = 25
 	var spouse := _add("spouse", 25)
@@ -123,7 +123,7 @@ func test_try_for_baby_eventually_has_child():
 	assert_eq(kids[0].person.last_name, state.player.last_name)
 
 
-func test_adopt_costs_money():
+func test_adopt_costs_money() -> void:
 	state.player.age = 30
 	state.player.money = Family.ADOPTION_COST
 	assert_true(Family.can_adopt(state))

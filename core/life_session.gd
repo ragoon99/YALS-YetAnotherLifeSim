@@ -9,7 +9,7 @@ var people: People
 var interactions: Interactions
 var time := TimeService.new()
 ## Weight for 0, 1, 2, 3… events per year.
-var events_per_year_weights: Array = [25, 45, 22, 8]
+var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 
 
 func _init(game_state: GameState, event_engine: EventEngine, people_factory: People,

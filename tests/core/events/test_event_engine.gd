@@ -4,13 +4,13 @@ var engine: EventEngine
 var state: GameState
 
 
-func before_each():
+func before_each() -> void:
 	engine = EventEngine.new()
 	state = GameState.new_life(1, 2000)
 	state.player.age = 10
 
 
-func test_eligible_respects_conditions_and_once():
+func test_eligible_respects_conditions_and_once() -> void:
 	engine.add_event({"id": "kid", "when": "age < 12", "text": "a"})
 	engine.add_event({"id": "adult", "when": "age >= 18", "text": "b"})
 	engine.add_event({"id": "one", "once": true, "text": "c"})
@@ -21,7 +21,7 @@ func test_eligible_respects_conditions_and_once():
 	assert_eq(ids, ["kid"])
 
 
-func test_roll_picks_distinct_and_marks_seen():
+func test_roll_picks_distinct_and_marks_seen() -> void:
 	for i in 5:
 		engine.add_event({"id": "e%d" % i, "text": "x"})
 	var picked := engine.roll(state, 3)
@@ -35,12 +35,12 @@ func test_roll_picks_distinct_and_marks_seen():
 	assert_eq(ids.size(), 3)
 
 
-func test_roll_with_small_pool():
+func test_roll_with_small_pool() -> void:
 	engine.add_event({"id": "only", "text": "x"})
 	assert_eq(engine.roll(state, 3).size(), 1)
 
 
-func test_apply_auto_logs_and_applies():
+func test_apply_auto_logs_and_applies() -> void:
 	var ev := {"id": "a", "text": "Hi {first_name}", "effects": [{"money": 5}]}
 	state.player.first_name = "Ivy"
 	assert_eq(engine.apply_auto(state, ev), "Hi Ivy")
@@ -48,7 +48,7 @@ func test_apply_auto_logs_and_applies():
 	assert_eq(state.life_log[-1]["text"], "Hi Ivy")
 
 
-func test_resolve_plain_choice():
+func test_resolve_plain_choice() -> void:
 	var ev := {"id": "c", "text": "?", "choices": [
 		{"label": "A", "text": "Picked A", "effects": [{"money": 10}]},
 	]}
@@ -57,7 +57,7 @@ func test_resolve_plain_choice():
 	assert_eq(state.player.money, 10)
 
 
-func test_resolve_check_uses_attribute():
+func test_resolve_check_uses_attribute() -> void:
 	var ev := {"id": "c", "text": "?", "choices": [{
 		"label": "Try", "check": {"attr": "agility", "dc": 50},
 		"success": {"text": "won", "effects": [{"money": 1}]},
@@ -77,11 +77,11 @@ func test_resolve_check_uses_attribute():
 	assert_between(wins, 0, 25)
 
 
-func test_success_chance_for_fixed_chance():
+func test_success_chance_for_fixed_chance() -> void:
 	assert_eq(EventEngine.success_chance(state, {"chance": 0.3}), 0.3)
 
 
-func test_cooldown_blocks_repeats():
+func test_cooldown_blocks_repeats() -> void:
 	engine.add_event({"id": "rep", "text": "x"})
 	engine.add_event({"id": "yearly", "text": "y", "cooldown": 1})
 	engine.roll(state, 2)
@@ -102,7 +102,7 @@ func _add_mom(age := 40, closeness := 50) -> Relationship:
 	return state.add_relation(Relationship.create(mom, "mother", closeness, 0))
 
 
-func test_targeted_event_needs_matching_living_person():
+func test_targeted_event_needs_matching_living_person() -> void:
 	engine.add_event({"id": "t", "text": "x", "target": ["mother"]})
 	assert_eq(engine.eligible(state).size(), 0)
 	var mom := _add_mom()
@@ -111,7 +111,7 @@ func test_targeted_event_needs_matching_living_person():
 	assert_eq(engine.eligible(state).size(), 0)
 
 
-func test_target_age_filter():
+func test_target_age_filter() -> void:
 	engine.add_event({"id": "t", "text": "x", "target": ["mother"], "target_age": [55, 120]})
 	var mom := _add_mom(40)
 	assert_eq(engine.eligible(state).size(), 0)
@@ -119,7 +119,7 @@ func test_target_age_filter():
 	assert_eq(engine.eligible(state).size(), 1)
 
 
-func test_roll_picks_target_and_effects_apply_to_it():
+func test_roll_picks_target_and_effects_apply_to_it() -> void:
 	engine.add_event({"id": "t", "text": "{target} hugged me.", "target": ["mother"],
 			"effects": [{"closeness": 10}]})
 	var mom := _add_mom(40, 50)
@@ -129,7 +129,7 @@ func test_roll_picks_target_and_effects_apply_to_it():
 	assert_eq(mom.closeness, 60)
 
 
-func test_closeness_check_uses_target():
+func test_closeness_check_uses_target() -> void:
 	var mom := _add_mom(40, 100)
 	var choice := {"check": {"closeness": true, "dc": 50}}
 	assert_almost_eq(EventEngine.success_chance(state, choice, mom), 0.95, 0.001)
