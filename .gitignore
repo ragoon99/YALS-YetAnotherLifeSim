@@ -1,0 +1,11 @@
+# Godot
+.godot/
+*.import.tmp
+export_presets.cfg
+/build/
+
+# Claude notes
+.claude/notes/
+
+# OS
+.DS_Store
