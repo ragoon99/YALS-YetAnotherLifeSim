@@ -2,6 +2,10 @@ class_name SaveIO
 extends RefCounted
 ## Reads/writes GameState as versioned JSON. Older saves are upgraded by _migrate_step().
 
+## Lives saved before countries existed were lived here (the default economy).
+const LEGACY_COUNTRY := "amerigo"
+const LEGACY_CITY := "freedomville"
+
 
 static func save(state: GameState, path: String) -> Error:
 	return write_json(state.to_dict(), path)
@@ -96,6 +100,15 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			data["pure_life"] = false
 			data["milestones_this_life"] = []
 			data["peak_net_worth"] = 0
+			return data
+		5:
+			# v6: locations. Older lives took place in the default country, which has the
+			# economy they were balanced for.
+			data["country"] = LEGACY_COUNTRY
+			data["city"] = LEGACY_CITY
+			var player: Dictionary = data.get("player", {})
+			player["country"] = LEGACY_COUNTRY
+			data["player"] = player
 			return data
 	return null
 

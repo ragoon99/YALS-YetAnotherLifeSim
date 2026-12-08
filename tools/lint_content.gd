@@ -11,6 +11,8 @@ const ASSETS_PATH := "res://data/assets.json"
 const CONFIG_PATH := "res://data/config.json"
 const MILESTONES_PATH := "res://data/milestones.json"
 const SKILL_TREE_PATH := "res://data/skill_tree.json"
+const COUNTRIES_PATH := "res://data/countries.json"
+const NAMES_PATH := "res://data/names.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
 const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
@@ -30,6 +32,7 @@ func _init() -> void:
 	_lint_prestige()
 	_lint_traits()
 	_lint_names()
+	_lint_countries()
 	if _errors.is_empty():
 		print("lint_content: OK")
 	else:
@@ -396,6 +399,50 @@ func _lint_names() -> void:
 	for gender: String in first:
 		if _array_or_empty(first[gender]).is_empty():
 			_err("names.json", "no first names for '%s'" % gender)
+
+
+## Country data, the name regions it uses, and country()/law() references in events.
+func _lint_countries() -> void:
+	var data := DataLoader.load_dict(COUNTRIES_PATH)
+	for problem in Countries.validate(data):
+		_err("countries.json", problem)
+	var regions: Variant = DataLoader.load_dict(NAMES_PATH).get("regions", {})
+	var region_map: Dictionary = regions if typeof(regions) == TYPE_DICTIONARY else {}
+	var country_ids := {}
+	for c: Variant in _array_or_empty(data.get("countries")):
+		if typeof(c) != TYPE_DICTIONARY:
+			continue
+		var def: Dictionary = c
+		country_ids[def.get("id")] = true
+		var region := String(def.get("names", ""))
+		if not region.is_empty() and not region_map.has(region):
+			_err("countries.json", "%s: unknown name region '%s'" % [def.get("id"), region])
+	for region: String in region_map:
+		var pool: Variant = region_map[region]
+		var pool_map: Dictionary = pool if typeof(pool) == TYPE_DICTIONARY else {}
+		var first: Variant = pool_map.get("first", {})
+		var first_map: Dictionary = first if typeof(first) == TYPE_DICTIONARY else {}
+		for gender: String in ["female", "male"]:
+			if _array_or_empty(first_map.get(gender)).is_empty():
+				_err("names.json", "region %s: no %s first names" % [region, gender])
+		if _array_or_empty(pool_map.get("last")).is_empty():
+			_err("names.json", "region %s: no last names" % region)
+	var country_ref := RegEx.create_from_string("country\\(\\) == '([a-z_]+)'")
+	var law_ref := RegEx.create_from_string("law\\('([a-z_]+)'\\)")
+	for file in DirAccess.get_files_at(EVENTS_DIR):
+		if not file.ends_with(".json"):
+			continue
+		var text := FileAccess.get_file_as_string(EVENTS_DIR.path_join(file))
+		for found in country_ref.search_all(text):
+			if not country_ids.has(found.get_string(1)):
+				_err(file, "unknown country '%s'" % found.get_string(1))
+		for found in law_ref.search_all(text):
+			if not Countries.DEFAULT_LAWS.has(found.get_string(1)):
+				_err(file, "unknown law '%s'" % found.get_string(1))
+	print("lint_content: checked %d countries, %d name regions" % [
+		country_ids.size(),
+		region_map.size(),
+	])
 
 
 func _mentions_any(text: String, needles: Array[String]) -> bool:

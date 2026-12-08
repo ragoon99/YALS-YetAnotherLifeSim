@@ -19,6 +19,7 @@ var _last_feed_age := -1
 var _follow_feed := false  # scroll to the newest entry once the layout has grown
 var _player: LifeCharacter
 var _net_worth := 0
+var _place := ""  # "City, Country", or "" without country data
 
 @onready var _name: Label = %NameLabel
 @onready var _info: Label = %InfoLabel
@@ -80,6 +81,12 @@ func show_state(state: GameState) -> void:
 	var p := state.player
 	_player = p
 	_name.text = p.full_name()
+	_place = ""
+	if state.countries != null and not state.country.is_empty():
+		_place = "%s, %s" % [
+			state.countries.city_name(state.country, state.city),
+			state.countries.short_name(state.country),
+		]
 	_update_info()
 	for key: String in _bars:
 		var value := Attributes.value_of(p, key)
@@ -114,11 +121,14 @@ func hide_modal() -> void:
 	_modal.hide()
 
 
-# "Age 30 · $12,000 cash · $250,000 net worth", then traits on their own line.
+# "Age 30 · Port Hustle, Amerigo · $12,000 cash · $250,000 net worth", then traits on
+# their own line.
 func _update_info() -> void:
 	if _player == null:
 		return
 	var parts := PackedStringArray([TextFormat.line("Age %d") % _player.age])
+	if not _place.is_empty():
+		parts.append(_place)
 	if _net_worth == _player.money:
 		parts.append(TextFormat.money(_player.money))
 	else:

@@ -40,6 +40,10 @@ func test_v3_save_migrates_to_v4() -> void:
 	assert_eq(migrated.finances.bankrupt_years, 0)
 	assert_eq(migrated.debt, 700)
 	assert_eq(migrated.player.money, 5000)
+	# v6 places old lives in the default country.
+	s.country = SaveIO.LEGACY_COUNTRY
+	s.city = SaveIO.LEGACY_CITY
+	s.player.country = SaveIO.LEGACY_COUNTRY
 	assert_eq(migrated.to_dict(), s.to_dict())
 
 

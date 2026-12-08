@@ -2,11 +2,13 @@ extends SceneTree
 ## Plays many lives with random event choices plus simple social, school/work and money
 ## routines (see _social_turn, _work_turn, _money_turn), and prints balance statistics.
 ## Run: godot --headless --path . -s tools/simulate.gd -- --lives 1000 --seed 1
-## Optional: --assets <path> to use another assets file (default res://data/assets.json).
+## Optional: --assets <path> / --countries <path> to use other data files.
 ## Prestige: milestones are checked with a fresh profile per life (per-milestone earn rates).
 ## --max-tree plays every life with the whole skill tree unlocked. --profile-run plays all lives
 ## on one profile that buys the cheapest available node after each life, to see how many
 ## lives the full tree takes.
+## Locations: results are also broken down by birth country. --country <id> forces every
+## birth there (as with the Origins skill).
 
 const MAX_AGE := 130
 
@@ -18,6 +20,7 @@ func _init() -> void:
 
 	var generator := LifeGenerator.new()
 	generator.load_data("res://data/names.json", "res://data/traits.json")
+	generator.load_countries(String(args.get("countries", "res://data/countries.json")))
 	var engine := EventEngine.new()
 	engine.load_dir("res://data/events")
 	var interactions := Interactions.new()
@@ -58,6 +61,8 @@ func _init() -> void:
 	var bankrupt := 0
 	var foreclosed := 0
 	var repossessed := 0
+	var forced_country := String(args.get("country", ""))
+	var by_country := {}  # birth country -> {"lives", "ages": Array, "worth": Array, "bankrupt", "moved"}
 	var milestone_counts := {}  # "id rank" -> lives that earned it
 	var milestones_total := 0
 	var pp_total := 0
@@ -73,9 +78,15 @@ func _init() -> void:
 			bonuses = tree.bonuses(tree.node_ids())
 		elif profile_run:
 			bonuses = tree.bonuses(profile.unlocked)
-		var state := generator.create(base_seed + i, 2000, {"bonuses": bonuses})
+		var life_options := {"bonuses": bonuses}
+		if not forced_country.is_empty():
+			bonuses = bonuses.duplicate()
+			bonuses["choose_country"] = true
+			life_options = {"bonuses": bonuses, "country": forced_country}
+		var state := generator.create(base_seed + i, 2000, life_options)
+		var birth_country := state.country
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
-				assets)
+				assets, generator.countries)
 		var years_by_career := {}
 		var stints: Array[Dictionary] = []  # {"job": Job, "stars": int, "max_level": int}
 		while not session.is_over() and session.state.player.age < MAX_AGE:
@@ -139,6 +150,15 @@ func _init() -> void:
 		if "behind my partner's back" in log_text:
 			had_affair += 1
 		bankrupt += int("declared bankruptcy" in log_text)
+		var cs: Dictionary = by_country.get(birth_country, {
+			"lives": 0, "ages": [], "worth": [], "bankrupt": 0, "moved": 0,
+		})
+		cs["lives"] += 1
+		(cs["ages"] as Array).append(p.age)
+		(cs["worth"] as Array).append(session.net_worth())
+		cs["bankrupt"] += int("declared bankruptcy" in log_text)
+		cs["moved"] += int(session.state.country != birth_country)
+		by_country[birth_country] = cs
 		foreclosed += int("foreclosed on my" in log_text)
 		repossessed += int("repossessed my" in log_text)
 		kids_total += session.state.relations.filter(func(r: Relationship) -> bool: return r.kind == "child").size()
@@ -182,6 +202,7 @@ func _init() -> void:
 	print("Average final attributes:")
 	for attr: String in LifeConst.ATTRIBUTES:
 		print("  %-12s %5.1f" % [attr, float(attr_totals[attr]) / lives])
+	_print_countries(by_country)
 	_print_milestones(milestones, milestone_counts, lives, milestones_total, pp_total,
 			lives_with_milestone)
 	if max_tree:
@@ -300,7 +321,7 @@ func _money_turn(session: LifeSession) -> void:
 		var best_rent := ""
 		var lowest := income * 3 / 10 + 1
 		for o in session.money_options("rent_home"):
-			var rent := int(assets.home(String(o["id"]).trim_prefix("rent:")).get("rent", 0))
+			var rent := Money.home_rent(state, assets.home(String(o["id"]).trim_prefix("rent:")))
 			if rent < lowest:
 				best_rent = o["id"]
 				lowest = rent
@@ -332,6 +353,11 @@ func _money_turn(session: LifeSession) -> void:
 				best_car_price = price
 		if not best_car.is_empty():
 			session.do_money_option(best_car)
+	# Now and then, try to move abroad (any country that would take the player).
+	if p.age >= 22 and p.age <= 50 and rng.chance(0.01):
+		var visas := session.money_options("emigrate")
+		if not visas.is_empty():
+			session.do_money_option(String(rng.pick(visas)["id"]))
 	# Keeps a year of bills in cash before investing.
 	var bills := FinanceSystem.yearly_expenses(state, assets) \
 			+ FinanceSystem.loan_payments_due(state)
@@ -354,6 +380,27 @@ func _money_turn(session: LifeSession) -> void:
 				trip_price = price
 		if not trip.is_empty():
 			session.do_money_option(trip)
+
+
+func _print_countries(by_country: Dictionary) -> void:
+	if by_country.is_empty() or by_country.has(""):
+		return
+	print("By birth country: lives, mean lifespan, median net worth, bankruptcy, emigrated")
+	var ids := by_country.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		return by_country[a]["lives"] > by_country[b]["lives"])
+	for id: String in ids:
+		var cs: Dictionary = by_country[id]
+		var ages: Array[int] = []
+		ages.assign(cs["ages"])
+		var worth: Array[int] = []
+		worth.assign(cs["worth"])
+		worth.sort()
+		var n: int = cs["lives"]
+		print("  %-14s %4d  %5.1f  %12d  %5.1f%%  %5.1f%%" % [
+			id, n, _mean(ages), _pct(worth, 0.5), 100.0 * cs["bankrupt"] / n,
+			100.0 * cs["moved"] / n,
+		])
 
 
 func _print_milestones(milestones: Milestones, counts: Dictionary, lives: int, total: int,

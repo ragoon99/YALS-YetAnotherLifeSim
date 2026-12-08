@@ -9,6 +9,8 @@ const PRODIGY_START := 50
 
 var people := People.new()
 var traits: Array[Dictionary] = []
+## Birth country/city and name pools. Without it, lives have no country (default economy).
+var countries: Countries = null
 
 
 func load_data(names_path: String, traits_path: String) -> void:
@@ -18,17 +20,29 @@ func load_data(names_path: String, traits_path: String) -> void:
 		traits.append(tr_def)
 
 
-## options may override "first_name", "last_name", "gender".
+func load_countries(path: String) -> void:
+	countries = Countries.new()
+	countries.load_file(path)
+
+
+## options may override "first_name", "last_name" and "gender". "country" and "city" are
+## used only with the "choose_country" / "choose_city" bonuses (Origins skills); otherwise,
+## or when unknown, they are picked at random.
 func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameState:
 	var state := GameState.new_life(seed_value, birth_year)
 	var rng := state.rng
 	var p := state.player
 	p.id = 1
-	p.gender = options.get("gender", people.random_gender(rng))
-	p.first_name = options.get("first_name", people.random_first_name(rng, p.gender))
-	p.last_name = options.get("last_name", people.random_last_name(rng))
-
 	var bonuses: Dictionary = options.get("bonuses", {})
+	var country_id := String(options.get("country", "")) \
+			if Bonuses.flag(bonuses, "choose_country") else ""
+	var city_id := String(options.get("city", "")) if Bonuses.flag(bonuses, "choose_city") else ""
+	_place_birth(state, country_id, city_id)
+	var region := Countries.region(state, state.country)
+	p.gender = options.get("gender", people.random_gender(rng))
+	p.first_name = options.get("first_name", people.random_first_name(rng, p.gender, region))
+	p.last_name = options.get("last_name", people.random_last_name(rng, region))
+
 	state.bonuses = bonuses.duplicate(true)
 	state.pure_life = bool(options.get("pure_life", false))
 
@@ -52,6 +66,21 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	return state
 
 
+func _place_birth(state: GameState, country_id: String, city_id: String) -> void:
+	if countries == null or countries.defs.is_empty():
+		return
+	state.countries = countries
+	if countries.has(country_id):
+		state.country = country_id
+		var known := not countries.city(country_id, city_id).is_empty()
+		state.city = city_id if known else countries.pick_city(state.rng, country_id)
+	else:
+		var place := countries.pick_birth(state.rng)
+		state.country = place[0]
+		state.city = place[1]
+	state.player.country = state.country
+
+
 ## Returns [mother, father].
 func _add_parents(state: GameState) -> Array[LifeCharacter]:
 	var rng := state.rng
@@ -69,7 +98,8 @@ func _add_grandparents(state: GameState, parents: Array[LifeCharacter]) -> void:
 	var rng := state.rng
 	for parent in parents:
 		# The father's side shares the family name; the mother's side has her maiden name.
-		var family_name := state.player.last_name if parent.gender == "male" else people.random_last_name(rng)
+		var family_name := state.player.last_name if parent.gender == "male" \
+				else people.random_last_name(rng, Countries.region(state, state.country))
 		var base_age := parent.age + clampi(roundi(rng.gauss(28.0, 5.0)), 18, 45)
 		for gender: String in ["female", "male"]:
 			var age := base_age + rng.randi_range(-3, 3)

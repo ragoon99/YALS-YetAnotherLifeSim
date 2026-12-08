@@ -2,6 +2,10 @@ class_name TextFormat
 extends RefCounted
 ## Translates source strings and fills placeholders.
 
+## Shown before amounts. Set from the player's country by LifeSession (and on emigration);
+## money is one internal unit, so only the symbol changes.
+static var currency_symbol := "$"
+
 
 ## Fills {first_name}, {name}, {age}, {year}, and with a target: {target}, {target_title},
 ## {target_name}, {target_age}. With career data loaded: {job_title}, {career}, {major}
@@ -31,7 +35,12 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 		if state.home != null:
 			vars["home"] = _lower_first(state.assets.name_of("homes", state.home.def_id))
 		vars["car"] = _lower_first(state.assets.name_of("cars", car.def_id)) if car != null else ""
-	return translated.format(vars)
+	if state.countries != null and not state.country.is_empty():
+		vars["country"] = state.countries.short_name(state.country)
+		vars["city"] = state.countries.city_name(state.country, state.city)
+	var out := translated.format(vars)
+	# Event text writes amounts as "$5,000"; show them in the local currency.
+	return out if currency_symbol == "$" else out.replace("$", currency_symbol)
 
 
 ## Translates a code-side string; callers apply % formatting afterwards.
@@ -39,14 +48,14 @@ static func line(text: String) -> String:
 	return TranslationServer.translate(text)
 
 
-## 1234567 -> "$1,234,567", -50 -> "-$50".
+## 1234567 -> "$1,234,567", -50 -> "-$50" (with the current currency_symbol).
 static func money(amount: int) -> String:
 	var digits := str(absi(amount))
 	var out := ""
 	while digits.length() > 3:
 		out = "," + digits.right(3) + out
 		digits = digits.left(-3)
-	return ("-$" if amount < 0 else "$") + digits + out
+	return ("-" if amount < 0 else "") + currency_symbol + digits + out
 
 
 static func _add_career_vars(state: GameState, text: String, vars: Dictionary) -> void:

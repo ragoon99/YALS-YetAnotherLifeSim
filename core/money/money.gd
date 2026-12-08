@@ -23,6 +23,8 @@ const OPTION_ACTIONS := {
 	"vac": "vacation",
 	"will": "write_will",
 	"paydebt": "pay_debt",
+	"city": "move_city",
+	"visa": "emigrate",
 }
 
 
@@ -85,6 +87,7 @@ static func actions(state: GameState, assets: Assets) -> Array[Dictionary]:
 		out.append({"id": "write_will", "label": TextFormat.line("Write my will")})
 	if money > 0 and not _debts(state, assets).is_empty():
 		out.append({"id": "pay_debt", "label": TextFormat.line("Pay down debt")})
+	out.append_array(Relocation.actions(state))
 	return out
 
 
@@ -97,10 +100,12 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 	var money := state.player.money
 	var cut := FinanceSystem.rate_cut(state)
 	match action_id:
+		"move_city", "emigrate":
+			return Relocation.options(state, action_id)
 		"rent_home":
 			var budget := maxi(money, 0) + FinanceSystem.net_income(state)
 			for def in assets.homes:
-				var rent := int(def.get("rent", 0))
+				var rent := home_rent(state, def)
 				if (state.home != null and state.home.def_id == def["id"]) or rent > budget:
 					continue
 				var label := TextFormat.line("%s · %s a year") % [
@@ -249,6 +254,8 @@ static func prompt(state: GameState, assets: Assets, action_id: String) -> Strin
 	var f := state.finances
 	var empty := options(state, assets, action_id).is_empty()
 	match action_id:
+		"move_city", "emigrate":
+			return Relocation.prompt(state, action_id)
 		"rent_home":
 			if empty:
 				return TextFormat.line(
@@ -358,12 +365,20 @@ static func do_option(state: GameState, assets: Assets, option_id: String) -> St
 			return _write_will(state, parts[1].to_int(), parts[2].to_int())
 		"paydebt":
 			return _pay_debt(state, assets, parts[1], parts[2])
+		"city", "visa":
+			return Relocation.do_option(state, assets, option_id)
 	return ""
 
 
 ## Price of a home def at today's market, in new condition.
 static func home_price(state: GameState, def: Dictionary) -> int:
-	return Home.market_value(int(def.get("price", 0)), state.finances.housing_index(), 100)
+	var price := roundi(int(def.get("price", 0)) * Countries.factor(state, "housing"))
+	return Home.market_value(price, state.finances.housing_index(), 100)
+
+
+## Yearly rent of a home def where the player lives.
+static func home_rent(state: GameState, def: Dictionary) -> int:
+	return roundi(int(def.get("rent", 0)) * Countries.factor(state, "housing"))
 
 
 static func renovation_cost(state: GameState) -> int:
@@ -581,7 +596,13 @@ static func _vacation(state: GameState, assets: Assets, id: String) -> String:
 	var def := assets.vacation(id)
 	state.player.money -= int(def.get("price", 0))
 	state.player.add_stat("happiness", int(def.get("happiness", 0)))
-	return TextFormat.line("Vacation: %s. I needed that.") % assets.name_of("vacations", id)
+	var name := assets.name_of("vacations", id)
+	# "abroad" trips name a random other country.
+	if bool(def.get("abroad", false)) and state.countries != null and state.countries.defs.size() > 1:
+		var others := state.countries.ids().filter(func(c: String) -> bool: return c != state.country)
+		var where := state.countries.short_name(String(state.rng.pick(others)))
+		return TextFormat.line("Vacation: %s, in %s. I needed that.") % [name, where]
+	return TextFormat.line("Vacation: %s. I needed that.") % name
 
 
 static func _write_will(state: GameState, person_id: int, percent: int) -> String:

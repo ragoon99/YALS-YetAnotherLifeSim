@@ -57,7 +57,8 @@ func on_year(state: GameState) -> void:
 	if f.bankrupt_years > 0:
 		f.bankrupt_years -= 1
 	_pay_trust_fund(state)
-	var net := net_salary(state.job.salary, tax_cut(state)) if state.job != null else 0
+	var net := net_salary(state.job.salary, tax_cut(state), Countries.tax_rate(state)) \
+			if state.job != null else 0
 	var income := net_income(state)
 	p.money += income
 	p.money -= yearly_expenses(state, assets)
@@ -83,14 +84,16 @@ func on_year(state: GameState) -> void:
 	_miss_payment(state, income)
 
 
-## tax_cut comes from the "tax_cut" bonus (see tax_cut()).
-static func net_salary(gross: int, cut: float = 0.0) -> int:
-	return roundi(gross * (1.0 - (TAX_RATE - cut)))
+## tax is the country's rate (Countries.tax_rate); cut comes from the "tax_cut" bonus
+## (see tax_cut()).
+static func net_salary(gross: int, cut: float = 0.0, tax: float = TAX_RATE) -> int:
+	return roundi(gross * (1.0 - maxf(tax - cut, 0.0)))
 
 
 ## Net salary plus pension.
 static func net_income(state: GameState) -> int:
-	var net := net_salary(state.job.salary, tax_cut(state)) if state.job != null else 0
+	var net := net_salary(state.job.salary, tax_cut(state), Countries.tax_rate(state)) \
+			if state.job != null else 0
 	return net + (state.pension if state.retired else 0)
 
 
@@ -98,19 +101,20 @@ static func pension_for(salary: int) -> int:
 	return roundi(salary * PENSION_SHARE)
 
 
-## Lifestyle for adults out of school: base plus a share of net income.
-static func lifestyle_cost(net_income_value: int) -> int:
-	return LIFESTYLE_BASE + roundi(net_income_value * LIFESTYLE_SHARE)
+## Lifestyle for adults out of school: base (scaled by the country's cost of living) plus a
+## share of net income.
+static func lifestyle_cost(net_income_value: int, cost: float = 1.0) -> int:
+	return roundi(LIFESTYLE_BASE * cost) + roundi(net_income_value * LIFESTYLE_SHARE)
 
 
 static func children_cost(state: GameState) -> int:
 	var kids := state.living(["child"]).filter(
 			func(r: Relationship) -> bool: return r.person.age < CHILD_AGE)
-	return kids.size() * child_cost(net_income(state))
+	return kids.size() * child_cost(net_income(state), Countries.factor(state, "cost"))
 
 
-static func child_cost(net_income_value: int) -> int:
-	return maxi(CHILD_COST_MIN, roundi(net_income_value * CHILD_COST_SHARE))
+static func child_cost(net_income_value: int, cost: float = 1.0) -> int:
+	return maxi(roundi(CHILD_COST_MIN * cost), roundi(net_income_value * CHILD_COST_SHARE))
 
 
 ## Yearly rent, or upkeep for an owned home (mortgage payments are separate). 0 without a home.
@@ -119,14 +123,15 @@ static func housing_cost(state: GameState, asset_data: Assets) -> int:
 	if home == null or asset_data == null:
 		return 0
 	var def := asset_data.home(home.def_id)
-	return int(def.get("rent" if home.rented else "upkeep", 0))
+	var base := int(def.get("rent" if home.rented else "upkeep", 0))
+	return roundi(base * Countries.factor(state, "housing"))
 
 
 ## Lifestyle, children and housing; not loans or student debt.
 static func yearly_expenses(state: GameState, asset_data: Assets) -> int:
 	var total := children_cost(state) + housing_cost(state, asset_data)
 	if state.player.age >= ADULT_AGE and not state.education.in_school():
-		total += lifestyle_cost(net_income(state))
+		total += lifestyle_cost(net_income(state), Countries.factor(state, "cost"))
 	return total
 
 

@@ -102,18 +102,31 @@ func _finish_secondary(state: GameState) -> void:
 				"I finished secondary school without a diploma. The diploma and I just weren't a good fit."))
 
 
+## A year of tuition in the player's country (data prices are for the default country);
+## 0 with the "tuition_paid" bonus.
+static func tuition(state: GameState, base: int) -> int:
+	if Bonuses.flag(state.bonuses, "tuition_paid"):
+		return 0
+	return roundi(base * Countries.factor(state, "tuition"))
+
+
+## Adds a year of tuition (see tuition()) to the student debt.
+static func charge_tuition(state: GameState, base: int) -> void:
+	state.debt += tuition(state, base)
+
+
 ## Graduates after `years` with passing grades; otherwise charges the next year's tuition.
 ## Low final grades repeat the final year (years_in_stage keeps counting), up to MAX_REPEATS.
 func _advance_degree(state: GameState, years: int, degree: String, tuition: int) -> void:
 	var e := state.education
 	if e.years_in_stage < years:
-		state.debt += tuition
+		charge_tuition(state, tuition)
 		return
 	if e.grades < PASS_GRADES:
 		if e.years_in_stage - years >= MAX_REPEATS + Bonuses.whole(state.bonuses, "extra_repeats"):
 			_expel(state)
 			return
-		state.debt += tuition
+		charge_tuition(state, tuition)
 		state.player.add_stat("happiness", -4)
 		state.log_entry(TextFormat.line(
 				"I failed my final year and have to repeat it. Tuition, however, did not fail."))

@@ -171,3 +171,26 @@ func lives_played() -> int:
 ## Graduated a university or grad degree with grades of 85+.
 func honors() -> bool:
 	return has_flag("honors")
+
+
+## Country the player lives in now ("" without country data).
+func country() -> String:
+	return _state.country
+
+
+func city() -> String:
+	return _state.city
+
+
+## True when living outside the country of birth.
+func abroad() -> bool:
+	return not _state.country.is_empty() and _state.country != _state.player.country
+
+
+## A law of the current country: "drinking_age" (int), "gambling", "death_penalty" (bool).
+func law(key: String) -> Variant:
+	return Countries.law(_state, key)
+
+
+func can_drink() -> bool:
+	return _state.player.age >= int(Countries.law(_state, "drinking_age"))

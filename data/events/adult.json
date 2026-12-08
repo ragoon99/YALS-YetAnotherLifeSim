@@ -25,7 +25,7 @@
 		},
 		{
 			"id": "lottery_ticket",
-			"when": "age >= 18",
+			"when": "age >= 18 and law('gambling')",
 			"weight": 6,
 			"text": "A gas station clerk insists today is my lucky day and offers me a lottery ticket.",
 			"choices": [

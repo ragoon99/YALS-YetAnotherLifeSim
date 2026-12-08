@@ -9,6 +9,7 @@ const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
 const OBITUARY := preload("res://ui/obituary.tscn")
 const PRESTIGE := preload("res://ui/prestige_screen.tscn")
+const ORIGIN_PICKER := preload("res://ui/origin_picker.tscn")
 
 var _screen: Control
 var _life: LifeScreen
@@ -73,8 +74,20 @@ func _on_milestones_earned(earned: Array[Dictionary]) -> void:
 	_life.show_toast("\n".join(lines))
 
 
+## With the Origins "choose_country" skill, pick a birth place first.
 func _on_new_life() -> void:
-	GameManager.new_life()
+	var bonuses := ProfileManager.bonuses_for_new_life()
+	if not Bonuses.flag(bonuses, "choose_country") or GameManager.countries() == null:
+		_start_life("", "")
+		return
+	var picker := _swap(ORIGIN_PICKER) as OriginPicker
+	picker.setup(GameManager.countries().choices(), Bonuses.flag(bonuses, "choose_city"))
+	picker.start_requested.connect(_start_life)
+	picker.back_requested.connect(show_main_menu)
+
+
+func _start_life(country_id: String, city_id: String) -> void:
+	GameManager.new_life(-1, {"country": country_id, "city": city_id})
 	_show_life()
 
 

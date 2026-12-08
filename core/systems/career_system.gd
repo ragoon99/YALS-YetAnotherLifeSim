@@ -82,7 +82,7 @@ func _promote(state: GameState, career: Dictionary, fit: int) -> void:
 	job.level += 1
 	job.years_in_level = 0
 	job.performance = PERFORMANCE_AFTER_PROMOTION
-	job.salary = Careers.salary(career, job.level, fit)
+	job.salary = Careers.local_salary(state, career, job.level, fit)
 	state.player.add_stat("happiness", 5)
 	state.log_entry(
 			TextFormat.line("I was promoted to %s. New title, same chair.") % careers.title(job))

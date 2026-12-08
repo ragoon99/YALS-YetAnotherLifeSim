@@ -3,5 +3,56 @@
 		"female": ["Ava", "Mia", "Zoe", "Nora", "Ivy", "Lena", "Maya", "Ruby", "Iris", "Clara", "Hana", "Priya", "Sofia", "Amara", "Leah", "Tess"],
 		"male": ["Leo", "Max", "Eli", "Owen", "Kai", "Noah", "Ravi", "Theo", "Felix", "Jonah", "Mateo", "Omar", "Hugo", "Ezra", "Finn", "Arlo"]
 	},
-	"last": ["Hart", "Okafor", "Lindqvist", "Moreno", "Patel", "Brennan", "Castillo", "Nakamura", "Whitlock", "Duarte", "Kowalski", "Ferris", "Achebe", "Sato", "Holloway", "Reyes", "Quinn", "Varga", "Mbeki", "Larkin"]
+	"last": ["Hart", "Okafor", "Lindqvist", "Moreno", "Patel", "Brennan", "Castillo", "Nakamura", "Whitlock", "Duarte", "Kowalski", "Ferris", "Achebe", "Sato", "Holloway", "Reyes", "Quinn", "Varga", "Mbeki", "Larkin"],
+	"regions": {
+		"french": {
+			"first": {
+				"female": ["Camille", "Léa", "Chloé", "Manon", "Inès", "Juliette", "Zoé", "Margaux", "Élodie", "Amélie", "Sophie", "Claire", "Océane", "Anaïs", "Lucie", "Mathilde"],
+				"male": ["Lucas", "Hugo", "Louis", "Théo", "Jules", "Arthur", "Mathis", "Antoine", "Baptiste", "Julien", "Nicolas", "Pierre", "Maxime", "Clément", "Étienne", "Romain"]
+			},
+			"last": ["Martin", "Bernard", "Dubois", "Thomas", "Robert", "Richard", "Petit", "Durand", "Leroy", "Moreau", "Simon", "Laurent", "Lefèvre", "Michel", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier"]
+		},
+		"german": {
+			"first": {
+				"female": ["Anna", "Lena", "Mia", "Hannah", "Lea", "Sophie", "Emma", "Laura", "Julia", "Katharina", "Lisa", "Sarah", "Johanna", "Greta", "Frieda", "Klara"],
+				"male": ["Lukas", "Leon", "Finn", "Jonas", "Paul", "Felix", "Maximilian", "Elias", "Niklas", "Tobias", "Jan", "Stefan", "Moritz", "Florian", "Matthias", "Karl"]
+			},
+			"last": ["Müller", "Schmidt", "Schneider", "Fischer", "Weber", "Meyer", "Wagner", "Becker", "Schulz", "Hoffmann", "Koch", "Richter", "Klein", "Wolf", "Schröder", "Neumann", "Schwarz", "Zimmermann", "Braun", "Krüger"]
+		},
+		"nordic": {
+			"first": {
+				"female": ["Astrid", "Ingrid", "Freya", "Sigrid", "Elin", "Maja", "Saga", "Linnea", "Ebba", "Nora", "Sofie", "Ida", "Liv", "Tuva", "Signe", "Karin"],
+				"male": ["Erik", "Lars", "Magnus", "Olaf", "Bjørn", "Anders", "Nils", "Sven", "Henrik", "Axel", "Emil", "Oskar", "Leif", "Gustav", "Viggo", "Torsten"]
+			},
+			"last": ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsen", "Hansen", "Jensen", "Nielsen", "Lindqvist", "Berg", "Dahl", "Holm", "Lund", "Strand", "Bakke", "Haugen", "Svensson", "Lindgren"]
+		},
+		"latin": {
+			"first": {
+				"female": ["Sofía", "Valentina", "Isabela", "Camila", "Lucía", "Mariana", "Gabriela", "Daniela", "Ana", "Juliana", "Fernanda", "Paula", "Carolina", "Beatriz", "Luana", "Ximena"],
+				"male": ["Mateo", "Santiago", "Diego", "Sebastián", "Miguel", "Gabriel", "Lucas", "Rafael", "Pedro", "Thiago", "Alejandro", "Joaquín", "Bruno", "Felipe", "Andrés", "Emiliano"]
+			},
+			"last": ["García", "Rodríguez", "Martínez", "López", "González", "Hernández", "Pérez", "Sánchez", "Ramírez", "Torres", "Silva", "Santos", "Oliveira", "Souza", "Costa", "Pereira", "Flores", "Rivera", "Gómez", "Díaz"]
+		},
+		"japanese": {
+			"first": {
+				"female": ["Yui", "Hina", "Aoi", "Sakura", "Yuna", "Mio", "Rin", "Haruka", "Aiko", "Emi", "Natsuki", "Kaori", "Misaki", "Saki", "Yuki", "Nanami"],
+				"male": ["Haruto", "Sota", "Yuto", "Ren", "Riku", "Daiki", "Kaito", "Takumi", "Hiroshi", "Kenji", "Shota", "Ryo", "Takeshi", "Kazuki", "Yusuke", "Sho"]
+			},
+			"last": ["Sato", "Suzuki", "Takahashi", "Tanaka", "Watanabe", "Ito", "Yamamoto", "Nakamura", "Kobayashi", "Kato", "Yoshida", "Yamada", "Sasaki", "Yamaguchi", "Matsumoto", "Inoue", "Kimura", "Hayashi", "Shimizu", "Mori"]
+		},
+		"sea": {
+			"first": {
+				"female": ["Mei Ling", "Siti", "Priya", "Hui Min", "Nurul", "Kavya", "Xin Yi", "Aisyah", "Wei Ting", "Divya", "Jia Hui", "Farah", "Shu Fen", "Lakshmi", "Yan Ting", "Nadia"],
+				"male": ["Wei Jie", "Ahmad", "Arjun", "Jun Hao", "Hafiz", "Ravi", "Zhi Wei", "Irfan", "Kai Wen", "Vikram", "Jia Le", "Faizal", "Ming", "Suresh", "Yong", "Daniel"]
+			},
+			"last": ["Tan", "Lim", "Lee", "Ng", "Ong", "Wong", "Goh", "Chua", "Chan", "Koh", "Teo", "Ang", "Yeo", "Tay", "Ho", "Kumar", "Rahman", "Singh", "Abdullah", "Nair"]
+		},
+		"slavic": {
+			"first": {
+				"female": ["Anastasia", "Olga", "Natasha", "Tatiana", "Svetlana", "Irina", "Daria", "Ekaterina", "Yulia", "Ksenia", "Polina", "Vera", "Alina", "Marina", "Elena", "Zoya"],
+				"male": ["Ivan", "Dmitri", "Alexei", "Sergei", "Nikolai", "Mikhail", "Yuri", "Boris", "Pavel", "Andrei", "Oleg", "Viktor", "Igor", "Artem", "Kirill", "Maxim"]
+			},
+			"last": ["Ivanov", "Smirnov", "Kuznetsov", "Popov", "Vasiliev", "Petrov", "Sokolov", "Mikhailov", "Novikov", "Fedorov", "Morozov", "Volkov", "Alekseev", "Lebedev", "Semenov", "Egorov", "Pavlov", "Kozlov", "Stepanov", "Orlov"]
+		}
+	}
 }

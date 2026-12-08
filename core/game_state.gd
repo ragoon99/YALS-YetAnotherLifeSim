@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
@@ -33,10 +33,16 @@ var pure_life: bool = false
 ## Milestones earned during this life: {"id", "rank", "name", "reward", "tier"}.
 var milestones_this_life: Array[Dictionary] = []
 var peak_net_worth: int = 0
+## Where the player lives now (countries.json ids). The player's nationality is
+## player.country. Empty in tests without country data.
+var country: String = ""
+var city: String = ""
 ## Career/major data for text placeholders. Runtime only (set by LifeSession), not saved.
 var careers: Careers = null
 ## Asset catalog for text placeholders, conditions and net worth. Runtime only, not saved.
 var assets: Assets = null
+## Country data for factors, laws and names. Runtime only, not saved.
+var countries: Countries = null
 
 
 static func new_life(seed_value: int, birth_year: int) -> GameState:
@@ -101,6 +107,8 @@ func to_dict() -> Dictionary:
 		"pure_life": pure_life,
 		"milestones_this_life": milestones_this_life.duplicate(true),
 		"peak_net_worth": peak_net_worth,
+		"country": country,
+		"city": city,
 	}
 
 
@@ -149,4 +157,6 @@ static func from_dict(d: Dictionary) -> GameState:
 			"tier": String(m.get("tier", "")),
 		})
 	s.peak_net_worth = int(d.get("peak_net_worth", 0))
+	s.country = String(d.get("country", ""))
+	s.city = String(d.get("city", ""))
 	return s

@@ -31,7 +31,11 @@ const INT_KEYS: Array[String] = [
 	"potential", "start_stat", "extra_repeats", "grades", "first_impression", "trait_slots",
 	"trust_fund",
 ]
-const FLAG_KEYS: Array[String] = ["prodigy"]
+## On/off effects. Origins: choose_country/choose_city (pick the birth place), tuition_paid
+## (parents pay all tuition), visa_free (every visa is granted).
+const FLAG_KEYS: Array[String] = [
+	"prodigy", "choose_country", "choose_city", "tuition_paid", "visa_free",
+]
 
 
 ## Sums a list of effect dictionaries and applies CAPS.

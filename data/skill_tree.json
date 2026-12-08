@@ -96,6 +96,25 @@
 					"effects": {"trust_fund": 70000, "xp_bonus": {"work": 0.1}},
 					"description": "$70,000 more at 18 and +10% work XP. You summer. It's a verb now."}
 			]
+		},
+		{
+			"id": "origins",
+			"name": "Origins",
+			"nodes": [
+				{"id": "origins_passport", "name": "Stork Navigation", "tier": 1, "requires": [],
+					"effects": {"choose_country": true},
+					"description": "Choose your birth country. The stork takes requests now."},
+				{"id": "origins_hometown", "name": "Hometown Pick", "tier": 2, "requires": ["origins_passport"],
+					"effects": {"choose_city": true},
+					"description": "Choose your birth city too. Real estate agents hate this one trick."},
+				{"id": "origins_silver_spoon", "name": "Silver Spoon", "tier": 2, "requires": ["origins_passport"],
+					"effects": {"tuition_paid": true},
+					"description": "Your parents pay all your tuition. No student debt, just guilt."},
+				{"id": "origins_dual_citizen", "name": "Citizen of Everywhere", "tier": 3,
+					"requires": ["origins_hometown", "origins_silver_spoon"],
+					"effects": {"visa_free": true},
+					"description": "Every visa is approved, no questions asked. Customs officers wave."}
+			]
 		}
 	]
 }

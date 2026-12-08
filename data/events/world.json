@@ -1,0 +1,174 @@
+{
+	"events": [
+		{
+			"id": "world_first_legal_drink",
+			"when": "can_drink() and age <= law('drinking_age') + 1",
+			"once": true,
+			"weight": 40,
+			"text": "I'm finally old enough to drink legally in {country}. My friends booked a table and a designated babysitter.",
+			"choices": [
+				{"label": "One drink, then home", "text": "I had one drink, said something wise, and went to bed at ten. A legend in my own mind.", "effects": [{"stat": "happiness", "add": 3}]},
+				{"label": "Celebrate properly", "check": {"attr": "endurance", "dc": 45},
+					"success": {"text": "I danced until sunrise and still made it to brunch. My liver sent a strongly worded memo.", "effects": [{"stat": "happiness", "add": 8}, {"stat": "health", "add": -2}]},
+					"fail": {"text": "I woke up in a fountain wearing someone else's jacket. The jacket was nicer than mine.", "effects": [{"stat": "happiness", "add": -2}, {"stat": "health", "add": -5}, {"money": [-300, -80]}]}}
+			]
+		},
+		{
+			"id": "world_fake_id",
+			"when": "not can_drink() and age >= 15",
+			"cooldown": 4,
+			"weight": 4,
+			"text": "A friend offers me a fake ID. The photo looks like me if I squint and the bouncer is very tired.",
+			"choices": [
+				{"label": "Try it at a club", "check": {"attr": "charisma", "dc": 50},
+					"success": {"text": "The bouncer waved me in. I ordered a soda anyway because I panicked.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "The bouncer confiscated the ID and laughed for a full minute. He showed his coworkers.", "effects": [{"stat": "happiness", "add": -4}, {"money": -50}]}},
+				{"label": "No thanks", "text": "I said no. My future self, who is apparently a lawyer, approves.", "effects": []}
+			]
+		},
+		{
+			"id": "world_casino_night",
+			"when": "age >= 21 and law('gambling') and money >= 2000",
+			"cooldown": 8,
+			"weight": 2,
+			"text": "Some coworkers drag me to a casino. The carpet is designed to keep you awake and poor.",
+			"choices": [
+				{"label": "Bet big on red", "chance": 0.45,
+					"success": {"text": "Red! I walked out with a fistful of chips and a new superstition.", "effects": [{"money": [1500, 4000]}, {"stat": "happiness", "add": 8}]},
+					"fail": {"text": "Black. It's always black. The house sends its regards.", "effects": [{"money": [-2000, -800]}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Just eat at the buffet", "text": "I ate my body weight in shrimp. That's the only way to beat the house.", "effects": [{"stat": "happiness", "add": 3}, {"money": -40}]}
+			]
+		},
+		{
+			"id": "world_homesick",
+			"when": "abroad() and age >= 18",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "I'm homesick. The food here is fine, but it's not the food from home, which was also fine.",
+			"choices": [
+				{"label": "Call my family", "text": "I called home. Mom asked if I'm eating enough. Some things are universal.", "effects": [{"stat": "happiness", "add": 5}]},
+				{"label": "Find a club for expats", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "I found a whole group of people who complain about the same things I do. Paradise.", "effects": [{"stat": "happiness", "add": 7}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "The expat club was three guys arguing about tax forms. I left early.", "effects": [{"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "world_language_class",
+			"when": "abroad() and age >= 18",
+			"once": true,
+			"weight": 8,
+			"text": "Ordering coffee here keeps going wrong. Yesterday I accidentally proposed to a barista.",
+			"choices": [
+				{"label": "Take a language class", "text": "Six months of classes later, I can order coffee, argue about rent and apologize fluently.", "effects": [{"money": -600}, {"xp": "logic", "amount": 4}, {"xp": "charisma", "amount": 3}]},
+				{"label": "Point and smile", "text": "I point at things and smile. It works about half the time. The other half, I get soup.", "effects": [{"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "world_ambulance_bill",
+			"when": "country() == 'amerigo' and age >= 18",
+			"cooldown": 10,
+			"weight": 3,
+			"text": "I sprained my ankle and took an ambulance three blocks. The bill arrived before I got home.",
+			"choices": [
+				{"label": "Call and negotiate", "check": {"attr": "willpower", "dc": 50},
+					"success": {"text": "Four hours on hold and nine transfers later, they halved it. I feel like I won a war.", "effects": [{"money": [-900, -500]}, {"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "They added a fee for the call. I didn't know that was possible. It is.", "effects": [{"money": [-2400, -1600]}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Just pay it", "text": "I paid it. Next time, I'm hopping.", "effects": [{"money": [-1800, -1200]}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "world_nordheim_darkness",
+			"when": "country() == 'nordheim' and age >= 10",
+			"cooldown": 5,
+			"weight": 4,
+			"text": "It's December in Nordheim. The sun rose at 10:40 and left at 2:15 without saying goodbye.",
+			"choices": [
+				{"label": "Buy a sunlight lamp", "text": "I sat in front of a very bright lamp every morning. It's not the sun, but it tries.", "effects": [{"money": -150}, {"stat": "happiness", "add": 4}]},
+				{"label": "Embrace the cozy", "text": "Candles, blankets, cinnamon buns. I've hibernated before, but never this stylishly.", "effects": [{"stat": "happiness", "add": 2}, {"stat": "health", "add": -1}]}
+			]
+		},
+		{
+			"id": "world_baguettia_strike",
+			"when": "country() == 'baguettia' and age >= 16",
+			"cooldown": 4,
+			"weight": 5,
+			"text": "The trains are on strike again. So are the buses, the teachers and, as of this morning, my baker.",
+			"choices": [
+				{"label": "Join the protest", "text": "I marched, chanted and ate a sandwich someone handed me. I don't know what we wanted, but we deserved it.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 2}]},
+				{"label": "Walk to work", "text": "I walked 9 kilometers. My calves are now a protest of their own.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "world_neon_overtime",
+			"when": "country() == 'neon_isles' and has_job()",
+			"cooldown": 3,
+			"weight": 6,
+			"text": "It's 9 PM. Nobody in the office has left, because the boss hasn't left, because his boss hasn't left.",
+			"choices": [
+				{"label": "Stay late too", "text": "I stayed until midnight. The boss nodded at me once. I'll treasure it forever.", "effects": [{"performance": 8}, {"stat": "happiness", "add": -4}, {"stat": "health", "add": -2}]},
+				{"label": "Leave on time", "text": "I left at 6. Everyone stared at me like I'd set the printer on fire.", "effects": [{"performance": -5}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "world_tiger_bay_fine",
+			"when": "country() == 'tiger_bay' and age >= 12",
+			"cooldown": 6,
+			"weight": 4,
+			"text": "A police officer saw me drop a gum wrapper. In Tiger Bay, that's basically a heist.",
+			"choices": [
+				{"label": "Apologize sincerely", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "The officer accepted my apology and gave me a pamphlet about wrappers. I'll frame it.", "effects": [{"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "I got a $300 fine and a lecture about civic pride. Both were very thorough.", "effects": [{"money": -300}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Pay the fine", "text": "I paid $300 for a wrapper. That's the most expensive gum I've ever not chewed.", "effects": [{"money": -300}]}
+			]
+		},
+		{
+			"id": "world_kangaria_spider",
+			"when": "country() == 'kangaria' and age >= 6",
+			"cooldown": 5,
+			"weight": 5,
+			"text": "There's a spider in my shoe. It's the size of my hand, and it's looking at me like I'm the intruder.",
+			"choices": [
+				{"label": "Evict it", "check": {"attr": "agility", "dc": 40},
+					"success": {"text": "I flung the shoe into the yard with one move. The spider has taken the shoe. I let it.", "effects": [{"xp": "agility", "amount": 2}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The spider ran up my arm. I screamed so loud the neighbors called to check on me.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Buy new shoes", "text": "I bought new shoes. The spider kept the old ones. We have an understanding.", "effects": [{"money": -90}]}
+			]
+		},
+		{
+			"id": "world_borschtovia_pothole",
+			"when": "country() == 'borschtovia' and has_car()",
+			"cooldown": 4,
+			"weight": 6,
+			"text": "I hit a pothole so deep it had its own weather. My {car} made a noise I can't spell.",
+			"choices": [
+				{"label": "Fix it properly", "text": "The mechanic fixed it and wished me luck with the other potholes. All of them.", "effects": [{"money": [-700, -300]}]},
+				{"label": "Drive on", "text": "I turned the radio up. If I can't hear the noise, the noise isn't real.", "effects": [{"car_condition": -15}]}
+			]
+		},
+		{
+			"id": "world_maplestan_apology",
+			"when": "country() == 'maplestan' and age >= 8",
+			"cooldown": 6,
+			"weight": 4,
+			"text": "Someone bumped into me at the store and apologized. Then I apologized. Then they apologized for making me apologize.",
+			"choices": [
+				{"label": "Apologize one more time", "text": "We apologized for eleven minutes. A manager came by and apologized for the delay.", "effects": [{"stat": "happiness", "add": 3}, {"xp": "charisma", "amount": 1}]},
+				{"label": "Walk away", "text": "I walked away mid-sorry. People still talk about it in hushed tones.", "effects": [{"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "world_carnavalia_carnival",
+			"when": "country() == 'carnavalia' and age >= 14",
+			"cooldown": 3,
+			"weight": 5,
+			"text": "Carnival is here. The whole city is dancing, and my upstairs neighbor has been practicing drums since 6 AM.",
+			"choices": [
+				{"label": "Join a samba school", "check": {"attr": "agility", "dc": 45},
+					"success": {"text": "I danced down the avenue in feathers. Nobody has ever looked this good while sweating this much.", "effects": [{"stat": "happiness", "add": 9}, {"xp": "agility", "amount": 3}]},
+					"fail": {"text": "I tripped over my own feathers on live TV. I'm a meme now. A happy meme.", "effects": [{"stat": "happiness", "add": 2}, {"stat": "looks", "add": -1}]}},
+				{"label": "Hide at home", "text": "I hid at home with earplugs. The drums found me anyway. They always do.", "effects": [{"stat": "happiness", "add": -2}]}
+			]
+		}
+	]
+}

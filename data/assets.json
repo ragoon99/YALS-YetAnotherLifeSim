@@ -38,7 +38,7 @@
 		{"id": "camping", "name": "Camping trip", "price": 600, "happiness": 5},
 		{"id": "beach_weekend", "name": "Beach weekend", "price": 1500, "happiness": 6},
 		{"id": "theme_park", "name": "Theme park trip", "price": 2500, "happiness": 7},
-		{"id": "city_tour", "name": "Grand city tour abroad", "price": 6000, "happiness": 9},
+		{"id": "city_tour", "name": "Grand city tour abroad", "price": 6000, "happiness": 9, "abroad": true},
 		{"id": "cruise", "name": "All-you-can-eat cruise", "price": 9000, "happiness": 10},
 		{"id": "private_island", "name": "Private island rental", "price": 50000, "happiness": 15}
 	]

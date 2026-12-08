@@ -22,6 +22,7 @@ var _final_check_done := false
 
 func _ready() -> void:
 	_generator.load_data("res://data/names.json", "res://data/traits.json")
+	_generator.load_countries("res://data/countries.json")
 	_events.load_dir("res://data/events")
 	_interactions.load_file("res://data/interactions.json")
 	_careers.load_files("res://data/careers.json", "res://data/majors.json")
@@ -32,7 +33,12 @@ func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
 
 
-## Starts a new life. seed_value < 0 picks a random seed.
+func countries() -> Countries:
+	return _generator.countries
+
+
+## Starts a new life. seed_value < 0 picks a random seed. options may hold "country" and
+## "city" (used only with the matching Origins skills).
 func new_life(seed_value: int = -1, options: Dictionary = {}) -> void:
 	if seed_value < 0:
 		seed_value = randi()
@@ -97,7 +103,8 @@ func summary() -> Dictionary:
 
 
 func _make_session(state: GameState) -> LifeSession:
-	return LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets)
+	return LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets,
+			_generator.countries)
 
 
 # A finished life has nothing to continue, so its save is removed.

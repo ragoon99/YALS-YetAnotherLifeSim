@@ -24,6 +24,7 @@ func after_all() -> void:
 	GameManager.save_path = GameManager.DEFAULT_SAVE_PATH
 	ProfileManager.profile_path = ProfileManager.DEFAULT_PROFILE_PATH
 	ProfileManager.load_profile()
+	TextFormat.currency_symbol = "$"
 
 
 func test_menu_without_save_disables_continue() -> void:
@@ -186,7 +187,8 @@ func test_money_buy_home_logs_result() -> void:
 	var labels := _money_button_labels(life)
 	assert_has(labels, "Rent a place")
 	assert_has(labels, "Buy a home")
-	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "$2,000,000")
+	assert_string_contains((life.get_node("%InfoLabel") as Label).text,
+			TextFormat.money(2_000_000))
 	var log_size := state.life_log.size()
 	life.money_action_selected.emit("buy_home")
 	var buttons := _modal_buttons(life)
@@ -226,7 +228,7 @@ func test_obituary_shows_net_worth_and_heirs() -> void:
 	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
 	obituary.show_summary(GameManager.summary())
 	var text := (obituary.get_node("%Details") as Label).text
-	assert_string_contains(text, "Net worth: $250,000")
+	assert_string_contains(text, "Net worth: " + TextFormat.money(250_000))
 	assert_string_contains(text, "Heirs:")
 
 
@@ -310,6 +312,34 @@ func test_milestone_shows_toast_and_obituary_entry() -> void:
 	var text := (obituary.get_node("%Details") as Label).text
 	assert_string_contains(text, "Milestones: +")
 	assert_string_contains(text, String(state.milestones_this_life[0]["name"]))
+
+
+func test_origins_picker_sets_birth_place() -> void:
+	ProfileManager.profile.unlocked.assign(["origins_passport", "origins_hometown"])
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_press(_screen(main), "NewLifeButton")
+	var picker := _screen(main) as OriginPicker
+	assert_not_null(picker, "the picker comes first with the Origins skill")
+	assert_true((picker.get_node("%CityOption") as Control).visible)
+	_press(picker, "BackButton")
+	assert_is(_screen(main), MainMenu)
+	_press(_screen(main), "NewLifeButton")
+	picker = _screen(main) as OriginPicker
+	picker.select_country("nordheim")
+	picker.select_city(1)
+	_press(picker, "StartButton")
+	var life := _screen(main) as LifeScreen
+	assert_not_null(life)
+	assert_eq(GameManager.session.state.country, "nordheim")
+	assert_eq(GameManager.session.state.city, "hyggeby")
+	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "Hyggeby, Nordheim")
+
+
+func test_no_picker_without_origins() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_press(_screen(main), "NewLifeButton")
+	assert_is(_screen(main), LifeScreen)
+	assert_false(GameManager.session.state.country.is_empty(), "random birth country")
 
 
 func _screen(main: Control) -> Control:

@@ -64,8 +64,8 @@ static func home_value(state: GameState, asset_data: Assets) -> int:
 	var def := asset_data.home(home.def_id)
 	if def.is_empty():
 		return home.value
-	return Home.market_value(int(def.get("price", 0)), state.finances.housing_index(),
-			home.condition)
+	var price := roundi(int(def.get("price", 0)) * Countries.factor(state, "housing"))
+	return Home.market_value(price, state.finances.housing_index(), home.condition)
 
 
 ## Yearly crash chance for a car: 3% × (1 + (100 - condition) / 50).

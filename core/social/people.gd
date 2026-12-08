@@ -1,29 +1,41 @@
 class_name People
 extends RefCounted
 ## Creates NPCs: names, inherited or random genes, and attributes/stats grown to their age.
+## Names come from the region of the country the player lives in (see Countries.region);
+## an unknown or empty region uses the default pool.
 
 const GENDERS: Array[String] = ["female", "male"]
 
 var first_names: Dictionary = {}  # gender -> Array of names
 var last_names: Array[String] = []
+## Region id -> {"first": {gender -> names}, "last": names}.
+var regions: Dictionary = {}
 
 
 func load_names(path: String) -> void:
 	var names := DataLoader.load_dict(path)
 	first_names = names.get("first", {})
 	last_names.assign(names.get("last", []))
+	regions = names.get("regions", {})
 
 
 func random_gender(rng: LifeRng) -> String:
 	return rng.pick(GENDERS)
 
 
-func random_first_name(rng: LifeRng, gender: String) -> String:
-	return rng.pick(first_names[gender])
+func random_first_name(rng: LifeRng, gender: String, region: String = "") -> String:
+	var pool: Dictionary = first_names
+	if regions.has(region):
+		var names: Dictionary = regions[region]
+		pool = names.get("first", {})
+	return rng.pick(pool[gender])
 
 
-func random_last_name(rng: LifeRng) -> String:
-	return rng.pick(last_names)
+func random_last_name(rng: LifeRng, region: String = "") -> String:
+	if not regions.has(region):
+		return rng.pick(last_names)
+	var names: Dictionary = regions[region]
+	return rng.pick(names.get("last", []))
 
 
 ## A new person aged `age`. Empty last_name or potentials are randomized.
@@ -32,8 +44,10 @@ func make(state: GameState, gender: String, age: int, last_name: String = "", po
 	var c := LifeCharacter.new()
 	c.id = state.take_person_id()
 	c.gender = gender
-	c.first_name = random_first_name(rng, gender)
-	c.last_name = last_name if not last_name.is_empty() else random_last_name(rng)
+	var region := Countries.region(state, state.country)
+	c.first_name = random_first_name(rng, gender, region)
+	c.last_name = last_name if not last_name.is_empty() else random_last_name(rng, region)
+	c.country = state.country
 	c.potentials = potentials.duplicate() if not potentials.is_empty() else Attributes.random_potentials(rng)
 	grow_to_age(c, age, rng)
 	c.set_stat("happiness", roundi(rng.gauss(65.0, 12.0)))

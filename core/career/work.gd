@@ -106,7 +106,7 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 				for major in careers.majors:
 					var label := TextFormat.line("%s · %s/yr") % [
 						careers.major_name(major["id"]),
-						TextFormat.money(int(major.get("tuition", 0))),
+						TextFormat.money(EducationSystem.tuition(state, int(major.get("tuition", 0)))),
 					]
 					out.append({"id": "uni:" + String(major["id"]), "label": label})
 		"grad_school":
@@ -114,7 +114,7 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 				for program in _open_programs(state, careers):
 					var label := TextFormat.line("%s · %s/yr") % [
 						careers.program_name(program["id"]),
-						TextFormat.money(int(program.get("tuition", 0))),
+						TextFormat.money(EducationSystem.tuition(state, int(program.get("tuition", 0)))),
 					]
 					out.append({"id": "grad:" + String(program["id"]), "label": label})
 		"find_job":
@@ -334,7 +334,7 @@ static func _enroll(state: GameState, careers: Careers, stage: String, tuition: 
 	e.stage = stage
 	e.years_in_stage = 0
 	e.studied_this_year = false
-	state.debt += tuition
+	EducationSystem.charge_tuition(state, tuition)
 	if state.job == null:
 		return
 	if not bool(careers.get_career(state.job.career_id).get("part_time", false)):
@@ -348,7 +348,7 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 		return ""
 	state.applications.append("job:" + career_id)
 	var fit := Careers.fit(state.player, career)
-	if not state.rng.chance(Careers.hire_chance(fit)):
+	if not state.rng.chance(minf(Careers.hire_chance(fit) * Countries.jobs_factor(state), 1.0)):
 		return TextFormat.line("The %s job went to the manager's nephew.") \
 				% careers.career_name(career_id)
 	state.job = careers.hire(state, career)

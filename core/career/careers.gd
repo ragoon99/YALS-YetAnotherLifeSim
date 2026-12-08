@@ -119,7 +119,7 @@ func listings(state: GameState) -> Array[Dictionary]:
 			"career": career,
 			"fit": f,
 			"stars": Attributes.fit_stars(f),
-			"salary": salary(career, 1, f),
+			"salary": local_salary(state, career, 1, f),
 		})
 	out.sort_custom(_by_fit)
 	return out
@@ -150,8 +150,13 @@ func top_career_names(c: LifeCharacter, count: int = 3) -> String:
 func hire(state: GameState, career: Dictionary) -> Job:
 	var job := Job.new()
 	job.career_id = career["id"]
-	job.salary = salary(career, 1, fit(state.player, career))
+	job.salary = local_salary(state, career, 1, fit(state.player, career))
 	return job
+
+
+## salary() scaled by the player's country (see Countries.factor).
+static func local_salary(state: GameState, career: Dictionary, level: int, fit_score: int) -> int:
+	return roundi(salary(career, level, fit_score) * Countries.factor(state, "salary"))
 
 
 static func fit(c: LifeCharacter, career: Dictionary) -> int:
