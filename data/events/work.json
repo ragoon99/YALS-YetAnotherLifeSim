@@ -1,0 +1,223 @@
+{
+	"events": [
+		{
+			"id": "work_reply_all",
+			"when": "has_job() and age >= 18",
+			"once": true,
+			"weight": 7,
+			"text": "I accidentally hit 'reply all' on an email calling my manager 'a human screensaver'.",
+			"choices": [
+				{"label": "Own it", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "I apologized so gracefully that HR used it as a training example.", "effects": [{"performance": 3}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "My manager now screensaves directly at me. Silently. All day.", "effects": [{"performance": -12}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Blame the IT department", "chance": 0.5,
+					"success": {"text": "IT launched a 'security investigation'. I am in the clear and slightly guilty.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "IT pulled the logs. IT always pulls the logs.", "effects": [{"performance": -18}, {"stat": "happiness", "add": -6}]}}
+			]
+		},
+		{
+			"id": "work_boss_credit",
+			"when": "has_job() and age >= 18",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "My boss presented my idea at the all-hands meeting. As their idea. With my slides.",
+			"choices": [
+				{"label": "Confront them", "check": {"attr": "charisma", "dc": 42},
+					"success": {"text": "My boss 'clarified' in the next meeting that it was a team effort, led by me.", "effects": [{"performance": 8}, {"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "My boss nodded thoughtfully, then assigned me to inventory the supply closet.", "effects": [{"performance": -6}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Let it slide", "text": "I said nothing and wrote a very long journal entry.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "work_overtime",
+			"when": "has_job() and age >= 18",
+			"cooldown": 3,
+			"weight": 7,
+			"text": "They asked if I could 'jump in this weekend'. As {job_title}, I'm apparently always jumping.",
+			"choices": [
+				{"label": "Work the weekend", "check": {"attr": "endurance", "dc": 35},
+					"success": {"text": "I crushed it. Someone said 'great hustle' in a channel with 300 people.", "effects": [{"performance": 8}, {"money": [100, 600]}, {"stat": "happiness", "add": -2}]},
+					"fail": {"text": "I was so tired I emailed a sandwich order to the CEO.", "effects": [{"performance": -3}, {"stat": "health", "add": -3}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Politely decline", "text": "I said I had plans. My plans were a nap. A glorious nap.", "effects": [{"performance": -2}, {"stat": "happiness", "add": 4}]}
+			]
+		},
+		{
+			"id": "work_team_building",
+			"when": "has_job() and age >= 18",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "Mandatory team-building day: an escape room themed around our quarterly targets.",
+			"choices": [
+				{"label": "Solve the puzzles", "check": {"attr": "logic", "dc": 35},
+					"success": {"text": "We escaped in 22 minutes. I am now the office puzzle person, for better or worse.", "effects": [{"performance": 5}, {"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "We were locked in for the full hour. Gary cried. I'm not saying I made Gary cry.", "effects": [{"performance": -2}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Hide in the bathroom", "text": "I spent the day in a stall reading the news. Best team-building of my career.", "effects": [{"stat": "happiness", "add": 3}, {"performance": -3}]}
+			]
+		},
+		{
+			"id": "work_lunch_thief",
+			"when": "has_job() and age >= 16",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "Someone at work keeps stealing my lunch from the fridge. Today they took the leftovers I labeled 'CONTAINS SADNESS'.",
+			"choices": [
+				{"label": "Investigate", "check": {"attr": "perception", "dc": 35},
+					"success": {"text": "It was the regional manager. I now have leverage, and a sandwich.", "effects": [{"performance": 4}, {"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I accused the wrong person. It was their own lunch. We're both very hungry now.", "effects": [{"performance": -4}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Pack extra spicy food", "text": "I heard a scream from the break room at 12:15. Justice is a hot sauce.", "effects": [{"stat": "happiness", "add": 5}]}
+			]
+		},
+		{
+			"id": "work_customer_meltdown",
+			"when": "has_job() and age < 21",
+			"cooldown": 3,
+			"weight": 8,
+			"text": "A customer demanded to speak to my manager. I am the only person working.",
+			"choices": [
+				{"label": "Become the manager", "check": {"attr": "charisma", "dc": 28},
+					"success": {"text": "I put on a deeper voice and a lanyard. The customer left satisfied.", "effects": [{"performance": 6}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "The customer recognized me as 'the same kid with a lanyard'.", "effects": [{"performance": -4}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Stay calm", "check": {"attr": "willpower", "dc": 25},
+					"success": {"text": "I smiled through the entire tirade. Inside, I was writing a novel.", "effects": [{"performance": 3}, {"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "I said 'okay boomer'. The customer was 26.", "effects": [{"performance": -10}, {"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "work_caught_slacking",
+			"when": "has_job() and performance() < 25",
+			"cooldown": 3,
+			"weight": 9,
+			"text": "My manager caught me watching a 40-minute video about competitive cheese rolling. On the work computer. During a meeting I was hosting.",
+			"choices": [
+				{"label": "Explain it's market research", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "Somehow it worked. I am now leading a 'cheese initiative'.", "effects": [{"performance": 10}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "My manager gave me a box for my things. The box had a cheese logo, which felt personal.", "effects": [{"fired": true}, {"stat": "happiness", "add": -12}]}},
+				{"label": "Beg for another chance", "check": {"attr": "willpower", "dc": 35},
+					"success": {"text": "I got one more chance and a printout titled 'EXPECTATIONS'.", "effects": [{"performance": 6}]},
+					"fail": {"text": "My begging was described as 'not a growth mindset'. I'm out.", "effects": [{"fired": true}, {"stat": "happiness", "add": -10}]}}
+			]
+		},
+		{
+			"id": "work_leadership_retreat",
+			"when": "has_job() and job_level() >= 2 and age >= 22",
+			"cooldown": 6,
+			"weight": 5,
+			"text": "As {job_title}, I was invited to a leadership retreat in the woods. There's a drum circle on the schedule.",
+			"choices": [
+				{"label": "Lead the drum circle", "check": {"attr": "creativity", "dc": 40},
+					"success": {"text": "My rhythm moved the VP to tears. A promotion was hinted at, rhythmically.", "effects": [{"performance": 10}, {"xp": "creativity", "amount": 2}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I hit my own thumb with a drumstick. It's on the company newsletter.", "effects": [{"performance": -4}, {"stat": "health", "add": -1}]}},
+				{"label": "Network at the bonfire", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "I swapped stories with the CEO. We have a secret handshake now.", "effects": [{"performance": 8}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "I told the CEO a joke about the CEO. They didn't know it was them. Until they did.", "effects": [{"performance": -8}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "work_friday_deploy",
+			"when": "career() == 'software_engineer'",
+			"cooldown": 4,
+			"weight": 12,
+			"text": "Someone pushed code to production at 4:59 PM on a Friday. The website is now entirely in Comic Sans.",
+			"choices": [
+				{"label": "Fix it", "check": {"attr": "logic", "dc": 42},
+					"success": {"text": "I fixed it by 7 PM. Nobody will ever know. Except my therapist.", "effects": [{"performance": 10}, {"xp": "logic", "amount": 3}]},
+					"fail": {"text": "My fix turned it into Papyrus. I've made it worse. Somehow I've made it worse.", "effects": [{"performance": -8}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Turn off my phone", "text": "It was a lovely weekend. Monday was not.", "effects": [{"performance": -10}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "work_surgery_shift",
+			"when": "career() == 'doctor' or career() == 'nurse'",
+			"cooldown": 3,
+			"weight": 12,
+			"text": "A 16-hour shift at the hospital. A patient swallowed a TV remote and wants to know if it still works.",
+			"choices": [
+				{"label": "Stay sharp", "check": {"attr": "perception", "dc": 45},
+					"success": {"text": "I located the remote, removed it, and saved the patient. The remote also survived.", "effects": [{"performance": 10}, {"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I mixed up two charts and nearly gave a man a pregnancy test. He passed.", "effects": [{"performance": -8}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Grab a nap in the supply closet", "text": "Twenty minutes on a pile of gauze. I'm a new person.", "effects": [{"stat": "health", "add": 2}, {"performance": -2}]}
+			]
+		},
+		{
+			"id": "work_athlete_injury",
+			"when": "career() == 'pro_athlete'",
+			"cooldown": 4,
+			"weight": 12,
+			"text": "I tweaked my hamstring in the big game. The team doctor said 'walk it off', then winced.",
+			"choices": [
+				{"label": "Play through the pain", "check": {"attr": "endurance", "dc": 50},
+					"success": {"text": "I scored the winning point on one leg. They're calling it 'The Hobble'.", "effects": [{"performance": 15}, {"stat": "happiness", "add": 8}, {"stat": "health", "add": -4}]},
+					"fail": {"text": "I made it worse. Much worse. I'm on the bench with an ice pack the size of a sofa.", "effects": [{"performance": -15}, {"stat": "health", "add": -10}, {"attr": "agility", "add": -2}]}},
+				{"label": "Rest and rehab", "text": "Six weeks of physical therapy and inspirational posters. I'm back, mostly.", "effects": [{"performance": -5}, {"stat": "health", "add": 3}, {"xp": "willpower", "amount": 2}]}
+			]
+		},
+		{
+			"id": "work_audition",
+			"when": "career() == 'actor'",
+			"cooldown": 3,
+			"weight": 12,
+			"text": "My agent got me a big audition. The role: 'Man Who Sneezes in Background (Emotional)'.",
+			"choices": [
+				{"label": "Give it everything", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "The casting director said my sneeze had 'layers'. I got the part and a callback.", "effects": [{"performance": 12}, {"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I sneezed too early. Then too late. Then not at all. Next!", "effects": [{"performance": -6}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Improvise", "check": {"attr": "creativity", "dc": 45},
+					"success": {"text": "I turned the sneeze into a monologue. They rewrote the script around me.", "effects": [{"performance": 14}, {"xp": "creativity", "amount": 3}]},
+					"fail": {"text": "My monologue was 11 minutes long. Security was gentle but firm.", "effects": [{"performance": -8}]}}
+			]
+		},
+		{
+			"id": "work_campaign_scandal",
+			"when": "career() == 'politician'",
+			"cooldown": 4,
+			"weight": 12,
+			"text": "A reporter found a photo of me from college wearing a hat that is now considered 'a whole thing'.",
+			"choices": [
+				{"label": "Hold a press conference", "check": {"attr": "charisma", "dc": 48},
+					"success": {"text": "I spun it into a story about personal growth. My approval rating went UP.", "effects": [{"performance": 12}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "I said 'it was a different time' about last year. Not great.", "effects": [{"performance": -15}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Deny everything", "chance": 0.4,
+					"success": {"text": "A bigger scandal broke the next day. Nobody remembers my hat.", "effects": [{"performance": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "Three more photos surfaced. Same hat. Different angles.", "effects": [{"performance": -20}, {"stat": "happiness", "add": -8}]}}
+			]
+		},
+		{
+			"id": "work_loan_letter",
+			"when": "has_job() and has_degree('bachelor') and age >= 22 and age <= 45",
+			"once": true,
+			"weight": 5,
+			"text": "A letter says my student loans may qualify for 'partial forgiveness' if I fill out a 34-page form by hand.",
+			"choices": [
+				{"label": "Fill out the form", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "Three months and two pens later, a chunk of my debt was forgiven. I cried at the mailbox.", "effects": [{"debt": -8000}, {"stat": "happiness", "add": 8}, {"xp": "willpower", "amount": 2}]},
+					"fail": {"text": "The form was rejected because I used blue ink. It said black ink. In tiny letters. On page 31.", "effects": [{"stat": "happiness", "add": -5}]}},
+				{"label": "Throw it away", "text": "It looked like a scam. It probably wasn't. I'll never know.", "effects": [{"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "retired_consulting",
+			"when": "retired() and age <= 80",
+			"once": true,
+			"text": "My old employer called. Nobody understands the system I built, and they'd like me back 'just for a few weeks'.",
+			"choices": [
+				{"label": "Name a ridiculous price", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "They paid it without blinking. I fixed everything in an afternoon and billed for the month.", "effects": [{"money": [5000, 15000]}, {"stat": "happiness", "add": 8}]},
+					"fail": {"text": "They hired a 23-year-old who fixed it with a YouTube tutorial.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Decline", "text": "I told them I was busy. I was busy. With a hammock.", "effects": [{"stat": "happiness", "add": 5}]}
+			]
+		},
+		{
+			"id": "retired_routine",
+			"when": "retired()",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "Retirement update: I now wake up at 5 AM without an alarm, for no reason, forever.",
+			"choices": [
+				{"label": "Take up woodworking", "check": {"attr": "agility", "dc": 30},
+					"success": {"text": "I built a birdhouse. Birds have reviewed it favorably.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "creativity", "amount": 2}]},
+					"fail": {"text": "I built a birdhouse. It collapsed. A bird watched the whole thing and judged me.", "effects": [{"stat": "happiness", "add": -2}, {"stat": "health", "add": -1}]}},
+				{"label": "Walk the mall", "text": "I joined the 7 AM mall walkers. We are a gang. We have jackets.", "effects": [{"stat": "health", "add": 3}, {"stat": "happiness", "add": 3}]}
+			]
+		}
+	]
+}

@@ -1,0 +1,114 @@
+class_name EducationSystem
+extends LifeSystem
+## Yearly schooling: enrollment, grades, study XP, tuition and graduation.
+
+const PRIMARY_AGE := 5
+const SECONDARY_AGE := 12
+const SECONDARY_END_AGE := 18
+const DIPLOMA_GRADES := 35
+const PASS_GRADES := 50
+const BACHELOR_YEARS := 4
+## Grades move this share of the way toward the target each year.
+const GRADE_PULL := 0.3
+const STUDY_BONUS := 10
+const GRADE_NOISE := 5
+## XP per year of study for each of the major's or program's attributes.
+const YEARLY_STUDY_XP := 2.0
+
+var careers: Careers
+
+
+func _init(career_data: Careers) -> void:
+	careers = career_data
+
+
+func on_year(state: GameState) -> void:
+	var e := state.education
+	if e.in_school():
+		_finish_school_year(state)
+	elif state.player.age == PRIMARY_AGE and e.degrees.is_empty():
+		e.stage = "primary"
+		e.years_in_stage = 0
+		state.log_entry(TextFormat.line("I started primary school. Nap time is over."))
+
+
+## Where grades head this year: 0.6 * Smarts + 0.4 * Logic, plus a bonus for studying.
+static func grade_target(state: GameState) -> int:
+	var p := state.player
+	var target := 0.6 * p.get_stat("smarts") + 0.4 * p.get_attr("logic")
+	return roundi(target) + (STUDY_BONUS if state.education.studied_this_year else 0)
+
+
+static func next_grades(state: GameState) -> int:
+	var e := state.education
+	var drift := roundi((grade_target(state) - e.grades) * GRADE_PULL)
+	return clampi(e.grades + drift + state.rng.randi_range(-GRADE_NOISE, GRADE_NOISE), 0, 100)
+
+
+## Attributes trained by the current major or grad program (Logic in primary/secondary).
+static func study_attrs(careers: Careers, e: Education) -> Array:
+	match e.stage:
+		"university":
+			return careers.get_major(e.major).get("attrs", [])
+		"grad_school":
+			return careers.get_program(e.program).get("attrs", [])
+	return ["logic"]
+
+
+func _finish_school_year(state: GameState) -> void:
+	var e := state.education
+	e.grades = next_grades(state)
+	e.years_in_stage += 1
+	if e.stage in ["university", "grad_school"]:
+		for attr: String in study_attrs(careers, e):
+			Attributes.add_xp(state.player, attr, YEARLY_STUDY_XP)
+	e.studied_this_year = false
+	match e.stage:
+		"primary":
+			if state.player.age >= SECONDARY_AGE:
+				e.stage = "secondary"
+				e.years_in_stage = 0
+				state.log_entry(TextFormat.line("I started secondary school. The lockers are bigger and so are the bullies."))
+		"secondary":
+			if state.player.age >= SECONDARY_END_AGE:
+				_finish_secondary(state)
+		"university":
+			var major := careers.get_major(e.major)
+			_advance_degree(state, BACHELOR_YEARS, "bachelor", int(major.get("tuition", 0)))
+		"grad_school":
+			var program := careers.get_program(e.program)
+			_advance_degree(state, int(program.get("years", 3)), String(program.get("degree", "")),
+					int(program.get("tuition", 0)))
+
+
+func _finish_secondary(state: GameState) -> void:
+	var e := state.education
+	e.stage = ""
+	e.years_in_stage = 0
+	if e.grades >= DIPLOMA_GRADES:
+		e.add_degree("high_school")
+		state.log_entry(TextFormat.line("I graduated from secondary school. Mom cried. I think from relief."))
+	else:
+		state.player.add_stat("happiness", -5)
+		state.log_entry(TextFormat.line("I finished secondary school without a diploma. The diploma and I just weren't a good fit."))
+
+
+## Graduates after `years` with passing grades; otherwise charges the next year's tuition
+## (repeating the final year if grades are too low).
+func _advance_degree(state: GameState, years: int, degree: String, tuition: int) -> void:
+	var e := state.education
+	if e.years_in_stage < years:
+		state.debt += tuition
+		return
+	if e.grades < PASS_GRADES:
+		e.years_in_stage = years - 1
+		state.debt += tuition
+		state.player.add_stat("happiness", -4)
+		state.log_entry(TextFormat.line("I failed my final year and have to repeat it. Tuition, however, did not fail."))
+		return
+	e.add_degree(degree)
+	e.stage = ""
+	e.program = ""
+	e.years_in_stage = 0
+	state.player.add_stat("happiness", 6)
+	state.log_entry(TextFormat.line("I graduated: %s! Now to find out what it's for.") % Work.degree_name(degree))

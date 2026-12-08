@@ -1,0 +1,21 @@
+{
+	"majors": [
+		{"id": "computer_science", "name": "Computer Science", "tuition": 24000, "attrs": ["logic", "perception"]},
+		{"id": "math", "name": "Mathematics", "tuition": 20000, "attrs": ["logic", "willpower"]},
+		{"id": "physics", "name": "Physics", "tuition": 22000, "attrs": ["logic", "creativity"]},
+		{"id": "biology", "name": "Biology", "tuition": 22000, "attrs": ["logic", "perception"]},
+		{"id": "nursing", "name": "Nursing", "tuition": 21000, "attrs": ["endurance", "perception"]},
+		{"id": "business", "name": "Business Administration", "tuition": 25000, "attrs": ["charisma", "logic"]},
+		{"id": "english", "name": "English Literature", "tuition": 18000, "attrs": ["creativity", "charisma"]},
+		{"id": "history", "name": "History", "tuition": 18000, "attrs": ["perception", "willpower"]},
+		{"id": "fine_arts", "name": "Fine Arts", "tuition": 23000, "attrs": ["creativity", "perception"]},
+		{"id": "education", "name": "Education", "tuition": 16000, "attrs": ["charisma", "willpower"]},
+		{"id": "communications", "name": "Communications", "tuition": 19000, "attrs": ["charisma", "creativity"]},
+		{"id": "political_science", "name": "Political Science", "tuition": 20000, "attrs": ["charisma", "logic"]}
+	],
+	"grad_programs": [
+		{"id": "law", "name": "Law School", "degree": "law", "years": 3, "tuition": 48000, "min_grades": 70, "attrs": ["logic", "charisma"]},
+		{"id": "medical", "name": "Medical School", "degree": "medical", "years": 4, "tuition": 55000, "min_grades": 80, "attrs": ["logic", "willpower"]},
+		{"id": "mba", "name": "MBA Program", "degree": "mba", "years": 2, "tuition": 60000, "min_grades": 60, "attrs": ["charisma", "willpower"]}
+	]
+}

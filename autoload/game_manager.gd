@@ -10,12 +10,14 @@ var session: LifeSession
 var _generator := LifeGenerator.new()
 var _events := EventEngine.new()
 var _interactions := Interactions.new()
+var _careers := Careers.new()
 
 
 func _ready() -> void:
 	_generator.load_data("res://data/names.json", "res://data/traits.json")
 	_events.load_dir("res://data/events")
 	_interactions.load_file("res://data/interactions.json")
+	_careers.load_files("res://data/careers.json", "res://data/majors.json")
 
 
 func has_save() -> bool:
@@ -63,12 +65,18 @@ func do_activity(option_id: String) -> String:
 	return text
 
 
+func do_work_option(option_id: String) -> String:
+	var text := session.do_work_option(option_id)
+	_save()
+	return text
+
+
 func summary() -> Dictionary:
 	return LifeSummary.build(session.state)
 
 
 func _make_session(state: GameState) -> LifeSession:
-	return LifeSession.new(state, _events, _generator.people, _interactions)
+	return LifeSession.new(state, _events, _generator.people, _interactions, _careers)
 
 
 # A finished life has nothing to continue, so its save is removed.

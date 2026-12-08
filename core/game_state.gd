@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
@@ -15,6 +15,16 @@ var event_last_age: Dictionary = {}  # event id -> player age when last seen
 var pending_events: Array[Dictionary] = []
 var relations: Array[Relationship] = []
 var next_person_id: int = 2  # 1 is the player
+var education: Education = Education.new()
+var job: Job = null  # null = no job
+var retired: bool = false
+var pension: int = 0  # yearly, from retirement
+var debt: int = 0  # student debt, separate from money
+## University and job applications made this year ("uni", "grad", "job:<career_id>"),
+## so the player can't retry the same roll until next year.
+var applications: Array[String] = []
+## Career/major data for text placeholders. Runtime only (set by LifeSession), not saved.
+var careers: Careers = null
 
 
 static func new_life(seed_value: int, birth_year: int) -> GameState:
@@ -66,6 +76,12 @@ func to_dict() -> Dictionary:
 		"pending_events": pending_events.duplicate(true),
 		"relations": relations.map(func(r: Relationship) -> Dictionary: return r.to_dict()),
 		"next_person_id": next_person_id,
+		"education": education.to_dict(),
+		"job": job.to_dict() if job != null else null,
+		"retired": retired,
+		"pension": pension,
+		"debt": debt,
+		"applications": applications.duplicate(),
 	}
 
 
@@ -86,4 +102,13 @@ static func from_dict(d: Dictionary) -> GameState:
 	for r: Dictionary in saved_relations:
 		s.relations.append(Relationship.from_dict(r))
 	s.next_person_id = int(d.get("next_person_id", 2))
+	s.education = Education.from_dict(d.get("education", {}))
+	if typeof(d.get("job")) == TYPE_DICTIONARY:
+		s.job = Job.from_dict(d["job"])
+	s.retired = bool(d.get("retired", false))
+	s.pension = int(d.get("pension", 0))
+	s.debt = int(d.get("debt", 0))
+	var saved_applications: Array = d.get("applications", [])
+	for a: Variant in saved_applications:
+		s.applications.append(String(a))
 	return s

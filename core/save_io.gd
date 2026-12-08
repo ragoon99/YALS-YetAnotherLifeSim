@@ -59,4 +59,32 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 					func(id: String) -> Dictionary: return {"id": id, "target": 0})
 			data["relations"] = []
 			return data
+		2:
+			# v3: education and careers. Schooling is inferred from age; adults get a diploma.
+			var player: Dictionary = data.get("player", {})
+			data["education"] = _education_for_age(int(player.get("age", 0)))
+			data["job"] = null
+			data["retired"] = false
+			data["pension"] = 0
+			data["debt"] = 0
+			data["applications"] = []
+			return data
 	return null
+
+
+static func _education_for_age(age: int) -> Dictionary:
+	var stage := ""
+	var years := 0
+	var degrees: Array[String] = []
+	if age >= 18:
+		degrees.append("high_school")
+	elif age >= 12:
+		stage = "secondary"
+		years = age - 12
+	elif age >= 5:
+		stage = "primary"
+		years = age - 5
+	return {
+		"stage": stage, "grades": 50, "major": "", "program": "",
+		"years_in_stage": years, "degrees": degrees, "studied_this_year": false,
+	}

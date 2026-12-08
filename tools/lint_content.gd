@@ -5,6 +5,11 @@ extends SceneTree
 
 const EVENTS_DIR := "res://data/events"
 const INTERACTIONS_PATH := "res://data/interactions.json"
+const CAREERS_PATH := "res://data/careers.json"
+const MAJORS_PATH := "res://data/majors.json"
+## Condition functions that show an event only fires in school / with a job.
+const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
+const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
 
 var _errors: Array[String] = []
 
@@ -12,6 +17,7 @@ var _errors: Array[String] = []
 func _init() -> void:
 	_lint_events()
 	_lint_interactions()
+	_lint_careers(_lint_majors())
 	_lint_traits()
 	_lint_names()
 	if _errors.is_empty():
@@ -73,9 +79,10 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 		_err(where, "negative weight")
 	if ev.has("cooldown") and int(ev["cooldown"]) < 0:
 		_err(where, "negative cooldown")
+	var when := String(ev.get("when", ""))
 	var choices := _array_or_empty(ev.get("choices", []))
 	if choices.is_empty():
-		_lint_effects(where, ev.get("effects", []), has_target)
+		_lint_effects(where, ev.get("effects", []), has_target, when)
 		return
 	if ev.has("effects"):
 		_err(where, "has both 'effects' and 'choices'; put effects inside the choices")
@@ -84,7 +91,7 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 		if typeof(choices[i]) != TYPE_DICTIONARY:
 			_err(choice_where, "choice is not an object")
 			continue
-		_lint_choice(choice_where, choices[i], has_target)
+		_lint_choice(choice_where, choices[i], has_target, when)
 
 
 func _lint_interactions() -> void:
@@ -117,7 +124,9 @@ func _lint_interactions() -> void:
 	print("lint_content: checked %d interactions" % ids.size())
 
 
-func _lint_choice(where: String, choice: Dictionary, has_target: bool) -> void:
+## `when` is the event's condition, used to check school/job effects are guarded.
+## Interactions have none, so they can't use those effects.
+func _lint_choice(where: String, choice: Dictionary, has_target: bool, when: String = "") -> void:
 	if String(choice.get("label", "")).is_empty():
 		_err(where, "missing label")
 	var rolled := choice.has("check") or choice.has("chance")
@@ -141,14 +150,14 @@ func _lint_choice(where: String, choice: Dictionary, has_target: bool) -> void:
 				_err(where, "rolled choice missing '%s'" % branch)
 			else:
 				var outcome: Dictionary = choice[branch]
-				_lint_effects("%s %s" % [where, branch], outcome.get("effects", []), has_target)
+				_lint_effects("%s %s" % [where, branch], outcome.get("effects", []), has_target, when)
 		if choice.has("effects"):
 			_err(where, "rolled choice has top-level effects; move them into success/fail")
 	else:
-		_lint_effects(where, choice.get("effects", []), has_target)
+		_lint_effects(where, choice.get("effects", []), has_target, when)
 
 
-func _lint_effects(where: String, effects: Variant, has_target: bool) -> void:
+func _lint_effects(where: String, effects: Variant, has_target: bool, when: String = "") -> void:
 	if typeof(effects) != TYPE_ARRAY:
 		_err(where, "effects must be a list")
 		return
@@ -163,6 +172,144 @@ func _lint_effects(where: String, effects: Variant, has_target: bool) -> void:
 			_err(where, problem)
 		elif Effects.needs_target(effect) and not has_target:
 			_err(where, "%s needs an event target" % effect)
+		elif Effects.needs_school(effect) and not _mentions_any(when, SCHOOL_CONDITIONS):
+			_err(where, "%s needs a 'when' that requires school (e.g. in_school())" % effect)
+		elif Effects.needs_job(effect) and not _mentions_any(when, JOB_CONDITIONS):
+			_err(where, "%s needs a 'when' that requires a job (e.g. has_job())" % effect)
+
+
+## Returns the set of valid major ids.
+func _lint_majors() -> Dictionary:
+	var data := DataLoader.load_dict(MAJORS_PATH)
+	var major_ids := {}
+	var majors := _array_or_empty(data.get("majors"))
+	if majors.is_empty():
+		_err("majors.json", "missing or empty 'majors'")
+	for item: Variant in majors:
+		if typeof(item) != TYPE_DICTIONARY:
+			_err("majors.json", "major is not an object")
+			continue
+		var m: Dictionary = item
+		var where := "majors.json:%s" % m.get("id", "?")
+		_check_id(where, m, major_ids)
+		_check_study_fields(where, m)
+	var program_ids := {}
+	for item: Variant in _array_or_empty(data.get("grad_programs")):
+		if typeof(item) != TYPE_DICTIONARY:
+			_err("majors.json", "grad program is not an object")
+			continue
+		var g: Dictionary = item
+		var where := "majors.json:%s" % g.get("id", "?")
+		_check_id(where, g, program_ids)
+		_check_study_fields(where, g)
+		if g.get("degree") not in Education.GRAD_DEGREES:
+			_err(where, "degree must be one of %s" % [Education.GRAD_DEGREES])
+		if not _is_number(g.get("years")) or int(g["years"]) < 1:
+			_err(where, "years must be a positive number")
+		if not _is_number(g.get("min_grades")) or float(g["min_grades"]) < 0 or float(g["min_grades"]) > 100:
+			_err(where, "min_grades must be 0–100")
+	print("lint_content: checked %d majors, %d grad programs" % [major_ids.size(), program_ids.size()])
+	return major_ids
+
+
+func _lint_careers(major_ids: Dictionary) -> void:
+	var careers := _array_or_empty(DataLoader.load_dict(CAREERS_PATH).get("careers"))
+	if careers.is_empty():
+		_err("careers.json", "missing or empty 'careers'")
+	var ids := {}
+	for item: Variant in careers:
+		if typeof(item) != TYPE_DICTIONARY:
+			_err("careers.json", "career is not an object")
+			continue
+		var c: Dictionary = item
+		var where := "careers.json:%s" % c.get("id", "?")
+		_check_id(where, c, ids)
+		if String(c.get("name", "")).is_empty():
+			_err(where, "missing name")
+		if not _is_number(c.get("min_age")):
+			_err(where, "min_age must be a number")
+		if c.has("part_time") and typeof(c["part_time"]) != TYPE_BOOL:
+			_err(where, "part_time must be true or false")
+		_lint_requires(where, c.get("requires", {}), major_ids)
+		if typeof(c.get("weights")) != TYPE_DICTIONARY or (c["weights"] as Dictionary).is_empty():
+			_err(where, "weights must be a non-empty object")
+		else:
+			_check_fit_keys(where, "weights", c["weights"], true)
+		if c.has("minimums"):
+			if typeof(c["minimums"]) != TYPE_DICTIONARY:
+				_err(where, "minimums must be an object")
+			else:
+				_check_fit_keys(where, "minimums", c["minimums"], false)
+		_lint_levels(where, c.get("levels"), c.get("part_time", false) == true)
+	print("lint_content: checked %d careers" % ids.size())
+
+
+func _lint_requires(where: String, requires: Variant, major_ids: Dictionary) -> void:
+	if typeof(requires) != TYPE_DICTIONARY:
+		_err(where, "requires must be an object")
+		return
+	var req: Dictionary = requires
+	if req.has("education") and req["education"] not in Education.LEVELS:
+		_err(where, "unknown education '%s'" % req["education"])
+	if req.has("majors"):
+		if typeof(req["majors"]) != TYPE_ARRAY:
+			_err(where, "requires.majors must be a list")
+			return
+		var majors: Array = req["majors"]
+		for m: Variant in majors:
+			if not major_ids.has(m):
+				_err(where, "unknown major '%s'" % m)
+
+
+func _lint_levels(where: String, value: Variant, part_time: bool) -> void:
+	var levels := _array_or_empty(value)
+	var allowed := [1, 2] if part_time else [3, 4, 5, 6]
+	if levels.size() not in allowed:
+		_err(where, "needs %d–%d levels" % [allowed[0], allowed[-1]])
+	if levels.is_empty():
+		return
+	var last_salary := -1.0
+	for item: Variant in levels:
+		if typeof(item) != TYPE_DICTIONARY:
+			_err(where, "level is not an object")
+			continue
+		var level: Dictionary = item
+		if String(level.get("title", "")).is_empty():
+			_err(where, "level missing title")
+		if not _is_number(level.get("salary")):
+			_err(where, "level salary must be a number")
+			continue
+		if float(level["salary"]) <= last_salary:
+			_err(where, "level salaries must increase")
+		last_salary = float(level["salary"])
+
+
+# Keys must be attributes or basic stats; weights must be positive.
+func _check_fit_keys(where: String, field: String, values: Dictionary, positive: bool) -> void:
+	for key: Variant in values:
+		if key not in LifeConst.ATTRIBUTES and key not in LifeConst.BASIC_STATS:
+			_err(where, "%s uses unknown key '%s'" % [field, key])
+		if not _is_number(values[key]) or (positive and float(values[key]) <= 0.0):
+			_err(where, "%s.%s must be a %snumber" % [field, key, "positive " if positive else ""])
+
+
+func _check_study_fields(where: String, def: Dictionary) -> void:
+	if String(def.get("name", "")).is_empty():
+		_err(where, "missing name")
+	if not _is_number(def.get("tuition")) or float(def["tuition"]) < 0:
+		_err(where, "tuition must be a non-negative number")
+	for attr: Variant in _array_or_empty(def.get("attrs")):
+		if attr not in LifeConst.ATTRIBUTES:
+			_err(where, "unknown attribute '%s'" % attr)
+
+
+func _check_id(where: String, def: Dictionary, seen: Dictionary) -> void:
+	var id := String(def.get("id", ""))
+	if id.is_empty():
+		_err(where, "missing id")
+	elif seen.has(id):
+		_err(where, "duplicate id")
+	seen[id] = true
 
 
 func _lint_traits() -> void:
@@ -189,6 +336,14 @@ func _lint_names() -> void:
 	for gender: String in first:
 		if _array_or_empty(first[gender]).is_empty():
 			_err("names.json", "no first names for '%s'" % gender)
+
+
+func _mentions_any(text: String, needles: Array[String]) -> bool:
+	return needles.any(func(n: String) -> bool: return n in text)
+
+
+func _is_number(value: Variant) -> bool:
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT]
 
 
 func _array_or_empty(value: Variant) -> Array:

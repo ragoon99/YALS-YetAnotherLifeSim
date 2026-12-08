@@ -4,6 +4,7 @@ extends GutTest
 var generator: LifeGenerator
 var engine: EventEngine
 var interactions: Interactions
+var careers: Careers
 
 
 func before_all() -> void:
@@ -13,10 +14,12 @@ func before_all() -> void:
 	engine.load_dir("res://data/events")
 	interactions = Interactions.new()
 	interactions.load_file("res://data/interactions.json")
+	careers = Careers.new()
+	careers.load_files("res://tests/fixtures/careers.json", "res://tests/fixtures/majors.json")
 
 
 func _session(state: GameState) -> LifeSession:
-	return LifeSession.new(state, engine, generator.people, interactions)
+	return LifeSession.new(state, engine, generator.people, interactions, careers)
 
 
 func test_generator_is_reproducible() -> void:

@@ -137,3 +137,65 @@ func test_activity_meet_people() -> void:
 	assert_eq(GameManager.session.state.life_log.size(), log_size + 1, "result logged")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
 	assert_false(_modal(life).visible)
+
+
+func _refresh_work(life: LifeScreen) -> void:
+	var session: LifeSession = GameManager.session
+	life.show_state(session.state)
+	life.show_work(session.work_summary(), session.work_actions())
+
+
+func _work_button_labels(life: LifeScreen) -> Array[String]:
+	var labels: Array[String] = []
+	for child in life.get_node("%WorkPage").get_node("%List").get_children():
+		labels.append((child as Button).text)
+	return labels
+
+
+func test_work_tab_lists_school_actions() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 10
+	state.education.stage = "primary"
+	_refresh_work(life)
+	_press(life, "WorkTab")
+	var page := life.get_node("%WorkPage") as WorkPage
+	assert_true(page.visible)
+	assert_eq((page.get_node("%Title") as Label).text, "Primary school")
+	assert_has(_work_button_labels(life), "Study harder")
+
+
+func test_work_find_job_logs_result() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 25
+	state.education.stage = ""
+	_refresh_work(life)
+	assert_has(_work_button_labels(life), "Find a job")
+	var log_size := state.life_log.size()
+	life.work_action_selected.emit("find_job")
+	var buttons := _modal_buttons(life)
+	assert_gt(buttons.size(), 1, "at least one job listed")
+	assert_string_contains((buttons[0] as Button).text, "★")
+	assert_eq((buttons[-1] as Button).text, "Cancel")
+	(buttons[0] as Button).pressed.emit()
+	assert_eq(state.life_log.size(), log_size + 1, "result logged")
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
+	if not GameManager.session.is_over() and not GameManager.session.has_pending():
+		assert_false(_modal(life).visible)
+
+
+func test_work_action_without_options_shows_prompt() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 18
+	GameManager.session.state.applications.append("uni")
+	life.work_action_selected.emit("university")
+	var buttons := _modal_buttons(life)
+	assert_eq(buttons.size(), 1)
+	assert_eq((buttons[0] as Button).text, "OK")
+	assert_string_contains((_modal(life).get_node("%Text") as Label).text, "already applied")
+	(buttons[0] as Button).pressed.emit()
+	assert_false(_modal(life).visible)

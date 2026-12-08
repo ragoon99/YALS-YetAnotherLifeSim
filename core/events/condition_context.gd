@@ -37,3 +37,44 @@ func has_relation(kind: String) -> bool:
 
 func relation_count(kind: String) -> int:
 	return _state.living([kind]).size()
+
+
+func in_school() -> bool:
+	return _state.education.in_school()
+
+
+## "", "primary", "secondary", "university" or "grad_school".
+func school_stage() -> String:
+	return _state.education.stage
+
+
+func grades() -> int:
+	return _state.education.grades
+
+
+## "high_school", "bachelor", "law", "medical" or "mba".
+func has_degree(id: String) -> bool:
+	return id in _state.education.degrees
+
+
+func has_job() -> bool:
+	return _state.job != null
+
+
+## Career id, or "" without a job.
+func career() -> String:
+	return _state.job.career_id if _state.job != null else ""
+
+
+## 1 = entry level; 0 without a job.
+func job_level() -> int:
+	return _state.job.level if _state.job != null else 0
+
+
+## 0 without a job.
+func performance() -> int:
+	return _state.job.performance if _state.job != null else 0
+
+
+func retired() -> bool:
+	return _state.retired

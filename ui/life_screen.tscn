@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://ui/event_modal.tscn" id="2_modal"]
 [ext_resource type="PackedScene" path="res://ui/people_page.tscn" id="3_people"]
 [ext_resource type="PackedScene" path="res://ui/activities_page.tscn" id="4_activities"]
+[ext_resource type="PackedScene" path="res://ui/work_page.tscn" id="5_work"]
 
 [node name="LifeScreen" type="Control"]
 layout_mode = 3
@@ -99,6 +100,11 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
+[node name="WorkPage" parent="Margin/VBox" instance=ExtResource("5_work")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
 [node name="ActivitiesPage" parent="Margin/VBox" instance=ExtResource("4_activities")]
 unique_name_in_owner = true
 visible = false
@@ -123,6 +129,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
 text = "People"
+
+[node name="WorkTab" type="Button" parent="Margin/VBox/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Work"
 
 [node name="ActivitiesTab" type="Button" parent="Margin/VBox/TabBar"]
 unique_name_in_owner = true

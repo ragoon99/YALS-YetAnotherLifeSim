@@ -1,0 +1,10 @@
+{
+	"majors": [
+		{"id": "computer_science", "name": "Computer Science", "tuition": 24000, "attrs": ["logic", "perception"]},
+		{"id": "art", "name": "Art", "tuition": 18000, "attrs": ["creativity"]}
+	],
+	"grad_programs": [
+		{"id": "law_school", "name": "Law School", "degree": "law", "years": 3, "tuition": 45000, "min_grades": 70, "attrs": ["logic", "charisma"]},
+		{"id": "business_school", "name": "Business School", "degree": "mba", "years": 2, "tuition": 60000, "min_grades": 60, "attrs": ["charisma", "willpower"]}
+	]
+}

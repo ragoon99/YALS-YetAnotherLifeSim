@@ -1,0 +1,814 @@
+{
+	"careers": [
+		{
+			"id": "fry_cook",
+			"name": "Fry Cook",
+			"part_time": true,
+			"min_age": 14,
+			"weights": {
+				"agility": 0.4,
+				"endurance": 0.4,
+				"willpower": 0.2
+			},
+			"levels": [
+				{
+					"title": "Fry Cook",
+					"salary": 9000
+				},
+				{
+					"title": "Shift Lead",
+					"salary": 12000
+				}
+			]
+		},
+		{
+			"id": "dog_walker",
+			"name": "Dog Walker",
+			"part_time": true,
+			"min_age": 14,
+			"weights": {
+				"endurance": 0.5,
+				"agility": 0.2,
+				"charisma": 0.3
+			},
+			"levels": [
+				{
+					"title": "Dog Walker",
+					"salary": 7000
+				},
+				{
+					"title": "Pack Leader",
+					"salary": 11000
+				}
+			]
+		},
+		{
+			"id": "cinema_usher",
+			"name": "Cinema Usher",
+			"part_time": true,
+			"min_age": 14,
+			"weights": {
+				"perception": 0.5,
+				"charisma": 0.3,
+				"willpower": 0.2
+			},
+			"levels": [
+				{
+					"title": "Usher",
+					"salary": 6500
+				},
+				{
+					"title": "Popcorn Supervisor",
+					"salary": 9500
+				}
+			]
+		},
+		{
+			"id": "warehouse_worker",
+			"name": "Warehouse Worker",
+			"part_time": false,
+			"min_age": 18,
+			"weights": {
+				"strength": 0.4,
+				"endurance": 0.4,
+				"perception": 0.2
+			},
+			"levels": [
+				{
+					"title": "Box Mover",
+					"salary": 32000
+				},
+				{
+					"title": "Forklift Operator",
+					"salary": 38000
+				},
+				{
+					"title": "Floor Supervisor",
+					"salary": 46000
+				},
+				{
+					"title": "Warehouse Manager",
+					"salary": 58000
+				}
+			]
+		},
+		{
+			"id": "construction_worker",
+			"name": "Construction Worker",
+			"part_time": false,
+			"min_age": 18,
+			"weights": {
+				"strength": 0.4,
+				"endurance": 0.3,
+				"agility": 0.2,
+				"perception": 0.1
+			},
+			"minimums": {
+				"strength": 25
+			},
+			"levels": [
+				{
+					"title": "Laborer",
+					"salary": 36000
+				},
+				{
+					"title": "Carpenter",
+					"salary": 48000
+				},
+				{
+					"title": "Foreman",
+					"salary": 62000
+				},
+				{
+					"title": "Site Superintendent",
+					"salary": 82000
+				}
+			]
+		},
+		{
+			"id": "retail_associate",
+			"name": "Retail Associate",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {
+				"education": "high_school"
+			},
+			"weights": {
+				"charisma": 0.5,
+				"willpower": 0.3,
+				"perception": 0.2
+			},
+			"levels": [
+				{
+					"title": "Sales Associate",
+					"salary": 29000
+				},
+				{
+					"title": "Senior Associate",
+					"salary": 33000
+				},
+				{
+					"title": "Assistant Manager",
+					"salary": 42000
+				},
+				{
+					"title": "Store Manager",
+					"salary": 56000
+				}
+			]
+		},
+		{
+			"id": "delivery_driver",
+			"name": "Delivery Driver",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {
+				"education": "high_school"
+			},
+			"weights": {
+				"perception": 0.4,
+				"endurance": 0.3,
+				"agility": 0.3
+			},
+			"levels": [
+				{
+					"title": "Delivery Driver",
+					"salary": 34000
+				},
+				{
+					"title": "Route Driver",
+					"salary": 41000
+				},
+				{
+					"title": "Dispatch Coordinator",
+					"salary": 50000
+				}
+			]
+		},
+		{
+			"id": "chef",
+			"name": "Chef",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {
+				"education": "high_school"
+			},
+			"weights": {
+				"creativity": 0.4,
+				"agility": 0.2,
+				"perception": 0.2,
+				"endurance": 0.2
+			},
+			"levels": [
+				{
+					"title": "Line Cook",
+					"salary": 33000
+				},
+				{
+					"title": "Sous Chef",
+					"salary": 45000
+				},
+				{
+					"title": "Head Chef",
+					"salary": 62000
+				},
+				{
+					"title": "Executive Chef",
+					"salary": 85000
+				}
+			]
+		},
+		{
+			"id": "police_officer",
+			"name": "Police Officer",
+			"part_time": false,
+			"min_age": 21,
+			"requires": {
+				"education": "high_school"
+			},
+			"weights": {
+				"strength": 0.25,
+				"perception": 0.3,
+				"willpower": 0.25,
+				"endurance": 0.2
+			},
+			"minimums": {
+				"strength": 30,
+				"willpower": 30
+			},
+			"levels": [
+				{
+					"title": "Patrol Officer",
+					"salary": 52000
+				},
+				{
+					"title": "Detective",
+					"salary": 68000
+				},
+				{
+					"title": "Sergeant",
+					"salary": 80000
+				},
+				{
+					"title": "Lieutenant",
+					"salary": 95000
+				},
+				{
+					"title": "Police Chief",
+					"salary": 125000
+				}
+			]
+		},
+		{
+			"id": "electrician",
+			"name": "Electrician",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {
+				"education": "high_school"
+			},
+			"weights": {
+				"logic": 0.35,
+				"agility": 0.25,
+				"perception": 0.3,
+				"willpower": 0.1
+			},
+			"minimums": {
+				"logic": 30
+			},
+			"levels": [
+				{
+					"title": "Apprentice Electrician",
+					"salary": 38000
+				},
+				{
+					"title": "Journeyman Electrician",
+					"salary": 58000
+				},
+				{
+					"title": "Master Electrician",
+					"salary": 76000
+				},
+				{
+					"title": "Electrical Contractor",
+					"salary": 98000
+				}
+			]
+		},
+		{
+			"id": "software_engineer",
+			"name": "Software Engineer",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {
+				"education": "bachelor",
+				"majors": [
+					"computer_science",
+					"math",
+					"physics"
+				]
+			},
+			"weights": {
+				"logic": 0.5,
+				"creativity": 0.2,
+				"perception": 0.2,
+				"willpower": 0.1
+			},
+			"minimums": {
+				"logic": 40
+			},
+			"levels": [
+				{
+					"title": "Junior Developer",
+					"salary": 68000
+				},
+				{
+					"title": "Developer",
+					"salary": 92000
+				},
+				{
+					"title": "Senior Developer",
+					"salary": 125000
+				},
+				{
+					"title": "Staff Engineer",
+					"salary": 160000
+				},
+				{
+					"title": "Engineering Director",
+					"salary": 210000
+				}
+			]
+		},
+		{
+			"id": "nurse",
+			"name": "Nurse",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {
+				"education": "bachelor",
+				"majors": [
+					"nursing",
+					"biology"
+				]
+			},
+			"weights": {
+				"endurance": 0.3,
+				"perception": 0.3,
+				"willpower": 0.2,
+				"charisma": 0.2
+			},
+			"minimums": {
+				"willpower": 30
+			},
+			"levels": [
+				{
+					"title": "Staff Nurse",
+					"salary": 64000
+				},
+				{
+					"title": "Charge Nurse",
+					"salary": 78000
+				},
+				{
+					"title": "Nurse Manager",
+					"salary": 96000
+				},
+				{
+					"title": "Director of Nursing",
+					"salary": 125000
+				}
+			]
+		},
+		{
+			"id": "teacher",
+			"name": "Teacher",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {
+				"education": "bachelor",
+				"majors": [
+					"education",
+					"english",
+					"math",
+					"biology",
+					"history"
+				]
+			},
+			"weights": {
+				"charisma": 0.35,
+				"willpower": 0.35,
+				"logic": 0.15,
+				"creativity": 0.15
+			},
+			"levels": [
+				{
+					"title": "Substitute Teacher",
+					"salary": 38000
+				},
+				{
+					"title": "Teacher",
+					"salary": 52000
+				},
+				{
+					"title": "Department Head",
+					"salary": 66000
+				},
+				{
+					"title": "Vice Principal",
+					"salary": 88000
+				},
+				{
+					"title": "Principal",
+					"salary": 105000
+				}
+			]
+		},
+		{
+			"id": "accountant",
+			"name": "Accountant",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {
+				"education": "bachelor",
+				"majors": [
+					"business",
+					"math"
+				]
+			},
+			"weights": {
+				"logic": 0.5,
+				"perception": 0.3,
+				"willpower": 0.2
+			},
+			"minimums": {
+				"logic": 35
+			},
+			"levels": [
+				{
+					"title": "Junior Accountant",
+					"salary": 55000
+				},
+				{
+					"title": "Staff Accountant",
+					"salary": 68000
+				},
+				{
+					"title": "Senior Accountant",
+					"salary": 85000
+				},
+				{
+					"title": "Controller",
+					"salary": 120000
+				},
+				{
+					"title": "Chief Financial Officer",
+					"salary": 190000
+				}
+			]
+		},
+		{
+			"id": "graphic_designer",
+			"name": "Graphic Designer",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {
+				"education": "bachelor",
+				"majors": [
+					"fine_arts",
+					"communications",
+					"computer_science"
+				]
+			},
+			"weights": {
+				"creativity": 0.6,
+				"perception": 0.3,
+				"charisma": 0.1
+			},
+			"minimums": {
+				"creativity": 35
+			},
+			"levels": [
+				{
+					"title": "Junior Designer",
+					"salary": 45000
+				},
+				{
+					"title": "Designer",
+					"salary": 58000
+				},
+				{
+					"title": "Senior Designer",
+					"salary": 76000
+				},
+				{
+					"title": "Art Director",
+					"salary": 105000
+				}
+			]
+		},
+		{
+			"id": "journalist",
+			"name": "Journalist",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {
+				"education": "bachelor",
+				"majors": [
+					"english",
+					"communications",
+					"history",
+					"political_science"
+				]
+			},
+			"weights": {
+				"creativity": 0.3,
+				"perception": 0.3,
+				"charisma": 0.2,
+				"willpower": 0.2
+			},
+			"levels": [
+				{
+					"title": "Staff Writer",
+					"salary": 42000
+				},
+				{
+					"title": "Reporter",
+					"salary": 55000
+				},
+				{
+					"title": "Senior Correspondent",
+					"salary": 72000
+				},
+				{
+					"title": "Editor-in-Chief",
+					"salary": 110000
+				}
+			]
+		},
+		{
+			"id": "lawyer",
+			"name": "Lawyer",
+			"part_time": false,
+			"min_age": 24,
+			"requires": {
+				"education": "law"
+			},
+			"weights": {
+				"logic": 0.35,
+				"charisma": 0.35,
+				"willpower": 0.2,
+				"perception": 0.1
+			},
+			"minimums": {
+				"logic": 40,
+				"charisma": 35
+			},
+			"levels": [
+				{
+					"title": "Associate",
+					"salary": 95000
+				},
+				{
+					"title": "Senior Associate",
+					"salary": 140000
+				},
+				{
+					"title": "Partner",
+					"salary": 220000
+				},
+				{
+					"title": "Managing Partner",
+					"salary": 350000
+				}
+			]
+		},
+		{
+			"id": "doctor",
+			"name": "Doctor",
+			"part_time": false,
+			"min_age": 25,
+			"requires": {
+				"education": "medical"
+			},
+			"weights": {
+				"logic": 0.3,
+				"perception": 0.3,
+				"willpower": 0.2,
+				"endurance": 0.2
+			},
+			"minimums": {
+				"logic": 45,
+				"willpower": 40
+			},
+			"levels": [
+				{
+					"title": "Resident",
+					"salary": 64000
+				},
+				{
+					"title": "Attending Physician",
+					"salary": 230000
+				},
+				{
+					"title": "Senior Physician",
+					"salary": 290000
+				},
+				{
+					"title": "Chief of Medicine",
+					"salary": 380000
+				}
+			]
+		},
+		{
+			"id": "management_consultant",
+			"name": "Management Consultant",
+			"part_time": false,
+			"min_age": 24,
+			"requires": {
+				"education": "mba"
+			},
+			"weights": {
+				"charisma": 0.35,
+				"logic": 0.3,
+				"willpower": 0.2,
+				"looks": 0.15
+			},
+			"minimums": {
+				"charisma": 35
+			},
+			"levels": [
+				{
+					"title": "Associate Consultant",
+					"salary": 110000
+				},
+				{
+					"title": "Engagement Manager",
+					"salary": 160000
+				},
+				{
+					"title": "Principal",
+					"salary": 220000
+				},
+				{
+					"title": "Senior Partner",
+					"salary": 400000
+				}
+			]
+		},
+		{
+			"id": "pro_athlete",
+			"name": "Professional Athlete",
+			"part_time": false,
+			"min_age": 18,
+			"weights": {
+				"strength": 0.3,
+				"agility": 0.3,
+				"endurance": 0.3,
+				"willpower": 0.1
+			},
+			"minimums": {
+				"strength": 55,
+				"agility": 55,
+				"endurance": 55
+			},
+			"levels": [
+				{
+					"title": "Practice Squad Player",
+					"salary": 60000
+				},
+				{
+					"title": "Bench Player",
+					"salary": 250000
+				},
+				{
+					"title": "Starter",
+					"salary": 1200000
+				},
+				{
+					"title": "All-Star",
+					"salary": 2500000
+				},
+				{
+					"title": "League Legend",
+					"salary": 6000000
+				}
+			]
+		},
+		{
+			"id": "actor",
+			"name": "Actor",
+			"part_time": false,
+			"min_age": 18,
+			"weights": {
+				"looks": 0.35,
+				"charisma": 0.35,
+				"creativity": 0.2,
+				"willpower": 0.1
+			},
+			"minimums": {
+				"looks": 50,
+				"charisma": 45
+			},
+			"levels": [
+				{
+					"title": "Background Extra",
+					"salary": 18000
+				},
+				{
+					"title": "Commercial Actor",
+					"salary": 45000
+				},
+				{
+					"title": "TV Regular",
+					"salary": 160000
+				},
+				{
+					"title": "Film Lead",
+					"salary": 700000
+				},
+				{
+					"title": "Movie Star",
+					"salary": 3500000
+				}
+			]
+		},
+		{
+			"id": "musician",
+			"name": "Musician",
+			"part_time": false,
+			"min_age": 18,
+			"weights": {
+				"creativity": 0.45,
+				"charisma": 0.3,
+				"looks": 0.15,
+				"willpower": 0.1
+			},
+			"minimums": {
+				"creativity": 50
+			},
+			"levels": [
+				{
+					"title": "Busker",
+					"salary": 14000
+				},
+				{
+					"title": "Session Musician",
+					"salary": 40000
+				},
+				{
+					"title": "Touring Act",
+					"salary": 150000
+				},
+				{
+					"title": "Chart Topper",
+					"salary": 800000
+				},
+				{
+					"title": "Stadium Headliner",
+					"salary": 4000000
+				}
+			]
+		},
+		{
+			"id": "politician",
+			"name": "Politician",
+			"part_time": false,
+			"min_age": 25,
+			"requires": {
+				"education": "bachelor"
+			},
+			"weights": {
+				"charisma": 0.45,
+				"willpower": 0.2,
+				"looks": 0.2,
+				"perception": 0.15
+			},
+			"minimums": {
+				"charisma": 50
+			},
+			"levels": [
+				{
+					"title": "City Council Member",
+					"salary": 42000
+				},
+				{
+					"title": "Mayor",
+					"salary": 95000
+				},
+				{
+					"title": "State Senator",
+					"salary": 110000
+				},
+				{
+					"title": "Governor",
+					"salary": 160000
+				},
+				{
+					"title": "President",
+					"salary": 400000
+				}
+			]
+		}
+	]
+}

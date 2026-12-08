@@ -9,12 +9,18 @@ extends RefCounted
 ##   {"die": "a vending machine accident"}
 ## Effects on the event's target person (ignored without a target):
 ##   {"closeness": 8}   {"set_kind": "spouse"}   {"divorce": true}   {"target_dies": "a bear"}
+## School and job effects (ignored when not in school / without a job):
+##   {"grades": -5}   {"performance": 10}   {"fired": true}
+## Student debt: {"debt": 2000} (never drops below 0)
 
 const KINDS: PackedStringArray = [
 	"stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die",
 	"closeness", "set_kind", "divorce", "target_dies",
+	"grades", "performance", "fired", "debt",
 ]
 const TARGET_KINDS: PackedStringArray = ["closeness", "set_kind", "divorce", "target_dies"]
+const SCHOOL_KINDS: PackedStringArray = ["grades"]
+const JOB_KINDS: PackedStringArray = ["performance", "fired"]
 const RELATION_KINDS: PackedStringArray = [
 	"mother", "father", "grandmother", "grandfather", "sibling", "child",
 	"friend", "partner", "spouse", "affair", "ex",
@@ -32,6 +38,12 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 	var kind := _kind(effect)
 	if kind in TARGET_KINDS and target == null:
 		push_error("Effects: %s needs a target" % effect)
+		return
+	if kind in SCHOOL_KINDS and not state.education.in_school():
+		push_error("Effects: %s needs the player in school" % effect)
+		return
+	if kind in JOB_KINDS and state.job == null:
+		push_error("Effects: %s needs the player to have a job" % effect)
 		return
 	match kind:
 		"stat":
@@ -63,6 +75,15 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 		"target_dies":
 			target.person.alive = false
 			target.person.flags["death_cause"] = effect["target_dies"]
+		"grades":
+			var e := state.education
+			e.grades = clampi(e.grades + int(effect["grades"]), 0, 100)
+		"performance":
+			state.job.add_performance(int(effect["performance"]))
+		"fired":
+			state.job = null
+		"debt":
+			state.debt = maxi(0, state.debt + int(effect["debt"]))
 		_:
 			push_error("Effects: unknown effect %s" % effect)
 
@@ -90,9 +111,12 @@ static func validate(effect: Dictionary) -> String:
 			var is_range := typeof(m) == TYPE_ARRAY and (m as Array).size() == 2
 			if typeof(m) not in [TYPE_INT, TYPE_FLOAT] and not is_range:
 				return "money must be a number or [min, max]"
-		"closeness":
-			if typeof(effect["closeness"]) not in [TYPE_INT, TYPE_FLOAT]:
-				return "closeness must be a number"
+		"closeness", "grades", "performance", "debt":
+			if typeof(effect[kind]) not in [TYPE_INT, TYPE_FLOAT]:
+				return "%s must be a number" % kind
+		"fired":
+			if typeof(effect["fired"]) != TYPE_BOOL or not effect["fired"]:
+				return "fired must be true"
 		"set_kind":
 			if effect["set_kind"] not in RELATION_KINDS:
 				return "unknown relation kind '%s'" % effect["set_kind"]
@@ -101,6 +125,14 @@ static func validate(effect: Dictionary) -> String:
 
 static func needs_target(effect: Dictionary) -> bool:
 	return _kind(effect) in TARGET_KINDS
+
+
+static func needs_school(effect: Dictionary) -> bool:
+	return _kind(effect) in SCHOOL_KINDS
+
+
+static func needs_job(effect: Dictionary) -> bool:
+	return _kind(effect) in JOB_KINDS
 
 
 static func _amount(state: GameState, value: Variant) -> int:

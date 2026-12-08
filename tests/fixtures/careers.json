@@ -1,0 +1,69 @@
+{
+	"careers": [
+		{
+			"id": "cashier",
+			"name": "Cashier",
+			"part_time": true,
+			"min_age": 14,
+			"weights": {"charisma": 0.5, "willpower": 0.5},
+			"levels": [
+				{"title": "Cashier", "salary": 9000},
+				{"title": "Head Cashier", "salary": 12000}
+			]
+		},
+		{
+			"id": "clerk",
+			"name": "Office Clerk",
+			"part_time": false,
+			"min_age": 18,
+			"weights": {"logic": 0.5, "willpower": 0.5},
+			"levels": [
+				{"title": "Junior Clerk", "salary": 30000},
+				{"title": "Clerk", "salary": 36000},
+				{"title": "Senior Clerk", "salary": 44000}
+			]
+		},
+		{
+			"id": "software_engineer",
+			"name": "Software Engineer",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {"education": "bachelor", "majors": ["computer_science"]},
+			"weights": {"logic": 0.6, "creativity": 0.2, "perception": 0.2},
+			"minimums": {"logic": 40},
+			"levels": [
+				{"title": "Junior Developer", "salary": 62000},
+				{"title": "Developer", "salary": 85000},
+				{"title": "Senior Developer", "salary": 120000},
+				{"title": "Engineering Manager", "salary": 160000}
+			]
+		},
+		{
+			"id": "lawyer",
+			"name": "Lawyer",
+			"part_time": false,
+			"min_age": 24,
+			"requires": {"education": "law"},
+			"weights": {"logic": 0.5, "charisma": 0.5},
+			"levels": [
+				{"title": "Associate", "salary": 70000},
+				{"title": "Senior Associate", "salary": 110000},
+				{"title": "Partner", "salary": 200000}
+			]
+		},
+		{
+			"id": "athlete",
+			"name": "Pro Athlete",
+			"part_time": false,
+			"min_age": 18,
+			"requires": {"education": "none"},
+			"weights": {"strength": 0.4, "agility": 0.4, "looks": 0.2},
+			"minimums": {"strength": 50},
+			"levels": [
+				{"title": "Benchwarmer", "salary": 40000},
+				{"title": "Starter", "salary": 150000},
+				{"title": "Star", "salary": 900000}
+			]
+		}
+	]
+}

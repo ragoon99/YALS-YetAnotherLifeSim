@@ -1,12 +1,13 @@
 class_name LifeScreen
 extends Control
-## Main play screen: header, tabbed pages (Life, People, Activities) and the popup.
+## Main play screen: header, tabbed pages (Life, People, Work, Activities) and the popup.
 
 signal age_up_requested
 signal choice_made(index: int)
 signal result_closed
 signal person_selected(person_id: int)
 signal activity_selected(activity_id: String)
+signal work_action_selected(action_id: String)
 
 var _bars: Dictionary = {}  # stat/attribute key -> {"label": Label, "bar": ProgressBar}
 var _rendered_entries := 0
@@ -23,9 +24,10 @@ var _follow_feed := false  # scroll to the newest entry once the layout has grow
 @onready var _attributes_toggle: Button = %AttributesToggle
 @onready var _modal: EventModal = %EventModal
 @onready var _people: PeoplePage = %PeoplePage
+@onready var _work: WorkPage = %WorkPage
 @onready var _activities: ActivitiesPage = %ActivitiesPage
-@onready var _pages: Array[Control] = [%LifePage, _people, _activities]
-@onready var _tabs: Array[Button] = [%LifeTab, %PeopleTab, %ActivitiesTab]
+@onready var _pages: Array[Control] = [%LifePage, _people, _work, _activities]
+@onready var _tabs: Array[Button] = [%LifeTab, %PeopleTab, %WorkTab, %ActivitiesTab]
 
 
 func _ready() -> void:
@@ -37,6 +39,7 @@ func _ready() -> void:
 	_modal.choice_selected.connect(choice_made.emit)
 	_modal.dismissed.connect(result_closed.emit)
 	_people.person_selected.connect(person_selected.emit)
+	_work.work_action_selected.connect(work_action_selected.emit)
 	_activities.activity_selected.connect(activity_selected.emit)
 	var group := ButtonGroup.new()
 	for i in _tabs.size():
@@ -66,6 +69,11 @@ func show_state(state: GameState) -> void:
 	_append_feed(state.life_log)
 	_people.show_people(state)
 	_activities.show_activities(Activities.available(state))
+
+
+## Work data comes from the session (it needs the careers catalog), so main.gd passes it down.
+func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
+	_work.show_work(summary, actions)
 
 
 func show_event(text: String, labels: Array[String]) -> void:

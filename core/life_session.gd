@@ -1,25 +1,32 @@
 class_name LifeSession
 extends RefCounted
-## Runs one life: Age Up, yearly events, the player's choices, people and activities.
+## Runs one life: Age Up, yearly events, the player's choices, people, activities,
+## school and work.
 ## The UI talks only to this class (through GameManager).
 
 var state: GameState
 var events: EventEngine
 var people: People
 var interactions: Interactions
+var careers: Careers
 var time := TimeService.new()
 ## Weight for 0, 1, 2, 3… events per year.
 var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 
 
 func _init(game_state: GameState, event_engine: EventEngine, people_factory: People,
-		interaction_data: Interactions) -> void:
+		interaction_data: Interactions, career_data: Careers) -> void:
 	state = game_state
 	events = event_engine
 	people = people_factory
 	interactions = interaction_data
+	careers = career_data
+	state.careers = careers
 	time.register(AgingSystem.new())
 	time.register(RelationshipSystem.new(people))
+	time.register(EducationSystem.new(careers))
+	time.register(CareerSystem.new(careers))
+	time.register(FinanceSystem.new())
 	# Drop pending events removed from the data, or whose target is gone, since the save.
 	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
 
@@ -73,6 +80,7 @@ func choose(choice_index: int) -> Dictionary:
 	var result := events.resolve(state, ev, choice_index, target)
 	if is_over():
 		state.pending_events.clear()
+	_drop_stale_pending()
 	return result
 
 
@@ -100,6 +108,38 @@ func do_activity(option_id: String) -> String:
 	var text := Activities.do_option(state, people, option_id)
 	state.log_entry(text)
 	return text
+
+
+## {"title": String, "lines": Array[String]} for the Work tab.
+func work_summary() -> Dictionary:
+	return Work.summary(state, careers)
+
+
+func work_actions() -> Array[Dictionary]:
+	return Work.actions(state, careers)
+
+
+func work_options(action_id: String) -> Array[Dictionary]:
+	return Work.options(state, careers, action_id)
+
+
+func work_prompt(action_id: String) -> String:
+	return Work.prompt(state, careers, action_id)
+
+
+func do_work_option(option_id: String) -> String:
+	var text := Work.do_option(state, careers, option_id)
+	if not text.is_empty():
+		state.log_entry(text)
+	_drop_stale_pending()
+	return text
+
+
+# After an action, drops pending events whose condition no longer holds
+# (e.g. a work event queued in the same year as a choice that got me fired).
+func _drop_stale_pending() -> void:
+	state.pending_events.assign(state.pending_events.filter(func(p: Dictionary) -> bool:
+		return _pending_is_valid(p) and Conditions.evaluate(events.get_event(p["id"]).get("when", ""), state)))
 
 
 func _pending_is_valid(p: Dictionary) -> bool:

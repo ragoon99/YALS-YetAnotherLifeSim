@@ -4,7 +4,8 @@ extends RefCounted
 
 
 ## Fills {first_name}, {name}, {age}, {year}, and with a target: {target}, {target_title},
-## {target_name}, {target_age}.
+## {target_name}, {target_age}. With career data loaded: {job_title}, {career}, {major}
+## ("" when not applicable) and {top_careers} (the 3 best-fit careers).
 static func format(state: GameState, text: String, target: Relationship = null) -> String:
 	var p := state.player
 	var vars := {
@@ -19,7 +20,10 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 		vars["target_title"] = target.title().to_lower()
 		vars["target_name"] = target.person.full_name()
 		vars["target_age"] = target.person.age
-	return TranslationServer.translate(text).format(vars)
+	var translated := TranslationServer.translate(text)
+	if state.careers != null:
+		_add_career_vars(state, translated, vars)
+	return translated.format(vars)
 
 
 ## Translates a code-side string; callers apply % formatting afterwards.
@@ -35,3 +39,15 @@ static func money(amount: int) -> String:
 		out = "," + digits.right(3) + out
 		digits = digits.left(-3)
 	return ("-$" if amount < 0 else "$") + digits + out
+
+
+static func _add_career_vars(state: GameState, text: String, vars: Dictionary) -> void:
+	var careers := state.careers
+	var job := state.job
+	vars["job_title"] = careers.title(job) if job != null else ""
+	vars["career"] = careers.career_name(job.career_id) if job != null else ""
+	var major := state.education.major
+	vars["major"] = careers.major_name(major) if not major.is_empty() else ""
+	# Ranking every career is only worth doing when the text asks for it.
+	if "{top_careers}" in text:
+		vars["top_careers"] = careers.top_career_names(state.player)

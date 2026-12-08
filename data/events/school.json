@@ -1,0 +1,806 @@
+{
+	"events": [
+		{
+			"id": "school_show_and_tell",
+			"when": "in_school() and school_stage() == 'primary' and age <= 8",
+			"once": true,
+			"text": "It's show-and-tell day and I forgot to bring anything.",
+			"choices": [
+				{
+					"label": "Improvise a story about a rock",
+					"check": {
+						"attr": "creativity",
+						"dc": 20
+					},
+					"success": {
+						"text": "My rock, Gerald, has survived three wars. The class was riveted. The teacher had questions.",
+						"effects": [
+							{
+								"xp": "creativity",
+								"amount": 3
+							},
+							{
+								"xp": "charisma",
+								"amount": 2
+							},
+							{
+								"stat": "happiness",
+								"add": 5
+							}
+						]
+					},
+					"fail": {
+						"text": "I held up a rock and said 'rock'. Then I sat down. Nobody clapped.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -4
+							}
+						]
+					}
+				},
+				{
+					"label": "Show my scab",
+					"text": "Half the class was disgusted. The other half became my loyal followers.",
+					"effects": [
+						{
+							"xp": "charisma",
+							"amount": 1
+						},
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "school_pop_quiz",
+			"when": "in_school() and (school_stage() == 'primary' or school_stage() == 'secondary')",
+			"cooldown": 3,
+			"text": "Surprise! A pop quiz. The teacher looked way too happy about it.",
+			"choices": [
+				{
+					"label": "Actually try",
+					"check": {
+						"attr": "logic",
+						"dc": 25
+					},
+					"success": {
+						"text": "I knew most of the answers. The ones I didn't, I guessed with confidence.",
+						"effects": [
+							{
+								"grades": 4
+							},
+							{
+								"xp": "logic",
+								"amount": 2
+							}
+						]
+					},
+					"fail": {
+						"text": "Question one was about something we apparently covered while I was blinking.",
+						"effects": [
+							{
+								"grades": -3
+							},
+							{
+								"stat": "happiness",
+								"add": -2
+							}
+						]
+					}
+				},
+				{
+					"label": "Peek at my neighbor's paper",
+					"chance": 0.5,
+					"success": {
+						"text": "My neighbor got 100%. So did I. We are now academically married.",
+						"effects": [
+							{
+								"grades": 3
+							},
+							{
+								"flag": "cheater"
+							}
+						]
+					},
+					"fail": {
+						"text": "My neighbor had written 'STOP LOOKING' in the margin. The teacher saw it too.",
+						"effects": [
+							{
+								"grades": -6
+							},
+							{
+								"stat": "happiness",
+								"add": -4
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "school_field_trip",
+			"when": "in_school() and school_stage() == 'primary' and age >= 7",
+			"once": true,
+			"text": "Field trip to the natural history museum. The dinosaur skeleton is roped off, which feels like a challenge.",
+			"choices": [
+				{
+					"label": "Read every plaque",
+					"text": "I learned what a trilobite is. I will tell everyone. Forever.",
+					"effects": [
+						{
+							"stat": "smarts",
+							"add": 2
+						},
+						{
+							"xp": "perception",
+							"amount": 2
+						},
+						{
+							"grades": 2
+						}
+					]
+				},
+				{
+					"label": "Touch the dinosaur",
+					"check": {
+						"attr": "agility",
+						"dc": 25
+					},
+					"success": {
+						"text": "I touched a 70-million-year-old toe and nobody saw. I am a legend in my own mind.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 6
+							},
+							{
+								"xp": "agility",
+								"amount": 2
+							}
+						]
+					},
+					"fail": {
+						"text": "An alarm went off. The guard called me 'buddy' in a very scary way.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -5
+							},
+							{
+								"grades": -2
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "school_group_project",
+			"when": "in_school() and (school_stage() == 'secondary' or school_stage() == 'university')",
+			"cooldown": 3,
+			"text": "Group project time. My three partners have collectively agreed to do nothing.",
+			"choices": [
+				{
+					"label": "Do it all myself",
+					"check": {
+						"attr": "willpower",
+						"dc": 30
+					},
+					"success": {
+						"text": "I carried the team. They thanked me by putting their names first.",
+						"effects": [
+							{
+								"grades": 5
+							},
+							{
+								"xp": "willpower",
+								"amount": 3
+							},
+							{
+								"stat": "happiness",
+								"add": -2
+							}
+						]
+					},
+					"fail": {
+						"text": "I burned out halfway through. We presented a title slide and a dream.",
+						"effects": [
+							{
+								"grades": -4
+							},
+							{
+								"stat": "happiness",
+								"add": -4
+							}
+						]
+					}
+				},
+				{
+					"label": "Rally the troops",
+					"check": {
+						"attr": "charisma",
+						"dc": 32
+					},
+					"success": {
+						"text": "I gave a speech so moving that one partner opened the document.",
+						"effects": [
+							{
+								"grades": 4
+							},
+							{
+								"xp": "charisma",
+								"amount": 3
+							}
+						]
+					},
+					"fail": {
+						"text": "They left me on 'seen'. All three of them.",
+						"effects": [
+							{
+								"grades": -2
+							},
+							{
+								"stat": "happiness",
+								"add": -3
+							}
+						]
+					}
+				},
+				{
+					"label": "Join the slackers",
+					"text": "We got a D together. Solidarity has never tasted so mediocre.",
+					"effects": [
+						{
+							"grades": -5
+						},
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "school_honor_roll",
+			"when": "in_school() and grades() >= 75",
+			"cooldown": 3,
+			"weight": 6,
+			"text": "I made the honor roll. My parents put a bumper sticker on the car about it, which I will never recover from.",
+			"effects": [
+				{
+					"stat": "happiness",
+					"add": 5
+				},
+				{
+					"xp": "willpower",
+					"amount": 1
+				}
+			]
+		},
+		{
+			"id": "school_bad_report_card",
+			"target": [
+				"mother",
+				"father"
+			],
+			"when": "in_school() and school_stage() != 'university' and school_stage() != 'grad_school' and grades() < 40",
+			"cooldown": 3,
+			"text": "My report card came home. My {target_title} is holding it the way you'd hold a dead fish.",
+			"choices": [
+				{
+					"label": "Promise to do better",
+					"check": {
+						"attr": "willpower",
+						"dc": 28
+					},
+					"success": {
+						"text": "I actually did better. {target} framed my next B-minus.",
+						"effects": [
+							{
+								"grades": 6
+							},
+							{
+								"closeness": 4
+							},
+							{
+								"xp": "willpower",
+								"amount": 2
+							}
+						]
+					},
+					"fail": {
+						"text": "I promised. I meant it. Then a new video game came out.",
+						"effects": [
+							{
+								"closeness": -4
+							}
+						]
+					}
+				},
+				{
+					"label": "Blame the teacher",
+					"text": "{target} called the teacher. The teacher had receipts. So many receipts.",
+					"effects": [
+						{
+							"closeness": -6
+						},
+						{
+							"stat": "happiness",
+							"add": -3
+						}
+					]
+				},
+				{
+					"label": "Forge a signature",
+					"chance": 0.4,
+					"success": {
+						"text": "The forgery worked. I have a promising future in crime, or in calligraphy.",
+						"effects": [
+							{
+								"xp": "agility",
+								"amount": 2
+							},
+							{
+								"flag": "forger"
+							}
+						]
+					},
+					"fail": {
+						"text": "I spelled my own parent's name wrong. Grounded until further notice.",
+						"effects": [
+							{
+								"closeness": -10
+							},
+							{
+								"stat": "happiness",
+								"add": -6
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "career_advice",
+			"when": "age >= 15 and age <= 17 and in_school()",
+			"once": true,
+			"weight": 1000,
+			"text": "The school guidance counselor ran me through a 400-question quiz and a laminated chart. Verdict: I'd be a good fit for {top_careers}.",
+			"choices": [
+				{
+					"label": "Take notes",
+					"text": "I wrote it all down. Then I wrote 'astronaut???' underneath, just in case.",
+					"effects": [
+						{
+							"xp": "perception",
+							"amount": 2
+						},
+						{
+							"xp": "willpower",
+							"amount": 1
+						}
+					]
+				},
+				{
+					"label": "Ask about astronaut",
+					"text": "The counselor sighed and said 'there's always community theater'.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -1
+						},
+						{
+							"xp": "creativity",
+							"amount": 1
+						}
+					]
+				},
+				{
+					"label": "Ignore it",
+					"text": "I'll follow my passion. Once I find out what it is.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "school_detention",
+			"when": "in_school() and school_stage() == 'secondary'",
+			"cooldown": 4,
+			"weight": 7,
+			"text": "I got detention for 'excessive sighing during a lecture'.",
+			"choices": [
+				{
+					"label": "Do homework",
+					"text": "Two quiet hours with nothing but my textbook. Disturbingly productive.",
+					"effects": [
+						{
+							"grades": 3
+						},
+						{
+							"xp": "logic",
+							"amount": 1
+						}
+					]
+				},
+				{
+					"label": "Plan an escape",
+					"check": {
+						"attr": "agility",
+						"dc": 30
+					},
+					"success": {
+						"text": "I slipped out the window. The teacher on duty was asleep anyway.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 5
+							},
+							{
+								"xp": "agility",
+								"amount": 2
+							}
+						]
+					},
+					"fail": {
+						"text": "I got stuck in the window. Half of me served detention. The other half served it outside.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -5
+							},
+							{
+								"grades": -2
+							}
+						]
+					}
+				},
+				{
+					"label": "Befriend the other inmates",
+					"check": {
+						"attr": "charisma",
+						"dc": 28
+					},
+					"success": {
+						"text": "The detention crew and I are now a tight-knit gang of sighers.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 4
+							},
+							{
+								"xp": "charisma",
+								"amount": 2
+							}
+						]
+					},
+					"fail": {
+						"text": "They told me to stop talking. They were also in detention for talking.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -2
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "uni_all_nighter",
+			"when": "in_school() and (school_stage() == 'university' or school_stage() == 'grad_school')",
+			"cooldown": 2,
+			"text": "Finals are tomorrow. My {major} notes are mostly doodles of the professor.",
+			"choices": [
+				{
+					"label": "Pull an all-nighter",
+					"check": {
+						"attr": "endurance",
+						"dc": 35
+					},
+					"success": {
+						"text": "Five energy drinks and one spiritual awakening later, I passed with flying colors.",
+						"effects": [
+							{
+								"grades": 6
+							},
+							{
+								"xp": "endurance",
+								"amount": 2
+							},
+							{
+								"stat": "health",
+								"add": -2
+							}
+						]
+					},
+					"fail": {
+						"text": "I fell asleep at 3 AM and woke up at the exam with a keyboard pattern on my face.",
+						"effects": [
+							{
+								"grades": -4
+							},
+							{
+								"stat": "health",
+								"add": -3
+							}
+						]
+					}
+				},
+				{
+					"label": "Sleep and hope",
+					"check": {
+						"attr": "logic",
+						"dc": 38
+					},
+					"success": {
+						"text": "Turns out I actually understood things. Who knew sleep was a study technique?",
+						"effects": [
+							{
+								"grades": 3
+							},
+							{
+								"stat": "health",
+								"add": 1
+							}
+						]
+					},
+					"fail": {
+						"text": "Well rested, poorly informed.",
+						"effects": [
+							{
+								"grades": -3
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "uni_party",
+			"when": "in_school() and school_stage() == 'university'",
+			"cooldown": 2,
+			"text": "There's a party at a house that nobody seems to own. The theme is 'tropical crisis'.",
+			"choices": [
+				{
+					"label": "Go all in",
+					"check": {
+						"attr": "endurance",
+						"dc": 35
+					},
+					"success": {
+						"text": "I danced on a table and made seven new friends. I remember four of them.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 8
+							},
+							{
+								"xp": "charisma",
+								"amount": 2
+							},
+							{
+								"grades": -2
+							}
+						]
+					},
+					"fail": {
+						"text": "I woke up in a hammock in a different zip code. Missed two classes.",
+						"effects": [
+							{
+								"stat": "health",
+								"add": -4
+							},
+							{
+								"grades": -5
+							},
+							{
+								"stat": "happiness",
+								"add": 2
+							}
+						]
+					}
+				},
+				{
+					"label": "Stay in and study",
+					"text": "I could hear the party through the walls. I learned {major} to the beat.",
+					"effects": [
+						{
+							"grades": 3
+						},
+						{
+							"xp": "willpower",
+							"amount": 2
+						},
+						{
+							"stat": "happiness",
+							"add": -2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "uni_credit_card",
+			"when": "in_school() and school_stage() == 'university'",
+			"once": true,
+			"text": "A smiling person at a folding table offered me a credit card and a free frisbee.",
+			"choices": [
+				{
+					"label": "Sign up for the frisbee",
+					"text": "I bought a lot of pizza on credit. The frisbee broke in a week. The debt did not.",
+					"effects": [
+						{
+							"money": 1500
+						},
+						{
+							"debt": 2500
+						},
+						{
+							"stat": "happiness",
+							"add": 4
+						}
+					]
+				},
+				{
+					"label": "Walk away",
+					"check": {
+						"attr": "willpower",
+						"dc": 30
+					},
+					"success": {
+						"text": "I resisted. My future self sends a thank-you card.",
+						"effects": [
+							{
+								"xp": "willpower",
+								"amount": 3
+							}
+						]
+					},
+					"fail": {
+						"text": "I walked away, came back for the frisbee, and signed up anyway.",
+						"effects": [
+							{
+								"money": 800
+							},
+							{
+								"debt": 1200
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "uni_office_hours",
+			"when": "in_school() and school_stage() == 'university'",
+			"cooldown": 3,
+			"text": "My {major} professor holds office hours that nobody has attended since 2009.",
+			"choices": [
+				{
+					"label": "Visit",
+					"check": {
+						"attr": "charisma",
+						"dc": 35
+					},
+					"success": {
+						"text": "We talked for two hours. I got a recommendation letter and a sourdough starter.",
+						"effects": [
+							{
+								"grades": 5
+							},
+							{
+								"xp": "charisma",
+								"amount": 2
+							},
+							{
+								"flag": "professor_contact"
+							}
+						]
+					},
+					"fail": {
+						"text": "The professor talked about their divorce for 45 minutes. I nodded a lot.",
+						"effects": [
+							{
+								"grades": 1
+							},
+							{
+								"stat": "happiness",
+								"add": -2
+							}
+						]
+					}
+				},
+				{
+					"label": "Email instead",
+					"text": "They replied six weeks later with 'see syllabus'.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "grad_thesis_advisor",
+			"when": "in_school() and school_stage() == 'grad_school'",
+			"cooldown": 2,
+			"text": "My advisor read my latest work and wrote one comment: 'Hmm.'",
+			"choices": [
+				{
+					"label": "Rewrite everything",
+					"check": {
+						"attr": "willpower",
+						"dc": 42
+					},
+					"success": {
+						"text": "The new draft earned a 'Hmm!' with an exclamation mark. Huge progress.",
+						"effects": [
+							{
+								"grades": 6
+							},
+							{
+								"xp": "willpower",
+								"amount": 3
+							},
+							{
+								"stat": "happiness",
+								"add": -2
+							}
+						]
+					},
+					"fail": {
+						"text": "I rewrote it three times and ended up back at the first version.",
+						"effects": [
+							{
+								"grades": -2
+							},
+							{
+								"stat": "happiness",
+								"add": -5
+							}
+						]
+					}
+				},
+				{
+					"label": "Argue my case",
+					"check": {
+						"attr": "logic",
+						"dc": 45
+					},
+					"success": {
+						"text": "I won the argument. My advisor called it 'adequately defended', which is basically love.",
+						"effects": [
+							{
+								"grades": 5
+							},
+							{
+								"xp": "logic",
+								"amount": 3
+							}
+						]
+					},
+					"fail": {
+						"text": "My advisor responded with a 12-page memo. I am still reading it.",
+						"effects": [
+							{
+								"grades": -4
+							}
+						]
+					}
+				}
+			]
+		}
+	]
+}

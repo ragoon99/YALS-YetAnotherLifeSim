@@ -1,6 +1,6 @@
 extends SceneTree
-## Plays many lives with random event choices plus a simple social routine
-## (see _social_turn), and prints balance statistics.
+## Plays many lives with random event choices plus simple social and school/work routines
+## (see _social_turn, _work_turn), and prints balance statistics.
 ## Run: godot --headless --path . -s tools/simulate.gd -- --lives 1000 --seed 1
 
 const MAX_AGE := 130
@@ -17,6 +17,8 @@ func _init() -> void:
 	engine.load_dir("res://data/events")
 	var interactions := Interactions.new()
 	interactions.load_file("res://data/interactions.json")
+	var careers := Careers.new()
+	careers.load_files("res://data/careers.json", "res://data/majors.json")
 
 	var ages: Array[int] = []
 	var causes := {}
@@ -28,18 +30,30 @@ func _init() -> void:
 	var had_affair := 0
 	var kids_total := 0
 	var relations_total := 0
+	var diplomas := 0
+	var bachelors := 0
+	var grad_degrees := 0
+	var career_years := {}  # career id -> lives where it was the main career
+	var stint_levels := {}  # fit stars at hire -> [total max level, stints]
 	var attr_totals := {}
 	for attr: String in LifeConst.ATTRIBUTES:
 		attr_totals[attr] = 0
 
 	for i in lives:
-		var session := LifeSession.new(generator.create(base_seed + i, 2000), engine, generator.people, interactions)
+		var session := LifeSession.new(generator.create(base_seed + i, 2000), engine, generator.people,
+				interactions, careers)
+		var years_by_career := {}
+		var stints: Array[Dictionary] = []  # {"job": Job, "stars": int, "max_level": int}
 		while not session.is_over() and session.state.player.age < MAX_AGE:
 			session.age_up()
 			_social_turn(session)
 			while session.has_pending():
 				var choices: Array = session.current_event()["choices"]
 				session.choose(session.state.rng.randi_range(0, choices.size() - 1))
+			if session.is_over():
+				break
+			_work_turn(session)
+			_track_job(session, years_by_career, stints)
 		var p := session.state.player
 		ages.append(p.age)
 		money.append(p.money)
@@ -50,6 +64,17 @@ func _init() -> void:
 			events_seen += int(session.state.seen_events[id])
 		for attr: String in LifeConst.ATTRIBUTES:
 			attr_totals[attr] += p.get_attr(attr)
+		var edu := session.state.education
+		diplomas += int(edu.has_degree("high_school"))
+		bachelors += int(edu.has_degree("bachelor"))
+		grad_degrees += int(Education.GRAD_DEGREES.any(func(d: String) -> bool: return edu.has_degree(d)))
+		if not years_by_career.is_empty():
+			var main: String = years_by_career.keys().reduce(func(a: String, b: String) -> String:
+				return a if years_by_career[a] >= years_by_career[b] else b)
+			career_years[main] = int(career_years.get(main, 0)) + 1
+		for stint in stints:
+			var totals: Array = stint_levels.get(stint["stars"], [0, 0])
+			stint_levels[stint["stars"]] = [totals[0] + stint["max_level"], totals[1] + 1]
 		var log_text := "\n".join(session.state.life_log.map(func(e: Dictionary) -> String: return e["text"]))
 		if "they said yes" in log_text:
 			married += 1
@@ -70,6 +95,19 @@ func _init() -> void:
 	print("Social: married %.1f%%, divorced %.1f%%, affair %.1f%%, kids %.2f, people known %.1f" % [
 		100.0 * married / lives, 100.0 * divorced / lives, 100.0 * had_affair / lives,
 		float(kids_total) / lives, float(relations_total) / lives])
+	print("Education: diploma %.1f%%, bachelor %.1f%%, grad degree %.1f%%" % [
+		100.0 * diplomas / lives, 100.0 * bachelors / lives, 100.0 * grad_degrees / lives])
+	print("Main career (most years worked), top 10:")
+	var ranked := career_years.keys()
+	ranked.sort_custom(func(a: String, b: String) -> bool: return career_years[a] > career_years[b])
+	for id: String in ranked.slice(0, 10):
+		print("  %-22s %5.1f%%" % [id, 100.0 * career_years[id] / lives])
+	print("  (no full-time career: %.1f%%)" % (100.0 - 100.0 * _sum(career_years.values()) / lives))
+	print("Average highest job level by fit stars at hire (full-time jobs):")
+	for stars in range(1, 6):
+		var totals: Array = stint_levels.get(stars, [0, 0])
+		var avg: float = float(totals[0]) / totals[1] if totals[1] > 0 else 0.0
+		print("  %d stars: %.2f  (%d jobs)" % [stars, avg, totals[1]])
 	print("Death causes:")
 	for cause: String in causes:
 		print("  %-28s %5.1f%%" % [cause, 100.0 * causes[cause] / lives])
@@ -117,6 +155,85 @@ func _social_turn(session: LifeSession) -> void:
 		if not session.person_actions(r.person.id).filter(
 				func(a: Dictionary) -> bool: return a["id"] == "spend_time").is_empty():
 			session.interact(r.person.id, "spend_time")
+
+
+## A rough "typical student/worker": studies sometimes, goes to university when it can,
+## takes the best-fit job, works hard sometimes and retires at 65.
+func _work_turn(session: LifeSession) -> void:
+	var state := session.state
+	var rng := state.rng
+	var careers := session.careers
+	var actions := session.work_actions().map(func(a: Dictionary) -> String: return a["id"])
+	if "study" in actions and rng.chance(0.5):
+		session.do_work_option("study")
+	if "university" in actions and rng.chance(0.7):
+		var majors := session.work_options("university")
+		if not majors.is_empty():
+			session.do_work_option(_best_major(state, careers))
+	if "grad_school" in actions and rng.chance(0.2):
+		var programs := session.work_options("grad_school")
+		if not programs.is_empty():
+			session.do_work_option(rng.pick(programs)["id"])
+	var job := state.job
+	var wants_job: bool = job == null or (careers.get_career(job.career_id).get("part_time", false) \
+			and not state.education.in_school())
+	if "find_job" in actions and wants_job and (not state.education.in_school() or rng.chance(0.3)):
+		_apply_jobs(session, 3)
+	if state.job != null:
+		if "work_hard" in actions and rng.chance(0.5):
+			session.do_work_option("work_hard")
+		if "retire" in actions and state.player.age >= 65:
+			session.do_work_option("retire")
+
+
+## Applies to up to `count` openings (full-time only when out of school) until hired:
+## usually the best fits, sometimes a random one first so every fit level shows up in the stats.
+func _apply_jobs(session: LifeSession, count: int) -> void:
+	var state := session.state
+	var listings := session.careers.listings(state).filter(func(l: Dictionary) -> bool:
+		var career: Dictionary = l["career"]
+		return state.education.in_school() or not career.get("part_time", false))
+	if not listings.is_empty() and state.rng.chance(0.3):
+		listings.push_front(listings.pop_at(state.rng.randi_range(0, listings.size() - 1)))
+	for listing: Dictionary in listings.slice(0, count):
+		var option_id := "job:" + String(listing["career"]["id"])
+		if option_id in state.applications:
+			continue
+		var held := state.job
+		session.do_work_option(option_id)
+		if state.job != held:
+			return
+
+
+func _best_major(state: GameState, careers: Careers) -> String:
+	var best := ""
+	var best_score := -1
+	for major in careers.majors:
+		var score := 0
+		for attr: String in major.get("attrs", []):
+			score += state.player.get_attr(attr)
+		if score > best_score:
+			best = "uni:" + String(major["id"])
+			best_score = score
+	return best
+
+
+func _track_job(session: LifeSession, years_by_career: Dictionary, stints: Array[Dictionary]) -> void:
+	var job := session.state.job
+	if job == null or session.careers.get_career(job.career_id).get("part_time", false):
+		return
+	years_by_career[job.career_id] = int(years_by_career.get(job.career_id, 0)) + 1
+	if stints.is_empty() or stints[-1]["job"] != job:
+		var fit := Careers.fit(session.state.player, session.careers.get_career(job.career_id))
+		stints.append({"job": job, "stars": Attributes.fit_stars(fit), "max_level": job.level})
+	stints[-1]["max_level"] = maxi(stints[-1]["max_level"], job.level)
+
+
+func _sum(values: Array) -> int:
+	var total := 0
+	for v: int in values:
+		total += v
+	return total
 
 
 func _parse_args(raw: PackedStringArray) -> Dictionary:
