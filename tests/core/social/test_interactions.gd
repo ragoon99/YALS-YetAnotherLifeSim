@@ -15,18 +15,6 @@ func before_each() -> void:
 	state.player.age = 20
 
 
-func _add(kind: String, age: int, closeness := 50) -> Relationship:
-	var c := people.make(state, "female", age)
-	return state.add_relation(Relationship.create(c, kind, closeness, state.player.age))
-
-
-func _ids(r: Relationship) -> Array[String]:
-	var ids: Array[String] = []
-	for a in interactions.available(state, r):
-		ids.append(a["id"])
-	return ids
-
-
 func test_available_filters_by_kind_age_and_money() -> void:
 	var mom := _add("mother", 45)
 	var friend := _add("friend", 20)
@@ -103,9 +91,20 @@ func test_meet_people_makes_friends() -> void:
 	assert_gt(state.living(["friend"]).size(), 5)
 
 
-
 func test_free_interactions_allowed_in_debt() -> void:
 	state.player.money = -500
 	var friend := _add("friend", 20)
 	assert_has(_ids(friend), "spend_time")
 	assert_does_not_have(_ids(friend), "gift")
+
+
+func _add(kind: String, age: int, closeness := 50) -> Relationship:
+	var c := people.make(state, "female", age)
+	return state.add_relation(Relationship.create(c, kind, closeness, state.player.age))
+
+
+func _ids(r: Relationship) -> Array[String]:
+	var ids: Array[String] = []
+	for a in interactions.available(state, r):
+		ids.append(a["id"])
+	return ids

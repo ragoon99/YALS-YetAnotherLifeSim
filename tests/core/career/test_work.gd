@@ -145,7 +145,8 @@ func test_unavailable_option_is_rejected() -> void:
 
 
 func test_session_wrappers_log_results() -> void:
-	var session := LifeSession.new(state, EventEngine.new(), People.new(), Interactions.new(), careers)
+	var session := LifeSession.new(state, EventEngine.new(), People.new(), Interactions.new(),
+			careers, Assets.new())
 	assert_eq(state.careers, careers)
 	state.player.age = 8
 	state.education.stage = "primary"
@@ -165,7 +166,8 @@ func test_stale_work_events_are_dropped_after_actions() -> void:
 			"choices": [{"label": "Pack up", "effects": [{"fired": true}]}]})
 	engine.add_event({"id": "review", "text": "Review.", "when": "has_job()",
 			"choices": [{"label": "Smile", "effects": [{"performance": 5}]}]})
-	var session := LifeSession.new(state, engine, People.new(), Interactions.new(), careers)
+	var session := LifeSession.new(state, engine, People.new(), Interactions.new(), careers,
+			Assets.new())
 	state.player.age = 30
 	state.job = careers.hire(state, careers.get_career("clerk"))
 	state.pending_events.append({"id": "layoffs", "target": 0})

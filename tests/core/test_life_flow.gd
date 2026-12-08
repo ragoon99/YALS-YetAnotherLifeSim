@@ -18,10 +18,6 @@ func before_all() -> void:
 	careers.load_files("res://tests/fixtures/careers.json", "res://tests/fixtures/majors.json")
 
 
-func _session(state: GameState) -> LifeSession:
-	return LifeSession.new(state, engine, generator.people, interactions, careers)
-
-
 func test_generator_is_reproducible() -> void:
 	var a := generator.create(77, 2000)
 	var b := generator.create(77, 2000)
@@ -82,16 +78,6 @@ func test_death_chance_rises_with_age_and_frailty() -> void:
 	assert_lt(old, frail)
 
 
-func _play_life(seed_value: int) -> LifeSession:
-	var session := _session(generator.create(seed_value, 2000))
-	while not session.is_over() and session.state.player.age < 130:
-		session.age_up()
-		while session.has_pending():
-			var choices: Array = session.current_event()["choices"]
-			session.choose(session.state.rng.randi_range(0, choices.size() - 1))
-	return session
-
-
 func test_full_life_ends_in_death() -> void:
 	var session := _play_life(3)
 	assert_true(session.is_over())
@@ -143,15 +129,6 @@ func test_invalid_pending_events_are_dropped() -> void:
 	assert_false(_session(state).has_pending())
 
 
-func _advance(session: LifeSession, years: int) -> void:
-	for i in years:
-		if session.is_over():
-			return
-		session.age_up()
-		while session.has_pending():
-			session.choose(0)
-
-
 func test_save_and_reload_mid_life_plays_out_identically() -> void:
 	var path := "user://test_saves/determinism.json"
 	var straight := _session(generator.create(21, 2000))
@@ -163,3 +140,26 @@ func test_save_and_reload_mid_life_plays_out_identically() -> void:
 	_advance(reloaded, 20)
 	DirAccess.remove_absolute(path)
 	assert_eq(reloaded.state.to_dict(), straight.state.to_dict())
+
+
+func _session(state: GameState) -> LifeSession:
+	return LifeSession.new(state, engine, generator.people, interactions, careers, Assets.new())
+
+
+func _play_life(seed_value: int) -> LifeSession:
+	var session := _session(generator.create(seed_value, 2000))
+	while not session.is_over() and session.state.player.age < 130:
+		session.age_up()
+		while session.has_pending():
+			var choices: Array = session.current_event()["choices"]
+			session.choose(session.state.rng.randi_range(0, choices.size() - 1))
+	return session
+
+
+func _advance(session: LifeSession, years: int) -> void:
+	for i in years:
+		if session.is_over():
+			return
+		session.age_up()
+		while session.has_pending():
+			session.choose(0)

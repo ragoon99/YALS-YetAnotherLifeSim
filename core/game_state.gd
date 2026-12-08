@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
@@ -23,8 +23,13 @@ var debt: int = 0  # student debt, separate from money
 ## University and job applications made this year ("uni", "grad", "job:<career_id>"),
 ## so the player can't retry the same roll until next year.
 var applications: Array[String] = []
+var home: Home = null  # null = with parents or couch surfing (see FinanceSystem.living_situation)
+var cars: Array[Car] = []
+var finances: Finances = Finances.new()
 ## Career/major data for text placeholders. Runtime only (set by LifeSession), not saved.
 var careers: Careers = null
+## Asset catalog for text placeholders, conditions and net worth. Runtime only, not saved.
+var assets: Assets = null
 
 
 static func new_life(seed_value: int, birth_year: int) -> GameState:
@@ -82,6 +87,9 @@ func to_dict() -> Dictionary:
 		"pension": pension,
 		"debt": debt,
 		"applications": applications.duplicate(),
+		"home": home.to_dict() if home != null else null,
+		"cars": cars.map(func(c: Car) -> Dictionary: return c.to_dict()),
+		"finances": finances.to_dict(),
 	}
 
 
@@ -111,4 +119,10 @@ static func from_dict(d: Dictionary) -> GameState:
 	var saved_applications: Array = d.get("applications", [])
 	for a: Variant in saved_applications:
 		s.applications.append(String(a))
+	if typeof(d.get("home")) == TYPE_DICTIONARY:
+		s.home = Home.from_dict(d["home"])
+	var saved_cars: Array = d.get("cars", [])
+	for c: Dictionary in saved_cars:
+		s.cars.append(Car.from_dict(c))
+	s.finances = Finances.from_dict(d.get("finances", {}))
 	return s

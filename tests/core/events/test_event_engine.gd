@@ -92,16 +92,6 @@ func test_cooldown_blocks_repeats() -> void:
 	assert_eq(engine.eligible(state).size(), 2)
 
 
-
-func _add_mom(age := 40, closeness := 50) -> Relationship:
-	var mom := LifeCharacter.new()
-	mom.id = 50
-	mom.first_name = "Ruth"
-	mom.gender = "female"
-	mom.age = age
-	return state.add_relation(Relationship.create(mom, "mother", closeness, 0))
-
-
 func test_targeted_event_needs_matching_living_person() -> void:
 	engine.add_event({"id": "t", "text": "x", "target": ["mother"]})
 	assert_eq(engine.eligible(state).size(), 0)
@@ -135,3 +125,12 @@ func test_closeness_check_uses_target() -> void:
 	assert_almost_eq(EventEngine.success_chance(state, choice, mom), 0.95, 0.001)
 	mom.closeness = 0
 	assert_almost_eq(EventEngine.success_chance(state, choice, mom), 0.05, 0.001)
+
+
+func _add_mom(age := 40, closeness := 50) -> Relationship:
+	var mom := LifeCharacter.new()
+	mom.id = 50
+	mom.first_name = "Ruth"
+	mom.gender = "female"
+	mom.age = age
+	return state.add_relation(Relationship.create(mom, "mother", closeness, 0))

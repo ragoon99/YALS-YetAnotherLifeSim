@@ -8,6 +8,8 @@ const SECONDARY_END_AGE := 18
 const DIPLOMA_GRADES := 35
 const PASS_GRADES := 50
 const BACHELOR_YEARS := 4
+## Failed final years allowed before the school expels the student.
+const MAX_REPEATS := 2
 ## Grades move this share of the way toward the target each year.
 const GRADE_PULL := 0.3
 const STUDY_BONUS := 10
@@ -96,15 +98,17 @@ func _finish_secondary(state: GameState) -> void:
 				"I finished secondary school without a diploma. The diploma and I just weren't a good fit."))
 
 
-## Graduates after `years` with passing grades; otherwise charges the next year's tuition
-## (repeating the final year if grades are too low).
+## Graduates after `years` with passing grades; otherwise charges the next year's tuition.
+## Low final grades repeat the final year (years_in_stage keeps counting), up to MAX_REPEATS.
 func _advance_degree(state: GameState, years: int, degree: String, tuition: int) -> void:
 	var e := state.education
 	if e.years_in_stage < years:
 		state.debt += tuition
 		return
 	if e.grades < PASS_GRADES:
-		e.years_in_stage = years - 1
+		if e.years_in_stage - years >= MAX_REPEATS:
+			_expel(state)
+			return
 		state.debt += tuition
 		state.player.add_stat("happiness", -4)
 		state.log_entry(TextFormat.line(
@@ -117,3 +121,15 @@ func _advance_degree(state: GameState, years: int, degree: String, tuition: int)
 	state.player.add_stat("happiness", 6)
 	var text := TextFormat.line("I graduated: %s! Now to find out what it's for.")
 	state.log_entry(text % Work.degree_name(degree))
+
+
+func _expel(state: GameState) -> void:
+	var e := state.education
+	if e.stage == "university":
+		e.major = ""
+	e.stage = ""
+	e.program = ""
+	e.years_in_stage = 0
+	state.player.add_stat("happiness", -8)
+	state.log_entry(TextFormat.line(
+			"I failed my final year once too often and got expelled. Politely, then not."))

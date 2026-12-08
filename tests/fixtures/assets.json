@@ -1,0 +1,31 @@
+{
+  "homes": [
+    {"id": "studio", "name": "Studio apartment", "tier": 1, "price": 120000, "rent": 9600, "upkeep": 1200, "happiness": 0},
+    {"id": "condo", "name": "Condo", "tier": 1, "price": 150000, "rent": 12000, "upkeep": 1500, "happiness": 1},
+    {"id": "townhouse", "name": "Townhouse", "tier": 2, "price": 300000, "rent": 18000, "upkeep": 3000, "happiness": 2},
+    {"id": "suburban_house", "name": "Suburban house", "tier": 2, "price": 400000, "rent": 22000, "upkeep": 4000, "happiness": 3},
+    {"id": "family_home", "name": "Family home", "tier": 3, "price": 700000, "rent": 36000, "upkeep": 7000, "happiness": 4},
+    {"id": "loft", "name": "Loft", "tier": 3, "price": 900000, "rent": 45000, "upkeep": 9000, "happiness": 4},
+    {"id": "villa", "name": "Villa", "tier": 4, "price": 2000000, "rent": 90000, "upkeep": 20000, "happiness": 5},
+    {"id": "mansion", "name": "Mansion", "tier": 4, "price": 5000000, "rent": 200000, "upkeep": 50000, "happiness": 6}
+  ],
+  "cars": [
+    {"id": "used_hatchback", "name": "Used hatchback", "tier": 1, "price": 6000, "new": false, "happiness": 1},
+    {"id": "new_hatchback", "name": "New hatchback", "tier": 1, "price": 18000, "new": true, "happiness": 3},
+    {"id": "used_sedan", "name": "Used sedan", "tier": 2, "price": 15000, "new": false, "happiness": 2},
+    {"id": "sports_car", "name": "Sports car", "tier": 4, "price": 150000, "new": true, "happiness": 10}
+  ],
+  "investments": [
+    {"id": "index_fund", "name": "Index fund", "mean": 0.07, "stdev": 0.15},
+    {"id": "stocks", "name": "Stocks", "mean": 0.08, "stdev": 0.30},
+    {"id": "crypto", "name": "Crypto", "mean": 0.10, "stdev": 0.80}
+  ],
+  "items": [
+    {"id": "designer_watch", "name": "Designer watch", "price": 8000, "resale": 0.5, "happiness": 4},
+    {"id": "yacht", "name": "Yacht", "price": 500000, "resale": 0.6, "happiness": 10}
+  ],
+  "vacations": [
+    {"id": "camping", "name": "Camping trip", "price": 600, "happiness": 6},
+    {"id": "world_cruise", "name": "World cruise", "price": 50000, "happiness": 20}
+  ]
+}

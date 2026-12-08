@@ -1,0 +1,45 @@
+{
+	"homes": [
+		{"id": "studio_apartment", "name": "Studio apartment", "tier": 1, "price": 120000, "rent": 9600, "upkeep": 1200, "happiness": 0},
+		{"id": "tiny_house", "name": "Tiny house (wheels removed)", "tier": 1, "price": 145000, "rent": 10800, "upkeep": 1500, "happiness": 1},
+		{"id": "beige_condo", "name": "Beige condo", "tier": 2, "price": 280000, "rent": 18000, "upkeep": 3000, "happiness": 2},
+		{"id": "townhouse", "name": "Townhouse with opinionated walls", "tier": 2, "price": 360000, "rent": 22000, "upkeep": 4000, "happiness": 2},
+		{"id": "suburban_house", "name": "Suburban house with a demanding lawn", "tier": 3, "price": 650000, "rent": 36000, "upkeep": 8000, "happiness": 3},
+		{"id": "warehouse_loft", "name": "Converted warehouse loft", "tier": 3, "price": 820000, "rent": 42000, "upkeep": 9000, "happiness": 4},
+		{"id": "mansion", "name": "Mansion with too many bathrooms", "tier": 4, "price": 2500000, "rent": 120000, "upkeep": 40000, "happiness": 5},
+		{"id": "sky_penthouse", "name": "Sky penthouse", "tier": 4, "price": 4500000, "rent": 200000, "upkeep": 60000, "happiness": 6}
+	],
+	"cars": [
+		{"id": "rusty_hatchback", "name": "Rusty hatchback", "tier": 1, "price": 3500, "new": false, "happiness": 1},
+		{"id": "sensible_compact", "name": "Sensible compact", "tier": 1, "price": 18000, "new": true, "happiness": 3},
+		{"id": "preloved_sedan", "name": "Previously loved sedan", "tier": 2, "price": 12000, "new": false, "happiness": 2},
+		{"id": "family_suv", "name": "Family SUV", "tier": 2, "price": 38000, "new": true, "happiness": 4},
+		{"id": "used_executive_sedan", "name": "Used executive sedan", "tier": 3, "price": 30000, "new": false, "happiness": 4},
+		{"id": "smug_electric", "name": "Smug electric sedan", "tier": 3, "price": 60000, "new": true, "happiness": 6},
+		{"id": "midlife_roadster", "name": "Used midlife-crisis roadster", "tier": 4, "price": 90000, "new": false, "happiness": 7},
+		{"id": "hypercar", "name": "Hypercar", "tier": 4, "price": 280000, "new": true, "happiness": 10}
+	],
+	"investments": [
+		{"id": "index_fund", "name": "Boring index fund", "mean": 0.045, "stdev": 0.15},
+		{"id": "stocks", "name": "Hand-picked stocks", "mean": 0.055, "stdev": 0.30},
+		{"id": "crypto", "name": "MoonCoin (trust me)", "mean": 0.07, "stdev": 0.80}
+	],
+	"items": [
+		{"id": "designer_watch", "name": "Designer watch", "price": 8000, "resale": 0.5, "happiness": 4},
+		{"id": "designer_handbag", "name": "Designer handbag", "price": 3500, "resale": 0.4, "happiness": 3},
+		{"id": "gaming_rig", "name": "Gaming rig with too many lights", "price": 3000, "resale": 0.3, "happiness": 4},
+		{"id": "hot_tub", "name": "Backyard hot tub", "price": 9000, "resale": 0.2, "happiness": 4},
+		{"id": "diamond_necklace", "name": "Diamond necklace", "price": 25000, "resale": 0.5, "happiness": 5},
+		{"id": "grand_piano", "name": "Grand piano (decorative)", "price": 40000, "resale": 0.6, "happiness": 5},
+		{"id": "beige_square_painting", "name": "Abstract painting of a beige square", "price": 60000, "resale": 0.7, "happiness": 3},
+		{"id": "yacht", "name": "Yacht", "price": 900000, "resale": 0.6, "happiness": 8}
+	],
+	"vacations": [
+		{"id": "camping", "name": "Camping trip", "price": 600, "happiness": 5},
+		{"id": "beach_weekend", "name": "Beach weekend", "price": 1500, "happiness": 6},
+		{"id": "theme_park", "name": "Theme park trip", "price": 2500, "happiness": 7},
+		{"id": "city_tour", "name": "Grand city tour abroad", "price": 6000, "happiness": 9},
+		{"id": "cruise", "name": "All-you-can-eat cruise", "price": 9000, "happiness": 10},
+		{"id": "private_island", "name": "Private island rental", "price": 50000, "happiness": 15}
+	]
+}

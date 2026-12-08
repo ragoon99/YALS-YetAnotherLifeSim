@@ -1,7 +1,8 @@
 extends SceneTree
-## Plays many lives with random event choices plus simple social and school/work routines
-## (see _social_turn, _work_turn), and prints balance statistics.
+## Plays many lives with random event choices plus simple social, school/work and money
+## routines (see _social_turn, _work_turn, _money_turn), and prints balance statistics.
 ## Run: godot --headless --path . -s tools/simulate.gd -- --lives 1000 --seed 1
+## Optional: --assets <path> to use another assets file (default res://data/assets.json).
 
 const MAX_AGE := 130
 
@@ -19,6 +20,8 @@ func _init() -> void:
 	interactions.load_file("res://data/interactions.json")
 	var careers := Careers.new()
 	careers.load_files("res://data/careers.json", "res://data/majors.json")
+	var assets := Assets.new()
+	assets.load_file(String(args.get("assets", "res://data/assets.json")))
 
 	var ages: Array[int] = []
 	var causes := {}
@@ -35,13 +38,22 @@ func _init() -> void:
 	var grad_degrees := 0
 	var career_years := {}  # career id -> lives where it was the main career
 	var stint_levels := {}  # fit stars at hire -> [total max level, stints]
+	var net_worths: Array[int] = []
+	var reached_40 := 0
+	var owned_at_40 := 0
+	var owned_at_death := 0
+	var invested_at_death := 0
+	var bankrupt := 0
+	var foreclosed := 0
+	var repossessed := 0
 	var attr_totals := {}
 	for attr: String in LifeConst.ATTRIBUTES:
 		attr_totals[attr] = 0
 
 	for i in lives:
-		var session := LifeSession.new(generator.create(base_seed + i, 2000), engine, generator.people,
-				interactions, careers)
+		var state := generator.create(base_seed + i, 2000)
+		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
+				assets)
 		var years_by_career := {}
 		var stints: Array[Dictionary] = []  # {"job": Job, "stars": int, "max_level": int}
 		while not session.is_over() and session.state.player.age < MAX_AGE:
@@ -53,8 +65,15 @@ func _init() -> void:
 			if session.is_over():
 				break
 			_work_turn(session)
+			_money_turn(session)
 			_track_job(session, years_by_career, stints)
+			if session.state.player.age == 40:
+				reached_40 += 1
+				owned_at_40 += int(session.state.home != null and session.state.home.is_owned())
 		var p := session.state.player
+		net_worths.append(session.net_worth())
+		owned_at_death += int(session.state.home != null and session.state.home.is_owned())
+		invested_at_death += int(not session.state.finances.investments.is_empty())
 		ages.append(p.age)
 		money.append(p.money)
 		var cause: String = p.flags.get("death_cause", "still alive at %d" % MAX_AGE)
@@ -83,16 +102,28 @@ func _init() -> void:
 			divorced += 1
 		if "behind my partner's back" in log_text:
 			had_affair += 1
+		bankrupt += int("declared bankruptcy" in log_text)
+		foreclosed += int("foreclosed on my" in log_text)
+		repossessed += int("repossessed my" in log_text)
 		kids_total += session.state.relations.filter(func(r: Relationship) -> bool: return r.kind == "child").size()
 		relations_total += session.state.relations.size()
 
 	ages.sort()
 	money.sort()
+	net_worths.sort()
 	print("== %d lives (seeds %d..%d)" % [lives, base_seed, base_seed + lives - 1])
 	print("Lifespan: mean %.1f, median %d, p10 %d, p90 %d, min %d, max %d" % [
 		_mean(ages), _pct(ages, 0.5), _pct(ages, 0.1), _pct(ages, 0.9), ages[0], ages[-1]])
 	print("Events per life: %.1f" % (float(events_seen) / lives))
 	print("Money at death: median %d, p90 %d, max %d" % [_pct(money, 0.5), _pct(money, 0.9), money[-1]])
+	print("Net worth at death: median %d, p10 %d, p90 %d" % [
+		_pct(net_worths, 0.5), _pct(net_worths, 0.1), _pct(net_worths, 0.9)])
+	print("Home owners: %.1f%% at 40 (of %d lives reaching 40), %.1f%% at death" % [
+		100.0 * owned_at_40 / maxi(reached_40, 1), reached_40, 100.0 * owned_at_death / lives])
+	print(("Investments at death %.1f%%, bankruptcy %.1f%%, foreclosure %.1f%%, "
+			+ "repossession %.1f%%") % [
+		100.0 * invested_at_death / lives, 100.0 * bankrupt / lives, 100.0 * foreclosed / lives,
+		100.0 * repossessed / lives])
 	print("Social: married %.1f%%, divorced %.1f%%, affair %.1f%%, kids %.2f, people known %.1f" % [
 		100.0 * married / lives, 100.0 * divorced / lives, 100.0 * had_affair / lives,
 		float(kids_total) / lives, float(relations_total) / lives])
@@ -167,7 +198,7 @@ func _work_turn(session: LifeSession) -> void:
 	var actions := session.work_actions().map(func(a: Dictionary) -> String: return a["id"])
 	if "study" in actions and rng.chance(0.5):
 		session.do_work_option("study")
-	if "university" in actions and rng.chance(0.7):
+	if "university" in actions and state.player.age < 30 and rng.chance(0.7):
 		var majors := session.work_options("university")
 		if not majors.is_empty():
 			session.do_work_option(_best_major(state, careers))
@@ -205,6 +236,78 @@ func _apply_jobs(session: LifeSession, count: int) -> void:
 		session.do_work_option(option_id)
 		if state.job != held:
 			return
+
+
+## A rough "typical spender": moves out at 22–25 when rent fits the budget, buys the
+## biggest home a mortgage allows (keeping a cash cushion), a car when it's cheap relative to
+## savings (replaced once worn out), invests half the surplus cash, and takes the odd vacation.
+func _money_turn(session: LifeSession) -> void:
+	var state := session.state
+	var rng := state.rng
+	var p := state.player
+	if p.age < Money.MIN_AGE:
+		return
+	var assets := session.assets
+	var income := FinanceSystem.net_income(state)
+	var situation := FinanceSystem.living_situation(state)
+	if situation == "couch" or (situation == "parents" and p.age >= 22 and rng.chance(0.4)):
+		var best_rent := ""
+		var lowest := income * 3 / 10 + 1
+		for o in session.money_options("rent_home"):
+			var rent := int(assets.home(String(o["id"]).trim_prefix("rent:")).get("rent", 0))
+			if rent < lowest:
+				best_rent = o["id"]
+				lowest = rent
+		if not best_rent.is_empty():
+			session.do_money_option(best_rent)
+	if situation != "own" and p.age >= 25:
+		var best_buy := ""
+		var best_price := 0
+		for o in session.money_options("buy_home"):
+			var parts := String(o["id"]).split(":")
+			var price := Money.home_price(state, assets.home(parts[1]))
+			var left_after_down := p.money - FinanceSystem.mortgage_down_payment(price)
+			if parts[2] == "mortgage" and left_after_down >= 20000 and price > best_price:
+				best_buy = o["id"]
+				best_price = price
+		if not best_buy.is_empty():
+			session.do_money_option(best_buy)
+	# Worn-out cars crash more, so they get sold and replaced.
+	if not state.cars.is_empty() and state.cars[0].condition < 40 and state.cars[0].loan == 0:
+		session.do_money_option("sellcar:0")
+	if state.cars.is_empty():
+		var best_car := ""
+		var best_car_price := 0
+		for o in session.money_options("buy_car"):
+			var parts := String(o["id"]).split(":")
+			var price := int(assets.car(parts[1]).get("price", 0))
+			if parts[2] == "cash" and price * 3 <= p.money and price > best_car_price:
+				best_car = o["id"]
+				best_car_price = price
+		if not best_car.is_empty():
+			session.do_money_option(best_car)
+	# Keeps a year of bills in cash before investing.
+	var bills := FinanceSystem.yearly_expenses(state, assets) \
+			+ FinanceSystem.loan_payments_due(state)
+	var cushion := maxi(10000, bills)
+	if p.money > cushion:
+		var fund: String = "index_fund" if rng.chance(0.75) else rng.pick(["stocks", "crypto"])
+		var target := (p.money - cushion) / 2
+		for amount: int in [100000, 10000, 1000]:
+			if amount <= target and session.money_options("invest").any(
+					func(o: Dictionary) -> bool: return o["id"] == "invest:%s:%d" % [fund, amount]):
+				session.do_money_option("invest:%s:%d" % [fund, amount])
+				break
+	if rng.chance(0.15):
+		var trip := ""
+		var trip_price := 0
+		for o in session.money_options("vacation"):
+			var price := int(assets.vacation(String(o["id"]).trim_prefix("vac:")).get("price", 0))
+			if price * 20 <= p.money and price > trip_price:
+				trip = o["id"]
+				trip_price = price
+		if not trip.is_empty():
+			session.do_money_option(trip)
 
 
 func _best_major(state: GameState, careers: Careers) -> String:

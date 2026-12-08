@@ -1,13 +1,6 @@
 extends GutTest
 
 
-func _sequence(r: LifeRng, n: int) -> Array[int]:
-	var out: Array[int] = []
-	for i in n:
-		out.append(r.randi_range(0, 1_000_000))
-	return out
-
-
 func test_same_seed_same_sequence() -> void:
 	assert_eq(_sequence(LifeRng.new(42), 20), _sequence(LifeRng.new(42), 20))
 
@@ -39,3 +32,10 @@ func test_weighted_index_roughly_proportional() -> void:
 	for i in 10_000:
 		counts[r.weighted_index([1, 3])] += 1
 	assert_almost_eq(counts[1] / 10_000.0, 0.75, 0.03)
+
+
+func _sequence(r: LifeRng, n: int) -> Array[int]:
+	var out: Array[int] = []
+	for i in n:
+		out.append(r.randi_range(0, 1_000_000))
+	return out

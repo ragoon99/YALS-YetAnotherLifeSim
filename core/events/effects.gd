@@ -12,15 +12,23 @@ extends RefCounted
 ## School and job effects (ignored when not in school / without a job):
 ##   {"grades": -5}   {"performance": 10}   {"fired": true}
 ## Student debt: {"debt": 2000} (never drops below 0)
+## Assets (ignored without a home / car / investments):
+##   {"home_condition": -20}   {"car_condition": -30} (best car)   {"lose_car": true} (best car)
+##   {"investments": -0.3} (multiplies every holding by 1 + value)
+## Credit score: {"credit": -40} (kept within 300–850)
 
 const KINDS: PackedStringArray = [
 	"stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die",
 	"closeness", "set_kind", "divorce", "target_dies",
 	"grades", "performance", "fired", "debt",
+	"home_condition", "car_condition", "investments", "credit", "lose_car",
 ]
 const TARGET_KINDS: PackedStringArray = ["closeness", "set_kind", "divorce", "target_dies"]
 const SCHOOL_KINDS: PackedStringArray = ["grades"]
 const JOB_KINDS: PackedStringArray = ["performance", "fired"]
+const HOME_KINDS: PackedStringArray = ["home_condition"]
+const CAR_KINDS: PackedStringArray = ["car_condition", "lose_car"]
+const INVESTMENT_KINDS: PackedStringArray = ["investments"]
 const RELATION_KINDS: PackedStringArray = [
 	"mother", "father", "grandmother", "grandfather", "sibling", "child",
 	"friend", "partner", "spouse", "affair", "ex",
@@ -44,6 +52,11 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 		return
 	if kind in JOB_KINDS and state.job == null:
 		push_error("Effects: %s needs the player to have a job" % effect)
+		return
+	if (kind in HOME_KINDS and state.home == null) \
+			or (kind in CAR_KINDS and state.cars.is_empty()) \
+			or (kind in INVESTMENT_KINDS and state.finances.investments.is_empty()):
+		push_error("Effects: %s needs a home, car or investments the player doesn't have" % effect)
 		return
 	match kind:
 		"stat":
@@ -84,6 +97,24 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 			state.job = null
 		"debt":
 			state.debt = maxi(0, state.debt + int(effect["debt"]))
+		"home_condition":
+			state.home.add_condition(int(effect["home_condition"]))
+			if state.home.is_owned() and state.assets != null:
+				state.home.value = AssetSystem.home_value(state, state.assets)
+		"car_condition":
+			Money.best_car(state, state.assets).add_condition(int(effect["car_condition"]))
+		"lose_car":
+			state.cars.erase(Money.best_car(state, state.assets))
+		"investments":
+			var f := state.finances
+			for id in f.investment_ids():
+				var value := roundi(int(f.investments[id]) * (1.0 + float(effect["investments"])))
+				if value > 0:
+					f.investments[id] = value
+				else:
+					f.investments.erase(id)
+		"credit":
+			state.finances.add_credit(int(effect["credit"]))
 		_:
 			push_error("Effects: unknown effect %s" % effect)
 
@@ -111,12 +142,13 @@ static func validate(effect: Dictionary) -> String:
 			var is_range := typeof(m) == TYPE_ARRAY and (m as Array).size() == 2
 			if typeof(m) not in [TYPE_INT, TYPE_FLOAT] and not is_range:
 				return "money must be a number or [min, max]"
-		"closeness", "grades", "performance", "debt":
+		"closeness", "grades", "performance", "debt", "home_condition", "car_condition", "credit", \
+				"investments":
 			if typeof(effect[kind]) not in [TYPE_INT, TYPE_FLOAT]:
 				return "%s must be a number" % kind
-		"fired":
-			if typeof(effect["fired"]) != TYPE_BOOL or not effect["fired"]:
-				return "fired must be true"
+		"fired", "lose_car":
+			if typeof(effect[kind]) != TYPE_BOOL or not effect[kind]:
+				return "%s must be true" % kind
 		"set_kind":
 			if effect["set_kind"] not in RELATION_KINDS:
 				return "unknown relation kind '%s'" % effect["set_kind"]
@@ -133,6 +165,18 @@ static func needs_school(effect: Dictionary) -> bool:
 
 static func needs_job(effect: Dictionary) -> bool:
 	return _kind(effect) in JOB_KINDS
+
+
+static func needs_home(effect: Dictionary) -> bool:
+	return _kind(effect) in HOME_KINDS
+
+
+static func needs_car(effect: Dictionary) -> bool:
+	return _kind(effect) in CAR_KINDS
+
+
+static func needs_investments(effect: Dictionary) -> bool:
+	return _kind(effect) in INVESTMENT_KINDS
 
 
 static func _amount(state: GameState, value: Variant) -> int:

@@ -9,17 +9,6 @@ func after_each() -> void:
 		DirAccess.remove_absolute(DIR + "/" + f)
 
 
-func _sample_state() -> GameState:
-	var s := GameState.new_life(12345, 1990)
-	s.player.first_name = "Rin"
-	s.player.age = 20
-	s.player.set_attr("agility", 64)
-	s.log_entry("Born.")
-	s.log_entry("Got a job.")
-	s.rng.randf()
-	return s
-
-
 func test_save_and_load_round_trip() -> void:
 	var s := _sample_state()
 	assert_eq(SaveIO.save(s, path), OK)
@@ -61,3 +50,14 @@ func test_migrates_v1_save() -> void:
 	var s := GameState.from_dict(migrated)
 	assert_eq(s.relations.size(), 0)
 	assert_eq(s.pending_events[0]["id"], "crayon_wall")
+
+
+func _sample_state() -> GameState:
+	var s := GameState.new_life(12345, 1990)
+	s.player.first_name = "Rin"
+	s.player.age = 20
+	s.player.set_attr("agility", 64)
+	s.log_entry("Born.")
+	s.log_entry("Got a job.")
+	s.rng.randf()
+	return s

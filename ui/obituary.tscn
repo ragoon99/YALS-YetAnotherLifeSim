@@ -16,7 +16,6 @@ script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 32
 
 [node name="Title" type="Label" parent="VBox"]
@@ -25,9 +24,15 @@ theme_override_font_sizes/font_size = 52
 text = "Rest in Peace"
 horizontal_alignment = 1
 
-[node name="Details" type="Label" parent="VBox"]
+[node name="Scroll" type="ScrollContainer" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Details" type="Label" parent="VBox/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 horizontal_alignment = 1
 autowrap_mode = 3
 

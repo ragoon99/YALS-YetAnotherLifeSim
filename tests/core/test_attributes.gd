@@ -1,15 +1,6 @@
 extends GutTest
 
 
-func _char_with(attr_values: Dictionary, potential := 50) -> LifeCharacter:
-	var c := LifeCharacter.new()
-	for a: String in LifeConst.ATTRIBUTES:
-		c.potentials[a] = potential
-	for k: String in attr_values:
-		c.set_attr(k, attr_values[k])
-	return c
-
-
 func test_inherit_stays_in_bounds_and_tracks_parents() -> void:
 	var rng := LifeRng.new(5)
 	var high := {}
@@ -95,3 +86,12 @@ func test_fit_stars() -> void:
 	assert_eq(Attributes.fit_stars(0), 1)
 	assert_eq(Attributes.fit_stars(45), 3)
 	assert_eq(Attributes.fit_stars(100), 5)
+
+
+func _char_with(attr_values: Dictionary, potential := 50) -> LifeCharacter:
+	var c := LifeCharacter.new()
+	for a: String in LifeConst.ATTRIBUTES:
+		c.potentials[a] = potential
+	for k: String in attr_values:
+		c.set_attr(k, attr_values[k])
+	return c

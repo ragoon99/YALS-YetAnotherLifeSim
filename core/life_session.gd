@@ -1,7 +1,7 @@
 class_name LifeSession
 extends RefCounted
 ## Runs one life: Age Up, yearly events, the player's choices, people, activities,
-## school and work.
+## school, work and money.
 ## The UI talks only to this class (through GameManager).
 
 var state: GameState
@@ -9,24 +9,28 @@ var events: EventEngine
 var people: People
 var interactions: Interactions
 var careers: Careers
+var assets: Assets
 var time := TimeService.new()
 ## Weight for 0, 1, 2, 3… events per year.
 var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 
 
 func _init(game_state: GameState, event_engine: EventEngine, people_factory: People,
-		interaction_data: Interactions, career_data: Careers) -> void:
+		interaction_data: Interactions, career_data: Careers, asset_data: Assets) -> void:
 	state = game_state
 	events = event_engine
 	people = people_factory
 	interactions = interaction_data
 	careers = career_data
+	assets = asset_data
 	state.careers = careers
+	state.assets = assets
 	time.register(AgingSystem.new())
 	time.register(RelationshipSystem.new(people))
 	time.register(EducationSystem.new(careers))
 	time.register(CareerSystem.new(careers))
-	time.register(FinanceSystem.new())
+	time.register(AssetSystem.new(assets))
+	time.register(FinanceSystem.new(assets))
 	# Drop pending events removed from the data, or whose target is gone, since the save.
 	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
 
@@ -133,6 +137,35 @@ func do_work_option(option_id: String) -> String:
 		state.log_entry(text)
 	_drop_stale_pending()
 	return text
+
+
+## {"net_worth": int, "lines": Array[String]} for the Money tab.
+func money_summary() -> Dictionary:
+	return Money.summary(state, assets)
+
+
+func money_actions() -> Array[Dictionary]:
+	return Money.actions(state, assets)
+
+
+func money_options(action_id: String) -> Array[Dictionary]:
+	return Money.options(state, assets, action_id)
+
+
+func money_prompt(action_id: String) -> String:
+	return Money.prompt(state, assets, action_id)
+
+
+func do_money_option(option_id: String) -> String:
+	var text := Money.do_option(state, assets, option_id)
+	if not text.is_empty():
+		state.log_entry(text)
+	_drop_stale_pending()
+	return text
+
+
+func net_worth() -> int:
+	return Estate.net_worth(state, assets)
 
 
 # After an action, drops pending events whose condition no longer holds

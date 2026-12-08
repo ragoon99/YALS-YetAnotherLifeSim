@@ -42,6 +42,26 @@ func title() -> String:
 	return TextFormat.line(_title_source())
 
 
+func to_dict() -> Dictionary:
+	return {
+		"person": person.to_dict(),
+		"kind": kind,
+		"closeness": closeness,
+		"met_age": met_age,
+		"interactions_this_year": interactions_this_year,
+	}
+
+
+static func from_dict(d: Dictionary) -> Relationship:
+	var r := Relationship.new()
+	r.person = LifeCharacter.from_dict(d.get("person", {}))
+	r.kind = d.get("kind", "friend")
+	r.closeness = int(d.get("closeness", 50))
+	r.met_age = int(d.get("met_age", 0))
+	r.interactions_this_year = int(d.get("interactions_this_year", 0))
+	return r
+
+
 func _title_source() -> String:
 	var g := person.gender
 	match kind:
@@ -66,23 +86,3 @@ func _title_source() -> String:
 		"ex":
 			return "Ex"
 	return "Friend"
-
-
-func to_dict() -> Dictionary:
-	return {
-		"person": person.to_dict(),
-		"kind": kind,
-		"closeness": closeness,
-		"met_age": met_age,
-		"interactions_this_year": interactions_this_year,
-	}
-
-
-static func from_dict(d: Dictionary) -> Relationship:
-	var r := Relationship.new()
-	r.person = LifeCharacter.from_dict(d.get("person", {}))
-	r.kind = d.get("kind", "friend")
-	r.closeness = int(d.get("closeness", 50))
-	r.met_age = int(d.get("met_age", 0))
-	r.interactions_this_year = int(d.get("interactions_this_year", 0))
-	return r

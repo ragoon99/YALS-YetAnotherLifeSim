@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://ui/people_page.tscn" id="3_people"]
 [ext_resource type="PackedScene" path="res://ui/activities_page.tscn" id="4_activities"]
 [ext_resource type="PackedScene" path="res://ui/work_page.tscn" id="5_work"]
+[ext_resource type="PackedScene" path="res://ui/money_page.tscn" id="6_money"]
 
 [node name="LifeScreen" type="Control"]
 layout_mode = 3
@@ -105,6 +106,11 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
+[node name="MoneyPage" parent="Margin/VBox" instance=ExtResource("6_money")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
 [node name="ActivitiesPage" parent="Margin/VBox" instance=ExtResource("4_activities")]
 unique_name_in_owner = true
 visible = false
@@ -119,6 +125,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"TabButton"
 toggle_mode = true
 text = "Life"
 
@@ -127,6 +134,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"TabButton"
 toggle_mode = true
 text = "People"
 
@@ -135,14 +143,25 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"TabButton"
 toggle_mode = true
 text = "Work"
+
+[node name="MoneyTab" type="Button" parent="Margin/VBox/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "Money"
 
 [node name="ActivitiesTab" type="Button" parent="Margin/VBox/TabBar"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"TabButton"
 toggle_mode = true
 text = "Activities"
 

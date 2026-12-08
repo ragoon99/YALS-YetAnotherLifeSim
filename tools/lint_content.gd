@@ -7,9 +7,14 @@ const EVENTS_DIR := "res://data/events"
 const INTERACTIONS_PATH := "res://data/interactions.json"
 const CAREERS_PATH := "res://data/careers.json"
 const MAJORS_PATH := "res://data/majors.json"
+const ASSETS_PATH := "res://data/assets.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
 const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
+## Condition functions that show an event only fires with a home / car / investments.
+const HOME_CONDITIONS: Array[String] = ["owns_home(", "rents(", "home_tier(", "has_mortgage("]
+const CAR_CONDITIONS: Array[String] = ["has_car(", "car_tier("]
+const INVESTMENT_CONDITIONS: Array[String] = ["has_investments("]
 
 var _errors: Array[String] = []
 
@@ -18,6 +23,7 @@ func _init() -> void:
 	_lint_events()
 	_lint_interactions()
 	_lint_careers(_lint_majors())
+	_lint_assets()
 	_lint_traits()
 	_lint_names()
 	if _errors.is_empty():
@@ -177,6 +183,13 @@ func _lint_effects(where: String, effects: Variant, has_target: bool, when: Stri
 			_err(where, "%s needs a 'when' that requires school (e.g. in_school())" % effect)
 		elif Effects.needs_job(effect) and not _mentions_any(when, JOB_CONDITIONS):
 			_err(where, "%s needs a 'when' that requires a job (e.g. has_job())" % effect)
+		elif Effects.needs_home(effect) and not _mentions_any(when, HOME_CONDITIONS):
+			_err(where, "%s needs a 'when' that requires a home (e.g. owns_home())" % effect)
+		elif Effects.needs_car(effect) and not _mentions_any(when, CAR_CONDITIONS):
+			_err(where, "%s needs a 'when' that requires a car (e.g. has_car())" % effect)
+		elif Effects.needs_investments(effect) and not _mentions_any(when, INVESTMENT_CONDITIONS):
+			_err(where,
+					"%s needs a 'when' that requires investments (e.g. has_investments())" % effect)
 
 
 ## Returns the set of valid major ids.
@@ -313,6 +326,16 @@ func _check_id(where: String, def: Dictionary, seen: Dictionary) -> void:
 	elif seen.has(id):
 		_err(where, "duplicate id")
 	seen[id] = true
+
+
+func _lint_assets() -> void:
+	var data := DataLoader.load_dict(ASSETS_PATH)
+	for problem in Assets.validate(data):
+		_err("assets.json", problem)
+	var counts := PackedStringArray()
+	for category in Assets.CATEGORIES:
+		counts.append("%d %s" % [_array_or_empty(data.get(category)).size(), category])
+	print("lint_content: checked assets (%s)" % ", ".join(counts))
 
 
 func _lint_traits() -> void:

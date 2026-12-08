@@ -1,6 +1,6 @@
 class_name LifeScreen
 extends Control
-## Main play screen: header, tabbed pages (Life, People, Work, Activities) and the popup.
+## Main play screen: header, tabbed pages (Life, People, Work, Money, Activities) and the popup.
 
 signal age_up_requested
 signal choice_made(index: int)
@@ -8,11 +8,14 @@ signal result_closed
 signal person_selected(person_id: int)
 signal activity_selected(activity_id: String)
 signal work_action_selected(action_id: String)
+signal money_action_selected(action_id: String)
 
 var _bars: Dictionary = {}  # stat/attribute key -> {"label": Label, "bar": ProgressBar}
 var _rendered_entries := 0
 var _last_feed_age := -1
 var _follow_feed := false  # scroll to the newest entry once the layout has grown
+var _player: LifeCharacter
+var _net_worth := 0
 
 @onready var _name: Label = %NameLabel
 @onready var _info: Label = %InfoLabel
@@ -25,9 +28,10 @@ var _follow_feed := false  # scroll to the newest entry once the layout has grow
 @onready var _modal: EventModal = %EventModal
 @onready var _people: PeoplePage = %PeoplePage
 @onready var _work: WorkPage = %WorkPage
+@onready var _money: MoneyPage = %MoneyPage
 @onready var _activities: ActivitiesPage = %ActivitiesPage
-@onready var _pages: Array[Control] = [%LifePage, _people, _work, _activities]
-@onready var _tabs: Array[Button] = [%LifeTab, %PeopleTab, %WorkTab, %ActivitiesTab]
+@onready var _pages: Array[Control] = [%LifePage, _people, _work, _money, _activities]
+@onready var _tabs: Array[Button] = [%LifeTab, %PeopleTab, %WorkTab, %MoneyTab, %ActivitiesTab]
 
 
 func _ready() -> void:
@@ -40,6 +44,7 @@ func _ready() -> void:
 	_modal.dismissed.connect(result_closed.emit)
 	_people.person_selected.connect(person_selected.emit)
 	_work.work_action_selected.connect(work_action_selected.emit)
+	_money.money_action_selected.connect(money_action_selected.emit)
 	_activities.activity_selected.connect(activity_selected.emit)
 	var group := ButtonGroup.new()
 	for i in _tabs.size():
@@ -57,11 +62,9 @@ func show_tab(index: int) -> void:
 
 func show_state(state: GameState) -> void:
 	var p := state.player
+	_player = p
 	_name.text = p.full_name()
-	var traits := PackedStringArray()
-	for t in p.traits:
-		traits.append(t.capitalize())
-	_info.text = "Age %d  ·  %s  ·  %s" % [p.age, TextFormat.money(p.money), ", ".join(traits)]
+	_update_info()
 	for key: String in _bars:
 		var value := Attributes.value_of(p, key)
 		_bars[key]["bar"].value = value
@@ -76,6 +79,13 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_work.show_work(summary, actions)
 
 
+## Money data also comes from the session (it needs the assets catalog).
+func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
+	_net_worth = summary["net_worth"]
+	_money.show_money(summary, actions)
+	_update_info()
+
+
 func show_event(text: String, labels: Array[String]) -> void:
 	_modal.show_event(text, labels)
 
@@ -86,6 +96,24 @@ func show_result(text: String, tag: String) -> void:
 
 func hide_modal() -> void:
 	_modal.hide()
+
+
+# "Age 30 · $12,000 cash · $250,000 net worth", then traits on their own line.
+func _update_info() -> void:
+	if _player == null:
+		return
+	var parts := PackedStringArray([TextFormat.line("Age %d") % _player.age])
+	if _net_worth == _player.money:
+		parts.append(TextFormat.money(_player.money))
+	else:
+		parts.append(TextFormat.line("%s cash") % TextFormat.money(_player.money))
+		parts.append(TextFormat.line("%s net worth") % TextFormat.money(_net_worth))
+	var traits := PackedStringArray()
+	for t in _player.traits:
+		traits.append(t.capitalize())
+	_info.text = "  ·  ".join(parts)
+	if not traits.is_empty():
+		_info.text += "\n" + ", ".join(traits)
 
 
 func _append_feed(entries: Array[Dictionary]) -> void:

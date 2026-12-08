@@ -99,7 +99,8 @@ func _migrated(age: int) -> GameState:
 
 
 func _session(state: GameState) -> LifeSession:
-	return LifeSession.new(state, EventEngine.new(), generator.people, Interactions.new(), careers)
+	return LifeSession.new(state, EventEngine.new(), generator.people, Interactions.new(), careers,
+			Assets.new())
 
 
 # A fixed routine that uses school and work actions, driven by the session RNG.

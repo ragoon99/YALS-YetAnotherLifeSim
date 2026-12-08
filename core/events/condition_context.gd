@@ -78,3 +78,47 @@ func performance() -> int:
 
 func retired() -> bool:
 	return _state.retired
+
+
+## Uses the asset catalog when loaded (items count toward net worth).
+func net_worth() -> int:
+	return Estate.net_worth(_state, _state.assets)
+
+
+func owns_home() -> bool:
+	return _state.home != null and _state.home.is_owned()
+
+
+func rents() -> bool:
+	return _state.home != null and _state.home.rented
+
+
+func with_parents() -> bool:
+	return FinanceSystem.living_situation(_state) == "parents"
+
+
+func has_car() -> bool:
+	return not _state.cars.is_empty()
+
+
+## Tier 1–4 of the best car; 0 without a car.
+func car_tier() -> int:
+	var car := Money.best_car(_state, _state.assets)
+	return Money.car_tier(_state.assets, car) if car != null else 0
+
+
+## Tier 1–4 of the current home, rented or owned; 0 without one.
+func home_tier() -> int:
+	return Money.home_tier(_state, _state.assets)
+
+
+func credit_score() -> int:
+	return _state.finances.credit_score
+
+
+func has_investments() -> bool:
+	return not _state.finances.investments.is_empty()
+
+
+func has_mortgage() -> bool:
+	return _state.home != null and _state.home.mortgage > 0

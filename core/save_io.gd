@@ -69,6 +69,16 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			data["debt"] = 0
 			data["applications"] = []
 			return data
+		3:
+			# v4: money and assets. Nobody owns anything yet; the credit score starts fresh.
+			data["home"] = null
+			data["cars"] = []
+			data["finances"] = {
+				"credit_score": Finances.CREDIT_START, "missed_payments": 0, "investments": {},
+				"items": [], "will": {}, "bankrupt_years": 0,
+				"market": {"housing": Finances.MARKET_START},
+			}
+			return data
 	return null
 
 

@@ -44,6 +44,10 @@ static func validate(src: String) -> String:
 	return ""
 
 
+static func inputs_for(state: GameState) -> Array:
+	return _inputs(state)
+
+
 static func _parse(src: String) -> Expression:
 	if _cache.has(src):
 		return _cache[src]
@@ -53,10 +57,6 @@ static func _parse(src: String) -> Expression:
 		expr = null
 	_cache[src] = expr
 	return expr
-
-
-static func inputs_for(state: GameState) -> Array:
-	return _inputs(state)
 
 
 static func _inputs(state: GameState) -> Array:

@@ -6,6 +6,8 @@ extends RefCounted
 ## Fills {first_name}, {name}, {age}, {year}, and with a target: {target}, {target_title},
 ## {target_name}, {target_age}. With career data loaded: {job_title}, {career}, {major}
 ## ("" when not applicable) and {top_careers} (the 3 best-fit careers).
+## With asset data loaded: {home} (home name) and {car} (best car name), "" when none.
+## Asset names start lowercase there, since event text uses them mid-sentence ("the {car}").
 static func format(state: GameState, text: String, target: Relationship = null) -> String:
 	var p := state.player
 	var vars := {
@@ -23,6 +25,12 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 	var translated := TranslationServer.translate(text)
 	if state.careers != null:
 		_add_career_vars(state, translated, vars)
+	if state.assets != null:
+		var car := Money.best_car(state, state.assets)
+		vars["home"] = ""
+		if state.home != null:
+			vars["home"] = _lower_first(state.assets.name_of("homes", state.home.def_id))
+		vars["car"] = _lower_first(state.assets.name_of("cars", car.def_id)) if car != null else ""
 	return translated.format(vars)
 
 
@@ -51,3 +59,7 @@ static func _add_career_vars(state: GameState, text: String, vars: Dictionary) -
 	# Ranking every career is only worth doing when the text asks for it.
 	if "{top_careers}" in text:
 		vars["top_careers"] = careers.top_career_names(state.player)
+
+
+static func _lower_first(text: String) -> String:
+	return text.left(1).to_lower() + text.substr(1)

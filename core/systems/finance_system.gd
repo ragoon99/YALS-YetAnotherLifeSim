@@ -1,37 +1,310 @@
 class_name FinanceSystem
 extends LifeSystem
-## Yearly money flow: salary after a flat tax, living costs, student debt and pension.
-## Step 5 (money & assets) replaces this with a fuller economy.
+## Yearly money flow: income after a flat tax, living and housing costs, student debt,
+## mortgage and car loan payments, missed payments (repossession, foreclosure, bankruptcy)
+## and the credit score. Also holds the loan and living-situation rules the Money tab uses.
 
 const TAX_RATE := 0.2
 const ADULT_AGE := 18
-const BASE_LIVING_COST := 8000
-const LIVING_COST_SHARE := 0.25
+const LIFESTYLE_BASE := 4000
+const LIFESTYLE_SHARE := 0.4
+## Yearly cost per minor child: a share of net income, with a floor.
+const CHILD_COST_MIN := 1500
+const CHILD_COST_SHARE := 0.1
+const CHILD_AGE := 18
 const DEBT_REPAYMENT_SHARE := 0.1
 const PENSION_SHARE := 0.4
+## Without a home, adults can stay with a living parent until this age.
+const PARENTS_MAX_AGE := 30
+const PARENTS_UNHAPPY_AGE := 25
+const PARENTS_HAPPINESS := -2
+const COUCH_HAPPINESS := -5
+const MORTGAGE_YEARS := 30
+const MORTGAGE_DOWN_SHARE := 0.2
+const MAX_PAYMENT_SHARE := 0.3  # of net income, for a mortgage
+const CAR_LOAN_YEARS := 5
+const CAR_DOWN_SHARE := 0.1
+const CAR_RATE_EXTRA := 0.02
+const MIN_LOAN_CREDIT := 580
+const BASE_RATE := 0.04
+const RATE_CREDIT_PIVOT := 750
+const RATE_CREDIT_DIVISOR := 5000.0
+const MIN_RATE := 0.03
+const MAX_RATE := 0.12
+const MISSED_LIMIT_BASE := 10000
+const MISSED_LIMIT_SHARE := 0.5
+const MISSED_CREDIT := -60
+const PAID_CREDIT := 10
+const LOAN_CREDIT := 5
+const REPOSSESS_MISSED := 2
+const FORECLOSE_MISSED := 3
+const BANKRUPT_CREDIT := 450
+const BANKRUPT_YEARS := 7
+const BANKRUPT_KEEP_INVESTMENTS := 10000
+
+var assets: Assets
+
+
+func _init(asset_data: Assets) -> void:
+	assets = asset_data
 
 
 func on_year(state: GameState) -> void:
 	var p := state.player
+	var f := state.finances
+	if f.bankrupt_years > 0:
+		f.bankrupt_years -= 1
 	var net := net_salary(state.job.salary) if state.job != null else 0
-	# Pension counts as income for living costs but doesn't repay student debt.
-	var income := net + (state.pension if state.retired else 0)
+	var income := net_income(state)
 	p.money += income
-	if p.age >= ADULT_AGE and not state.education.in_school():
-		p.money -= living_costs(income)
+	p.money -= yearly_expenses(state, assets)
+	_apply_living_happiness(state)
+	# Student debt is repaid from salary only (not pension), and never counts as missed.
 	if state.debt > 0 and net > 0:
-		var payment := mini(state.debt, roundi(net * DEBT_REPAYMENT_SHARE))
-		state.debt -= payment
-		p.money -= payment
+		var repayment := mini(state.debt, roundi(net * DEBT_REPAYMENT_SHARE))
+		state.debt -= repayment
+		p.money -= repayment
+	if p.age < ADULT_AGE:
+		return
+	var had_loans := has_loans(state)
+	var due := loan_payments_due(state)
+	p.money -= due
+	if p.money >= missed_limit(income):
+		_make_loan_payments(state)
+		f.missed_payments = 0
+		f.add_credit(PAID_CREDIT + (LOAN_CREDIT if had_loans else 0))
+		return
+	# Missed: the loan payments aren't made and their interest is added to the principal.
+	p.money += due
+	_add_unpaid_interest(state)
+	_miss_payment(state, income)
 
 
 static func net_salary(gross: int) -> int:
 	return roundi(gross * (1.0 - TAX_RATE))
 
 
-static func living_costs(net_income: int) -> int:
-	return BASE_LIVING_COST + roundi(net_income * LIVING_COST_SHARE)
+## Net salary plus pension.
+static func net_income(state: GameState) -> int:
+	var net := net_salary(state.job.salary) if state.job != null else 0
+	return net + (state.pension if state.retired else 0)
 
 
 static func pension_for(salary: int) -> int:
 	return roundi(salary * PENSION_SHARE)
+
+
+## Lifestyle for adults out of school: base plus a share of net income.
+static func lifestyle_cost(net_income_value: int) -> int:
+	return LIFESTYLE_BASE + roundi(net_income_value * LIFESTYLE_SHARE)
+
+
+static func children_cost(state: GameState) -> int:
+	var kids := state.living(["child"]).filter(
+			func(r: Relationship) -> bool: return r.person.age < CHILD_AGE)
+	return kids.size() * child_cost(net_income(state))
+
+
+static func child_cost(net_income_value: int) -> int:
+	return maxi(CHILD_COST_MIN, roundi(net_income_value * CHILD_COST_SHARE))
+
+
+## Yearly rent, or upkeep for an owned home (mortgage payments are separate). 0 without a home.
+static func housing_cost(state: GameState, asset_data: Assets) -> int:
+	var home := state.home
+	if home == null or asset_data == null:
+		return 0
+	var def := asset_data.home(home.def_id)
+	return int(def.get("rent" if home.rented else "upkeep", 0))
+
+
+## Lifestyle, children and housing; not loans or student debt.
+static func yearly_expenses(state: GameState, asset_data: Assets) -> int:
+	var total := children_cost(state) + housing_cost(state, asset_data)
+	if state.player.age >= ADULT_AGE and not state.education.in_school():
+		total += lifestyle_cost(net_income(state))
+	return total
+
+
+## "own", "rent", "parents" or "couch".
+static func living_situation(state: GameState) -> String:
+	if state.home != null:
+		return "rent" if state.home.rented else "own"
+	if state.player.age < ADULT_AGE or can_live_with_parents(state):
+		return "parents"
+	return "couch"
+
+
+static func can_live_with_parents(state: GameState) -> bool:
+	return state.player.age < PARENTS_MAX_AGE and not state.living(["mother", "father"]).is_empty()
+
+
+## Money below this after the year's expenses means missed payments.
+static func missed_limit(net_income_value: int) -> int:
+	return -(MISSED_LIMIT_BASE + roundi(net_income_value * MISSED_LIMIT_SHARE))
+
+
+static func has_loans(state: GameState) -> bool:
+	if state.debt > 0 or (state.home != null and state.home.mortgage > 0):
+		return true
+	return state.cars.any(func(c: Car) -> bool: return c.loan > 0)
+
+
+## Yearly mortgage rate for a credit score; car loans add CAR_RATE_EXTRA.
+static func loan_rate(credit_score: int) -> float:
+	var rate := BASE_RATE + (RATE_CREDIT_PIVOT - credit_score) / RATE_CREDIT_DIVISOR
+	return clampf(rate, MIN_RATE, MAX_RATE)
+
+
+static func car_loan_rate(credit_score: int) -> float:
+	return loan_rate(credit_score) + CAR_RATE_EXTRA
+
+
+## Annuity payment: P × r / (1 - (1 + r)^-n), rounded.
+static func annuity(principal: int, rate: float, years: int) -> int:
+	if principal <= 0:
+		return 0
+	if years <= 1 or rate <= 0.0:
+		return roundi(principal * (1.0 + maxf(rate, 0.0)) / maxi(years, 1))
+	return roundi(principal * rate / (1.0 - pow(1.0 + rate, -years)))
+
+
+static func mortgage_down_payment(price: int) -> int:
+	return roundi(price * MORTGAGE_DOWN_SHARE)
+
+
+static func car_down_payment(price: int) -> int:
+	return roundi(price * CAR_DOWN_SHARE)
+
+
+## First yearly payment of a new mortgage on a home at this price.
+static func mortgage_quote(price: int, credit_score: int) -> int:
+	return annuity(price - mortgage_down_payment(price), loan_rate(credit_score), MORTGAGE_YEARS)
+
+
+static func car_loan_quote(price: int, credit_score: int) -> int:
+	return annuity(price - car_down_payment(price), car_loan_rate(credit_score), CAR_LOAN_YEARS)
+
+
+## Adult, no bankruptcy on record, and a good enough credit score.
+static func can_borrow(state: GameState) -> bool:
+	return state.player.age >= ADULT_AGE and state.finances.bankrupt_years == 0 \
+			and state.finances.credit_score >= MIN_LOAN_CREDIT
+
+
+static func mortgage_eligible(state: GameState, price: int) -> bool:
+	return can_borrow(state) and state.player.money >= mortgage_down_payment(price) \
+			and mortgage_quote(price, state.finances.credit_score) \
+					<= net_income(state) * MAX_PAYMENT_SHARE
+
+
+static func car_loan_eligible(state: GameState, price: int) -> bool:
+	return can_borrow(state) and state.player.money >= car_down_payment(price)
+
+
+## This year's mortgage and car loan payments.
+static func loan_payments_due(state: GameState) -> int:
+	var score := state.finances.credit_score
+	var total := 0
+	if state.home != null:
+		total += _payment_due(state.home.mortgage, loan_rate(score), state.home.mortgage_years)
+	for car in state.cars:
+		total += _payment_due(car.loan, car_loan_rate(score), car.loan_years)
+	return total
+
+
+## Clears debts, takes items and most investments, resets cash to 0 and marks the record.
+static func declare_bankruptcy(state: GameState) -> void:
+	var f := state.finances
+	state.debt = 0
+	if state.home != null:
+		state.home.mortgage = 0
+		state.home.mortgage_years = 0
+	for car in state.cars:
+		car.loan = 0
+		car.loan_years = 0
+	f.items.clear()
+	var total := f.investment_total()
+	if total > BANKRUPT_KEEP_INVESTMENTS:
+		for id in f.investment_ids():
+			f.investments[id] = int(f.investments[id]) * BANKRUPT_KEEP_INVESTMENTS / total
+	state.player.money = 0
+	f.credit_score = BANKRUPT_CREDIT
+	f.bankrupt_years = BANKRUPT_YEARS
+	f.missed_payments = 0
+	state.player.add_stat("happiness", -10)
+	state.log_entry(TextFormat.line(
+			"I declared bankruptcy. My debts are gone, and so is my dignity."))
+
+
+static func _payment_due(principal: int, rate: float, years: int) -> int:
+	if principal <= 0:
+		return 0
+	return mini(annuity(principal, rate, years), principal + roundi(principal * rate))
+
+
+func _apply_living_happiness(state: GameState) -> void:
+	var p := state.player
+	match living_situation(state):
+		"parents":
+			if p.age >= PARENTS_UNHAPPY_AGE:
+				p.add_stat("happiness", PARENTS_HAPPINESS)
+		"couch":
+			p.add_stat("happiness", COUCH_HAPPINESS)
+		_:
+			if assets != null:
+				p.add_stat("happiness", int(assets.home(state.home.def_id).get("happiness", 0)))
+
+
+func _make_loan_payments(state: GameState) -> void:
+	var score := state.finances.credit_score
+	var home := state.home
+	if home != null and home.mortgage > 0:
+		var rate := loan_rate(score)
+		var payment := _payment_due(home.mortgage, rate, home.mortgage_years)
+		home.mortgage += roundi(home.mortgage * rate) - payment
+		home.mortgage_years = maxi(0, home.mortgage_years - 1)
+	for car in state.cars:
+		if car.loan > 0:
+			var rate := car_loan_rate(score)
+			car.loan += roundi(car.loan * rate) - _payment_due(car.loan, rate, car.loan_years)
+			car.loan_years = maxi(0, car.loan_years - 1)
+
+
+func _add_unpaid_interest(state: GameState) -> void:
+	var score := state.finances.credit_score
+	if state.home != null and state.home.mortgage > 0:
+		state.home.mortgage += roundi(state.home.mortgage * loan_rate(score))
+	for car in state.cars:
+		if car.loan > 0:
+			car.loan += roundi(car.loan * car_loan_rate(score))
+
+
+func _miss_payment(state: GameState, income: int) -> void:
+	var f := state.finances
+	f.missed_payments += 1
+	f.add_credit(MISSED_CREDIT)
+	state.log_entry(TextFormat.line(
+			"I couldn't pay my bills this year. My credit score took a dive."))
+	if f.missed_payments >= REPOSSESS_MISSED:
+		for car: Car in state.cars.duplicate():
+			if car.loan > 0:
+				state.cars.erase(car)
+				state.log_entry(TextFormat.line(
+						"The bank repossessed my %s while I watched from the window."
+				) % assets.name_of("cars", car.def_id))
+	if f.missed_payments < FORECLOSE_MISSED:
+		return
+	var home := state.home
+	if home != null and home.mortgage > 0:
+		state.home = null
+		state.player.add_stat("happiness", -10)
+		state.log_entry(TextFormat.line("The bank foreclosed on my %s. All that equity, gone.") %
+				assets.name_of("homes", home.def_id))
+	elif home != null and home.rented:
+		# Renters who can't pay get evicted, so the rent stops piling up.
+		state.home = null
+		state.player.add_stat("happiness", -5)
+		state.log_entry(TextFormat.line("My landlord evicted me. My stuff is on the curb."))
+	if state.player.money < missed_limit(income):
+		declare_bankruptcy(state)

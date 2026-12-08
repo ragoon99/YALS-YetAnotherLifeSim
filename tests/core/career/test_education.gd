@@ -135,9 +135,25 @@ func test_low_grades_repeat_final_year() -> void:
 		state.player.age += 1
 		system.on_year(state)
 	assert_eq(state.education.stage, "university")
-	assert_eq(state.education.years_in_stage, 3)
+	assert_eq(state.education.years_in_stage, 4)
 	assert_false(state.education.has_degree("bachelor"))
 	assert_eq(state.debt, 5 * 24000)
+
+
+func test_failing_final_year_too_often_expels() -> void:
+	_enroll_cs()
+	_set_brains(0, 0)
+	state.education.grades = 10
+	for i in EducationSystem.BACHELOR_YEARS + EducationSystem.MAX_REPEATS - 1:
+		state.player.age += 1
+		system.on_year(state)
+	assert_eq(state.education.stage, "university", "still repeating")
+	state.player.age += 1
+	system.on_year(state)
+	assert_false(state.education.in_school())
+	assert_eq(state.education.major, "")
+	assert_false(state.education.has_degree("bachelor"))
+	assert_eq(state.debt, 6 * 24000, "4 years plus 2 repeats, nothing after expulsion")
 
 
 func test_studying_gives_major_xp() -> void:

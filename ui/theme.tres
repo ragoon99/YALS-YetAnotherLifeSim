@@ -2,3 +2,5 @@
 
 [resource]
 default_font_size = 30
+TabButton/base_type = &"Button"
+TabButton/font_sizes/font_size = 24

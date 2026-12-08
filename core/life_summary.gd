@@ -12,6 +12,8 @@ static func build(state: GameState) -> Dictionary:
 		"died": state.year,
 		"cause": p.flags.get("death_cause", "unknown causes"),
 		"money": p.money,
+		"net_worth": Estate.net_worth(state, state.assets),
+		"heirs": Estate.heirs(state, state.assets),
 		"top_attributes": top_attributes(p, 3),
 		"score": score(p),
 	}

@@ -2,6 +2,7 @@ extends GutTest
 ## Drives the real scenes by pressing buttons, from the main menu to the obituary.
 
 const MAIN := preload("res://ui/main.tscn")
+const OBITUARY := preload("res://ui/obituary.tscn")
 const TEST_SAVE := "user://test_saves/ui_flow.json"
 
 
@@ -17,23 +18,6 @@ func after_each() -> void:
 
 func after_all() -> void:
 	GameManager.save_path = GameManager.DEFAULT_SAVE_PATH
-
-
-func _screen(main: Control) -> Control:
-	return main.get_child(0)
-
-
-func _press(screen: Node, unique_name: String) -> void:
-	(screen.get_node("%" + unique_name) as Button).pressed.emit()
-
-
-## Presses Age Up, or the first button in the event modal, once.
-func _step(life: LifeScreen) -> void:
-	var modal := life.get_node("%EventModal") as EventModal
-	if modal.visible:
-		(modal.get_node("%Choices").get_child(0) as Button).pressed.emit()
-	else:
-		_press(life, "AgeUpButton")
 
 
 func test_menu_without_save_disables_continue() -> void:
@@ -74,22 +58,6 @@ func test_continue_restores_life() -> void:
 		assert_eq((_screen(main2).get_node("%NameLabel") as Label).text, name)
 	else:
 		pass_test("life ended early; nothing to continue")
-
-
-func _modal(life: LifeScreen) -> EventModal:
-	return life.get_node("%EventModal") as EventModal
-
-
-func _modal_buttons(life: LifeScreen) -> Array[Node]:
-	return _modal(life).get_node("%Choices").get_children()
-
-
-func _start_life_without_pending(main: Control) -> LifeScreen:
-	_press(_screen(main), "NewLifeButton")
-	var life := _screen(main) as LifeScreen
-	while _modal(life).visible:
-		(_modal_buttons(life)[0] as Button).pressed.emit()
-	return life
 
 
 func test_people_tab_interaction_returns_to_person() -> void:
@@ -139,19 +107,6 @@ func test_activity_meet_people() -> void:
 	assert_false(_modal(life).visible)
 
 
-func _refresh_work(life: LifeScreen) -> void:
-	var session: LifeSession = GameManager.session
-	life.show_state(session.state)
-	life.show_work(session.work_summary(), session.work_actions())
-
-
-func _work_button_labels(life: LifeScreen) -> Array[String]:
-	var labels: Array[String] = []
-	for child in life.get_node("%WorkPage").get_node("%List").get_children():
-		labels.append((child as Button).text)
-	return labels
-
-
 func test_work_tab_lists_school_actions() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
@@ -199,3 +154,144 @@ func test_work_action_without_options_shows_prompt() -> void:
 	assert_string_contains((_modal(life).get_node("%Text") as Label).text, "already applied")
 	(buttons[0] as Button).pressed.emit()
 	assert_false(_modal(life).visible)
+
+
+func test_money_tab_explains_age_limit_for_child() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 10
+	_refresh_money(life)
+	_press(life, "MoneyTab")
+	var page := life.get_node("%MoneyPage") as MoneyPage
+	assert_true(page.visible)
+	assert_string_contains((page.get_node("%Title") as Label).text, "Net worth")
+	var children := page.get_node("%List").get_children()
+	assert_eq(children.size(), 1)
+	assert_eq((children[0] as Label).text, "Money stuff starts at 18.")
+
+
+func test_money_buy_home_logs_result() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.player.money = 2_000_000
+	_refresh_money(life)
+	var labels := _money_button_labels(life)
+	assert_has(labels, "Rent a place")
+	assert_has(labels, "Buy a home")
+	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "$2,000,000")
+	var log_size := state.life_log.size()
+	life.money_action_selected.emit("buy_home")
+	var buttons := _modal_buttons(life)
+	assert_gt(buttons.size(), 1, "at least one home listed")
+	assert_eq((buttons[-1] as Button).text, "Cancel")
+	(buttons[0] as Button).pressed.emit()
+	assert_eq(state.life_log.size(), log_size + 1, "result logged")
+	assert_not_null(state.home, "home bought")
+	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "net worth")
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
+	if not GameManager.session.is_over() and not GameManager.session.has_pending():
+		assert_false(_modal(life).visible)
+
+
+func test_money_action_without_options_shows_prompt() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 30
+	GameManager.session.state.player.money = 0
+	life.money_action_selected.emit("invest")
+	var buttons := _modal_buttons(life)
+	assert_eq(buttons.size(), 1)
+	assert_eq((buttons[0] as Button).text, "OK")
+	assert_string_contains((_modal(life).get_node("%Text") as Label).text, "I need cash to invest")
+	(buttons[0] as Button).pressed.emit()
+	assert_false(_modal(life).visible)
+
+
+func test_obituary_shows_net_worth_and_heirs() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	GameManager.session.state.player.money = 250_000
+	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
+	obituary.show_summary(GameManager.summary())
+	var text := (obituary.get_node("%Details") as Label).text
+	assert_string_contains(text, "Net worth: $250,000")
+	assert_string_contains(text, "Heirs:")
+
+
+func test_obituary_scrolls_long_summaries() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	var summary := GameManager.summary()
+	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
+	var heirs: Array[Dictionary] = []
+	for i in 60:
+		heirs.append({"name": "Heir %d" % i, "kind": "child", "amount": 1000})
+	summary["heirs"] = heirs
+	obituary.show_summary(summary)
+	await wait_process_frames(2)
+	var details := obituary.get_node("%Details") as Label
+	var button := obituary.get_node("%NewLifeButton") as Button
+	assert_is(details.get_parent(), ScrollContainer)
+	var screen_bottom := obituary.get_viewport_rect().end.y
+	assert_lte(button.get_global_rect().end.y, screen_bottom, "the button stays on screen")
+
+
+func _screen(main: Control) -> Control:
+	return main.get_child(0)
+
+
+func _press(screen: Node, unique_name: String) -> void:
+	(screen.get_node("%" + unique_name) as Button).pressed.emit()
+
+
+## Presses Age Up, or the first button in the event modal, once.
+func _step(life: LifeScreen) -> void:
+	var modal := life.get_node("%EventModal") as EventModal
+	if modal.visible:
+		(modal.get_node("%Choices").get_child(0) as Button).pressed.emit()
+	else:
+		_press(life, "AgeUpButton")
+
+
+func _modal(life: LifeScreen) -> EventModal:
+	return life.get_node("%EventModal") as EventModal
+
+
+func _modal_buttons(life: LifeScreen) -> Array[Node]:
+	return _modal(life).get_node("%Choices").get_children()
+
+
+func _start_life_without_pending(main: Control) -> LifeScreen:
+	_press(_screen(main), "NewLifeButton")
+	var life := _screen(main) as LifeScreen
+	while _modal(life).visible:
+		(_modal_buttons(life)[0] as Button).pressed.emit()
+	return life
+
+
+func _refresh_work(life: LifeScreen) -> void:
+	var session: LifeSession = GameManager.session
+	life.show_state(session.state)
+	life.show_work(session.work_summary(), session.work_actions())
+
+
+func _work_button_labels(life: LifeScreen) -> Array[String]:
+	var labels: Array[String] = []
+	for child in life.get_node("%WorkPage").get_node("%List").get_children():
+		labels.append((child as Button).text)
+	return labels
+
+
+func _refresh_money(life: LifeScreen) -> void:
+	var session: LifeSession = GameManager.session
+	life.show_state(session.state)
+	life.show_money(session.money_summary(), session.money_actions())
+
+
+func _money_button_labels(life: LifeScreen) -> Array[String]:
+	var labels: Array[String] = []
+	for child in life.get_node("%MoneyPage").get_node("%List").get_children():
+		labels.append((child as Button).text)
+	return labels

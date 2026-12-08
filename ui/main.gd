@@ -1,8 +1,9 @@
 extends Control
 ## Root scene: swaps screens and connects their signals to GameManager.
-## The life screen's popup is shared by events, people, work and activities; _mode says which.
+## The life screen's popup is shared by events, people, work, money and activities;
+## _mode says which.
 
-enum PopupMode { EVENT, PERSON, ACTIVITY, WORK }
+enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
@@ -12,7 +13,8 @@ var _screen: Control
 var _life: LifeScreen
 var _mode := PopupMode.EVENT
 var _person_id := 0
-var _options: Array[Dictionary] = []  # person actions, activity or work options shown in the popup
+# Person actions, activity, work or money options shown in the popup.
+var _options: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -46,6 +48,7 @@ func _show_life() -> void:
 	_life.person_selected.connect(_open_person)
 	_life.activity_selected.connect(_open_activity)
 	_life.work_action_selected.connect(_open_work)
+	_life.money_action_selected.connect(_open_money)
 	_refresh()
 	_next_step()
 
@@ -77,6 +80,13 @@ func _on_choice(index: int) -> void:
 				_life.hide_modal()
 				return
 			var text := GameManager.do_work_option(_options[index]["id"])
+			_refresh()
+			_life.show_result(text, "")
+		PopupMode.MONEY:
+			if index >= _options.size():  # "Cancel" / "OK"
+				_life.hide_modal()
+				return
+			var text := GameManager.do_money_option(_options[index]["id"])
 			_refresh()
 			_life.show_result(text, "")
 
@@ -128,6 +138,15 @@ func _open_work(action_id: String) -> void:
 	_life.show_event(session.work_prompt(action_id), _labels_plus(close))
 
 
+## Same as work: an empty option list shows the prompt (it says why) with just OK.
+func _open_money(action_id: String) -> void:
+	var session: LifeSession = GameManager.session
+	_mode = PopupMode.MONEY
+	_options = session.money_options(action_id)
+	var close := TextFormat.line("OK" if _options.is_empty() else "Cancel")
+	_life.show_event(session.money_prompt(action_id), _labels_plus(close))
+
+
 ## After an action: show the obituary, the next pending event, or return to the page.
 func _next_step() -> void:
 	var session: LifeSession = GameManager.session
@@ -150,6 +169,7 @@ func _refresh() -> void:
 	var session: LifeSession = GameManager.session
 	_life.show_state(session.state)
 	_life.show_work(session.work_summary(), session.work_actions())
+	_life.show_money(session.money_summary(), session.money_actions())
 
 
 func _labels_plus(last: String) -> Array[String]:

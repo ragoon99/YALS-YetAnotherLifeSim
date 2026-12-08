@@ -15,11 +15,6 @@ func before_each() -> void:
 	system = RelationshipSystem.new(people)
 
 
-func _add(kind: String, age: int, closeness := 50, gender := "female") -> Relationship:
-	var c := people.make(state, gender, age)
-	return state.add_relation(Relationship.create(c, kind, closeness, state.player.age))
-
-
 func test_relationship_round_trip() -> void:
 	var r := _add("friend", 20, 42)
 	r.interactions_this_year = 2
@@ -131,3 +126,8 @@ func test_adopt_costs_money() -> void:
 	assert_eq(state.player.money, 0)
 	assert_eq(state.living(["child"]).size(), 1)
 	assert_false(Family.can_adopt(state))
+
+
+func _add(kind: String, age: int, closeness := 50, gender := "female") -> Relationship:
+	var c := people.make(state, gender, age)
+	return state.add_relation(Relationship.create(c, kind, closeness, state.player.age))

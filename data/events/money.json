@@ -1,0 +1,368 @@
+{
+	"events": [
+		{
+			"id": "money_rent_hike",
+			"when": "rents()",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "My landlord raised the rent, citing 'the market', 'inflation' and 'a boat I'd like'.",
+			"choices": [
+				{"label": "Negotiate", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "I pointed out the mold in the bathroom. We agreed the mold counts as a discount.", "effects": [{"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "My landlord listened carefully, then raised it a little more for my trouble.", "effects": [{"money": [-3000, -1200]}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Pay up", "text": "I paid. Somewhere, a boat got slightly closer to existing.", "effects": [{"money": [-2000, -800]}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "money_roommate_vanished",
+			"when": "rents() and age <= 40",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "My roommate moved out overnight. They left a note, a cactus, and three months of unpaid rent.",
+			"choices": [
+				{"label": "Track them down", "check": {"attr": "perception", "dc": 50},
+					"success": {"text": "I found them through a tagged photo at a brunch place. They paid me back out of shame.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "They have vanished from the internet. Only the cactus remains.", "effects": [{"money": [-2500, -900]}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Cover it and adopt the cactus", "text": "I covered the rent. The cactus and I are getting along great.", "effects": [{"money": [-2500, -900]}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "money_burst_pipe",
+			"when": "owns_home()",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "A pipe burst in the {home} at 3 a.m. I now own an indoor water feature.",
+			"choices": [
+				{"label": "Fix it myself", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "Two videos, one wrench, zero dignity, but it's fixed.", "effects": [{"home_condition": -5}, {"money": -200}, {"xp": "logic", "amount": 3}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I made it worse. The plumber laughed, then charged me for the laugh.", "effects": [{"home_condition": -15}, {"money": [-6000, -3000]}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Call a plumber", "text": "The plumber said 'oof' and wrote down a number. The number was also 'oof'.", "effects": [{"home_condition": -5}, {"money": [-4000, -1500]}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "money_roof_leak",
+			"when": "owns_home()",
+			"cooldown": 7,
+			"weight": 5,
+			"text": "The roof of the {home} started leaking. I have arranged six buckets in a soothing pattern.",
+			"choices": [
+				{"label": "Replace the roof", "text": "New roof. Dry house. Empty wallet. Balance restored.", "effects": [{"home_condition": 10}, {"money": [-15000, -8000]}]},
+				{"label": "Keep the buckets", "text": "The buckets are part of the decor now. Guests call it 'industrial'.", "effects": [{"home_condition": -15}, {"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "money_termites",
+			"when": "owns_home() and home_tier() <= 3",
+			"cooldown": 8,
+			"weight": 4,
+			"text": "An inspector tapped a wall of the {home} and it went 'crunch'. Termites have been living here rent-free for years.",
+			"choices": [
+				{"label": "Hire an exterminator", "text": "The termites were evicted. I felt a brief, landlord-like thrill.", "effects": [{"home_condition": -5}, {"money": [-5000, -2000]}]},
+				{"label": "Ignore it", "chance": 0.4,
+					"success": {"text": "The termites got bored and left. Some say they went to the neighbors.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The termites invited friends. The porch is now mostly a suggestion.", "effects": [{"home_condition": -25}, {"stat": "happiness", "add": -5}]}}
+			]
+		},
+		{
+			"id": "money_housewarming",
+			"when": "owns_home()",
+			"once": true,
+			"weight": 8,
+			"text": "I threw a housewarming party at the {home}. Being a homeowner means people bring me plants now.",
+			"choices": [
+				{"label": "Give the grand tour", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "Everyone loved it. Someone gave me a gift card instead of a plant.", "effects": [{"money": [100, 500]}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I spent forty minutes explaining the water heater. Guests left early.", "effects": [{"stat": "happiness", "add": 1}]}},
+				{"label": "Keep it small", "text": "Three friends, one pizza, no tour. Perfect.", "effects": [{"stat": "happiness", "add": 4}]}
+			]
+		},
+		{
+			"id": "money_refinance_offer",
+			"when": "has_mortgage() and credit_score() >= 680",
+			"cooldown": 7,
+			"weight": 5,
+			"text": "A bank I've never heard of wants to 'refinance my journey'. Their logo is a smiling key.",
+			"choices": [
+				{"label": "Read the fine print", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "The deal was real. I saved a chunk and felt like an adult.", "effects": [{"money": [1500, 5000]}, {"credit": 5}, {"xp": "logic", "amount": 3}]},
+					"fail": {"text": "The fine print had fine print. I paid fees for the privilege of being confused.", "effects": [{"money": [-2500, -800]}, {"credit": -10}]}},
+				{"label": "Ignore it", "text": "I threw the letter away. The smiling key will be back.", "effects": []}
+			]
+		},
+		{
+			"id": "money_neighbor_lawn",
+			"when": "owns_home() and home_tier() >= 2 and home_tier() <= 3",
+			"cooldown": 6,
+			"weight": 5,
+			"text": "My neighbor left a note about my lawn. It was laminated.",
+			"choices": [
+				{"label": "Talk it out", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "We bonded over hating the other neighbor. Peace in our time.", "effects": [{"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The next note was laminated and framed. This is war now.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Hire a landscaper", "text": "My lawn is now the best on the street. My neighbor has stopped making eye contact.", "effects": [{"money": [-2000, -800]}, {"home_condition": 3}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "money_parents_rent",
+			"when": "with_parents() and age >= 21",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "My parents announced that my old bedroom now has 'rent'. They printed a lease. It has clip art.",
+			"choices": [
+				{"label": "Negotiate chores instead", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "I now pay in dishes and lawn mowing. It's a cash-free economy.", "effects": [{"xp": "charisma", "amount": 2}, {"xp": "endurance", "amount": 2}]},
+					"fail": {"text": "They countered with dishes, lawn mowing AND rent. Tough landlords.", "effects": [{"money": [-2400, -1200]}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Pay the rent", "text": "I paid. My mother framed the first check.", "effects": [{"money": [-2400, -1200]}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "money_car_breakdown",
+			"when": "has_car()",
+			"cooldown": 4,
+			"weight": 7,
+			"text": "The {car} made a noise like a goose with a secret, then stopped on the highway.",
+			"choices": [
+				{"label": "Look under the hood", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "A loose hose. I fixed it with tape and confidence.", "effects": [{"car_condition": -3}, {"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I touched something hot and something expensive. Both were bad.", "effects": [{"car_condition": -15}, {"money": [-2500, -800]}, {"stat": "health", "add": -2}]}},
+				{"label": "Call a tow truck", "text": "The mechanic said 'well, well, well'. That's three wells. Each well cost money.", "effects": [{"car_condition": -5}, {"money": [-1500, -400]}]}
+			]
+		},
+		{
+			"id": "money_fender_bender",
+			"when": "has_car()",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "Someone ran a red light while I was singing along to the radio in the {car}.",
+			"choices": [
+				{"label": "Swerve!", "check": {"attr": "agility", "dc": 45},
+					"success": {"text": "I swerved like a stunt driver. Nobody saw it, which is the tragedy.", "effects": [{"car_condition": -5}, {"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "Crunch. The other driver blamed my singing.", "effects": [{"car_condition": -30}, {"stat": "health", "add": -10}, {"money": [-2000, -500]}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Brace for impact", "text": "Minor crash. Major paperwork.", "effects": [{"car_condition": -20}, {"stat": "health", "add": -5}, {"money": [-1000, -300]}]}
+			]
+		},
+		{
+			"id": "money_car_stolen",
+			"when": "has_car() and car_tier() >= 2",
+			"cooldown": 8,
+			"weight": 4,
+			"text": "I came out of the grocery store and the {car} was gone. In its spot: a single sock.",
+			"choices": [
+				{"label": "Hunt for it myself", "check": {"attr": "perception", "dc": 55},
+					"success": {"text": "I spotted it two blocks away. The thieves had cleaned it and left an air freshener. Weirdly kind.", "effects": [{"car_condition": -10}, {"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I searched for hours. I found a different sock. The car is gone.", "effects": [{"lose_car": true}, {"stat": "happiness", "add": -10}]}},
+				{"label": "Report it and wait", "chance": 0.3,
+					"success": {"text": "The police found it in a fast-food parking lot. It had been through a lot.", "effects": [{"car_condition": -25}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The officer gave me a case number and a look of deep pity. The car is gone.", "effects": [{"lose_car": true}, {"stat": "happiness", "add": -10}]}}
+			]
+		},
+		{
+			"id": "money_parking_ticket",
+			"when": "has_car()",
+			"cooldown": 3,
+			"weight": 6,
+			"text": "A parking officer was writing me a ticket as I ran back to the {car}, waving a coffee.",
+			"choices": [
+				{"label": "Plead my case", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "I told a heartfelt story about the coffee. The officer tore up the ticket.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "The officer wrote a second ticket for 'performative running'.", "effects": [{"money": -150}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Accept fate", "text": "I paid the ticket. The coffee was cold anyway.", "effects": [{"money": -75}]}
+			]
+		},
+		{
+			"id": "money_car_warranty_call",
+			"when": "has_car()",
+			"cooldown": 5,
+			"weight": 5,
+			"text": "Someone called about my car's extended warranty. I didn't know my car had a warranty. I'm not sure they know which car I have.",
+			"choices": [
+				{"label": "Hear them out", "check": {"attr": "perception", "dc": 40},
+					"success": {"text": "I asked what color my car is. They hung up. Victory.", "effects": [{"xp": "perception", "amount": 2}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "I paid for a warranty that covers 'the car's emotional wellbeing'.", "effects": [{"money": [-1500, -500]}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Hang up", "text": "I hung up. They called back four times. We have a relationship now.", "effects": []}
+			]
+		},
+		{
+			"id": "money_market_crash",
+			"when": "has_investments()",
+			"cooldown": 8,
+			"weight": 4,
+			"text": "The markets crashed. TV anchors are using the word 'unprecedented' like it's punctuation.",
+			"choices": [
+				{"label": "Stay calm and look away", "check": {"attr": "willpower", "dc": 45},
+					"success": {"text": "I didn't open my portfolio for a year. Ignorance was expensive but peaceful.", "effects": [{"investments": -0.25}, {"xp": "willpower", "amount": 4}]},
+					"fail": {"text": "I checked my portfolio every eleven minutes. It did not help it or me.", "effects": [{"investments": -0.25}, {"stat": "happiness", "add": -8}, {"stat": "health", "add": -2}]}},
+				{"label": "Buy the dip", "chance": 0.5,
+					"success": {"text": "I bought the dip. The dip went back up. I am now insufferable at parties.", "effects": [{"investments": -0.1}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I bought the dip. Then the dip dipped. There's always a lower dip.", "effects": [{"investments": -0.35}, {"stat": "happiness", "add": -6}]}}
+			]
+		},
+		{
+			"id": "money_market_boom",
+			"when": "has_investments()",
+			"cooldown": 7,
+			"weight": 4,
+			"text": "The market is booming. My portfolio app sent me a confetti animation and I've never felt so seen.",
+			"effects": [{"investments": 0.2}, {"stat": "happiness", "add": 6}]
+		},
+		{
+			"id": "money_hot_tip",
+			"when": "has_investments()",
+			"cooldown": 5,
+			"weight": 5,
+			"text": "A coworker leaned in and whispered a stock tip. They also once told me microwaves cause dreams.",
+			"choices": [
+				{"label": "Research it first", "check": {"attr": "logic", "dc": 50},
+					"success": {"text": "I did real research and found a real opportunity. My coworker got lucky being near me.", "effects": [{"investments": 0.1}, {"xp": "logic", "amount": 3}]},
+					"fail": {"text": "My 'research' was three forum posts and a vibe. The vibe was wrong.", "effects": [{"investments": -0.12}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Go all in", "chance": 0.35,
+					"success": {"text": "It worked! I will not shut up about it for a decade.", "effects": [{"investments": 0.25}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "The company turned out to sell subscription umbrellas. It did not go well.", "effects": [{"investments": -0.25}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Politely ignore it", "text": "I nodded and changed nothing. Classic.", "effects": []}
+			]
+		},
+		{
+			"id": "money_crypto_guru",
+			"when": "age >= 18 and money >= 2000",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "A man in a rented sports car invited me to a free seminar on 'generational wealth'. Free seminars are never free.",
+			"choices": [
+				{"label": "Attend", "check": {"attr": "perception", "dc": 45},
+					"success": {"text": "I noticed the 'testimonials' were all the same guy in different hats. I left with free snacks.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "I bought the 'Platinum Mindset Course'. My mindset is now platinum and my bank account is not.", "effects": [{"money": [-4000, -1000]}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Decline", "text": "I declined. He revved the rented engine at me as he left.", "effects": []}
+			]
+		},
+		{
+			"id": "money_phishing_text",
+			"when": "age >= 16",
+			"cooldown": 4,
+			"weight": 6,
+			"text": "I got a text: 'UR PARCEL IS HELD. PAY $2 CUSTOMS FEE HERE.' I am expecting a parcel. Probably.",
+			"choices": [
+				{"label": "Check the link carefully", "check": {"attr": "perception", "dc": 40},
+					"success": {"text": "The link went to 'parsel-delivery-real.biz'. Nice try.", "effects": [{"xp": "perception", "amount": 2}]},
+					"fail": {"text": "I paid $2. They took $2 a few hundred more times.", "effects": [{"money": [-1500, -300]}, {"credit": -10}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Delete it", "text": "Deleted. My parcel arrived the next day, held by nobody.", "effects": []}
+			]
+		},
+		{
+			"id": "money_overseas_fortune",
+			"when": "age >= 18",
+			"cooldown": 6,
+			"weight": 5,
+			"text": "An email from a 'barrister' says a relative I've never heard of left me $9.4 million. I just need to wire a small processing fee.",
+			"choices": [
+				{"label": "Wire the fee", "check": {"attr": "perception", "dc": 30},
+					"success": {"text": "Halfway through, I noticed the barrister's signature was in Comic Sans. I stopped.", "effects": [{"xp": "perception", "amount": 2}]},
+					"fail": {"text": "I wired the fee. Then a 'tax fee'. Then a 'fee fee'. The millions remain theoretical.", "effects": [{"money": [-5000, -1500]}, {"stat": "happiness", "add": -8}]}},
+				{"label": "Mark as spam", "text": "Spam. My real relatives are all accounted for and none of them have millions.", "effects": []}
+			]
+		},
+		{
+			"id": "money_tax_audit",
+			"when": "has_job() and age >= 21",
+			"cooldown": 8,
+			"weight": 4,
+			"text": "The tax office wants to 'have a little chat' about my return. Nobody has ever enjoyed a little chat.",
+			"choices": [
+				{"label": "Handle it myself", "check": {"attr": "logic", "dc": 50},
+					"success": {"text": "My receipts were immaculate. The auditor found I'd overpaid. They seemed disappointed.", "effects": [{"money": [300, 1500]}, {"xp": "logic", "amount": 4}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "My receipts were a shoebox of gum wrappers. I owe back taxes, plus a fine for the shoebox.", "effects": [{"money": [-8000, -2000]}, {"credit": -15}, {"stat": "happiness", "add": -8}]}},
+				{"label": "Hire an accountant", "text": "My accountant handled it and billed me in fifteen-minute increments of sighing.", "effects": [{"money": [-2000, -800]}]}
+			]
+		},
+		{
+			"id": "money_tax_refund",
+			"when": "has_job()",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "I got a tax refund! It's my own money, returned to me, but it feels like a gift.",
+			"choices": [
+				{"label": "Save it", "text": "I saved it. My future self gave me a thumbs-up from the distance.", "effects": [{"money": [400, 1800]}, {"xp": "willpower", "amount": 2}]},
+				{"label": "Treat myself", "text": "I bought a very nice dinner and a very unnecessary lamp.", "effects": [{"money": [100, 400]}, {"stat": "happiness", "add": 5}]}
+			]
+		},
+		{
+			"id": "money_distant_inheritance",
+			"when": "age >= 25",
+			"once": true,
+			"weight": 4,
+			"text": "A great-aunt I met once at a wedding left me money in her will. The will also mentions her eleven cats.",
+			"choices": [
+				{"label": "Take the money and the cats", "text": "I am now richer and covered in fur. Great-aunt Petunia, you magnificent schemer.", "effects": [{"money": [8000, 38000]}, {"stat": "happiness", "add": 6}]},
+				{"label": "Take the money, find the cats new homes", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "I found all eleven cats lovely homes. Petunia would be proud, probably.", "effects": [{"money": [10000, 40000]}, {"stat": "happiness", "add": 8}]},
+					"fail": {"text": "Nobody wanted the cats. I hired a cat placement agency. It was not cheap.", "effects": [{"money": [5000, 30000]}, {"stat": "happiness", "add": 3}]}}
+			]
+		},
+		{
+			"id": "money_credit_card_offer",
+			"when": "age >= 18 and credit_score() >= 600",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "A credit card company mailed me a shiny pre-approved offer. The envelope said 'YOU DESERVE THIS' in gold letters.",
+			"choices": [
+				{"label": "Sign up", "check": {"attr": "willpower", "dc": 45},
+					"success": {"text": "I used it for groceries and paid it off every month. The bank is quietly furious.", "effects": [{"credit": 20}, {"xp": "willpower", "amount": 2}]},
+					"fail": {"text": "I deserved a lot of things, apparently. The minimum payment is my new hobby.", "effects": [{"money": [-4000, -1500]}, {"credit": -25}, {"stat": "happiness", "add": 3}]}},
+				{"label": "Shred it", "text": "I shredded it. Three more arrived the next week.", "effects": []}
+			]
+		},
+		{
+			"id": "money_credit_repair_guru",
+			"when": "age >= 18 and credit_score() < 580",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "A radio ad promised to 'erase bad credit forever' using 'a legal loophole the banks hate'.",
+			"choices": [
+				{"label": "Call the number", "check": {"attr": "perception", "dc": 45},
+					"success": {"text": "The 'loophole' was paying my bills on time. I hung up, then did that.", "effects": [{"credit": 15}, {"xp": "perception", "amount": 2}]},
+					"fail": {"text": "I paid $800 for a PDF that says 'pay your bills on time'.", "effects": [{"money": -800}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Fix it the boring way", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "I made a budget and stuck to it. My credit score crawled upward like a determined snail.", "effects": [{"credit": 25}, {"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "I made a budget. It's on the fridge. That's where it lives now.", "effects": [{"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "money_impulse_buy",
+			"when": "age >= 16 and money >= 500",
+			"cooldown": 4,
+			"weight": 7,
+			"text": "It's 2 a.m. and an ad is showing me a self-stirring pot. I didn't know I needed it. I need it.",
+			"choices": [
+				{"label": "Close the app", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "I closed the app. I stirred my own pot like a free person.", "effects": [{"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "I closed the app, then reopened it and bought the pot, plus 'frequently bought together'.", "effects": [{"money": [-600, -150]}, {"stat": "happiness", "add": 2}]}},
+				{"label": "Add to cart", "text": "It arrived. It stirs. It also screams a little.", "effects": [{"money": [-300, -80]}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "money_rich_people_party",
+			"when": "net_worth() >= 1000000",
+			"once": true,
+			"weight": 8,
+			"text": "Now that I'm a millionaire, I got invited to a party where everyone discusses 'tax strategy' as foreplay.",
+			"choices": [
+				{"label": "Network", "check": {"attr": "charisma", "dc": 50},
+					"success": {"text": "I charmed a hedge fund manager. He gave me a tip that actually worked.", "effects": [{"money": [5000, 25000]}, {"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I mentioned I still use coupons. Someone gasped. I was not invited back.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Stay home", "text": "I stayed home and ate cereal. Millionaire cereal.", "effects": [{"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "money_ramen_year",
+			"when": "age >= 20 and net_worth() < -10000",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "My net worth is negative. Technically, I owe the universe money.",
+			"choices": [
+				{"label": "Learn to budget", "check": {"attr": "logic", "dc": 40},
+					"success": {"text": "I made a spreadsheet. It had colors. I cut costs and found money I didn't know I had.", "effects": [{"money": [500, 2000]}, {"xp": "logic", "amount": 3}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The spreadsheet made me cry. I closed it without saving.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Eat ramen for a year", "text": "I ate ramen for a year. My blood is mostly sodium now, but I saved some cash.", "effects": [{"money": [800, 1500]}, {"stat": "health", "add": -3}, {"stat": "happiness", "add": -2}]}
+			]
+		}
+	]
+}

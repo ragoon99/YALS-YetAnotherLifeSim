@@ -17,13 +17,34 @@ func show_summary(summary: Dictionary) -> void:
 	var top := PackedStringArray()
 	for key in top_keys:
 		top.append(key.capitalize())
-	_details.text = "\n".join([
+	var lines := PackedStringArray([
 		summary["name"],
 		"%d – %d" % [summary["born"], summary["died"]],
 		"",
 		"Died at %d from %s." % [summary["age"], summary["cause"]],
 		"Money left behind: %s" % TextFormat.money(summary["money"]),
+		TextFormat.line("Net worth: %s") % TextFormat.money(summary["net_worth"]),
 		"Best known for: %s" % ", ".join(top),
 		"",
 		"Life score: %d" % summary["score"],
 	])
+	var heirs: Array = summary["heirs"]
+	if not heirs.is_empty():
+		lines.append("")
+		lines.append(TextFormat.line("Heirs:"))
+		for heir: Dictionary in heirs:
+			lines.append(_heir_line(heir))
+	_details.text = "\n".join(lines)
+
+
+# "Jane Doe (Child): $50,000"; the state has no relation kind.
+func _heir_line(heir: Dictionary) -> String:
+	var amount := TextFormat.money(heir["amount"])
+	var kind: String = heir["kind"]
+	if kind == "state":
+		return TextFormat.line("%s: %s") % [heir["name"], amount]
+	return TextFormat.line("%s (%s): %s") % [
+		heir["name"],
+		TextFormat.line(kind.capitalize()),
+		amount,
+	]
