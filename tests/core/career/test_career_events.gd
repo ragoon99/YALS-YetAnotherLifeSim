@@ -17,10 +17,6 @@ func before_each() -> void:
 	state.player.age = 30
 
 
-func _hire(career_id: String) -> void:
-	state.job = careers.hire(state, careers.get_career(career_id))
-
-
 func test_conditions_without_school_or_job() -> void:
 	assert_true(Conditions.evaluate("not in_school() and school_stage() == ''", state))
 	assert_true(Conditions.evaluate("not has_job() and career() == '' and job_level() == 0", state))
@@ -34,9 +30,11 @@ func test_conditions_with_school_and_job() -> void:
 	state.education.degrees.append("high_school")
 	_hire("cashier")
 	state.job.performance = 64
-	assert_true(Conditions.evaluate("in_school() and school_stage() == 'university' and grades() > 70", state))
+	assert_true(Conditions.evaluate(
+			"in_school() and school_stage() == 'university' and grades() > 70", state))
 	assert_true(Conditions.evaluate("has_degree('high_school') and not has_degree('law')", state))
-	assert_true(Conditions.evaluate("has_job() and career() == 'cashier' and job_level() == 1", state))
+	assert_true(Conditions.evaluate(
+			"has_job() and career() == 'cashier' and job_level() == 1", state))
 	assert_true(Conditions.evaluate("performance() >= 60", state))
 	state.retired = true
 	assert_true(Conditions.evaluate("retired()", state))
@@ -44,7 +42,8 @@ func test_conditions_with_school_and_job() -> void:
 
 func test_new_functions_pass_validation() -> void:
 	assert_eq(Conditions.validate("in_school() and grades() > 50 and has_degree('mba')"), "")
-	assert_eq(Conditions.validate("has_job() and career() == 'x' and job_level() > 1 and performance() < 30"), "")
+	assert_eq(Conditions.validate(
+			"has_job() and career() == 'x' and job_level() > 1 and performance() < 30"), "")
 	assert_eq(Conditions.validate("school_stage() == 'primary' or retired()"), "")
 
 
@@ -114,3 +113,7 @@ func test_top_careers_placeholder() -> void:
 	var text := TextFormat.format(state, "Try: {top_careers}.")
 	assert_string_starts_with(text, "Try: Software Engineer, ")
 	assert_eq(text.count(","), 2)
+
+
+func _hire(career_id: String) -> void:
+	state.job = careers.hire(state, careers.get_career(career_id))

@@ -67,7 +67,8 @@ func _init() -> void:
 		var edu := session.state.education
 		diplomas += int(edu.has_degree("high_school"))
 		bachelors += int(edu.has_degree("bachelor"))
-		grad_degrees += int(Education.GRAD_DEGREES.any(func(d: String) -> bool: return edu.has_degree(d)))
+		grad_degrees += int(Education.GRAD_DEGREES.any(
+				func(d: String) -> bool: return edu.has_degree(d)))
 		if not years_by_career.is_empty():
 			var main: String = years_by_career.keys().reduce(func(a: String, b: String) -> String:
 				return a if years_by_career[a] >= years_by_career[b] else b)
@@ -175,7 +176,8 @@ func _work_turn(session: LifeSession) -> void:
 		if not programs.is_empty():
 			session.do_work_option(rng.pick(programs)["id"])
 	var job := state.job
-	var wants_job: bool = job == null or (careers.get_career(job.career_id).get("part_time", false) \
+	var wants_job: bool = job == null \
+			or (careers.get_career(job.career_id).get("part_time", false) \
 			and not state.education.in_school())
 	if "find_job" in actions and wants_job and (not state.education.in_school() or rng.chance(0.3)):
 		_apply_jobs(session, 3)
@@ -218,7 +220,8 @@ func _best_major(state: GameState, careers: Careers) -> String:
 	return best
 
 
-func _track_job(session: LifeSession, years_by_career: Dictionary, stints: Array[Dictionary]) -> void:
+func _track_job(session: LifeSession, years_by_career: Dictionary,
+		stints: Array[Dictionary]) -> void:
 	var job := session.state.job
 	if job == null or session.careers.get_career(job.career_id).get("part_time", false):
 		return

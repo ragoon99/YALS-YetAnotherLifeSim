@@ -150,7 +150,8 @@ func _lint_choice(where: String, choice: Dictionary, has_target: bool, when: Str
 				_err(where, "rolled choice missing '%s'" % branch)
 			else:
 				var outcome: Dictionary = choice[branch]
-				_lint_effects("%s %s" % [where, branch], outcome.get("effects", []), has_target, when)
+				_lint_effects("%s %s" % [where, branch], outcome.get("effects", []), has_target,
+						when)
 		if choice.has("effects"):
 			_err(where, "rolled choice has top-level effects; move them into success/fail")
 	else:
@@ -206,9 +207,11 @@ func _lint_majors() -> Dictionary:
 			_err(where, "degree must be one of %s" % [Education.GRAD_DEGREES])
 		if not _is_number(g.get("years")) or int(g["years"]) < 1:
 			_err(where, "years must be a positive number")
-		if not _is_number(g.get("min_grades")) or float(g["min_grades"]) < 0 or float(g["min_grades"]) > 100:
+		var min_grades: Variant = g.get("min_grades")
+		if not _is_number(min_grades) or float(min_grades) < 0 or float(min_grades) > 100:
 			_err(where, "min_grades must be 0–100")
-	print("lint_content: checked %d majors, %d grad programs" % [major_ids.size(), program_ids.size()])
+	print("lint_content: checked %d majors, %d grad programs"
+			% [major_ids.size(), program_ids.size()])
 	return major_ids
 
 

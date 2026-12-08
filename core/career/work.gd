@@ -72,7 +72,9 @@ static func actions(state: GameState, careers: Careers) -> Array[Dictionary]:
 		if not e.studied_this_year:
 			out.append({"id": "study", "label": TextFormat.line("Study harder")})
 		out.append({"id": "skip_class", "label": TextFormat.line("Skip class")})
-		if e.stage in ["university", "grad_school"] or (e.stage == "secondary" and age >= DROP_OUT_AGE):
+		var can_drop_out := e.stage in ["university", "grad_school"] \
+				or (e.stage == "secondary" and age >= DROP_OUT_AGE)
+		if can_drop_out:
 			out.append({"id": "drop_out", "label": TextFormat.line("Drop out")})
 	if can_apply_university(state):
 		out.append({"id": "university", "label": TextFormat.line("Apply to university")})
@@ -103,13 +105,17 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 			if "uni" not in state.applications:
 				for major in careers.majors:
 					var label := TextFormat.line("%s · %s/yr") % [
-							careers.major_name(major["id"]), TextFormat.money(int(major.get("tuition", 0)))]
+						careers.major_name(major["id"]),
+						TextFormat.money(int(major.get("tuition", 0))),
+					]
 					out.append({"id": "uni:" + String(major["id"]), "label": label})
 		"grad_school":
 			if "grad" not in state.applications:
 				for program in _open_programs(state, careers):
 					var label := TextFormat.line("%s · %s/yr") % [
-							careers.program_name(program["id"]), TextFormat.money(int(program.get("tuition", 0)))]
+						careers.program_name(program["id"]),
+						TextFormat.money(int(program.get("tuition", 0))),
+					]
 					out.append({"id": "grad:" + String(program["id"]), "label": label})
 		"find_job":
 			for listing in careers.listings(state):
@@ -117,16 +123,22 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 				if "job:" + String(career["id"]) in state.applications:
 					continue
 				var levels: Array = career.get("levels", [])
-				var label := "%s · %s · %s" % [TextFormat.line(String(levels[0]["title"])),
-						TextFormat.money(listing["salary"]), stars(listing["stars"])]
+				var label := "%s · %s · %s" % [
+					TextFormat.line(String(levels[0]["title"])),
+					TextFormat.money(listing["salary"]),
+					stars(listing["stars"]),
+				]
 				out.append({"id": "job:" + String(career["id"]), "label": label})
 		"work_hard":
 			out.append({"id": "work_hard", "label": TextFormat.line("Put in the extra hours")})
 		"quit":
 			out.append({"id": "quit", "label": TextFormat.line("Hand in my notice")})
 		"retire":
-			out.append({"id": "retire", "label": TextFormat.line("Retire with a pension of %s a year") %
-					TextFormat.money(FinanceSystem.pension_for(state.job.salary))})
+			var pension := TextFormat.money(FinanceSystem.pension_for(state.job.salary))
+			out.append({
+				"id": "retire",
+				"label": TextFormat.line("Retire with a pension of %s a year") % pension,
+			})
 	return out
 
 
@@ -134,30 +146,47 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 static func prompt(state: GameState, careers: Careers, action_id: String) -> String:
 	match action_id:
 		"study":
-			return TextFormat.line("My grades are %d/100. They could be worse. They could also be better.") % state.education.grades
+			return TextFormat.line(
+					"My grades are %d/100. They could be worse. They could also be better."
+			) % state.education.grades
 		"skip_class":
 			return TextFormat.line("The sun is out and the teacher is boring.")
 		"drop_out":
-			return TextFormat.line("Leave school for good? Some billionaires did. Most dropouts aren't billionaires.")
+			return TextFormat.line(
+					"Leave school for good? Some billionaires did. Most dropouts aren't billionaires."
+			)
 		"university":
 			if "uni" in state.applications:
-				return TextFormat.line("I already applied this year. The admissions office has stopped answering my calls.")
-			return TextFormat.line("With grades of %d/100, my odds of getting in are about %d%%.") % [
-					state.education.grades, roundi(100.0 * acceptance_chance(state.education.grades))]
+				return TextFormat.line(
+						"I already applied this year. The admissions office has stopped answering my calls."
+				)
+			var grades := state.education.grades
+			return TextFormat.line(
+					"With grades of %d/100, my odds of getting in are about %d%%."
+			) % [
+				grades,
+				roundi(100.0 * acceptance_chance(grades)),
+			]
 		"grad_school":
 			if "grad" in state.applications:
 				return TextFormat.line("I already applied this year.")
 			if _open_programs(state, careers).is_empty():
-				return TextFormat.line("My grades of %d/100 don't meet any program's minimum.") % state.education.grades
+				return TextFormat.line(
+						"My grades of %d/100 don't meet any program's minimum."
+				) % state.education.grades
 			return TextFormat.line("More school, more debt, more letters after my name.")
 		"find_job":
 			if state.education.in_school():
 				return TextFormat.line("Only part-time work fits around school.")
 			return TextFormat.line("Stars show how well each job suits me.")
 		"work_hard":
-			return TextFormat.line("My performance is %d/100. The boss is watching. Probably.") % state.job.performance
+			return TextFormat.line(
+					"My performance is %d/100. The boss is watching. Probably."
+			) % state.job.performance
 		"quit":
-			return TextFormat.line("Quit as %s? There's no severance for dramatic exits.") % careers.title(state.job)
+			return TextFormat.line(
+					"Quit as %s? There's no severance for dramatic exits."
+			) % careers.title(state.job)
 		"retire":
 			return TextFormat.line("Time to trade the office for a garden and strong opinions.")
 	return ""
@@ -235,7 +264,8 @@ static func _open_programs(state: GameState, careers: Careers) -> Array[Dictiona
 	var e := state.education
 	var out: Array[Dictionary] = []
 	for program in careers.grad_programs:
-		if not e.has_degree(String(program.get("degree", ""))) and e.grades >= int(program.get("min_grades", 0)):
+		var unfinished := not e.has_degree(String(program.get("degree", "")))
+		if unfinished and e.grades >= int(program.get("min_grades", 0)):
 			out.append(program)
 	return out
 
@@ -276,7 +306,9 @@ static func _apply_university(state: GameState, careers: Careers, major_id: Stri
 	if not state.rng.chance(acceptance_chance(state.education.grades)):
 		state.player.add_stat("happiness", -5)
 		return TextFormat.line("Every university rejected me. Their loss. Mostly mine.")
-	var text := TextFormat.line("I got into university to study %s. My bank account is already crying.") % careers.major_name(major_id)
+	var text := TextFormat.line(
+			"I got into university to study %s. My bank account is already crying."
+	) % careers.major_name(major_id)
 	_enroll(state, careers, "university", int(major.get("tuition", 0)))
 	state.education.major = major_id
 	return text
@@ -284,13 +316,15 @@ static func _apply_university(state: GameState, careers: Careers, major_id: Stri
 
 static func _apply_grad_school(state: GameState, careers: Careers, program_id: String) -> String:
 	var program := careers.get_program(program_id)
-	if program.is_empty() or program not in _open_programs(state, careers) or not can_apply_grad_school(state, careers):
+	if program.is_empty() or program not in _open_programs(state, careers) \
+			or not can_apply_grad_school(state, careers):
 		push_error("Work: can't apply to grad program " + program_id)
 		return ""
 	state.applications.append("grad")
 	_enroll(state, careers, "grad_school", int(program.get("tuition", 0)))
 	state.education.program = program_id
-	return TextFormat.line("I was accepted to %s. Sleep is now optional.") % careers.program_name(program_id)
+	return TextFormat.line("I was accepted to %s. Sleep is now optional.") \
+			% careers.program_name(program_id)
 
 
 # Starts a degree and charges the first year's tuition. A full-time job ends.
@@ -300,7 +334,9 @@ static func _enroll(state: GameState, careers: Careers, stage: String, tuition: 
 	e.years_in_stage = 0
 	e.studied_this_year = false
 	state.debt += tuition
-	if state.job != null and careers.get_career(state.job.career_id).get("part_time", false) == false:
+	if state.job == null:
+		return
+	if not bool(careers.get_career(state.job.career_id).get("part_time", false)):
 		state.job = null
 
 
@@ -312,10 +348,14 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 	state.applications.append("job:" + career_id)
 	var fit := Careers.fit(state.player, career)
 	if not state.rng.chance(Careers.hire_chance(fit)):
-		return TextFormat.line("The %s job went to the manager's nephew.") % careers.career_name(career_id)
+		return TextFormat.line("The %s job went to the manager's nephew.") \
+				% careers.career_name(career_id)
 	state.job = careers.hire(state, career)
 	state.player.add_stat("happiness", 5)
-	return TextFormat.line("I got hired as %s for %s a year!") % [careers.title(state.job), TextFormat.money(state.job.salary)]
+	return TextFormat.line("I got hired as %s for %s a year!") % [
+		careers.title(state.job),
+		TextFormat.money(state.job.salary),
+	]
 
 
 static func _work_hard(state: GameState) -> String:
@@ -335,4 +375,6 @@ static func _retire(state: GameState) -> String:
 	state.retired = true
 	state.job = null
 	state.player.add_stat("happiness", 8)
-	return TextFormat.line("I retired with a pension of %s a year. Time for golf, or at least for complaining about golf.") % TextFormat.money(state.pension)
+	return TextFormat.line(
+			"I retired with a pension of %s a year. Time for golf, or at least for complaining about golf."
+	) % TextFormat.money(state.pension)

@@ -16,15 +16,6 @@ func before_each() -> void:
 	state.player.age = 25
 
 
-func _listed_ids() -> Array:
-	return careers.listings(state).map(func(l: Dictionary) -> String: return l["career"]["id"])
-
-
-func _set_attrs(value: int) -> void:
-	for attr: String in LifeConst.ATTRIBUTES:
-		state.player.set_attr(attr, value)
-
-
 func test_loads_fixture_data() -> void:
 	assert_eq(careers.careers.size(), 5)
 	assert_eq(careers.majors.size(), 2)
@@ -132,7 +123,8 @@ func test_hiring_through_work() -> void:
 
 func test_applying_twice_in_a_year_is_blocked() -> void:
 	Work.do_option(state, careers, "job:athlete")
-	var ids := Work.options(state, careers, "find_job").map(func(o: Dictionary) -> String: return o["id"])
+	var ids := Work.options(state, careers, "find_job").map(
+			func(o: Dictionary) -> String: return o["id"])
 	assert_false(ids.has("job:athlete"))
 
 
@@ -219,5 +211,16 @@ func test_good_performance_never_fired() -> void:
 
 
 func test_work_xp_goes_to_top_attributes() -> void:
-	assert_eq(CareerSystem.top_attributes(careers.get_career("software_engineer"), 2), ["logic", "creativity"] as Array[String])
-	assert_eq(CareerSystem.top_attributes(careers.get_career("athlete"), 2), ["agility", "strength"] as Array[String], "looks is a stat")
+	assert_eq(CareerSystem.top_attributes(careers.get_career("software_engineer"), 2),
+			["logic", "creativity"] as Array[String])
+	assert_eq(CareerSystem.top_attributes(careers.get_career("athlete"), 2),
+			["agility", "strength"] as Array[String], "looks is a stat")
+
+
+func _listed_ids() -> Array:
+	return careers.listings(state).map(func(l: Dictionary) -> String: return l["career"]["id"])
+
+
+func _set_attrs(value: int) -> void:
+	for attr: String in LifeConst.ATTRIBUTES:
+		state.player.set_attr(attr, value)

@@ -18,22 +18,6 @@ func after_each() -> void:
 	DirAccess.remove_absolute(PATH)
 
 
-func _v2_save(age: int) -> Dictionary:
-	var s := GameState.new_life(4, 2000)
-	s.player.age = age
-	var d := s.to_dict()
-	for key: String in ["education", "job", "retired", "pension", "debt", "applications"]:
-		d.erase(key)
-	d["version"] = 2
-	return d
-
-
-func _migrated(age: int) -> GameState:
-	var data: Dictionary = SaveIO.migrate(_v2_save(age))
-	assert_eq(data["version"], GameState.SAVE_VERSION)
-	return GameState.from_dict(data)
-
-
 func test_migration_infers_education_from_age() -> void:
 	var baby := _migrated(3)
 	assert_eq(baby.education.stage, "")
@@ -84,6 +68,36 @@ func test_round_trip_with_school_and_job() -> void:
 	assert_eq(loaded.education.degrees, ["high_school"] as Array[String])
 
 
+func test_save_and_reload_with_career_plays_out_identically() -> void:
+	var straight := _session(generator.create(31, 2000))
+	_advance(straight, 45)
+	var reloaded := _session(generator.create(31, 2000))
+	_advance(reloaded, 25)
+	assert_eq(SaveIO.save(reloaded.state, PATH), OK)
+	reloaded = _session(SaveIO.load_state(PATH))
+	_advance(reloaded, 20)
+	assert_eq(reloaded.state.to_dict(), straight.state.to_dict())
+	var log_text := "\n".join(
+			straight.state.life_log.map(func(e: Dictionary) -> String: return e["text"]))
+	assert_string_contains(log_text, "primary school", "the routine went through school")
+
+
+func _v2_save(age: int) -> Dictionary:
+	var s := GameState.new_life(4, 2000)
+	s.player.age = age
+	var d := s.to_dict()
+	for key: String in ["education", "job", "retired", "pension", "debt", "applications"]:
+		d.erase(key)
+	d["version"] = 2
+	return d
+
+
+func _migrated(age: int) -> GameState:
+	var data: Dictionary = SaveIO.migrate(_v2_save(age))
+	assert_eq(data["version"], GameState.SAVE_VERSION)
+	return GameState.from_dict(data)
+
+
 func _session(state: GameState) -> LifeSession:
 	return LifeSession.new(state, EventEngine.new(), generator.people, Interactions.new(), careers)
 
@@ -100,16 +114,3 @@ func _advance(session: LifeSession, years: int) -> void:
 				var options := session.work_options(action_id)
 				if not options.is_empty():
 					session.do_work_option(session.state.rng.pick(options)["id"])
-
-
-func test_save_and_reload_with_career_plays_out_identically() -> void:
-	var straight := _session(generator.create(31, 2000))
-	_advance(straight, 45)
-	var reloaded := _session(generator.create(31, 2000))
-	_advance(reloaded, 25)
-	assert_eq(SaveIO.save(reloaded.state, PATH), OK)
-	reloaded = _session(SaveIO.load_state(PATH))
-	_advance(reloaded, 20)
-	assert_eq(reloaded.state.to_dict(), straight.state.to_dict())
-	var log_text := "\n".join(straight.state.life_log.map(func(e: Dictionary) -> String: return e["text"]))
-	assert_string_contains(log_text, "primary school", "the routine went through school")

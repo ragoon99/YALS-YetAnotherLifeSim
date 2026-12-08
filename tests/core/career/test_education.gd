@@ -17,11 +17,6 @@ func before_each() -> void:
 	system = EducationSystem.new(careers)
 
 
-func _set_brains(smarts: int, logic: int) -> void:
-	state.player.set_stat("smarts", smarts)
-	state.player.set_attr("logic", logic)
-
-
 func test_enrolls_in_primary_at_five() -> void:
 	state.player.age = 4
 	system.on_year(state)
@@ -99,19 +94,6 @@ func test_acceptance_chance() -> void:
 	assert_almost_eq(Work.acceptance_chance(20), 0.05, 0.001)
 
 
-func _accept_rate(grades: int) -> float:
-	var accepted := 0
-	for seed_value in 200:
-		var s := GameState.new_life(seed_value, 2000)
-		s.player.age = 18
-		s.education.degrees.append("high_school")
-		s.education.grades = grades
-		Work.do_option(s, careers, "uni:computer_science")
-		if s.education.stage == "university":
-			accepted += 1
-	return accepted / 200.0
-
-
 func test_university_acceptance_depends_on_grades() -> void:
 	assert_gt(_accept_rate(95), 0.85)
 	assert_lt(_accept_rate(20), 0.15)
@@ -126,15 +108,6 @@ func test_one_university_application_per_year() -> void:
 	assert_true(Work.options(state, careers, "university").is_empty())
 	CareerSystem.new(careers).on_year(state)
 	assert_false(Work.options(state, careers, "university").is_empty(), "can reapply next year")
-
-
-func _enroll_cs() -> void:
-	state.player.age = 18
-	state.education.degrees.append("high_school")
-	state.education.grades = 100
-	Work.do_option(state, careers, "uni:computer_science")
-	assert_eq(state.education.stage, "university")
-	assert_eq(state.education.major, "computer_science")
 
 
 func test_tuition_adds_debt_and_bachelor_after_four_years() -> void:
@@ -169,9 +142,9 @@ func test_low_grades_repeat_final_year() -> void:
 
 func test_studying_gives_major_xp() -> void:
 	_enroll_cs()
-	var before := state.player.get_attr("perception") * 1000 + int(state.player.attr_progress["perception"])
+	var before := _perception_thousandths(state)
 	Work.do_option(state, careers, "study")
-	var after := state.player.get_attr("perception") * 1000 + int(state.player.attr_progress["perception"])
+	var after := _perception_thousandths(state)
 	assert_gt(after, before)
 	assert_true(state.education.studied_this_year)
 
@@ -184,7 +157,8 @@ func test_grad_school_needs_bachelor_and_min_grades() -> void:
 	state.education.degrees.append("bachelor")
 	assert_true(Work.can_apply_grad_school(state, careers))
 	state.education.grades = 65
-	var ids := Work.options(state, careers, "grad_school").map(func(o: Dictionary) -> String: return o["id"])
+	var ids := Work.options(state, careers, "grad_school").map(
+			func(o: Dictionary) -> String: return o["id"])
 	assert_eq(ids, ["grad:business_school"], "law needs 70")
 
 
@@ -202,3 +176,35 @@ func test_grad_school_awards_degree() -> void:
 	assert_true(state.education.has_degree("law"))
 	assert_eq(state.education.stage, "")
 	assert_eq(state.debt, 3 * 45000)
+
+
+func _set_brains(smarts: int, logic: int) -> void:
+	state.player.set_stat("smarts", smarts)
+	state.player.set_attr("logic", logic)
+
+
+func _accept_rate(grades: int) -> float:
+	var accepted := 0
+	for seed_value in 200:
+		var s := GameState.new_life(seed_value, 2000)
+		s.player.age = 18
+		s.education.degrees.append("high_school")
+		s.education.grades = grades
+		Work.do_option(s, careers, "uni:computer_science")
+		if s.education.stage == "university":
+			accepted += 1
+	return accepted / 200.0
+
+
+func _enroll_cs() -> void:
+	state.player.age = 18
+	state.education.degrees.append("high_school")
+	state.education.grades = 100
+	Work.do_option(state, careers, "uni:computer_science")
+	assert_eq(state.education.stage, "university")
+	assert_eq(state.education.major, "computer_science")
+
+
+# Perception level and XP progress as one comparable number.
+func _perception_thousandths(gs: GameState) -> int:
+	return gs.player.get_attr("perception") * 1000 + int(gs.player.attr_progress["perception"])

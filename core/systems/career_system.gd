@@ -29,7 +29,8 @@ func on_year(state: GameState) -> void:
 		state.job = null
 		return
 	var fit := Careers.fit(state.player, career)
-	var delta := roundi((fit - 50) / 10.0) + state.rng.randi_range(-PERFORMANCE_NOISE, PERFORMANCE_NOISE)
+	var delta := roundi((fit - 50) / 10.0) \
+			+ state.rng.randi_range(-PERFORMANCE_NOISE, PERFORMANCE_NOISE)
 	if job.worked_hard_this_year:
 		delta += HARD_WORK_BONUS
 	job.add_performance(delta)
@@ -68,7 +69,9 @@ static func top_attributes(career: Dictionary, count: int) -> Array[String]:
 		if key in LifeConst.ATTRIBUTES:
 			attrs.append(key)
 	attrs.sort_custom(func(a: String, b: String) -> bool:
-		return float(weights[a]) > float(weights[b]) or (float(weights[a]) == float(weights[b]) and a < b))
+		var wa := float(weights[a])
+		var wb := float(weights[b])
+		return wa > wb or (wa == wb and a < b))
 	attrs.resize(mini(count, attrs.size()))
 	return attrs
 
@@ -80,4 +83,5 @@ func _promote(state: GameState, career: Dictionary, fit: int) -> void:
 	job.performance = PERFORMANCE_AFTER_PROMOTION
 	job.salary = Careers.salary(career, job.level, fit)
 	state.player.add_stat("happiness", 5)
-	state.log_entry(TextFormat.line("I was promoted to %s. New title, same chair.") % careers.title(job))
+	state.log_entry(
+			TextFormat.line("I was promoted to %s. New title, same chair.") % careers.title(job))

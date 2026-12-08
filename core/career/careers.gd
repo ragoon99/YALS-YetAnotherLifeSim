@@ -106,7 +106,8 @@ func is_eligible(state: GameState, career: Dictionary) -> bool:
 	return meets_requirements(state, career)
 
 
-## Eligible careers, best fit first: [{"career": Dictionary, "fit": int, "stars": int, "salary": int}].
+## Eligible careers, best fit first:
+## [{"career": Dictionary, "fit": int, "stars": int, "salary": int}].
 ## "salary" is the entry salary this player would get.
 func listings(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -114,7 +115,12 @@ func listings(state: GameState) -> Array[Dictionary]:
 		if not is_eligible(state, career):
 			continue
 		var f := fit(state.player, career)
-		out.append({"career": career, "fit": f, "stars": Attributes.fit_stars(f), "salary": salary(career, 1, f)})
+		out.append({
+			"career": career,
+			"fit": f,
+			"stars": Attributes.fit_stars(f),
+			"salary": salary(career, 1, f),
+		})
 	out.sort_custom(_by_fit)
 	return out
 

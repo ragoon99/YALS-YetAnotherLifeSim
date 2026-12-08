@@ -15,10 +15,6 @@ func before_each() -> void:
 	state.careers = careers
 
 
-func _action_ids() -> Array:
-	return Work.actions(state, careers).map(func(a: Dictionary) -> String: return a["id"])
-
-
 func test_toddler_has_no_actions() -> void:
 	state.player.age = 3
 	assert_eq(_action_ids(), [])
@@ -180,3 +176,7 @@ func test_stale_work_events_are_dropped_after_actions() -> void:
 	state.pending_events.append({"id": "review", "target": 0})
 	session.do_work_option("quit")
 	assert_false(session.has_pending())
+
+
+func _action_ids() -> Array:
+	return Work.actions(state, careers).map(func(a: Dictionary) -> String: return a["id"])

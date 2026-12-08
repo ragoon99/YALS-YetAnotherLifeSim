@@ -68,7 +68,8 @@ func _finish_school_year(state: GameState) -> void:
 			if state.player.age >= SECONDARY_AGE:
 				e.stage = "secondary"
 				e.years_in_stage = 0
-				state.log_entry(TextFormat.line("I started secondary school. The lockers are bigger and so are the bullies."))
+				state.log_entry(TextFormat.line(
+						"I started secondary school. The lockers are bigger and so are the bullies."))
 		"secondary":
 			if state.player.age >= SECONDARY_END_AGE:
 				_finish_secondary(state)
@@ -87,10 +88,12 @@ func _finish_secondary(state: GameState) -> void:
 	e.years_in_stage = 0
 	if e.grades >= DIPLOMA_GRADES:
 		e.add_degree("high_school")
-		state.log_entry(TextFormat.line("I graduated from secondary school. Mom cried. I think from relief."))
+		state.log_entry(TextFormat.line(
+				"I graduated from secondary school. Mom cried. I think from relief."))
 	else:
 		state.player.add_stat("happiness", -5)
-		state.log_entry(TextFormat.line("I finished secondary school without a diploma. The diploma and I just weren't a good fit."))
+		state.log_entry(TextFormat.line(
+				"I finished secondary school without a diploma. The diploma and I just weren't a good fit."))
 
 
 ## Graduates after `years` with passing grades; otherwise charges the next year's tuition
@@ -104,11 +107,13 @@ func _advance_degree(state: GameState, years: int, degree: String, tuition: int)
 		e.years_in_stage = years - 1
 		state.debt += tuition
 		state.player.add_stat("happiness", -4)
-		state.log_entry(TextFormat.line("I failed my final year and have to repeat it. Tuition, however, did not fail."))
+		state.log_entry(TextFormat.line(
+				"I failed my final year and have to repeat it. Tuition, however, did not fail."))
 		return
 	e.add_degree(degree)
 	e.stage = ""
 	e.program = ""
 	e.years_in_stage = 0
 	state.player.add_stat("happiness", 6)
-	state.log_entry(TextFormat.line("I graduated: %s! Now to find out what it's for.") % Work.degree_name(degree))
+	var text := TextFormat.line("I graduated: %s! Now to find out what it's for.")
+	state.log_entry(text % Work.degree_name(degree))

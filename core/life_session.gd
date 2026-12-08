@@ -139,7 +139,9 @@ func do_work_option(option_id: String) -> String:
 # (e.g. a work event queued in the same year as a choice that got me fired).
 func _drop_stale_pending() -> void:
 	state.pending_events.assign(state.pending_events.filter(func(p: Dictionary) -> bool:
-		return _pending_is_valid(p) and Conditions.evaluate(events.get_event(p["id"]).get("when", ""), state)))
+		if not _pending_is_valid(p):
+			return false
+		return Conditions.evaluate(events.get_event(p["id"]).get("when", ""), state)))
 
 
 func _pending_is_valid(p: Dictionary) -> bool:
