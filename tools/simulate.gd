@@ -9,8 +9,10 @@ extends SceneTree
 ## lives the full tree takes.
 ## Locations: results are also broken down by birth country. --country <id> forces every
 ## birth there (as with the Origins skill).
+## Crime: CRIMINAL_SHARE of lives commit crimes often, the rest rarely (see _crime_turn).
 
 const MAX_AGE := 130
+const CRIMINAL_SHARE := 0.1
 
 
 func _init() -> void:
@@ -29,6 +31,8 @@ func _init() -> void:
 	careers.load_files("res://data/careers.json", "res://data/majors.json")
 	var assets := Assets.new()
 	assets.load_file(String(args.get("assets", "res://data/assets.json")))
+	var crimes := Crimes.new()
+	crimes.load_file("res://data/crimes.json")
 	var milestones := Milestones.new()
 	milestones.load_file("res://data/milestones.json")
 	var tree := SkillTree.new()
@@ -63,6 +67,14 @@ func _init() -> void:
 	var repossessed := 0
 	var forced_country := String(args.get("country", ""))
 	var by_country := {}  # birth country -> {"lives", "ages": Array, "worth": Array, "bankrupt", "moved"}
+	var crime_lives := 0  # lives that committed at least one crime
+	var convicted := 0
+	var imprisoned := 0
+	var prison_years: Array[int] = []  # total sentence years, per imprisoned life
+	var escaped := 0
+	var death_row := 0
+	var worth_record: Array[int] = []
+	var worth_clean: Array[int] = []
 	var milestone_counts := {}  # "id rank" -> lives that earned it
 	var milestones_total := 0
 	var pp_total := 0
@@ -86,17 +98,31 @@ func _init() -> void:
 		var state := generator.create(base_seed + i, 2000, life_options)
 		var birth_country := state.country
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
-				assets, generator.countries)
+				assets, generator.countries, crimes)
+		var criminal := state.rng.chance(CRIMINAL_SHARE)
+		var committed := false
 		var years_by_career := {}
 		var stints: Array[Dictionary] = []  # {"job": Job, "stars": int, "max_level": int}
 		while not session.is_over() and session.state.player.age < MAX_AGE:
 			session.age_up()
-			_social_turn(session)
-			while session.has_pending():
+			_court_turn(session)
+			var inside := session.state.legal.in_prison()
+			if inside:
+				_prison_turn(session)
+			else:
+				_social_turn(session)
+			while session.has_pending() and not session.is_over():
 				var choices: Array = session.current_event()["choices"]
 				session.choose(session.state.rng.randi_range(0, choices.size() - 1))
+				_court_turn(session)
 			if session.is_over():
 				break
+			if session.state.legal.in_prison():
+				continue
+			committed = _crime_turn(session, criminal) or committed
+			_court_turn(session)
+			if session.state.legal.in_prison():
+				continue
 			_work_turn(session)
 			_money_turn(session)
 			_track_job(session, years_by_career, stints)
@@ -118,6 +144,19 @@ func _init() -> void:
 			if tree_done_at == 0 and profile.unlocked.size() == tree.node_ids().size():
 				tree_done_at = i + 1
 		var p := session.state.player
+		var legal := session.state.legal
+		crime_lives += int(committed)
+		convicted += int(legal.has_record())
+		var sentenced := _sum(legal.record.map(func(r: Dictionary) -> int: return r["years"]))
+		if sentenced > 0:
+			imprisoned += 1
+			prison_years.append(sentenced)
+		escaped += int(legal.escapes > 0)
+		death_row += int(legal.death_row or p.has_flag("commuted"))
+		if legal.has_record():
+			worth_record.append(session.net_worth())
+		else:
+			worth_clean.append(session.net_worth())
 		net_worths.append(session.net_worth())
 		owned_at_death += int(session.state.home != null and session.state.home.is_owned())
 		invested_at_death += int(not session.state.finances.investments.is_empty())
@@ -202,6 +241,17 @@ func _init() -> void:
 	print("Average final attributes:")
 	for attr: String in LifeConst.ATTRIBUTES:
 		print("  %-12s %5.1f" % [attr, float(attr_totals[attr]) / lives])
+	worth_record.sort()
+	worth_clean.sort()
+	prison_years.sort()
+	print(("Crime: committed %.1f%%, convicted %.1f%%, imprisoned %.1f%% (median %d years), "
+			+ "escaped %.1f%%, death row %.1f%%") % [
+		100.0 * crime_lives / lives, 100.0 * convicted / lives, 100.0 * imprisoned / lives,
+		_pct(prison_years, 0.5) if not prison_years.is_empty() else 0,
+		100.0 * escaped / lives, 100.0 * death_row / lives])
+	print("Net worth at death: record median %d (%d lives), clean median %d" % [
+		_pct(worth_record, 0.5) if not worth_record.is_empty() else 0, worth_record.size(),
+		_pct(worth_clean, 0.5) if not worth_clean.is_empty() else 0])
 	_print_countries(by_country)
 	_print_milestones(milestones, milestone_counts, lives, milestones_total, pp_total,
 			lives_with_milestone)
@@ -223,6 +273,51 @@ func _init() -> void:
 	if not never.is_empty():
 		print("NEVER FIRED: " + ", ".join(never))
 	quit()
+
+
+## Criminal lives commit a crime most years from 14 to 50; everyone else rarely does.
+## Picks the crime with the best odds among a random three. Returns true if one was tried.
+func _crime_turn(session: LifeSession, criminal: bool) -> bool:
+	var state := session.state
+	var rng := state.rng
+	var age := state.player.age
+	if age < 14 or age > 50 or not rng.chance(0.5 if criminal else 0.003):
+		return false
+	var options := session.activity_options("crime")
+	if options.is_empty():
+		return false
+	var best: Dictionary = {}
+	var best_odds := -1.0
+	for i in 3:
+		var o: Dictionary = rng.pick(options)
+		var odds := Crimes.success_chance(state, state.crimes.get_crime(
+				String(o["id"]).trim_prefix("crime:")))
+		if odds > best_odds:
+			best = o
+			best_odds = odds
+	session.do_activity(best["id"])
+	return true
+
+
+## Pleads guilty to small charges, otherwise hires the best lawyer it can afford.
+func _court_turn(session: LifeSession) -> void:
+	if not session.in_court() or session.is_over():
+		return
+	var options := session.court_options()
+	var crime_id := Court.case_crime(session.state)
+	var guilty := session.state.crimes.sentence_range(crime_id)[1] <= 2
+	session.do_court_option(options[0]["id"] if guilty else options[-1]["id"])
+
+
+## Behaves, works out, asks for parole when it can and sometimes tries to escape.
+func _prison_turn(session: LifeSession) -> void:
+	var rng := session.state.rng
+	var ids := session.activities().map(func(a: Dictionary) -> String: return a["id"])
+	for id: String in ["prison:appeal", "prison:behave", "prison:workout", "prison:parole"]:
+		if id in ids and session.state.legal.in_prison():
+			session.do_activity(id)
+	if "prison:escape" in ids and session.state.legal.in_prison() and rng.chance(0.1):
+		session.do_activity("prison:escape")
 
 
 ## A rough "typical player": socializes, dates, marries, has kids, keeps family close.

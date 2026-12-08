@@ -20,6 +20,7 @@ var _follow_feed := false  # scroll to the newest entry once the layout has grow
 var _player: LifeCharacter
 var _net_worth := 0
 var _place := ""  # "City, Country", or "" without country data
+var _status := ""  # "In prison (3 years left)", "On death row" or ""
 
 @onready var _name: Label = %NameLabel
 @onready var _info: Label = %InfoLabel
@@ -87,6 +88,7 @@ func show_state(state: GameState) -> void:
 			state.countries.city_name(state.country, state.city),
 			state.countries.short_name(state.country),
 		]
+	_status = _legal_status(state.legal)
 	_update_info()
 	for key: String in _bars:
 		var value := Attributes.value_of(p, key)
@@ -127,7 +129,9 @@ func _update_info() -> void:
 	if _player == null:
 		return
 	var parts := PackedStringArray([TextFormat.line("Age %d") % _player.age])
-	if not _place.is_empty():
+	if not _status.is_empty():
+		parts.append(_status)
+	elif not _place.is_empty():
 		parts.append(_place)
 	if _net_worth == _player.money:
 		parts.append(TextFormat.money(_player.money))
@@ -140,6 +144,16 @@ func _update_info() -> void:
 	_info.text = "  ·  ".join(parts)
 	if not traits.is_empty():
 		_info.text += "\n" + ", ".join(traits)
+
+
+static func _legal_status(legal: Legal) -> String:
+	if legal.death_row:
+		return TextFormat.line("On death row")
+	if legal.prison_years == 1:
+		return TextFormat.line("In prison (1 year left)")
+	if legal.prison_years > 0:
+		return TextFormat.line("In prison (%d years left)") % legal.prison_years
+	return ""
 
 
 func _append_feed(entries: Array[Dictionary]) -> void:

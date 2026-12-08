@@ -1,13 +1,18 @@
 class_name Activities
 extends RefCounted
-## Things the player can go do: meet people, date, adopt.
+## Things the player can go do: meet people, date, adopt, commit crimes.
+## In prison, the list is the prison actions instead (see Prison).
 ## Each activity has options; do_option() returns the result text.
 
 const DATE_CHECK_DC := 35
+## A criminal record makes dates warier.
+const RECORD_DATE_PENALTY := 10
 
 
 ## [{"id", "label"}] activities available right now.
 static func available(state: GameState) -> Array[Dictionary]:
+	if state.legal.in_prison():
+		return Prison.available(state)
 	var age := state.player.age
 	var out: Array[Dictionary] = []
 	if age >= 5:
@@ -17,11 +22,15 @@ static func available(state: GameState) -> Array[Dictionary]:
 		out.append({"id": "date", "label": TextFormat.line("Go on a secret date" if committed else "Go on a date")})
 	if age >= 21:
 		out.append({"id": "adopt", "label": TextFormat.line("Adopt a child (%s)") % TextFormat.money(Family.ADOPTION_COST)})
+	if state.crimes != null and not state.crimes.available(state).is_empty():
+		out.append({"id": "crime", "label": TextFormat.line("Crime")})
 	return out
 
 
 ## [{"id", "label"}] options for one activity.
 static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
+	if activity_id.begins_with("prison:"):
+		return [{"id": activity_id, "label": TextFormat.line("Do it")}]
 	match activity_id:
 		"meet":
 			return [{"id": "meet", "label": TextFormat.line("Strike up a conversation")}]
@@ -33,11 +42,27 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 		"adopt":
 			if Family.can_adopt(state):
 				return [{"id": "adopt", "label": TextFormat.line("Start the adoption")}]
+		"crime":
+			return crime_options(state)
 	return []
+
+
+## One option per crime the player is old enough for, with the odds of pulling it off.
+static func crime_options(state: GameState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for def in state.crimes.available(state):
+		var odds := roundi(Crimes.success_chance(state, def) * 100)
+		out.append({
+			"id": "crime:" + String(def["id"]),
+			"label": "%s (%d%%)" % [TextFormat.line(String(def["name"])), odds],
+		})
+	return out
 
 
 ## Short description shown above the options.
 static func prompt(state: GameState, activity_id: String) -> String:
+	if activity_id.begins_with("prison:"):
+		return Prison.prompt(state, activity_id.trim_prefix("prison:"))
 	match activity_id:
 		"meet":
 			return TextFormat.line("Somewhere out there is a person who will laugh at my jokes.")
@@ -49,10 +74,19 @@ static func prompt(state: GameState, activity_id: String) -> String:
 			if not Family.can_adopt(state):
 				return TextFormat.line("Adoption costs %s. I can't afford it yet.") % TextFormat.money(Family.ADOPTION_COST)
 			return TextFormat.line("There are kids out there who need a home.")
+		"crime":
+			if state.legal.heat >= 50:
+				return TextFormat.line("The police already know my face. Heat: %d/100.") \
+						% state.legal.heat
+			return TextFormat.line("Crime pays, until it doesn't. Heat: %d/100.") % state.legal.heat
 	return ""
 
 
 static func do_option(state: GameState, people: People, option_id: String) -> String:
+	if option_id.begins_with("crime:"):
+		return state.crimes.commit(state, option_id.trim_prefix("crime:"))
+	if option_id.begins_with("prison:"):
+		return Prison.act(state, option_id.trim_prefix("prison:"))
 	match option_id:
 		"meet":
 			return _meet(state, people)
@@ -84,6 +118,8 @@ static func _meet(state: GameState, people: People) -> String:
 static func _date(state: GameState, people: People, gender: String) -> String:
 	var p := state.player
 	var appeal := (p.get_attr("charisma") + p.get_stat("looks")) / 2
+	if state.legal.has_record():
+		appeal -= RECORD_DATE_PENALTY
 	if not state.rng.chance(Attributes.check_chance(appeal, DATE_CHECK_DC)):
 		p.add_stat("happiness", -4)
 		return TextFormat.line("My date left during the appetizers. Rude, but efficient.")

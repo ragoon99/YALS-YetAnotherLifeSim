@@ -127,10 +127,12 @@ static func housing_cost(state: GameState, asset_data: Assets) -> int:
 	return roundi(base * Countries.factor(state, "housing"))
 
 
-## Lifestyle, children and housing; not loans or student debt.
+## Lifestyle (not in prison), children and housing; not loans or student debt.
 static func yearly_expenses(state: GameState, asset_data: Assets) -> int:
 	var total := children_cost(state) + housing_cost(state, asset_data)
-	if state.player.age >= ADULT_AGE and not state.education.in_school():
+	# Prison covers food and a bed.
+	if state.player.age >= ADULT_AGE and not state.education.in_school() \
+			and not state.legal.in_prison():
 		total += lifestyle_cost(net_income(state), Countries.factor(state, "cost"))
 	return total
 
@@ -267,6 +269,8 @@ static func _payment_due(principal: int, rate: float, years: int) -> int:
 
 func _apply_living_happiness(state: GameState) -> void:
 	var p := state.player
+	if state.legal.in_prison():
+		return
 	match living_situation(state):
 		"parents":
 			if p.age >= PARENTS_UNHAPPY_AGE:

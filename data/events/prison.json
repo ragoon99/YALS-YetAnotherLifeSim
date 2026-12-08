@@ -1,0 +1,184 @@
+{
+	"events": [
+		{
+			"id": "prison_first_night",
+			"prison": true,
+			"when": "not death_row()",
+			"once": true,
+			"weight": 60,
+			"text": "My first night inside. My cellmate snores like a leaf blower and has a tattoo of his own face.",
+			"choices": [
+				{"label": "Introduce myself", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "He's called Big Lou. He said I can have the top bunk 'as a treat'. I think we're friends.", "effects": [{"stat": "happiness", "add": 4}, {"behavior": 5}]},
+					"fail": {"text": "I said 'nice face tattoo'. He didn't speak to me for a month.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Stare at the ceiling", "text": "I counted the cracks in the ceiling. There are 214. I will recount them tomorrow.", "effects": [{"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "prison_yard_challenge",
+			"prison": true,
+			"when": "not death_row()",
+			"cooldown": 4,
+			"text": "A guy in the yard wants my spot on the bench press. And my shoes. And possibly my soul.",
+			"choices": [
+				{"label": "Stand my ground", "check": {"attr": "strength", "dc": 55},
+					"success": {"text": "I stood up and he sat down. Word got around. Nobody asks for my shoes now.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "strength", "amount": 2}, {"behavior": -5}]},
+					"fail": {"text": "I stood my ground for about four seconds. The infirmary nurse knows my name now.", "effects": [{"stat": "health", "add": -12}, {"behavior": -5}]}},
+				{"label": "Give him the bench", "text": "I let him have the bench. My pride is sore, my face isn't.", "effects": [{"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "prison_riot",
+			"prison": true,
+			"when": "not death_row()",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "A riot broke out over the cafeteria's new 'meatloaf'. Mattresses are on fire.",
+			"choices": [
+				{"label": "Hide in my cell", "check": {"attr": "perception", "dc": 40},
+					"success": {"text": "I hid under my bunk until it was over. The guards counted me as 'model inmate'.", "effects": [{"behavior": 10}]},
+					"fail": {"text": "I hid in the wrong cell. Its owner was not pleased.", "effects": [{"stat": "health", "add": -10}]}},
+				{"label": "Join in", "chance": 0.5,
+					"success": {"text": "I threw a tray, yelled about civil rights and blended back in. Nobody saw a thing.", "effects": [{"stat": "happiness", "add": 6}]},
+					"fail": {"text": "A camera caught me throwing the tray. Six months added for 'tray-related violence'.", "effects": [{"prison_time": 1}, {"behavior": -20}]}}
+			]
+		},
+		{
+			"id": "prison_gang_recruit",
+			"prison": true,
+			"when": "not in_gang() and not death_row()",
+			"cooldown": 4,
+			"text": "A gang leader with a teardrop tattoo says I'd 'fit right in'. It doesn't sound like a compliment.",
+			"choices": [
+				{"label": "Join them", "text": "I'm in. The handshake has eleven steps and I've forgotten six.", "effects": [{"gang": true}, {"behavior": -10}, {"stat": "happiness", "add": 3}]},
+				{"label": "Politely decline", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "I said I'm 'more of a solo artist'. He respected it, somehow.", "effects": [{"behavior": 5}]},
+					"fail": {"text": "He did not respect my decision. My ribs remember.", "effects": [{"stat": "health", "add": -8}]}}
+			]
+		},
+		{
+			"id": "prison_gang_job",
+			"prison": true,
+			"when": "in_gang()",
+			"cooldown": 3,
+			"text": "The gang wants me to 'hold' a package for a week. It ticks. Faintly.",
+			"choices": [
+				{"label": "Hold it", "chance": 0.7,
+					"success": {"text": "I held it. It stopped ticking. I don't want to know. The gang owes me now.", "effects": [{"stat": "happiness", "add": 4}, {"money": [200, 900]}]},
+					"fail": {"text": "A guard found it in my mattress. Another year, and a very awkward meeting.", "effects": [{"prison_time": 1}, {"behavior": -20}]}},
+				{"label": "Refuse", "text": "I refused. The gang has 'concerns'. I sleep with one eye open now.", "effects": [{"stat": "health", "add": -5}, {"gang": false}]}
+			]
+		},
+		{
+			"id": "prison_contraband",
+			"prison": true,
+			"when": "not death_row()",
+			"cooldown": 4,
+			"text": "Someone offers to sell me a smuggled phone. It has 3% battery and a cracked screen.",
+			"choices": [
+				{"label": "Buy it", "chance": 0.6,
+					"success": {"text": "I called my mom from under a blanket. She cried. I cried. The battery died.", "effects": [{"stat": "happiness", "add": 8}, {"money": -300}]},
+					"fail": {"text": "Cell search. The phone is gone and so is my good behavior.", "effects": [{"behavior": -15}, {"money": -300}]}},
+				{"label": "Pass", "text": "I passed. I'll write letters like a Victorian poet.", "effects": [{"behavior": 3}]}
+			]
+		},
+		{
+			"id": "prison_visit",
+			"prison": true,
+			"target": ["mother", "father", "spouse", "partner", "sibling", "child", "friend"],
+			"cooldown": 3,
+			"weight": 12,
+			"text": "{target} came to visit. We talked through the glass with those phones that smell like regret.",
+			"choices": [
+				{"label": "Tell them I'm changing", "text": "I promised {target} I'm turning my life around. They want to believe me.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 5}]},
+				{"label": "Ask them to smuggle snacks", "text": "I asked {target} to sneak in some chocolate. They looked at me like I was twelve.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "prison_kitchen_job",
+			"prison": true,
+			"when": "not death_row()",
+			"once": true,
+			"text": "There's an opening in the prison kitchen. Pay is 40 cents an hour and unlimited access to beige food.",
+			"choices": [
+				{"label": "Take the job", "text": "I work in the kitchen now. I've made 9,000 grilled cheese sandwiches. I've seen things.", "effects": [{"behavior": 10}, {"money": 150}, {"xp": "endurance", "amount": 2}]},
+				{"label": "No thanks", "text": "I turned it down. I'm not built for industrial cheese.", "effects": []}
+			]
+		},
+		{
+			"id": "prison_library_book",
+			"prison": true,
+			"cooldown": 4,
+			"text": "The library cart has a dog-eared law textbook. Someone underlined 'loophole' four times.",
+			"choices": [
+				{"label": "Study it", "check": {"attr": "logic", "dc": 55},
+					"success": {"text": "I found an actual mistake in my paperwork. My lawyer was speechless. My sentence is shorter.", "effects": [{"xp": "logic", "amount": 3}, {"prison_time": -1}]},
+					"fail": {"text": "I read it cover to cover. I now know a lot of Latin and nothing useful.", "effects": [{"xp": "logic", "amount": 2}]}},
+				{"label": "Read a romance novel instead", "text": "I read a romance novel about a pirate who is also a duke. Ten out of ten.", "effects": [{"stat": "happiness", "add": 4}]}
+			]
+		},
+		{
+			"id": "prison_snitch",
+			"prison": true,
+			"when": "not death_row()",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "A guard says he'll put in a good word with the parole board if I tell him who's running the poker games.",
+			"choices": [
+				{"label": "Talk", "chance": 0.6,
+					"success": {"text": "I talked. The guard kept his word. Nobody found out. Yet.", "effects": [{"behavior": 20}]},
+					"fail": {"text": "I talked. Everybody found out. The poker players have long memories and short tempers.", "effects": [{"behavior": 10}, {"stat": "health", "add": -15}]}},
+				{"label": "Say nothing", "text": "I said I don't play cards. The guard sighed and wrote something down.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "prison_talent_show",
+			"prison": true,
+			"when": "not death_row()",
+			"cooldown": 6,
+			"text": "The prison is holding a talent show. First prize is a pudding cup and a feeling of dignity.",
+			"choices": [
+				{"label": "Sing", "check": {"attr": "creativity", "dc": 50},
+					"success": {"text": "I sang a ballad about my cellmate's mother. There wasn't a dry eye in the cell block.", "effects": [{"stat": "happiness", "add": 8}, {"behavior": 5}]},
+					"fail": {"text": "I forgot the words and hummed for three minutes. Someone threw a shoe.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Watch from the back", "text": "I watched a guy juggle oranges. It was the best thing I've seen in months.", "effects": [{"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "prison_sick",
+			"prison": true,
+			"cooldown": 5,
+			"text": "Something is going around the cell block. The infirmary's treatment plan is two aspirin and a shrug.",
+			"effects": [{"stat": "health", "add": -6}, {"stat": "happiness", "add": -3}]
+		},
+		{
+			"id": "prison_pen_pal",
+			"prison": true,
+			"cooldown": 6,
+			"text": "A stranger wrote me a letter. She's 'fascinated by men and women in uniform, even orange ones'.",
+			"choices": [
+				{"label": "Write back", "text": "We exchange letters every week. Mine are long and dramatic. Hers are scented.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "creativity", "amount": 2}]},
+				{"label": "Throw it away", "text": "I threw it away. Some mysteries should stay sealed.", "effects": []}
+			]
+		},
+		{
+			"id": "prison_death_row_last_meal",
+			"prison": true,
+			"when": "death_row()",
+			"cooldown": 3,
+			"text": "The chaplain asks if I've thought about my last meal. I have. It changes every day.",
+			"choices": [
+				{"label": "Talk with the chaplain", "text": "We talked for hours. I feel lighter, which is a strange thing to feel in here.", "effects": [{"stat": "happiness", "add": 6}]},
+				{"label": "Write my memoirs", "text": "I started writing my memoirs. Chapter one is called 'Mistakes Were Made, Mostly By Me'.", "effects": [{"xp": "creativity", "amount": 3}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "prison_death_row_protest",
+			"prison": true,
+			"when": "death_row()",
+			"cooldown": 5,
+			"text": "Protesters are outside the prison holding signs with my name on them. Some are spelled right.",
+			"effects": [{"stat": "happiness", "add": 5}]
+		}
+	]
+}

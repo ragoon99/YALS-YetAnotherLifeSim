@@ -130,6 +130,26 @@
 				{"tier": "silver", "reward": 4, "when": "lives_played() >= 24"},
 				{"tier": "gold", "reward": 10, "when": "lives_played() >= 49"}
 			],
-			"description": "Finish 10, 25 and 50 lives. The universe has a loyalty program."}
+			"description": "Finish 10, 25 and 50 lives. The universe has a loyalty program."},
+		{"id": "jailhouse_lawyer", "name": "Reasonable Doubt", "tier": "bronze", "reward": 1, "check": "year",
+			"when": "has_flag('acquitted')",
+			"description": "Get acquitted at trial. The jury bought it."},
+		{"id": "clean_getaway", "name": "Clean Getaway", "tier": "silver", "reward": 3, "check": "year",
+			"when": "has_flag('heist_success')",
+			"description": "Pull off a heist and walk away. Nobody was hurt, except the insurance company."},
+		{"id": "second_act", "name": "Second Act", "tier": "silver", "reward": 4, "check": "year",
+			"when": "years_sentenced() >= 2 and top_of_career() and not in_prison()",
+			"description": "Reach the top of a career after a prison sentence of 2+ years. Everyone loves a comeback."},
+		{"id": "houdini", "name": "Houdini", "tier": "gold", "reward": 10, "check": "year",
+			"when": "escapes() >= 2",
+			"description": "Escape from prison twice in one life. The warden has questions."},
+		{"id": "stay_of_execution", "name": "???", "hidden": true, "reveal_name": "Stay of Execution",
+			"hint": "Some sentences get rewritten at the last minute.",
+			"tier": "gold", "reward": 8, "check": "year",
+			"when": "has_flag('commuted')",
+			"description": "Get a death sentence commuted. The governor owed you one."},
+		{"id": "saint", "name": "Saint", "tier": "legendary", "reward": 20, "check": "death",
+			"when": "age >= 100 and stat('happiness') >= 90 and relation_count('friend') >= 5 and not has_record()",
+			"description": "Live to 100 with Happiness 90+, five friends and no criminal record. Not even a parking ticket."}
 	]
 }

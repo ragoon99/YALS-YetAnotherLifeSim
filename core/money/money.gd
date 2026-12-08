@@ -56,7 +56,7 @@ static func summary(state: GameState, assets: Assets) -> Dictionary:
 ## [{"id", "label"}] actions available right now.
 static func actions(state: GameState, assets: Assets) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if state.player.age < MIN_AGE:
+	if state.player.age < MIN_AGE or state.legal.in_prison():
 		return out
 	var f := state.finances
 	var money := state.player.money

@@ -25,6 +25,10 @@ const CAPS := {
 	"investment_return": 0.01,
 	"tax_cut": 0.05,
 	"loan_rate_cut": 0.01,
+	"crime_success": 0.1,
+	"lawyer_discount": 0.5,
+	"sentence_cut": 0.25,
+	"escape_bonus": 0.15,
 }
 ## Keys stored as whole numbers (the rest are fractions).
 const INT_KEYS: Array[String] = [

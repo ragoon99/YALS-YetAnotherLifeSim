@@ -16,12 +16,15 @@ extends RefCounted
 ##   {"home_condition": -20}   {"car_condition": -30} (best car)   {"lose_car": true} (best car)
 ##   {"investments": -0.3} (multiplies every holding by 1 + value)
 ## Credit score: {"credit": -40} (kept within 300–850)
+## Crime: {"heat": 10} (0–100)   {"arrest": true} (for the worst unsolved crime, if any)
+## Prison only: {"behavior": -10}   {"prison_time": 1} (years added)   {"gang": true/false}
 
 const KINDS: PackedStringArray = [
 	"stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die",
 	"closeness", "set_kind", "divorce", "target_dies",
 	"grades", "performance", "fired", "debt",
 	"home_condition", "car_condition", "investments", "credit", "lose_car",
+	"heat", "arrest", "behavior", "prison_time", "gang",
 ]
 const TARGET_KINDS: PackedStringArray = ["closeness", "set_kind", "divorce", "target_dies"]
 const SCHOOL_KINDS: PackedStringArray = ["grades"]
@@ -29,6 +32,7 @@ const JOB_KINDS: PackedStringArray = ["performance", "fired"]
 const HOME_KINDS: PackedStringArray = ["home_condition"]
 const CAR_KINDS: PackedStringArray = ["car_condition", "lose_car"]
 const INVESTMENT_KINDS: PackedStringArray = ["investments"]
+const PRISON_KINDS: PackedStringArray = ["behavior", "prison_time", "gang"]
 const RELATION_KINDS: PackedStringArray = [
 	"mother", "father", "grandmother", "grandfather", "sibling", "child",
 	"friend", "partner", "spouse", "affair", "ex",
@@ -57,6 +61,9 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 			or (kind in CAR_KINDS and state.cars.is_empty()) \
 			or (kind in INVESTMENT_KINDS and state.finances.investments.is_empty()):
 		push_error("Effects: %s needs a home, car or investments the player doesn't have" % effect)
+		return
+	if kind in PRISON_KINDS and not state.legal.in_prison():
+		push_error("Effects: %s needs the player in prison" % effect)
 		return
 	match kind:
 		"stat":
@@ -116,6 +123,22 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 					f.investments.erase(id)
 		"credit":
 			state.finances.add_credit(int(effect["credit"]))
+		"heat":
+			state.legal.add_heat(int(effect["heat"]))
+		"arrest":
+			if not state.legal.unsolved.is_empty() and state.crimes != null:
+				var crimes := state.crimes
+				state.log_entry(crimes.arrest(state, crimes.worst(state.legal.unsolved)))
+		"behavior":
+			state.legal.add_behavior(int(effect["behavior"]))
+		"prison_time":
+			var legal := state.legal
+			if legal.prison_years > 0:
+				var years := int(effect["prison_time"])
+				legal.prison_years = maxi(1, legal.prison_years + years)
+				legal.sentence = maxi(1, legal.sentence + years)
+		"gang":
+			state.legal.gang = bool(effect["gang"])
 		_:
 			push_error("Effects: unknown effect %s" % effect)
 
@@ -144,10 +167,13 @@ static func validate(effect: Dictionary) -> String:
 			if typeof(m) not in [TYPE_INT, TYPE_FLOAT] and not is_range:
 				return "money must be a number or [min, max]"
 		"closeness", "grades", "performance", "debt", "home_condition", "car_condition", "credit", \
-				"investments":
+				"investments", "heat", "behavior", "prison_time":
 			if typeof(effect[kind]) not in [TYPE_INT, TYPE_FLOAT]:
 				return "%s must be a number" % kind
-		"fired", "lose_car":
+		"gang":
+			if typeof(effect["gang"]) != TYPE_BOOL:
+				return "gang must be true or false"
+		"fired", "lose_car", "arrest":
 			if typeof(effect[kind]) != TYPE_BOOL or not effect[kind]:
 				return "%s must be true" % kind
 		"set_kind":
@@ -174,6 +200,10 @@ static func needs_home(effect: Dictionary) -> bool:
 
 static func needs_car(effect: Dictionary) -> bool:
 	return _kind(effect) in CAR_KINDS
+
+
+static func needs_prison(effect: Dictionary) -> bool:
+	return _kind(effect) in PRISON_KINDS
 
 
 static func needs_investments(effect: Dictionary) -> bool:

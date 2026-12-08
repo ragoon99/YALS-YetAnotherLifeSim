@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
@@ -37,12 +37,16 @@ var peak_net_worth: int = 0
 ## player.country. Empty in tests without country data.
 var country: String = ""
 var city: String = ""
+## Heat, record, court case and prison time.
+var legal: Legal = Legal.new()
 ## Career/major data for text placeholders. Runtime only (set by LifeSession), not saved.
 var careers: Careers = null
 ## Asset catalog for text placeholders, conditions and net worth. Runtime only, not saved.
 var assets: Assets = null
 ## Country data for factors, laws and names. Runtime only, not saved.
 var countries: Countries = null
+## Crime catalog for court and record rules. Runtime only, not saved.
+var crimes: Crimes = null
 
 
 static func new_life(seed_value: int, birth_year: int) -> GameState:
@@ -109,6 +113,7 @@ func to_dict() -> Dictionary:
 		"peak_net_worth": peak_net_worth,
 		"country": country,
 		"city": city,
+		"legal": legal.to_dict(),
 	}
 
 
@@ -159,4 +164,5 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.peak_net_worth = int(d.get("peak_net_worth", 0))
 	s.country = String(d.get("country", ""))
 	s.city = String(d.get("city", ""))
+	s.legal = Legal.from_dict(d.get("legal", {}))
 	return s

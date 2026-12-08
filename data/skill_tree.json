@@ -1,5 +1,5 @@
 {
-	"tier_costs": [2, 4, 8, 14],
+	"tier_costs": [2, 3, 7, 12],
 	"branches": [
 		{
 			"id": "body",
@@ -114,6 +114,27 @@
 					"requires": ["origins_hometown", "origins_silver_spoon"],
 					"effects": {"visa_free": true},
 					"description": "Every visa is approved, no questions asked. Customs officers wave."}
+			]
+		},
+		{
+			"id": "shadow",
+			"name": "Shadow",
+			"nodes": [
+				{"id": "shadow_light_fingers", "name": "Light Fingers", "tier": 1, "requires": [],
+					"effects": {"crime_success": 0.1},
+					"description": "+10% success on every crime. Your ancestors were never convicted, which isn't the same as innocent."},
+				{"id": "shadow_family_lawyer", "name": "Family Lawyer", "tier": 2,
+					"requires": ["shadow_light_fingers"],
+					"effects": {"lawyer_discount": 0.5},
+					"description": "Lawyers cost half. There's always a cousin who passed the bar."},
+				{"id": "shadow_short_memory", "name": "Short Memory", "tier": 2,
+					"requires": ["shadow_light_fingers"],
+					"effects": {"sentence_cut": 0.25},
+					"description": "Prison sentences are 25% shorter. Judges find you oddly forgettable."},
+				{"id": "shadow_houdini", "name": "Houdini Blood", "tier": 3,
+					"requires": ["shadow_family_lawyer", "shadow_short_memory"],
+					"effects": {"escape_bonus": 0.15},
+					"description": "+15% chance to escape prison. Locks have always felt like suggestions."}
 			]
 		}
 	]

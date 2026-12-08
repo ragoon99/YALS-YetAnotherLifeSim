@@ -1,0 +1,163 @@
+{
+	"events": [
+		{
+			"id": "crime_detective_visit",
+			"when": "wanted() and not fugitive() and heat() >= 20",
+			"cooldown": 3,
+			"weight": 14,
+			"text": "A detective knocked on my door. He has a notepad, a mustache and a lot of questions.",
+			"choices": [
+				{"label": "Play dumb", "check": {"attr": "charisma", "dc": 55},
+					"success": {"text": "I acted so confused he apologized for bothering me. Oscar-worthy.", "effects": [{"heat": -15}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "I said 'what crime?' before he mentioned a crime. He smiled and took out handcuffs.", "effects": [{"arrest": true}]}},
+				{"label": "Call a lawyer", "text": "I said 'lawyer' and nothing else. It cost me, but he left.", "effects": [{"money": -2000}, {"heat": -10}]}
+			]
+		},
+		{
+			"id": "crime_old_friend_scheme",
+			"when": "age >= 18 and age <= 50 and money < 20000",
+			"cooldown": 8,
+			"weight": 4,
+			"text": "An old friend has a 'business opportunity'. It involves a truck, a warehouse and not asking questions.",
+			"choices": [
+				{"label": "I'm in", "chance": 0.55,
+					"success": {"text": "The truck was full of designer handbags. My cut paid off my credit card. I don't ask questions.", "effects": [{"money": [3000, 12000]}, {"heat": 20}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The warehouse had cameras. My friend is 'out of town' and the police want a word.", "effects": [{"heat": 40}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Hard pass", "text": "I said no. Two weeks later I saw my friend on the evening news.", "effects": [{"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "crime_mugged",
+			"when": "age >= 14",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "A man in a ski mask demands my wallet. It's July.",
+			"choices": [
+				{"label": "Fight back", "check": {"attr": "strength", "dc": 55},
+					"success": {"text": "I knocked him down and he ran off. I kept my wallet and gained a story.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "strength", "amount": 2}]},
+					"fail": {"text": "He took the wallet and my dignity. The dignity was worth more.", "effects": [{"money": [-400, -50]}, {"stat": "health", "add": -8}]}},
+				{"label": "Hand it over", "text": "I handed it over. He thanked me. Polite, at least.", "effects": [{"money": [-300, -40]}, {"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "crime_witness",
+			"when": "age >= 12",
+			"cooldown": 10,
+			"weight": 4,
+			"text": "I saw someone break into a car on my street. He saw me see him.",
+			"choices": [
+				{"label": "Call the police", "text": "I called it in. The police came two hours later and asked if I was sure it was a car.", "effects": [{"stat": "happiness", "add": 2}]},
+				{"label": "Mind my business", "text": "I closed the curtains. Not my car, not my problem. Probably.", "effects": [{"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "crime_teen_dare",
+			"when": "age >= 13 and age <= 17 and not has_record()",
+			"once": true,
+			"weight": 6,
+			"text": "My friends dare me to steal a candy bar from the gas station. The clerk looks half asleep.",
+			"choices": [
+				{"label": "Do it", "check": {"attr": "agility", "dc": 40},
+					"success": {"text": "I walked out with the candy bar. It tasted like freedom and nougat.", "effects": [{"stat": "happiness", "add": 5}, {"heat": 5}]},
+					"fail": {"text": "The clerk was not asleep. He called my parents, which was worse than the police.", "effects": [{"stat": "happiness", "add": -6}, {"heat": 10}]}},
+				{"label": "Chicken out", "text": "I said I'm 'not hungry'. They called me a chicken for a week. Worth it.", "effects": [{"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "crime_paranoia",
+			"when": "heat() >= 60 and not in_prison()",
+			"cooldown": 3,
+			"weight": 10,
+			"text": "The same gray van has been parked across the street for a week. It has a lot of antennas for a plumber.",
+			"choices": [
+				{"label": "Lay low for a while", "text": "I stayed home, paid cash and grew a beard. The van left eventually.", "effects": [{"heat": -15}, {"stat": "happiness", "add": -4}]},
+				{"label": "Wave at the van", "text": "I waved. The van did not wave back. I feel watched in a whole new way.", "effects": [{"heat": 5}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "crime_fugitive_spotted",
+			"when": "fugitive()",
+			"cooldown": 2,
+			"weight": 20,
+			"text": "A cop at the gas station is looking at me, then at a poster, then at me again.",
+			"choices": [
+				{"label": "Run", "check": {"attr": "agility", "dc": 55},
+					"success": {"text": "I ran through three backyards and a children's birthday party. I'm still free.", "effects": [{"heat": -5}, {"xp": "agility", "amount": 2}]},
+					"fail": {"text": "I tripped over a garden gnome. He took a good look at my face.", "effects": [{"heat": 25}, {"stat": "health", "add": -5}]}},
+				{"label": "Act natural", "check": {"attr": "charisma", "dc": 50},
+					"success": {"text": "I paid for gas and complained about the weather. He went back to his donut.", "effects": [{"heat": -10}]},
+					"fail": {"text": "I acted so natural it was suspicious. He wrote down my license plate.", "effects": [{"heat": 20}]}}
+			]
+		},
+		{
+			"id": "crime_fugitive_new_identity",
+			"when": "fugitive() and money >= 8000",
+			"cooldown": 5,
+			"weight": 8,
+			"text": "A forger in a basement offers me a new name, a new passport and a mustache that's 'very convincing'.",
+			"choices": [
+				{"label": "Buy a new identity", "text": "I'm someone else now. On paper. The mustache itches.", "effects": [{"money": -8000}, {"heat": -40}, {"stat": "happiness", "add": 4}]},
+				{"label": "Keep my own name", "text": "I'm keeping my name. It's the only thing I still own outright.", "effects": []}
+			]
+		},
+		{
+			"id": "crime_burgled",
+			"when": "owns_home() and age >= 18",
+			"cooldown": 10,
+			"weight": 3,
+			"text": "Someone broke into my home while I was out. They took the TV and left a muddy footprint on my rug.",
+			"effects": [{"money": [-3000, -500]}, {"home_condition": -10}, {"stat": "happiness", "add": -6}]
+		},
+		{
+			"id": "crime_jury_duty",
+			"when": "age >= 21 and not has_record()",
+			"cooldown": 10,
+			"weight": 4,
+			"text": "I got called for jury duty. The defendant is accused of stealing a hundred garden gnomes.",
+			"choices": [
+				{"label": "Take it seriously", "text": "I took notes, asked smart questions and convinced the room. Justice for the gnomes.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 2}]},
+				{"label": "Try to get out of it", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "I told the judge I have 'strong opinions about gnomes'. Dismissed.", "effects": [{"stat": "happiness", "add": 3}]},
+					"fail": {"text": "The judge saw right through me. The trial lasted three weeks.", "effects": [{"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "crime_record_interview",
+			"when": "has_record() and not has_job() and not in_school() and age >= 18 and age < 65",
+			"cooldown": 4,
+			"weight": 8,
+			"text": "A job application asks: 'Have you ever been convicted of a crime?' The box is very small.",
+			"choices": [
+				{"label": "Be honest", "check": {"attr": "charisma", "dc": 50},
+					"success": {"text": "I explained my past in the interview. The manager said everyone deserves a second chance.", "effects": [{"stat": "happiness", "add": 5}]},
+					"fail": {"text": "They thanked me for my honesty and never called back.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Leave it blank", "text": "I left it blank. The background check did not.", "effects": [{"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "crime_record_partner",
+			"when": "has_record()",
+			"target": ["partner"],
+			"once": true,
+			"weight": 8,
+			"text": "{target} found out about my criminal record. I hadn't exactly mentioned it.",
+			"choices": [
+				{"label": "Tell the whole story", "check": {"closeness": true, "dc": 50},
+					"success": {"text": "I told {target} everything. They held my hand and said the past is the past.", "effects": [{"closeness": 8}]},
+					"fail": {"text": "{target} needs 'some time to think'. That's never good.", "effects": [{"closeness": -15}]}},
+				{"label": "Change the subject", "text": "I changed the subject to dinner. {target} did not change the subject.", "effects": [{"closeness": -8}]}
+			]
+		},
+		{
+			"id": "crime_support_group",
+			"when": "has_record() and age >= 18",
+			"once": true,
+			"weight": 6,
+			"text": "A group for ex-offenders meets on Tuesdays in a church basement. There's coffee, and it's terrible.",
+			"choices": [
+				{"label": "Go", "text": "I went every week for a year. I've never had so many friends who understand me.", "effects": [{"stat": "happiness", "add": 6}, {"heat": -10}]},
+				{"label": "Skip it", "text": "I don't need a group. I need a nap.", "effects": []}
+			]
+		}
+	]
+}

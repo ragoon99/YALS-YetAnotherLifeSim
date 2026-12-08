@@ -342,6 +342,32 @@ func test_no_picker_without_origins() -> void:
 	assert_false(GameManager.session.state.country.is_empty(), "random birth country")
 
 
+func test_court_case_then_prison_actions() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.player.money = 0
+	state.legal.case = {"crime": "burglary"}
+	life.result_closed.emit()
+	assert_true(_modal(life).visible, "court opens")
+	var labels: Array[String] = []
+	for b in _modal_buttons(life):
+		labels.append((b as Button).text)
+	assert_eq(labels, ["Plead guilty for a lighter sentence",
+			"Plead not guilty with a public defender"], "no cancel, no lawyers without money")
+	(_modal_buttons(life)[0] as Button).pressed.emit()
+	assert_true(state.legal.in_prison())
+	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "In prison")
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
+	assert_false(_modal(life).visible)
+	var activities: Array[String] = []
+	for child in life.get_node("%ActivitiesPage").get_node("%List").get_children():
+		activities.append((child as Button).text)
+	assert_has(activities, "Keep my head down")
+	assert_does_not_have(activities, "Meet new people")
+
+
 func _screen(main: Control) -> Control:
 	return main.get_child(0)
 

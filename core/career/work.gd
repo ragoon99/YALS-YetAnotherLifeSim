@@ -44,6 +44,12 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 		lines.append(TextFormat.line("Career: %s") % careers.career_name(job.career_id))
 		lines.append(TextFormat.line("Salary: %s a year") % TextFormat.money(job.salary))
 		lines.append(TextFormat.line("Performance: %d/100") % job.performance)
+	var legal := state.legal
+	if legal.in_prison():
+		if not title.is_empty():
+			lines.insert(0, title)
+		title = TextFormat.line("On death row") if legal.death_row \
+				else TextFormat.line("In prison, %d years left") % legal.prison_years
 	if title.is_empty():
 		if state.retired:
 			title = TextFormat.line("Retired")
@@ -68,6 +74,8 @@ static func actions(state: GameState, careers: Careers) -> Array[Dictionary]:
 	var age := state.player.age
 	var e := state.education
 	var out: Array[Dictionary] = []
+	if state.legal.in_prison():
+		return out
 	if e.in_school():
 		if not e.studied_this_year:
 			out.append({"id": "study", "label": TextFormat.line("Study harder")})
@@ -348,7 +356,8 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 		return ""
 	state.applications.append("job:" + career_id)
 	var fit := Careers.fit(state.player, career)
-	if not state.rng.chance(minf(Careers.hire_chance(fit) * Countries.jobs_factor(state), 1.0)):
+	var chance := Careers.hire_chance(fit) * Countries.jobs_factor(state) * Court.hire_factor(state)
+	if not state.rng.chance(minf(chance, 1.0)):
 		return TextFormat.line("The %s job went to the manager's nephew.") \
 				% careers.career_name(career_id)
 	state.job = careers.hire(state, career)

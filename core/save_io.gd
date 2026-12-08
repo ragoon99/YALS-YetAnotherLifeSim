@@ -110,6 +110,10 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			player["country"] = LEGACY_COUNTRY
 			data["player"] = player
 			return data
+		6:
+			# v7: crime. Nobody has a record yet.
+			data["legal"] = {}
+			return data
 	return null
 
 

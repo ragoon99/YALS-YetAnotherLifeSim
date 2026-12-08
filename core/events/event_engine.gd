@@ -11,6 +11,7 @@ extends RefCounted
 ##   "check": {"attr": "agility", "dc": 55} or {"closeness": true, "dc": 60} (target's closeness),
 ##   or "chance": 0.3, and "success" / "fail" outcomes, each {"text"?, "effects"?}.
 ## Events without choices apply their effects at once and log their text.
+## "prison": true events fire only in prison; the rest only outside it.
 
 const DEFAULT_WEIGHT := 10.0
 const DEFAULT_COOLDOWN := 4
@@ -40,7 +41,10 @@ func eligible(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ctx := ConditionContext.new(state)
 	var inputs := Conditions.inputs_for(state)
+	var in_prison := state.legal.in_prison()
 	for ev in events:
+		if is_prison_event(ev) != in_prison:
+			continue
 		if ev.get("once", false) and state.seen_events.has(ev["id"]):
 			continue
 		if state.event_last_age.has(ev["id"]) and \
@@ -86,6 +90,10 @@ static func targets(state: GameState, ev: Dictionary) -> Array[Relationship]:
 		var hi := int(ev["target_age"][1])
 		out = out.filter(func(r: Relationship) -> bool: return r.person.age >= lo and r.person.age <= hi)
 	return out
+
+
+static func is_prison_event(ev: Dictionary) -> bool:
+	return bool(ev.get("prison", false))
 
 
 static func has_choices(ev: Dictionary) -> bool:

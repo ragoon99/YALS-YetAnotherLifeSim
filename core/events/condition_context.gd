@@ -194,3 +194,60 @@ func law(key: String) -> Variant:
 
 func can_drink() -> bool:
 	return _state.player.age >= int(Countries.law(_state, "drinking_age"))
+
+
+func in_prison() -> bool:
+	return _state.legal.in_prison()
+
+
+func has_record() -> bool:
+	return _state.legal.has_record()
+
+
+func convictions() -> int:
+	return _state.legal.record.size()
+
+
+## Prison years from all sentences in this life (parole and escapes not subtracted).
+func years_sentenced() -> int:
+	var total := 0
+	for r in _state.legal.record:
+		total += int(r["years"])
+	return total
+
+
+## Police attention, 0–100.
+func heat() -> int:
+	return _state.legal.heat
+
+
+## True when some crimes are still unsolved (an arrest is possible).
+func wanted() -> bool:
+	return not _state.legal.unsolved.is_empty() or _state.legal.fugitive
+
+
+func fugitive() -> bool:
+	return _state.legal.fugitive
+
+
+func death_row() -> bool:
+	return _state.legal.death_row
+
+
+func in_gang() -> bool:
+	return _state.legal.gang
+
+
+## Prison behavior, 0–100.
+func behavior() -> int:
+	return _state.legal.behavior
+
+
+## Successful prison escapes in this life.
+func escapes() -> int:
+	return _state.legal.escapes
+
+
+## Crimes pulled off without getting caught in this life.
+func crimes_done() -> int:
+	return _state.legal.crimes_done

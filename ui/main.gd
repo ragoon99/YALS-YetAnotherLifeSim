@@ -1,9 +1,9 @@
 extends Control
 ## Root scene: swaps screens and connects their signals to GameManager.
-## The life screen's popup is shared by events, people, work, money and activities;
+## The life screen's popup is shared by events, people, work, money, activities and court;
 ## _mode says which.
 
-enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY }
+enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, COURT }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
@@ -147,6 +147,10 @@ func _on_choice(index: int) -> void:
 			var text := GameManager.do_money_option(_options[index]["id"])
 			_refresh()
 			_life.show_result(text, "")
+		PopupMode.COURT:
+			var text := GameManager.do_court_option(_options[index]["id"])
+			_refresh()
+			_life.show_result(text, "")
 
 
 func _show_result(result: Dictionary) -> void:
@@ -205,7 +209,8 @@ func _open_money(action_id: String) -> void:
 	_life.show_event(session.money_prompt(action_id), _labels_plus(close))
 
 
-## After an action: show the obituary, the next pending event, or return to the page.
+## After an action: show the obituary, the court case, the next pending event, or return
+## to the page.
 func _next_step() -> void:
 	var session: LifeSession = GameManager.session
 	_mode = PopupMode.EVENT
@@ -213,6 +218,11 @@ func _next_step() -> void:
 		var obituary := _swap(OBITUARY) as Obituary
 		obituary.show_summary(GameManager.summary())
 		obituary.new_life_requested.connect(_on_new_life)
+	elif session.in_court():
+		# No cancel button: the case must be settled.
+		_mode = PopupMode.COURT
+		_options = session.court_options()
+		_life.show_event(session.court_prompt(), _labels_plus(""))
 	elif session.has_pending():
 		var ev := session.current_event()
 		var labels: Array[String] = []
@@ -230,11 +240,13 @@ func _refresh() -> void:
 	_life.show_money(session.money_summary(), session.money_actions())
 
 
+## Option labels plus a last button (none when last is empty).
 func _labels_plus(last: String) -> Array[String]:
 	var labels: Array[String] = []
 	for o in _options:
 		labels.append(o["label"])
-	labels.append(last)
+	if not last.is_empty():
+		labels.append(last)
 	return labels
 
 

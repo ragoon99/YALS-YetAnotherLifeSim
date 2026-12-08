@@ -11,6 +11,7 @@ var interactions: Interactions
 var careers: Careers
 var assets: Assets
 var countries: Countries
+var crimes: Crimes
 var time := TimeService.new()
 ## Weight for 0, 1, 2, 3… events per year.
 var events_per_year_weights: Array[int] = [25, 45, 22, 8]
@@ -18,7 +19,7 @@ var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 
 func _init(game_state: GameState, event_engine: EventEngine, people_factory: People,
 		interaction_data: Interactions, career_data: Careers, asset_data: Assets,
-		country_data: Countries = null) -> void:
+		country_data: Countries = null, crime_data: Crimes = null) -> void:
 	state = game_state
 	events = event_engine
 	people = people_factory
@@ -30,7 +31,10 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	countries = country_data
 	state.countries = countries
 	TextFormat.currency_symbol = Countries.symbol(state)
+	crimes = crime_data if crime_data != null else Crimes.new()
+	state.crimes = crimes
 	time.register(AgingSystem.new())
+	time.register(CrimeSystem.new(crimes))
 	time.register(RelationshipSystem.new(people))
 	time.register(EducationSystem.new(careers))
 	time.register(CareerSystem.new(careers))
@@ -51,7 +55,7 @@ func has_pending() -> bool:
 ## Advances a year, applies automatic events and queues choice events.
 ## Returns the texts of automatic events, for the feed.
 func age_up() -> Array[String]:
-	assert(not has_pending(), "resolve pending events before aging up")
+	assert(not has_pending() and not in_court(), "resolve pending events before aging up")
 	var auto_texts: Array[String] = []
 	time.advance(state)
 	state.peak_net_worth = maxi(state.peak_net_worth, net_worth())
@@ -94,6 +98,26 @@ func choose(choice_index: int) -> Dictionary:
 	return result
 
 
+## True while a court case is open; resolve it with do_court_option() before aging up.
+func in_court() -> bool:
+	return Court.has_case(state)
+
+
+func court_prompt() -> String:
+	return Court.prompt(state)
+
+
+func court_options() -> Array[Dictionary]:
+	return Court.options(state)
+
+
+func do_court_option(option_id: String) -> String:
+	var text := Court.resolve(state, option_id)
+	state.log_entry(text)
+	_drop_stale_pending()
+	return text
+
+
 func person_actions(person_id: int) -> Array[Dictionary]:
 	return interactions.available(state, state.find_relation(person_id))
 
@@ -117,6 +141,7 @@ func activity_prompt(activity_id: String) -> String:
 func do_activity(option_id: String) -> String:
 	var text := Activities.do_option(state, people, option_id)
 	state.log_entry(text)
+	_drop_stale_pending()
 	return text
 
 
@@ -185,7 +210,7 @@ func _drop_stale_pending() -> void:
 
 func _pending_is_valid(p: Dictionary) -> bool:
 	var ev := events.get_event(p["id"])
-	if ev.is_empty():
+	if ev.is_empty() or EventEngine.is_prison_event(ev) != state.legal.in_prison():
 		return false
 	if ev.has("target"):
 		var r := state.find_relation(int(p["target"]))

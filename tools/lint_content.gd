@@ -13,6 +13,7 @@ const MILESTONES_PATH := "res://data/milestones.json"
 const SKILL_TREE_PATH := "res://data/skill_tree.json"
 const COUNTRIES_PATH := "res://data/countries.json"
 const NAMES_PATH := "res://data/names.json"
+const CRIMES_PATH := "res://data/crimes.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
 const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
@@ -20,6 +21,8 @@ const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "per
 const HOME_CONDITIONS: Array[String] = ["owns_home(", "rents(", "home_tier(", "has_mortgage("]
 const CAR_CONDITIONS: Array[String] = ["has_car(", "car_tier("]
 const INVESTMENT_CONDITIONS: Array[String] = ["has_investments("]
+## Prison events ("prison": true) count as requiring prison.
+const PRISON_CONDITIONS: Array[String] = ["in_prison(", "death_row("]
 
 var _errors: Array[String] = []
 
@@ -33,6 +36,7 @@ func _init() -> void:
 	_lint_traits()
 	_lint_names()
 	_lint_countries()
+	_lint_crimes()
 	if _errors.is_empty():
 		print("lint_content: OK")
 	else:
@@ -93,6 +97,11 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 	if ev.has("cooldown") and int(ev["cooldown"]) < 0:
 		_err(where, "negative cooldown")
 	var when := String(ev.get("when", ""))
+	if ev.has("prison") and typeof(ev["prison"]) != TYPE_BOOL:
+		_err(where, "prison must be true or false")
+	elif EventEngine.is_prison_event(ev):
+		# Only for the effect guard checks below.
+		when = "in_prison() and (%s)" % when if not when.is_empty() else "in_prison()"
 	var choices := _array_or_empty(ev.get("choices", []))
 	if choices.is_empty():
 		_lint_effects(where, ev.get("effects", []), has_target, when)
@@ -197,6 +206,8 @@ func _lint_effects(where: String, effects: Variant, has_target: bool, when: Stri
 		elif Effects.needs_investments(effect) and not _mentions_any(when, INVESTMENT_CONDITIONS):
 			_err(where,
 					"%s needs a 'when' that requires investments (e.g. has_investments())" % effect)
+		elif Effects.needs_prison(effect) and not _mentions_any(when, PRISON_CONDITIONS):
+			_err(where, "%s only works in a prison event (\"prison\": true)" % effect)
 
 
 ## Returns the set of valid major ids.
@@ -459,3 +470,11 @@ func _array_or_empty(value: Variant) -> Array:
 
 func _err(where: String, msg: String) -> void:
 	_errors.append("%s: %s" % [where, msg])
+
+
+func _lint_crimes() -> void:
+	var data := DataLoader.load_dict(CRIMES_PATH)
+	for problem in Crimes.validate(data):
+		_err("crimes.json", problem)
+	var list: Array = data.get("crimes", [])
+	print("lint_content: checked %d crimes" % list.size())

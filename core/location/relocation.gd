@@ -6,6 +6,7 @@ extends RefCounted
 ## end). Emigrating needs a visa: enough cash, sometimes a degree or a job, then a roll that
 ## can be tried once a year per country. Citizens returning home and the "visa_free" bonus
 ## skip the requirements and the roll. Abroad, the job ends and friendships cool off.
+## A criminal record halves the visa chance; a violent one gets the application refused.
 
 ## City moves cost this much, scaled by the country's cost of living.
 const MOVE_CITY_COST := 3000
@@ -13,6 +14,7 @@ const EMIGRATE_COST := 10000
 const FRIEND_CLOSENESS_LOSS := -20
 ## Relations left behind when emigrating; family comes along or stays in touch.
 const LEFT_BEHIND: Array[String] = ["friend", "partner", "affair", "ex"]
+const RECORD_VISA := 0.5
 
 
 static func move_city_cost(state: GameState) -> int:
@@ -93,6 +95,8 @@ static func visa_problem(state: GameState, country_id: String) -> String:
 	var visa: Dictionary = def.get("visa", {})
 	var needed := EMIGRATE_COST
 	if not _visa_free(state, country_id):
+		if state.legal.violent_record(state.crimes):
+			return TextFormat.line("Refused: a record for violent crime.")
 		needed += int(visa.get("min_money", 0))
 		match String(visa.get("needs", "")):
 			"degree":
@@ -110,7 +114,8 @@ static func visa_chance(state: GameState, country_id: String) -> float:
 	if _visa_free(state, country_id):
 		return 1.0
 	var visa: Dictionary = state.countries.get_country(country_id).get("visa", {})
-	return float(visa.get("chance", 0.0))
+	var chance := float(visa.get("chance", 0.0))
+	return chance * RECORD_VISA if state.legal.has_record() else chance
 
 
 ## Option ids: "city:<id>" or "visa:<country id>". Returns the result text.

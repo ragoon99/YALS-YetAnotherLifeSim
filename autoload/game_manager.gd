@@ -16,6 +16,7 @@ var _events := EventEngine.new()
 var _interactions := Interactions.new()
 var _careers := Careers.new()
 var _assets := Assets.new()
+var _crimes := Crimes.new()
 # The end-of-life milestone check runs once per life.
 var _final_check_done := false
 
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_interactions.load_file("res://data/interactions.json")
 	_careers.load_files("res://data/careers.json", "res://data/majors.json")
 	_assets.load_file("res://data/assets.json")
+	_crimes.load_file("res://data/crimes.json")
 
 
 func has_save() -> bool:
@@ -96,6 +98,12 @@ func do_money_option(option_id: String) -> String:
 	return text
 
 
+func do_court_option(option_id: String) -> String:
+	var text := session.do_court_option(option_id)
+	_save()
+	return text
+
+
 func summary() -> Dictionary:
 	var out := LifeSummary.build(session.state)
 	out["currency_short"] = ProfileManager.currency_short()
@@ -104,7 +112,7 @@ func summary() -> Dictionary:
 
 func _make_session(state: GameState) -> LifeSession:
 	return LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets,
-			_generator.countries)
+			_generator.countries, _crimes)
 
 
 # A finished life has nothing to continue, so its save is removed.
