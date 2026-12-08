@@ -28,6 +28,13 @@ func show_summary(summary: Dictionary) -> void:
 		"",
 		"Life score: %d" % summary["score"],
 	])
+	var milestones: Array = summary.get("milestones", [])
+	if not milestones.is_empty():
+		var short: String = summary.get("currency_short", "PP")
+		lines.append("")
+		lines.append(TextFormat.line("Milestones: +%d %s") % [summary["pp_earned"], short])
+		for m: Dictionary in milestones:
+			lines.append(TextFormat.line("%s (+%d)") % [m["name"], m["reward"]])
 	var heirs: Array = summary["heirs"]
 	if not heirs.is_empty():
 		lines.append("")

@@ -35,7 +35,8 @@ func on_year(state: GameState) -> void:
 		delta += HARD_WORK_BONUS
 	job.add_performance(delta)
 	job.years_in_level += 1
-	var xp := WORK_XP + (HARD_WORK_XP if job.worked_hard_this_year else 0.0)
+	var xp := (WORK_XP + (HARD_WORK_XP if job.worked_hard_this_year else 0.0)) \
+			* Bonuses.xp_multiplier(state.bonuses, "work")
 	for attr in top_attributes(career, 2):
 		Attributes.add_xp(state.player, attr, xp)
 	job.worked_hard_this_year = false

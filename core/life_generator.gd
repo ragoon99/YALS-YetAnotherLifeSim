@@ -3,6 +3,10 @@ extends RefCounted
 ## Creates a newborn player with a family: parents, grandparents and older siblings.
 ## The player's attribute potentials are inherited from the real parents.
 
+## "prodigy" bonus: one mental attribute gets at least this potential and starts at PRODIGY_START.
+const PRODIGY_POTENTIAL := 90
+const PRODIGY_START := 50
+
 var people := People.new()
 var traits: Array[Dictionary] = []
 
@@ -24,10 +28,17 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	p.first_name = options.get("first_name", people.random_first_name(rng, p.gender))
 	p.last_name = options.get("last_name", people.random_last_name(rng))
 
+	var bonuses: Dictionary = options.get("bonuses", {})
+	state.bonuses = bonuses.duplicate(true)
+	state.pure_life = bool(options.get("pure_life", false))
+
 	var parents := _add_parents(state)
 	p.potentials = Attributes.inherit(rng, parents[0].potentials, parents[1].potentials)
-	_assign_traits(state)
+	_assign_traits(state, Bonuses.whole(bonuses, "trait_slots"))
+	var prodigy_attr := _apply_potential_bonuses(state)
 	Attributes.init_newborn(p)
+	if not prodigy_attr.is_empty():
+		p.set_attr(prodigy_attr, PRODIGY_START)
 	_add_grandparents(state, parents)
 	_add_older_siblings(state, parents)
 
@@ -35,6 +46,8 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	p.set_stat("happiness", roundi(rng.gauss(75.0, 10.0)))
 	p.set_stat("smarts", roundi(rng.gauss(30.0 + p.potentials["logic"] * 0.4, 12.0)))
 	p.set_stat("looks", roundi(rng.gauss(50.0, 18.0)))
+	for stat: String in LifeConst.BASIC_STATS:
+		p.add_stat(stat, roundi(Bonuses.nested(bonuses, "start_stat", stat)))
 	state.log_entry(TextFormat.format(state, "I was born as {name}."))
 	return state
 
@@ -83,10 +96,10 @@ func _add_older_siblings(state: GameState, parents: Array[LifeCharacter]) -> voi
 
 
 # 1–2 distinct traits; each nudges attribute potentials.
-func _assign_traits(state: GameState) -> void:
+func _assign_traits(state: GameState, extra_slots: int = 0) -> void:
 	var rng := state.rng
 	var pool := traits.duplicate()
-	var count := 1 if rng.chance(0.6) else 2
+	var count := (1 if rng.chance(0.6) else 2) + extra_slots
 	for i in mini(count, pool.size()):
 		var t: Dictionary = pool.pop_at(rng.randi_range(0, pool.size() - 1))
 		state.player.traits.append(t["id"])
@@ -95,3 +108,16 @@ func _assign_traits(state: GameState) -> void:
 			state.player.potentials[attr] = clampi(
 					state.player.potentials[attr] + int(bias[attr]),
 					Attributes.POTENTIAL_MIN, Attributes.POTENTIAL_MAX)
+
+
+# Adds the "potential" bonuses and applies "prodigy". Returns the prodigy attribute, or "".
+func _apply_potential_bonuses(state: GameState) -> String:
+	var p := state.player
+	for attr: String in LifeConst.ATTRIBUTES:
+		var bonus := roundi(Bonuses.nested(state.bonuses, "potential", attr))
+		p.potentials[attr] = mini(p.potentials[attr] + bonus, Attributes.POTENTIAL_MAX)
+	if not Bonuses.flag(state.bonuses, "prodigy"):
+		return ""
+	var attr: String = state.rng.pick(Attributes.MENTAL)
+	p.potentials[attr] = maxi(p.potentials[attr], PRODIGY_POTENTIAL)
+	return attr

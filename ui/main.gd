@@ -8,6 +8,7 @@ enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY }
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
 const OBITUARY := preload("res://ui/obituary.tscn")
+const PRESTIGE := preload("res://ui/prestige_screen.tscn")
 
 var _screen: Control
 var _life: LifeScreen
@@ -18,14 +19,58 @@ var _options: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	GameManager.milestones_earned.connect(_on_milestones_earned)
 	show_main_menu()
 
 
 func show_main_menu() -> void:
 	var menu := _swap(MAIN_MENU) as MainMenu
 	menu.set_can_continue(GameManager.has_save())
+	menu.set_prestige(_balance(), ProfileManager.profile.pure_life)
 	menu.new_life_requested.connect(_on_new_life)
 	menu.continue_requested.connect(_on_continue)
+	menu.prestige_requested.connect(show_prestige)
+	menu.pure_life_toggled.connect(ProfileManager.set_pure_life)
+
+
+func show_prestige() -> void:
+	var screen := _swap(PRESTIGE) as PrestigeScreen
+	screen.back_requested.connect(show_main_menu)
+	screen.unlock_requested.connect(_on_unlock.bind(screen))
+	screen.respec_requested.connect(_on_respec.bind(screen))
+	_show_prestige_view(screen)
+
+
+func _on_unlock(node_id: String, screen: PrestigeScreen) -> void:
+	ProfileManager.unlock(node_id)
+	_show_prestige_view(screen)
+
+
+func _on_respec(screen: PrestigeScreen) -> void:
+	ProfileManager.respec()
+	_show_prestige_view(screen)
+
+
+func _show_prestige_view(screen: PrestigeScreen) -> void:
+	screen.show_view(PrestigeView.build(ProfileManager.profile, ProfileManager.milestones,
+			ProfileManager.tree, ProfileManager.currency_short()))
+
+
+func _balance() -> String:
+	return "%d %s" % [ProfileManager.profile.pp, ProfileManager.currency_short()]
+
+
+func _on_milestones_earned(earned: Array[Dictionary]) -> void:
+	if _life == null:
+		return
+	var lines := PackedStringArray()
+	for m in earned:
+		lines.append(TextFormat.line("Milestone: %s (+%d %s)") % [
+			m["name"],
+			m["reward"],
+			ProfileManager.currency_short(),
+		])
+	_life.show_toast("\n".join(lines))
 
 
 func _on_new_life() -> void:

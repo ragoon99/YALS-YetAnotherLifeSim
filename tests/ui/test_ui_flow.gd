@@ -4,11 +4,15 @@ extends GutTest
 const MAIN := preload("res://ui/main.tscn")
 const OBITUARY := preload("res://ui/obituary.tscn")
 const TEST_SAVE := "user://test_saves/ui_flow.json"
+const TEST_PROFILE := "user://test_saves/ui_profile.json"
 
 
 func before_each() -> void:
 	GameManager.save_path = TEST_SAVE
 	DirAccess.remove_absolute(TEST_SAVE)
+	ProfileManager.profile_path = TEST_PROFILE
+	DirAccess.remove_absolute(TEST_PROFILE)
+	ProfileManager.load_profile()
 
 
 # Screens are freed with queue_free(); let frames pass so GUT doesn't report them as orphans.
@@ -18,6 +22,8 @@ func after_each() -> void:
 
 func after_all() -> void:
 	GameManager.save_path = GameManager.DEFAULT_SAVE_PATH
+	ProfileManager.profile_path = ProfileManager.DEFAULT_PROFILE_PATH
+	ProfileManager.load_profile()
 
 
 func test_menu_without_save_disables_continue() -> void:
@@ -187,7 +193,11 @@ func test_money_buy_home_logs_result() -> void:
 	assert_gt(buttons.size(), 1, "at least one home listed")
 	assert_eq((buttons[-1] as Button).text, "Cancel")
 	(buttons[0] as Button).pressed.emit()
-	assert_eq(state.life_log.size(), log_size + 1, "result logged")
+	assert_gt(state.life_log.size(), log_size, "result logged")
+	assert_string_contains(String(state.life_log[log_size]["text"]), "I bought")
+	# The rest are milestones this purchase earned (e.g. owning a home outright before 45).
+	for entry: Dictionary in state.life_log.slice(log_size + 1):
+		assert_string_contains(String(entry["text"]), "Milestone:")
 	assert_not_null(state.home, "home bought")
 	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "net worth")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
@@ -236,6 +246,70 @@ func test_obituary_scrolls_long_summaries() -> void:
 	assert_is(details.get_parent(), ScrollContainer)
 	var screen_bottom := obituary.get_viewport_rect().end.y
 	assert_lte(button.get_global_rect().end.y, screen_bottom, "the button stays on screen")
+
+
+func test_prestige_screen_buys_a_node() -> void:
+	ProfileManager.profile.pp = 5
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	assert_string_contains((_screen(main).get_node("%PrestigeButton") as Button).text, "5 PP")
+	_press(_screen(main), "PrestigeButton")
+	var screen := _screen(main) as PrestigeScreen
+	assert_not_null(screen)
+	assert_eq((screen.get_node("%Balance") as Label).text, "5 PP")
+	assert_gt((screen.get_node("%MilestoneList") as Node).get_child_count(), 30)
+	var node := screen.get_node("%TreeList").find_child("body_sturdy", true, false) as Button
+	assert_false(node.disabled, "affordable tier 1 node")
+	var locked := screen.get_node("%TreeList").find_child("body_athlete", true, false) as Button
+	assert_true(locked.disabled, "needs its prerequisite")
+	assert_string_contains(locked.text, "Requires Sturdy Genes")
+	node.pressed.emit()
+	(screen.get_node("%ConfirmDialog") as ConfirmationDialog).confirmed.emit()
+	assert_eq(ProfileManager.profile.unlocked, ["body_sturdy"] as Array[String])
+	assert_eq(ProfileManager.profile.pp, 3)
+	assert_eq((screen.get_node("%Balance") as Label).text, "3 PP")
+	assert_true(FileAccess.file_exists(TEST_PROFILE), "profile saved")
+	_press(screen, "ResetButton")
+	(screen.get_node("%ConfirmDialog") as ConfirmationDialog).confirmed.emit()
+	assert_true(ProfileManager.profile.unlocked.is_empty())
+	assert_eq(ProfileManager.profile.pp, 5, "refunded")
+	_press(screen, "BackButton")
+	assert_is(_screen(main), MainMenu)
+
+
+func test_pure_life_toggle_skips_bonuses() -> void:
+	ProfileManager.profile.unlocked.assign(["body_sturdy"])
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var toggle := _screen(main).get_node("%PureLifeToggle") as CheckButton
+	toggle.button_pressed = true
+	assert_true(ProfileManager.profile.pure_life)
+	_start_life_without_pending(main)
+	assert_true(GameManager.session.state.pure_life)
+	assert_true(GameManager.session.state.bonuses.is_empty())
+	ProfileManager.set_pure_life(false)
+	GameManager.new_life(5)
+	assert_false(GameManager.session.state.bonuses.is_empty(), "tree bonuses applied")
+
+
+func test_milestone_shows_toast_and_obituary_entry() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.player.money = 2_000_000
+	_refresh_money(life)
+	life.money_action_selected.emit("buy_home")
+	(_modal_buttons(life)[0] as Button).pressed.emit()
+	var toast := life.get_node("%Toast") as Control
+	assert_true(toast.visible)
+	assert_string_contains((life.get_node("%ToastLabel") as Label).text, "Milestone:")
+	assert_false(state.milestones_this_life.is_empty())
+	assert_eq(ProfileManager.profile.pp, state.milestones_this_life.reduce(
+			func(total: int, m: Dictionary) -> int: return total + int(m["reward"]), 0))
+	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
+	obituary.show_summary(GameManager.summary())
+	var text := (obituary.get_node("%Details") as Label).text
+	assert_string_contains(text, "Milestones: +")
+	assert_string_contains(text, String(state.milestones_this_life[0]["name"]))
 
 
 func _screen(main: Control) -> Control:

@@ -1,0 +1,101 @@
+{
+	"tier_costs": [2, 4, 8, 14],
+	"branches": [
+		{
+			"id": "body",
+			"name": "Body",
+			"nodes": [
+				{"id": "body_sturdy", "name": "Sturdy Genes", "tier": 1, "requires": [],
+					"effects": {"potential": {"strength": 5, "endurance": 5}},
+					"description": "+5 Strength and Endurance potential. Your ancestors carried things."},
+				{"id": "body_nimble", "name": "Nimble Feet", "tier": 1, "requires": [],
+					"effects": {"potential": {"agility": 5}, "start_stat": {"health": 5}},
+					"description": "+5 Agility potential and +5 starting Health."},
+				{"id": "body_athlete", "name": "Athletic Lineage", "tier": 2, "requires": ["body_sturdy"],
+					"effects": {"potential": {"strength": 5, "agility": 5, "endurance": 5}},
+					"description": "+5 Strength, Agility and Endurance potential. Gym teachers weep with joy."},
+				{"id": "body_good_knees", "name": "Good Knees", "tier": 2, "requires": ["body_nimble"],
+					"effects": {"physical_decline": 0.25},
+					"description": "Physical attributes decline 25% slower with age."},
+				{"id": "body_ageless", "name": "Ageless", "tier": 3, "requires": ["body_athlete", "body_good_knees"],
+					"effects": {"physical_decline": 0.25, "longevity": 0.15, "start_stat": {"health": 5}},
+					"description": "Another 25% slower physical decline, 15% lower chance of dying of old age, +5 starting Health."},
+				{"id": "body_iron", "name": "Iron Constitution", "tier": 4, "capstone": true, "requires": ["body_ageless"],
+					"effects": {"longevity": 0.25, "potential": {"strength": 5, "agility": 5, "endurance": 5}},
+					"description": "25% lower chance of dying of old age and +5 to every physical potential. Death has to book an appointment."}
+			]
+		},
+		{
+			"id": "mind",
+			"name": "Mind",
+			"nodes": [
+				{"id": "mind_curious", "name": "Curious Kid", "tier": 1, "requires": [],
+					"effects": {"potential": {"logic": 5, "perception": 5}},
+					"description": "+5 Logic and Perception potential. Asks \"why?\" professionally."},
+				{"id": "mind_doodler", "name": "Doodler", "tier": 1, "requires": [],
+					"effects": {"potential": {"creativity": 5}, "start_stat": {"smarts": 5}},
+					"description": "+5 Creativity potential and +5 starting Smarts."},
+				{"id": "mind_bookworm", "name": "Bookworm", "tier": 2, "requires": ["mind_curious"],
+					"effects": {"xp_bonus": {"study": 0.1}, "grades": 5},
+					"description": "+10% attribute XP from studying and +5 to yearly grade targets."},
+				{"id": "mind_second_chance", "name": "Second Chances", "tier": 2, "requires": ["mind_doodler"],
+					"effects": {"extra_repeats": 1, "potential": {"logic": 5, "creativity": 5, "perception": 5}},
+					"description": "One more try at a failed final year, and +5 to every mental potential."},
+				{"id": "mind_scholar", "name": "Scholar", "tier": 3, "requires": ["mind_bookworm", "mind_second_chance"],
+					"effects": {"xp_bonus": {"study": 0.1, "all": 0.1}, "grades": 5, "extra_repeats": 1},
+					"description": "+10% study XP, +10% XP from everything, +5 grades and another final-year retry."},
+				{"id": "mind_prodigy", "name": "Prodigy", "tier": 4, "capstone": true, "requires": ["mind_scholar"],
+					"effects": {"prodigy": true, "potential": {"logic": 5, "creativity": 5, "perception": 5}},
+					"description": "One mental attribute starts at 50 with at least 90 potential. Your parents will be insufferable about it."}
+			]
+		},
+		{
+			"id": "social",
+			"name": "Social",
+			"nodes": [
+				{"id": "social_smile", "name": "Winning Smile", "tier": 1, "requires": [],
+					"effects": {"potential": {"charisma": 5}, "start_stat": {"looks": 5}},
+					"description": "+5 Charisma potential and +5 starting Looks."},
+				{"id": "social_stubborn", "name": "Stubborn Streak", "tier": 1, "requires": [],
+					"effects": {"potential": {"willpower": 5}, "start_stat": {"happiness": 5}},
+					"description": "+5 Willpower potential and +5 starting Happiness."},
+				{"id": "social_handshake", "name": "Firm Handshake", "tier": 2, "requires": ["social_smile"],
+					"effects": {"first_impression": 10},
+					"description": "New friends and partners start 10 points closer."},
+				{"id": "social_in_touch", "name": "Keeps in Touch", "tier": 2, "requires": ["social_stubborn"],
+					"effects": {"decay": 0.25},
+					"description": "Relationships fade 25% slower. You remember birthdays without a reminder."},
+				{"id": "social_networker", "name": "Networker", "tier": 3, "requires": ["social_handshake", "social_in_touch"],
+					"effects": {"xp_bonus": {"work": 0.1}, "decay": 0.25, "first_impression": 5, "potential": {"charisma": 5, "willpower": 5}},
+					"description": "+10% work XP, relationships fade another 25% slower, +5 first impressions, +5 Charisma and Willpower potential."},
+				{"id": "social_magnetic", "name": "Magnetic Personality", "tier": 4, "capstone": true, "requires": ["social_networker"],
+					"effects": {"trait_slots": 1, "potential": {"charisma": 5, "willpower": 5}, "start_stat": {"happiness": 10}},
+					"description": "One extra personality trait, +5 Charisma and Willpower potential, +10 starting Happiness."}
+			]
+		},
+		{
+			"id": "fortune",
+			"name": "Fortune",
+			"nodes": [
+				{"id": "fortune_grandma", "name": "Generous Grandma", "tier": 1, "requires": [],
+					"effects": {"trust_fund": 10000},
+					"description": "$10,000 on your 18th birthday, in a card that smells of lavender."},
+				{"id": "fortune_accountant", "name": "Creative Accountant", "tier": 1, "requires": [],
+					"effects": {"tax_cut": 0.02},
+					"description": "Pay 2% less tax. Perfectly legal. Probably."},
+				{"id": "fortune_instincts", "name": "Market Instincts", "tier": 2, "requires": ["fortune_grandma"],
+					"effects": {"investment_return": 0.005},
+					"description": "+0.5% yearly return on every investment."},
+				{"id": "fortune_golf_buddy", "name": "Banker's Golf Buddy", "tier": 2, "requires": ["fortune_accountant"],
+					"effects": {"loan_rate_cut": 0.005, "tax_cut": 0.01},
+					"description": "Loans cost 0.5% less a year, and another 1% off taxes."},
+				{"id": "fortune_insider", "name": "Friends in High Places", "tier": 3, "requires": ["fortune_instincts", "fortune_golf_buddy"],
+					"effects": {"investment_return": 0.005, "loan_rate_cut": 0.005, "tax_cut": 0.02, "trust_fund": 20000},
+					"description": "+0.5% investment returns, 0.5% cheaper loans, 2% less tax and $20,000 more at 18."},
+				{"id": "fortune_old_money", "name": "Old Money", "tier": 4, "capstone": true, "requires": ["fortune_insider"],
+					"effects": {"trust_fund": 70000, "xp_bonus": {"work": 0.1}},
+					"description": "$70,000 more at 18 and +10% work XP. You summer. It's a verb now."}
+			]
+		}
+	]
+}

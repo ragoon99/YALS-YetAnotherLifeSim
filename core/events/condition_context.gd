@@ -3,6 +3,9 @@ extends RefCounted
 ## Functions callable from condition expressions. Keep names short and readable for writers.
 ## Unknown stat/attribute keys return 0 instead of crashing (the linter reports them).
 
+## Lives finished on this account; set by Milestones (0 for events).
+var lives: int = 0
+
 var _state: GameState
 
 
@@ -122,3 +125,49 @@ func has_investments() -> bool:
 
 func has_mortgage() -> bool:
 	return _state.home != null and _state.home.mortgage > 0
+
+
+## Highest net worth reached in this life (updated each year).
+func peak_net_worth() -> int:
+	return maxi(_state.peak_net_worth, net_worth())
+
+
+## The player's highest attribute value.
+func max_attr() -> int:
+	var best := 0
+	for key: String in LifeConst.ATTRIBUTES:
+		best = maxi(best, _state.player.get_attr(key))
+	return best
+
+
+## How many attributes are at n or above.
+func attrs_at_least(n: int) -> int:
+	var count := 0
+	for key: String in LifeConst.ATTRIBUTES:
+		if _state.player.get_attr(key) >= n:
+			count += 1
+	return count
+
+
+## Living children with closeness of at least n.
+func kids_close(n: int) -> int:
+	var close := _state.living(["child"]).filter(
+			func(r: Relationship) -> bool: return r.closeness >= n)
+	return close.size()
+
+
+## True when the player's job is at its career's top level.
+func top_of_career() -> bool:
+	var job := _state.job
+	if job == null or _state.careers == null:
+		return false
+	return job.level >= _state.careers.level_count(job.career_id)
+
+
+func lives_played() -> int:
+	return lives
+
+
+## Graduated a university or grad degree with grades of 85+.
+func honors() -> bool:
+	return has_flag("honors")

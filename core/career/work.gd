@@ -274,7 +274,8 @@ static func _study(state: GameState, careers: Careers) -> String:
 	var e := state.education
 	e.studied_this_year = true
 	for attr: String in EducationSystem.study_attrs(careers, e):
-		Attributes.add_xp(state.player, attr, STUDY_XP)
+		var xp := STUDY_XP * Bonuses.xp_multiplier(state.bonuses, "study")
+		Attributes.add_xp(state.player, attr, xp)
 	return TextFormat.line("I studied like my future depended on it. Apparently it does.")
 
 

@@ -49,6 +49,7 @@ func age_up() -> Array[String]:
 	assert(not has_pending(), "resolve pending events before aging up")
 	var auto_texts: Array[String] = []
 	time.advance(state)
+	state.peak_net_worth = maxi(state.peak_net_worth, net_worth())
 	if is_over():
 		return auto_texts
 	var count := maxi(state.rng.weighted_index(events_per_year_weights), 0)

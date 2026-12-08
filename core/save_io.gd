@@ -4,28 +4,39 @@ extends RefCounted
 
 
 static func save(state: GameState, path: String) -> Error:
+	return write_json(state.to_dict(), path)
+
+
+## Writes data to a temp file then renames it, so a crash mid-write can't corrupt the file.
+static func write_json(data: Dictionary, path: String) -> Error:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	# Write to a temp file then rename, so a crash mid-write can't corrupt the save.
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
 	# full_precision keeps XP fractions exact, so a loaded life plays out like an unsaved one.
-	f.store_string(JSON.stringify(state.to_dict(), "\t", true, true))
+	f.store_string(JSON.stringify(data, "\t", true, true))
 	f.close()
 	return DirAccess.rename_absolute(tmp, path)
 
 
-## Returns null if the file is missing, unreadable, or from a newer version.
-static func load_state(path: String) -> GameState:
+## Parsed JSON object from path, or null if the file is missing or not a JSON object.
+static func read_json(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
 		return null
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(path)) != OK \
 			or typeof(json.data) != TYPE_DICTIONARY:
-		push_error("SaveIO: corrupt save at %s (%s)" % [path, json.get_error_message()])
+		push_error("SaveIO: corrupt file at %s (%s)" % [path, json.get_error_message()])
 		return null
-	var data: Variant = json.data
+	return json.data
+
+
+## Returns null if the file is missing, unreadable, or from a newer version.
+static func load_state(path: String) -> GameState:
+	var data: Variant = read_json(path)
+	if data == null:
+		return null
 	data = migrate(data)
 	if data == null:
 		return null
@@ -78,6 +89,13 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 				"items": [], "will": {}, "bankrupt_years": 0,
 				"market": {"housing": Finances.MARKET_START},
 			}
+			return data
+		4:
+			# v5: prestige. Lives started before the skill tree have no bonuses.
+			data["bonuses"] = {}
+			data["pure_life"] = false
+			data["milestones_this_life"] = []
+			data["peak_net_worth"] = 0
 			return data
 	return null
 

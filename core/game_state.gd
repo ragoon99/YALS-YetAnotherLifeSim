@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
@@ -26,6 +26,13 @@ var applications: Array[String] = []
 var home: Home = null  # null = with parents or couch surfing (see FinanceSystem.living_situation)
 var cars: Array[Car] = []
 var finances: Finances = Finances.new()
+## Skill tree effects for this life, copied from the profile at birth (see Bonuses).
+## Empty in Pure Life.
+var bonuses: Dictionary = {}
+var pure_life: bool = false
+## Milestones earned during this life: {"id", "rank", "name", "reward", "tier"}.
+var milestones_this_life: Array[Dictionary] = []
+var peak_net_worth: int = 0
 ## Career/major data for text placeholders. Runtime only (set by LifeSession), not saved.
 var careers: Careers = null
 ## Asset catalog for text placeholders, conditions and net worth. Runtime only, not saved.
@@ -90,6 +97,10 @@ func to_dict() -> Dictionary:
 		"home": home.to_dict() if home != null else null,
 		"cars": cars.map(func(c: Car) -> Dictionary: return c.to_dict()),
 		"finances": finances.to_dict(),
+		"bonuses": bonuses.duplicate(true),
+		"pure_life": pure_life,
+		"milestones_this_life": milestones_this_life.duplicate(true),
+		"peak_net_worth": peak_net_worth,
 	}
 
 
@@ -125,4 +136,17 @@ static func from_dict(d: Dictionary) -> GameState:
 	for c: Dictionary in saved_cars:
 		s.cars.append(Car.from_dict(c))
 	s.finances = Finances.from_dict(d.get("finances", {}))
+	var saved_bonuses: Dictionary = d.get("bonuses", {})
+	s.bonuses = saved_bonuses.duplicate(true)
+	s.pure_life = bool(d.get("pure_life", false))
+	var saved_milestones: Array = d.get("milestones_this_life", [])
+	for m: Dictionary in saved_milestones:
+		s.milestones_this_life.append({
+			"id": String(m.get("id", "")),
+			"rank": int(m.get("rank", 1)),
+			"name": String(m.get("name", "")),
+			"reward": int(m.get("reward", 0)),
+			"tier": String(m.get("tier", "")),
+		})
+	s.peak_net_worth = int(d.get("peak_net_worth", 0))
 	return s

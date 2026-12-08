@@ -291,10 +291,10 @@
 			"weight": 4,
 			"text": "A great-aunt I met once at a wedding left me money in her will. The will also mentions her eleven cats.",
 			"choices": [
-				{"label": "Take the money and the cats", "text": "I am now richer and covered in fur. Great-aunt Petunia, you magnificent schemer.", "effects": [{"money": [8000, 38000]}, {"stat": "happiness", "add": 6}]},
+				{"label": "Take the money and the cats", "text": "I am now richer and covered in fur. Great-aunt Petunia, you magnificent schemer.", "effects": [{"money": [8000, 38000]}, {"stat": "happiness", "add": 6}, {"flag": "inherited"}]},
 				{"label": "Take the money, find the cats new homes", "check": {"attr": "charisma", "dc": 40},
-					"success": {"text": "I found all eleven cats lovely homes. Petunia would be proud, probably.", "effects": [{"money": [10000, 40000]}, {"stat": "happiness", "add": 8}]},
-					"fail": {"text": "Nobody wanted the cats. I hired a cat placement agency. It was not cheap.", "effects": [{"money": [5000, 30000]}, {"stat": "happiness", "add": 3}]}}
+					"success": {"text": "I found all eleven cats lovely homes. Petunia would be proud, probably.", "effects": [{"money": [10000, 40000]}, {"stat": "happiness", "add": 8}, {"flag": "inherited"}]},
+					"fail": {"text": "Nobody wanted the cats. I hired a cat placement agency. It was not cheap.", "effects": [{"money": [5000, 30000]}, {"stat": "happiness", "add": 3}, {"flag": "inherited"}]}}
 			]
 		},
 		{

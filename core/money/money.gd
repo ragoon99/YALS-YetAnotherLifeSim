@@ -95,6 +95,7 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 		return out
 	var f := state.finances
 	var money := state.player.money
+	var cut := FinanceSystem.rate_cut(state)
 	match action_id:
 		"rent_home":
 			var budget := maxi(money, 0) + FinanceSystem.net_income(state)
@@ -118,7 +119,7 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 					var label := TextFormat.line("%s · %s down, then %s a year") % [
 						name,
 						TextFormat.money(FinanceSystem.mortgage_down_payment(price)),
-						TextFormat.money(FinanceSystem.mortgage_quote(price, f.credit_score)),
+						TextFormat.money(FinanceSystem.mortgage_quote(price, f.credit_score, cut)),
 					]
 					out.append(_option("buy:%s:mortgage" % def["id"], label))
 		"sell_home":
@@ -149,7 +150,7 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 					var label := TextFormat.line("%s · %s down, then %s a year") % [
 						name,
 						TextFormat.money(FinanceSystem.car_down_payment(price)),
-						TextFormat.money(FinanceSystem.car_loan_quote(price, f.credit_score)),
+						TextFormat.money(FinanceSystem.car_loan_quote(price, f.credit_score, cut)),
 					]
 					out.append(_option("car:%s:loan" % def["id"], label))
 		"sell_car":
@@ -265,8 +266,11 @@ static func prompt(state: GameState, assets: Assets, action_id: String) -> Strin
 			if empty:
 				return TextFormat.line(
 						"I need 20% down and an income that can carry the mortgage. I have neither.")
+			var rate := FinanceSystem.loan_rate(f.credit_score, FinanceSystem.rate_cut(state))
 			return TextFormat.line("With my credit score of %d, the bank offers %.1f%% a year.") % [
-					f.credit_score, FinanceSystem.loan_rate(f.credit_score) * 100.0]
+				f.credit_score,
+				rate * 100.0,
+			]
 		"sell_home":
 			if not _owns_home(state):
 				return ""

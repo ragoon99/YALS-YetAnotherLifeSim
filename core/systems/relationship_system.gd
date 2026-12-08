@@ -25,7 +25,8 @@ func on_year(state: GameState) -> void:
 		r.interactions_this_year = 0
 		_age_person(state, r)
 		if r.is_alive():
-			r.add_closeness(-int(DECAY.get(r.kind, 2)))
+			var decay := int(DECAY.get(r.kind, 2)) * (1.0 - Bonuses.number(state.bonuses, "decay"))
+			r.add_closeness(-roundi(decay))
 	_drop_faded_friends(state)
 	_maybe_partner_leaves(state)
 	_maybe_affair_discovered(state)

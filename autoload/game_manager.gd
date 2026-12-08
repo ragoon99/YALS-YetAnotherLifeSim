@@ -1,6 +1,10 @@
 extends Node
 ## Global service: owns the game data and the current life, and saves after every change.
 ## Screens never call this directly; ui/main.gd does ("call down, signal up").
+## Checks milestones (through ProfileManager) after every change to the life.
+
+## Milestones earned by the last change: [{"id", "rank", "name", "reward", "tier"}].
+signal milestones_earned(earned: Array[Dictionary])
 
 const DEFAULT_SAVE_PATH := "user://saves/current.json"
 
@@ -12,6 +16,8 @@ var _events := EventEngine.new()
 var _interactions := Interactions.new()
 var _careers := Careers.new()
 var _assets := Assets.new()
+# The end-of-life milestone check runs once per life.
+var _final_check_done := false
 
 
 func _ready() -> void:
@@ -31,7 +37,11 @@ func new_life(seed_value: int = -1, options: Dictionary = {}) -> void:
 	if seed_value < 0:
 		seed_value = randi()
 	var birth_year := Time.get_date_dict_from_system()["year"] as int
-	session = _make_session(_generator.create(seed_value, birth_year, options))
+	var life_options := options.duplicate()
+	life_options["bonuses"] = ProfileManager.bonuses_for_new_life()
+	life_options["pure_life"] = ProfileManager.profile.pure_life
+	session = _make_session(_generator.create(seed_value, birth_year, life_options))
+	_final_check_done = false
 	_save()
 
 
@@ -40,6 +50,7 @@ func continue_life() -> bool:
 	if state == null:
 		return false
 	session = _make_session(state)
+	_final_check_done = false
 	return true
 
 
@@ -80,7 +91,9 @@ func do_money_option(option_id: String) -> String:
 
 
 func summary() -> Dictionary:
-	return LifeSummary.build(session.state)
+	var out := LifeSummary.build(session.state)
+	out["currency_short"] = ProfileManager.currency_short()
+	return out
 
 
 func _make_session(state: GameState) -> LifeSession:
@@ -89,9 +102,22 @@ func _make_session(state: GameState) -> LifeSession:
 
 # A finished life has nothing to continue, so its save is removed.
 func _save() -> void:
+	_check_milestones()
 	if session.is_over():
 		DirAccess.remove_absolute(save_path)
 		return
 	var err := SaveIO.save(session.state, save_path)
 	if err != OK:
 		push_error("GameManager: save failed (%s)" % error_string(err))
+
+
+func _check_milestones() -> void:
+	if _final_check_done:
+		return
+	var moment := "year"
+	if session.is_over():
+		moment = "death"
+		_final_check_done = true
+	var earned := ProfileManager.check_milestones(session.state, moment)
+	if not earned.is_empty():
+		milestones_earned.emit(earned)

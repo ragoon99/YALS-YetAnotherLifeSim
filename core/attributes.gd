@@ -49,7 +49,8 @@ static func add_xp(c: LifeCharacter, attr: String, amount: float) -> void:
 
 
 ## Natural yearly change: childhood development, then age-related decline.
-static func yearly_drift(c: LifeCharacter) -> void:
+## decline scales physical age-related loss (1.0 = normal).
+static func yearly_drift(c: LifeCharacter, decline: float = 1.0) -> void:
 	for attr: String in LifeConst.ATTRIBUTES:
 		var value := c.get_attr(attr)
 		if c.age <= ADULT_AGE:
@@ -57,7 +58,7 @@ static func yearly_drift(c: LifeCharacter) -> void:
 			if value < target:
 				_add_progress(c, attr, (target - value) * CHILD_GROWTH_RATE)
 		elif attr in PHYSICAL and c.age > 35:
-			_add_progress(c, attr, -value * _physical_decline_rate(c.age))
+			_add_progress(c, attr, -value * _physical_decline_rate(c.age) * decline)
 		elif attr in MENTAL and c.age > 65:
 			_add_progress(c, attr, -(0.5 if c.age <= 80 else 1.0))
 

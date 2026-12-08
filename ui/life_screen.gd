@@ -10,6 +10,9 @@ signal activity_selected(activity_id: String)
 signal work_action_selected(action_id: String)
 signal money_action_selected(action_id: String)
 
+const TOAST_SECONDS := 2.5
+
+var _toast_tween: Tween
 var _bars: Dictionary = {}  # stat/attribute key -> {"label": Label, "bar": ProgressBar}
 var _rendered_entries := 0
 var _last_feed_age := -1
@@ -26,6 +29,8 @@ var _net_worth := 0
 @onready var _age_up: Button = %AgeUpButton
 @onready var _attributes_toggle: Button = %AttributesToggle
 @onready var _modal: EventModal = %EventModal
+@onready var _toast: Control = %Toast
+@onready var _toast_label: Label = %ToastLabel
 @onready var _people: PeoplePage = %PeoplePage
 @onready var _work: WorkPage = %WorkPage
 @onready var _money: MoneyPage = %MoneyPage
@@ -52,6 +57,17 @@ func _ready() -> void:
 		_tabs[i].pressed.connect(show_tab.bind(i))
 	show_tab(0)
 	_modal.hide()
+
+
+## Brief non-blocking message at the top (e.g. milestones earned).
+func show_toast(text: String) -> void:
+	_toast_label.text = text
+	_toast.show()
+	if _toast_tween != null:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(TOAST_SECONDS)
+	_toast_tween.tween_callback(_toast.hide)
 
 
 func show_tab(index: int) -> void:

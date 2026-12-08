@@ -45,3 +45,15 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 text = "Continue"
+
+[node name="PrestigeButton" type="Button" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+text = "Prestige"
+
+[node name="PureLifeToggle" type="CheckButton" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+text = "Pure Life (no skill tree bonuses)"

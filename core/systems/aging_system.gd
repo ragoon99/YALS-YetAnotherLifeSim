@@ -13,16 +13,18 @@ const FRAIL_HEALTH := 30
 
 func on_year(state: GameState) -> void:
 	var p := state.player
-	age_body(p, state.rng)
+	var decline := 1.0 - Bonuses.number(state.bonuses, "physical_decline")
+	age_body(p, state.rng, decline)
 	_drift_happiness(p)
-	if rolls_death(p, state.rng):
+	if rolls_death(p, state.rng, 1.0 - Bonuses.number(state.bonuses, "longevity")):
 		p.alive = false
 		p.flags["death_cause"] = death_cause(p)
 
 
 ## Attribute drift and health change for one year. Does not change age.
-static func age_body(c: LifeCharacter, rng: LifeRng) -> void:
-	Attributes.yearly_drift(c)
+## decline scales age-related physical attribute loss (player bonuses; 1.0 = normal).
+static func age_body(c: LifeCharacter, rng: LifeRng, decline: float = 1.0) -> void:
+	Attributes.yearly_drift(c, decline)
 	if c.age < 50:
 		if c.get_stat("health") < 80 and rng.chance(0.5):
 			c.add_stat("health", 1)
@@ -35,18 +37,19 @@ static func age_body(c: LifeCharacter, rng: LifeRng) -> void:
 	c.add_stat("health", -whole)
 
 
-static func death_chance(c: LifeCharacter) -> float:
+## aging scales the age-related part of the chance (player bonuses; 1.0 = normal).
+static func death_chance(c: LifeCharacter, aging: float = 1.0) -> float:
 	var chance := MIN_MORTALITY
 	if c.age >= 30:
-		chance = maxf(chance, BASE_MORTALITY * exp(MORTALITY_GROWTH * (c.age - 30)))
+		chance = maxf(chance, BASE_MORTALITY * exp(MORTALITY_GROWTH * (c.age - 30)) * aging)
 	var health := c.get_stat("health")
 	if health < FRAIL_HEALTH:
 		chance *= 1.0 + (FRAIL_HEALTH - health) / 10.0  # up to 4x at 0 health
 	return minf(chance, MAX_MORTALITY)
 
 
-static func rolls_death(c: LifeCharacter, rng: LifeRng) -> bool:
-	return c.get_stat("health") <= 0 or rng.chance(death_chance(c))
+static func rolls_death(c: LifeCharacter, rng: LifeRng, aging: float = 1.0) -> bool:
+	return c.get_stat("health") <= 0 or rng.chance(death_chance(c, aging))
 
 
 static func death_cause(c: LifeCharacter) -> String:

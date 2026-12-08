@@ -7,6 +7,8 @@ const SECONDARY_AGE := 12
 const SECONDARY_END_AGE := 18
 const DIPLOMA_GRADES := 35
 const PASS_GRADES := 50
+## Graduating a degree with grades at or above this sets the "honors" flag.
+const HONORS_GRADES := 85
 const BACHELOR_YEARS := 4
 ## Failed final years allowed before the school expels the student.
 const MAX_REPEATS := 2
@@ -38,7 +40,8 @@ func on_year(state: GameState) -> void:
 static func grade_target(state: GameState) -> int:
 	var p := state.player
 	var target := 0.6 * p.get_stat("smarts") + 0.4 * p.get_attr("logic")
-	return roundi(target) + (STUDY_BONUS if state.education.studied_this_year else 0)
+	var bonus := Bonuses.whole(state.bonuses, "grades")
+	return roundi(target) + bonus + (STUDY_BONUS if state.education.studied_this_year else 0)
 
 
 static func next_grades(state: GameState) -> int:
@@ -63,7 +66,8 @@ func _finish_school_year(state: GameState) -> void:
 	e.years_in_stage += 1
 	if e.stage in ["university", "grad_school"]:
 		for attr: String in study_attrs(careers, e):
-			Attributes.add_xp(state.player, attr, YEARLY_STUDY_XP)
+			var xp := YEARLY_STUDY_XP * Bonuses.xp_multiplier(state.bonuses, "study")
+			Attributes.add_xp(state.player, attr, xp)
 	e.studied_this_year = false
 	match e.stage:
 		"primary":
@@ -106,7 +110,7 @@ func _advance_degree(state: GameState, years: int, degree: String, tuition: int)
 		state.debt += tuition
 		return
 	if e.grades < PASS_GRADES:
-		if e.years_in_stage - years >= MAX_REPEATS:
+		if e.years_in_stage - years >= MAX_REPEATS + Bonuses.whole(state.bonuses, "extra_repeats"):
 			_expel(state)
 			return
 		state.debt += tuition
@@ -115,6 +119,8 @@ func _advance_degree(state: GameState, years: int, degree: String, tuition: int)
 				"I failed my final year and have to repeat it. Tuition, however, did not fail."))
 		return
 	e.add_degree(degree)
+	if e.grades >= HONORS_GRADES:
+		state.player.flags["honors"] = true
 	e.stage = ""
 	e.program = ""
 	e.years_in_stage = 0

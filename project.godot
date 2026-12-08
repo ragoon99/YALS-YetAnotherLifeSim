@@ -16,6 +16,7 @@ config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]
 
+ProfileManager="*res://autoload/profile_manager.gd"
 GameManager="*res://autoload/game_manager.gd"
 
 [debug]

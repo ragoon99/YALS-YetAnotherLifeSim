@@ -41,6 +41,8 @@ const FORECLOSE_MISSED := 3
 const BANKRUPT_CREDIT := 450
 const BANKRUPT_YEARS := 7
 const BANKRUPT_KEEP_INVESTMENTS := 10000
+## Lowest loan rate after a "loan_rate_cut" bonus.
+const MIN_RATE_WITH_CUT := 0.01
 
 var assets: Assets
 
@@ -54,7 +56,8 @@ func on_year(state: GameState) -> void:
 	var f := state.finances
 	if f.bankrupt_years > 0:
 		f.bankrupt_years -= 1
-	var net := net_salary(state.job.salary) if state.job != null else 0
+	_pay_trust_fund(state)
+	var net := net_salary(state.job.salary, tax_cut(state)) if state.job != null else 0
 	var income := net_income(state)
 	p.money += income
 	p.money -= yearly_expenses(state, assets)
@@ -80,13 +83,14 @@ func on_year(state: GameState) -> void:
 	_miss_payment(state, income)
 
 
-static func net_salary(gross: int) -> int:
-	return roundi(gross * (1.0 - TAX_RATE))
+## tax_cut comes from the "tax_cut" bonus (see tax_cut()).
+static func net_salary(gross: int, cut: float = 0.0) -> int:
+	return roundi(gross * (1.0 - (TAX_RATE - cut)))
 
 
 ## Net salary plus pension.
 static func net_income(state: GameState) -> int:
-	var net := net_salary(state.job.salary) if state.job != null else 0
+	var net := net_salary(state.job.salary, tax_cut(state)) if state.job != null else 0
 	return net + (state.pension if state.retired else 0)
 
 
@@ -150,14 +154,24 @@ static func has_loans(state: GameState) -> bool:
 	return state.cars.any(func(c: Car) -> bool: return c.loan > 0)
 
 
-## Yearly mortgage rate for a credit score; car loans add CAR_RATE_EXTRA.
-static func loan_rate(credit_score: int) -> float:
+static func tax_cut(state: GameState) -> float:
+	return Bonuses.number(state.bonuses, "tax_cut")
+
+
+static func rate_cut(state: GameState) -> float:
+	return Bonuses.number(state.bonuses, "loan_rate_cut")
+
+
+## Yearly mortgage rate for a credit score, minus a "loan_rate_cut" bonus (see rate_cut());
+## car loans add CAR_RATE_EXTRA.
+static func loan_rate(credit_score: int, cut: float = 0.0) -> float:
 	var rate := BASE_RATE + (RATE_CREDIT_PIVOT - credit_score) / RATE_CREDIT_DIVISOR
-	return clampf(rate, MIN_RATE, MAX_RATE)
+	var clamped := clampf(rate, MIN_RATE, MAX_RATE)
+	return clamped if cut <= 0.0 else maxf(clamped - cut, MIN_RATE_WITH_CUT)
 
 
-static func car_loan_rate(credit_score: int) -> float:
-	return loan_rate(credit_score) + CAR_RATE_EXTRA
+static func car_loan_rate(credit_score: int, cut: float = 0.0) -> float:
+	return loan_rate(credit_score, cut) + CAR_RATE_EXTRA
 
 
 ## Annuity payment: P × r / (1 - (1 + r)^-n), rounded.
@@ -178,12 +192,14 @@ static func car_down_payment(price: int) -> int:
 
 
 ## First yearly payment of a new mortgage on a home at this price.
-static func mortgage_quote(price: int, credit_score: int) -> int:
-	return annuity(price - mortgage_down_payment(price), loan_rate(credit_score), MORTGAGE_YEARS)
+static func mortgage_quote(price: int, credit_score: int, cut: float = 0.0) -> int:
+	var principal := price - mortgage_down_payment(price)
+	return annuity(principal, loan_rate(credit_score, cut), MORTGAGE_YEARS)
 
 
-static func car_loan_quote(price: int, credit_score: int) -> int:
-	return annuity(price - car_down_payment(price), car_loan_rate(credit_score), CAR_LOAN_YEARS)
+static func car_loan_quote(price: int, credit_score: int, cut: float = 0.0) -> int:
+	var principal := price - car_down_payment(price)
+	return annuity(principal, car_loan_rate(credit_score, cut), CAR_LOAN_YEARS)
 
 
 ## Adult, no bankruptcy on record, and a good enough credit score.
@@ -194,7 +210,7 @@ static func can_borrow(state: GameState) -> bool:
 
 static func mortgage_eligible(state: GameState, price: int) -> bool:
 	return can_borrow(state) and state.player.money >= mortgage_down_payment(price) \
-			and mortgage_quote(price, state.finances.credit_score) \
+			and mortgage_quote(price, state.finances.credit_score, rate_cut(state)) \
 					<= net_income(state) * MAX_PAYMENT_SHARE
 
 
@@ -205,11 +221,12 @@ static func car_loan_eligible(state: GameState, price: int) -> bool:
 ## This year's mortgage and car loan payments.
 static func loan_payments_due(state: GameState) -> int:
 	var score := state.finances.credit_score
+	var cut := rate_cut(state)
 	var total := 0
 	if state.home != null:
-		total += _payment_due(state.home.mortgage, loan_rate(score), state.home.mortgage_years)
+		total += _payment_due(state.home.mortgage, loan_rate(score, cut), state.home.mortgage_years)
 	for car in state.cars:
-		total += _payment_due(car.loan, car_loan_rate(score), car.loan_years)
+		total += _payment_due(car.loan, car_loan_rate(score, cut), car.loan_years)
 	return total
 
 
@@ -258,26 +275,38 @@ func _apply_living_happiness(state: GameState) -> void:
 
 func _make_loan_payments(state: GameState) -> void:
 	var score := state.finances.credit_score
+	var cut := rate_cut(state)
 	var home := state.home
 	if home != null and home.mortgage > 0:
-		var rate := loan_rate(score)
+		var rate := loan_rate(score, cut)
 		var payment := _payment_due(home.mortgage, rate, home.mortgage_years)
 		home.mortgage += roundi(home.mortgage * rate) - payment
 		home.mortgage_years = maxi(0, home.mortgage_years - 1)
 	for car in state.cars:
 		if car.loan > 0:
-			var rate := car_loan_rate(score)
+			var rate := car_loan_rate(score, cut)
 			car.loan += roundi(car.loan * rate) - _payment_due(car.loan, rate, car.loan_years)
 			car.loan_years = maxi(0, car.loan_years - 1)
 
 
 func _add_unpaid_interest(state: GameState) -> void:
 	var score := state.finances.credit_score
+	var cut := rate_cut(state)
 	if state.home != null and state.home.mortgage > 0:
-		state.home.mortgage += roundi(state.home.mortgage * loan_rate(score))
+		state.home.mortgage += roundi(state.home.mortgage * loan_rate(score, cut))
 	for car in state.cars:
 		if car.loan > 0:
-			car.loan += roundi(car.loan * car_loan_rate(score))
+			car.loan += roundi(car.loan * car_loan_rate(score, cut))
+
+
+# "trust_fund" bonus: a one-time gift on turning 18.
+func _pay_trust_fund(state: GameState) -> void:
+	var fund := Bonuses.whole(state.bonuses, "trust_fund")
+	if fund <= 0 or state.player.age != ADULT_AGE:
+		return
+	state.player.money += fund
+	state.log_entry(TextFormat.line("A trust fund I didn't know about paid out %s. Thanks, ancestors.")
+			% TextFormat.money(fund))
 
 
 func _miss_payment(state: GameState, income: int) -> void:

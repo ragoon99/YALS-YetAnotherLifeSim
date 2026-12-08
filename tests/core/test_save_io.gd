@@ -28,7 +28,7 @@ func test_corrupt_file_returns_null() -> void:
 	f.store_string("{not json")
 	f.close()
 	assert_null(SaveIO.load_state(path))
-	assert_push_error("corrupt save")
+	assert_push_error("corrupt file")
 
 
 func test_newer_version_rejected() -> void:

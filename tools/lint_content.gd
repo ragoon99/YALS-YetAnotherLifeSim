@@ -8,6 +8,9 @@ const INTERACTIONS_PATH := "res://data/interactions.json"
 const CAREERS_PATH := "res://data/careers.json"
 const MAJORS_PATH := "res://data/majors.json"
 const ASSETS_PATH := "res://data/assets.json"
+const CONFIG_PATH := "res://data/config.json"
+const MILESTONES_PATH := "res://data/milestones.json"
+const SKILL_TREE_PATH := "res://data/skill_tree.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
 const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
@@ -24,6 +27,7 @@ func _init() -> void:
 	_lint_interactions()
 	_lint_careers(_lint_majors())
 	_lint_assets()
+	_lint_prestige()
 	_lint_traits()
 	_lint_names()
 	if _errors.is_empty():
@@ -336,6 +340,36 @@ func _lint_assets() -> void:
 	for category in Assets.CATEGORIES:
 		counts.append("%d %s" % [_array_or_empty(data.get(category)).size(), category])
 	print("lint_content: checked assets (%s)" % ", ".join(counts))
+
+
+func _lint_prestige() -> void:
+	var config := DataLoader.load_dict(CONFIG_PATH)
+	for key: String in ["currency_name", "currency_short"]:
+		if typeof(config.get(key)) != TYPE_STRING or String(config[key]).is_empty():
+			_err("config.json", "missing %s" % key)
+	var milestone_data := DataLoader.load_dict(MILESTONES_PATH)
+	for problem in Milestones.validate(milestone_data):
+		_err("milestones.json", problem)
+	# career('x') comparisons must name real careers.
+	var career_ids := {}
+	for c: Variant in _array_or_empty(DataLoader.load_dict(CAREERS_PATH).get("careers")):
+		if typeof(c) == TYPE_DICTIONARY:
+			career_ids[(c as Dictionary).get("id")] = true
+	var career_ref := RegEx.create_from_string("career\\(\\) == '([a-z_]+)'")
+	for m: Variant in _array_or_empty(milestone_data.get("milestones")):
+		for found in career_ref.search_all(JSON.stringify(m)):
+			if not career_ids.has(found.get_string(1)):
+				_err("milestones.json", "unknown career '%s'" % found.get_string(1))
+	var tree_data := DataLoader.load_dict(SKILL_TREE_PATH)
+	for problem in SkillTree.validate(tree_data):
+		_err("skill_tree.json", problem)
+	var tree := SkillTree.new()
+	tree.set_data(tree_data)
+	print("lint_content: checked %d milestones, %d skill nodes (%d points in total)" % [
+		_array_or_empty(milestone_data.get("milestones")).size(),
+		tree.node_ids().size(),
+		tree.total_cost(),
+	])
 
 
 func _lint_traits() -> void:

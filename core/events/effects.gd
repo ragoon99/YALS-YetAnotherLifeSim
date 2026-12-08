@@ -64,7 +64,8 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 		"attr":
 			p.add_attr(effect["attr"], int(effect.get("add", 0)))
 		"xp":
-			Attributes.add_xp(p, effect["xp"], float(effect.get("amount", 0)))
+			var xp := float(effect.get("amount", 0)) * Bonuses.xp_multiplier(state.bonuses)
+			Attributes.add_xp(p, effect["xp"], xp)
 		"money":
 			p.money += _amount(state, effect["money"])
 		"flag":

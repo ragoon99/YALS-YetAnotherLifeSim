@@ -31,7 +31,7 @@ func test_v3_save_migrates_to_v4() -> void:
 		d.erase(key)
 	d["version"] = 3
 	var data: Dictionary = SaveIO.migrate(d)
-	assert_eq(data["version"], 4)
+	assert_eq(data["version"], GameState.SAVE_VERSION)
 	var migrated := GameState.from_dict(data)
 	assert_null(migrated.home)
 	assert_true(migrated.cars.is_empty())

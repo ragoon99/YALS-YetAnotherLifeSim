@@ -3,6 +3,10 @@ extends SceneTree
 ## routines (see _social_turn, _work_turn, _money_turn), and prints balance statistics.
 ## Run: godot --headless --path . -s tools/simulate.gd -- --lives 1000 --seed 1
 ## Optional: --assets <path> to use another assets file (default res://data/assets.json).
+## Prestige: milestones are checked with a fresh profile per life (per-milestone earn rates).
+## --max-tree plays every life with the whole skill tree unlocked. --profile-run plays all lives
+## on one profile that buys the cheapest available node after each life, to see how many
+## lives the full tree takes.
 
 const MAX_AGE := 130
 
@@ -22,6 +26,14 @@ func _init() -> void:
 	careers.load_files("res://data/careers.json", "res://data/majors.json")
 	var assets := Assets.new()
 	assets.load_file(String(args.get("assets", "res://data/assets.json")))
+	var milestones := Milestones.new()
+	milestones.load_file("res://data/milestones.json")
+	var tree := SkillTree.new()
+	tree.load_file("res://data/skill_tree.json")
+	var max_tree := args.has("max-tree")
+	var profile_run := args.has("profile-run")
+	var shared_profile := Profile.new()
+	var tree_done_at := 0  # life number when the profile run owned every node
 
 	var ages: Array[int] = []
 	var causes := {}
@@ -46,12 +58,22 @@ func _init() -> void:
 	var bankrupt := 0
 	var foreclosed := 0
 	var repossessed := 0
+	var milestone_counts := {}  # "id rank" -> lives that earned it
+	var milestones_total := 0
+	var pp_total := 0
+	var lives_with_milestone := 0
 	var attr_totals := {}
 	for attr: String in LifeConst.ATTRIBUTES:
 		attr_totals[attr] = 0
 
 	for i in lives:
-		var state := generator.create(base_seed + i, 2000)
+		var profile := shared_profile if profile_run else Profile.new()
+		var bonuses := {}
+		if max_tree:
+			bonuses = tree.bonuses(tree.node_ids())
+		elif profile_run:
+			bonuses = tree.bonuses(profile.unlocked)
+		var state := generator.create(base_seed + i, 2000, {"bonuses": bonuses})
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
 				assets)
 		var years_by_career := {}
@@ -67,9 +89,23 @@ func _init() -> void:
 			_work_turn(session)
 			_money_turn(session)
 			_track_job(session, years_by_career, stints)
+			milestones.check(session.state, profile, "year")
 			if session.state.player.age == 40:
 				reached_40 += 1
 				owned_at_40 += int(session.state.home != null and session.state.home.is_owned())
+		milestones.check(session.state, profile, "death")
+		var earned := session.state.milestones_this_life
+		for m in earned:
+			var key := "%s %d" % [m["id"], m["rank"]]
+			milestone_counts[key] = int(milestone_counts.get(key, 0)) + 1
+			pp_total += int(m["reward"])
+		milestones_total += earned.size()
+		lives_with_milestone += int(not earned.is_empty())
+		if profile_run:
+			profile.lives_played += 1
+			_buy_cheapest_nodes(tree, profile)
+			if tree_done_at == 0 and profile.unlocked.size() == tree.node_ids().size():
+				tree_done_at = i + 1
 		var p := session.state.player
 		net_worths.append(session.net_worth())
 		owned_at_death += int(session.state.home != null and session.state.home.is_owned())
@@ -146,6 +182,16 @@ func _init() -> void:
 	print("Average final attributes:")
 	for attr: String in LifeConst.ATTRIBUTES:
 		print("  %-12s %5.1f" % [attr, float(attr_totals[attr]) / lives])
+	_print_milestones(milestones, milestone_counts, lives, milestones_total, pp_total,
+			lives_with_milestone)
+	if max_tree:
+		print("(--max-tree: every life had the whole skill tree)")
+	if profile_run:
+		print("Profile run: %d PP earned, %d of %d nodes owned (%d PP of %d spent); %s" % [
+			pp_total, shared_profile.unlocked.size(), tree.node_ids().size(),
+			tree.total_cost() - _unowned_cost(tree, shared_profile), tree.total_cost(),
+			"tree finished after %d lives" % tree_done_at if tree_done_at > 0 else "tree not finished",
+		])
 	print("Events: share of lives where each fired")
 	var never: Array[String] = []
 	for ev in engine.events:
@@ -310,6 +356,51 @@ func _money_turn(session: LifeSession) -> void:
 			session.do_money_option(trip)
 
 
+func _print_milestones(milestones: Milestones, counts: Dictionary, lives: int, total: int,
+		pp: int, lives_with_any: int) -> void:
+	print("Milestones: %.2f per life, %.2f PP per life, %.1f%% of lives earn at least one" % [
+		float(total) / lives, float(pp) / lives, 100.0 * lives_with_any / lives])
+	var by_tier := {}
+	var rows: Array[String] = []
+	for def in milestones.defs:
+		var ranks := Milestones.ranks(def)
+		for r in ranks.size():
+			var key := "%s %d" % [def["id"], r + 1]
+			var tier: String = ranks[r]["tier"]
+			var n := int(counts.get(key, 0))
+			by_tier[tier] = maxf(float(by_tier.get(tier, 0.0)), 100.0 * n / lives)
+			var label := String(def["id"]) + (" %d" % (r + 1) if ranks.size() > 1 else "")
+			rows.append("  %-24s %-10s %5.1f%%" % [label, tier, 100.0 * n / lives])
+	print("Highest earn rate per tier (targets: gold <= ~3%, legendary <= ~0.5%):")
+	for tier in Milestones.TIERS:
+		print("  %-10s %5.1f%%" % [tier, float(by_tier.get(tier, 0.0))])
+	print("Milestone earn rates:")
+	for row in rows:
+		print(row)
+
+
+# Buys the cheapest node the profile can afford, repeatedly (ties by id).
+func _buy_cheapest_nodes(tree: SkillTree, profile: Profile) -> void:
+	while true:
+		var best := ""
+		for id in tree.node_ids():
+			if tree.can_unlock(profile, id).is_empty() \
+					and (best.is_empty() or tree.cost(id) < tree.cost(best) \
+					or (tree.cost(id) == tree.cost(best) and id < best)):
+				best = id
+		if best.is_empty():
+			return
+		tree.unlock(profile, best)
+
+
+func _unowned_cost(tree: SkillTree, profile: Profile) -> int:
+	var total := 0
+	for id in tree.node_ids():
+		if id not in profile.unlocked:
+			total += tree.cost(id)
+	return total
+
+
 func _best_major(state: GameState, careers: Careers) -> String:
 	var best := ""
 	var best_score := -1
@@ -342,11 +433,14 @@ func _sum(values: Array) -> int:
 	return total
 
 
+## "--key value" pairs; a "--flag" without a value is stored as "true".
 func _parse_args(raw: PackedStringArray) -> Dictionary:
 	var out := {}
 	for i in raw.size():
-		if raw[i].begins_with("--") and i + 1 < raw.size():
-			out[raw[i].substr(2)] = raw[i + 1]
+		if not raw[i].begins_with("--"):
+			continue
+		var has_value := i + 1 < raw.size() and not raw[i + 1].begins_with("--")
+		out[raw[i].substr(2)] = raw[i + 1] if has_value else "true"
 	return out
 
 

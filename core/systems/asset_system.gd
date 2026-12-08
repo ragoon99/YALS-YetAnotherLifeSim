@@ -49,7 +49,8 @@ static func grow_investments(state: GameState, asset_data: Assets) -> void:
 		var def := asset_data.investment(id)
 		if def.is_empty():
 			continue  # removed from the data since the save; left as is
-		var growth := state.rng.gauss(float(def.get("mean", 0.0)), float(def.get("stdev", 0.0)))
+		var mean := float(def.get("mean", 0.0)) + Bonuses.number(state.bonuses, "investment_return")
+		var growth := state.rng.gauss(mean, float(def.get("stdev", 0.0)))
 		var value := maxi(0, roundi(int(f.investments[id]) * (1.0 + growth)))
 		if value > 0:
 			f.investments[id] = value
