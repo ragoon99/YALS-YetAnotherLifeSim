@@ -10,6 +10,7 @@ const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
 const OBITUARY := preload("res://ui/obituary.tscn")
 const PRESTIGE := preload("res://ui/prestige_screen.tscn")
 const ORIGIN_PICKER := preload("res://ui/origin_picker.tscn")
+const FAMILY_TREE := preload("res://ui/family_tree.tscn")
 
 var _screen: Control
 var _life: LifeScreen
@@ -107,6 +108,7 @@ func _show_life() -> void:
 	_life.activity_selected.connect(_open_activity)
 	_life.work_action_selected.connect(_open_work)
 	_life.money_action_selected.connect(_open_money)
+	_life.family_tree_requested.connect(_show_family_tree)
 	_refresh()
 	_next_step()
 
@@ -215,9 +217,7 @@ func _next_step() -> void:
 	var session: LifeSession = GameManager.session
 	_mode = PopupMode.EVENT
 	if session.is_over():
-		var obituary := _swap(OBITUARY) as Obituary
-		obituary.show_summary(GameManager.summary())
-		obituary.new_life_requested.connect(_on_new_life)
+		_show_obituary()
 	elif session.in_court():
 		# No cancel button: the case must be settled.
 		_mode = PopupMode.COURT
@@ -231,6 +231,30 @@ func _next_step() -> void:
 		_life.show_event(TextFormat.format(session.state, ev["text"], session.current_target()), labels)
 	else:
 		_life.hide_modal()
+
+
+func _show_obituary() -> void:
+	var obituary := _swap(OBITUARY) as Obituary
+	obituary.show_summary(GameManager.summary())
+	obituary.show_successors(GameManager.successors())
+	obituary.new_life_requested.connect(_on_new_life)
+	obituary.heir_chosen.connect(_on_heir_chosen)
+	obituary.family_tree_requested.connect(_show_family_tree)
+
+
+func _on_heir_chosen(person_id: int) -> void:
+	GameManager.continue_as_heir(person_id)
+	_show_life()
+
+
+## From the obituary or the People tab; Back returns there.
+func _show_family_tree() -> void:
+	var tree := _swap(FAMILY_TREE) as FamilyTree
+	tree.show_tree(GameManager.family_tree())
+	if GameManager.session.is_over():
+		tree.back_requested.connect(_show_obituary)
+	else:
+		tree.back_requested.connect(_show_life)
 
 
 func _refresh() -> void:

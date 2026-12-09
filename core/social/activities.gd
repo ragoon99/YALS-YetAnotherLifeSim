@@ -108,7 +108,7 @@ static func _meet(state: GameState, people: People) -> String:
 	var spread := 2 if p.age < 18 else 8
 	var age := maxi(5, p.age + state.rng.randi_range(-spread, spread))
 	var friend := people.make(state, people.random_gender(state.rng), age)
-	var closeness := state.rng.randi_range(30, 45) + Bonuses.whole(state.bonuses, "first_impression")
+	var closeness := state.rng.randi_range(30, 45) + _impression(state)
 	state.add_relation(Relationship.create(friend, "friend", closeness, p.age))
 	Attributes.add_xp(p, "charisma", Bonuses.xp_multiplier(state.bonuses))
 	return TextFormat.line("I met %s, who is %d. We're friends now, apparently.") % [friend.first_name, friend.age]
@@ -127,9 +127,14 @@ static func _date(state: GameState, people: People, gender: String) -> String:
 	var date := people.make(state, gender, age)
 	var committed := not state.living(["partner", "spouse"]).is_empty()
 	var kind := "affair" if committed else "partner"
-	var closeness := state.rng.randi_range(40, 55) + Bonuses.whole(state.bonuses, "first_impression")
+	var closeness := state.rng.randi_range(40, 55) + _impression(state)
 	state.add_relation(Relationship.create(date, kind, closeness, p.age))
 	p.add_stat("happiness", 6)
 	if committed:
 		return TextFormat.line("I started seeing %s behind my partner's back. What could go wrong?") % date.first_name
 	return TextFormat.line("I went out with %s and it clicked. We're officially together!") % date.first_name
+
+
+# Starting closeness bonus: the "first_impression" skill plus the family's reputation.
+static func _impression(state: GameState) -> int:
+	return Bonuses.whole(state.bonuses, "first_impression") + state.dynasty.impression_bonus()

@@ -9,6 +9,8 @@ extends SceneTree
 ## lives the full tree takes.
 ## Locations: results are also broken down by birth country. --country <id> forces every
 ## birth there (as with the Origins skill).
+## Legacy: --dynasty continues each life as its eldest living child when there is one, and
+## reports how long families last and how wealth moves across generations.
 ## Crime: CRIMINAL_SHARE of lives commit crimes often, the rest rarely (see _crime_turn).
 
 const MAX_AGE := 130
@@ -38,6 +40,11 @@ func _init() -> void:
 	var tree := SkillTree.new()
 	tree.load_file("res://data/skill_tree.json")
 	var max_tree := args.has("max-tree")
+	var dynasty_mode := args.has("dynasty")
+	var carry: GameState = null  # finished life whose eldest child plays next (--dynasty)
+	var family_lengths: Array[int] = []  # generations per finished family
+	var worth_by_gen := {}  # generation (capped at 4) -> Array[int] net worths
+	var best_streak := 0
 	var profile_run := args.has("profile-run")
 	var shared_profile := Profile.new()
 	var tree_done_at := 0  # life number when the profile run owned every node
@@ -95,7 +102,13 @@ func _init() -> void:
 			bonuses = bonuses.duplicate()
 			bonuses["choose_country"] = true
 			life_options = {"bonuses": bonuses, "country": forced_country}
-		var state := generator.create(base_seed + i, 2000, life_options)
+		var state: GameState = null
+		if carry != null:
+			var heir_id := int(Succession.heirs(carry)[0]["id"])
+			state = generator.create_heir(carry, heir_id, {"bonuses": bonuses})
+			carry = null
+		else:
+			state = generator.create(base_seed + i, 2000, life_options)
 		var birth_country := state.country
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
 				assets, generator.countries, crimes)
@@ -145,6 +158,16 @@ func _init() -> void:
 				tree_done_at = i + 1
 		var p := session.state.player
 		var legal := session.state.legal
+		var dyn := session.state.dynasty
+		var gen_key := mini(dyn.generation, 4)
+		var gen_worth: Array = worth_by_gen.get(gen_key, [])
+		gen_worth.append(session.net_worth())
+		worth_by_gen[gen_key] = gen_worth
+		best_streak = maxi(best_streak, dyn.career_streak(session.state.last_career))
+		if dynasty_mode and not Succession.heirs(session.state).is_empty():
+			carry = session.state
+		else:
+			family_lengths.append(dyn.generation)
 		crime_lives += int(committed)
 		convicted += int(legal.has_record())
 		var sentenced := _sum(legal.record.map(func(r: Dictionary) -> int: return r["years"]))
@@ -252,6 +275,19 @@ func _init() -> void:
 	print("Net worth at death: record median %d (%d lives), clean median %d" % [
 		_pct(worth_record, 0.5) if not worth_record.is_empty() else 0, worth_record.size(),
 		_pct(worth_clean, 0.5) if not worth_clean.is_empty() else 0])
+	if dynasty_mode:
+		family_lengths.sort()
+		print("Dynasty: %d families finished, generations median %d, max %d; best career streak %d"
+				% [family_lengths.size(),
+				_pct(family_lengths, 0.5) if not family_lengths.is_empty() else 0,
+				family_lengths[-1] if not family_lengths.is_empty() else 0, best_streak])
+		for gen in range(1, 5):
+			var values: Array[int] = []
+			values.assign(worth_by_gen.get(gen, []))
+			values.sort()
+			if not values.is_empty():
+				print("  generation %s: %d lives, median net worth %d" % [
+					str(gen) if gen < 4 else "4+", values.size(), _pct(values, 0.5)])
 	_print_countries(by_country)
 	_print_milestones(milestones, milestone_counts, lives, milestones_total, pp_total,
 			lives_with_milestone)

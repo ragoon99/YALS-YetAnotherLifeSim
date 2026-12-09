@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
@@ -39,6 +39,10 @@ var country: String = ""
 var city: String = ""
 ## Heat, record, court case and prison time.
 var legal: Legal = Legal.new()
+## The family line: ancestors, generation and reputation.
+var dynasty: Dynasty = Dynasty.new()
+## Career of the latest job held (kept after quitting or retiring), for the family tree.
+var last_career: String = ""
 ## Career/major data for text placeholders. Runtime only (set by LifeSession), not saved.
 var careers: Careers = null
 ## Asset catalog for text placeholders, conditions and net worth. Runtime only, not saved.
@@ -114,6 +118,8 @@ func to_dict() -> Dictionary:
 		"country": country,
 		"city": city,
 		"legal": legal.to_dict(),
+		"dynasty": dynasty.to_dict(),
+		"last_career": last_career,
 	}
 
 
@@ -165,4 +171,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.country = String(d.get("country", ""))
 	s.city = String(d.get("city", ""))
 	s.legal = Legal.from_dict(d.get("legal", {}))
+	s.dynasty = Dynasty.from_dict(d.get("dynasty", {}))
+	s.last_career = String(d.get("last_career", ""))
 	return s

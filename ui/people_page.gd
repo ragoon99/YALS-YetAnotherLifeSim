@@ -1,8 +1,10 @@
 class_name PeoplePage
 extends ScrollContainer
-## Everyone the player knows, grouped, with a closeness bar. Tapping a person emits person_selected.
+## Everyone the player knows, grouped, with a closeness bar. Tapping a person emits
+## person_selected; the button on top emits family_tree_requested.
 
 signal person_selected(person_id: int)
+signal family_tree_requested
 
 ## Section title -> relation kinds, in display order.
 const SECTIONS := {
@@ -20,6 +22,12 @@ func show_people(state: GameState) -> void:
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
+	var tree_button := Button.new()
+	tree_button.name = "FamilyTreeButton"
+	tree_button.text = TextFormat.line("Family tree")
+	tree_button.custom_minimum_size.y = 72
+	tree_button.pressed.connect(family_tree_requested.emit)
+	_list.add_child(tree_button)
 	for title: String in SECTIONS:
 		var kinds: Array[String] = []
 		kinds.assign(SECTIONS[title])
@@ -34,7 +42,7 @@ func show_people(state: GameState) -> void:
 		_add_header(TextFormat.line("In memory"))
 		for r: Relationship in dead:
 			_add_row(r)
-	if _list.get_child_count() == 0:
+	if _list.get_child_count() == 1:
 		_add_header(TextFormat.line("Nobody yet. Go meet people!"))
 
 

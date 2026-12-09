@@ -77,7 +77,7 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 		2:
 			# v3: education and careers. Schooling is inferred from age; adults get a diploma.
 			var player: Dictionary = data.get("player", {})
-			data["education"] = _education_for_age(int(player.get("age", 0)))
+			data["education"] = education_for_age(int(player.get("age", 0)))
 			data["job"] = null
 			data["retired"] = false
 			data["pension"] = 0
@@ -114,10 +114,17 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			# v7: crime. Nobody has a record yet.
 			data["legal"] = {}
 			return data
+		7:
+			# v8: legacy. A life in progress is the first generation of its family.
+			var player: Dictionary = data.get("player", {})
+			data["dynasty"] = {"family_name": String(player.get("last_name", "")), "generation": 1}
+			data["last_career"] = ""
+			return data
 	return null
 
 
-static func _education_for_age(age: int) -> Dictionary:
+## Schooling implied by age alone: adults have a diploma (used for old saves and heirs).
+static func education_for_age(age: int) -> Dictionary:
 	var stage := ""
 	var years := 0
 	var degrees: Array[String] = []

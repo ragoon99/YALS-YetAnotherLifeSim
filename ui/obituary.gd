@@ -1,15 +1,33 @@
 class_name Obituary
 extends MarginContainer
-## End-of-life summary.
+## End-of-life summary, with buttons to continue as an heir, see the family tree or start over.
 
 signal new_life_requested
+signal heir_chosen(person_id: int)
+signal family_tree_requested
 
 @onready var _details: Label = %Details
+@onready var _heir_buttons: VBoxContainer = %HeirButtons
+@onready var _family_tree: Button = %FamilyTreeButton
 @onready var _new_life: Button = %NewLifeButton
 
 
 func _ready() -> void:
 	_new_life.pressed.connect(new_life_requested.emit)
+	_family_tree.pressed.connect(family_tree_requested.emit)
+
+
+## successors: [{"id", "name", "age"}] from Succession.heirs().
+func show_successors(successors: Array[Dictionary]) -> void:
+	for child in _heir_buttons.get_children():
+		_heir_buttons.remove_child(child)
+		child.queue_free()
+	for heir in successors:
+		var button := Button.new()
+		button.text = TextFormat.line("Continue as %s (%d)") % [heir["name"], heir["age"]]
+		button.custom_minimum_size.y = 96
+		button.pressed.connect(heir_chosen.emit.bind(heir["id"]))
+		_heir_buttons.add_child(button)
 
 
 func show_summary(summary: Dictionary) -> void:

@@ -2,10 +2,18 @@ class_name LifeGenerator
 extends RefCounted
 ## Creates a newborn player with a family: parents, grandparents and older siblings.
 ## The player's attribute potentials are inherited from the real parents.
+## create_heir() continues a finished life as one of its children instead (Legacy).
 
 ## "prodigy" bonus: one mental attribute gets at least this potential and starts at PRODIGY_START.
 const PRODIGY_POTENTIAL := 90
 const PRODIGY_START := 50
+## Adult heirs had a life before taking over: maybe a spouse and children, maybe a degree.
+const HEIR_SPOUSE_AGE := 25
+const HEIR_SPOUSE_CHANCE := 0.65
+const HEIR_KIDS_AGE := 26
+const HEIR_KID_WEIGHTS: Array[int] = [25, 30, 30, 15]  # 0, 1, 2, 3 children
+const HEIR_DEGREE_AGE := 22
+const HEIR_DEGREE_SMARTS := 50
 
 var people := People.new()
 var traits: Array[Dictionary] = []
@@ -62,8 +70,66 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	p.set_stat("looks", roundi(rng.gauss(50.0, 18.0)))
 	for stat: String in LifeConst.BASIC_STATS:
 		p.add_stat(stat, roundi(Bonuses.nested(bonuses, "start_stat", stat)))
+	state.dynasty.family_name = p.last_name
 	state.log_entry(TextFormat.format(state, "I was born as {name}."))
 	return state
+
+
+## The next generation: the life continues as a living child of the finished life in `old`.
+## The heir keeps their body and age, lives where the parent lived and starts with their
+## share of the estate (the family home instead of cash when the share covers its equity).
+## The other parent, the other children and the parent's parents come along as mother/father,
+## siblings and grandparents. options: "bonuses" (birth-only bonuses are dropped, see
+## Succession) and "pure_life". `old` is not changed.
+func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> GameState:
+	var heir_rel := old.find_relation(heir_id)
+	assert(heir_rel != null and heir_rel.kind == "child" and heir_rel.is_alive(), "not an heir")
+	var s := GameState.new()
+	s.rng = LifeRng.new(old.rng.randi_range(0, 0x7fffffff))
+	s.year = old.year
+	s.countries = old.countries
+	s.country = old.country
+	s.city = old.city
+	s.next_person_id = old.next_person_id
+	s.dynasty = Dynasty.from_dict(old.dynasty.to_dict())
+	s.dynasty.record_death(old)
+	s.dynasty.generation += 1
+	s.bonuses = Succession.heir_bonuses(options.get("bonuses", {}))
+	s.pure_life = bool(options.get("pure_life", false))
+
+	var p := _copy(heir_rel.person)
+	p.id = 1
+	p.flags.clear()
+	s.player = p
+	if p.traits.is_empty():
+		_assign_traits(s)
+	s.education = Education.from_dict(SaveIO.education_for_age(p.age))
+	if p.age >= HEIR_DEGREE_AGE and p.get_stat("smarts") >= HEIR_DEGREE_SMARTS:
+		s.education.add_degree("bachelor")
+	var inherited := _inherit(old, s, heir_id)
+
+	var parent := _copy(old.player)
+	parent.id = s.take_person_id()
+	s.add_relation(Relationship.create(parent, _parent_kind(parent), heir_rel.closeness, 0))
+	for r in old.living(["spouse"]):
+		s.add_relation(Relationship.create(_copy(r.person), _parent_kind(r.person), 60, 0))
+	for r in old.living(["child"]):
+		if r.person.id != heir_id:
+			s.add_relation(Relationship.create(_copy(r.person), "sibling", 50, 0))
+	for r in old.living(["mother", "father"]):
+		var kind := "grandmother" if r.person.gender == "female" else "grandfather"
+		s.add_relation(Relationship.create(_copy(r.person), kind, 50, 0))
+
+	_add_heir_family(s)
+
+	var title := TextFormat.line("Mom" if parent.gender == "female" else "Dad")
+	s.log_entry(TextFormat.line("I'm %s, %d. %s is gone, and the %s family story continues with me.")
+			% [p.first_name, p.age, title, s.dynasty.family_name])
+	if inherited > 0:
+		s.log_entry(TextFormat.line("I inherited %s.") % TextFormat.money(inherited))
+	if s.home != null:
+		s.log_entry(TextFormat.line("The family home is mine now."))
+	return s
 
 
 func _place_birth(state: GameState, country_id: String, city_id: String) -> void:
@@ -151,3 +217,50 @@ func _apply_potential_bonuses(state: GameState) -> String:
 	var attr: String = state.rng.pick(Attributes.MENTAL)
 	p.potentials[attr] = maxi(p.potentials[attr], PRODIGY_POTENTIAL)
 	return attr
+
+
+# An adult heir's own household: maybe a spouse, then 0–3 children with them.
+func _add_heir_family(s: GameState) -> void:
+	var rng := s.rng
+	var p := s.player
+	if p.age < HEIR_SPOUSE_AGE or not rng.chance(HEIR_SPOUSE_CHANCE):
+		return
+	var other := "male" if p.gender == "female" else "female"
+	var gender := other if rng.chance(0.9) else p.gender
+	var age := maxi(HEIR_SPOUSE_AGE - 2, p.age + rng.randi_range(-4, 4))
+	var mate := people.make(s, gender, age)
+	s.add_relation(Relationship.create(mate, "spouse", rng.randi_range(55, 80), p.age))
+	if p.age < HEIR_KIDS_AGE:
+		return
+	var oldest := mini(p.age - 20, 30)
+	for i in rng.weighted_index(HEIR_KID_WEIGHTS):
+		var genes := Attributes.inherit(rng, p.potentials, mate.potentials)
+		var kid_age := rng.randi_range(0, maxi(oldest, 0))
+		var kid := people.make(s, people.random_gender(rng), kid_age, p.last_name, genes)
+		s.add_relation(Relationship.create(kid, "child", rng.randi_range(65, 85), p.age - kid_age))
+
+
+# Gives the heir their share: the family home when the share covers its equity, the rest in
+# cash. Returns the share's total value.
+static func _inherit(old: GameState, s: GameState, heir_id: int) -> int:
+	var share := Succession.inheritance(old, heir_id)
+	if share <= 0:
+		return 0
+	s.player.flags["inherited"] = true
+	var home := old.home
+	if home != null and home.is_owned():
+		var equity := home.value - home.mortgage
+		if equity > 0 and share >= equity:
+			s.home = Home.from_dict(home.to_dict())
+			s.player.money += share - equity
+			return share
+	s.player.money += share
+	return share
+
+
+static func _copy(c: LifeCharacter) -> LifeCharacter:
+	return LifeCharacter.from_dict(c.to_dict())
+
+
+static func _parent_kind(c: LifeCharacter) -> String:
+	return "mother" if c.gender == "female" else "father"

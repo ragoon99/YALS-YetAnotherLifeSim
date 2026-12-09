@@ -28,6 +28,7 @@ func on_year(state: GameState) -> void:
 		# The career was removed from the data since the save.
 		state.job = null
 		return
+	state.last_career = job.career_id
 	var fit := Careers.fit(state.player, career)
 	var delta := roundi((fit - 50) / 10.0) \
 			+ state.rng.randi_range(-PERFORMANCE_NOISE, PERFORMANCE_NOISE)
@@ -83,6 +84,8 @@ func _promote(state: GameState, career: Dictionary, fit: int) -> void:
 	job.years_in_level = 0
 	job.performance = PERFORMANCE_AFTER_PROMOTION
 	job.salary = Careers.local_salary(state, career, job.level, fit)
+	if job.level >= careers.level_count(job.career_id):
+		state.player.flags["reached_top"] = true
 	state.player.add_stat("happiness", 5)
 	state.log_entry(
 			TextFormat.line("I was promoted to %s. New title, same chair.") % careers.title(job))

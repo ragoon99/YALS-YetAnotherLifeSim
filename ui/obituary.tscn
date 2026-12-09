@@ -36,6 +36,17 @@ size_flags_horizontal = 3
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="HeirButtons" type="VBoxContainer" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="FamilyTreeButton" type="Button" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+text = "Family tree"
+
 [node name="NewLifeButton" type="Button" parent="VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)

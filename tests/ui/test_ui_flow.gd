@@ -368,6 +368,40 @@ func test_court_case_then_prison_actions() -> void:
 	assert_does_not_have(activities, "Meet new people")
 
 
+func test_continue_as_heir_and_family_tree() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 60
+	var kid := LifeCharacter.new()
+	kid.id = state.take_person_id()
+	kid.first_name = "Robin"
+	kid.last_name = state.player.last_name
+	kid.gender = "female"
+	kid.age = 30
+	state.add_relation(Relationship.create(kid, "child", 80, 30))
+	state.player.alive = false
+	state.player.flags["death_cause"] = "a test"
+	life.result_closed.emit()
+	var obituary := _screen(main) as Obituary
+	assert_not_null(obituary)
+	_press(obituary, "FamilyTreeButton")
+	var tree := _screen(main) as FamilyTree
+	assert_not_null(tree)
+	assert_string_contains((tree.get_node("%Title") as Label).text, state.player.last_name)
+	_press(tree, "BackButton")
+	obituary = _screen(main) as Obituary
+	var heir_buttons := obituary.get_node("%HeirButtons").get_children()
+	assert_eq(heir_buttons.size(), 1)
+	assert_eq((heir_buttons[0] as Button).text, "Continue as Robin (30)")
+	(heir_buttons[0] as Button).pressed.emit()
+	var next := _screen(main) as LifeScreen
+	assert_not_null(next)
+	assert_eq(GameManager.session.state.player.first_name, "Robin")
+	assert_eq(GameManager.session.state.dynasty.generation, 2)
+	assert_true(GameManager.has_save())
+
+
 func _screen(main: Control) -> Control:
 	return main.get_child(0)
 

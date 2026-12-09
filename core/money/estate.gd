@@ -49,7 +49,8 @@ static func set_will(state: GameState, person_id: int, percent: int) -> bool:
 	return true
 
 
-## Who gets a positive estate: [{"name": String, "kind": String, "amount": int}].
+## Who gets a positive estate: [{"id": int (person id, 0 = the state), "name": String,
+## "kind": String, "amount": int}].
 ## The will goes first; the rest follows the default split (spouse 50% and children
 ## the rest; else parents; else siblings; else "the state").
 static func heirs(state: GameState, asset_data: Assets = null) -> Array[Dictionary]:
@@ -74,6 +75,7 @@ static func heirs(state: GameState, asset_data: Assets = null) -> Array[Dictiona
 			continue
 		by_key[key] = out.size()
 		out.append({
+			"id": key,
 			"name": r.person.full_name() if r != null else TextFormat.line("The state"),
 			"kind": r.kind if r != null else "state",
 			"amount": int(share["amount"]),

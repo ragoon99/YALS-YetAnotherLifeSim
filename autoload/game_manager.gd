@@ -53,6 +53,28 @@ func new_life(seed_value: int = -1, options: Dictionary = {}) -> void:
 	_save()
 
 
+## Continues the finished life as one of its children (see Succession.heirs()).
+func continue_as_heir(person_id: int) -> void:
+	var options := {
+		"bonuses": ProfileManager.bonuses_for_new_life(),
+		"pure_life": ProfileManager.profile.pure_life,
+	}
+	session = _make_session(_generator.create_heir(session.state, person_id, options))
+	_final_check_done = false
+	_save()
+
+
+## Children who can continue the family after this life ends; empty while it goes on.
+func successors() -> Array[Dictionary]:
+	if session == null or not session.is_over():
+		return []
+	return Succession.heirs(session.state)
+
+
+func family_tree() -> Dictionary:
+	return Dynasty.tree_view(session.state)
+
+
 func continue_life() -> bool:
 	var state := SaveIO.load_state(save_path)
 	if state == null:

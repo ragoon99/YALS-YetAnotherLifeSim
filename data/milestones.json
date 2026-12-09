@@ -150,6 +150,25 @@
 			"description": "Get a death sentence commuted. The governor owed you one."},
 		{"id": "saint", "name": "Saint", "tier": "legendary", "reward": 20, "check": "death",
 			"when": "age >= 100 and stat('happiness') >= 90 and relation_count('friend') >= 5 and not has_record()",
-			"description": "Live to 100 with Happiness 90+, five friends and no criminal record. Not even a parking ticket."}
+			"description": "Live to 100 with Happiness 90+, five friends and no criminal record. Not even a parking ticket."},
+		{"id": "dynasty", "name": "Dynasty", "check": "year", "ranks": [
+				{"tier": "bronze", "reward": 2, "when": "generation() >= 3"},
+				{"tier": "silver", "reward": 5, "when": "generation() >= 5"},
+				{"tier": "gold", "reward": 12, "when": "generation() >= 10"}
+			],
+			"description": "Reach the 3rd, 5th and 10th generation of one family."},
+		{"id": "family_trade", "name": "Family Trade", "check": "year", "ranks": [
+				{"tier": "silver", "reward": 4, "when": "career_streak() >= 3"},
+				{"tier": "legendary", "reward": 25, "when": "career_streak() >= 5"}
+			],
+			"description": "Work the same career 3, then 5 generations in a row. The family portrait has matching uniforms."},
+		{"id": "good_name", "name": "Good Name", "tier": "silver", "reward": 3, "check": "year",
+			"when": "reputation() >= 40",
+			"description": "Get the family reputation to 40. People say your surname with respect."},
+		{"id": "infamous", "name": "???", "hidden": true, "reveal_name": "Infamous",
+			"hint": "Some families are known for the wrong reasons.",
+			"tier": "bronze", "reward": 2, "check": "year",
+			"when": "reputation() <= -40",
+			"description": "Drag the family reputation down to -40. Mothers hide their silverware."}
 	]
 }

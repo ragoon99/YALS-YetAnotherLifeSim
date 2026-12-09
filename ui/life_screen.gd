@@ -9,6 +9,7 @@ signal person_selected(person_id: int)
 signal activity_selected(activity_id: String)
 signal work_action_selected(action_id: String)
 signal money_action_selected(action_id: String)
+signal family_tree_requested
 
 const TOAST_SECONDS := 2.5
 
@@ -50,6 +51,7 @@ func _ready() -> void:
 	_modal.choice_selected.connect(choice_made.emit)
 	_modal.dismissed.connect(result_closed.emit)
 	_people.person_selected.connect(person_selected.emit)
+	_people.family_tree_requested.connect(family_tree_requested.emit)
 	_work.work_action_selected.connect(work_action_selected.emit)
 	_money.money_action_selected.connect(money_action_selected.emit)
 	_activities.activity_selected.connect(activity_selected.emit)

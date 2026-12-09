@@ -251,3 +251,18 @@ func escapes() -> int:
 ## Crimes pulled off without getting caught in this life.
 func crimes_done() -> int:
 	return _state.legal.crimes_done
+
+
+## 1 for a family's first life, 2 for its first heir…
+func generation() -> int:
+	return _state.dynasty.generation
+
+
+## Family reputation, -100 to 100.
+func reputation() -> int:
+	return _state.dynasty.reputation
+
+
+## Generations in a row (this one included) with the same latest career; 0 without one.
+func career_streak() -> int:
+	return _state.dynasty.career_streak(_state.last_career)

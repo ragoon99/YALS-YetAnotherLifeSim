@@ -1,0 +1,74 @@
+{
+	"events": [
+		{
+			"id": "family_name_opens_doors",
+			"when": "generation() >= 2 and reputation() >= 30 and age >= 16",
+			"cooldown": 8,
+			"weight": 6,
+			"text": "At a party, someone hears my last name and says 'Oh, THE {last_name}s?' They want to introduce me to everyone.",
+			"choices": [
+				{"label": "Work the room", "text": "I shook forty hands and remembered six names. The family name did the rest.", "effects": [{"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 5}]},
+				{"label": "Stay humble", "text": "I said I'm 'just a regular person'. They found that even more charming.", "effects": [{"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "family_bad_name",
+			"when": "generation() >= 2 and reputation() <= -30 and age >= 12",
+			"cooldown": 8,
+			"weight": 6,
+			"text": "A shop owner hears my last name and moves the expensive stuff behind the counter.",
+			"choices": [
+				{"label": "Prove them wrong", "check": {"attr": "charisma", "dc": 50},
+					"success": {"text": "I was so polite he gave me a discount. One {last_name} at a time.", "effects": [{"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I tried to be charming and knocked over a display. Family tradition, apparently.", "effects": [{"stat": "happiness", "add": -4}, {"money": -50}]}},
+				{"label": "Walk out", "text": "I walked out. I'm not my ancestors, but I'm also not shopping here.", "effects": [{"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "family_grave_visit",
+			"when": "generation() >= 2 and age >= 10",
+			"cooldown": 10,
+			"weight": 5,
+			"text": "I visited the family grave. The headstones go back further than I expected.",
+			"choices": [
+				{"label": "Tell them about my life", "text": "I talked for an hour. Nobody interrupted, which was refreshing.", "effects": [{"stat": "happiness", "add": 5}]},
+				{"label": "Clean up the plot", "text": "I scrubbed the stones and planted flowers. Great-grandpa would approve, probably.", "effects": [{"stat": "happiness", "add": 3}, {"xp": "endurance", "amount": 1}]}
+			]
+		},
+		{
+			"id": "family_heirloom",
+			"when": "generation() >= 2 and age >= 18",
+			"once": true,
+			"weight": 8,
+			"text": "Cleaning out the attic, I found an old family heirloom: a gaudy pocket watch engraved '{last_name}, est. a while ago'.",
+			"choices": [
+				{"label": "Sell it", "text": "An antique dealer paid me well and said 'they don't make them this ugly anymore'.", "effects": [{"money": [500, 5000]}]},
+				{"label": "Keep it", "text": "I keep it on my desk. It doesn't tell time, but it tells a story.", "effects": [{"stat": "happiness", "add": 6}]}
+			]
+		},
+		{
+			"id": "family_business",
+			"when": "career_streak() >= 2 and has_job()",
+			"cooldown": 6,
+			"weight": 8,
+			"text": "An old coworker of my parent recognized me at work. 'You do things exactly like they did.'",
+			"choices": [
+				{"label": "Ask for their old tricks", "text": "They taught me three shortcuts my parent never told me about. Family secrets, finally.", "effects": [{"performance": 8}, {"stat": "happiness", "add": 3}]},
+				{"label": "Do it my own way", "text": "I said I'm my own person. Then I did it exactly like my parent would have.", "effects": [{"performance": 3}]}
+			]
+		},
+		{
+			"id": "family_skeleton",
+			"when": "generation() >= 3 and age >= 20",
+			"once": true,
+			"weight": 6,
+			"text": "A genealogy website revealed something shocking: a great-grandparent of mine had a whole second family.",
+			"choices": [
+				{"label": "Reach out to them", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "We met for lunch. They have the same nose and the same terrible jokes. I have cousins now.", "effects": [{"stat": "happiness", "add": 8}]},
+					"fail": {"text": "They want nothing to do with 'the other {last_name}s'. Fair enough.", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "Bury it again", "text": "I closed the laptop. Some branches of the family tree should stay unpruned.", "effects": []}
+			]
+		}
+	]
+}
