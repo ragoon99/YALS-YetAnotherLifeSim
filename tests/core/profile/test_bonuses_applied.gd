@@ -134,10 +134,12 @@ func test_trust_fund_paid_at_18() -> void:
 	assert_eq(s.player.money, 0, "not before 18")
 	s.player.age = 18
 	system.on_year(s)
-	assert_eq(s.player.money, 10000 - FinanceSystem.lifestyle_cost(0))
+	# Jobless adults also get the benefit each year.
+	var yearly := FinanceSystem.UNEMPLOYMENT_BENEFIT - FinanceSystem.lifestyle_cost(0)
+	assert_eq(s.player.money, 10000 + yearly)
 	s.player.age = 19
 	system.on_year(s)
-	assert_eq(s.player.money, 10000 - 2 * FinanceSystem.lifestyle_cost(0), "only once")
+	assert_eq(s.player.money, 10000 + 2 * yearly, "only once")
 
 
 func test_tax_and_loan_rate_cuts() -> void:

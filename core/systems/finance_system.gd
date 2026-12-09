@@ -13,6 +13,11 @@ const CHILD_COST_MIN := 1500
 const CHILD_COST_SHARE := 0.1
 const CHILD_AGE := 18
 const DEBT_REPAYMENT_SHARE := 0.1
+## Student debt is repaid only from net salary above this (scaled by the country's salaries).
+const DEBT_REPAYMENT_THRESHOLD := 20000
+## Yearly support for adults without a job (not students, retirees or prisoners), scaled by
+## the country's cost of living. Covers the basic lifestyle cost.
+const UNEMPLOYMENT_BENEFIT := 4000
 const PENSION_SHARE := 0.4
 ## Without a home, adults can stay with a living parent until this age.
 const PARENTS_MAX_AGE := 30
@@ -60,14 +65,13 @@ func on_year(state: GameState) -> void:
 	var net := net_salary(state.job.salary, tax_cut(state), Countries.tax_rate(state)) \
 			if state.job != null else 0
 	var income := net_income(state)
-	p.money += income
+	p.money += income + unemployment_benefit(state)
 	p.money -= yearly_expenses(state, assets)
 	_apply_living_happiness(state)
 	# Student debt is repaid from salary only (not pension), and never counts as missed.
-	if state.debt > 0 and net > 0:
-		var repayment := mini(state.debt, roundi(net * DEBT_REPAYMENT_SHARE))
-		state.debt -= repayment
-		p.money -= repayment
+	var repayment := debt_repayment(state, net)
+	state.debt -= repayment
+	p.money -= repayment
 	if p.age < ADULT_AGE:
 		return
 	var had_loans := has_loans(state)
@@ -95,6 +99,22 @@ static func net_income(state: GameState) -> int:
 	var net := net_salary(state.job.salary, tax_cut(state), Countries.tax_rate(state)) \
 			if state.job != null else 0
 	return net + (state.pension if state.retired else 0)
+
+
+## This year's student debt repayment: a share of net salary above the threshold.
+static func debt_repayment(state: GameState, net: int) -> int:
+	if state.debt <= 0:
+		return 0
+	var threshold := roundi(DEBT_REPAYMENT_THRESHOLD * Countries.factor(state, "salary"))
+	return mini(state.debt, maxi(0, roundi((net - threshold) * DEBT_REPAYMENT_SHARE)))
+
+
+static func unemployment_benefit(state: GameState) -> int:
+	var p := state.player
+	if p.age < ADULT_AGE or state.job != null or state.retired or state.education.in_school() \
+			or state.legal.in_prison():
+		return 0
+	return roundi(UNEMPLOYMENT_BENEFIT * Countries.factor(state, "cost"))
 
 
 static func pension_for(salary: int) -> int:

@@ -58,6 +58,7 @@ func continue_as_heir(person_id: int) -> void:
 	var options := {
 		"bonuses": ProfileManager.bonuses_for_new_life(),
 		"pure_life": ProfileManager.profile.pure_life,
+		"careers": _careers,
 	}
 	session = _make_session(_generator.create_heir(session.state, person_id, options))
 	_final_check_done = false

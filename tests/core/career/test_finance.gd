@@ -28,12 +28,13 @@ func test_salary_taxed_and_lifestyle_paid() -> void:
 	assert_eq(state.player.money, 40000 - 20000)
 
 
-func test_debt_repaid_from_net_salary() -> void:
+func test_debt_repaid_from_net_salary_above_threshold() -> void:
 	_give_job(50000)
 	state.debt = 10000
 	system.on_year(state)
-	assert_eq(state.debt, 6000)
-	assert_eq(state.player.money, 20000 - 4000)
+	# 10% of the net 40000 above the 20000 threshold
+	assert_eq(state.debt, 8000)
+	assert_eq(state.player.money, 20000 - 2000)
 
 
 func test_debt_repayment_capped_at_debt() -> void:
@@ -44,10 +45,10 @@ func test_debt_repayment_capped_at_debt() -> void:
 	assert_eq(state.player.money, 20000 - 1000)
 
 
-func test_unemployed_adult_pays_lifestyle_and_no_repayment() -> void:
+func test_unemployed_adult_benefit_covers_lifestyle_and_no_repayment() -> void:
 	state.debt = 5000
 	system.on_year(state)
-	assert_eq(state.player.money, -4000)
+	assert_eq(state.player.money, FinanceSystem.UNEMPLOYMENT_BENEFIT - 4000)
 	assert_eq(state.debt, 5000)
 
 

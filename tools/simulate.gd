@@ -74,6 +74,7 @@ func _init() -> void:
 	var repossessed := 0
 	var forced_country := String(args.get("country", ""))
 	var by_country := {}  # birth country -> {"lives", "ages": Array, "worth": Array, "bankrupt", "moved"}
+	var bankrupt_profile := {}  # situation the year before going bankrupt -> lives
 	var crime_lives := 0  # lives that committed at least one crime
 	var convicted := 0
 	var imprisoned := 0
@@ -105,7 +106,7 @@ func _init() -> void:
 		var state: GameState = null
 		if carry != null:
 			var heir_id := int(Succession.heirs(carry)[0]["id"])
-			state = generator.create_heir(carry, heir_id, {"bonuses": bonuses})
+			state = generator.create_heir(carry, heir_id, {"bonuses": bonuses, "careers": careers})
 			carry = null
 		else:
 			state = generator.create(base_seed + i, 2000, life_options)
@@ -116,8 +117,14 @@ func _init() -> void:
 		var committed := false
 		var years_by_career := {}
 		var stints: Array[Dictionary] = []  # {"job": Job, "stars": int, "max_level": int}
+		var went_bankrupt := false
 		while not session.is_over() and session.state.player.age < MAX_AGE:
+			var before := _money_situation(session.state)
 			session.age_up()
+			if not went_bankrupt and session.state.finances.bankrupt_years > 0:
+				went_bankrupt = true
+				for tag in before:
+					bankrupt_profile[tag] = int(bankrupt_profile.get(tag, 0)) + 1
 			_court_turn(session)
 			var inside := session.state.legal.in_prison()
 			if inside:
@@ -207,8 +214,7 @@ func _init() -> void:
 		var log_text := "\n".join(session.state.life_log.map(func(e: Dictionary) -> String: return e["text"]))
 		if "they said yes" in log_text:
 			married += 1
-		if "divorce" in log_text.to_lower():
-			divorced += 1
+		divorced += int(p.has_flag("divorced"))
 		if "behind my partner's back" in log_text:
 			had_affair += 1
 		bankrupt += int("declared bankruptcy" in log_text)
@@ -264,6 +270,11 @@ func _init() -> void:
 	print("Average final attributes:")
 	for attr: String in LifeConst.ATTRIBUTES:
 		print("  %-12s %5.1f" % [attr, float(attr_totals[attr]) / lives])
+	var tags := bankrupt_profile.keys()
+	tags.sort()
+	print("Bankrupt lives, situation the year before (%d lives):" % bankrupt)
+	for tag: String in tags:
+		print("  %-24s %5.1f%%" % [tag, 100.0 * bankrupt_profile[tag] / maxi(bankrupt, 1)])
 	worth_record.sort()
 	worth_clean.sort()
 	prison_years.sort()
@@ -301,14 +312,47 @@ func _init() -> void:
 		])
 	print("Events: share of lives where each fired")
 	var never: Array[String] = []
+	var needs_dynasty: Array[String] = []
 	for ev in engine.events:
 		var n: int = fired.get(ev["id"], 0)
 		if n == 0:
-			never.append(ev["id"])
+			if not dynasty_mode and _needs_heir(String(ev.get("when", ""))):
+				needs_dynasty.append(ev["id"])
+			else:
+				never.append(ev["id"])
 		print("  %-22s %5.1f%%" % [ev["id"], 100.0 * n / lives])
 	if not never.is_empty():
 		print("NEVER FIRED: " + ", ".join(never))
+	if not needs_dynasty.is_empty():
+		print("(only for heirs, see --dynasty: %s)" % ", ".join(needs_dynasty))
 	quit()
+
+
+## True for conditions that only hold from the second generation on.
+func _needs_heir(when: String) -> bool:
+	return "generation()" in when or "career_streak()" in when or "reputation()" in when
+
+
+## Tags describing the money situation, for the bankruptcy breakdown.
+func _money_situation(state: GameState) -> Array[String]:
+	var tags: Array[String] = []
+	tags.append("unemployed" if state.job == null and not state.retired else "working/retired")
+	if state.legal.in_prison():
+		tags.append("in prison")
+	if state.home != null and state.home.mortgage > 0:
+		tags.append("mortgage")
+	if state.home != null and state.home.rented:
+		tags.append("renting")
+	if state.debt > 0:
+		tags.append("student debt")
+	if state.cars.any(func(c: Car) -> bool: return c.loan > 0):
+		tags.append("car loan")
+	if state.living(["child"]).size() >= 2:
+		tags.append("2+ kids")
+	if Education.GRAD_DEGREES.any(func(d: String) -> bool: return state.education.has_degree(d)):
+		tags.append("grad degree")
+	tags.append("age < 40" if state.player.age < 40 else "age 40+")
+	return tags
 
 
 ## Criminal lives commit a crime most years from 14 to 50; everyone else rarely does.
@@ -470,6 +514,9 @@ func _money_turn(session: LifeSession) -> void:
 				best_price = price
 		if not best_buy.is_empty():
 			session.do_money_option(best_buy)
+	# Broke and jobless: give up the rental and move back in with family or a friend's couch.
+	if situation == "rent" and state.job == null and not state.retired and p.money < 0:
+		session.do_money_option("stop_renting")
 	# Worn-out cars crash more, so they get sold and replaced.
 	if not state.cars.is_empty() and state.cars[0].condition < 40 and state.cars[0].loan == 0:
 		session.do_money_option("sellcar:0")

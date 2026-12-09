@@ -14,6 +14,10 @@ const HEIR_KIDS_AGE := 26
 const HEIR_KID_WEIGHTS: Array[int] = [25, 30, 30, 15]  # 0, 1, 2, 3 children
 const HEIR_DEGREE_AGE := 22
 const HEIR_DEGREE_SMARTS := 50
+const HEIR_JOB_CHANCE := 0.75
+const HEIR_RETIRE_AGE := 65
+## An adult heir climbs one job level per this many years since 22 (never to the top level).
+const HEIR_YEARS_PER_LEVEL := 8
 
 var people := People.new()
 var traits: Array[Dictionary] = []
@@ -80,7 +84,8 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 ## share of the estate (the family home instead of cash when the share covers its equity).
 ## The other parent, the other children and the parent's parents come along as mother/father,
 ## siblings and grandparents. options: "bonuses" (birth-only bonuses are dropped, see
-## Succession) and "pure_life". `old` is not changed.
+## Succession), "pure_life" and "careers" (Careers; adult heirs usually have a job).
+## `old` is not changed.
 func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> GameState:
 	var heir_rel := old.find_relation(heir_id)
 	assert(heir_rel != null and heir_rel.kind == "child" and heir_rel.is_alive(), "not an heir")
@@ -107,6 +112,9 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 	if p.age >= HEIR_DEGREE_AGE and p.get_stat("smarts") >= HEIR_DEGREE_SMARTS:
 		s.education.add_degree("bachelor")
 	var inherited := _inherit(old, s, heir_id)
+	var careers: Careers = options.get("careers", null)
+	if careers != null:
+		_give_heir_job(s, careers)
 
 	var parent := _copy(old.player)
 	parent.id = s.take_person_id()
@@ -238,6 +246,26 @@ func _add_heir_family(s: GameState) -> void:
 		var kid_age := rng.randi_range(0, maxi(oldest, 0))
 		var kid := people.make(s, people.random_gender(rng), kid_age, p.last_name, genes)
 		s.add_relation(Relationship.create(kid, "child", rng.randi_range(65, 85), p.age - kid_age))
+
+
+# Working-age heirs usually already have a full-time job in the career that fits them best,
+# a level or two up depending on age.
+static func _give_heir_job(s: GameState, careers: Careers) -> void:
+	var p := s.player
+	if p.age < EducationSystem.SECONDARY_END_AGE or p.age >= HEIR_RETIRE_AGE \
+			or not s.rng.chance(HEIR_JOB_CHANCE):
+		return
+	for listing in careers.listings(s):
+		var career: Dictionary = listing["career"]
+		if career.get("part_time", false):
+			continue
+		var job := careers.hire(s, career)
+		var top := careers.level_count(job.career_id)
+		job.level = clampi(1 + (p.age - 22) / HEIR_YEARS_PER_LEVEL, 1, maxi(top - 1, 1))
+		job.salary = Careers.local_salary(s, career, job.level, int(listing["fit"]))
+		s.job = job
+		s.last_career = job.career_id
+		return
 
 
 # Gives the heir their share: the family home when the share covers its equity, the rest in

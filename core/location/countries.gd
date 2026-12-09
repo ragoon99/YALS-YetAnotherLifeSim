@@ -119,6 +119,12 @@ static func factor(state: GameState, key: String) -> float:
 	return value
 
 
+## An amount from event data (written for the default economy) in this country's prices.
+## Event text ($ amounts) and money effects both go through this, so they always agree.
+static func scale_money(state: GameState, amount: int) -> int:
+	return roundi(amount * factor(state, "cost"))
+
+
 ## City job market: scales the chance of getting hired.
 static func jobs_factor(state: GameState) -> float:
 	return float(_current_city(state).get("jobs", 1.0))

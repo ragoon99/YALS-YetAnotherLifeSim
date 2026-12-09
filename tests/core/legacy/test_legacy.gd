@@ -146,6 +146,20 @@ func test_conditions_see_the_dynasty() -> void:
 	assert_true(Conditions.evaluate("reputation() == %d" % s.dynasty.reputation, s))
 
 
+func test_adult_heirs_usually_have_a_job() -> void:
+	var careers := Careers.new()
+	careers.load_files("res://tests/fixtures/careers.json", "res://tests/fixtures/majors.json")
+	var employed := 0
+	for seed_value in 20:
+		old.rng = LifeRng.new(seed_value)
+		var s := generator.create_heir(old, heir.person.id, {"careers": careers})
+		if s.job != null:
+			employed += 1
+			assert_eq(s.last_career, s.job.career_id)
+			assert_lt(s.job.level, careers.level_count(s.job.career_id), "not at the top")
+	assert_between(employed, 8, 20)
+
+
 func _add_child(age: int, gender: String) -> Relationship:
 	var c := generator.people.make(old, gender, age, old.player.last_name)
 	return old.add_relation(Relationship.create(c, "child", 70, 40))

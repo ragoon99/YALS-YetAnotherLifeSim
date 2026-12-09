@@ -10,6 +10,7 @@ const FERTILE_MAX_AGE := 44
 ## Ends a marriage: the spouse becomes an ex and takes half of the player's (positive) money.
 static func divorce(state: GameState, spouse: Relationship) -> void:
 	spouse.kind = "ex"
+	state.player.flags["divorced"] = true
 	spouse.add_closeness(-30)
 	if state.player.money > 0:
 		state.player.money -= state.player.money / 2

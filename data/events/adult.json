@@ -83,7 +83,7 @@
 		},
 		{
 			"id": "burnout",
-			"when": "age >= 22 and age <= 60 and stat('happiness') < 40",
+			"when": "age >= 22 and age <= 60 and (stat('happiness') < 40 or (has_job() and performance() >= 85))",
 			"weight": 7,
 			"text": "I'm exhausted. Everything feels gray, including my lunch.",
 			"choices": [

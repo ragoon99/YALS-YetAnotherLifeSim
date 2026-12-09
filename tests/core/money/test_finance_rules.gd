@@ -111,7 +111,8 @@ func test_child_costs() -> void:
 	dead.person.alive = false
 	assert_eq(FinanceSystem.children_cost(state), 3000, "two minors at the floor (no income)")
 	system.on_year(state)
-	assert_eq(state.player.money, -4000 - 3000)
+	# The unemployment benefit covers the 4000 lifestyle base.
+	assert_eq(state.player.money, FinanceSystem.UNEMPLOYMENT_BENEFIT - 4000 - 3000)
 	_give_job(50000)
 	assert_eq(FinanceSystem.children_cost(state), 8000, "10% of net 40000 each")
 
@@ -165,7 +166,8 @@ func test_missed_loan_payment_adds_interest() -> void:
 	system.on_year(state)
 	assert_eq(car.loan, 10800, "unpaid, so the interest is added")
 	assert_eq(car.loan_years, 5)
-	assert_eq(state.player.money, -54000, "the payment wasn't taken")
+	assert_eq(state.player.money, -54000 + FinanceSystem.UNEMPLOYMENT_BENEFIT,
+			"the payment wasn't taken")
 
 
 func test_missed_payments_lead_to_repossession_foreclosure_and_bankruptcy() -> void:
@@ -257,3 +259,26 @@ func _car_with_loan(loan: int) -> Car:
 	car.loan_years = FinanceSystem.CAR_LOAN_YEARS
 	state.cars.append(car)
 	return car
+
+
+func test_student_debt_repaid_above_threshold() -> void:
+	state.debt = 50000
+	assert_eq(FinanceSystem.debt_repayment(state, 15000), 0, "below the threshold")
+	assert_eq(FinanceSystem.debt_repayment(state, 60000), 4000)
+	state.debt = 1000
+	assert_eq(FinanceSystem.debt_repayment(state, 60000), 1000, "never more than owed")
+
+
+func test_unemployment_benefit_for_jobless_adults() -> void:
+	assert_eq(FinanceSystem.unemployment_benefit(state), FinanceSystem.UNEMPLOYMENT_BENEFIT)
+	state.job = Job.new()
+	assert_eq(FinanceSystem.unemployment_benefit(state), 0)
+	state.job = null
+	state.retired = true
+	assert_eq(FinanceSystem.unemployment_benefit(state), 0)
+	state.retired = false
+	state.legal.imprison(2)
+	assert_eq(FinanceSystem.unemployment_benefit(state), 0)
+	state.legal.release()
+	state.player.age = 16
+	assert_eq(FinanceSystem.unemployment_benefit(state), 0)

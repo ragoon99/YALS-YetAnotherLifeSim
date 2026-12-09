@@ -26,7 +26,7 @@ func available(state: GameState, r: Relationship) -> Array[Dictionary]:
 		return out
 	for i in interactions:
 		if is_allowed(state, r, i):
-			out.append({"id": i["id"], "label": TextFormat.line(i["label"])})
+			out.append({"id": i["id"], "label": TextFormat.format(state, i["label"])})
 	return out
 
 
@@ -37,7 +37,8 @@ static func is_allowed(state: GameState, r: Relationship, i: Dictionary) -> bool
 		return false
 	if r.person.age < int(i.get("target_min_age", 0)):
 		return false
-	return not i.has("requires_money") or state.player.money >= int(i["requires_money"])
+	return not i.has("requires_money") \
+			or state.player.money >= Countries.scale_money(state, int(i["requires_money"]))
 
 
 static func closeness_scale(r: Relationship) -> float:

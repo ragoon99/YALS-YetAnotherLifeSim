@@ -6,6 +6,8 @@ extends RefCounted
 ## money is one internal unit, so only the symbol changes.
 static var currency_symbol := "$"
 
+static var _amount_regex: RegEx = null
+
 
 ## Fills {first_name}, {name}, {age}, {year}, and with a target: {target}, {target_title},
 ## {target_name}, {target_age}. With career data loaded: {job_title}, {career}, {major}
@@ -39,7 +41,10 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 		vars["country"] = state.countries.short_name(state.country)
 		vars["city"] = state.countries.city_name(state.country, state.city)
 	var out := translated.format(vars)
-	# Event text writes amounts as "$5,000"; show them in the local currency.
+	# Event text writes amounts as "$5,000" in the default economy; show them in local prices
+	# and currency (money effects are scaled the same way, see Countries.scale_money).
+	if state.countries != null and not state.country.is_empty():
+		out = _local_amounts(state, out)
 	return out if currency_symbol == "$" else out.replace("$", currency_symbol)
 
 
@@ -50,12 +55,32 @@ static func line(text: String) -> String:
 
 ## 1234567 -> "$1,234,567", -50 -> "-$50" (with the current currency_symbol).
 static func money(amount: int) -> String:
+	return _with_symbol(amount, currency_symbol)
+
+
+# "$5,000" -> the scaled amount with the local symbol. Decimals ("$9.4 million") are left
+# alone, since they're figures of speech rather than amounts paid.
+static func _local_amounts(state: GameState, text: String) -> String:
+	if _amount_regex == null:
+		_amount_regex = RegEx.create_from_string("\\$(\\d[\\d,]*)(?![.,]?\\d)")
+	var out := ""
+	var last := 0
+	for m in _amount_regex.search_all(text):
+		var value := m.get_string(1).replace(",", "").to_int()
+		# Keeps "$" so the caller's symbol swap applies once.
+		var scaled := _with_symbol(Countries.scale_money(state, value), "$")
+		out += text.substr(last, m.get_start() - last) + scaled
+		last = m.get_end()
+	return out + text.substr(last)
+
+
+static func _with_symbol(amount: int, symbol: String) -> String:
 	var digits := str(absi(amount))
 	var out := ""
 	while digits.length() > 3:
 		out = "," + digits.right(3) + out
 		digits = digits.left(-3)
-	return ("-" if amount < 0 else "") + currency_symbol + digits + out
+	return ("-" if amount < 0 else "") + symbol + digits + out
 
 
 static func _add_career_vars(state: GameState, text: String, vars: Dictionary) -> void:
