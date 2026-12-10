@@ -197,6 +197,11 @@ func minigame_setup(option_id: String) -> Dictionary:
 	return _minigame
 
 
+## setup() data of the minigame being played, or {}.
+func current_minigame() -> Dictionary:
+	return _minigame
+
+
 ## Applies a played minigame (see Minigames.finish) and logs its text.
 func finish_minigame(option_id: String, result: Dictionary) -> String:
 	if option_id != _minigame_id:

@@ -43,6 +43,11 @@ static func available(state: GameState) -> Array[Dictionary]:
 
 ## [{"id", "label"}] options for one activity.
 static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
+	if activity_id == "prison:escape":
+		return [
+			{"id": activity_id, "label": TextFormat.line("Do it")},
+			{"id": "minigame:escape:yard", "label": TextFormat.line("Sneak across the yard (play)")},
+		]
 	if activity_id.begins_with("prison:"):
 		return [{"id": activity_id, "label": TextFormat.line("Do it")}]
 	if Clinic.is_activity(activity_id):

@@ -134,18 +134,30 @@ static func _parole(state: GameState) -> String:
 
 
 static func _escape(state: GameState) -> String:
+	if state.rng.chance(escape_chance(state)):
+		return escaped(state)
+	return caught_escaping(state)
+
+
+## A successful escape: out, wanted, and the rest of the sentence remembered.
+static func escaped(state: GameState) -> String:
 	var legal := state.legal
 	var p := state.player
-	if state.rng.chance(escape_chance(state)):
-		var left := legal.prison_years
-		legal.release()
-		# Remembered for a recapture (see CrimeSystem).
-		legal.sentence = left
-		legal.fugitive = true
-		legal.escapes += 1
-		legal.heat = Legal.MAX_HEAT
-		p.add_stat("happiness", 15)
-		return TextFormat.line("I went over the wall at night. I'm free, and very much wanted.")
+	var left := legal.prison_years
+	legal.release()
+	# Remembered for a recapture (see CrimeSystem).
+	legal.sentence = left
+	legal.fugitive = true
+	legal.escapes += 1
+	legal.heat = Legal.MAX_HEAT
+	p.add_stat("happiness", 15)
+	return TextFormat.line("I went over the wall at night. I'm free, and very much wanted.")
+
+
+## A failed escape: extra years, or rarely death.
+static func caught_escaping(state: GameState) -> String:
+	var legal := state.legal
+	var p := state.player
 	if state.rng.chance(ESCAPE_DEATH):
 		p.alive = false
 		p.flags["death_cause"] = "a failed prison escape"

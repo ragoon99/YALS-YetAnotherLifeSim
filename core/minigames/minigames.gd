@@ -33,6 +33,11 @@ static func setup(state: GameState, option_id: String, people: People = null) ->
 	match kind_of(option_id):
 		"date":
 			return _date_setup(state, people, context_of(option_id))
+		"escape":
+			var yard := EscapeGrid.build(state)
+			yard["kind"] = "escape"
+			yard["title"] = TextFormat.line("Lights out")
+			return yard
 		"quiz":
 			var questions := state.quiz_data if state.quiz_data != null else Quiz.new()
 			var quiz := questions.build(state)
@@ -51,6 +56,8 @@ static func finish(state: GameState, careers: Careers, option_id: String, data: 
 	match kind_of(option_id):
 		"date":
 			return _date_finish(state, data, result.get("picks", []))
+		"escape":
+			return _escape_finish(state, data, result.get("moves", []))
 		"quiz":
 			var score := clampi(int(result.get("score", 0)), 0, Quiz.QUESTIONS)
 			if context_of(option_id) == "entrance":
@@ -99,6 +106,17 @@ static func _date_finish(state: GameState, data: Dictionary, picks: Array) -> St
 		return TextFormat.line("%s said it was nice meeting me. It was not nice meeting me.") \
 				% person.first_name
 	return Activities.start_dating(state, person, (interest - Dating.SUCCESS) / 4)
+
+
+## Replays the moves; anything short of the gap counts as getting caught.
+static func _escape_finish(state: GameState, yard: Dictionary, moves: Array) -> String:
+	if not state.legal.in_prison() or "escape" in state.legal.used_this_year:
+		push_error("Minigames: no escape possible now")
+		return ""
+	state.legal.used_this_year.append("escape")
+	if EscapeGrid.play(yard, moves)["outcome"] == "escaped":
+		return Prison.escaped(state)
+	return Prison.caught_escaping(state)
 
 
 static func _practice_exam(state: GameState, careers: Careers, score: int) -> String:

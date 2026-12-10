@@ -212,6 +212,36 @@ func test_date_chat_plays_three_rounds() -> void:
 	assert_true(_modal(life).visible, "result shown")
 
 
+func test_escape_grid_plays_to_freedom() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.legal.imprison(10)
+	life.activity_selected.emit("prison:escape")
+	var buttons := _modal_buttons(life)
+	assert_eq((buttons[1] as Button).text, "Sneak across the yard (play)")
+	(buttons[1] as Button).pressed.emit()
+	var screen := main.get_child(main.get_child_count() - 1) as EscapeScreen
+	assert_not_null(screen)
+	assert_eq(screen.get_node("%Grid").get_child_count(), EscapeGrid.SIZE * EscapeGrid.SIZE)
+	var yard: Dictionary = GameManager.session.current_minigame()
+	var pos: Vector2i = yard["start"]
+	for dir in EscapeGrid.solve(yard):
+		if dir == Vector2i.ZERO:
+			_press(screen, "WaitButton")
+		else:
+			pos += dir
+			var tile := screen.get_node("%Grid").get_child(pos.y * EscapeGrid.SIZE + pos.x)
+			(tile as Button).pressed.emit()
+	assert_true((screen.get_node("%DoneButton") as Button).visible)
+	assert_string_contains((screen.get_node("%Status") as Label).text, "through the gap")
+	_press(screen, "DoneButton")
+	assert_null(screen.get_parent())
+	assert_true(state.legal.fugitive)
+	assert_true(_modal(life).visible, "result shown")
+
+
 func test_work_action_without_options_shows_prompt() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
