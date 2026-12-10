@@ -20,6 +20,7 @@ var _crimes := Crimes.new()
 var _ailments := Ailments.new()
 var _pets := Pets.new()
 var _hobbies := Hobbies.new()
+var _social := Social.new()
 # The end-of-life milestone check runs once per life.
 var _final_check_done := false
 
@@ -35,6 +36,7 @@ func _ready() -> void:
 	_ailments.load_file("res://data/ailments.json")
 	_pets.load_file("res://data/pets.json")
 	_hobbies.load_file("res://data/hobbies.json")
+	_social.load_file("res://data/platforms.json")
 
 
 func has_save() -> bool:
@@ -142,7 +144,7 @@ func summary() -> Dictionary:
 func _make_session(state: GameState) -> LifeSession:
 	return LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets,
 			_generator.countries, _crimes, _ailments,
-			_pets, _hobbies)
+			_pets, _hobbies, _social)
 
 
 # A finished life has nothing to continue, so its save is removed.

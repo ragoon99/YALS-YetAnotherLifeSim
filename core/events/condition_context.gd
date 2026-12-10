@@ -364,6 +364,46 @@ func hobby_wins() -> int:
 	return _state.leisure.wins
 
 
+## Fame 0–100.
+func fame() -> int:
+	return _state.fame.level()
+
+
+func peak_fame() -> int:
+	return _state.fame.peak_fame
+
+
+func followers() -> int:
+	return _state.fame.followers
+
+
+## Fame of at least Fame.FAMOUS (55).
+func famous() -> bool:
+	return _state.fame.level() >= Fame.FAMOUS
+
+
+## True if the player has an account on this platform (platforms.json id).
+func on_platform(id: String) -> bool:
+	return id in _state.fame.platforms
+
+
+func on_social_media() -> bool:
+	return not _state.fame.platforms.is_empty()
+
+
+func scandals() -> int:
+	return _state.fame.scandals
+
+
+func virals() -> int:
+	return _state.fame.virals
+
+
+## Famous generations in a row, ending with this one (0 if this life isn't famous yet).
+func famous_generations() -> int:
+	return _state.dynasty.famous_streak(_state.fame.peak_fame)
+
+
 ## 1 for a family's first life, 2 for its first heir…
 func generation() -> int:
 	return _state.dynasty.generation

@@ -303,6 +303,26 @@
 			"description": "Get three hobbies to 40 skill. Master of none, but who's counting?"},
 		{"id": "champion", "name": "Champion", "tier": "silver", "reward": 4, "check": "year",
 			"when": "hobby_wins() >= 10",
-			"description": "Win ten hobby competitions or shows. Your shelf needs a shelf."}
+			"description": "Win ten hobby competitions or shows. Your shelf needs a shelf."},
+		{"id": "influencer", "name": "Influencer", "check": "year",
+			"ranks": [
+				{"tier": "bronze", "reward": 2, "when": "followers() >= 100000"},
+				{"tier": "silver", "reward": 4, "when": "followers() >= 1000000"},
+				{"tier": "gold", "reward": 10, "when": "followers() >= 10000000"}
+			],
+			"description": "Gather a big following on social media. Your thumbs are tired."},
+		{"id": "household_name", "name": "Household Name", "tier": "gold", "reward": 8, "check": "year",
+			"when": "peak_fame() >= 80",
+			"description": "Become a superstar (fame 80+). Grandmas know your name."},
+		{"id": "cancelled", "name": "???", "tier": "bronze", "reward": 1, "check": "year", "hidden": true,
+			"reveal_name": "Cancelled", "hint": "Some posts should stay drafts.",
+			"when": "scandals() >= 1",
+			"description": "Cause a public scandal. The internet never forgets."},
+		{"id": "comeback_kid", "name": "Comeback Kid", "tier": "silver", "reward": 3, "check": "year",
+			"when": "has_flag('comeback')",
+			"description": "Win the public back after a scandal. Everyone loves a redemption arc."},
+		{"id": "famous_family", "name": "Famous Family", "tier": "gold", "reward": 10, "check": "year",
+			"when": "famous_generations() >= 3",
+			"description": "Three famous generations in a row. The family name is a brand."}
 	]
 }

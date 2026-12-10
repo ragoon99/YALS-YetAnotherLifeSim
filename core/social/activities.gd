@@ -1,13 +1,15 @@
 class_name Activities
 extends RefCounted
 ## Things the player can go do: meet people, date, adopt, commit crimes, see a doctor, work
-## out, get surgery (see Clinic), pets (Pets) and hobbies (Hobbies). In prison, the list is the
-## prison actions and the infirmary.
+## out, get surgery (see Clinic), pets (Pets), hobbies (Hobbies) and social media (Social).
+## In prison, the list is the prison actions and the infirmary.
 ## Each activity has options; do_option() returns the result text.
 
 const DATE_CHECK_DC := 35
 ## A criminal record makes dates warier.
 const RECORD_DATE_PENALTY := 10
+## Fame helps a little: +10 appeal at fame 100.
+const FAME_DATE_DIVISOR := 10
 
 
 ## [{"id", "label"}] activities available right now.
@@ -33,6 +35,9 @@ static func available(state: GameState) -> Array[Dictionary]:
 		out.append({"id": "pets", "label": TextFormat.line("Pets")})
 	if state.hobby_data != null and not state.hobby_data.defs.is_empty() and age >= 5:
 		out.append({"id": "hobbies", "label": TextFormat.line("Hobbies")})
+	if state.social_data != null and not state.social_data.platforms.is_empty() \
+			and age >= Social.MIN_AGE:
+		out.append({"id": "social", "label": TextFormat.line("Social media")})
 	return out
 
 
@@ -59,6 +64,8 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 			return state.pet_data.options(state)
 		"hobbies":
 			return state.hobby_data.options(state)
+		"social":
+			return state.social_data.options(state)
 	return []
 
 
@@ -100,6 +107,8 @@ static func prompt(state: GameState, activity_id: String) -> String:
 			return state.pet_data.prompt(state)
 		"hobbies":
 			return state.hobby_data.prompt(state)
+		"social":
+			return state.social_data.prompt(state)
 	return ""
 
 
@@ -114,6 +123,8 @@ static func do_option(state: GameState, people: People, option_id: String) -> St
 		return state.pet_data.do_option(state, option_id)
 	if option_id.begins_with("hobby:"):
 		return state.hobby_data.do_option(state, option_id)
+	if option_id.begins_with("social:"):
+		return state.social_data.do_option(state, option_id)
 	match option_id:
 		"meet":
 			return _meet(state, people)
@@ -141,10 +152,12 @@ static func _meet(state: GameState, people: People) -> String:
 	return TextFormat.line("I met %s, who is %d. We're friends now, apparently.") % [friend.first_name, friend.age]
 
 
-## Success uses the average of Charisma and Looks. Dating while committed creates an affair.
+## Success uses the average of Charisma and Looks, plus a little fame. Dating while committed
+## creates an affair.
 static func _date(state: GameState, people: People, gender: String) -> String:
 	var p := state.player
-	var appeal := (p.get_attr("charisma") + p.get_stat("looks")) / 2
+	var appeal := (p.get_attr("charisma") + p.get_stat("looks")) / 2 \
+			+ state.fame.level() / FAME_DATE_DIVISOR
 	if state.legal.has_record():
 		appeal -= RECORD_DATE_PENALTY
 	if not state.rng.chance(Attributes.check_chance(appeal, DATE_CHECK_DC)):

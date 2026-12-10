@@ -128,6 +128,10 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			# v10: pets and hobbies. Nobody has either yet.
 			data["leisure"] = {}
 			return data
+		10:
+			# v11: fame. Everyone starts out unknown.
+			data["fame"] = {}
+			return data
 	return null
 
 

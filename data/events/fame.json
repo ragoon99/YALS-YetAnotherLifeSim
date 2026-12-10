@@ -1,0 +1,768 @@
+{
+	"events": [
+		{
+			"id": "fame_recognized",
+			"when": "fame() >= 30",
+			"weight": 6,
+			"cooldown": 3,
+			"text": "A stranger in the cereal aisle points at me and says 'Wait, aren't you...?'",
+			"choices": [
+				{
+					"label": "Take a selfie with them",
+					"text": "They posted it immediately. I look like I just woke up, because I did.",
+					"effects": [
+						{
+							"fame": 1
+						},
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				},
+				{
+					"label": "'No, I just have that face'",
+					"text": "They apologized. I bought my cereal in shame and anonymity.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "fame_troll_pileon",
+			"when": "on_social_media() and followers() >= 1000",
+			"weight": 6,
+			"cooldown": 3,
+			"text": "Trolls have found my posts. My notifications look like a fire alarm.",
+			"choices": [
+				{
+					"label": "Clap back",
+					"check": {
+						"attr": "willpower",
+						"dc": 50
+					},
+					"success": {
+						"text": "My reply was so good the trolls retreated. My followers threw a parade.",
+						"effects": [
+							{
+								"followers": 0.05
+							},
+							{
+								"fame": 2
+							}
+						]
+					},
+					"fail": {
+						"text": "I fed the trolls. They brought friends.",
+						"effects": [
+							{
+								"followers": -0.1
+							},
+							{
+								"stat": "happiness",
+								"add": -5
+							}
+						]
+					}
+				},
+				{
+					"label": "Log off and touch grass",
+					"text": "The grass was nice. The trolls got bored.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_diet_tea",
+			"when": "followers() >= 5000 and age >= 16",
+			"weight": 5,
+			"cooldown": 4,
+			"text": "A company wants me to promote their 'detox tea'. The main ingredient is laxative.",
+			"choices": [
+				{
+					"label": "Take the money",
+					"text": "I posted a photo with the tea. I made $2,000 and lost some respect, and some followers.",
+					"effects": [
+						{
+							"money": 2000
+						},
+						{
+							"followers": -0.05
+						}
+					]
+				},
+				{
+					"label": "Decline",
+					"text": "I said no. The tea found another influencer within the hour.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_paparazzi",
+			"when": "fame() >= 55",
+			"weight": 6,
+			"cooldown": 3,
+			"text": "Photographers are camped outside my house. One is in a tree.",
+			"choices": [
+				{
+					"label": "Wave and smile",
+					"text": "My wave made the gossip pages. 'Star Waves', a headline said. Journalism.",
+					"effects": [
+						{
+							"fame": 2
+						}
+					]
+				},
+				{
+					"label": "Throw a coffee at the tree guy",
+					"text": "The coffee photo is everywhere. So is the assault complaint.",
+					"effects": [
+						{
+							"scandal": true
+						},
+						{
+							"heat": 10
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_apology",
+			"when": "scandals() >= 1 and fame() >= 20",
+			"cooldown": 5,
+			"text": "My publicist says I need to apologize for the thing. Everyone still remembers the thing.",
+			"choices": [
+				{
+					"label": "Record a sincere video",
+					"check": {
+						"attr": "charisma",
+						"dc": 50
+					},
+					"success": {
+						"text": "People believed me. Some even forgave me. My sweater choice helped.",
+						"effects": [
+							{
+								"followers": 0.1
+							},
+							{
+								"fame": 2
+							}
+						]
+					},
+					"fail": {
+						"text": "The video was so stiff people thought it was a hostage tape.",
+						"effects": [
+							{
+								"followers": -0.1
+							}
+						]
+					}
+				},
+				{
+					"label": "Post a screenshot of a notes app",
+					"text": "I wrote 'I'm sorry if anyone was offended.' Everyone was offended again.",
+					"effects": [
+						{
+							"followers": -0.05
+						},
+						{
+							"stat": "happiness",
+							"add": -2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_comeback",
+			"when": "scandals() >= 1 and followers() >= 10000 and not has_flag('comeback')",
+			"cooldown": 5,
+			"text": "A promoter thinks the public is ready to love me again. He has a tour poster ready.",
+			"choices": [
+				{
+					"label": "Go on a comeback tour",
+					"check": {
+						"attr": "charisma",
+						"dc": 55
+					},
+					"success": {
+						"text": "Sold-out shows. Standing ovations. The comeback is real.",
+						"effects": [
+							{
+								"flag": "comeback"
+							},
+							{
+								"fame": 10
+							},
+							{
+								"followers": 0.3
+							},
+							{
+								"stat": "happiness",
+								"add": 10
+							}
+						]
+					},
+					"fail": {
+						"text": "Half-empty venues and a heckler who remembered everything.",
+						"effects": [
+							{
+								"fame": -3
+							},
+							{
+								"stat": "happiness",
+								"add": -6
+							}
+						]
+					}
+				},
+				{
+					"label": "Stay out of the spotlight",
+					"text": "I stayed home. Not everyone needs a second act.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "fame_fan_mail",
+			"when": "fame() >= 30",
+			"weight": 5,
+			"cooldown": 4,
+			"text": "A box of fan mail arrived. One letter is in crayon and says I'm their hero.",
+			"effects": [
+				{
+					"stat": "happiness",
+					"add": 4
+				},
+				{
+					"log": "I keep the crayon letter on my fridge."
+				}
+			]
+		},
+		{
+			"id": "fame_stalker",
+			"when": "fame() >= 50",
+			"cooldown": 6,
+			"text": "An obsessed fan keeps showing up wherever I go, including my dentist.",
+			"choices": [
+				{
+					"label": "Hire security",
+					"text": "My bodyguard is named Tank. He doesn't talk. I feel very safe.",
+					"effects": [
+						{
+							"money": -5000
+						},
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				},
+				{
+					"label": "Ignore it",
+					"chance": 0.7,
+					"success": {
+						"text": "The fan lost interest and moved on to a weatherman.",
+						"effects": []
+					},
+					"fail": {
+						"text": "The fan broke into my house and stole my socks. All of them.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -10
+							},
+							{
+								"stat": "health",
+								"add": -3
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "fame_talk_show",
+			"when": "fame() >= 45 and age >= 18",
+			"cooldown": 4,
+			"text": "I've been invited on a late-night talk show. I get one anecdote and a couch.",
+			"choices": [
+				{
+					"label": "Tell my best story",
+					"check": {
+						"attr": "charisma",
+						"dc": 50
+					},
+					"success": {
+						"text": "The audience roared. The host asked me back. The clip got millions of views.",
+						"effects": [
+							{
+								"fame": 6
+							},
+							{
+								"followers": 0.2
+							},
+							{
+								"stat": "happiness",
+								"add": 6
+							}
+						]
+					},
+					"fail": {
+						"text": "My story had no ending. The band played me off, mercifully.",
+						"effects": [
+							{
+								"fame": 2
+							},
+							{
+								"stat": "happiness",
+								"add": -4
+							}
+						]
+					}
+				},
+				{
+					"label": "Turn it down",
+					"text": "I watched the show from my couch instead. Their couch looked nicer.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "fame_reality_show",
+			"when": "age >= 18 and age <= 50 and fame() >= 15",
+			"weight": 4,
+			"cooldown": 8,
+			"text": "A reality show wants me to live in a house with nine strangers and forty cameras.",
+			"choices": [
+				{
+					"label": "Sign up",
+					"chance": 0.6,
+					"success": {
+						"text": "I was the fan favorite! Rich, famous and permanently unable to trust anyone.",
+						"effects": [
+							{
+								"money": 20000
+							},
+							{
+								"fame": 12
+							},
+							{
+								"followers": 0.5
+							}
+						]
+					},
+					"fail": {
+						"text": "They edited me as the villain. I said 'whatever' once and it's a meme now.",
+						"effects": [
+							{
+								"money": 20000
+							},
+							{
+								"fame": 6
+							},
+							{
+								"scandal": true
+							}
+						]
+					}
+				},
+				{
+					"label": "Decline",
+					"text": "I kept my dignity. It doesn't pay, but it's quiet.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "fame_memoir",
+			"when": "peak_fame() >= 55 and age >= 40",
+			"once": true,
+			"text": "A publisher wants my memoir. A ghostwriter is already 'finding my voice'.",
+			"choices": [
+				{
+					"label": "Publish it",
+					"text": "My memoir is a bestseller. I've read some of it; it's very flattering.",
+					"effects": [
+						{
+							"money": 50000
+						},
+						{
+							"fame": 4
+						}
+					]
+				},
+				{
+					"label": "Keep my secrets",
+					"text": "Some stories are better untold, especially the one about the yacht.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "fame_kidfluencer",
+			"when": "on_social_media() and followers() >= 2000 and age >= 21",
+			"target": [
+				"child"
+			],
+			"target_age": [
+				2,
+				14
+			],
+			"cooldown": 6,
+			"text": "My followers love it when I post about {target}. A brand wants {target} in an ad.",
+			"choices": [
+				{
+					"label": "Make {target} a kidfluencer",
+					"text": "{target} is famous now. {target} also hates me a little.",
+					"effects": [
+						{
+							"followers": 0.15
+						},
+						{
+							"money": 1000
+						},
+						{
+							"closeness": -12
+						}
+					]
+				},
+				{
+					"label": "Keep {target} offline",
+					"text": "{target} will thank me one day. Probably in a podcast.",
+					"effects": [
+						{
+							"closeness": 5
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_doxxed",
+			"when": "followers() >= 50000",
+			"cooldown": 8,
+			"text": "Someone posted my home address online. My doorbell hasn't stopped.",
+			"choices": [
+				{
+					"label": "Move somewhere new",
+					"text": "New house, new street, same paranoia.",
+					"effects": [
+						{
+							"money": -3000
+						},
+						{
+							"stat": "happiness",
+							"add": -6
+						}
+					]
+				},
+				{
+					"label": "Ride it out",
+					"text": "I put up a sign: 'No autographs, no pranks, no exceptions.' It was a prank magnet.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -10
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_old_post",
+			"when": "on_social_media() and age >= 25",
+			"weight": 4,
+			"cooldown": 8,
+			"text": "Someone is digging through my old posts. Teenage me was not a careful person.",
+			"choices": [
+				{
+					"label": "Delete everything fast",
+					"check": {
+						"attr": "perception",
+						"dc": 45
+					},
+					"success": {
+						"text": "I scrubbed my history in one evening. Teenage me never existed.",
+						"effects": []
+					},
+					"fail": {
+						"text": "They screenshotted it first. It's out there now, forever.",
+						"effects": [
+							{
+								"scandal": true
+							}
+						]
+					}
+				},
+				{
+					"label": "Own it",
+					"text": "'I was 15 and an idiot,' I posted. People mostly agreed.",
+					"effects": [
+						{
+							"followers": -0.05
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_meet_celebrity",
+			"when": "age >= 16",
+			"weight": 3,
+			"cooldown": 10,
+			"text": "A famous actor is standing next to me at the airport gate, eating a sad sandwich.",
+			"choices": [
+				{
+					"label": "Ask for a selfie",
+					"text": "They said yes, then asked me to take it again. Their angle.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				},
+				{
+					"label": "Play it cool",
+					"text": "I nodded at them. They nodded back. I'll treasure the nod forever.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_screen_time",
+			"when": "on_social_media() and stat('happiness') < 50",
+			"weight": 5,
+			"cooldown": 4,
+			"text": "My phone says I spent nine hours a day on social media this week. The phone seems judgmental.",
+			"choices": [
+				{
+					"label": "Take a break for a while",
+					"text": "I put my phone in a drawer. I read a book. The book had no likes.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 5
+						}
+					]
+				},
+				{
+					"label": "Keep scrolling",
+					"text": "Hour ten. I now know a lot about a stranger's kitchen renovation.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_charity_gala",
+			"when": "fame() >= 40 and money >= 50000",
+			"cooldown": 5,
+			"text": "I'm invited to a charity gala. The tickets cost more than my first car.",
+			"choices": [
+				{
+					"label": "Go and donate generously",
+					"text": "I donated $20,000 and got photographed holding a giant check.",
+					"effects": [
+						{
+							"money": -20000
+						},
+						{
+							"fame": 4
+						},
+						{
+							"stat": "happiness",
+							"add": 5
+						}
+					]
+				},
+				{
+					"label": "Send flowers instead",
+					"text": "The flowers had a nice card. The gala barely noticed.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "fame_checkmark",
+			"when": "followers() >= 10000 and not has_flag('verified')",
+			"once": true,
+			"text": "I can get a blue checkmark next to my name for $100. It means I'm important, or that I paid.",
+			"choices": [
+				{
+					"label": "Pay for it",
+					"text": "I'm verified. I feel taller.",
+					"effects": [
+						{
+							"money": -100
+						},
+						{
+							"flag": "verified"
+						},
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				},
+				{
+					"label": "Refuse on principle",
+					"text": "I'm unverified and proud. Several people think I'm my own impersonator.",
+					"effects": [
+						{
+							"followers": -0.02
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_buy_followers",
+			"when": "age >= 13 and age <= 25 and on_social_media()",
+			"weight": 4,
+			"cooldown": 5,
+			"text": "Everyone at school has more followers than me. A website sells 1,000 followers for $20.",
+			"choices": [
+				{
+					"label": "Buy them",
+					"chance": 0.7,
+					"success": {
+						"text": "1,000 new followers! They're all named things like 'user8273'.",
+						"effects": [
+							{
+								"money": -20
+							},
+							{
+								"followers": 1000
+							}
+						]
+					},
+					"fail": {
+						"text": "Someone noticed my followers are bots. The screenshots spread fast.",
+						"effects": [
+							{
+								"money": -20
+							},
+							{
+								"scandal": true
+							}
+						]
+					}
+				},
+				{
+					"label": "Grow it honestly",
+					"text": "Slow and real. My 200 followers are all people I've actually met.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fame_shoe_deal",
+			"when": "career() == 'pro_athlete' and fame() >= 30",
+			"once": true,
+			"text": "A sneaker company wants to name a shoe after me. It's ugly, but it's mine.",
+			"choices": [
+				{
+					"label": "Sign the deal",
+					"text": "The shoe sold out. My name is on the feet of strangers everywhere.",
+					"effects": [
+						{
+							"money": 30000
+						},
+						{
+							"fame": 5
+						}
+					]
+				},
+				{
+					"label": "Hold out for more",
+					"chance": 0.5,
+					"success": {
+						"text": "They doubled the offer. My agent cried.",
+						"effects": [
+							{
+								"money": 60000
+							},
+							{
+								"fame": 5
+							}
+						]
+					},
+					"fail": {
+						"text": "They signed someone else. His shoe is even uglier and sold better.",
+						"effects": []
+					}
+				}
+			]
+		},
+		{
+			"id": "fame_hot_mic",
+			"when": "career() == 'politician'",
+			"cooldown": 6,
+			"text": "A microphone I thought was off was not off. The whole country heard what I think of the farm lobby.",
+			"choices": [
+				{
+					"label": "Apologize to the farmers",
+					"text": "I toured three farms in rubber boots. The photos helped.",
+					"effects": [
+						{
+							"fame": 2
+						},
+						{
+							"performance": -5
+						}
+					]
+				},
+				{
+					"label": "Double down",
+					"chance": 0.4,
+					"success": {
+						"text": "People loved my 'honesty'. My poll numbers went up. Politics is weird.",
+						"effects": [
+							{
+								"fame": 8
+							},
+							{
+								"performance": 5
+							}
+						]
+					},
+					"fail": {
+						"text": "It was a scandal for a whole news cycle, which is about four days.",
+						"effects": [
+							{
+								"scandal": true
+							}
+						]
+					}
+				}
+			]
+		}
+	]
+}

@@ -224,5 +224,6 @@ func _compete(state: GameState, id: String) -> String:
 			* Countries.factor(state, "salary"))
 	state.player.money += amount
 	leisure.wins += 1
+	state.fame.add_fame(Social.HOBBY_WIN_FAME)
 	state.player.add_stat("happiness", 8)
 	return TextFormat.line(String(def.get("win", ""))) % TextFormat.money(amount)

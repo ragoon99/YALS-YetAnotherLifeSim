@@ -48,6 +48,9 @@ static func summary(state: GameState, assets: Assets) -> Dictionary:
 	if state.debt > 0:
 		lines.append(TextFormat.line("Student debt: %s") % TextFormat.money(state.debt))
 	lines.append(TextFormat.line("Credit score: %d") % f.credit_score)
+	var income := FameSystem.sponsor_income(state)
+	if income > 0:
+		lines.append(TextFormat.line("Brand deals: %s a year") % TextFormat.money(income))
 	if f.bankrupt_years > 0:
 		lines.append(TextFormat.line("Bankruptcy on record for %d more years") % f.bankrupt_years)
 	return {"net_worth": Estate.net_worth(state, assets), "lines": lines}

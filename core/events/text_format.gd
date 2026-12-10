@@ -15,6 +15,7 @@ static var _amount_regex: RegEx = null
 ## With asset data loaded: {home} (home name) and {car} (best car name), "" when none.
 ## Asset names start lowercase there, since event text uses them mid-sentence ("the {car}").
 ## {pet} and {pet_kind}: name and kind of the favorite pet ("" without pets).
+## {followers}: the follower count, e.g. "12,345".
 static func format(state: GameState, text: String, target: Relationship = null) -> String:
 	var p := state.player
 	var vars := {
@@ -38,6 +39,7 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 		if state.home != null:
 			vars["home"] = _lower_first(state.assets.name_of("homes", state.home.def_id))
 		vars["car"] = _lower_first(state.assets.name_of("cars", car.def_id)) if car != null else ""
+	vars["followers"] = count(state.fame.followers)
 	var pet := state.leisure.favorite()
 	vars["pet"] = String(pet.get("name", ""))
 	vars["pet_kind"] = state.pet_data.kind_name(pet["kind"]) \
@@ -61,6 +63,11 @@ static func line(text: String) -> String:
 ## 1234567 -> "$1,234,567", -50 -> "-$50" (with the current currency_symbol).
 static func money(amount: int) -> String:
 	return _with_symbol(amount, currency_symbol)
+
+
+## 1234567 -> "1,234,567" (counts such as followers).
+static func count(amount: int) -> String:
+	return _with_symbol(amount, "")
 
 
 ## "the flu" -> "The flu" (String.capitalize() would title-case every word).

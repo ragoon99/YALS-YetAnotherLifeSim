@@ -13,6 +13,9 @@ const VERY_RICH_REP := 20
 const TOP_CAREER_REP := 10
 const RECORD_REP := -25
 const VIOLENT_REP := -15
+const FAMOUS_REP := 10
+## Two or more scandals in a life cost the family this much.
+const SCANDAL_REP := -10
 ## Hiring chance multiplier per reputation point: ±10% at ±100.
 const HIRE_PER_POINT := 0.001
 ## First-impression closeness per 10 reputation points.
@@ -23,7 +26,7 @@ var family_name: String = ""
 var generation: int = 1
 var reputation: int = 0
 ## Past lives, oldest first: {"name", "gender", "born", "died", "age", "cause", "career",
-## "net_worth", "record": bool, "top": bool}.
+## "net_worth", "record": bool, "top": bool, "fame": int (peak fame)}.
 var ancestors: Array[Dictionary] = []
 
 
@@ -41,6 +44,10 @@ func record_death(state: GameState) -> void:
 		delta += RICH_REP
 	if top:
 		delta += TOP_CAREER_REP
+	if int(entry["fame"]) >= Fame.FAMOUS:
+		delta += FAMOUS_REP
+	if state.fame.scandals >= 2:
+		delta += SCANDAL_REP
 	if legal.has_record():
 		delta += RECORD_REP
 		if legal.violent_record(state.crimes):
@@ -62,6 +69,7 @@ static func life_entry(state: GameState) -> Dictionary:
 		"net_worth": Estate.net_worth(state, state.assets),
 		"record": state.legal.has_record(),
 		"top": p.has_flag("reached_top"),
+		"fame": state.fame.peak_fame,
 	}
 
 
@@ -93,6 +101,18 @@ func career_streak(current_career: String) -> int:
 	var streak := 1
 	for i in range(ancestors.size() - 1, -1, -1):
 		if String(ancestors[i]["career"]) != current_career:
+			break
+		streak += 1
+	return streak
+
+
+## Famous generations in a row, ending with this life (0 if this life isn't famous yet).
+func famous_streak(current_fame: int) -> int:
+	if current_fame < Fame.FAMOUS:
+		return 0
+	var streak := 1
+	for i in range(ancestors.size() - 1, -1, -1):
+		if int(ancestors[i].get("fame", 0)) < Fame.FAMOUS:
 			break
 		streak += 1
 	return streak
@@ -133,5 +153,6 @@ static func from_dict(d: Dictionary) -> Dynasty:
 			"net_worth": int(a.get("net_worth", 0)),
 			"record": bool(a.get("record", false)),
 			"top": bool(a.get("top", false)),
+			"fame": int(a.get("fame", 0)),
 		})
 	return dyn

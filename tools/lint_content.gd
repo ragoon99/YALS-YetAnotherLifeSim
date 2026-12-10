@@ -17,6 +17,7 @@ const CRIMES_PATH := "res://data/crimes.json"
 const AILMENTS_PATH := "res://data/ailments.json"
 const PETS_PATH := "res://data/pets.json"
 const HOBBIES_PATH := "res://data/hobbies.json"
+const PLATFORMS_PATH := "res://data/platforms.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
 const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
@@ -36,6 +37,8 @@ var _ailment_ids := {}
 var _pet_ids := {}
 var _hobby_ids := {}
 var _pet_ref := RegEx.create_from_string("has_pet_kind\\('([a-z_]+)'\\)")
+var _platform_ids := {}
+var _platform_ref := RegEx.create_from_string("on_platform\\('([a-z_]+)'\\)")
 var _hobby_ref := RegEx.create_from_string("(?:hobby_level|has_hobby)\\('([a-z_]+)'\\)")
 var _ailment_ref := RegEx.create_from_string("(?:has_ailment|had_ailment|cured)\\('([a-z_]+)'\\)")
 
@@ -44,6 +47,7 @@ func _init() -> void:
 	_lint_ailments()
 	_lint_pets()
 	_lint_hobbies()
+	_lint_platforms()
 	_lint_events()
 	_lint_interactions()
 	_lint_careers(_lint_majors())
@@ -535,6 +539,20 @@ func _check_ailment_refs(where: String, text: String) -> void:
 	for found in _hobby_ref.search_all(text):
 		if not _hobby_ids.has(found.get_string(1)):
 			_err(where, "unknown hobby '%s'" % found.get_string(1))
+	for found in _platform_ref.search_all(text):
+		if not _platform_ids.has(found.get_string(1)):
+			_err(where, "unknown platform '%s'" % found.get_string(1))
+
+
+func _lint_platforms() -> void:
+	var data := DataLoader.load_dict(PLATFORMS_PATH)
+	for problem in Social.validate(data):
+		_err("platforms.json", problem)
+	var list: Array = data.get("platforms", [])
+	for def: Variant in list:
+		if typeof(def) == TYPE_DICTIONARY:
+			_platform_ids[(def as Dictionary).get("id")] = true
+	print("lint_content: checked %d platforms" % list.size())
 
 
 func _lint_pets() -> void:

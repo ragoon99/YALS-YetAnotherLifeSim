@@ -26,6 +26,8 @@ extends RefCounted
 ##   {"lose_pet": "ran away"} (the pet leaves; the text is only for the writer)
 ## Hobbies (hobbies.json ids): {"hobby": "guitar"} (takes it up for free)
 ##   {"hobby_xp": "guitar", "amount": 1.0} (years of practice; ignored without the hobby)
+## Fame: {"fame": 5} (0–100)   {"followers": 1000} or {"followers": 0.5} (a share of current
+##   followers when between -1 and 1)   {"scandal": true} (see Social.scandal)
 
 const KINDS: PackedStringArray = [
 	"stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die",
@@ -34,6 +36,7 @@ const KINDS: PackedStringArray = [
 	"home_condition", "car_condition", "investments", "credit", "lose_car",
 	"heat", "arrest", "behavior", "prison_time", "gang", "ailment", "cure",
 	"pet", "pet_bond", "pet_health", "lose_pet", "hobby", "hobby_xp",
+	"fame", "followers", "scandal",
 ]
 const TARGET_KINDS: PackedStringArray = ["closeness", "set_kind", "divorce", "target_dies"]
 const SCHOOL_KINDS: PackedStringArray = ["grades"]
@@ -168,6 +171,17 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 		"hobby_xp":
 			if state.hobby_data != null and state.leisure.hobbies.has(effect["hobby_xp"]):
 				state.hobby_data.train(state, effect["hobby_xp"], float(effect.get("amount", 1.0)))
+		"fame":
+			state.fame.add_fame(float(effect["fame"]))
+		"followers":
+			var value := float(effect["followers"])
+			var fame := state.fame
+			if absf(value) < 1.0:
+				fame.add_followers(roundi(fame.followers * value))
+			else:
+				fame.add_followers(roundi(value))
+		"scandal":
+			Social.scandal(state)
 		"ailment":
 			if state.ailments != null:
 				state.ailments.contract(state, effect["ailment"], float(effect.get("chance", 1.0)))
@@ -225,7 +239,10 @@ static func validate(effect: Dictionary) -> String:
 			var chance := float(effect.get("chance", 1.0))
 			if chance <= 0.0 or chance > 1.0:
 				return "chance must be above 0 and at most 1"
-		"fired", "lose_car", "arrest":
+		"fame", "followers":
+			if typeof(effect[kind]) not in [TYPE_INT, TYPE_FLOAT]:
+				return "%s must be a number" % kind
+		"fired", "lose_car", "arrest", "scandal":
 			if typeof(effect[kind]) != TYPE_BOOL or not effect[kind]:
 				return "%s must be true" % kind
 		"set_kind":

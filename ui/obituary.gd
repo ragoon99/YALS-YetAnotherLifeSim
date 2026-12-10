@@ -46,6 +46,11 @@ func show_summary(summary: Dictionary) -> void:
 		"",
 		"Life score: %d" % summary["score"],
 	])
+	var peak_fame := int(summary.get("fame", 0))
+	if peak_fame >= 10:
+		lines.insert(lines.size() - 2, TextFormat.line("Fame: %s at the peak, %s followers") % [
+			TextFormat.line(Fame.tier_for(peak_fame)),
+			TextFormat.count(int(summary.get("followers", 0)))])
 	var milestones: Array = summary.get("milestones", [])
 	if not milestones.is_empty():
 		var short: String = summary.get("currency_short", "PP")

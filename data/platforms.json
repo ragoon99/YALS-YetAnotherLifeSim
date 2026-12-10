@@ -1,0 +1,90 @@
+{
+	"platforms": [
+		{
+			"id": "glimpse",
+			"name": "Glimpse",
+			"min_age": 13,
+			"growth": 1.0,
+			"risk": 0.8,
+			"blurb": "It's photos of breakfast, filtered until the breakfast looks sad."
+		},
+		{
+			"id": "clipclop",
+			"name": "ClipClop",
+			"min_age": 13,
+			"growth": 1.4,
+			"risk": 1.0,
+			"blurb": "Fifteen-second videos, an algorithm that knows me better than my mother."
+		},
+		{
+			"id": "yapper",
+			"name": "Yapper",
+			"min_age": 13,
+			"growth": 0.8,
+			"risk": 1.6,
+			"blurb": "Everyone here is angry, including the bots, especially the bots."
+		},
+		{
+			"id": "linkedout",
+			"name": "LinkedOut",
+			"min_age": 18,
+			"growth": 0.5,
+			"risk": 0.3,
+			"blurb": "I'm now 'humbled and excited' by things that are neither."
+		}
+	],
+	"styles": [
+		{
+			"id": "wholesome",
+			"label": "Post something wholesome",
+			"attr": "charisma",
+			"dc": 40,
+			"gain": 1.0,
+			"viral": 0.02,
+			"scandal": 0.0,
+			"success": "I posted a photo of my grandma laughing. The internet adopted her.",
+			"fail": "I posted a heartfelt message. It got four likes, two from my aunt.",
+			"viral_text": "It went viral. Strangers in three countries are crying about my grandma.",
+			"scandal_text": "Someone found an old post of mine from years ago. Wholesome was not the word."
+		},
+		{
+			"id": "edgy",
+			"label": "Post something edgy",
+			"attr": "creativity",
+			"dc": 50,
+			"gain": 1.5,
+			"viral": 0.08,
+			"scandal": 0.015,
+			"success": "My hot take got the reaction I wanted: everyone reacted.",
+			"fail": "My edgy joke landed like a dropped tray in a quiet cafeteria.",
+			"viral_text": "It went viral. I'm trending, and my mother has called twice.",
+			"scandal_text": "The joke went too far. I'm being 'held accountable' by two million strangers."
+		},
+		{
+			"id": "thirst",
+			"label": "Post a thirst trap",
+			"stat": "looks",
+			"dc": 55,
+			"gain": 1.3,
+			"viral": 0.05,
+			"scandal": 0.008,
+			"success": "I posted a photo in good lighting. The comments are mostly fire emojis.",
+			"fail": "The lighting was bad and so were the comments.",
+			"viral_text": "It went viral. A brand slid into my messages with a discount code.",
+			"scandal_text": "My boss saw the photo. So did my boss's boss. So did HR."
+		},
+		{
+			"id": "rant",
+			"label": "Rant about something",
+			"attr": "willpower",
+			"dc": 45,
+			"gain": 0.8,
+			"viral": 0.06,
+			"scandal": 0.02,
+			"success": "I ranted about self-checkout machines. Thousands agreed with me, loudly.",
+			"fail": "I ranted for 40 posts. Nobody read past the second one.",
+			"viral_text": "My rant went viral. I'm now a spokesperson for people who hate self-checkout.",
+			"scandal_text": "I ranted about the wrong person. They had a lawyer and a lot of followers."
+		}
+	]
+}

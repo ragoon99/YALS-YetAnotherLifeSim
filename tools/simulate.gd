@@ -14,9 +14,11 @@ extends SceneTree
 ## Crime: CRIMINAL_SHARE of lives commit crimes often, the rest rarely (see _crime_turn).
 ## Health: everyone treats what they know about and can afford, some work out (_health_turn).
 ## Leisure: some lives keep pets, most practice one or two hobbies (_leisure_turn).
+## Fame: SOCIAL_SHARE of lives post on social media every year (_fame_turn).
 
 const MAX_AGE := 130
 const CRIMINAL_SHARE := 0.1
+const SOCIAL_SHARE := 0.6
 
 
 func _init() -> void:
@@ -43,6 +45,8 @@ func _init() -> void:
 	pets.load_file("res://data/pets.json")
 	var hobbies := Hobbies.new()
 	hobbies.load_file("res://data/hobbies.json")
+	var social := Social.new()
+	social.load_file("res://data/platforms.json")
 	var milestones := Milestones.new()
 	milestones.load_file("res://data/milestones.json")
 	var tree := SkillTree.new()
@@ -106,6 +110,11 @@ func _init() -> void:
 	var hobby_90 := 0
 	var hobby_wins := 0
 	var hobby_lives := {}  # hobby id -> lives that took it up
+	var fame_tiers := {}  # peak fame tier -> lives
+	var peak_followers: Array[int] = []
+	var sponsor_totals: Array[int] = []  # lives with any brand deal money
+	var scandal_lives := 0
+	var viral_total := 0
 	var attr_totals := {}
 	for attr: String in LifeConst.ATTRIBUTES:
 		attr_totals[attr] = 0
@@ -131,8 +140,10 @@ func _init() -> void:
 			state = generator.create(base_seed + i, 2000, life_options)
 		var birth_country := state.country
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
-				assets, generator.countries, crimes, ailments, pets, hobbies)
+				assets, generator.countries, crimes, ailments, pets, hobbies,
+				social)
 		var criminal := state.rng.chance(CRIMINAL_SHARE)
+		var poster := state.rng.chance(SOCIAL_SHARE)
 		var favorites: Array[String] = []  # hobbies this life sticks with
 		for n in state.rng.randi_range(0, 2):
 			favorites.append(String(state.rng.pick(hobbies.defs)["id"]))
@@ -163,6 +174,8 @@ func _init() -> void:
 			if session.is_over():
 				break
 			_leisure_turn(session, favorites)
+			if poster:
+				_fame_turn(session)
 			if session.state.legal.in_prison():
 				continue
 			committed = _crime_turn(session, criminal) or committed
@@ -233,6 +246,14 @@ func _init() -> void:
 		hobby_wins += leisure.wins
 		for id: String in leisure.hobbies:
 			hobby_lives[id] = int(hobby_lives.get(id, 0)) + 1
+		var fame := session.state.fame
+		var fame_tier := Fame.tier_for(fame.peak_fame)
+		fame_tiers[fame_tier] = int(fame_tiers.get(fame_tier, 0)) + 1
+		peak_followers.append(fame.peak_followers)
+		if fame.sponsor_total > 0:
+			sponsor_totals.append(fame.sponsor_total)
+		scandal_lives += int(fame.scandals > 0)
+		viral_total += fame.virals
 		money.append(p.money)
 		var cause: String = p.flags.get("death_cause", "still alive at %d" % MAX_AGE)
 		causes[cause] = int(causes.get(cause, 0)) + 1
@@ -349,6 +370,16 @@ func _init() -> void:
 	for def in hobbies.defs:
 		print("  %-12s taken up in %5.1f%% of lives" % [
 			def["id"], 100.0 * int(hobby_lives.get(def["id"], 0)) / lives])
+	peak_followers.sort()
+	sponsor_totals.sort()
+	print(("Fame: peak followers median %d, p90 %d, max %d; scandal %.1f%%, virals per life %.2f, "
+			+ "brand deals %.1f%% (lifetime median %d)") % [
+		_pct(peak_followers, 0.5), _pct(peak_followers, 0.9), peak_followers[-1],
+		100.0 * scandal_lives / lives, float(viral_total) / lives,
+		100.0 * sponsor_totals.size() / lives,
+		_pct(sponsor_totals, 0.5) if not sponsor_totals.is_empty() else 0])
+	for t: Array in Fame.TIERS:
+		print("  peak %-10s %5.1f%%" % [t[1], 100.0 * int(fame_tiers.get(t[1], 0)) / lives])
 	_print_countries(by_country)
 	_print_milestones(milestones, milestone_counts, lives, milestones_total, pp_total,
 			lives_with_milestone)
@@ -500,6 +531,25 @@ func _leisure_turn(session: LifeSession, favorites: Array[String]) -> void:
 			session.do_activity("pets:play:%d" % pet["id"])
 		if int(pet["health"]) < 60:
 			session.do_activity("pets:vet:%d" % pet["id"])
+
+
+## Joins one or two platforms and posts once a year on each, mostly wholesome.
+func _fame_turn(session: LifeSession) -> void:
+	var state := session.state
+	var rng := state.rng
+	if state.player.age > 60 or "social" not in session.activities().map(
+			func(a: Dictionary) -> String: return a["id"]):
+		return
+	var fame := state.fame
+	if fame.platforms.size() < 2 and rng.chance(0.3):
+		var joins := session.activity_options("social").filter(
+				func(o: Dictionary) -> bool: return String(o["id"]).begins_with("social:join:"))
+		if not joins.is_empty():
+			session.do_activity(String(rng.pick(joins)["id"]))
+	for id: String in fame.platforms.duplicate():
+		if rng.chance(0.5):
+			var style: String = rng.pick(["wholesome", "wholesome", "edgy", "thirst", "rant"])
+			session.do_activity("social:post:%s:%s" % [id, style])
 
 
 ## Behaves, works out, asks for parole when it can and sometimes tries to escape.

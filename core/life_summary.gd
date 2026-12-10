@@ -16,6 +16,8 @@ static func build(state: GameState) -> Dictionary:
 		"heirs": Estate.heirs(state, state.assets),
 		"top_attributes": top_attributes(p, 3),
 		"score": score(p),
+		"fame": state.fame.peak_fame,
+		"followers": state.fame.peak_followers,
 		"milestones": state.milestones_this_life.duplicate(true),
 		"pp_earned": state.milestones_this_life.reduce(
 				func(total: int, m: Dictionary) -> int: return total + int(m["reward"]), 0),

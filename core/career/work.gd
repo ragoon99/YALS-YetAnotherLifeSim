@@ -357,7 +357,8 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 	state.applications.append("job:" + career_id)
 	var fit := Careers.player_fit(state, career)
 	var chance := Careers.hire_chance(fit) * Countries.jobs_factor(state) \
-			* Court.hire_factor(state) * state.dynasty.hire_factor()
+			* Court.hire_factor(state) * state.dynasty.hire_factor() \
+			* Social.hire_factor(state, career_id)
 	if not state.rng.chance(minf(chance, 1.0)):
 		return TextFormat.line("The %s job went to the manager's nephew.") \
 				% careers.career_name(career_id)
