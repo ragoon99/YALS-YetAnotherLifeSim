@@ -14,7 +14,7 @@
 		{
 			"id": "tryouts",
 			"when": "age >= 13 and age <= 17 and not has_flag('on_team')",
-			"text": "Sports tryouts are this week.",
+			"text": "Sports tryouts are this week. The coach has a whistle and something to prove.",
 			"choices": [
 				{"label": "Go all out", "check": {"attr": "endurance", "dc": 30},
 					"success": {"text": "I made the team! The coach yells at me now, which apparently means he cares.", "effects": [{"flag": "on_team"}, {"xp": "endurance", "amount": 4}, {"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 6}]},
@@ -62,7 +62,7 @@
 			"text": "The local burger place is hiring teenagers who can survive a deep fryer.",
 			"choices": [
 				{"label": "Take the job", "text": "I smell like fries now. Permanently. But I'm rich (by teen standards).", "effects": [{"money": 900}, {"xp": "endurance", "amount": 2}, {"stat": "happiness", "add": -2}]},
-				{"label": "Focus on school", "text": "I chose knowledge over nuggets.", "effects": [{"stat": "smarts", "add": 2}]}
+				{"label": "Focus on school", "text": "I chose knowledge over nuggets. The nuggets did not notice.", "effects": [{"stat": "smarts", "add": 2}]}
 			]
 		},
 		{
@@ -78,8 +78,496 @@
 			"when": "age >= 13 and age <= 17",
 			"once": true,
 			"weight": 6,
-			"text": "A pimple the size of a small moon appeared on picture day.",
+			"text": "A pimple the size of a small moon appeared on picture day. It got better lighting than I did.",
 			"effects": [{"stat": "looks", "add": -2}, {"stat": "happiness", "add": -3}]
+		},
+		{
+			"id": "teen_first_phone",
+			"when": "age >= 13 and age <= 14",
+			"once": true,
+			"text": "I finally got my own phone. My parents installed an app that tracks me like a parcel.",
+			"choices": [
+				{"label": "Scroll all night", "text": "I watched 400 videos of strangers cooking. I learned nothing and loved every second.", "effects": [{"stat": "happiness", "add": 5}, {"stat": "health", "add": -2}, {"stat": "smarts", "add": -1}]},
+				{"label": "Use it like a tool", "text": "I used it for the calculator and calling home. My friends staged an intervention.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "teen_viral_post",
+			"when": "age >= 13 and age <= 17",
+			"weight": 6,
+			"cooldown": 5,
+			"text": "A video I posted is getting a suspicious number of views.",
+			"choices": [
+				{"label": "Chase the fame", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "I gained 10,000 followers. Most are bots, but they're my bots.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "The comments decided I'm the villain. I've never met any of them.", "effects": [{"stat": "happiness", "add": -8}]}},
+				{"label": "Delete it", "text": "I deleted it. The internet moved on to someone else within four minutes.", "effects": [{"xp": "willpower", "amount": 2}]}
+			]
+		},
+		{
+			"id": "teen_first_crush",
+			"when": "age >= 13 and age <= 15",
+			"once": true,
+			"text": "I have a crush. I've rehearsed saying 'hi' to them 200 times in the mirror.",
+			"choices": [
+				{"label": "Say hi for real", "check": {"attr": "charisma", "dc": 30},
+					"success": {"text": "I said hi. They said hi back. I replayed it for three weeks.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "I said 'hi' and 'bye' in the same breath and walked into a door.", "effects": [{"stat": "happiness", "add": -6}, {"stat": "health", "add": -1}]}},
+				{"label": "Write an anonymous note", "check": {"attr": "creativity", "dc": 25},
+					"success": {"text": "They loved the note and never found out it was me. Bittersweet, like all poetry.", "effects": [{"xp": "creativity", "amount": 3}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "My handwriting is famous. Everyone knew by lunch.", "effects": [{"stat": "happiness", "add": -6}]}}
+			]
+		},
+		{
+			"id": "teen_first_kiss",
+			"when": "age >= 14 and age <= 17",
+			"once": true,
+			"weight": 8,
+			"text": "Someone I like is walking me home, and there's a long, meaningful pause at the door.",
+			"choices": [
+				{"label": "Go for the kiss", "check": {"attr": "charisma", "dc": 30},
+					"success": {"text": "My first kiss. Awkward, short and completely unforgettable.", "effects": [{"stat": "happiness", "add": 10}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "We bumped noses so hard my eyes watered. Romantic, in theory.", "effects": [{"stat": "happiness", "add": -5}, {"stat": "health", "add": -1}]}},
+				{"label": "Panic and offer a handshake", "text": "I offered a handshake. They shook it. We are colleagues now.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "perception", "amount": 1}]}
+			]
+		},
+		{
+			"id": "teen_first_heartbreak",
+			"when": "age >= 14 and age <= 17",
+			"once": true,
+			"weight": 6,
+			"text": "The person I've been seeing for three whole weeks dumped me by text. A lifetime, at my age.",
+			"choices": [
+				{"label": "Cry it out to sad music", "text": "I played the same breakup song 80 times and wrote a poem. It was bad. I felt better.", "effects": [{"stat": "happiness", "add": -4}, {"xp": "creativity", "amount": 3}]},
+				{"label": "Act like I don't care", "check": {"attr": "willpower", "dc": 30},
+					"success": {"text": "I was completely unbothered in public. It almost worked on me, too.", "effects": [{"stat": "happiness", "add": -2}, {"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "I said 'I don't care' so loudly the whole cafeteria knew I cared.", "effects": [{"stat": "happiness", "add": -8}]}}
+			]
+		},
+		{
+			"id": "teen_learner_driving",
+			"target": ["mother", "father"],
+			"when": "age >= 15 and age <= 16",
+			"once": true,
+			"text": "My {target_title} is teaching me to drive. Their hand hasn't left the dashboard in an hour.",
+			"choices": [
+				{"label": "Drive like a grandparent", "text": "We made it home alive and slightly closer. {target} needed a nap.", "effects": [{"closeness": 4}, {"xp": "perception", "amount": 2}]},
+				{"label": "Try a turn at speed in the empty lot", "check": {"attr": "agility", "dc": 30},
+					"success": {"text": "A perfect turn. {target} applauded with visible relief.", "effects": [{"xp": "agility", "amount": 2}, {"closeness": 2}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I hit the only shopping cart in the entire lot. {target} took the keys back.", "effects": [{"closeness": -4}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "teen_driving_test",
+			"when": "age >= 16 and age <= 17",
+			"once": true,
+			"weight": 12,
+			"text": "Today is my driving test. The examiner has the face of someone who has seen things.",
+			"choices": [
+				{"label": "Drive carefully", "check": {"attr": "perception", "dc": 30},
+					"success": {"text": "I passed! I'm now legally allowed to be bad at parallel parking.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "perception", "amount": 2}, {"flag": "has_license"}]},
+					"fail": {"text": "I failed for rolling through a stop sign. In my defense, it was a small stop sign.", "effects": [{"stat": "happiness", "add": -6}, {"flag": "failed_driving_test"}]}},
+				{"label": "Drive with confidence", "check": {"attr": "agility", "dc": 35},
+					"success": {"text": "I passed with flair. The examiner unclenched for the first time in years.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "agility", "amount": 2}, {"flag": "has_license"}]},
+					"fail": {"text": "I hit a curb, a cone and the limits of the examiner's patience.", "effects": [{"stat": "happiness", "add": -7}, {"flag": "failed_driving_test"}]}}
+			]
+		},
+		{
+			"id": "teen_driving_retake",
+			"when": "age >= 16 and age <= 17 and has_flag('failed_driving_test') and not has_flag('has_license')",
+			"once": true,
+			"weight": 12,
+			"text": "Driving test, take two. Same examiner. He remembers me.",
+			"choices": [
+				{"label": "Try again", "check": {"attr": "perception", "dc": 25},
+					"success": {"text": "Passed! The examiner shook my hand like we'd survived something together.", "effects": [{"stat": "happiness", "add": 6}, {"flag": "has_license"}]},
+					"fail": {"text": "Failed again. The examiner gently suggested a bicycle.", "effects": [{"stat": "happiness", "add": -5}]}},
+				{"label": "Take the bus instead", "text": "I'll take the bus. Public transit is a lifestyle, and a cheap one.", "effects": [{"xp": "willpower", "amount": 1}, {"money": 50}]}
+			]
+		},
+		{
+			"id": "teen_borrow_car",
+			"target": ["mother", "father"],
+			"when": "age >= 16 and age <= 17 and has_flag('has_license')",
+			"text": "I want to borrow my {target_title}'s car for the night.",
+			"choices": [
+				{"label": "Ask nicely", "check": {"closeness": true, "dc": 55},
+					"success": {"text": "{target} handed over the keys after a 40-minute safety lecture.", "effects": [{"stat": "happiness", "add": 6}, {"closeness": 3}]},
+					"fail": {"text": "{target} said no, then explained why for an hour.", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "Take it without asking", "chance": 0.5,
+					"success": {"text": "I returned the car before anyone noticed. The odometer is a problem for future me.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "agility", "amount": 1}]},
+					"fail": {"text": "{target} was waiting in the driveway. I'm grounded until the next ice age.", "effects": [{"closeness": -10}, {"stat": "happiness", "add": -6}]}}
+			]
+		},
+		{
+			"id": "teen_cart_job",
+			"when": "age >= 15 and age <= 17",
+			"weight": 8,
+			"text": "The grocery store needs someone to collect carts in the rain for minimum wage.",
+			"choices": [
+				{"label": "Take the shifts", "text": "I wrangled carts all weekend. I am one with the parking lot now.", "effects": [{"money": 150}, {"xp": "endurance", "amount": 2}, {"stat": "happiness", "add": -2}]},
+				{"label": "Pass", "text": "My free time is worth more than minimum wage. Emotionally.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "teen_babysitting",
+			"when": "age >= 13 and age <= 16",
+			"text": "A neighbor needs a babysitter for their three kids, whom they describe as 'spirited'.",
+			"choices": [
+				{"label": "Take the gig", "check": {"attr": "willpower", "dc": 30},
+					"success": {"text": "All three were asleep by 8. The parents tipped me and looked at me like a war hero.", "effects": [{"money": 60}, {"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "I was tied to a chair by 7:15. I still got paid. Hush money.", "effects": [{"money": 40}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Decline", "text": "I've seen those kids. I know what 'spirited' means.", "effects": [{"xp": "perception", "amount": 1}]}
+			]
+		},
+		{
+			"id": "teen_lawn_business",
+			"when": "age >= 13 and age <= 16",
+			"weight": 6,
+			"once": true,
+			"text": "I could start a lawn-mowing business. My startup capital is my parents' mower.",
+			"choices": [
+				{"label": "Go into business", "check": {"attr": "endurance", "dc": 25},
+					"success": {"text": "I mowed 12 lawns this summer. A capitalist with grass stains.", "effects": [{"money": 300}, {"xp": "endurance", "amount": 3}, {"xp": "strength", "amount": 1}]},
+					"fail": {"text": "I mowed one lawn and one flower bed. Bankrupt by July.", "effects": [{"money": 20}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Not this summer", "text": "I spent the summer indoors. My body thanked me. My wallet did not.", "effects": [{"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "teen_curfew",
+			"target": ["mother", "father"],
+			"when": "age >= 14 and age <= 17",
+			"text": "My curfew is 10 p.m. The party only gets good at 10 p.m. This is a design flaw.",
+			"choices": [
+				{"label": "Go home on time", "text": "I came home at 9:59. {target} was suspicious of such perfect behavior.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": -3}]},
+				{"label": "Stay out late", "chance": 0.5,
+					"success": {"text": "I snuck back in at 1 a.m. like a ninja. A tired, smelly ninja.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "agility", "amount": 2}]},
+					"fail": {"text": "{target} was sitting in the dark kitchen like a movie villain. Grounded.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": -6}]}}
+			]
+		},
+		{
+			"id": "teen_hair_dye",
+			"when": "age >= 13 and age <= 17",
+			"weight": 6,
+			"cooldown": 6,
+			"text": "I want to dye my hair a color not found anywhere in nature.",
+			"choices": [
+				{"label": "Do it myself", "check": {"attr": "creativity", "dc": 30},
+					"success": {"text": "It looks incredible. My parents say it looks like a highlighter. Same thing.", "effects": [{"stat": "looks", "add": 2}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "It came out the color of a bruise. So did the bathroom.", "effects": [{"stat": "looks", "add": -3}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Keep my natural color", "text": "Rebellion postponed indefinitely.", "effects": [{"xp": "willpower", "amount": 1}]}
+			]
+		},
+		{
+			"id": "teen_braces",
+			"when": "age >= 12 and age <= 14",
+			"once": true,
+			"weight": 5,
+			"text": "I got braces. My mouth is now a construction site that costs as much as a used car.",
+			"effects": [{"stat": "looks", "add": -2}, {"stat": "happiness", "add": -3}, {"flag": "braces"}]
+		},
+		{
+			"id": "teen_braces_off",
+			"when": "age >= 15 and age <= 17 and has_flag('braces')",
+			"once": true,
+			"weight": 12,
+			"text": "The braces came off. My teeth are perfectly straight and my parents are noticeably poorer.",
+			"effects": [{"stat": "looks", "add": 5}, {"stat": "happiness", "add": 5}, {"unflag": "braces"}]
+		},
+		{
+			"id": "teen_identity_crisis",
+			"when": "age >= 14 and age <= 17",
+			"weight": 6,
+			"cooldown": 5,
+			"text": "I've realized I have no idea who I am. Everyone else seems to have a personality already.",
+			"choices": [
+				{"label": "Try a new style every week", "text": "Goth on Monday, sporty by Thursday. My closet is an identity archive.", "effects": [{"xp": "creativity", "amount": 3}, {"stat": "looks", "add": 1}, {"stat": "happiness", "add": 2}]},
+				{"label": "Read philosophy", "text": "I concluded that nothing is real, including my homework. My teachers disagreed.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "smarts", "add": 2}, {"stat": "happiness", "add": -2}]},
+				{"label": "Ask my friends who I am", "text": "They said I'm 'the one with the snacks'. It's a start.", "effects": [{"xp": "perception", "amount": 2}]}
+			]
+		},
+		{
+			"id": "teen_standardized_test",
+			"when": "in_school() and age >= 16 and age <= 17",
+			"once": true,
+			"weight": 12,
+			"text": "The big standardized test is Saturday. Colleges care about it far more than they admit.",
+			"choices": [
+				{"label": "Study for weeks", "check": {"attr": "willpower", "dc": 35},
+					"success": {"text": "Top percentile. My parents told relatives I've never met.", "effects": [{"grades": 6}, {"stat": "smarts", "add": 3}]},
+					"fail": {"text": "I studied so hard I forgot how to sleep. My score was 'fine'.", "effects": [{"grades": 1}, {"stat": "health", "add": -3}]}},
+				{"label": "Wing it", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I guessed my way to a great score. Multiple choice is a lottery with a pencil.", "effects": [{"grades": 4}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I filled in the bubbles in a nice zigzag. It was art, not math.", "effects": [{"grades": -5}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "teen_college_counselor",
+			"when": "in_school() and age >= 16 and age <= 17",
+			"once": true,
+			"text": "The guidance counselor wants to discuss my future. She has pamphlets and a tired smile.",
+			"choices": [
+				{"label": "Aim for a top university", "text": "The counselor wrote 'ambitious' in my file, in a tone I didn't love.", "effects": [{"grades": 2}, {"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -2}]},
+				{"label": "Plan a gap year to find myself", "text": "I said I'd find myself. The counselor wrote 'lost' in my file.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "creativity", "amount": 2}]},
+				{"label": "Promise to 'circle back'", "text": "We agreed to circle back. I'm sixteen and already in meetings.", "effects": [{"xp": "charisma", "amount": 1}]}
+			]
+		},
+		{
+			"id": "teen_exam_cram",
+			"when": "in_school() and age >= 13 and age <= 17",
+			"cooldown": 3,
+			"text": "Finals are tomorrow. I have 14 hours, three energy drinks and a dream.",
+			"choices": [
+				{"label": "Cram all night", "check": {"attr": "endurance", "dc": 30},
+					"success": {"text": "I absorbed a whole semester in one night. My brain is now full.", "effects": [{"grades": 4}, {"stat": "health", "add": -2}]},
+					"fail": {"text": "At 4 a.m. I read the same sentence for the 30th time. It still made no sense.", "effects": [{"grades": -2}, {"stat": "health", "add": -4}]}},
+				{"label": "Sleep and trust what I know", "chance": 0.5,
+					"success": {"text": "Eight hours of sleep and a solid result. Sleep: the original study drug.", "effects": [{"grades": 2}, {"stat": "health", "add": 2}]},
+					"fail": {"text": "I trusted what I knew. I knew less than I thought.", "effects": [{"grades": -3}]}}
+			]
+		},
+		{
+			"id": "teen_report_card",
+			"when": "in_school() and age >= 13 and age <= 17 and grades() < 45",
+			"weight": 8,
+			"text": "My report card came home. It is not a document anyone will be framing.",
+			"choices": [
+				{"label": "Show my parents", "text": "They built me a homework schedule. I'm now under academic house arrest.", "effects": [{"grades": 3}, {"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -4}]},
+				{"label": "Forge a signature", "chance": 0.5,
+					"success": {"text": "My forgery was flawless. I have a new skill, and it's a bad one.", "effects": [{"stat": "happiness", "add": 3}, {"xp": "creativity", "amount": 1}]},
+					"fail": {"text": "I misspelled my own parent's name. The school called within the hour.", "effects": [{"grades": -2}, {"stat": "happiness", "add": -6}, {"flag": "cheater"}]}}
+			]
+		},
+		{
+			"id": "teen_class_presentation",
+			"when": "in_school() and age >= 13 and age <= 17",
+			"text": "I have to present in front of the whole class. My knees have already started without me.",
+			"choices": [
+				{"label": "Prepare and present", "check": {"attr": "charisma", "dc": 30},
+					"success": {"text": "Nailed it. Someone asked a question and I knew the answer. Career peak.", "effects": [{"grades": 3}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "I read my slides aloud in a monotone. Two classmates fell asleep.", "effects": [{"grades": -1}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Call in sick", "text": "I faked a cold. I presented the next day anyway, now with a fake cough.", "effects": [{"grades": -2}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "teen_debate_club",
+			"when": "in_school() and age >= 13 and age <= 17",
+			"weight": 6,
+			"cooldown": 6,
+			"text": "The debate club needs members. They argue for fun, on purpose, in blazers.",
+			"choices": [
+				{"label": "Join", "check": {"attr": "charisma", "dc": 30},
+					"success": {"text": "I won my first debate by talking faster than the other side could think.", "effects": [{"xp": "charisma", "amount": 3}, {"xp": "logic", "amount": 2}, {"grades": 2}]},
+					"fail": {"text": "I froze and conceded that the sky is blue. Technically, it isn't.", "effects": [{"stat": "happiness", "add": -4}, {"xp": "logic", "amount": 1}]}},
+				{"label": "Skip it", "text": "I'll keep arguing at home, for free.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "teen_math_team",
+			"when": "in_school() and age >= 13 and age <= 17 and attr('logic') >= 20",
+			"weight": 5,
+			"cooldown": 6,
+			"text": "My math teacher wants me on the competition team. The team jacket has a calculator on it.",
+			"choices": [
+				{"label": "Compete", "check": {"attr": "logic", "dc": 40},
+					"success": {"text": "We placed third regionally. I got a medal and a nickname I won't repeat.", "effects": [{"grades": 3}, {"xp": "logic", "amount": 3}, {"stat": "smarts", "add": 2}]},
+					"fail": {"text": "I froze on a geometry problem and drew a sad face in the margin.", "effects": [{"stat": "happiness", "add": -4}, {"xp": "logic", "amount": 1}]}},
+				{"label": "Decline", "text": "My math skills are reserved for splitting restaurant bills later in life.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "teen_school_musical",
+			"when": "in_school() and age >= 13 and age <= 17",
+			"weight": 6,
+			"cooldown": 5,
+			"text": "Auditions for the school musical. They want people who can sing, dance and remember lines at once.",
+			"choices": [
+				{"label": "Audition", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "I got the lead. For three nights I was a star in a gym full of folding chairs.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "charisma", "amount": 3}, {"xp": "creativity", "amount": 2}]},
+					"fail": {"text": "I sang my audition in a key that hasn't been invented yet.", "effects": [{"stat": "happiness", "add": -5}]}},
+				{"label": "Run the lights backstage", "text": "Nobody saw me, and the show couldn't have happened without me. Classic crew life.", "effects": [{"xp": "creativity", "amount": 2}, {"xp": "perception", "amount": 2}]}
+			]
+		},
+		{
+			"id": "teen_art_contest",
+			"when": "age >= 13 and age <= 17",
+			"weight": 6,
+			"cooldown": 5,
+			"text": "My art teacher says I have 'a voice'. She hasn't said whether it's a good one.",
+			"choices": [
+				{"label": "Fill sketchbooks every night", "text": "Three sketchbooks this year. My parents call it a phase. The phase has a portfolio.", "effects": [{"xp": "creativity", "amount": 4}, {"stat": "happiness", "add": 3}, {"stat": "health", "add": -1}]},
+				{"label": "Enter the regional contest", "check": {"attr": "creativity", "dc": 40},
+					"success": {"text": "Second place and $100. I'm basically a professional now.", "effects": [{"money": 100}, {"xp": "creativity", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "The judges called my piece 'brave'. The worst word in art.", "effects": [{"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "teen_dodgeball",
+			"when": "in_school() and age >= 13 and age <= 15",
+			"text": "Gym class is playing dodgeball. The teacher calls it 'character building'.",
+			"choices": [
+				{"label": "Go on offense", "check": {"attr": "strength", "dc": 30},
+					"success": {"text": "I eliminated half the class. I have become what I once feared.", "effects": [{"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I threw, missed, and the ball came back at twice the speed.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Dodge everything", "check": {"attr": "agility", "dc": 30},
+					"success": {"text": "Last one standing. Nobody could touch me, socially or physically.", "effects": [{"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "A ball hit me so hard my ancestors felt it.", "effects": [{"stat": "health", "add": -4}]}}
+			]
+		},
+		{
+			"id": "teen_skip_school",
+			"when": "in_school() and age >= 14 and age <= 17",
+			"text": "My friends are skipping school to go to the mall. It's educational if you squint.",
+			"choices": [
+				{"label": "Skip with them", "chance": 0.6,
+					"success": {"text": "Best day ever, and nobody found out. I learned nothing, same as a normal day.", "effects": [{"stat": "happiness", "add": 6}, {"grades": -1}]},
+					"fail": {"text": "The school called home. My parents had many questions about the mall.", "effects": [{"grades": -3}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Go to class", "text": "I stayed in class. My friends brought me back a pretzel out of pity.", "effects": [{"grades": 1}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "teen_house_party",
+			"when": "age >= 15 and age <= 17",
+			"text": "I'm invited to a party at a house whose parents are 'out of town'.",
+			"choices": [
+				{"label": "Go and work the room", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "I told one story and became a legend. People quote me in the hallway.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "I spent the party talking to the family dog. Great listener.", "effects": [{"stat": "happiness", "add": -2}, {"xp": "perception", "amount": 1}]}},
+				{"label": "Stay home", "text": "I heard about it on Monday. The police came. Good call, past me.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "teen_party_drink",
+			"when": "age >= 15 and age <= 17 and not can_drink()",
+			"weight": 6,
+			"text": "Someone at the party is handing out drinks. I am nowhere near the legal age.",
+			"choices": [
+				{"label": "Have one", "check": {"attr": "endurance", "dc": 35},
+					"success": {"text": "I had one drink and acted cool. Nobody could tell I hated it.", "effects": [{"stat": "happiness", "add": 3}, {"stat": "health", "add": -1}]},
+					"fail": {"text": "I threw up in a houseplant. The houseplant did not make it.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Stick to soda", "text": "I remembered the whole night. Others were not so lucky, and I have photos.", "effects": [{"xp": "willpower", "amount": 2}, {"xp": "perception", "amount": 1}]}
+			]
+		},
+		{
+			"id": "teen_screen_time",
+			"when": "age >= 14 and age <= 17",
+			"weight": 8,
+			"text": "My weekly screen time report says nine hours a day. The phone is judging me.",
+			"choices": [
+				{"label": "Delete the apps for a month", "check": {"attr": "willpower", "dc": 35},
+					"success": {"text": "A whole month offline. I read two books and learned what birds sound like.", "effects": [{"stat": "happiness", "add": 4}, {"stat": "smarts", "add": 2}, {"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "I lasted 36 hours, then reinstalled everything at 2 a.m.", "effects": [{"stat": "happiness", "add": -2}]}},
+				{"label": "Turn off the report", "text": "What I don't measure can't hurt me.", "effects": [{"stat": "happiness", "add": 1}, {"stat": "health", "add": -1}]}
+			]
+		},
+		{
+			"id": "teen_gaming_tournament",
+			"when": "age >= 13 and age <= 17",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "An online gaming tournament has a $500 prize. My reflexes are finally a marketable skill.",
+			"choices": [
+				{"label": "Enter", "check": {"attr": "perception", "dc": 40},
+					"success": {"text": "I won. My parents stopped calling it 'wasting time' and started calling it 'income'.", "effects": [{"money": 500}, {"stat": "happiness", "add": 6}, {"xp": "perception", "amount": 3}]},
+					"fail": {"text": "I lost in round one to a 10-year-old who called me 'grandpa'.", "effects": [{"stat": "happiness", "add": -5}]}},
+				{"label": "Study instead", "text": "I studied. Somewhere, a 10-year-old took my spot on the leaderboard.", "effects": [{"stat": "smarts", "add": 2}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "teen_skateboard",
+			"when": "age >= 13 and age <= 16",
+			"once": true,
+			"text": "I bought a used skateboard. The previous owner gave up for reasons I'm about to learn.",
+			"choices": [
+				{"label": "Learn a trick", "check": {"attr": "agility", "dc": 35},
+					"success": {"text": "I landed a kickflip. Three people saw it. All three were impressed.", "effects": [{"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 6}, {"stat": "looks", "add": 1}]},
+					"fail": {"text": "I landed on my face. The skateboard rolled into traffic and retired.", "effects": [{"stat": "health", "add": -5}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Just ride it to school", "text": "It gets me to school five minutes faster. Practical, if not cool.", "effects": [{"xp": "agility", "amount": 1}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "teen_summer_camp",
+			"when": "age >= 13 and age <= 15",
+			"once": true,
+			"weight": 6,
+			"text": "My parents sent me to summer camp to 'connect with nature'. Nature is mostly mosquitoes.",
+			"choices": [
+				{"label": "Throw myself into it", "text": "I learned to paddle a canoe and live on marshmallows. A complete education.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "happiness", "add": 4}, {"stat": "health", "add": 1}]},
+				{"label": "Count the days", "text": "I scratched a calendar into the cabin wall like a prisoner. Released after 14 days.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -4}]}
+			]
+		},
+		{
+			"id": "teen_class_election",
+			"when": "in_school() and age >= 14 and age <= 17",
+			"once": true,
+			"weight": 6,
+			"text": "I'm thinking about running for class president. The main perk is a sash.",
+			"choices": [
+				{"label": "Run a real campaign", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "I won on a platform of better vending machines. I have not delivered.", "effects": [{"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 6}, {"grades": 2}]},
+					"fail": {"text": "I lost to a kid who promised a pool. There will be no pool.", "effects": [{"stat": "happiness", "add": -5}]}},
+				{"label": "Run as a joke", "chance": 0.3,
+					"success": {"text": "I won as a joke. Now I have to go to meetings. The joke is on me.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "Three votes. One was mine. Two were ballots with drawings on them.", "effects": [{"stat": "happiness", "add": -2}, {"xp": "creativity", "amount": 1}]}}
+			]
+		},
+		{
+			"id": "teen_volunteer_hours",
+			"when": "in_school() and age >= 14 and age <= 17",
+			"once": true,
+			"text": "School requires community service hours. The animal shelter needs volunteers.",
+			"choices": [
+				{"label": "Volunteer at the shelter", "text": "I walked 30 dogs and fell in love with every one. My parents said no to all 30.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "endurance", "amount": 1}, {"xp": "charisma", "amount": 1}]},
+				{"label": "Forge the hours", "chance": 0.6,
+					"success": {"text": "Signed by 'Mrs. Volunteer Supervisor'. Nobody checked. Nobody ever checks.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The school called the shelter. They'd never heard of 'Mrs. Supervisor'.", "effects": [{"grades": -3}, {"stat": "happiness", "add": -4}, {"flag": "cheater"}]}}
+			]
+		},
+		{
+			"id": "teen_sibling_rivalry",
+			"target": ["sibling"],
+			"when": "age >= 13 and age <= 17",
+			"text": "{target} got praised at dinner for the fourth time this week. I'm keeping count.",
+			"choices": [
+				{"label": "Out-achieve them", "text": "I've started studying out of pure spite. Spite is an excellent tutor.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "smarts", "add": 1}, {"closeness": -3}]},
+				{"label": "Talk it out", "check": {"closeness": true, "dc": 50},
+					"success": {"text": "{target} admitted they're jealous of me too. We bonded over our parents.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The talk became a fight about something from when I was six.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "teen_grandparent_advice",
+			"target": ["grandmother", "grandfather"],
+			"when": "age >= 13 and age <= 17",
+			"weight": 6,
+			"text": "{target} pulled me aside to share some life advice.",
+			"choices": [
+				{"label": "Listen carefully", "text": "The advice: 'Never trust anyone who irons their jeans.' Filed for later.", "effects": [{"closeness": 5}, {"xp": "perception", "amount": 2}]},
+				{"label": "Ask about their wild youth", "text": "{target} had a wild youth. I'm sworn to secrecy. My parents must never know.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 4}]}
+			]
+		},
+		{
+			"id": "teen_bad_haircut",
+			"when": "age >= 13 and age <= 17",
+			"weight": 6,
+			"cooldown": 6,
+			"text": "I showed the barber a photo of a celebrity. He looked at the photo, then at me, with pity.",
+			"choices": [
+				{"label": "Trust the process", "chance": 0.4,
+					"success": {"text": "Against all odds, it worked. I've been looking at my reflection in every window.", "effects": [{"stat": "looks", "add": 3}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "I look like a startled mushroom. Hats are my personality for six weeks.", "effects": [{"stat": "looks", "add": -2}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Ask for 'just a trim'", "text": "It was just a trim. Nobody noticed. That was the plan, and it hurt a little.", "effects": [{"xp": "perception", "amount": 1}]}
+			]
+		},
+		{
+			"id": "teen_attitude_fight",
+			"target": ["mother", "father"],
+			"when": "age >= 14 and age <= 17",
+			"text": "My {target_title} and I are arguing about my 'attitude'. I don't have an attitude. Whatever.",
+			"choices": [
+				{"label": "Slam the door", "text": "I slammed my door so hard the house shook. A powerful statement, made by hinges.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": 2}]},
+				{"label": "Apologize", "text": "I apologized. {target} was so stunned they forgot what we were fighting about.", "effects": [{"closeness": 6}, {"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -1}]}
+			]
 		}
 	]
 }

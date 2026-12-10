@@ -10,7 +10,7 @@
 				{"label": "Play dumb", "check": {"attr": "charisma", "dc": 55},
 					"success": {"text": "I acted so confused he apologized for bothering me. Oscar-worthy.", "effects": [{"heat": -15}, {"xp": "charisma", "amount": 2}]},
 					"fail": {"text": "I said 'what crime?' before he mentioned a crime. He smiled and took out handcuffs.", "effects": [{"arrest": true}]}},
-				{"label": "Call a lawyer", "text": "I said 'lawyer' and nothing else. It cost me, but he left.", "effects": [{"money": -2000}, {"heat": -10}]}
+				{"label": "Call a lawyer", "text": "I said 'lawyer' and nothing else. That one word cost me $2,000, but he left.", "effects": [{"money": -2000}, {"heat": -10}]}
 			]
 		},
 		{
@@ -36,7 +36,7 @@
 				{"label": "Fight back", "check": {"attr": "strength", "dc": 55},
 					"success": {"text": "I knocked him down and he ran off. I kept my wallet and gained a story.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "strength", "amount": 2}]},
 					"fail": {"text": "He took the wallet and my dignity. The dignity was worth more.", "effects": [{"money": [-400, -50]}, {"stat": "health", "add": -8}]}},
-				{"label": "Hand it over", "text": "I handed it over. He thanked me. Polite, at least.", "effects": [{"money": [-300, -40]}, {"stat": "happiness", "add": -3}]}
+				{"label": "Hand it over", "text": "I handed it over. He thanked me and wished me a nice day. Customer service is everywhere now.", "effects": [{"money": [-300, -40]}, {"stat": "happiness", "add": -3}]}
 			]
 		},
 		{
@@ -46,7 +46,7 @@
 			"weight": 4,
 			"text": "I saw someone break into a car on my street. He saw me see him.",
 			"choices": [
-				{"label": "Call the police", "text": "I called it in. The police came two hours later and asked if I was sure it was a car.", "effects": [{"stat": "happiness", "add": 2}]},
+				{"label": "Call the police", "text": "I called it in. The police came two hours later and asked if I was sure it was a car, and if I was sure it was mine to care about.", "effects": [{"stat": "happiness", "add": 2}]},
 				{"label": "Mind my business", "text": "I closed the curtains. Not my car, not my problem. Probably.", "effects": [{"stat": "happiness", "add": -1}]}
 			]
 		},
@@ -105,7 +105,7 @@
 			"when": "owns_home() and age >= 18",
 			"cooldown": 10,
 			"weight": 3,
-			"text": "Someone broke into my home while I was out. They took the TV and left a muddy footprint on my rug.",
+			"text": "Someone broke into my home while I was out. They took the TV and left the remote, which feels personal.",
 			"effects": [{"money": [-3000, -500]}, {"home_condition": -10}, {"stat": "happiness", "add": -6}]
 		},
 		{
@@ -156,7 +156,135 @@
 			"text": "A group for ex-offenders meets on Tuesdays in a church basement. There's coffee, and it's terrible.",
 			"choices": [
 				{"label": "Go", "text": "I went every week for a year. I've never had so many friends who understand me.", "effects": [{"stat": "happiness", "add": 6}, {"heat": -10}]},
-				{"label": "Skip it", "text": "I don't need a group. I need a nap.", "effects": []}
+				{"label": "Skip it", "text": "I don't need a group. I need a nap, and coffee that isn't a cry for help.", "effects": []}
+			]
+		},
+		{
+			"id": "crime_found_wallet",
+			"when": "age >= 10 and not in_prison()",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "I found a wallet on the sidewalk with $300 in it and a library card. The library card looks overdue.",
+			"choices": [
+				{"label": "Return it", "text": "I returned it untouched. The owner gave me a hug and a pamphlet about his podcast.", "effects": [{"stat": "happiness", "add": 4}]},
+				{"label": "Keep the cash", "text": "I kept the $300 and mailed back the card. My conscience charges interest.", "effects": [{"money": 300}, {"heat": 5}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "crime_self_checkout",
+			"when": "age >= 16 and age <= 70 and not in_prison()",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "The self-checkout didn't scan my avocados. The machine and I both know it. Neither of us is saying anything.",
+			"choices": [
+				{"label": "Go back and pay", "text": "I paid for the avocados. The machine thanked me in a voice that sounded surprised.", "effects": [{"xp": "willpower", "amount": 1}, {"stat": "happiness", "add": 1}]},
+				{"label": "Walk out", "chance": 0.85,
+					"success": {"text": "Free avocados. They were not ripe. Crime doesn't pay, it just waits a few days.", "effects": [{"heat": 3}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "A guard asked for my receipt and my explanation. I had neither.", "effects": [{"money": -100}, {"heat": 10}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "crime_identity_theft",
+			"when": "age >= 20 and not in_prison()",
+			"cooldown": 12,
+			"weight": 4,
+			"text": "Someone opened three credit cards in my name and bought a jet ski. I don't even like the sea.",
+			"choices": [
+				{"label": "Fight it", "check": {"attr": "willpower", "dc": 45},
+					"success": {"text": "Forty phone calls later, the jet ski is officially someone else's problem.", "effects": [{"credit": 10}, {"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "The bank believes the jet ski is mine. I've started to wonder if they're right.", "effects": [{"credit": -40}, {"debt": 2000}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Freeze my credit and move on", "text": "My credit is frozen. So is my faith in passwords.", "effects": [{"credit": -15}, {"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "crime_record_background_check",
+			"when": "has_record() and has_job() and not in_prison()",
+			"cooldown": 8,
+			"weight": 6,
+			"text": "HR ran a 'routine' background check after my promotion. HR only says 'routine' right before something isn't.",
+			"choices": [
+				{"label": "Explain it upfront", "check": {"attr": "charisma", "dc": 50},
+					"success": {"text": "I told my story. HR called it 'a growth journey' and put it in a slideshow.", "effects": [{"performance": 5}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "HR nodded, then started cc'ing a lawyer on every email about me.", "effects": [{"performance": -15}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Say nothing", "chance": 0.5,
+					"success": {"text": "Nobody read the report. Turns out HR is understaffed.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "Somebody read the report. The whole office now calls me 'the interesting one'.", "effects": [{"performance": -10}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "crime_record_landlord",
+			"when": "has_record() and age >= 18 and not owns_home() and not with_parents() and not in_prison()",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "A landlord ran my background check and suddenly remembered the apartment was 'just rented'.",
+			"choices": [
+				{"label": "Offer a bigger deposit", "text": "Money talked. The landlord listened and forgot my past for a few thousand.", "effects": [{"money": [-1500, -500]}, {"stat": "happiness", "add": 1}]},
+				{"label": "Keep looking", "text": "I kept looking. Eleven landlords later, I found one with a record of his own.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "crime_cellmate_reunion",
+			"when": "has_record() and age >= 20 and age <= 65 and not in_prison()",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "My old cellmate wants to meet up. He says he's 'gone legit', with air quotes he did himself.",
+			"choices": [
+				{"label": "Meet him", "chance": 0.5,
+					"success": {"text": "He really had gone legit. He runs a food truck. I ate free for a month.", "effects": [{"stat": "happiness", "add": 5}]},
+					"fail": {"text": "His legit business was a van full of 'found' laptops. I left fast, but not fast enough.", "effects": [{"heat": 15}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Leave the past in the past", "text": "I didn't reply. Growth is mostly ignoring messages.", "effects": [{"stat": "happiness", "add": -1}, {"xp": "willpower", "amount": 1}]}
+			]
+		},
+		{
+			"id": "crime_bar_standoff",
+			"when": "can_drink() and age <= 45 and not in_prison()",
+			"cooldown": 6,
+			"weight": 5,
+			"text": "A man at the bar says I spilled his drink. I didn't, but he's decided the evening is about this now.",
+			"choices": [
+				{"label": "Buy him a drink", "text": "I bought him a drink. He told me about his divorce. I've made a friend I didn't want.", "effects": [{"money": -15}, {"stat": "happiness", "add": 1}]},
+				{"label": "Stand my ground", "check": {"attr": "strength", "dc": 55},
+					"success": {"text": "I stood up. He looked at me, then at his drink, and remembered it was full.", "effects": [{"xp": "strength", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "He threw the first punch. The bouncer threw me. The police took notes.", "effects": [{"stat": "health", "add": -8}, {"heat": 10}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "crime_lay_low_cabin",
+			"when": "wanted() and not fugitive() and heat() >= 20 and heat() < 60",
+			"cooldown": 4,
+			"weight": 8,
+			"text": "A friend offers me his cabin to 'go fishing' for a few months. I hate fishing. I love not being arrested.",
+			"choices": [
+				{"label": "Go fishing", "text": "I caught nothing, including the attention of the police. Perfect trip.", "effects": [{"money": -300}, {"heat": -20}, {"stat": "happiness", "add": -2}]},
+				{"label": "Stay in town", "chance": 0.6,
+					"success": {"text": "I kept my routine and my nerve. The detectives moved on to someone sweatier.", "effects": [{"heat": -5}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "A detective found me at my usual coffee shop. He'd ordered my usual too.", "effects": [{"arrest": true}]}}
+			]
+		},
+		{
+			"id": "crime_grandparent_scam",
+			"when": "age >= 60 and not in_prison()",
+			"cooldown": 6,
+			"weight": 5,
+			"text": "A caller says he's a police officer and my grandchild is in jail. Bail is payable only in gift cards.",
+			"choices": [
+				{"label": "Ask him some questions", "check": {"attr": "perception", "dc": 40},
+					"success": {"text": "I asked my grandchild's name. He guessed 'Grandchild'. I hung up.", "effects": [{"xp": "perception", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I bought the gift cards. My grandchild was at home, fine, and very confused.", "effects": [{"money": [-3000, -800]}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Hang up and call the family", "text": "Everyone was fine. The real police said this happens daily. They seemed tired.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "crime_bike_stolen",
+			"when": "age >= 10 and age <= 45 and not in_prison()",
+			"cooldown": 7,
+			"weight": 5,
+			"text": "I locked my bike outside. The lock is still here. The bike has moved on with its life.",
+			"choices": [
+				{"label": "Buy one from a guy in an alley", "chance": 0.5,
+					"success": {"text": "It was my bike. I bought my own bike back for $80. Capitalism.", "effects": [{"money": -80}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "It was someone else's bike. Its owner recognized it. The police recognized me.", "effects": [{"money": -80}, {"heat": 10}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Report it", "text": "The police gave me a case number. I like to think it's out there, being a case.", "effects": [{"stat": "happiness", "add": -2}]}
 			]
 		}
 	]

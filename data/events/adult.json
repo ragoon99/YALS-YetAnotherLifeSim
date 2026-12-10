@@ -3,24 +3,24 @@
 		{
 			"id": "gym_membership",
 			"when": "age >= 18 and age <= 60",
-			"text": "A gym near me is offering a 'new year, new you' membership.",
+			"text": "A gym near me offers a 'new year, new you' membership. Cancellation is by notarized letter, in person, during a full moon.",
 			"choices": [
 				{"label": "Sign up and actually go", "check": {"attr": "willpower", "dc": 35},
 					"success": {"text": "I went every week. My mirror is starting to flirt with me.", "effects": [{"money": -300}, {"xp": "strength", "amount": 5}, {"xp": "endurance", "amount": 5}, {"stat": "health", "add": 5}, {"stat": "looks", "add": 2}]},
-					"fail": {"text": "I went twice. The gym thanks me for my donation.", "effects": [{"money": -300}, {"stat": "happiness", "add": -3}]}},
-				{"label": "Run in the park for free", "text": "I jogged twice a week and got chased by a goose once.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "health", "add": 3}]},
-				{"label": "Stay on the couch", "text": "My couch and I have never been closer.", "effects": [{"stat": "health", "add": -2}, {"stat": "happiness", "add": 2}]}
+					"fail": {"text": "I went twice. The gym thanks me for my generous monthly donation.", "effects": [{"money": -300}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Run in the park for free", "text": "I jogged twice a week and got chased by a goose once. The goose had better form.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "health", "add": 3}]},
+				{"label": "Stay on the couch", "text": "My couch and I have never been closer. It's basically common-law at this point.", "effects": [{"stat": "health", "add": -2}, {"stat": "happiness", "add": 2}]}
 			]
 		},
 		{
 			"id": "night_class",
 			"when": "age >= 18 and age <= 65",
-			"text": "The community college is offering night classes.",
+			"text": "The community college offers night classes, taught by people who also have day jobs and regrets.",
 			"choices": [
 				{"label": "Learn to code", "text": "I wrote 'Hello World' and the world did not reply. Still, progress.", "effects": [{"money": -400}, {"xp": "logic", "amount": 5}, {"stat": "smarts", "add": 3}]},
-				{"label": "Take a painting class", "text": "I painted a bowl of fruit. The teacher called it 'brave'.", "effects": [{"money": -250}, {"xp": "creativity", "amount": 5}, {"stat": "happiness", "add": 3}]},
+				{"label": "Take a painting class", "text": "I painted a bowl of fruit. The teacher called it 'brave', which is never good.", "effects": [{"money": -250}, {"xp": "creativity", "amount": 5}, {"stat": "happiness", "add": 3}]},
 				{"label": "Take public speaking", "text": "I gave a speech without fainting. Personal best.", "effects": [{"money": -250}, {"xp": "charisma", "amount": 5}]},
-				{"label": "Skip it", "text": "I decided my brain is full.", "effects": []}
+				{"label": "Skip it", "text": "I decided my brain is full. Management apologizes for the inconvenience.", "effects": []}
 			]
 		},
 		{
@@ -31,7 +31,7 @@
 			"choices": [
 				{"label": "Buy one", "chance": 0.08,
 					"success": {"text": "I won $5,000! The clerk now claims to be my financial advisor.", "effects": [{"money": 5000}, {"stat": "happiness", "add": 10}]},
-					"fail": {"text": "I lost. The clerk said tomorrow is also my lucky day.", "effects": [{"money": -5}]}},
+					"fail": {"text": "I lost. The clerk said tomorrow is also my lucky day. So is every day, forever.", "effects": [{"money": -5}]}},
 				{"label": "Decline", "text": "I kept my $5. The clerk looked personally offended.", "effects": []}
 			]
 		},
@@ -40,7 +40,7 @@
 			"when": "age >= 16",
 			"text": "I found a wallet on the sidewalk with $300 inside.",
 			"choices": [
-				{"label": "Return it", "text": "The owner cried and hugged me. Karma owes me one.", "effects": [{"stat": "happiness", "add": 6}, {"flag": "good_samaritan"}]},
+				{"label": "Return it", "text": "The owner cried and hugged me. Karma says my refund will arrive in 6 to 8 weeks.", "effects": [{"stat": "happiness", "add": 6}, {"flag": "good_samaritan"}]},
 				{"label": "Keep the cash", "chance": 0.85,
 					"success": {"text": "I kept the cash. My conscience is sending me passive-aggressive thoughts.", "effects": [{"money": 300}, {"stat": "happiness", "add": -2}]},
 					"fail": {"text": "A security camera caught me. I paid it back plus 'emotional damages'.", "effects": [{"money": -200}, {"stat": "happiness", "add": -8}]}}
@@ -49,10 +49,10 @@
 		{
 			"id": "pickpocket_attempt",
 			"when": "age >= 18",
-			"text": "Someone on a crowded train is reaching for my bag.",
+			"text": "Someone on a crowded train is reaching for my bag with the confidence of a tax collector.",
 			"choices": [
 				{"label": "Grab their wrist", "check": {"attr": "perception", "dc": 35},
-					"success": {"text": "I caught them mid-grab. The whole train applauded.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 5}]},
+					"success": {"text": "I caught them mid-grab. The whole train applauded, then went back to ignoring each other.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 5}]},
 					"fail": {"text": "I grabbed the wrong wrist. That was a very confused grandmother.", "effects": [{"money": -150}, {"stat": "happiness", "add": -6}]}},
 				{"label": "Pretend I didn't notice", "text": "My bag is lighter now. So is my faith in humanity.", "effects": [{"money": -150}]}
 			]
@@ -61,48 +61,755 @@
 			"id": "viral_post",
 			"when": "age >= 16 and age <= 70",
 			"weight": 6,
-			"text": "A joke I posted online is going viral.",
+			"text": "A joke I posted online is going viral. Strangers are explaining it to me.",
 			"choices": [
 				{"label": "Post a follow-up", "check": {"attr": "creativity", "dc": 40},
 					"success": {"text": "Lightning struck twice. I am briefly internet-famous.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "charisma", "amount": 3}, {"money": 250}]},
 					"fail": {"text": "The follow-up flopped. The internet has moved on to a cat on a skateboard.", "effects": [{"stat": "happiness", "add": -4}]}},
-				{"label": "Delete everything and go outside", "text": "I touched grass. It was fine.", "effects": [{"stat": "health", "add": 1}, {"xp": "willpower", "amount": 2}]}
+				{"label": "Delete everything and go outside", "text": "I touched grass. It had no comment section. Unsettling.", "effects": [{"stat": "health", "add": 1}, {"xp": "willpower", "amount": 2}]}
 			]
 		},
 		{
 			"id": "skydiving",
 			"when": "age >= 18 and age <= 70",
 			"weight": 5,
-			"text": "A friend bought us skydiving vouchers.",
+			"text": "A friend bought us skydiving vouchers. The waiver is longer than my lease.",
 			"choices": [
 				{"label": "Jump", "chance": 0.995,
-					"success": {"text": "I jumped out of a perfectly good airplane and loved it.", "effects": [{"stat": "happiness", "add": 10}, {"xp": "willpower", "amount": 3}]},
+					"success": {"text": "I jumped out of a perfectly good airplane and loved it. The airplane seemed fine without me.", "effects": [{"stat": "happiness", "add": 10}, {"xp": "willpower", "amount": 3}]},
 					"fail": {"text": "The parachute had other plans.", "effects": [{"die": "a skydiving accident"}]}},
-				{"label": "Hold my friend's sandwich", "text": "I held the sandwich. It was a good sandwich.", "effects": [{"stat": "happiness", "add": 1}]}
+				{"label": "Hold my friend's sandwich", "text": "I held the sandwich. It was a good sandwich. It survived too.", "effects": [{"stat": "happiness", "add": 1}]}
 			]
 		},
 		{
 			"id": "burnout",
 			"when": "age >= 22 and age <= 60 and (stat('happiness') < 40 or (has_job() and performance() >= 85))",
 			"weight": 7,
-			"text": "I'm exhausted. Everything feels gray, including my lunch.",
+			"text": "I'm exhausted. Everything feels gray, including my lunch, which was already gray.",
 			"choices": [
-				{"label": "Take a vacation", "text": "I went somewhere with no Wi-Fi. I am a new person.", "effects": [{"money": -1200}, {"stat": "happiness", "add": 12}]},
-				{"label": "See a therapist", "text": "Turns out talking about feelings helps. Who knew?", "effects": [{"money": -600}, {"stat": "happiness", "add": 8}, {"xp": "willpower", "amount": 3}]},
+				{"label": "Take a vacation", "text": "I went somewhere with no Wi-Fi. I came back a new person with 900 unread emails.", "effects": [{"money": -1200}, {"stat": "happiness", "add": 12}]},
+				{"label": "See a therapist", "text": "Turns out talking about feelings helps. Who knew? Therapists, apparently.", "effects": [{"money": -600}, {"stat": "happiness", "add": 8}, {"xp": "willpower", "amount": 3}]},
 				{"label": "Push through", "check": {"attr": "willpower", "dc": 50},
-					"success": {"text": "I powered through on spite and coffee.", "effects": [{"xp": "willpower", "amount": 3}]},
+					"success": {"text": "I powered through on spite and coffee, the two pillars of the modern economy.", "effects": [{"xp": "willpower", "amount": 3}]},
 					"fail": {"text": "I did not push through. I pushed into a wall.", "effects": [{"stat": "health", "add": -6}, {"stat": "happiness", "add": -6}]}}
 			]
 		},
 		{
 			"id": "side_hustle",
 			"when": "age >= 20 and age <= 65",
-			"text": "I have an idea for a side hustle: artisanal ice cubes.",
+			"text": "I have an idea for a side hustle: artisanal ice cubes, hand-frozen.",
 			"choices": [
 				{"label": "Go for it", "check": {"attr": "charisma", "dc": 45},
 					"success": {"text": "People paid $9 per ice cube. I don't understand it either.", "effects": [{"money": 4000}, {"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 5}]},
-					"fail": {"text": "My inventory melted. Literally.", "effects": [{"money": -800}, {"stat": "happiness", "add": -5}]}},
+					"fail": {"text": "My inventory melted. My only investor, my mom, wants a word.", "effects": [{"money": -800}, {"stat": "happiness", "add": -5}]}},
 				{"label": "Keep it as a shower thought", "text": "The idea lives on in my heart, frozen.", "effects": []}
+			]
+		},
+		{
+			"id": "adult_parents_charge_rent",
+			"when": "with_parents() and age >= 18 and age <= 35",
+			"cooldown": 6,
+			"weight": 8,
+			"text": "My parents have started charging me rent. They framed the first invoice.",
+			"choices": [
+				{"label": "Pay it", "text": "I paid my parents rent. They spent it on a cruise to celebrate my independence.", "effects": [{"money": -600}, {"stat": "happiness", "add": -2}]},
+				{"label": "Negotiate", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "I argued that emotional support counts as rent. They accepted, reluctantly.", "effects": [{"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "They added a late fee for 'attitude'.", "effects": [{"money": -800}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Pay in chores", "text": "I mowed, scrubbed and hauled. I am the family's unpaid intern now.", "effects": [{"xp": "strength", "amount": 2}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "adult_roommate_dishes",
+			"when": "rents() and age >= 18 and age <= 40",
+			"weight": 9,
+			"text": "My roommate's dirty dishes have formed a tower. It has its own weather now.",
+			"choices": [
+				{"label": "Leave a passive-aggressive note", "check": {"attr": "creativity", "dc": 40},
+					"success": {"text": "My note rhymed and had a diagram. The dishes were done by morning.", "effects": [{"xp": "creativity", "amount": 2}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "My roommate replied with a longer note. We now communicate only by note.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Confront them", "check": {"attr": "charisma", "dc": 50},
+					"success": {"text": "We had a calm adult talk. I didn't know we could do that.", "effects": [{"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "They cried, then I cried, then nobody did the dishes.", "effects": [{"stat": "happiness", "add": -5}]}},
+				{"label": "Wash them myself", "text": "I washed everything. Resentment is excellent for grip strength.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "adult_roommate_search",
+			"when": "rents() and age >= 18 and age <= 35",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "I need a roommate. Applicants include a drummer, a man with a ferret and someone who 'does crypto'.",
+			"choices": [
+				{"label": "Take the drummer", "text": "The drummer pays on time. My sleep schedule now has a backbeat.", "effects": [{"money": 900}, {"stat": "happiness", "add": -4}]},
+				{"label": "Take the ferret guy", "check": {"attr": "perception", "dc": 45},
+					"success": {"text": "I noticed the ferret was actually two ferrets and negotiated a discount.", "effects": [{"money": 1100}, {"xp": "perception", "amount": 2}]},
+					"fail": {"text": "There were five ferrets. One of them now owns my shoes.", "effects": [{"money": 400}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Live alone and suffer financially", "text": "Peace and quiet. Expensive peace and quiet.", "effects": [{"money": -1000}, {"stat": "happiness", "add": 4}]}
+			]
+		},
+		{
+			"id": "adult_strange_mole",
+			"when": "age >= 25 and age <= 64",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "A mole on my arm has changed shape. It now looks like a small, lesser-known country.",
+			"choices": [
+				{"label": "See a dermatologist", "text": "The doctor removed it and said it was nothing. The bill said otherwise.", "effects": [{"money": -250}, {"stat": "health", "add": 3}]},
+				{"label": "Ask the internet", "chance": 0.7,
+					"success": {"text": "The internet said I had six diseases. I had none. My anxiety had all six.", "effects": [{"stat": "happiness", "add": -3}]},
+					"fail": {"text": "I trusted a forum. The forum was wrong. Surgery was not.", "effects": [{"stat": "health", "add": -8}, {"money": -900}]}},
+				{"label": "Name it and move on", "text": "I named it Gerald. Gerald and I don't talk about it.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "adult_chest_pain",
+			"when": "age >= 35 and age <= 64",
+			"cooldown": 8,
+			"weight": 4,
+			"text": "My chest hurts. It's either my heart or the four-cheese burrito. Possibly both.",
+			"choices": [
+				{"label": "Go to the ER", "text": "It was the burrito. The ER charged me as if it were my heart.", "effects": [{"money": -1800}, {"stat": "health", "add": 3}, {"stat": "happiness", "add": -2}]},
+				{"label": "Walk it off", "check": {"attr": "endurance", "dc": 50},
+					"success": {"text": "I walked it off. The burrito surrendered somewhere around block four.", "effects": [{"xp": "endurance", "amount": 2}]},
+					"fail": {"text": "It was not the burrito. I'm fine now, but my cardiologist knows my name.", "effects": [{"stat": "health", "add": -10}, {"money": -2500}]}}
+			]
+		},
+		{
+			"id": "adult_marathon",
+			"when": "age >= 20 and age <= 60",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "A friend signed us both up for a marathon. They mentioned it after the deposit cleared.",
+			"choices": [
+				{"label": "Train and run it", "check": {"attr": "endurance", "dc": 55},
+					"success": {"text": "I finished! I will now mention this in every conversation until I die.", "effects": [{"xp": "endurance", "amount": 4}, {"stat": "health", "add": 5}, {"stat": "happiness", "add": 8}]},
+					"fail": {"text": "I hit the wall at mile 11. The wall was a hot dog stand.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Cheer from a cafe", "text": "I held a sign that said 'You're doing great, stranger'. Strangers agreed.", "effects": [{"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "adult_fitness_tracker",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 7,
+			"text": "I bought a fitness tracker. It vibrates every hour to express disappointment.",
+			"choices": [
+				{"label": "Hit 10,000 steps a day", "check": {"attr": "willpower", "dc": 45},
+					"success": {"text": "I hit my steps daily. I've started pacing during phone calls like a lawyer.", "effects": [{"money": -150}, {"stat": "health", "add": 4}, {"xp": "endurance", "amount": 3}]},
+					"fail": {"text": "I shook it while watching TV. The tracker says I ran a marathon on the couch.", "effects": [{"money": -150}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Put it on the dog", "text": "The dog does 40,000 steps a day. He's insufferable about it.", "effects": [{"money": -150}, {"stat": "happiness", "add": 4}]}
+			]
+		},
+		{
+			"id": "adult_sourdough",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 7,
+			"text": "A friend gave me a sourdough starter. It needs feeding more often than I do.",
+			"choices": [
+				{"label": "Bake properly", "check": {"attr": "creativity", "dc": 40},
+					"success": {"text": "My bread is crusty, tangy and admired. I've become unbearable at parties.", "effects": [{"xp": "creativity", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I made a loaf so dense it qualifies as a building material.", "effects": [{"stat": "happiness", "add": -2}, {"xp": "creativity", "amount": 1}]}},
+				{"label": "Let it quietly die", "text": "The starter passed away in the fridge. I told no one.", "effects": [{"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "adult_birdwatching",
+			"when": "age >= 25 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "I've joined a birdwatching group. They take sparrows extremely seriously.",
+			"choices": [
+				{"label": "Spot the rare warbler", "check": {"attr": "perception", "dc": 50},
+					"success": {"text": "I spotted it first. The group looked at me like I'd won a war.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I excitedly pointed at what turned out to be a plastic bag.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "perception", "amount": 1}]}},
+				{"label": "Just enjoy the walk", "text": "Fresh air, birds, and a man explaining finches for an hour. Nice.", "effects": [{"stat": "health", "add": 2}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "adult_climbing_gym",
+			"when": "age >= 18 and age <= 55",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "My friends go bouldering now. They talk about 'problems' and mean walls.",
+			"choices": [
+				{"label": "Climb the hard wall", "check": {"attr": "strength", "dc": 50},
+					"success": {"text": "I topped out. My forearms are now load-bearing.", "effects": [{"money": -80}, {"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "I fell onto the mat in a way they'll describe at parties for years.", "effects": [{"money": -80}, {"stat": "health", "add": -3}]}},
+				{"label": "Try the slab route", "check": {"attr": "agility", "dc": 40},
+					"success": {"text": "I tiptoed up it like a cat burglar. Very graceful. Very sweaty.", "effects": [{"money": -80}, {"xp": "agility", "amount": 3}]},
+					"fail": {"text": "I slid down the wall slowly, like a sad cartoon.", "effects": [{"money": -80}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Hold the chalk bag", "text": "I was chalk bag custodian. A vital role nobody thanked me for.", "effects": []}
+			]
+		},
+		{
+			"id": "adult_midlife_convertible",
+			"when": "age >= 40 and age <= 55 and money >= 3000",
+			"cooldown": 10,
+			"weight": 5,
+			"text": "I'm middle-aged and I suddenly need something louder than my feelings.",
+			"choices": [
+				{"label": "Rent a convertible for a weekend", "text": "I drove with the top down and my hair up. The hair did not survive.", "effects": [{"money": -900}, {"stat": "happiness", "add": 7}]},
+				{"label": "Buy a leather jacket", "text": "I look like a retired rock star. A very well-moisturized one.", "effects": [{"money": -400}, {"stat": "looks", "add": 2}, {"stat": "happiness", "add": 3}]},
+				{"label": "Accept the passage of time", "text": "I made peace with aging. Then I ate a salad about it.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "adult_midlife_band",
+			"when": "age >= 40 and age <= 60",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "My old friends want to get the band back together. We were never technically a band.",
+			"choices": [
+				{"label": "Write a comeback single", "check": {"attr": "creativity", "dc": 50},
+					"success": {"text": "We played a bar and three strangers clapped on purpose. Best night of my decade.", "effects": [{"xp": "creativity", "amount": 3}, {"stat": "happiness", "add": 9}]},
+					"fail": {"text": "Our comeback single is mostly a guitar solo about back pain.", "effects": [{"stat": "happiness", "add": -2}, {"money": -300}]}},
+				{"label": "Buy expensive gear and never play", "text": "The guitar looks lovely in the corner. It's my most expensive hat stand.", "effects": [{"money": -1500}, {"stat": "happiness", "add": 3}]},
+				{"label": "Politely decline", "text": "I declined. Our legacy remains untarnished, mostly because it never existed.", "effects": []}
+			]
+		},
+		{
+			"id": "adult_midlife_tattoo",
+			"when": "age >= 38 and age <= 58",
+			"cooldown": 10,
+			"weight": 4,
+			"text": "I'm considering a tattoo to prove I'm still spontaneous. I've been planning it for 8 months.",
+			"choices": [
+				{"label": "Get the tattoo", "chance": 0.75,
+					"success": {"text": "It's a tasteful wolf. My kids are mortified, which was half the point.", "effects": [{"money": -300}, {"stat": "happiness", "add": 6}, {"stat": "looks", "add": 1}]},
+					"fail": {"text": "It was supposed to say 'Carpe Diem'. It says 'Carp Diem'. I'm a fish person now.", "effects": [{"money": -300}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Get a temporary one", "text": "I wore a fake tattoo for a week. Nobody noticed, which hurt more.", "effects": [{"money": -10}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "adult_leaf_blower",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 7,
+			"text": "My neighbor runs a leaf blower every Sunday at 7 a.m., including in winter, when there are no leaves.",
+			"choices": [
+				{"label": "Talk to them", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "We agreed on 10 a.m. He also lent me a ladder. Diplomacy works.", "effects": [{"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "He explained leaf science to me for 40 minutes. The blowing continues.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Retaliate with bagpipe practice", "chance": 0.5,
+					"success": {"text": "He moved his blowing to noon. Cold war won.", "effects": [{"stat": "happiness", "add": 6}]},
+					"fail": {"text": "He bought a second leaf blower. This is an arms race now.", "effects": [{"stat": "happiness", "add": -5}, {"money": -200}]}},
+				{"label": "Buy earplugs", "text": "I sleep like a baby. A baby with foam in its ears.", "effects": [{"money": -15}]}
+			]
+		},
+		{
+			"id": "adult_package_thief",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "My packages keep disappearing. My neighbor has suddenly started wearing my exact taste in socks.",
+			"choices": [
+				{"label": "Investigate", "check": {"attr": "perception", "dc": 45},
+					"success": {"text": "I found the culprit: a raccoon with a delivery-hours schedule. I got everything back.", "effects": [{"xp": "perception", "amount": 3}, {"money": 200}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I accused the neighbor. It was the raccoon. Our relationship is now 'formal'.", "effects": [{"stat": "happiness", "add": -5}]}},
+				{"label": "Ship to the office", "text": "My packages arrive at work now, where they get stolen by colleagues instead.", "effects": [{"money": -100}]}
+			]
+		},
+		{
+			"id": "adult_neighbor_barbecue",
+			"when": "age >= 22 and age <= 64",
+			"cooldown": 6,
+			"weight": 7,
+			"text": "The neighbors invited me to their barbecue. Attendance is optional, but they'll remember.",
+			"choices": [
+				{"label": "Go and mingle", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "I told one good story and now the whole street waves at me.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 6}, {"flag": "good_neighbor"}]},
+					"fail": {"text": "I spent two hours discussing gutters with a man named Doug.", "effects": [{"stat": "happiness", "add": -2}]}},
+				{"label": "Bring a dish and leave early", "text": "My potato salad left a good impression. I left no impression at all.", "effects": [{"money": -30}, {"stat": "happiness", "add": 2}]},
+				{"label": "Hide behind the curtains", "text": "I watched from the window eating cereal. It smelled amazing out there.", "effects": [{"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "adult_hoa_fine",
+			"when": "owns_home() and age >= 25 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "The homeowners' association fined me $250 because my lawn is 'aggressively average'.",
+			"choices": [
+				{"label": "Fight it at the meeting", "check": {"attr": "logic", "dc": 50},
+					"success": {"text": "I quoted their own bylaws back at them. The fine was withdrawn with visible pain.", "effects": [{"xp": "logic", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I lost, and they fined me again for 'tone'.", "effects": [{"money": -500}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Pay the $250", "text": "I paid. The committee celebrated with a new laminator.", "effects": [{"money": -250}, {"stat": "happiness", "add": -2}]},
+				{"label": "Mow it at midnight out of spite", "text": "My lawn is now perfect. My neighbors think I'm a vampire.", "effects": [{"home_condition": 3}, {"xp": "endurance", "amount": 2}]}
+			]
+		},
+		{
+			"id": "adult_license_office",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 7,
+			"text": "The license office lost my paperwork, found it, then lost it again with great confidence.",
+			"choices": [
+				{"label": "Wait it out", "check": {"attr": "willpower", "dc": 50},
+					"success": {"text": "Six hours later I had my license. I've aged, but legally.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "They closed while I was next in line. The clerk said 'see you tomorrow' like a threat.", "effects": [{"stat": "happiness", "add": -6}]}},
+				{"label": "Charm the clerk", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "I complimented her stapler. My form was processed in four minutes.", "effects": [{"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The clerk was immune to charm. She's seen things.", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "Pay the expedite fee", "text": "There's a faster line for people with money. It's called the faster line.", "effects": [{"money": -120}]}
+			]
+		},
+		{
+			"id": "adult_government_letter",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "A government letter says I owe less than the stamp it came with, and must respond in person within 10 days.",
+			"choices": [
+				{"label": "Go in person", "text": "I took a morning off to settle a debt smaller than a gumball. Democracy.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "willpower", "amount": 2}]},
+				{"label": "Ignore it", "chance": 0.6,
+					"success": {"text": "Nothing happened. The government has bigger fish, or smaller fish, or no fish.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The penalty letter arrived. Interest compounds faster than the mail.", "effects": [{"money": -150}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Write a stern reply", "check": {"attr": "creativity", "dc": 40},
+					"success": {"text": "My letter was so polite and furious they waived it and apologized.", "effects": [{"xp": "creativity", "amount": 2}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "They replied with a form asking me to clarify my tone.", "effects": [{"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "adult_shed_permit",
+			"when": "owns_home() and age >= 25 and age <= 64",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "I want to build a shed. The shed permit requires a permit to apply for the permit.",
+			"choices": [
+				{"label": "Do the paperwork", "check": {"attr": "logic", "dc": 55},
+					"success": {"text": "I conquered the forms. The shed is up, legal and slightly crooked.", "effects": [{"money": -800}, {"home_condition": 6}, {"xp": "logic", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I filled in form B before form A. I have to start over in spring.", "effects": [{"money": -150}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Build it anyway", "chance": 0.7,
+					"success": {"text": "Nobody noticed. My shed is an outlaw and I respect it.", "effects": [{"money": -700}, {"home_condition": 6}, {"xp": "strength", "amount": 2}]},
+					"fail": {"text": "An inspector noticed. The fine was larger than the shed.", "effects": [{"money": -1500}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Keep my stuff in a pile", "text": "The pile is my shed now. It has no roof but plenty of character.", "effects": [{"home_condition": -2}]}
+			]
+		},
+		{
+			"id": "adult_password_reset",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 5,
+			"weight": 8,
+			"text": "Every website wants a new password with a symbol, a number, a haiku and a drop of blood.",
+			"choices": [
+				{"label": "Set up a password manager", "check": {"attr": "logic", "dc": 35},
+					"success": {"text": "All my passwords are safe now. I just need to remember one more password.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I locked myself out of the password manager. It was the only thing I protected well.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Use a sticky note", "chance": 0.8,
+					"success": {"text": "The sticky note is on my monitor. Security through optimism.", "effects": [{"stat": "happiness", "add": 1}]},
+					"fail": {"text": "A visiting 'repairman' read the note. My account bought a jet ski.", "effects": [{"money": -500}, {"stat": "happiness", "add": -6}]}}
+			]
+		},
+		{
+			"id": "adult_smart_fridge",
+			"when": "age >= 22 and age <= 64 and money >= 1000",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "My new smart fridge has started ordering groceries based on its own values.",
+			"choices": [
+				{"label": "Reprogram it", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I won. The fridge now orders only what I want and judges silently.", "effects": [{"xp": "logic", "amount": 3}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I made it worse. It orders kale hourly and has locked the freezer.", "effects": [{"money": -250}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Let it decide", "text": "I eat what the fridge wants now. I've never been healthier or less free.", "effects": [{"money": -300}, {"stat": "health", "add": 3}]},
+				{"label": "Unplug its brain", "text": "It's a regular fridge now. It hums a little sadly.", "effects": []}
+			]
+		},
+		{
+			"id": "adult_phone_update",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 5,
+			"weight": 8,
+			"text": "My phone updated overnight. Every button has moved, and the release notes call this 'delight'.",
+			"choices": [
+				{"label": "Learn the new layout", "check": {"attr": "perception", "dc": 35},
+					"success": {"text": "I found everything. Next week's update will move it all back.", "effects": [{"xp": "perception", "amount": 2}]},
+					"fail": {"text": "I accidentally called my boss while trying to set an alarm.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Complain to support", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "The support bot escalated me to a human. The human agreed with me, off the record.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "The support bot asked me to rate the conversation. I gave it zero stars and it said 'thanks!'", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "Switch to a flip phone", "text": "I bought a flip phone. I feel like a spy and nobody can reach me. Bliss.", "effects": [{"money": -60}, {"stat": "happiness", "add": 5}]}
+			]
+		},
+		{
+			"id": "adult_backpacking",
+			"when": "age >= 18 and age <= 35 and money >= 1500",
+			"cooldown": 8,
+			"weight": 6,
+			"text": "Everyone I know is backpacking abroad to 'find themselves'. They all found the same beach.",
+			"choices": [
+				{"label": "Backpack across the continent", "check": {"attr": "endurance", "dc": 45},
+					"success": {"text": "I carried my whole life on my back for a month and came home wiser and smellier.", "effects": [{"money": -1500}, {"xp": "endurance", "amount": 3}, {"stat": "happiness", "add": 10}]},
+					"fail": {"text": "I threw out my back on day two and found myself in a pharmacy.", "effects": [{"money": -1500}, {"stat": "health", "add": -3}, {"stat": "happiness", "add": 2}]}},
+				{"label": "Look at their photos instead", "text": "I liked 400 beach photos. My thumb has never been so tanned.", "effects": [{"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "adult_lost_luggage",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "The airline lost my luggage. Its tracking says it's having a better vacation than me.",
+			"choices": [
+				{"label": "Demand compensation", "check": {"attr": "charisma", "dc": 50},
+					"success": {"text": "I got $400 and a voucher for a free sandwich, which expired immediately.", "effects": [{"money": 400}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "They offered me a branded toothbrush and a heartfelt shrug.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Buy new clothes", "text": "I bought a whole new wardrobe. My bag came back the next day, tanned.", "effects": [{"money": -500}, {"stat": "looks", "add": 1}]},
+				{"label": "Wear the same outfit all week", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "I committed to the look. Locals assumed I was a minimalist influencer.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "By day four, the outfit was wearing me.", "effects": [{"stat": "happiness", "add": -4}, {"stat": "looks", "add": -1}]}}
+			]
+		},
+		{
+			"id": "adult_cruise",
+			"when": "age >= 30 and age <= 64 and money >= 3000",
+			"cooldown": 8,
+			"weight": 4,
+			"text": "A cruise brochure promises all-you-can-eat and all-you-can-regret.",
+			"choices": [
+				{"label": "Book the $3,000 cruise", "chance": 0.8,
+					"success": {"text": "Seven days of buffets and towel animals. I've never felt so pampered or so beige.", "effects": [{"money": -3000}, {"stat": "happiness", "add": 10}]},
+					"fail": {"text": "A stomach bug swept the ship. I spent the cruise studying my cabin ceiling.", "effects": [{"money": -3000}, {"stat": "health", "add": -6}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Take a bath with a sea-noises app", "text": "Same experience, minus the buffet and the norovirus.", "effects": [{"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "adult_couch_stairs",
+			"when": "(owns_home() or rents()) and age >= 18 and age <= 60",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "I'm moving a couch into the {home}. The staircase was designed by someone who hates couches.",
+			"choices": [
+				{"label": "Pivot!", "check": {"attr": "strength", "dc": 45},
+					"success": {"text": "With raw power and much shouting, the couch made it.", "effects": [{"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The couch is wedged in the stairwell. It is a wall now.", "effects": [{"home_condition": -4}, {"stat": "health", "add": -3}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Hire movers", "text": "Two movers did it in a minute while sighing at me professionally.", "effects": [{"money": -400}]}
+			]
+		},
+		{
+			"id": "adult_bathroom_mold",
+			"when": "rents() and age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "Something gray is growing in my bathroom. It's showing more ambition than I am.",
+			"choices": [
+				{"label": "Report it to the landlord", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "The landlord actually fixed it. I'm told this has happened before, once.", "effects": [{"home_condition": 10}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "The landlord said mold adds 'rustic charm' and raised the rent.", "effects": [{"money": -200}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Scrub it myself", "text": "I scrubbed for an hour. The mold respects me now.", "effects": [{"home_condition": 5}, {"xp": "endurance", "amount": 1}]},
+				{"label": "Name it and coexist", "text": "Its name is Phil. Phil is thriving. My lungs are not.", "effects": [{"home_condition": -5}, {"stat": "health", "add": -3}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "adult_diy_shelf",
+			"when": "owns_home() and age >= 20 and age <= 64",
+			"cooldown": 6,
+			"weight": 7,
+			"text": "I'm going to install a shelf myself. How hard can it be?",
+			"choices": [
+				{"label": "Follow the instructions", "check": {"attr": "logic", "dc": 40},
+					"success": {"text": "The shelf is level and holds books. I've never been prouder of drywall.", "effects": [{"home_condition": 3}, {"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "Three holes, one shelf, zero studs. It holds one book, if you're gentle.", "effects": [{"home_condition": -5}, {"money": -200}]}},
+				{"label": "Freestyle it", "check": {"attr": "creativity", "dc": 50},
+					"success": {"text": "It's not a shelf anymore. It's a 'statement'. Guests love it.", "effects": [{"home_condition": 2}, {"xp": "creativity", "amount": 3}]},
+					"fail": {"text": "I hit a pipe. The shelf now has a water feature.", "effects": [{"home_condition": -10}, {"money": -500}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Hire a handyman", "text": "He did it in ten minutes and charged me for the hour.", "effects": [{"money": -150}, {"home_condition": 3}]}
+			]
+		},
+		{
+			"id": "adult_vegetable_garden",
+			"when": "(owns_home() or rents()) and age >= 22 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "I'm going to grow my own vegetables and save a fortune. The internet said so.",
+			"choices": [
+				{"label": "Tend it daily", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "I grew tomatoes, beans and a deep smugness about it.", "effects": [{"money": 100}, {"stat": "health", "add": 3}, {"xp": "willpower", "amount": 2}]},
+					"fail": {"text": "I grew one tomato. It cost $340.", "effects": [{"money": -340}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Buy a single herb pot", "text": "The basil died within a week. It was told it was loved.", "effects": [{"money": -10}]}
+			]
+		},
+		{
+			"id": "adult_car_noise",
+			"when": "has_car() and age >= 18 and age <= 64",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "My {car} has started making a noise I can only describe as 'expensive'.",
+			"choices": [
+				{"label": "See a mechanic", "text": "The mechanic said 'hmm' four times. Each 'hmm' had a price tag.", "effects": [{"money": -600}, {"car_condition": 15}]},
+				{"label": "Diagnose it myself", "check": {"attr": "perception", "dc": 50},
+					"success": {"text": "It was a loose heat shield. I fixed it with a zip tie and enormous pride.", "effects": [{"money": -5}, {"car_condition": 10}, {"xp": "perception", "amount": 3}]},
+					"fail": {"text": "I removed something that was apparently important.", "effects": [{"money": -900}, {"car_condition": -15}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Turn up the radio", "chance": 0.5,
+					"success": {"text": "The noise went away on its own. Cars are like that, sometimes.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The noise became a clunk, then a silence. A very expensive silence.", "effects": [{"car_condition": -25}, {"money": -1200}, {"stat": "happiness", "add": -5}]}}
+			]
+		},
+		{
+			"id": "adult_parking_dent",
+			"when": "has_car() and age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "Someone dented my {car} in a parking lot and left a note that just says 'sorry'.",
+			"choices": [
+				{"label": "Find them on camera", "check": {"attr": "perception", "dc": 55},
+					"success": {"text": "I spotted the plate in the footage. They paid me $500 and wrote a better apology.", "effects": [{"money": 500}, {"xp": "perception", "amount": 3}]},
+					"fail": {"text": "The footage shows a blurry hat. I'm hunting hats now.", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "Fix the dent", "text": "The body shop removed the dent and also my savings.", "effects": [{"money": -450}, {"car_condition": 10}]},
+				{"label": "Embrace the dent", "text": "It adds character. My car is now in its gritty reboot era.", "effects": [{"car_condition": -5}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "adult_road_trip",
+			"when": "has_car() and age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "I'm taking the {car} on a road trip. The playlist is three hours long; the drive is eleven.",
+			"choices": [
+				{"label": "Hit the road", "chance": 0.8,
+					"success": {"text": "Gas stations, giant statues of fruit and a sunset I'll talk about forever.", "effects": [{"money": -400}, {"car_condition": -5}, {"stat": "happiness", "add": 9}]},
+					"fail": {"text": "The car broke down in a town with one mechanic, who was on vacation.", "effects": [{"money": -900}, {"car_condition": -20}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Drive the scenic local loop", "text": "I drove in a circle for two hours. Weirdly, it helped.", "effects": [{"money": -40}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "adult_flat_tire",
+			"when": "has_car() and age >= 18 and age <= 64",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "Flat tire. On the highway. In the rain. During my one good mood this month.",
+			"choices": [
+				{"label": "Change it myself", "check": {"attr": "strength", "dc": 40},
+					"success": {"text": "I changed it like a pit crew of one. Soaked, but heroic.", "effects": [{"xp": "strength", "amount": 2}, {"stat": "happiness", "add": 3}, {"car_condition": -2}]},
+					"fail": {"text": "The bolt wouldn't budge. I wouldn't either, for two hours.", "effects": [{"money": -150}, {"stat": "happiness", "add": -4}, {"car_condition": -5}]}},
+				{"label": "Call roadside assistance", "text": "They arrived in 90 minutes, said 'yep, flat' and charged me $150.", "effects": [{"money": -150}]}
+			]
+		},
+		{
+			"id": "adult_kid_science_project",
+			"target": ["child"],
+			"target_age": [8, 14],
+			"when": "age >= 25 and age <= 64",
+			"cooldown": 4,
+			"weight": 7,
+			"text": "{target} has a science project due tomorrow. I learned this at 9 p.m.",
+			"choices": [
+				{"label": "Build a volcano together", "check": {"attr": "creativity", "dc": 40},
+					"success": {"text": "Our volcano erupted on cue. {target} got an A and I got a hug.", "effects": [{"closeness": 8}, {"xp": "creativity", "amount": 2}]},
+					"fail": {"text": "The volcano erupted in the car. Everything smells like vinegar forever.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Do it myself overnight", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I built a working solar oven at 3 a.m. The teacher knew. Everyone knew.", "effects": [{"xp": "logic", "amount": 3}, {"closeness": 2}]},
+					"fail": {"text": "My project got a C. {target} has not let me forget it.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Let them face the consequences", "text": "{target} learned about deadlines. I learned how loud a door can slam.", "effects": [{"closeness": -5}]}
+			]
+		},
+		{
+			"id": "adult_kid_tantrum",
+			"target": ["child"],
+			"target_age": [2, 6],
+			"when": "age >= 20 and age <= 64",
+			"cooldown": 4,
+			"weight": 7,
+			"text": "{target} is having a full tantrum in the supermarket because the bananas are 'too yellow'.",
+			"choices": [
+				{"label": "Stay calm", "check": {"attr": "willpower", "dc": 45},
+					"success": {"text": "I stayed calm. Other parents nodded at me like veterans.", "effects": [{"xp": "willpower", "amount": 3}, {"closeness": 4}]},
+					"fail": {"text": "I lost my cool over bananas. Now two of us are crying in aisle five.", "effects": [{"stat": "happiness", "add": -4}, {"closeness": -2}]}},
+				{"label": "Bribe them with candy", "text": "Peace was bought. I have set a dangerous precedent.", "effects": [{"money": -5}, {"closeness": 3}]},
+				{"label": "Join the tantrum", "text": "I lay down on the floor too. {target} was so confused they stopped.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 3}, {"stat": "looks", "add": -1}]}
+			]
+		},
+		{
+			"id": "adult_kid_driving_lessons",
+			"target": ["child"],
+			"target_age": [16, 19],
+			"when": "age >= 32 and age <= 64",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "I'm teaching {target} to drive. I've aged several years in one parking lot.",
+			"choices": [
+				{"label": "Stay calm in the passenger seat", "check": {"attr": "willpower", "dc": 50},
+					"success": {"text": "I only gasped twice. {target} passed the test and thanked me.", "effects": [{"closeness": 8}, {"xp": "willpower", "amount": 3}]},
+					"fail": {"text": "I yelled 'BRAKE' at a parked car. We're not speaking.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Pay an instructor", "text": "A professional took over. He has the dead eyes of a man who's seen every curb.", "effects": [{"money": -500}, {"closeness": 2}]}
+			]
+		},
+		{
+			"id": "adult_kid_talent_show",
+			"target": ["child"],
+			"target_age": [6, 13],
+			"when": "age >= 24 and age <= 64",
+			"cooldown": 4,
+			"weight": 6,
+			"text": "{target} is performing at the school talent show: an interpretive dance about tax season.",
+			"choices": [
+				{"label": "Cheer like a maniac", "text": "I gave a standing ovation alone. {target} pretended not to know me, then hugged me later.", "effects": [{"closeness": 7}, {"stat": "happiness", "add": 3}]},
+				{"label": "Film it perfectly", "check": {"attr": "perception", "dc": 40},
+					"success": {"text": "I captured every leap. The video is now family canon.", "effects": [{"closeness": 5}, {"xp": "perception", "amount": 2}]},
+					"fail": {"text": "I filmed 8 minutes of my own thumb. The performance lives only in memory.", "effects": [{"closeness": -2}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Skip it to rest", "text": "I napped. {target} described the show in great, wounded detail.", "effects": [{"closeness": -6}, {"stat": "health", "add": 1}]}
+			]
+		},
+		{
+			"id": "adult_kid_big_question",
+			"target": ["child"],
+			"target_age": [4, 9],
+			"when": "age >= 22 and age <= 64",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "At a dinner party, {target} loudly asks why the sky is blue and where money comes from.",
+			"choices": [
+				{"label": "Explain it properly", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I explained light scattering and central banking. The guests took notes.", "effects": [{"closeness": 5}, {"xp": "logic", "amount": 2}]},
+					"fail": {"text": "I said 'the sky is blue because of the economy'. Nobody corrected me.", "effects": [{"closeness": 1}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Make up something magical", "check": {"attr": "creativity", "dc": 35},
+					"success": {"text": "I said the sky is a giant's swimming pool. {target} is enchanted.", "effects": [{"closeness": 6}, {"xp": "creativity", "amount": 2}]},
+					"fail": {"text": "My story had plot holes. {target} found them all, publicly.", "effects": [{"closeness": -1}]}},
+				{"label": "Say 'ask your other parent'", "text": "Deflection: the oldest parenting technique.", "effects": [{"closeness": -2}]}
+			]
+		},
+		{
+			"id": "adult_kid_teen_silence",
+			"target": ["child"],
+			"target_age": [13, 17],
+			"when": "age >= 28 and age <= 64",
+			"cooldown": 4,
+			"weight": 7,
+			"text": "{target} has answered 'fine' to every question for four months.",
+			"choices": [
+				{"label": "Have a real talk", "check": {"closeness": true, "dc": 55},
+					"success": {"text": "We talked for an hour. Then {target} said 'fine' and left, but it was a warm 'fine'.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "{target} said 'fine' and closed the door. The door also said 'fine'.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Give them space", "text": "I gave them space. They used it to grow two inches and a mustache.", "effects": [{"closeness": 1}]},
+				{"label": "Embarrass them in public", "text": "I danced at their bus stop. We're bonded by trauma now.", "effects": [{"closeness": -4}, {"stat": "happiness", "add": 4}]}
+			]
+		},
+		{
+			"id": "adult_language_app",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "A language app's cartoon owl has started sending me threatening reminders.",
+			"choices": [
+				{"label": "Keep the streak alive", "check": {"attr": "willpower", "dc": 45},
+					"success": {"text": "Day 365. I can order bread and apologize in a new language.", "effects": [{"xp": "logic", "amount": 3}, {"stat": "smarts", "add": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I broke my streak. The owl's silence is somehow worse.", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "Delete the app", "text": "I deleted it. I still see the owl when I close my eyes.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "adult_meditation",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "I'm trying meditation. My mind is a browser with 80 tabs open and one is playing music.",
+			"choices": [
+				{"label": "Focus on the breath", "check": {"attr": "perception", "dc": 40},
+					"success": {"text": "For ten seconds, I thought about nothing. It was incredible.", "effects": [{"xp": "perception", "amount": 2}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "I spent twenty minutes planning an argument from 2009.", "effects": [{"stat": "happiness", "add": -1}]}},
+				{"label": "Pay for a premium app", "text": "A soothing voice told me to let go. I let go of $70.", "effects": [{"money": -70}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "adult_lost_phone",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "I left my phone in a taxi. My whole life is in there, including my grocery list and my identity.",
+			"choices": [
+				{"label": "Track it down", "check": {"attr": "perception", "dc": 40},
+					"success": {"text": "I tracked it to a bakery. The driver was buying croissants. We both got one.", "effects": [{"xp": "perception", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "The phone is now on a boat. It's living its best life.", "effects": [{"money": -700}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Buy a new one", "text": "New phone. Same photos of my lunch, restored from the cloud.", "effects": [{"money": -700}]}
+			]
+		},
+		{
+			"id": "adult_class_action",
+			"when": "age >= 22 and age <= 64",
+			"cooldown": 8,
+			"weight": 4,
+			"text": "A class-action settlement awarded me $12 for a toaster I owned in a past life. Justice, at last.",
+			"effects": [{"money": 12}, {"stat": "happiness", "add": 2}]
+		},
+		{
+			"id": "adult_spatula_warranty",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "The store clerk insists I need a five-year extended warranty on my new spatula.",
+			"choices": [
+				{"label": "Buy the warranty", "text": "I paid $40 to protect a spatula. It will outlive us all, insured.", "effects": [{"money": -40}, {"stat": "happiness", "add": -1}]},
+				{"label": "Refuse firmly", "check": {"attr": "willpower", "dc": 35},
+					"success": {"text": "I said no three times. The clerk respected me and called a manager anyway.", "effects": [{"xp": "willpower", "amount": 2}]},
+					"fail": {"text": "I said no, then somehow left with two warranties.", "effects": [{"money": -80}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "adult_timeshare",
+			"when": "age >= 28 and age <= 64",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "I've been invited to a 'no pressure' timeshare presentation. There's a free breakfast.",
+			"choices": [
+				{"label": "Go for the breakfast", "check": {"attr": "willpower", "dc": 55},
+					"success": {"text": "I ate three croissants and said 'no' for four hours. Undefeated.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "I now own one week a year of a condo near a swamp. The breakfast was okay.", "effects": [{"money": -4000}, {"stat": "happiness", "add": -8}]}},
+				{"label": "Eat breakfast at home", "text": "My cereal had no hidden fees. Refreshing.", "effects": []}
+			]
+		},
+		{
+			"id": "adult_essential_oils",
+			"when": "age >= 20 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "An old classmate wants me to join an 'exciting opportunity' selling essential oils. It's shaped like a pyramid.",
+			"choices": [
+				{"label": "Join the opportunity", "chance": 0.15,
+					"success": {"text": "I was early enough to be near the top. I'm not proud. I am $2,000 richer.", "effects": [{"money": 2000}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "My garage is full of lavender oil I can't sell. My car smells like a spa.", "effects": [{"money": -1500}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Decline politely", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "I declined so warmly we're still friends. A rare feat.", "effects": [{"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "They added me to a group chat called 'Oil Bosses'. I can't leave.", "effects": [{"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "adult_dance_class",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "There's a salsa class at the community center. The instructor's hips are licensed weapons.",
+			"choices": [
+				{"label": "Dance with abandon", "check": {"attr": "agility", "dc": 45},
+					"success": {"text": "I spun, dipped and didn't fall. My partner said 'not bad', a high honor.", "effects": [{"money": -100}, {"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I stepped on everyone's feet, including my own, somehow.", "effects": [{"money": -100}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Watch from the side", "text": "I clapped to the beat, slightly off. It's a start.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "adult_park_chess",
+			"when": "age >= 18 and age <= 64",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "An old man in the park challenges me to speed chess for $50. He has the eyes of a shark.",
+			"choices": [
+				{"label": "Accept", "check": {"attr": "logic", "dc": 55},
+					"success": {"text": "I won $50. He shook my hand and said 'rematch Tuesday'. It was not a request.", "effects": [{"money": 50}, {"xp": "logic", "amount": 3}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "I lost $50 in 40 seconds. He didn't even look at the board.", "effects": [{"money": -50}, {"stat": "happiness", "add": -3}, {"xp": "logic", "amount": 1}]}},
+				{"label": "Watch and learn", "text": "I watched him destroy three tourists. Educational.", "effects": [{"xp": "logic", "amount": 1}]}
+			]
+		},
+		{
+			"id": "adult_arm_wrestling",
+			"when": "age >= 18 and age <= 60",
+			"cooldown": 6,
+			"weight": 5,
+			"text": "A county fair arm-wrestling contest offers $200 to the winner. My opponent's arms have arms.",
+			"choices": [
+				{"label": "Enter", "check": {"attr": "strength", "dc": 55},
+					"success": {"text": "I won $200 and a ribbon. My arm is still vibrating.", "effects": [{"money": 200}, {"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I lost in under a second. My elbow has filed a complaint.", "effects": [{"stat": "health", "add": -2}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Eat a funnel cake instead", "text": "The funnel cake and I were evenly matched.", "effects": [{"money": -8}, {"stat": "happiness", "add": 3}]}
 			]
 		}
 	]

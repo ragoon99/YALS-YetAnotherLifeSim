@@ -4,16 +4,16 @@
 			"id": "first_word",
 			"when": "age == 1",
 			"once": true,
-			"text": "My first word was \"no\". My parents saw it as a sign of leadership.",
+			"text": "My first word was \"no\". My parents called it leadership potential and told everyone at brunch.",
 			"effects": [{"stat": "happiness", "add": 3}, {"xp": "charisma", "amount": 2}]
 		},
 		{
 			"id": "crayon_wall",
 			"when": "age >= 2 and age <= 5",
-			"text": "I found a box of crayons and a very large, very white wall.",
+			"text": "I found a box of crayons and a very large, very white, very unguarded wall.",
 			"choices": [
 				{"label": "Create a masterpiece", "text": "My mural was confiscated by the authorities (my mom). Art is suffering.", "effects": [{"xp": "creativity", "amount": 4}, {"stat": "happiness", "add": 4}]},
-				{"label": "Draw on paper like a civilized toddler", "text": "I drew a horse. It looked like a potato. Everyone clapped anyway.", "effects": [{"xp": "creativity", "amount": 2}]}
+				{"label": "Draw on paper like a civilized toddler", "text": "I drew a horse. It looked like a potato. Everyone clapped. The bar is low at my age.", "effects": [{"xp": "creativity", "amount": 2}]}
 			]
 		},
 		{
@@ -22,7 +22,7 @@
 			"text": "The neighborhood kids dared me to climb the tallest tree on the block.",
 			"choices": [
 				{"label": "Climb it", "check": {"attr": "agility", "dc": 20},
-					"success": {"text": "I reached the top and briefly ruled the neighborhood.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "agility", "amount": 3}]},
+					"success": {"text": "I reached the top and ruled the neighborhood for six glorious minutes, until dinner.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "agility", "amount": 3}]},
 					"fail": {"text": "I fell out of the tree and hit every branch on the way down.", "effects": [{"stat": "health", "add": -12}, {"flag": "broke_arm"}]}},
 				{"label": "Say trees are for squirrels", "text": "The kids called me a chicken. I am at peace with my choices.", "effects": [{"stat": "happiness", "add": -3}]}
 			]
@@ -68,7 +68,7 @@
 		{
 			"id": "science_fair",
 			"when": "age >= 9 and age <= 13",
-			"text": "The science fair is next week.",
+			"text": "The science fair is next week. The parents are already competing harder than the kids.",
 			"choices": [
 				{"label": "Build a volcano (a classic)", "text": "My volcano erupted on cue. So did the judge's coffee.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 2}]},
 				{"label": "Attempt cold fusion", "check": {"attr": "logic", "dc": 35},
@@ -87,7 +87,7 @@
 			"id": "piano_lessons",
 			"when": "age >= 6 and age <= 12",
 			"once": true,
-			"text": "My parents signed me up for piano lessons.",
+			"text": "My parents signed me up for piano lessons, to live out a dream they gave up on.",
 			"choices": [
 				{"label": "Practice every day", "text": "I can now play 'Chopsticks' at a professional level.", "effects": [{"xp": "creativity", "amount": 4}, {"xp": "willpower", "amount": 3}, {"flag": "plays_piano"}]},
 				{"label": "Hide under the bed during lessons", "text": "The piano teacher quit. I was declared the winner.", "effects": [{"stat": "happiness", "add": 3}]}
@@ -100,6 +100,414 @@
 			"weight": 5,
 			"text": "I got chickenpox and looked like a connect-the-dots puzzle for two weeks.",
 			"effects": [{"stat": "health", "add": -5}, {"stat": "looks", "add": -1}]
+		},
+		{
+			"id": "child_first_steps",
+			"when": "age == 1",
+			"once": true,
+			"weight": 8,
+			"text": "I took my first steps, straight toward the one outlet nobody had covered.",
+			"effects": [{"xp": "agility", "amount": 2}, {"stat": "happiness", "add": 3}]
+		},
+		{
+			"id": "child_bath_escape",
+			"when": "age >= 2 and age <= 4",
+			"weight": 8,
+			"text": "Bath time. I am wet, soapy and, for the first time in my life, fast.",
+			"choices": [
+				{"label": "Make a run for it", "check": {"attr": "agility", "dc": 15},
+					"success": {"text": "I did two laps of the living room before capture. Freedom smells like shampoo.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "agility", "amount": 2}]},
+					"fail": {"text": "I slipped on the bath mat and learned about physics the hard way.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Negotiate for more bubbles", "text": "I traded my cooperation for extra bubbles. A born diplomat.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "child_broccoli_standoff",
+			"when": "age >= 2 and age <= 6",
+			"text": "There is broccoli on my plate. I've been told I can't leave the table until it's gone.",
+			"choices": [
+				{"label": "Eat it", "text": "It tasted like a tiny sad tree. I grew stronger out of spite.", "effects": [{"stat": "health", "add": 2}, {"xp": "willpower", "amount": 2}]},
+				{"label": "Hide it somewhere clever", "check": {"attr": "perception", "dc": 20},
+					"success": {"text": "The broccoli vanished. The dog was an accessory after the fact.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "perception", "amount": 2}]},
+					"fail": {"text": "Weeks later, my mom found eleven florets in my sock drawer. Charges were filed.", "effects": [{"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "child_daycare_truck",
+			"when": "age >= 2 and age <= 4",
+			"text": "A kid at daycare took my toy truck. I am two feet tall and have teeth.",
+			"choices": [
+				{"label": "Take it back by force", "check": {"attr": "strength", "dc": 15},
+					"success": {"text": "I reclaimed the truck. Daycare law is simple: possession is everything.", "effects": [{"xp": "strength", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "He was bigger. I got a time-out, which is daycare prison, and no truck.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Share it", "text": "We shared. The teacher put a gold star on my shirt. I felt very corporate.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "child_imaginary_friend",
+			"when": "age >= 3 and age <= 6",
+			"once": true,
+			"weight": 6,
+			"text": "I have an imaginary friend named Captain Pickles. He's a terrible influence.",
+			"choices": [
+				{"label": "Keep him around", "text": "Captain Pickles and I ran a pretend airline for two years. Zero crashes, zero passengers.", "effects": [{"xp": "creativity", "amount": 4}, {"stat": "happiness", "add": 4}]},
+				{"label": "Let him go", "text": "I fired Captain Pickles. He took it well, being imaginary.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "child_candy_aisle",
+			"when": "age >= 2 and age <= 5",
+			"text": "The store put the candy at exactly toddler eye level. Someone with an MBA did this.",
+			"choices": [
+				{"label": "Full meltdown", "chance": 0.4,
+					"success": {"text": "My screaming broke my parents. I got the candy. The system works.", "effects": [{"stat": "happiness", "add": 5}, {"stat": "health", "add": -1}]},
+					"fail": {"text": "My parents carried me out like a rolled-up rug. No candy. Many witnesses.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Ask with big eyes", "check": {"attr": "charisma", "dc": 15},
+					"success": {"text": "I said 'please' and blinked twice. The candy was mine.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "Politeness got me nothing. I filed that away for later.", "effects": [{"xp": "willpower", "amount": 1}]}}
+			]
+		},
+		{
+			"id": "child_cardboard_box",
+			"when": "age >= 2 and age <= 6",
+			"once": true,
+			"weight": 6,
+			"text": "We got a new fridge. The fridge is fine. The box became a spaceship, a castle and, briefly, my legal address.",
+			"effects": [{"xp": "creativity", "amount": 3}, {"stat": "happiness", "add": 5}]
+		},
+		{
+			"id": "child_stair_discovery",
+			"when": "age >= 1 and age <= 3",
+			"once": true,
+			"weight": 6,
+			"text": "I've discovered stairs. Nobody is watching.",
+			"choices": [
+				{"label": "Go down headfirst", "chance": 0.5,
+					"success": {"text": "I slid down like a professional stuntman. Nobody saw. A private legend.", "effects": [{"xp": "agility", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I met every step personally. I got a bump and a lot of attention.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": 1}]}},
+				{"label": "Scoot down on my butt", "text": "Slow, safe and undignified. The way of the wise.", "effects": [{"xp": "perception", "amount": 2}]}
+			]
+		},
+		{
+			"id": "child_bedtime_story",
+			"target": ["mother", "father"],
+			"when": "age >= 2 and age <= 6",
+			"text": "My {target_title} is reading me the same bedtime story for the fourth time tonight.",
+			"choices": [
+				{"label": "Demand one more", "check": {"attr": "charisma", "dc": 20},
+					"success": {"text": "One more became three more. {target} fell asleep before I did.", "effects": [{"closeness": 5}, {"xp": "creativity", "amount": 1}]},
+					"fail": {"text": "{target} closed the book with the finality of a judge.", "effects": [{"stat": "happiness", "add": -2}]}},
+				{"label": "Make up my own ending", "text": "In my version the wolf opens a bakery. {target} called it an improvement.", "effects": [{"xp": "creativity", "amount": 3}, {"closeness": 3}]}
+			]
+		},
+		{
+			"id": "child_grandparent_sleepover",
+			"target": ["grandmother", "grandfather"],
+			"when": "age >= 3 and age <= 9",
+			"weight": 8,
+			"text": "I'm spending the weekend at {target}'s house, where bedtime is more of a rumor.",
+			"choices": [
+				{"label": "Stay up watching old movies", "text": "We watched black-and-white movies until 1 a.m. I understood none of it and loved all of it.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 4}, {"stat": "health", "add": -1}]},
+				{"label": "Help in the garden", "text": "{target} taught me to pull weeds. Unpaid labor, but with lemonade.", "effects": [{"closeness": 5}, {"xp": "endurance", "amount": 2}]}
+			]
+		},
+		{
+			"id": "child_hand_me_downs",
+			"target": ["sibling"],
+			"when": "age >= 4 and age <= 11",
+			"weight": 6,
+			"text": "Everything I own used to belong to {target}. My clothes have more history than I do.",
+			"choices": [
+				{"label": "Call it vintage", "text": "I wore {target}'s old sweater with pride. It still had their name on the tag.", "effects": [{"closeness": 3}, {"stat": "looks", "add": -1}, {"stat": "happiness", "add": 1}]},
+				{"label": "Demand new clothes", "check": {"attr": "charisma", "dc": 25},
+					"success": {"text": "My parents caved and bought me one new shirt. Mine. Only mine.", "effects": [{"stat": "happiness", "add": 5}, {"stat": "looks", "add": 1}]},
+					"fail": {"text": "I was told some kids don't even get hand-me-downs. Checkmate.", "effects": [{"stat": "happiness", "add": -3}, {"closeness": -2}]}}
+			]
+		},
+		{
+			"id": "child_remote_war",
+			"target": ["sibling"],
+			"when": "age >= 4 and age <= 12",
+			"text": "{target} and I are fighting over the TV remote. There is one remote and no mercy.",
+			"choices": [
+				{"label": "Wrestle for it", "check": {"attr": "strength", "dc": 25},
+					"success": {"text": "I won the remote and the right to watch cartoons in peace.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "strength", "amount": 2}, {"closeness": -3}]},
+					"fail": {"text": "{target} sat on me until I agreed to watch their show.", "effects": [{"stat": "happiness", "add": -3}, {"closeness": -2}]}},
+				{"label": "Draft a viewing treaty", "text": "We signed a TV-sharing treaty. It held for almost a whole afternoon.", "effects": [{"closeness": 4}, {"xp": "logic", "amount": 2}]}
+			]
+		},
+		{
+			"id": "child_first_day_school",
+			"when": "age >= 5 and age <= 6",
+			"once": true,
+			"text": "First day of school. I have a new backpack and no idea I'm signing up for the next thirteen years.",
+			"choices": [
+				{"label": "Make a friend", "check": {"attr": "charisma", "dc": 20},
+					"success": {"text": "I met a kid who also liked dinosaurs. We are now business partners.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "I tried to make friends by roaring. It did not land.", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "Cling to my parent's leg", "text": "I had to be peeled off my parent's leg by two adults. Then I had a great day.", "effects": [{"stat": "happiness", "add": 2}, {"xp": "willpower", "amount": 1}]}
+			]
+		},
+		{
+			"id": "child_tooth_fairy",
+			"when": "age >= 5 and age <= 8",
+			"once": true,
+			"text": "My first tooth fell out. I've heard rumors of a fairy running a cash-for-teeth program.",
+			"choices": [
+				{"label": "Put it under my pillow", "text": "I got $5. Somewhere, a fairy is running a completely unregulated tooth market.", "effects": [{"money": 5}, {"stat": "happiness", "add": 4}]},
+				{"label": "Keep it in a jar", "text": "I kept the tooth. I'm not selling body parts to someone I've never met.", "effects": [{"xp": "perception", "amount": 2}, {"xp": "logic", "amount": 1}]}
+			]
+		},
+		{
+			"id": "child_goldfish",
+			"when": "age >= 5 and age <= 9",
+			"once": true,
+			"weight": 8,
+			"text": "My parents got me a goldfish to teach me responsibility. The goldfish did not consent.",
+			"choices": [
+				{"label": "Feed it every day", "text": "Bubbles lived for six years, longer than any of my parents' hobbies.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": 3}]},
+				{"label": "Feed it when I remember", "chance": 0.5,
+					"success": {"text": "Bubbles survived on vibes alone. Tough fish.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "Bubbles went to live on 'a farm upstate'. Via the toilet.", "effects": [{"stat": "happiness", "add": -6}]}}
+			]
+		},
+		{
+			"id": "child_class_hamster",
+			"when": "in_school() and age >= 6 and age <= 9",
+			"weight": 6,
+			"cooldown": 6,
+			"text": "It's my turn to take the class hamster, Mr. Nibbles, home for the weekend.",
+			"choices": [
+				{"label": "Treat him like royalty", "text": "Mr. Nibbles returned to school fatter and much more entitled.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Let him explore the house", "check": {"attr": "perception", "dc": 25},
+					"success": {"text": "We had a great adventure and I never lost sight of him once.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "Mr. Nibbles escaped into the walls. A different, similar hamster went back on Monday.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "creativity", "amount": 2}]}}
+			]
+		},
+		{
+			"id": "child_recess_tag",
+			"when": "age >= 5 and age <= 9",
+			"text": "Recess. A game of tag is forming, and the rules change every thirty seconds.",
+			"choices": [
+				{"label": "Run for it", "check": {"attr": "agility", "dc": 20},
+					"success": {"text": "I was never caught. Legally, I am still not 'it'.", "effects": [{"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I was 'it' for the entire recess and part of lunch.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "endurance", "amount": 1}]}},
+				{"label": "Appoint myself referee", "text": "I made up the rules and enforced them selectively. Power is fun.", "effects": [{"xp": "charisma", "amount": 2}, {"xp": "logic", "amount": 1}]}
+			]
+		},
+		{
+			"id": "child_first_sleepover",
+			"when": "age >= 7 and age <= 11",
+			"once": true,
+			"text": "I'm at my first sleepover. There's pizza and a horror movie we are much too young for.",
+			"choices": [
+				{"label": "Watch the whole movie", "check": {"attr": "willpower", "dc": 25},
+					"success": {"text": "I didn't blink once. I also didn't sleep for a week, but I looked cool.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I called home at 11 p.m. to be picked up. The story reached school before I did.", "effects": [{"stat": "happiness", "add": -6}]}},
+				{"label": "Fall asleep first", "chance": 0.5,
+					"success": {"text": "I woke up untouched. The others were not so lucky.", "effects": [{"stat": "happiness", "add": 2}, {"stat": "health", "add": 1}]},
+					"fail": {"text": "I woke up with a marker mustache. It was a good mustache, honestly.", "effects": [{"stat": "looks", "add": -1}, {"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "child_swim_lessons",
+			"when": "age >= 5 and age <= 9",
+			"once": true,
+			"text": "I'm enrolled in swimming lessons at the public pool, which is 40% chlorine and 60% other kids.",
+			"choices": [
+				{"label": "Jump right in", "check": {"attr": "endurance", "dc": 20},
+					"success": {"text": "I learned to swim. The instructor praised my 'controlled panic'.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "health", "add": 3}]},
+					"fail": {"text": "I mostly learned to swallow pool water. A transferable skill, somehow.", "effects": [{"stat": "health", "add": -2}, {"xp": "endurance", "amount": 1}]}},
+				{"label": "Sit on the edge", "text": "I sat on the edge for six weeks and got a certificate for attendance.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "child_school_play",
+			"when": "in_school() and age >= 6 and age <= 10",
+			"text": "Our class is doing a play. I've been cast as Tree #3.",
+			"choices": [
+				{"label": "Commit to the role", "check": {"attr": "creativity", "dc": 20},
+					"success": {"text": "The best tree the school has ever seen. A parent cried. Possibly about something else.", "effects": [{"xp": "creativity", "amount": 3}, {"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "I forgot I was a tree and waved at my family. The illusion was ruined.", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "Lobby for a bigger part", "check": {"attr": "charisma", "dc": 30},
+					"success": {"text": "I got promoted to Narrator. Trees #1 and #2 have not forgiven me.", "effects": [{"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The teacher demoted me to Bush. Showbiz is brutal.", "effects": [{"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "child_homework_excuse",
+			"when": "in_school() and age >= 6 and age <= 11",
+			"text": "I didn't do my homework, and the teacher is walking down the row collecting it.",
+			"choices": [
+				{"label": "The dog ate it", "check": {"attr": "charisma", "dc": 30},
+					"success": {"text": "The teacher believed me. The dog took the fall with dignity.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "We don't own a dog. I had not thought this through.", "effects": [{"grades": -3}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Admit it", "text": "I confessed. The teacher was so stunned by the honesty she gave me an extra day.", "effects": [{"grades": -1}, {"xp": "willpower", "amount": 2}]}
+			]
+		},
+		{
+			"id": "child_broken_vase",
+			"target": ["mother", "father"],
+			"when": "age >= 5 and age <= 11",
+			"weight": 8,
+			"text": "I broke {target}'s favorite vase playing ball in the house, which was specifically forbidden.",
+			"choices": [
+				{"label": "Confess", "text": "{target} appreciated the honesty and confiscated the ball anyway.", "effects": [{"closeness": 3}, {"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -2}]},
+				{"label": "Hide the evidence", "chance": 0.4,
+					"success": {"text": "The vase was never mentioned again. {target} still looks at the shelf sometimes.", "effects": [{"stat": "happiness", "add": 3}, {"xp": "perception", "amount": 1}]},
+					"fail": {"text": "{target} found the pieces in my closet. I'm under house arrest, which is my house.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "child_birthday_clown",
+			"when": "age >= 4 and age <= 9",
+			"weight": 6,
+			"cooldown": 5,
+			"text": "A clown showed up at my birthday party. Nobody will admit to booking the clown.",
+			"choices": [
+				{"label": "Embrace the clown", "text": "The clown and I bonded. He has a philosophy degree and many regrets.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 1}]},
+				{"label": "Hide under the table", "text": "I watched my own party from under the table. Great view of the clown's shoes.", "effects": [{"xp": "perception", "amount": 2}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "child_lost_in_store",
+			"when": "age >= 3 and age <= 7",
+			"once": true,
+			"weight": 6,
+			"text": "I let go of my parent's hand for one second. Now I'm alone in Frozen Foods.",
+			"choices": [
+				{"label": "Find my way back", "check": {"attr": "perception", "dc": 20},
+					"success": {"text": "I followed the sound of parental panic. Navigation skill unlocked.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "I was announced over the store intercom, like a spill on aisle five.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Stay put and cry", "text": "A nice employee found me and gave me a sticker. Crying is a strategy.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "child_book_report",
+			"when": "in_school() and age >= 9 and age <= 12",
+			"cooldown": 3,
+			"text": "A book report is due tomorrow. The book is 300 pages. I have read the cover.",
+			"choices": [
+				{"label": "Read it all tonight", "check": {"attr": "willpower", "dc": 30},
+					"success": {"text": "I finished at 3 a.m. and wrote a report so good the teacher suspected an adult.", "effects": [{"grades": 4}, {"xp": "logic", "amount": 2}, {"stat": "health", "add": -1}]},
+					"fail": {"text": "I fell asleep on page 40. My report was about page 40.", "effects": [{"grades": -2}]}},
+				{"label": "Watch the movie instead", "chance": 0.5,
+					"success": {"text": "Close enough. The teacher praised my 'unique interpretation'.", "effects": [{"grades": 1}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The movie changed the ending. So did my grade.", "effects": [{"grades": -4}]}}
+			]
+		},
+		{
+			"id": "child_game_console",
+			"when": "age >= 8 and age <= 12",
+			"once": true,
+			"text": "I got a game console. It is, scientifically, the best thing that has ever happened.",
+			"choices": [
+				{"label": "Play until my eyes hurt", "text": "I beat the game in four days. My posture did not survive.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "perception", "amount": 2}, {"stat": "health", "add": -2}]},
+				{"label": "Stick to an hour a day", "text": "One hour a day, like a monk with a controller.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "child_bike_no_training",
+			"when": "age >= 5 and age <= 9",
+			"once": true,
+			"text": "The training wheels are coming off. My parent is holding the seat. Allegedly.",
+			"choices": [
+				{"label": "Pedal hard", "check": {"attr": "agility", "dc": 20},
+					"success": {"text": "I rode a whole block before realizing I was alone. Freedom!", "effects": [{"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I rode straight into a hedge. The hedge is fine.", "effects": [{"stat": "health", "add": -3}, {"xp": "agility", "amount": 1}]}},
+				{"label": "Keep the training wheels", "text": "One more year of training wheels. Safety is not a crime.", "effects": [{"stat": "happiness", "add": -1}, {"xp": "perception", "amount": 1}]}
+			]
+		},
+		{
+			"id": "child_cookie_quota",
+			"when": "age >= 8 and age <= 12",
+			"weight": 6,
+			"cooldown": 3,
+			"text": "My scout troop is selling cookies door to door. The quota was set by someone in a distant office.",
+			"choices": [
+				{"label": "Knock on every door", "check": {"attr": "charisma", "dc": 25},
+					"success": {"text": "I crushed my quota and earned a badge for capitalism.", "effects": [{"money": 30}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "Most people pretended not to be home. One man hid behind his curtain.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "endurance", "amount": 1}]}},
+				{"label": "Have my parents sell them at work", "text": "My parents sold everything at their office. I took the credit, like a real executive.", "effects": [{"xp": "charisma", "amount": 1}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "child_trading_cards",
+			"when": "age >= 8 and age <= 12",
+			"text": "Every kid at school is trading collectible cards. A rare one is worth more than my bike.",
+			"choices": [
+				{"label": "Play the market", "check": {"attr": "logic", "dc": 25},
+					"success": {"text": "I cornered the market on holographic dragons. I'm a tiny tycoon.", "effects": [{"money": 50}, {"xp": "logic", "amount": 3}]},
+					"fail": {"text": "I traded my best card for three that were, I learned later, worthless.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Stay out of it", "text": "My savings are intact. My social life is not.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "child_passing_notes",
+			"when": "in_school() and age >= 9 and age <= 12",
+			"text": "I got caught passing a note in class. The note was a drawing of the teacher as a potato.",
+			"choices": [
+				{"label": "Accept detention", "text": "An hour of silence. I've never been so productive at doing nothing.", "effects": [{"grades": -1}, {"xp": "willpower", "amount": 2}]},
+				{"label": "Argue it's art", "check": {"attr": "creativity", "dc": 30},
+					"success": {"text": "The teacher admitted it was a good likeness. Case dismissed.", "effects": [{"xp": "creativity", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "My art was entered into evidence. Two days' detention.", "effects": [{"grades": -2}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "child_flu_week",
+			"when": "age >= 5 and age <= 12",
+			"weight": 8,
+			"text": "I have the flu. A week off school sounds great until you remember you have the flu.",
+			"choices": [
+				{"label": "Rest and eat soup", "text": "Soup, sleep and daytime TV. I now know far too much about courtroom shows.", "effects": [{"stat": "health", "add": 3}, {"stat": "happiness", "add": -1}]},
+				{"label": "Milk it for an extra day", "check": {"attr": "charisma", "dc": 25},
+					"success": {"text": "I added a tragic little cough. Extra day, plus ice cream.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "The thermometer testified against me. Back to school.", "effects": [{"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "child_allergy_test",
+			"when": "age >= 4 and age <= 10",
+			"once": true,
+			"weight": 3,
+			"text": "The doctor poked my arm 40 times. I'm allergic to dust, pollen and, I suspect, the doctor.",
+			"effects": [{"stat": "health", "add": -2}, {"xp": "endurance", "amount": 1}]
+		},
+		{
+			"id": "child_moving_house",
+			"when": "age >= 5 and age <= 12",
+			"once": true,
+			"weight": 4,
+			"text": "We're moving to a new neighborhood. My entire social life fits in one cardboard box.",
+			"choices": [
+				{"label": "Make new friends fast", "check": {"attr": "charisma", "dc": 25},
+					"success": {"text": "New friends within a week. Turns out kids everywhere just want snacks.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "I spent the first month talking to the new house. It didn't talk back.", "effects": [{"stat": "happiness", "add": -6}, {"xp": "creativity", "amount": 1}]}},
+				{"label": "Refuse to unpack in protest", "text": "I lived out of a box for a year as a protest. Nobody noticed.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -4}]}
+			]
+		},
+		{
+			"id": "child_stargazing",
+			"target": ["mother", "father"],
+			"when": "age >= 7 and age <= 12",
+			"weight": 6,
+			"text": "My {target_title} took me out late to look at the stars.",
+			"choices": [
+				{"label": "Ask a hundred questions", "text": "{target} ran out of answers at question 12 and started confidently making things up.", "effects": [{"closeness": 6}, {"xp": "logic", "amount": 2}, {"stat": "smarts", "add": 1}]},
+				{"label": "Just lie there and look", "text": "We barely said a word. It was one of the best nights of my life.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 4}, {"xp": "perception", "amount": 2}]}
+			]
+		},
+		{
+			"id": "child_chore_allowance",
+			"when": "age >= 7 and age <= 12",
+			"once": true,
+			"text": "My parents are offering an allowance for chores. My first job, and the pay is criminal.",
+			"choices": [
+				{"label": "Do every chore", "text": "I mowed, swept and folded. I earned a comic book and a deep distrust of management.", "effects": [{"money": 40}, {"xp": "endurance", "amount": 2}, {"stat": "happiness", "add": -1}]},
+				{"label": "Negotiate a raise", "check": {"attr": "charisma", "dc": 30},
+					"success": {"text": "I negotiated a 50% raise. My parents were impressed and slightly afraid.", "effects": [{"money": 60}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "Talks collapsed. I now do chores for free, 'as a member of this family'.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "willpower", "amount": 1}]}}
+			]
 		}
 	]
 }

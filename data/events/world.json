@@ -23,7 +23,7 @@
 				{"label": "Try it at a club", "check": {"attr": "charisma", "dc": 50},
 					"success": {"text": "The bouncer waved me in. I ordered a soda anyway because I panicked.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 2}]},
 					"fail": {"text": "The bouncer confiscated the ID and laughed for a full minute. He showed his coworkers.", "effects": [{"stat": "happiness", "add": -4}, {"money": -50}]}},
-				{"label": "No thanks", "text": "I said no. My future self, who is apparently a lawyer, approves.", "effects": []}
+				{"label": "No thanks", "text": "I said no. My future self, who has to pass background checks, sends thanks.", "effects": []}
 			]
 		},
 		{
@@ -46,7 +46,7 @@
 			"weight": 6,
 			"text": "I'm homesick. The food here is fine, but it's not the food from home, which was also fine.",
 			"choices": [
-				{"label": "Call my family", "text": "I called home. Mom asked if I'm eating enough. Some things are universal.", "effects": [{"stat": "happiness", "add": 5}]},
+				{"label": "Call my family", "text": "I called home. Mom asked if I'm eating, then spent forty minutes on a neighbor's divorce.", "effects": [{"stat": "happiness", "add": 5}]},
 				{"label": "Find a club for expats", "check": {"attr": "charisma", "dc": 40},
 					"success": {"text": "I found a whole group of people who complain about the same things I do. Paradise.", "effects": [{"stat": "happiness", "add": 7}, {"xp": "charisma", "amount": 3}]},
 					"fail": {"text": "The expat club was three guys arguing about tax forms. I left early.", "effects": [{"stat": "happiness", "add": -2}]}}
@@ -59,7 +59,7 @@
 			"weight": 8,
 			"text": "Ordering coffee here keeps going wrong. Yesterday I accidentally proposed to a barista.",
 			"choices": [
-				{"label": "Take a language class", "text": "Six months of classes later, I can order coffee, argue about rent and apologize fluently.", "effects": [{"money": -600}, {"xp": "logic", "amount": 4}, {"xp": "charisma", "amount": 3}]},
+				{"label": "Take a language class", "text": "Six months later I can order coffee, argue about rent and apologize fluently. The barista and I remain engaged.", "effects": [{"money": -600}, {"xp": "logic", "amount": 4}, {"xp": "charisma", "amount": 3}]},
 				{"label": "Point and smile", "text": "I point at things and smile. It works about half the time. The other half, I get soup.", "effects": [{"stat": "happiness", "add": -1}]}
 			]
 		},
@@ -73,7 +73,7 @@
 				{"label": "Call and negotiate", "check": {"attr": "willpower", "dc": 50},
 					"success": {"text": "Four hours on hold and nine transfers later, they halved it. I feel like I won a war.", "effects": [{"money": [-900, -500]}, {"xp": "willpower", "amount": 3}]},
 					"fail": {"text": "They added a fee for the call. I didn't know that was possible. It is.", "effects": [{"money": [-2400, -1600]}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Just pay it", "text": "I paid it. Next time, I'm hopping.", "effects": [{"money": [-1800, -1200]}, {"stat": "happiness", "add": -2}]}
+				{"label": "Just pay it", "text": "I paid it. Next time I'm hopping, which my insurer calls 'preventive care'.", "effects": [{"money": [-1800, -1200]}, {"stat": "happiness", "add": -2}]}
 			]
 		},
 		{
@@ -142,7 +142,7 @@
 			"weight": 6,
 			"text": "I hit a pothole so deep it had its own weather. My {car} made a noise I can't spell.",
 			"choices": [
-				{"label": "Fix it properly", "text": "The mechanic fixed it and wished me luck with the other potholes. All of them.", "effects": [{"money": [-700, -300]}]},
+				{"label": "Fix it properly", "text": "The mechanic fixed it and gave me a loyalty card. He's seen the roads.", "effects": [{"money": [-700, -300]}]},
 				{"label": "Drive on", "text": "I turned the radio up. If I can't hear the noise, the noise isn't real.", "effects": [{"car_condition": -15}]}
 			]
 		},
@@ -168,6 +168,177 @@
 					"success": {"text": "I danced down the avenue in feathers. Nobody has ever looked this good while sweating this much.", "effects": [{"stat": "happiness", "add": 9}, {"xp": "agility", "amount": 3}]},
 					"fail": {"text": "I tripped over my own feathers on live TV. I'm a meme now. A happy meme.", "effects": [{"stat": "happiness", "add": 2}, {"stat": "looks", "add": -1}]}},
 				{"label": "Hide at home", "text": "I hid at home with earplugs. The drums found me anyway. They always do.", "effects": [{"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "world_drizzlain_queue",
+			"when": "country() == 'drizzlain' and age >= 8",
+			"cooldown": 5,
+			"weight": 5,
+			"text": "A queue has formed outside a shop. Nobody knows what it's for, but leaving it now would be rude.",
+			"choices": [
+				{"label": "Stay in the queue", "text": "Forty minutes later I owned a commemorative tea towel. I've never been prouder.", "effects": [{"money": -20}, {"stat": "happiness", "add": 3}]},
+				{"label": "Skip ahead", "check": {"attr": "charisma", "dc": 60},
+					"success": {"text": "I pretended to be looking for a friend at the front. Nobody dared question a man with purpose.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "Nobody said a word. Their silence will follow me to my grave.", "effects": [{"stat": "happiness", "add": -5}]}}
+			]
+		},
+		{
+			"id": "world_teutonia_paperwork",
+			"when": "country() == 'teutonia' and age >= 18",
+			"cooldown": 6,
+			"weight": 5,
+			"text": "To register my address I need a form. To get the form, I need a registered address.",
+			"choices": [
+				{"label": "Book an appointment", "check": {"attr": "willpower", "dc": 45},
+					"success": {"text": "The next slot was in eleven weeks. I took it. I am now officially somewhere.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I missed the slot by two minutes. In Teutonia, that's a different decade.", "effects": [{"money": -60}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Bring the clerk a cake", "check": {"attr": "charisma", "dc": 50},
+					"success": {"text": "The clerk ate a slice, stamped everything and almost smiled. Almost.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The clerk explained that gifts to officials require Form 12B, which requires an address.", "effects": [{"money": -25}, {"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "world_costa_siesta_manana",
+			"when": "country() == 'costa_siesta' and has_job()",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "My boss says the deadline is 'mañana'. In Costa Siesta, mañana is a mood, not a date.",
+			"choices": [
+				{"label": "Finish it today anyway", "text": "I finished early. My coworkers looked at me like I'd insulted their grandmother.", "effects": [{"performance": 5}, {"stat": "happiness", "add": -2}]},
+				{"label": "Embrace mañana", "chance": 0.6,
+					"success": {"text": "Nobody else finished either. We all agreed it was a team decision.", "effects": [{"stat": "happiness", "add": 5}]},
+					"fail": {"text": "For once, mañana actually meant tomorrow. Nobody warned me.", "effects": [{"performance": -8}, {"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "world_neon_isles_capsule",
+			"when": "country() == 'neon_isles' and age >= 18 and age <= 40",
+			"cooldown": 8,
+			"weight": 4,
+			"text": "Rent went up again, so a coworker suggests a capsule hotel. It's a bed in a drawer, with Wi-Fi.",
+			"choices": [
+				{"label": "Move into a drawer", "check": {"attr": "willpower", "dc": 45},
+					"success": {"text": "I saved a fortune and learned to change clothes lying down. A true urban skill.", "effects": [{"money": [500, 2000]}, {"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": 1}]},
+					"fail": {"text": "My neighbor in the next drawer snored in a key I can't forget.", "effects": [{"stat": "happiness", "add": -5}, {"stat": "health", "add": -2}]}},
+				{"label": "Pay the new rent", "text": "I paid. My apartment is only slightly bigger than a drawer, but it's my drawer.", "effects": [{"money": [-1500, -500]}]}
+			]
+		},
+		{
+			"id": "world_carnavalia_traffic",
+			"when": "country() == 'carnavalia' and has_car()",
+			"cooldown": 4,
+			"weight": 6,
+			"text": "Traffic in {city} hasn't moved in forty minutes. A man is selling coconuts between lanes and doing better than my career.",
+			"choices": [
+				{"label": "Buy a coconut", "text": "Best coconut of my life. We moved four meters. I bought another.", "effects": [{"money": -5}, {"stat": "happiness", "add": 3}]},
+				{"label": "Take a shortcut", "check": {"attr": "perception", "dc": 50},
+					"success": {"text": "I found a side street nobody knew about. Now everybody does, thanks to me.", "effects": [{"xp": "perception", "amount": 2}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The shortcut ended in a staircase. The {car} took the stairs. Badly.", "effects": [{"car_condition": -10}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "world_borschtovia_babushka",
+			"when": "country() == 'borschtovia' and age >= 5 and age <= 35",
+			"cooldown": 5,
+			"weight": 5,
+			"text": "A babushka on the bus tells me I'm dressed too lightly and will die. It's twelve below. She has a point.",
+			"choices": [
+				{"label": "Accept her scarf", "text": "She wrapped me in a scarf that smelled of soup and authority. I've never been warmer.", "effects": [{"stat": "health", "add": 2}, {"stat": "happiness", "add": 3}]},
+				{"label": "Insist I'm fine", "chance": 0.3,
+					"success": {"text": "I was fine. She looked personally betrayed.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "I caught a cold by the next stop. She nodded like a prophet.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "world_maplestan_moose",
+			"when": "country() == 'maplestan' and has_car()",
+			"cooldown": 6,
+			"weight": 4,
+			"text": "A moose is standing in the middle of the road. It isn't moving. I think it's waiting for an apology.",
+			"choices": [
+				{"label": "Wait it out", "text": "Twenty minutes later it wandered off. I apologized anyway. It's the law, basically.", "effects": [{"stat": "happiness", "add": 1}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Honk", "chance": 0.5,
+					"success": {"text": "The moose left, offended. Three drivers behind me apologized on my behalf.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The moose took the honk personally. So did the hood of the {car}.", "effects": [{"car_condition": -20}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "world_tiger_bay_hawker",
+			"when": "country() == 'tiger_bay' and age >= 10",
+			"cooldown": 4,
+			"weight": 5,
+			"text": "The queue for the best chicken rice in Tiger Bay is ninety minutes. The stall next door has no queue, which is suspicious.",
+			"choices": [
+				{"label": "Join the long queue", "text": "Ninety minutes, worth every one. I've started planning my next visit in line.", "effects": [{"stat": "happiness", "add": 6}]},
+				{"label": "Try the empty stall", "chance": 0.5,
+					"success": {"text": "A hidden gem. I've told no one. I'm telling you because you won't believe me.", "effects": [{"stat": "happiness", "add": 4}]},
+					"fail": {"text": "There was a reason for the empty queue. I spent the night learning it.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "world_amerigo_tip_screen",
+			"when": "country() == 'amerigo' and age >= 16",
+			"cooldown": 4,
+			"weight": 6,
+			"text": "The card reader asks me to tip 25% on a bottle of water I took out of the fridge myself.",
+			"choices": [
+				{"label": "Tip anyway", "text": "I tipped. The cashier didn't look up. The fridge did a great job.", "effects": [{"money": -5}, {"stat": "happiness", "add": -1}]},
+				{"label": "Press 'No tip'", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "I pressed it without blinking. The screen showed a sad face. I've grown.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "My finger slipped to 30%. The cashier saw. We both pretended it was intentional.", "effects": [{"money": -10}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "world_visa_renewal",
+			"when": "abroad() and age >= 18",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "My residence permit needs renewing. The immigration office opens at 9. The line opens at 5.",
+			"choices": [
+				{"label": "Queue at dawn", "check": {"attr": "endurance", "dc": 45},
+					"success": {"text": "I was fourth in line. The clerk stamped my papers with the weariness of a poet.", "effects": [{"money": -200}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I fell asleep in line and woke up at the back of a different line.", "effects": [{"money": -400}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Hire an agent", "text": "An agent handled it for $800. He knew the clerk's name, birthday and favorite pastry.", "effects": [{"money": -800}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "world_lost_luggage",
+			"when": "age >= 18 and money >= 3000",
+			"cooldown": 7,
+			"weight": 5,
+			"text": "I flew abroad for a vacation. My luggage took a different vacation, somewhere warmer.",
+			"choices": [
+				{"label": "Fight the airline", "check": {"attr": "willpower", "dc": 50},
+					"success": {"text": "After nine forms, they paid for everything. My suitcase came home with a tan.", "effects": [{"money": [200, 800]}, {"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "They offered a voucher for a future flight, with the same airline. Bold.", "effects": [{"money": [-600, -200]}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Buy new clothes", "text": "I wore local fashion all week. I looked like a tourist pretending not to be one.", "effects": [{"money": [-600, -200]}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "world_gambling_ban",
+			"when": "not law('gambling') and age >= 18 and age <= 70",
+			"cooldown": 6,
+			"weight": 4,
+			"text": "Gambling is illegal here, so my uncle runs a 'card appreciation society' in his garage. Membership is cash only.",
+			"choices": [
+				{"label": "Appreciate some cards", "chance": 0.45,
+					"success": {"text": "I appreciated the cards so well I left with everyone's money.", "effects": [{"money": [200, 1500]}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "The society was raided mid-hand. I told police I was there for the snacks.", "effects": [{"money": [-1000, -200]}, {"heat": 5}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Stay home", "text": "I stayed home. My uncle says I lack an appreciation for culture.", "effects": []}
+			]
+		},
+		{
+			"id": "world_national_drink",
+			"when": "abroad() and can_drink() and age <= 70",
+			"once": true,
+			"weight": 6,
+			"text": "The locals insist I try the national drink. It's clear, it's homemade and it's legally a solvent.",
+			"choices": [
+				{"label": "Down it", "check": {"attr": "endurance", "dc": 50},
+					"success": {"text": "I didn't flinch. The whole bar cheered. I'm basically a citizen now.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "I saw through time for a moment. Then I saw the floor, for a longer moment.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Politely decline", "text": "I declined. The silence lasted until I bought a round of something else.", "effects": [{"money": -40}, {"stat": "happiness", "add": 1}]}
 			]
 		}
 	]

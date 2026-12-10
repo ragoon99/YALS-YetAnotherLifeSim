@@ -1,5 +1,5 @@
 {
-	"tier_costs": [2, 3, 7, 12],
+	"tier_costs": [3, 5, 10, 16],
 	"branches": [
 		{
 			"id": "body",

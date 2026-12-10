@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays many lives with random event choices plus simple social, school/work and money
 ## routines (see _social_turn, _work_turn, _money_turn), and prints balance statistics.
 ## Run: godot --headless --path . -s tools/simulate.gd -- --lives 1000 --seed 1
-## Optional: --assets <path> / --countries <path> to use other data files.
+## Optional: --assets <path> / --countries <path> / --tree <path> to use other data files.
 ## Prestige: milestones are checked with a fresh profile per life (per-milestone earn rates).
 ## --max-tree plays every life with the whole skill tree unlocked. --profile-run plays all lives
 ## on one profile that buys the cheapest available node after each life, to see how many
@@ -38,7 +38,7 @@ func _init() -> void:
 	var milestones := Milestones.new()
 	milestones.load_file("res://data/milestones.json")
 	var tree := SkillTree.new()
-	tree.load_file("res://data/skill_tree.json")
+	tree.load_file(String(args.get("tree", "res://data/skill_tree.json")))
 	var max_tree := args.has("max-tree")
 	var dynasty_mode := args.has("dynasty")
 	var carry: GameState = null  # finished life whose eldest child plays next (--dynasty)

@@ -4,7 +4,7 @@
 			"id": "garage_cleanup",
 			"target": ["mother", "father"],
 			"when": "age >= 8 and age <= 20",
-			"text": "My {target_title} asked me to help clean out the garage.",
+			"text": "My {target_title} asked me to help clean out the garage, a museum of things nobody is allowed to throw away.",
 			"choices": [
 				{"label": "Help out", "text": "We found three of my old drawings and a raccoon. The raccoon stayed.", "effects": [{"closeness": 8}, {"xp": "strength", "amount": 1}]},
 				{"label": "Suddenly remember homework", "text": "{target} saw through it immediately. Parents always do.", "effects": [{"closeness": -6}]}
@@ -29,7 +29,7 @@
 			"target": ["grandmother", "grandfather"],
 			"when": "age >= 4 and age <= 30",
 			"weight": 6,
-			"text": "{target} told me the same story about the old days for the 12th time. I nodded at all the right parts.",
+			"text": "{target} told me the old-days story for the 12th time. The walk to school is now uphill both ways and on fire.",
 			"effects": [{"closeness": 4}]
 		},
 		{
@@ -44,7 +44,7 @@
 			"id": "friend_secret",
 			"target": ["friend"],
 			"when": "age >= 8",
-			"text": "My friend {target} told me a huge secret.",
+			"text": "My friend {target} told me a huge secret, then said 'don't tell anyone', which is how secrets start their world tour.",
 			"choices": [
 				{"label": "Take it to the grave", "text": "Their secret is safe with me. Forever. Even though it's really good.", "effects": [{"closeness": 8}, {"xp": "willpower", "amount": 1}]},
 				{"label": "Tell everyone", "text": "Gossip is a currency, and I am now rich. {target} is not speaking to me.", "effects": [{"closeness": -25}, {"stat": "happiness", "add": 2}]}
@@ -68,7 +68,7 @@
 			"when": "age >= 18",
 			"weight": 4,
 			"cooldown": 12,
-			"text": "I found suspicious texts on {target}'s phone.",
+			"text": "I found suspicious texts on {target}'s phone. The contact is saved as 'Plumber'. We do not have a plumber.",
 			"choices": [
 				{"label": "Confront them", "chance": 0.5,
 					"success": {"text": "It was a group chat planning my surprise party. I feel terrible.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": 3}]},
@@ -83,7 +83,7 @@
 			"id": "forgot_anniversary",
 			"target": ["spouse"],
 			"when": "age >= 18",
-			"text": "It's our anniversary and I completely forgot.",
+			"text": "It's our anniversary and I completely forgot. My phone remembered my dentist appointment, though.",
 			"choices": [
 				{"label": "Improvise a gift", "check": {"attr": "creativity", "dc": 35},
 					"success": {"text": "I made a heartfelt card from a cereal box. {target} cried (the good kind).", "effects": [{"closeness": 8}]},
@@ -118,11 +118,11 @@
 			"target": ["mother", "father"],
 			"target_age": [55, 120],
 			"weight": 6,
-			"text": "My {target_title} is in the hospital.",
+			"text": "My {target_title} is in the hospital, mostly to complain about the jello.",
 			"choices": [
 				{"label": "Visit every day", "text": "I visited {target} every day. The nurses know my coffee order now.", "effects": [{"closeness": 12}, {"stat": "happiness", "add": -3}]},
 				{"label": "Send flowers ($50)", "text": "I sent flowers. {target} said they were lovely, in a tone.", "effects": [{"money": -50}, {"closeness": 3}]},
-				{"label": "Too busy", "text": "I was too busy. {target} noticed.", "effects": [{"closeness": -12}]}
+				{"label": "Too busy", "text": "I was too busy. {target} noticed, and will mention it at every holiday until the sun burns out.", "effects": [{"closeness": -12}]}
 			]
 		},
 		{
@@ -135,7 +135,414 @@
 				{"label": "Reply", "chance": 0.5,
 					"success": {"text": "One thing led to another. {target} and I are back together. Nobody is surprised.", "effects": [{"set_kind": "partner"}, {"closeness": 15}, {"stat": "happiness", "add": 5}]},
 					"fail": {"text": "We talked until 4am and remembered exactly why we broke up.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -3}]}},
-				{"label": "Block them", "text": "I blocked {target}. Personal growth.", "effects": [{"stat": "happiness", "add": 2}, {"xp": "willpower", "amount": 1}]}
+				{"label": "Block them", "text": "I blocked {target}. Then I posted about personal growth, which is also personal growth.", "effects": [{"stat": "happiness", "add": 2}, {"xp": "willpower", "amount": 1}]}
+			]
+		},
+		{
+			"id": "people_anniversary_dinner",
+			"target": ["partner", "spouse"],
+			"when": "age >= 18 and age <= 90",
+			"cooldown": 6,
+			"text": "For our anniversary, {target} booked a restaurant where the menu has no prices. That is never a good sign.",
+			"choices": [
+				{"label": "Order the tasting menu ($300)", "text": "Fourteen courses, each the size of a stamp. {target} was delighted. My wallet was not.", "effects": [{"money": -300}, {"closeness": 8}, {"stat": "happiness", "add": 3}]},
+				{"label": "Suggest splitting the bill", "check": {"closeness": true, "dc": 50},
+					"success": {"text": "{target} laughed and split it. Romance is alive and fiscally responsible.", "effects": [{"closeness": 3}, {"money": -150}]},
+					"fail": {"text": "{target} paid in total silence. The silence had a 20% tip included.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "people_dishwasher_war",
+			"target": ["partner", "spouse"],
+			"when": "age >= 18 and age <= 90",
+			"cooldown": 5,
+			"text": "{target} and I are on day three of an argument about the correct way to load the dishwasher.",
+			"choices": [
+				{"label": "Concede", "text": "I conceded. The bowls now face inward, like a cult.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": -2}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Present evidence", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I made a diagram with arrows. {target} conceded, then quietly hid the diagram.", "effects": [{"closeness": -2}, {"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "My diagram had a typo. {target} framed it and hung it over the sink.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "people_in_laws_visit",
+			"target": ["spouse"],
+			"when": "age >= 20 and age <= 80",
+			"cooldown": 6,
+			"text": "{target}'s parents are staying with us for 'a few days'. They brought eleven suitcases and a bread maker.",
+			"choices": [
+				{"label": "Play the perfect host", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "They called me 'a keeper' over breakfast. {target} glowed. I needed a nap.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": -2}]},
+					"fail": {"text": "I cooked dinner. My father-in-law re-seasoned it at the table, without tasting it.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Work late every night", "text": "I discovered a passion for staying late. {target} discovered resentment.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "people_proposal_dessert",
+			"target": ["partner"],
+			"when": "age >= 20 and age <= 60 and not has_relation('spouse')",
+			"weight": 4,
+			"cooldown": 8,
+			"text": "I planned a proposal at {target}'s favorite restaurant. The waiter put the ring in the wrong table's dessert.",
+			"choices": [
+				{"label": "Get down on one knee anyway", "check": {"closeness": true, "dc": 60},
+					"success": {"text": "A stranger at table 9 said no first. Then {target} said yes. Everybody clapped, including table 9.", "effects": [{"set_kind": "spouse"}, {"closeness": 10}, {"stat": "happiness", "add": 10}]},
+					"fail": {"text": "{target} said 'can we talk about this at home', which is restaurant for no.", "effects": [{"closeness": -10}, {"stat": "happiness", "add": -8}]}},
+				{"label": "Retrieve the ring and abort", "text": "I bought table 9's dessert to get the ring back. Romance postponed, $40 poorer.", "effects": [{"money": -40}, {"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "people_move_in",
+			"target": ["partner"],
+			"when": "age >= 18 and age <= 60 and not with_parents()",
+			"weight": 6,
+			"cooldown": 10,
+			"text": "{target} wants to move in together. Their belongings include a lamp shaped like a fish.",
+			"choices": [
+				{"label": "Say yes", "text": "We moved in together. The fish lamp watches over us both.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 4}]},
+				{"label": "Negotiate the fish lamp", "chance": 0.5,
+					"success": {"text": "The lamp lives in the closet now. Love is compromise.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "The lamp stays. I have been informed it has a name and a birthday.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Say I need more time", "text": "I said I needed time. {target} heard 'never' in a very clear voice.", "effects": [{"closeness": -6}, {"xp": "willpower", "amount": 1}]}
+			]
+		},
+		{
+			"id": "people_partner_dog",
+			"target": ["partner", "spouse"],
+			"when": "age >= 20 and age <= 75",
+			"weight": 6,
+			"cooldown": 10,
+			"text": "{target} wants to get a dog. I said we should discuss it. The dog is already in the car.",
+			"choices": [
+				{"label": "Welcome the dog ($300)", "text": "The vet bill was $300. The dog chose {target} as its favorite. I pay the bills.", "effects": [{"money": -300}, {"closeness": 8}, {"stat": "happiness", "add": 6}]},
+				{"label": "Insist on a discussion", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "We agreed to foster first. It's a family decision, made in a family car.", "effects": [{"closeness": 2}, {"xp": "charisma", "amount": 1}]},
+					"fail": {"text": "I lost the discussion to a dog who didn't even speak.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "people_friend_moving_day",
+			"target": ["friend"],
+			"when": "age >= 18 and age <= 55",
+			"cooldown": 5,
+			"text": "{target} asked me to help them move 'a few boxes'. It's a fourth-floor walk-up full of books.",
+			"choices": [
+				{"label": "Carry the boxes", "check": {"attr": "strength", "dc": 40},
+					"success": {"text": "I hauled 60 boxes and earned a slice of pizza. Friendship is a low-wage job.", "effects": [{"closeness": 10}, {"xp": "strength", "amount": 2}]},
+					"fail": {"text": "I dropped a box labeled FRAGILE. It said FRAGILE for a reason.", "effects": [{"closeness": 2}, {"stat": "health", "add": -2}]}},
+				{"label": "Develop a sudden dentist appointment", "text": "My 'dentist' was the couch. {target} saw my online status.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "people_friend_loan",
+			"target": ["friend"],
+			"when": "age >= 18 and age <= 80",
+			"cooldown": 6,
+			"text": "{target} asked to borrow $500 'until Friday'. They did not say which Friday.",
+			"choices": [
+				{"label": "Lend it", "chance": 0.5,
+					"success": {"text": "{target} paid me back on time, plus a pizza. I didn't know that was legal.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "Many Fridays have passed. {target} now avoids my street.", "effects": [{"money": -500}, {"closeness": -6}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Say no", "text": "I said no. {target} said 'no worries' in a tone that was entirely worries.", "effects": [{"closeness": -5}]}
+			]
+		},
+		{
+			"id": "people_friend_betrayal",
+			"target": ["friend"],
+			"when": "age >= 14 and age <= 80",
+			"weight": 4,
+			"cooldown": 8,
+			"text": "I found out {target} trashed me in a group chat I'm not in. There's a group chat I'm not in.",
+			"choices": [
+				{"label": "Confront them", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "{target} apologized and added me to the chat. It was worse in there.", "effects": [{"closeness": 4}, {"xp": "charisma", "amount": 1}]},
+					"fail": {"text": "{target} denied it, then removed me from a second chat I didn't know existed.", "effects": [{"closeness": -15}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Cut them off", "text": "I quietly ended the friendship. I'm told I'm the topic of a third chat now.", "effects": [{"closeness": -25}, {"stat": "happiness", "add": -2}, {"xp": "willpower", "amount": 1}]}
+			]
+		},
+		{
+			"id": "people_friend_reunion",
+			"target": ["friend"],
+			"when": "age >= 25 and age <= 90",
+			"cooldown": 6,
+			"text": "{target} and I finally made plans after years of 'we should catch up'. Neither of us cancelled. Historic.",
+			"choices": [
+				{"label": "Stay out late", "text": "We closed the bar like it was a decade ago. My body filed a complaint.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 6}, {"stat": "health", "add": -2}]},
+				{"label": "Be home by nine", "text": "We were both home by nine and thrilled about it. Adulthood is beautiful and sad.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "people_group_chat",
+			"target": ["friend"],
+			"when": "age >= 13 and age <= 65",
+			"cooldown": 4,
+			"text": "The group chat has 412 unread messages. {target} tagged me in most of them.",
+			"choices": [
+				{"label": "Read everything", "text": "Two hours later I knew everything, including things I'd pay to unknow.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": -2}, {"xp": "perception", "amount": 1}]},
+				{"label": "Reply with a thumbs up", "chance": 0.5,
+					"success": {"text": "My thumbs up somehow ended the debate. I am a diplomat.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "My thumbs up was read as support for the wrong side. There are sides.", "effects": [{"closeness": -6}]}},
+				{"label": "Mute it for a year", "text": "Peace. Total peace. I missed {target}'s birthday, a move, and a minor feud.", "effects": [{"closeness": -4}, {"stat": "happiness", "add": 4}]}
+			]
+		},
+		{
+			"id": "people_wedding_speech",
+			"target": ["friend"],
+			"when": "age >= 22 and age <= 60",
+			"weight": 5,
+			"cooldown": 8,
+			"text": "{target} asked me to give a speech at their wedding. I have years of stories and none of them are usable.",
+			"choices": [
+				{"label": "Write something heartfelt", "check": {"attr": "creativity", "dc": 40},
+					"success": {"text": "There wasn't a dry eye in the room. Even the caterer hugged me.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "My speech included a story the new in-laws did not need to hear.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Use a template from the internet", "text": "I read a speech from the internet. Two other guests had used the same one.", "effects": [{"closeness": 1}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "people_parent_tech_support",
+			"target": ["mother", "father"],
+			"target_age": [50, 120],
+			"when": "age >= 18 and age <= 75",
+			"cooldown": 4,
+			"text": "My {target_title} called to say 'the internet is broken'. The internet is fine. The router is unplugged.",
+			"choices": [
+				{"label": "Talk them through it", "check": {"closeness": true, "dc": 40},
+					"success": {"text": "Forty minutes later it worked. {target} said it was fixed by 'computer magic'.", "effects": [{"closeness": 6}, {"xp": "willpower", "amount": 1}]},
+					"fail": {"text": "{target} unplugged the phone instead. Problem solved, permanently.", "effects": [{"closeness": -4}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Drive over ($30 in gas)", "text": "I plugged it in. {target} fed me for three hours. Best $30 I ever spent.", "effects": [{"money": -30}, {"closeness": 8}]}
+			]
+		},
+		{
+			"id": "people_parent_advice",
+			"target": ["mother", "father"],
+			"when": "age >= 18 and age <= 55",
+			"cooldown": 4,
+			"text": "My {target_title} gave me unsolicited advice about my career, my hair and my posture, in that order.",
+			"choices": [
+				{"label": "Just listen", "text": "I nodded. Some of it was even good. I will never say which parts.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": -1}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Push back", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "{target} admitted I had a point, then moved straight on to my shoes.", "effects": [{"closeness": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "Ten minutes in, I was apologizing for something I did at age seven.", "effects": [{"closeness": -4}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "people_parent_carpool",
+			"target": ["mother", "father"],
+			"when": "age >= 13 and age <= 17",
+			"cooldown": 3,
+			"text": "My {target_title} offered to drive me and my friends. They have prepared a playlist.",
+			"choices": [
+				{"label": "Accept the ride", "chance": 0.5,
+					"success": {"text": "My friends loved {target}. I remain embarrassed on principle.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "{target} sang. Loudly. With choreography at red lights.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Take the bus", "text": "I took the bus. {target} waved at it from the driveway anyway.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "people_aging_parent_care",
+			"target": ["mother", "father"],
+			"target_age": [72, 120],
+			"when": "age >= 35 and age <= 85",
+			"weight": 5,
+			"cooldown": 8,
+			"text": "My {target_title} shouldn't live alone anymore, though they insist the kitchen fire 'was mostly contained'.",
+			"choices": [
+				{"label": "Move them in with me", "text": "{target} moved in and immediately reorganized my kitchen. It's better now. I hate that.", "effects": [{"closeness": 12}, {"stat": "happiness", "add": -5}]},
+				{"label": "Hire a helper ($1,200)", "text": "The helper cost $1,200 and {target} already likes them more than me.", "effects": [{"money": -1200}, {"closeness": 5}]},
+				{"label": "Hope it sorts itself out", "text": "It did not sort itself out. It rarely does.", "effects": [{"closeness": -10}, {"stat": "happiness", "add": -4}]}
+			]
+		},
+		{
+			"id": "people_grandparent_wisdom",
+			"target": ["grandmother", "grandfather"],
+			"when": "age >= 15 and age <= 45",
+			"cooldown": 6,
+			"text": "{target} pulled me aside to share the secret of a long life. I leaned in.",
+			"choices": [
+				{"label": "Listen carefully", "text": "'Never trust a man with two boats.' I have no idea what to do with this.", "effects": [{"closeness": 6}, {"xp": "perception", "amount": 1}]},
+				{"label": "Ask follow-up questions", "chance": 0.5,
+					"success": {"text": "Three hours of stories. Apparently our family once ran a small goat empire.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "{target} dozed off mid-sentence. The secret is lost to history.", "effects": [{"closeness": 2}]}}
+			]
+		},
+		{
+			"id": "people_grandparent_phone",
+			"target": ["grandmother", "grandfather"],
+			"when": "age >= 12 and age <= 45",
+			"cooldown": 6,
+			"text": "{target} got a smartphone. Every text is signed with their full name, like a letter to the king.",
+			"choices": [
+				{"label": "Teach them emoji", "text": "{target} now answers everything with the crying face. It means happy. Allegedly.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]},
+				{"label": "Leave them be", "text": "I left it alone. The letters keep coming. They're honestly the best thing on my phone.", "effects": [{"closeness": 2}]}
+			]
+		},
+		{
+			"id": "people_sibling_scoreboard",
+			"target": ["sibling"],
+			"target_age": [18, 120],
+			"when": "age >= 18 and age <= 70",
+			"cooldown": 5,
+			"text": "Family dinner turned into a contest over which of us is doing better in life. Someone brought a scoreboard.",
+			"choices": [
+				{"label": "Embellish my achievements", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "I won the night. My 'leadership role' is organizing the office fridge.", "effects": [{"stat": "happiness", "add": 4}, {"closeness": -3}]},
+					"fail": {"text": "{target} fact-checked me live, with sources. The table went quiet.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Call a truce", "text": "We agreed we're both doing fine. Our parents looked disappointed in the lack of drama.", "effects": [{"closeness": 6}]}
+			]
+		},
+		{
+			"id": "people_sibling_juice_loan",
+			"target": ["sibling"],
+			"target_age": [18, 120],
+			"when": "age >= 20 and age <= 75",
+			"weight": 6,
+			"cooldown": 8,
+			"text": "My {target_title} {target} needs $1,000 for a 'business opportunity' involving juice cleanses.",
+			"choices": [
+				{"label": "Invest in the dream", "chance": 0.3,
+					"success": {"text": "The juice thing actually worked. {target} paid me back double. I'm as shocked as you.", "effects": [{"money": 1000}, {"closeness": 8}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The juice fermented. So did the business. My $1,000 is gone.", "effects": [{"money": -1000}, {"closeness": 2}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Say no", "text": "I said no. {target} called me 'a hater of innovation' at the next holiday dinner.", "effects": [{"closeness": -6}]}
+			]
+		},
+		{
+			"id": "people_sibling_home_videos",
+			"target": ["sibling"],
+			"when": "age >= 25 and age <= 85",
+			"cooldown": 8,
+			"text": "{target} and I found our old home videos. In every one, someone is crying, and it's usually me.",
+			"choices": [
+				{"label": "Watch them all", "text": "We laughed until we cried, which fit the theme of the tapes.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 3}]},
+				{"label": "Destroy the evidence", "chance": 0.5,
+					"success": {"text": "The tapes are gone. History will remember me as a composed child.", "effects": [{"stat": "happiness", "add": 3}, {"closeness": -2}]},
+					"fail": {"text": "{target} had already made copies. For the family group chat.", "effects": [{"stat": "happiness", "add": -4}, {"closeness": 2}]}}
+			]
+		},
+		{
+			"id": "people_toddler_tantrum",
+			"target": ["child"],
+			"target_age": [1, 4],
+			"when": "age >= 18 and age <= 70",
+			"cooldown": 3,
+			"text": "{target} is having a full meltdown in the grocery store because their banana broke in half.",
+			"choices": [
+				{"label": "Stay calm", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "I stayed calm. A stranger gave me a nod of respect. I'll treasure it.", "effects": [{"closeness": 5}, {"xp": "willpower", "amount": 2}]},
+					"fail": {"text": "I tried to negotiate with a toddler and lost on every point.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Bribe them with candy", "text": "Peace was restored at the cost of my entire parenting philosophy.", "effects": [{"money": -5}, {"closeness": 4}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "people_toddler_why",
+			"target": ["child"],
+			"target_age": [3, 6],
+			"when": "age >= 18 and age <= 70",
+			"cooldown": 3,
+			"text": "{target} asked me why the sky is blue. Then why. Then why. Then why.",
+			"choices": [
+				{"label": "Explain the science", "check": {"attr": "logic", "dc": 40},
+					"success": {"text": "I explained light scattering to a four-year-old. They asked for a snack. Fair.", "effects": [{"closeness": 6}, {"xp": "logic", "amount": 1}]},
+					"fail": {"text": "Seven whys deep, I admitted I don't know how anything works.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Because I said so", "text": "I used the ancient parental spell. It worked, and I felt my own parents smile.", "effects": [{"closeness": -3}]}
+			]
+		},
+		{
+			"id": "people_kid_volcano",
+			"target": ["child"],
+			"target_age": [7, 12],
+			"when": "age >= 22 and age <= 75",
+			"cooldown": 4,
+			"text": "{target}'s school project is due tomorrow. They told me at 9 PM. It's a volcano.",
+			"choices": [
+				{"label": "Build it together", "check": {"attr": "creativity", "dc": 35},
+					"success": {"text": "Our volcano got an A. I consider it partly my A.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 3}, {"xp": "creativity", "amount": 1}]},
+					"fail": {"text": "The volcano erupted early, all over the rug. {target} called it 'realistic'.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Let them learn a lesson", "text": "{target} turned in a brown paper cone and a speech about failure. They got a B.", "effects": [{"closeness": -3}, {"xp": "willpower", "amount": 1}]}
+			]
+		},
+		{
+			"id": "people_teen_driving_lesson",
+			"target": ["child"],
+			"target_age": [15, 18],
+			"when": "age >= 30 and age <= 75 and has_car()",
+			"cooldown": 3,
+			"text": "{target} wants me to teach them to drive. In my {car}. My only {car}.",
+			"choices": [
+				{"label": "Teach them myself", "check": {"attr": "perception", "dc": 40},
+					"success": {"text": "I only gasped twice. {target} drove home like a natural.", "effects": [{"closeness": 8}, {"xp": "willpower", "amount": 1}]},
+					"fail": {"text": "We clipped a mailbox. The mailbox forgave us. The neighbor did not.", "effects": [{"closeness": 2}, {"car_condition": -10}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Pay for driving school ($400)", "text": "A professional with a passenger brake took the job. Worth every cent of the $400.", "effects": [{"money": -400}, {"closeness": 2}]}
+			]
+		},
+		{
+			"id": "people_teen_phone",
+			"target": ["child"],
+			"target_age": [12, 17],
+			"when": "age >= 26 and age <= 70",
+			"cooldown": 3,
+			"text": "{target} has not looked up from their phone in eleven days. I'm told this is normal now.",
+			"choices": [
+				{"label": "Confiscate the phone", "check": {"closeness": true, "dc": 55},
+					"success": {"text": "After two days of silence, {target} actually talked to me. About the phone, but still.", "effects": [{"closeness": 4}]},
+					"fail": {"text": "{target} had a backup phone. Of course they had a backup phone.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Text them from the next room", "text": "{target} replied 'k'. It's the warmest message I've had all year.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "people_adult_kid_moves_back",
+			"target": ["child"],
+			"target_age": [22, 40],
+			"when": "age >= 45 and age <= 90",
+			"weight": 5,
+			"cooldown": 10,
+			"text": "{target} is moving back home 'temporarily'. They brought enough luggage for a lease.",
+			"choices": [
+				{"label": "Welcome them back", "text": "The fridge is empty again, but so is the silence. I'll take it.", "effects": [{"closeness": 8}, {"money": -500}, {"stat": "happiness", "add": 2}]},
+				{"label": "Charge rent", "check": {"closeness": true, "dc": 50},
+					"success": {"text": "{target} agreed to pay rent. Mostly in compliments, occasionally in money.", "effects": [{"money": 200}, {"closeness": 2}]},
+					"fail": {"text": "{target} called me 'a landlord' like it was the worst word they knew.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "people_grandkid_hints",
+			"target": ["child"],
+			"target_age": [25, 45],
+			"when": "age >= 50 and age <= 95",
+			"cooldown": 6,
+			"text": "{target} asked me to stop dropping hints about grandchildren. I said I've never dropped a hint. I drop boulders.",
+			"choices": [
+				{"label": "Promise to stop", "text": "I promised. I now just sigh near baby clothes in stores.", "effects": [{"closeness": 5}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Keep hinting", "text": "I sent {target} a crib catalog 'by accident'. They blocked my email.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "people_ex_wedding",
+			"target": ["ex"],
+			"when": "age >= 22 and age <= 70",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "My ex {target} invited me to their wedding. Their fiancé looks like an upgraded version of me.",
+			"choices": [
+				{"label": "Go and be gracious", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "My toast was so classy that {target} looked briefly confused about their life choices.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I caught the bouquet. Nobody had thrown it yet.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Send a gift instead ($40)", "text": "I bought the cheapest thing on the registry for $40. Growth comes in stages.", "effects": [{"money": -40}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "people_ex_grocery",
+			"target": ["ex"],
+			"when": "age >= 16 and age <= 85",
+			"cooldown": 5,
+			"text": "I ran into my ex {target} at the grocery store. I was holding nothing but ice cream and a single candle.",
+			"choices": [
+				{"label": "Make small talk", "check": {"closeness": true, "dc": 40},
+					"success": {"text": "We had a genuinely nice chat. Closure is real, and it's in aisle 7.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "We both said 'you look great' at once, then fled in opposite directions.", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "Hide behind the cereal", "check": {"attr": "agility", "dc": 35},
+					"success": {"text": "Undetected. I abandoned the ice cream. A worthy sacrifice.", "effects": [{"stat": "happiness", "add": 1}, {"xp": "agility", "amount": 1}]},
+					"fail": {"text": "{target} found me crouched behind the granola. 'Hi.' 'Hi.'", "effects": [{"stat": "happiness", "add": -5}]}}
 			]
 		}
 	]

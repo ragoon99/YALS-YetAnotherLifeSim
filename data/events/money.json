@@ -46,7 +46,7 @@
 			"weight": 5,
 			"text": "The roof of the {home} started leaking. I have arranged six buckets in a soothing pattern.",
 			"choices": [
-				{"label": "Replace the roof", "text": "New roof. Dry house. Empty wallet. Balance restored.", "effects": [{"home_condition": 10}, {"money": [-15000, -8000]}]},
+				{"label": "Replace the roof", "text": "New roof, dry house, empty wallet. The roofer said 'see you in twenty years' like a threat.", "effects": [{"home_condition": 10}, {"money": [-15000, -8000]}]},
 				{"label": "Keep the buckets", "text": "The buckets are part of the decor now. Guests call it 'industrial'.", "effects": [{"home_condition": -15}, {"stat": "happiness", "add": -3}]}
 			]
 		},
@@ -72,8 +72,8 @@
 			"choices": [
 				{"label": "Give the grand tour", "check": {"attr": "charisma", "dc": 35},
 					"success": {"text": "Everyone loved it. Someone gave me a gift card instead of a plant.", "effects": [{"money": [100, 500]}, {"stat": "happiness", "add": 6}]},
-					"fail": {"text": "I spent forty minutes explaining the water heater. Guests left early.", "effects": [{"stat": "happiness", "add": 1}]}},
-				{"label": "Keep it small", "text": "Three friends, one pizza, no tour. Perfect.", "effects": [{"stat": "happiness", "add": 4}]}
+					"fail": {"text": "I gave a forty-minute talk on the water heater. Guests left during the Q&A.", "effects": [{"stat": "happiness", "add": 1}]}},
+				{"label": "Keep it small", "text": "Three friends, one pizza, no tour. The water heater remains my little secret.", "effects": [{"stat": "happiness", "add": 4}]}
 			]
 		},
 		{
@@ -84,7 +84,7 @@
 			"text": "A bank I've never heard of wants to 'refinance my journey'. Their logo is a smiling key.",
 			"choices": [
 				{"label": "Read the fine print", "check": {"attr": "logic", "dc": 45},
-					"success": {"text": "The deal was real. I saved a chunk and felt like an adult.", "effects": [{"money": [1500, 5000]}, {"credit": 5}, {"xp": "logic", "amount": 3}]},
+					"success": {"text": "The deal was real. I saved a chunk and briefly understood what a 'basis point' is.", "effects": [{"money": [1500, 5000]}, {"credit": 5}, {"xp": "logic", "amount": 3}]},
 					"fail": {"text": "The fine print had fine print. I paid fees for the privilege of being confused.", "effects": [{"money": [-2500, -800]}, {"credit": -10}]}},
 				{"label": "Ignore it", "text": "I threw the letter away. The smiling key will be back.", "effects": []}
 			]
@@ -112,7 +112,7 @@
 				{"label": "Negotiate chores instead", "check": {"attr": "charisma", "dc": 40},
 					"success": {"text": "I now pay in dishes and lawn mowing. It's a cash-free economy.", "effects": [{"xp": "charisma", "amount": 2}, {"xp": "endurance", "amount": 2}]},
 					"fail": {"text": "They countered with dishes, lawn mowing AND rent. Tough landlords.", "effects": [{"money": [-2400, -1200]}, {"stat": "happiness", "add": -3}]}},
-				{"label": "Pay the rent", "text": "I paid. My mother framed the first check.", "effects": [{"money": [-2400, -1200]}, {"stat": "happiness", "add": 1}]}
+				{"label": "Pay the rent", "text": "I paid. My mother framed the first check and started a landlord group chat.", "effects": [{"money": [-2400, -1200]}, {"stat": "happiness", "add": 1}]}
 			]
 		},
 		{
@@ -137,8 +137,8 @@
 			"choices": [
 				{"label": "Swerve!", "check": {"attr": "agility", "dc": 45},
 					"success": {"text": "I swerved like a stunt driver. Nobody saw it, which is the tragedy.", "effects": [{"car_condition": -5}, {"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 2}]},
-					"fail": {"text": "Crunch. The other driver blamed my singing.", "effects": [{"car_condition": -30}, {"stat": "health", "add": -10}, {"money": [-2000, -500]}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Brace for impact", "text": "Minor crash. Major paperwork.", "effects": [{"car_condition": -20}, {"stat": "health", "add": -5}, {"money": [-1000, -300]}]}
+					"fail": {"text": "Crunch. The other driver's insurer blamed my singing, and frankly so did I.", "effects": [{"car_condition": -30}, {"stat": "health", "add": -10}, {"money": [-2000, -500]}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Brace for impact", "text": "Minor crash. Major paperwork. The form asked how the accident made me feel, then ignored the answer.", "effects": [{"car_condition": -20}, {"stat": "health", "add": -5}, {"money": [-1000, -300]}]}
 			]
 		},
 		{
@@ -218,7 +218,7 @@
 				{"label": "Go all in", "chance": 0.35,
 					"success": {"text": "It worked! I will not shut up about it for a decade.", "effects": [{"investments": 0.25}, {"stat": "happiness", "add": 6}]},
 					"fail": {"text": "The company turned out to sell subscription umbrellas. It did not go well.", "effects": [{"investments": -0.25}, {"stat": "happiness", "add": -6}]}},
-				{"label": "Politely ignore it", "text": "I nodded and changed nothing. Classic.", "effects": []}
+				{"label": "Politely ignore it", "text": "I nodded and changed nothing, which beat most fund managers that year.", "effects": []}
 			]
 		},
 		{
@@ -257,7 +257,7 @@
 				{"label": "Wire the fee", "check": {"attr": "perception", "dc": 30},
 					"success": {"text": "Halfway through, I noticed the barrister's signature was in Comic Sans. I stopped.", "effects": [{"xp": "perception", "amount": 2}]},
 					"fail": {"text": "I wired the fee. Then a 'tax fee'. Then a 'fee fee'. The millions remain theoretical.", "effects": [{"money": [-5000, -1500]}, {"stat": "happiness", "add": -8}]}},
-				{"label": "Mark as spam", "text": "Spam. My real relatives are all accounted for and none of them have millions.", "effects": []}
+				{"label": "Mark as spam", "text": "Spam. My real relatives are all accounted for, and none of them are minor royalty.", "effects": []}
 			]
 		},
 		{
@@ -278,7 +278,7 @@
 			"when": "has_job()",
 			"cooldown": 5,
 			"weight": 6,
-			"text": "I got a tax refund! It's my own money, returned to me, but it feels like a gift.",
+			"text": "I got a tax refund. The government borrowed my money for a year at zero interest, and I'm somehow grateful.",
 			"choices": [
 				{"label": "Save it", "text": "I saved it. My future self gave me a thumbs-up from the distance.", "effects": [{"money": [400, 1800]}, {"xp": "willpower", "amount": 2}]},
 				{"label": "Treat myself", "text": "I bought a very nice dinner and a very unnecessary lamp.", "effects": [{"money": [100, 400]}, {"stat": "happiness", "add": 5}]}
@@ -307,7 +307,7 @@
 				{"label": "Sign up", "check": {"attr": "willpower", "dc": 45},
 					"success": {"text": "I used it for groceries and paid it off every month. The bank is quietly furious.", "effects": [{"credit": 20}, {"xp": "willpower", "amount": 2}]},
 					"fail": {"text": "I deserved a lot of things, apparently. The minimum payment is my new hobby.", "effects": [{"money": [-4000, -1500]}, {"credit": -25}, {"stat": "happiness", "add": 3}]}},
-				{"label": "Shred it", "text": "I shredded it. Three more arrived the next week.", "effects": []}
+				{"label": "Shred it", "text": "I shredded it. Three more arrived, each more disappointed in me than the last.", "effects": []}
 			]
 		},
 		{
@@ -348,7 +348,7 @@
 				{"label": "Network", "check": {"attr": "charisma", "dc": 50},
 					"success": {"text": "I charmed a hedge fund manager. He gave me a tip that actually worked.", "effects": [{"money": [5000, 25000]}, {"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "I mentioned I still use coupons. Someone gasped. I was not invited back.", "effects": [{"stat": "happiness", "add": -4}]}},
-				{"label": "Stay home", "text": "I stayed home and ate cereal. Millionaire cereal.", "effects": [{"stat": "happiness", "add": 3}]}
+				{"label": "Stay home", "text": "I stayed home and ate cereal. Same cereal as before, but now it's 'a lifestyle choice'.", "effects": [{"stat": "happiness", "add": 3}]}
 			]
 		},
 		{
@@ -356,12 +356,164 @@
 			"when": "age >= 20 and net_worth() < -10000",
 			"cooldown": 6,
 			"weight": 6,
-			"text": "My net worth is negative. Technically, I owe the universe money.",
+			"text": "My net worth is negative. Economists would call me 'a small emerging market'.",
 			"choices": [
 				{"label": "Learn to budget", "check": {"attr": "logic", "dc": 40},
 					"success": {"text": "I made a spreadsheet. It had colors. I cut costs and found money I didn't know I had.", "effects": [{"money": [500, 2000]}, {"xp": "logic", "amount": 3}, {"stat": "happiness", "add": 2}]},
 					"fail": {"text": "The spreadsheet made me cry. I closed it without saving.", "effects": [{"stat": "happiness", "add": -4}]}},
 				{"label": "Eat ramen for a year", "text": "I ate ramen for a year. My blood is mostly sodium now, but I saved some cash.", "effects": [{"money": [800, 1500]}, {"stat": "health", "add": -3}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "money_app_premium_tier",
+			"when": "has_investments() and age >= 18",
+			"cooldown": 6,
+			"weight": 5,
+			"text": "My investing app launched a premium tier. The free tier now shows ads between my losses.",
+			"choices": [
+				{"label": "Switch to a boring index fund", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I moved everything into a fund that does nothing exciting. It quietly beat my old strategy of feelings.", "effects": [{"investments": 0.05}, {"xp": "logic", "amount": 3}]},
+					"fail": {"text": "I sold at the bottom and bought back at the top. The app called it 'active engagement'.", "effects": [{"investments": -0.08}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Pay for premium", "text": "Premium gave me a gold icon and the same losses, now in high definition.", "effects": [{"money": -300}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "money_dividend_day",
+			"when": "has_investments() and age >= 18",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "A dividend landed in my account. Companies I've never visited are paying me for believing in them.",
+			"choices": [
+				{"label": "Reinvest it", "text": "I fed the money back to the machine. The machine purred.", "effects": [{"investments": 0.04}, {"xp": "willpower", "amount": 2}]},
+				{"label": "Spend it", "text": "I bought a nice dinner and toasted the shareholders, who were also me.", "effects": [{"money": [200, 1200]}, {"stat": "happiness", "add": 4}]}
+			]
+		},
+		{
+			"id": "money_meme_stock",
+			"when": "age >= 18 and age <= 60 and money >= 3000",
+			"cooldown": 8,
+			"weight": 4,
+			"text": "The internet has decided a failing lamp company is 'going to the moon'. Nobody has asked the lamps.",
+			"choices": [
+				{"label": "Buy in", "chance": 0.3,
+					"success": {"text": "I sold at the peak by pure accident. I now describe myself as 'a trader'.", "effects": [{"money": [2000, 8000]}, {"stat": "happiness", "add": 7}]},
+					"fail": {"text": "The lamps did not go to the moon. My savings went somewhere darker.", "effects": [{"money": [-3000, -1000]}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Watch from the sidelines", "text": "I watched strangers get rich, then watched other strangers get an education.", "effects": [{"stat": "happiness", "add": -1}, {"xp": "willpower", "amount": 2}]}
+			]
+		},
+		{
+			"id": "money_buy_now_pay_later",
+			"when": "age >= 18 and age <= 45",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "The checkout offers to split a $400 jacket into four 'tiny, painless' payments. The jacket is also tiny.",
+			"choices": [
+				{"label": "Split it", "check": {"attr": "willpower", "dc": 45},
+					"success": {"text": "I paid all four on time. The lender was visibly disappointed in me.", "effects": [{"money": -400}, {"credit": 5}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I split everything. Shoes, groceries, a sandwich. I'm now paying for lunch from last spring.", "effects": [{"debt": 1200}, {"credit": -20}, {"stat": "happiness", "add": 2}]}},
+				{"label": "Pay in full", "text": "I paid $400 like it was the olden days. The cashier looked at me like a museum piece.", "effects": [{"money": -400}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "money_debt_collector",
+			"when": "age >= 20 and credit_score() < 620",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "A debt collector calls about a gym membership I cancelled in a previous decade. He sounds like he's eating.",
+			"choices": [
+				{"label": "Dispute it", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I sent proof of cancellation. He sent a single word: 'fine'. My credit report breathed again.", "effects": [{"credit": 15}, {"xp": "logic", "amount": 3}]},
+					"fail": {"text": "My proof was a screenshot of a screenshot. I now owe the gym, the collector and his sandwich.", "effects": [{"money": [-1200, -400]}, {"credit": -10}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Pay so he stops calling", "text": "I paid. He called once more, just to say thanks. It felt like a threat.", "effects": [{"money": [-800, -300]}, {"credit": 5}]}
+			]
+		},
+		{
+			"id": "money_payday_loan",
+			"when": "age >= 18 and age <= 60 and money < 500",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "A storefront offers 'cash today, no questions'. The interest rate has a percent sign the size of a door.",
+			"choices": [
+				{"label": "Take the cash", "text": "I got cash today. Tomorrow-me inherited the questions, plus interest.", "effects": [{"money": 1000}, {"debt": 1800}, {"credit": -15}, {"stat": "happiness", "add": 2}]},
+				{"label": "Walk past", "text": "I walked past and ate rice for a month. Rice doesn't charge interest.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "money_side_hustle",
+			"when": "age >= 18 and age <= 60",
+			"cooldown": 6,
+			"weight": 7,
+			"text": "Everyone online says I should 'monetize my hobby'. Apparently a hobby I enjoy is just a business I'm wasting.",
+			"choices": [
+				{"label": "Sell my crafts online", "check": {"attr": "creativity", "dc": 45},
+					"success": {"text": "My crafts sold out. I now hate my hobby, but professionally.", "effects": [{"money": [300, 2500]}, {"xp": "creativity", "amount": 3}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "I sold one item, to my aunt, after shipping costs that exceeded it.", "effects": [{"money": [-400, -100]}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Drive for a ride app at night", "text": "I drove strangers home until 3 a.m. Five stars, zero sleep.", "effects": [{"money": [500, 1500]}, {"stat": "health", "add": -2}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "money_rowing_machine",
+			"when": "age >= 20 and money >= 2000",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "I bought a rowing machine in January. It's now March and it's the most expensive coat rack I've ever owned.",
+			"choices": [
+				{"label": "Sell it at a loss", "text": "I sold it to a man who also, I suspect, needed a coat rack.", "effects": [{"money": [-500, -200]}, {"stat": "happiness", "add": 1}]},
+				{"label": "Actually start rowing", "check": {"attr": "willpower", "dc": 50},
+					"success": {"text": "I rowed every morning. I'm not going anywhere, but I'm going there fast.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "health", "add": 3}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "I rowed twice. It's a coat rack again, now with guilt.", "effects": [{"money": [-700, -500]}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "money_insurance_review",
+			"when": "age >= 25 and (owns_home() or has_car())",
+			"cooldown": 7,
+			"weight": 5,
+			"text": "My insurance agent wants to 'review my coverage'. In insurance, reviewing only goes one direction.",
+			"choices": [
+				{"label": "Add more coverage", "text": "I'm now covered for meteors and alien abduction. Not hail. Hail is extra.", "effects": [{"money": [-600, -200]}, {"stat": "happiness", "add": 1}]},
+				{"label": "Decline politely", "chance": 0.8,
+					"success": {"text": "Nothing bad happened that year. Insurance is a bet I'm glad to lose.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "That exact thing happened. My agent sent condolences and a brochure.", "effects": [{"money": [-5000, -2000]}, {"stat": "happiness", "add": -6}]}}
+			]
+		},
+		{
+			"id": "money_tax_deadline",
+			"when": "has_job() and age >= 20",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "Taxes are due tomorrow. My documents live in a shoebox, a drawer and one email I starred in February.",
+			"choices": [
+				{"label": "Do them myself overnight", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I filed at 11:58 p.m. and found a deduction for 'shoebox'. Probably.", "effects": [{"money": [100, 800]}, {"xp": "logic", "amount": 3}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "I typed a number in the wrong box. The tax office noticed with great enthusiasm.", "effects": [{"money": [-1000, -300]}, {"credit": -5}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Use a 'free' tax app", "text": "The free tax app cost $150. Every screen I clicked 'free' on cost a little more.", "effects": [{"money": -150}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "money_wealth_tax",
+			"when": "net_worth() >= 2000000 and age >= 30",
+			"cooldown": 10,
+			"weight": 4,
+			"text": "The government floated a wealth tax. My advisor wants to discuss moving my money 'somewhere sunnier'.",
+			"choices": [
+				{"label": "Send it somewhere sunny", "chance": 0.6,
+					"success": {"text": "My money now lives on an island I've never seen. It sends postcards.", "effects": [{"money": [3000, 15000]}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "The island leaked its records. Tax investigators now know my name and favorite shell company.", "effects": [{"money": [-15000, -5000]}, {"heat": 20}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Just pay it", "text": "I paid my taxes. Somewhere, a road got slightly less bumpy.", "effects": [{"money": [-8000, -3000]}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "money_overdraft_fee",
+			"when": "age >= 18 and money < 1000",
+			"cooldown": 4,
+			"weight": 6,
+			"text": "My bank charged me $35 for not having enough money. Their solution was to take money.",
+			"choices": [
+				{"label": "Call and complain", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "A kind agent waived it 'as a one-time courtesy'. It's always one time.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "The hold music was a jazz cover of my own despair. The fee stayed.", "effects": [{"money": -35}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Pay it and sulk", "text": "I paid $35 to be told I was poor. Very efficient.", "effects": [{"money": -35}, {"stat": "happiness", "add": -1}]}
 			]
 		}
 	]

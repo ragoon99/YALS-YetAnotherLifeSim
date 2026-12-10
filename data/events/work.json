@@ -25,7 +25,7 @@
 				{"label": "Confront them", "check": {"attr": "charisma", "dc": 42},
 					"success": {"text": "My boss 'clarified' in the next meeting that it was a team effort, led by me.", "effects": [{"performance": 8}, {"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "My boss nodded thoughtfully, then assigned me to inventory the supply closet.", "effects": [{"performance": -6}, {"stat": "happiness", "add": -5}]}},
-				{"label": "Let it slide", "text": "I said nothing and wrote a very long journal entry.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -3}]}
+				{"label": "Let it slide", "text": "I said nothing and updated my résumé, then my journal, then my résumé again.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -3}]}
 			]
 		},
 		{
@@ -59,7 +59,7 @@
 			"when": "has_job() and age >= 16",
 			"cooldown": 6,
 			"weight": 6,
-			"text": "Someone at work keeps stealing my lunch from the fridge. Today they took the leftovers I labeled 'CONTAINS SADNESS'.",
+			"text": "Someone keeps stealing my lunch from the office fridge. Today they took the one labeled 'CONTAINS SADNESS'.",
 			"choices": [
 				{"label": "Investigate", "check": {"attr": "perception", "dc": 35},
 					"success": {"text": "It was the regional manager. I now have leverage, and a sandwich.", "effects": [{"performance": 4}, {"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 4}]},
@@ -87,7 +87,7 @@
 			"when": "has_job() and performance() < 25",
 			"cooldown": 3,
 			"weight": 9,
-			"text": "My manager caught me watching a 40-minute video about competitive cheese rolling. On the work computer. During a meeting I was hosting.",
+			"text": "My manager caught me watching a 40-minute cheese-rolling documentary. During a meeting I was hosting.",
 			"choices": [
 				{"label": "Explain it's market research", "check": {"attr": "charisma", "dc": 45},
 					"success": {"text": "Somehow it worked. I am now leading a 'cheese initiative'.", "effects": [{"performance": 10}, {"xp": "charisma", "amount": 2}]},
@@ -191,14 +191,14 @@
 				{"label": "Fill out the form", "check": {"attr": "willpower", "dc": 40},
 					"success": {"text": "Three months and two pens later, a chunk of my debt was forgiven. I cried at the mailbox.", "effects": [{"debt": -8000}, {"stat": "happiness", "add": 8}, {"xp": "willpower", "amount": 2}]},
 					"fail": {"text": "The form was rejected because I used blue ink. It said black ink. In tiny letters. On page 31.", "effects": [{"stat": "happiness", "add": -5}]}},
-				{"label": "Throw it away", "text": "It looked like a scam. It probably wasn't. I'll never know.", "effects": [{"stat": "happiness", "add": -1}]}
+				{"label": "Throw it away", "text": "It looked like a scam. Government forms and scams share a designer, so I'll never know.", "effects": [{"stat": "happiness", "add": -1}]}
 			]
 		},
 		{
 			"id": "retired_consulting",
 			"when": "retired() and age <= 80",
 			"once": true,
-			"text": "My old employer called. Nobody understands the system I built, and they'd like me back 'just for a few weeks'.",
+			"text": "My old employer called. Nobody understands the system I built, because the documentation was me.",
 			"choices": [
 				{"label": "Name a ridiculous price", "check": {"attr": "charisma", "dc": 35},
 					"success": {"text": "They paid it without blinking. I fixed everything in an afternoon and billed for the month.", "effects": [{"money": [5000, 15000]}, {"stat": "happiness", "add": 8}]},
@@ -217,6 +217,410 @@
 					"success": {"text": "I built a birdhouse. Birds have reviewed it favorably.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "creativity", "amount": 2}]},
 					"fail": {"text": "I built a birdhouse. It collapsed. A bird watched the whole thing and judged me.", "effects": [{"stat": "happiness", "add": -2}, {"stat": "health", "add": -1}]}},
 				{"label": "Walk the mall", "text": "I joined the 7 AM mall walkers. We are a gang. We have jackets.", "effects": [{"stat": "health", "add": 3}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "work_fry_cook_ice_cream_machine",
+			"when": "career() == 'fry_cook' and age >= 14 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "The ice cream machine is broken again. It has been 'being cleaned' since before I was hired.",
+			"choices": [
+				{"label": "Try to fix it", "check": {"attr": "logic", "dc": 40},
+					"success": {"text": "I fixed it with a spoon and a prayer. Corporate sent a memo telling me to stop.", "effects": [{"performance": 6}, {"xp": "logic", "amount": 2}]},
+					"fail": {"text": "The machine made a noise like a dying whale and leaked onto my shoes.", "effects": [{"performance": -3}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Tell customers it's broken", "text": "I said it 300 times today. I now say it in my sleep, and to my family.", "effects": [{"stat": "happiness", "add": -2}, {"xp": "willpower", "amount": 1}]}
+			]
+		},
+		{
+			"id": "work_dog_walker_squirrel",
+			"when": "career() == 'dog_walker' and age >= 12 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "I'm walking six dogs at once. A squirrel has just made eye contact with all of them.",
+			"choices": [
+				{"label": "Hold the line", "check": {"attr": "strength", "dc": 40},
+					"success": {"text": "I held all six leashes. The squirrel lives. My shoulders do not.", "effects": [{"performance": 6}, {"xp": "strength", "amount": 2}]},
+					"fail": {"text": "I was water-skiing across the park on my stomach. A child filmed it.", "effects": [{"performance": -5}, {"stat": "health", "add": -3}]}},
+				{"label": "Let go and run after them", "check": {"attr": "agility", "dc": 45},
+					"success": {"text": "I recaptured all six dogs. The owners will never know. The squirrel knows.", "effects": [{"performance": 3}, {"xp": "agility", "amount": 2}]},
+					"fail": {"text": "I caught five dogs. The sixth came home on its own and told on me.", "effects": [{"performance": -10}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "work_usher_narrator",
+			"when": "career() == 'cinema_usher' and age >= 14 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "A man in theater 4 is loudly explaining the plot to his date, including parts that haven't happened yet.",
+			"choices": [
+				{"label": "Shush him", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "One firm shush and the room applauded. My flashlight has never felt so powerful.", "effects": [{"performance": 5}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "He shushed me back. Then explained to his date why I was wrong.", "effects": [{"performance": -3}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Let it go", "text": "I stood in the back and learned the ending. It was not worth the ticket.", "effects": [{"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "work_warehouse_scanner",
+			"when": "career() == 'warehouse_worker' and age >= 16 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "My handheld scanner now tracks my 'time off task'. Bathroom breaks appear in a pie chart.",
+			"choices": [
+				{"label": "Beat the algorithm", "check": {"attr": "endurance", "dc": 45},
+					"success": {"text": "I hit 140% of target. The reward was a sticker and a higher target.", "effects": [{"performance": 8}, {"stat": "health", "add": -2}, {"xp": "endurance", "amount": 2}]},
+					"fail": {"text": "I pulled something lifting a box of yoga mats. The irony was noted.", "effects": [{"performance": -4}, {"stat": "health", "add": -4}]}},
+				{"label": "Work at a human pace", "text": "I worked like a person. The scanner flagged me as 'disengaged'.", "effects": [{"performance": -4}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "work_construction_inspector",
+			"when": "career() == 'construction_worker' and age >= 16 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "The inspector shut down our site because a form was filled out on the wrong shade of yellow paper.",
+			"choices": [
+				{"label": "Argue with the inspector", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "The inspector accepted 'canary' as a valid yellow. Work resumed by noon.", "effects": [{"performance": 8}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "The inspector found a second form, in the wrong shade of blue.", "effects": [{"performance": -5}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Take the paid day off", "text": "I spent the day watching another crew wait for their inspector. Solidarity.", "effects": [{"stat": "happiness", "add": 4}, {"performance": -1}]}
+			]
+		},
+		{
+			"id": "work_retail_phantom_refund",
+			"when": "career() == 'retail_associate' and age >= 14 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "A customer wants a refund on a gift they 'didn't buy here, but might have, in spirit'.",
+			"choices": [
+				{"label": "Hold policy", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "I held firm. My manager called me 'a rock'. I think it was a compliment.", "effects": [{"performance": 6}, {"xp": "willpower", "amount": 2}]},
+					"fail": {"text": "I cracked and refunded a toaster we've never sold. The register is still confused.", "effects": [{"performance": -6}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Call my manager", "text": "My manager refunded it immediately and told me to 'own the customer experience'.", "effects": [{"performance": -2}, {"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "work_delivery_guard_dog",
+			"when": "career() == 'delivery_driver' and age >= 18 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "The next package goes to a house guarded by a dog the size of a small car. The sign says 'Friendly!'",
+			"choices": [
+				{"label": "Make a run for the porch", "check": {"attr": "agility", "dc": 45},
+					"success": {"text": "Package delivered, photo taken, dignity intact. The dog respects me now.", "effects": [{"performance": 6}, {"xp": "agility", "amount": 2}]},
+					"fail": {"text": "The dog was friendly. Friendly enough to knock me into a hedge.", "effects": [{"performance": -2}, {"stat": "health", "add": -3}]}},
+				{"label": "Mark it 'recipient unavailable'", "text": "The recipient was available. The dog was too available.", "effects": [{"performance": -5}]}
+			]
+		},
+		{
+			"id": "work_chef_critic",
+			"when": "career() == 'chef' and age >= 18 and age <= 75",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "A famous food critic is at table 6. They ordered the fish and asked for 'a moment alone with it'.",
+			"choices": [
+				{"label": "Cook it myself", "check": {"attr": "creativity", "dc": 48},
+					"success": {"text": "The review called my fish 'a quiet revolution'. We're booked for a month.", "effects": [{"performance": 14}, {"xp": "creativity", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "The review called my fish 'confident'. In critic language, that's a crime.", "effects": [{"performance": -10}, {"stat": "happiness", "add": -6}]}},
+				{"label": "Send out a free dessert", "chance": 0.5,
+					"success": {"text": "The critic mentioned the dessert, by name, warmly. The fish was not mentioned.", "effects": [{"performance": 5}]},
+					"fail": {"text": "The critic wrote 'desperate' and underlined it.", "effects": [{"performance": -6}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "work_police_paperwork",
+			"when": "career() == 'police_officer' and age >= 20 and age <= 65",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "I made one arrest and now have 46 pages of paperwork. The suspect finished his before I did.",
+			"choices": [
+				{"label": "Grind through it", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "Every box checked, every form stapled. My sergeant almost smiled.", "effects": [{"performance": 7}, {"xp": "willpower", "amount": 2}]},
+					"fail": {"text": "I stapled the forms to each other and to my sleeve.", "effects": [{"performance": -4}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Copy last week's report", "chance": 0.5,
+					"success": {"text": "Nobody noticed. Nobody ever reads them. That's the real crime here.", "effects": [{"stat": "happiness", "add": 3}]},
+					"fail": {"text": "The report described the wrong suspect, the wrong street and a duck.", "effects": [{"performance": -10}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "work_electrician_diy",
+			"when": "career() == 'electrician' and age >= 18 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "A client 'tried to fix it himself first'. There is now an outlet on the ceiling.",
+			"choices": [
+				{"label": "Fix it properly", "check": {"attr": "logic", "dc": 42},
+					"success": {"text": "I rewired the room and billed for 'archaeology'. He paid without arguing.", "effects": [{"performance": 8}, {"money": [100, 400]}, {"xp": "logic", "amount": 2}]},
+					"fail": {"text": "I got a small shock and a big lecture from the client about safety.", "effects": [{"performance": -4}, {"stat": "health", "add": -3}]}},
+				{"label": "Charge the 'I tried' surcharge", "text": "The surcharge is not official, but it is emotionally necessary.", "effects": [{"money": [50, 200]}, {"performance": -2}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "work_teacher_parent_email",
+			"when": "career() == 'teacher' and age >= 21 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "A parent emailed me 3,000 words about how their child's B- is a violation of human rights.",
+			"choices": [
+				{"label": "Write a careful reply", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "My reply was so polite the parent apologized. The principal framed it.", "effects": [{"performance": 7}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "My reply was forwarded to the school board, the newspaper, and a cousin who 'knows law'.", "effects": [{"performance": -6}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Change it to a B", "text": "I changed the grade. The child learned a lesson, just not the one on the syllabus.", "effects": [{"performance": -2}, {"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "work_accountant_shoebox",
+			"when": "career() == 'accountant' and age >= 21 and age <= 75",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "Tax season. A client brought receipts in a shoebox, a second shoebox, and a lunchbox that still had lunch in it.",
+			"choices": [
+				{"label": "Sort it all out", "check": {"attr": "logic", "dc": 42},
+					"success": {"text": "I found them a deduction they didn't know existed. They cried. I billed by the hour.", "effects": [{"performance": 9}, {"xp": "logic", "amount": 2}]},
+					"fail": {"text": "I filed a sandwich as a business expense. The tax office has questions.", "effects": [{"performance": -6}, {"stat": "happiness", "add": -3}]}},
+				{"label": "File for an extension", "text": "I filed an extension. The lunchbox and I will meet again in October.", "effects": [{"performance": -2}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "work_designer_more_pop",
+			"when": "career() == 'graphic_designer' and age >= 18 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "A client wants the logo bigger. Also smaller. Also 'more pop', but 'not too poppy'.",
+			"choices": [
+				{"label": "Read their mind", "check": {"attr": "creativity", "dc": 42},
+					"success": {"text": "I sent version 1 again, renamed 'final_v14'. They loved it.", "effects": [{"performance": 8}, {"xp": "creativity", "amount": 2}]},
+					"fail": {"text": "Round 23 of revisions. The logo is now just their nephew's drawing.", "effects": [{"performance": -4}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Push back on the feedback", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "I explained design principles. They nodded and paid the invoice. A miracle.", "effects": [{"performance": 5}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "They said they 'just want to feel it more'. I do not know how to make a logo felt.", "effects": [{"performance": -5}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "work_journalist_garage_source",
+			"when": "career() == 'journalist' and age >= 20 and age <= 75",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "An anonymous source wants to meet in a dark parking garage. They could have just emailed.",
+			"choices": [
+				{"label": "Meet them", "check": {"attr": "perception", "dc": 45},
+					"success": {"text": "The source had real documents. My story made the front page, which people still scroll past.", "effects": [{"performance": 12}, {"xp": "perception", "amount": 2}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The 'source' just wanted to pitch me his podcast. In a garage. For 90 minutes.", "effects": [{"performance": -3}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Write the listicle instead", "text": "'11 Pastas Ranked by Vibe' got more clicks than anything I've ever reported.", "effects": [{"performance": 3}, {"stat": "happiness", "add": -4}]}
+			]
+		},
+		{
+			"id": "work_lawyer_billable",
+			"when": "career() == 'lawyer' and age >= 24 and age <= 75",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "The firm wants 2,400 billable hours from me this year. I asked if sleep counts. It does not.",
+			"choices": [
+				{"label": "Hit the target", "check": {"attr": "endurance", "dc": 48},
+					"success": {"text": "I hit 2,400 hours. A partner learned my name. Briefly.", "effects": [{"performance": 12}, {"stat": "health", "add": -4}, {"stat": "happiness", "add": -3}]},
+					"fail": {"text": "I billed a client for the time I spent crying in the elevator. They noticed.", "effects": [{"performance": -8}, {"stat": "health", "add": -3}]}},
+				{"label": "Have a life", "text": "I went home at 7 PM twice. HR scheduled a 'wellness check' about my commitment.", "effects": [{"performance": -6}, {"stat": "happiness", "add": 6}]}
+			]
+		},
+		{
+			"id": "work_consultant_slides",
+			"when": "career() == 'management_consultant' and age >= 22 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "After twelve weeks on-site, my final recommendation for the client is 'communicate better'. It's 140 slides.",
+			"choices": [
+				{"label": "Present with total confidence", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "The board gave me a standing ovation and a 12-week extension.", "effects": [{"performance": 12}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "The CEO asked what slide 74 meant. Nobody knew. Not even slide 74.", "effects": [{"performance": -8}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Add a 2x2 matrix", "text": "The matrix had four boxes and one buzzword each. The client called it 'visionary'.", "effects": [{"performance": 5}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "work_musician_exposure",
+			"when": "career() == 'musician' and age >= 16 and age <= 80",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "A venue offered to pay my band in 'exposure' and two drink tickets. For four people.",
+			"choices": [
+				{"label": "Play the gig", "check": {"attr": "creativity", "dc": 42},
+					"success": {"text": "We killed it. A real promoter was in the crowd and offered a real paid show.", "effects": [{"performance": 10}, {"money": [100, 500]}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "Eleven people came. Nine were related to the drummer.", "effects": [{"performance": -3}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Demand actual money", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "They agreed to pay. In cash. Mostly coins, but it counts.", "effects": [{"performance": 4}, {"money": [50, 200]}]},
+					"fail": {"text": "They gave the slot to a guy with a ukulele who plays for free.", "effects": [{"performance": -5}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "work_engineer_standup",
+			"when": "career() == 'software_engineer' and age >= 18 and age <= 70",
+			"cooldown": 4,
+			"weight": 10,
+			"text": "Our 'quick 15-minute standup' is entering its second hour. Nobody has been allowed to sit down.",
+			"choices": [
+				{"label": "Suggest we take it offline", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "The meeting ended. I am now a hero and the owner of a 'follow-up sync'.", "effects": [{"performance": 5}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "My suggestion launched a 20-minute discussion about meeting culture.", "effects": [{"performance": -2}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Code on my phone in secret", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I fixed a real bug on my phone during the standup. That's the real standup.", "effects": [{"performance": 7}, {"xp": "logic", "amount": 2}]},
+					"fail": {"text": "I pushed a typo to production from my phone. It's now its own agenda item.", "effects": [{"performance": -7}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "work_layoff_rumors",
+			"when": "has_job() and age >= 18 and age <= 70",
+			"cooldown": 6,
+			"weight": 7,
+			"text": "There are rumors of layoffs. The evidence: the CEO bought a yacht and the office coffee got worse.",
+			"choices": [
+				{"label": "Look as busy as possible", "chance": 0.8,
+					"success": {"text": "I typed loudly for a month. The layoffs passed over me like a plague.", "effects": [{"performance": 3}, {"stat": "happiness", "add": -3}]},
+					"fail": {"text": "I was 'impacted by a strategic realignment'. They thanked me for my passion.", "effects": [{"fired": true}, {"stat": "happiness", "add": -10}]}},
+				{"label": "Update my résumé", "text": "I polished my résumé. 'Proficient in Excel' is doing a lot of heavy lifting.", "effects": [{"xp": "willpower", "amount": 1}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "work_burnout",
+			"when": "has_job() and age >= 20 and age <= 70",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "I've answered work emails in my sleep three nights in a row. One of them was surprisingly coherent.",
+			"choices": [
+				{"label": "Take a real vacation", "text": "Seven days with no laptop. I came back and nothing had burned down, which was insulting.", "effects": [{"stat": "happiness", "add": 8}, {"stat": "health", "add": 3}, {"performance": -3}]},
+				{"label": "Push through it", "check": {"attr": "willpower", "dc": 50},
+					"success": {"text": "I made it through the crunch. My reward: next quarter's crunch.", "effects": [{"performance": 8}, {"stat": "health", "add": -4}, {"stat": "happiness", "add": -4}]},
+					"fail": {"text": "I cried in a supply closet next to the printer toner. The printer understood.", "effects": [{"performance": -6}, {"stat": "health", "add": -5}, {"stat": "happiness", "add": -8}]}}
+			]
+		},
+		{
+			"id": "work_side_hustle_rocks",
+			"when": "has_job() and age >= 18 and age <= 65",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "I'm thinking of starting a side hustle selling hand-painted rocks online. Everyone says it's the future.",
+			"choices": [
+				{"label": "Paint the rocks", "check": {"attr": "creativity", "dc": 45},
+					"success": {"text": "My rocks went viral. I made money selling rocks. Capitalism is a fever dream.", "effects": [{"money": [200, 1500]}, {"xp": "creativity", "amount": 2}, {"performance": -2}]},
+					"fail": {"text": "I sold one rock, to my mother. She asked for a refund.", "effects": [{"money": -60}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Focus on my real job", "text": "I put my energy into my job as {job_title}. It did not go viral.", "effects": [{"performance": 4}]}
+			]
+		},
+		{
+			"id": "work_meeting_about_meetings",
+			"when": "has_job() and age >= 18 and age <= 75",
+			"cooldown": 4,
+			"weight": 8,
+			"text": "I'm in a two-hour meeting about reducing the number of meetings. A follow-up has been scheduled.",
+			"choices": [
+				{"label": "Speak up", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "I proposed canceling the follow-up. People looked at me like I'd freed them from prison.", "effects": [{"performance": 6}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "I spoke up and was made chair of the Meeting Reduction Committee. It meets weekly.", "effects": [{"performance": 2}, {"stat": "happiness", "add": -5}]}},
+				{"label": "Nod and doodle", "text": "My doodle of the projector became a detailed portrait. Personal growth.", "effects": [{"xp": "creativity", "amount": 1}, {"performance": -1}]}
+			]
+		},
+		{
+			"id": "work_remote_camera",
+			"when": "has_job() and age >= 18 and age <= 75",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "My camera turned on in a video call while I was eating cereal in bed, wearing a shirt and no dignity.",
+			"choices": [
+				{"label": "Play it cool", "check": {"attr": "charisma", "dc": 42},
+					"success": {"text": "I said 'great point, Linda' mid-spoon. The boss called it 'authentic leadership'.", "effects": [{"performance": 4}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "I panicked and turned on a potato filter. I couldn't turn it off. For the whole call.", "effects": [{"performance": -6}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Fake a bad connection", "text": "I froze my face mid-chew and stayed that way for 40 minutes. Method acting.", "effects": [{"performance": -2}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "work_promotion_donuts",
+			"when": "has_job() and job_level() >= 1 and age >= 20 and age <= 65",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "A promotion just opened up. My rival has started bringing in donuts every morning. This is war.",
+			"choices": [
+				{"label": "Escalate to bagels ($60)", "chance": 0.5,
+					"success": {"text": "My bagels won the office's heart, and its stomach. The promotion is mine.", "effects": [{"money": -60}, {"performance": 10}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The rival brought a waffle machine. I've been outspent.", "effects": [{"money": -60}, {"performance": -3}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Let the work speak for itself", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "My numbers were undeniable. Management promoted me, then took a donut.", "effects": [{"performance": 10}, {"xp": "logic", "amount": 2}]},
+					"fail": {"text": "The work spoke, but softly. Nobody heard it over the chewing.", "effects": [{"performance": -2}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "work_mystery_birthday_card",
+			"when": "has_job() and age >= 18 and age <= 75",
+			"cooldown": 4,
+			"weight": 7,
+			"text": "The office is collecting for a birthday gift for Brenda. The card has 40 signatures. Nobody knows Brenda.",
+			"choices": [
+				{"label": "Chip in $20", "text": "I gave $20 and wrote 'Have a great one!' Brenda, if she exists, will appreciate it.", "effects": [{"money": -20}, {"performance": 2}]},
+				{"label": "Investigate Brenda", "check": {"attr": "perception", "dc": 45},
+					"success": {"text": "Brenda left six years ago. The fund has been buying office cake ever since.", "effects": [{"xp": "perception", "amount": 2}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I asked around about Brenda. Brenda was standing behind me.", "effects": [{"performance": -4}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "work_new_boss_intern",
+			"when": "has_job() and age >= 22 and age <= 70",
+			"cooldown": 8,
+			"weight": 5,
+			"text": "My new boss is 24 and calls everyone 'fam'. Last summer he was the intern I trained.",
+			"choices": [
+				{"label": "Support him", "text": "I quietly helped him run the team. He calls me 'the GOAT'. Is that good? It sounds good.", "effects": [{"performance": 6}, {"stat": "happiness", "add": -2}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Undermine him", "chance": 0.4,
+					"success": {"text": "He was reassigned to 'special projects'. I'm acting manager now.", "effects": [{"performance": 8}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "He found out. He was very hurt. Then he gave me the worst shifts, fam.", "effects": [{"performance": -10}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "work_review_no_raise",
+			"when": "has_job() and performance() >= 70 and age >= 18 and age <= 70",
+			"cooldown": 4,
+			"weight": 7,
+			"text": "My annual review says 'exceeds expectations'. My raise says 'meets budget'.",
+			"choices": [
+				{"label": "Ask for a real raise", "check": {"attr": "charisma", "dc": 48},
+					"success": {"text": "I made my case with charts. They found money in a budget that 'didn't exist'.", "effects": [{"money": [500, 3000]}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "They offered a new job title instead. 'Senior' is now in it. It pays the same.", "effects": [{"performance": -2}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Accept the pizza party", "text": "There was a pizza party in my honor. Two slices per person. I took three, as compensation.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "work_open_office",
+			"when": "has_job() and age >= 18 and age <= 70",
+			"cooldown": 6,
+			"weight": 6,
+			"text": "Management removed all the walls to 'foster collaboration'. Now everyone wears noise-canceling headphones.",
+			"choices": [
+				{"label": "Claim the corner desk", "check": {"attr": "agility", "dc": 35},
+					"success": {"text": "I got the corner, with a wall on two sides. I am the envy of the floor.", "effects": [{"performance": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I ended up next to the guy who eats soup loudly. Every day.", "effects": [{"performance": -2}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Work from the stairwell", "text": "The stairwell has great acoustics and zero collaboration. My best work in years.", "effects": [{"performance": 4}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "work_ai_assistant",
+			"when": "has_job() and age >= 18 and age <= 75",
+			"cooldown": 5,
+			"weight": 7,
+			"text": "Management rolled out an AI assistant that summarizes my emails into slightly wrong emails.",
+			"choices": [
+				{"label": "Learn to use it well", "check": {"attr": "logic", "dc": 40},
+					"success": {"text": "I made it do half my job. I told no one. I'm a productivity case study now.", "effects": [{"performance": 8}, {"xp": "logic", "amount": 2}]},
+					"fail": {"text": "It summarized my resignation draft and sent it to my boss. Awkward.", "effects": [{"performance": -6}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Ignore it", "text": "I kept writing emails by hand like a craftsman. Nobody noticed either way.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "work_thermostat_war",
+			"when": "has_job() and age >= 18 and age <= 75",
+			"cooldown": 5,
+			"weight": 6,
+			"text": "The office thermostat war has escalated. Someone installed a lock box. Someone else brought a space heater.",
+			"choices": [
+				{"label": "Broker a peace treaty", "check": {"attr": "charisma", "dc": 42},
+					"success": {"text": "We agreed on 21 degrees. I'm being considered for the diplomatic corps.", "effects": [{"performance": 5}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "Both sides now hate me. The thermostat is now at 30, out of spite.", "effects": [{"performance": -3}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Bring a blanket and a fan", "text": "I'm both warm and cold, a neutral nation. My desk looks like a campsite.", "effects": [{"stat": "happiness", "add": 2}, {"performance": -1}]}
 			]
 		}
 	]
