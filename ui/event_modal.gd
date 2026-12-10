@@ -5,12 +5,15 @@ extends Control
 signal choice_selected(index: int)
 signal dismissed
 
+var _result := false
+
 @onready var _text: Label = %Text
 @onready var _choices: VBoxContainer = %Choices
 
 
 func show_event(text: String, labels: Array[String]) -> void:
 	_text.text = text
+	_result = false
 	_clear_choices()
 	for i in labels.size():
 		_add_button(labels[i], choice_selected.emit.bind(i))
@@ -20,9 +23,15 @@ func show_event(text: String, labels: Array[String]) -> void:
 ## tag: "" for plain choices, otherwise e.g. "Success!" / "Failed".
 func show_result(text: String, tag: String) -> void:
 	_text.text = text if tag.is_empty() else "%s\n\n%s" % [tag, text]
+	_result = true
 	_clear_choices()
 	_add_button("OK", dismissed.emit)
 	show()
+
+
+## True while showing an outcome (one OK button) rather than choices.
+func is_result() -> bool:
+	return _result
 
 
 func _add_button(label: String, on_pressed: Callable) -> void:

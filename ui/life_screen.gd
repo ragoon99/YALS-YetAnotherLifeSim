@@ -12,8 +12,12 @@ signal money_action_selected(action_id: String)
 signal family_tree_requested
 
 const TOAST_SECONDS := 2.5
+## Oldest feed lines are dropped past this many nodes, so long lives stay fast on phones
+## (the whole log is still saved).
+const MAX_FEED_NODES := 300
 
 var _toast_tween: Tween
+var _tab := 0
 var _bars: Dictionary = {}  # stat/attribute key -> {"label": Label, "bar": ProgressBar}
 var _rendered_entries := 0
 var _last_feed_age := -1
@@ -75,9 +79,24 @@ func show_toast(text: String) -> void:
 
 
 func show_tab(index: int) -> void:
+	_tab = index
 	for i in _pages.size():
 		_pages[i].visible = i == index
 	_tabs[index].button_pressed = true
+
+
+## 0 = Life, then People, Work, Money, Activities.
+func current_tab() -> int:
+	return _tab
+
+
+func is_modal_open() -> bool:
+	return _modal.visible
+
+
+## True when the popup shows an outcome with just "OK".
+func is_showing_result() -> bool:
+	return _modal.visible and _modal.is_result()
 
 
 func show_state(state: GameState) -> void:
@@ -178,6 +197,11 @@ func _append_feed(entries: Array[Dictionary]) -> void:
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_feed.add_child(line)
 	_rendered_entries = entries.size()
+	var extra := _feed.get_child_count() - MAX_FEED_NODES
+	for i in maxi(extra, 0):
+		var old_node := _feed.get_child(0)
+		_feed.remove_child(old_node)
+		old_node.queue_free()
 	_follow_feed = true
 
 

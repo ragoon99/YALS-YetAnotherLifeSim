@@ -1,0 +1,119 @@
+extends GutTest
+## Phone behavior: safe-area insets, device settings, the Android back button and the feed cap.
+
+const MAIN := preload("res://ui/main.tscn")
+const TEST_SAVE := "user://test_saves/mobile.json"
+const TEST_PROFILE := "user://test_saves/mobile_profile.json"
+const TEST_SETTINGS := "user://test_saves/settings.cfg"
+
+
+func before_each() -> void:
+	GameManager.save_path = TEST_SAVE
+	DirAccess.remove_absolute(TEST_SAVE)
+	ProfileManager.profile_path = TEST_PROFILE
+	DirAccess.remove_absolute(TEST_PROFILE)
+	ProfileManager.load_profile()
+	Settings.path = TEST_SETTINGS
+	DirAccess.remove_absolute(TEST_SETTINGS)
+
+
+func after_each() -> void:
+	await wait_process_frames(2)
+
+
+func after_all() -> void:
+	GameManager.save_path = GameManager.DEFAULT_SAVE_PATH
+	ProfileManager.profile_path = ProfileManager.DEFAULT_PROFILE_PATH
+	ProfileManager.load_profile()
+	Settings.path = Settings.DEFAULT_PATH
+	Settings.load_settings()
+	TextFormat.currency_symbol = "$"
+
+
+func test_safe_area_insets_scale_to_viewport() -> void:
+	# A 1080x2400 phone with a 90 px notch and a 60 px gesture bar, on a 720-wide canvas.
+	var safe := Rect2i(0, 90, 1080, 2400 - 90 - 60)
+	var i := SafeArea.insets(safe, Vector2i(1080, 2400), Vector2(720, 1600))
+	assert_almost_eq(float(i["top"]), 60.0, 0.01)
+	assert_almost_eq(float(i["bottom"]), 40.0, 0.01)
+	assert_eq(float(i["left"]), 0.0)
+	assert_eq(float(i["right"]), 0.0)
+	var none := SafeArea.insets(Rect2i(), Vector2i(1080, 2400), Vector2(720, 1600))
+	assert_eq(float(none["top"]), 0.0, "no safe area reported")
+
+
+func test_settings_round_trip() -> void:
+	Settings.load_settings()
+	assert_true(Settings.vibration, "on by default")
+	Settings.set_vibration(false)
+	Settings.vibration = true
+	Settings.load_settings()
+	assert_false(Settings.vibration)
+
+
+func test_menu_vibration_toggle_saves() -> void:
+	Settings.load_settings()
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var toggle := main.get_child(0).get_node("%VibrationToggle") as CheckButton
+	assert_true(toggle.button_pressed)
+	toggle.button_pressed = false
+	assert_false(Settings.vibration)
+	assert_true(FileAccess.file_exists(TEST_SETTINGS))
+
+
+func test_back_button_walks_back_to_menu() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	assert_false(main.call("handle_back"), "menu: the app should quit")
+	(main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
+	var life := main.get_child(0) as LifeScreen
+	_clear_pending(life)
+	life.show_tab(2)
+	assert_true(main.call("handle_back"))
+	assert_eq(life.current_tab(), 0, "back to the Life tab first")
+	GameManager.session.state.player.age = 20
+	life.activity_selected.emit("meet")
+	assert_true(life.is_modal_open())
+	assert_true(main.call("handle_back"))
+	assert_false(life.is_modal_open(), "closes the options popup")
+	assert_true(main.call("handle_back"))
+	assert_true(main.get_child(0) is MainMenu, "then to the menu")
+
+
+func test_back_ignores_events_that_need_a_choice() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	(main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
+	var life := main.get_child(0) as LifeScreen
+	_clear_pending(life)
+	GameManager.session.state.legal.case = {"crime": "shoplift"}
+	life.result_closed.emit()
+	assert_true(life.is_modal_open(), "court is open")
+	assert_true(main.call("handle_back"))
+	assert_true(life.is_modal_open(), "court can't be dismissed")
+
+
+func test_back_from_prestige_returns_to_menu() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	(main.get_child(0).get_node("%PrestigeButton") as Button).pressed.emit()
+	assert_true(main.get_child(0) is PrestigeScreen)
+	assert_true(main.call("handle_back"))
+	assert_true(main.get_child(0) is MainMenu)
+
+
+func test_feed_keeps_a_bounded_number_of_lines() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	(main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
+	var life := main.get_child(0) as LifeScreen
+	var state := GameManager.session.state
+	for i in LifeScreen.MAX_FEED_NODES * 2:
+		state.life_log.append({"age": i / 4, "text": "line %d" % i})
+	life.show_state(state)
+	var feed := life.get_node("%FeedList")
+	assert_lte(feed.get_child_count(), LifeScreen.MAX_FEED_NODES)
+	var last := feed.get_child(feed.get_child_count() - 1) as Label
+	assert_eq(last.text, "line %d" % (LifeScreen.MAX_FEED_NODES * 2 - 1), "newest kept")
+
+
+func _clear_pending(life: LifeScreen) -> void:
+	var modal := life.get_node("%EventModal") as EventModal
+	while modal.visible:
+		(modal.get_node("%Choices").get_child(0) as Button).pressed.emit()

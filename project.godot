@@ -13,6 +13,10 @@ config_version=5
 config/name="Many Lives"
 run/main_scene="res://ui/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://icon.svg"
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(0.3, 0.3, 0.3, 1)
+boot_splash/show_image=false
 
 [autoload]
 
@@ -30,6 +34,7 @@ gdscript/warnings/unsafe_method_access=2
 window/size/viewport_width=720
 window/size/viewport_height=1280
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [editor_plugins]

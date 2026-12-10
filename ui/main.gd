@@ -1,7 +1,8 @@
 extends Control
 ## Root scene: swaps screens and connects their signals to GameManager.
 ## The life screen's popup is shared by events, people, work, money, activities and court;
-## _mode says which.
+## _mode says which. Also handles the Android back button (handle_back) and keeps the UI
+## inside the phone's safe area.
 
 enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, COURT }
 
@@ -21,8 +22,41 @@ var _options: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	Settings.load_settings()
 	GameManager.milestones_earned.connect(_on_milestones_earned)
+	get_viewport().size_changed.connect(_apply_safe_area)
+	_apply_safe_area()
 	show_main_menu()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not handle_back():
+		get_tree().quit()
+
+
+## Android back: closes a dismissable popup, returns to the Life tab, then to the menu.
+## Returns false on the main menu (the app should quit). Choices that must be made
+## (events, court) ignore it.
+func handle_back() -> bool:
+	if _screen is MainMenu:
+		return false
+	if _life == null:
+		if _screen.has_signal("back_requested"):
+			_screen.emit_signal("back_requested")
+		else:
+			show_main_menu()
+		return true
+	if _life.is_showing_result():
+		_life.hide_modal()
+		_on_result_closed()
+	elif _life.is_modal_open():
+		if _mode not in [PopupMode.EVENT, PopupMode.COURT]:
+			_life.hide_modal()
+	elif _life.current_tab() != 0:
+		_life.show_tab(0)
+	else:
+		show_main_menu()
+	return true
 
 
 func show_main_menu() -> void:
@@ -33,6 +67,8 @@ func show_main_menu() -> void:
 	menu.continue_requested.connect(_on_continue)
 	menu.prestige_requested.connect(show_prestige)
 	menu.pure_life_toggled.connect(ProfileManager.set_pure_life)
+	menu.set_vibration(Settings.vibration)
+	menu.vibration_toggled.connect(Settings.set_vibration)
 
 
 func show_prestige() -> void:
@@ -73,6 +109,7 @@ func _on_milestones_earned(earned: Array[Dictionary]) -> void:
 			ProfileManager.currency_short(),
 		])
 	_life.show_toast("\n".join(lines))
+	Haptics.milestone()
 
 
 ## With the Origins "choose_country" skill, pick a birth place first.
@@ -160,6 +197,10 @@ func _show_result(result: Dictionary) -> void:
 	var tag := ""
 	if result["rolled"]:
 		tag = TextFormat.line("Success!" if result["success"] else "Failed")
+		if result["success"]:
+			Haptics.success()
+		else:
+			Haptics.fail()
 	_life.show_result(result["text"], tag)
 
 
@@ -282,3 +323,7 @@ func _swap(scene: PackedScene) -> Control:
 	_screen = scene.instantiate()
 	add_child(_screen)
 	return _screen
+
+
+func _apply_safe_area() -> void:
+	SafeArea.apply(self)
