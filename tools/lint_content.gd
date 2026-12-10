@@ -21,6 +21,7 @@ const PLATFORMS_PATH := "res://data/platforms.json"
 const RIBBONS_PATH := "res://data/ribbons.json"
 const QUIZ_PATH := "res://data/quiz.json"
 const DATING_PATH := "res://data/dating.json"
+const HEIST_PATH := "res://data/heist.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
 const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
@@ -54,6 +55,7 @@ func _init() -> void:
 	_lint_ribbons()
 	_lint_quiz()
 	_lint_dating()
+	_lint_heist()
 	_lint_events()
 	_lint_interactions()
 	_lint_careers(_lint_majors())
@@ -548,6 +550,13 @@ func _check_ailment_refs(where: String, text: String) -> void:
 	for found in _platform_ref.search_all(text):
 		if not _platform_ids.has(found.get_string(1)):
 			_err(where, "unknown platform '%s'" % found.get_string(1))
+
+
+func _lint_heist() -> void:
+	var data := DataLoader.load_dict(HEIST_PATH)
+	for problem in Heist.validate(data):
+		_err("heist.json", problem)
+	print("lint_content: checked %d heist steps" % _array_or_empty(data.get("steps")).size())
 
 
 func _lint_dating() -> void:

@@ -1,0 +1,111 @@
+{
+	"steps": [
+		{
+			"id": "crew",
+			"name": "Crew",
+			"options": [
+				{
+					"id": "pros",
+					"name": "Seasoned pros",
+					"text": "They've done this before. They want a big cut.",
+					"success": 0.15,
+					"payout": 0.6
+				},
+				{
+					"id": "cousins",
+					"name": "My cousins",
+					"text": "Cheap and loyal. Also loud.",
+					"success": -0.05,
+					"caught": 0.1,
+					"payout": 0.85
+				},
+				{
+					"id": "solo",
+					"name": "Just me",
+					"text": "No one to split with. No one to help.",
+					"success": -0.15
+				}
+			]
+		},
+		{
+			"id": "entry",
+			"name": "Way in",
+			"options": [
+				{
+					"id": "front",
+					"name": "Front door, masks on",
+					"text": "Fast and loud. Someone might get hurt.",
+					"success": 0.1,
+					"murder": 0.1,
+					"heat": 15
+				},
+				{
+					"id": "vents",
+					"name": "Through the air vents",
+					"text": "Quiet, if I'm nimble.",
+					"attr": "agility"
+				},
+				{
+					"id": "insider",
+					"name": "Bribe an insider",
+					"text": "Easy in, but insiders talk.",
+					"cost": 20000,
+					"success": 0.15,
+					"caught": 0.1
+				}
+			]
+		},
+		{
+			"id": "tools",
+			"name": "Tools",
+			"options": [
+				{
+					"id": "drill",
+					"name": "Thermal drill",
+					"text": "Expensive, and it works.",
+					"cost": 15000,
+					"success": 0.1
+				},
+				{
+					"id": "hack",
+					"name": "Hack the keycards",
+					"text": "Easy, if I'm clever.",
+					"attr": "logic"
+				},
+				{
+					"id": "crowbar",
+					"name": "A crowbar and optimism",
+					"text": "Free. That's the only good thing about it.",
+					"success": -0.1
+				}
+			]
+		},
+		{
+			"id": "getaway",
+			"name": "Getaway",
+			"options": [
+				{
+					"id": "car",
+					"name": "A fast car",
+					"text": "A professional driver who asks no questions.",
+					"cost": 10000,
+					"caught": -0.2
+				},
+				{
+					"id": "tour",
+					"name": "Blend into a tour group",
+					"text": "Nobody suspects a tourist. I can't carry much, though.",
+					"heat": -20,
+					"caught": -0.1,
+					"payout": 0.8
+				},
+				{
+					"id": "bikes",
+					"name": "Bicycles",
+					"text": "Eco-friendly crime. Slow, though.",
+					"caught": 0.15
+				}
+			]
+		}
+	]
+}

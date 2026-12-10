@@ -97,21 +97,27 @@ static func payout(state: GameState, def: Dictionary) -> int:
 
 ## Attempts a crime. Success pays out and adds heat (and maybe a later arrest); a failure can
 ## end in arrest, which opens a court case (see Court). Violent crimes can turn into murder.
-## Returns the result text.
-func commit(state: GameState, crime_id: String) -> String:
+## mods (from a heist plan) add to "success", "heat", "caught", "murder" and multiply
+## "payout". Returns the result text.
+func commit(state: GameState, crime_id: String, mods: Dictionary = {}) -> String:
 	var def := get_crime(crime_id)
 	var legal := state.legal
 	var p := state.player
 	var attrs: Array = def.get("attrs", [])
 	for key: String in attrs:
 		Attributes.add_xp(p, key, CRIME_XP * Bonuses.xp_multiplier(state.bonuses))
-	var success := state.rng.chance(success_chance(state, def))
-	if state.rng.chance(float(def.get("murder_chance", 0.0))):
+	var odds := success_chance(state, def)
+	if mods.has("success"):
+		odds = clampf(odds + float(mods["success"]), Heist.MIN_SUCCESS, MAX_SUCCESS)
+	var success := state.rng.chance(odds)
+	var murder_chance := float(def.get("murder_chance", 0.0)) + float(mods.get("murder", 0.0))
+	var heat := maxi(int(def.get("heat", 0)) + int(mods.get("heat", 0)), 0)
+	if state.rng.chance(murder_chance):
 		return _murder(state, def)
 	if success:
-		var amount := payout(state, def)
+		var amount := roundi(payout(state, def) * float(mods.get("payout", 1.0)))
 		p.money += amount
-		legal.add_heat(int(def.get("heat", 0)))
+		legal.add_heat(heat)
 		legal.add_unsolved(crime_id)
 		legal.crimes_done += 1
 		if def.has("flag"):
@@ -119,8 +125,9 @@ func commit(state: GameState, crime_id: String) -> String:
 		p.add_stat("happiness", 2)
 		var text := TextFormat.line(String(def.get("success", "")))
 		return text % TextFormat.money(amount) if "%s" in text else text
-	legal.add_heat(int(def.get("heat", 0)) / 2)
-	var caught := float(def.get("caught", 0.5)) + legal.heat / HEAT_CAUGHT_DIVISOR
+	legal.add_heat(heat / 2)
+	var caught := float(def.get("caught", 0.5)) + legal.heat / HEAT_CAUGHT_DIVISOR \
+			+ float(mods.get("caught", 0.0))
 	if state.rng.chance(caught):
 		return arrest(state, crime_id)
 	p.add_stat("happiness", -2)

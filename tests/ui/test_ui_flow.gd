@@ -242,6 +242,31 @@ func test_escape_grid_plays_to_freedom() -> void:
 	assert_true(_modal(life).visible, "result shown")
 
 
+func test_heist_planner_picks_then_rolls() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.player.money = 100000
+	life.activity_selected.emit("crime")
+	var buttons := _modal_buttons(life)
+	var plan_button := buttons[buttons.size() - 2] as Button  # last option before Cancel
+	assert_string_contains(plan_button.text, "step by step (play)")
+	plan_button.pressed.emit()
+	var screen := main.get_child(main.get_child_count() - 1) as HeistScreen
+	assert_not_null(screen)
+	var pull := screen.get_node("%PullButton") as Button
+	assert_true(pull.disabled, "needs every step")
+	for name: String in ["crew_pros", "entry_insider", "tools_drill", "getaway_car"]:
+		(screen.find_child(name, true, false) as Button).pressed.emit()
+	assert_false(pull.disabled)
+	assert_string_contains((screen.get_node("%Summary") as Label).text, "Prep costs")
+	pull.pressed.emit()
+	assert_null(screen.get_parent())
+	assert_string_contains(String(state.life_log[-1]["text"]), "getting ready")
+	assert_true(_modal(life).visible, "result shown")
+
+
 func test_work_action_without_options_shows_prompt() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)

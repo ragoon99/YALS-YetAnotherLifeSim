@@ -454,7 +454,8 @@ func _crime_turn(session: LifeSession, criminal: bool) -> bool:
 	var age := state.player.age
 	if age < 14 or age > 50 or not rng.chance(0.5 if criminal else 0.003):
 		return false
-	var options := session.activity_options("crime")
+	var options := session.activity_options("crime").filter(
+			func(o: Dictionary) -> bool: return not Minigames.is_minigame(o["id"]))
 	if options.is_empty():
 		return false
 	var best: Dictionary = {}

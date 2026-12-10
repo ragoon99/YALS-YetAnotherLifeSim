@@ -33,6 +33,12 @@ static func setup(state: GameState, option_id: String, people: People = null) ->
 	match kind_of(option_id):
 		"date":
 			return _date_setup(state, people, context_of(option_id))
+		"heist":
+			var crime := state.crimes.get_crime(context_of(option_id))
+			var plan := state.heist_data.plan(state, crime)
+			plan["kind"] = "heist"
+			plan["title"] = TextFormat.line(String(crime.get("name", "")))
+			return plan
 		"escape":
 			var yard := EscapeGrid.build(state)
 			yard["kind"] = "escape"
@@ -56,6 +62,8 @@ static func finish(state: GameState, careers: Careers, option_id: String, data: 
 	match kind_of(option_id):
 		"date":
 			return _date_finish(state, data, result.get("picks", []))
+		"heist":
+			return _heist_finish(state, data, result)
 		"escape":
 			return _escape_finish(state, data, result.get("moves", []))
 		"quiz":
@@ -106,6 +114,22 @@ static func _date_finish(state: GameState, data: Dictionary, picks: Array) -> St
 		return TextFormat.line("%s said it was nice meeting me. It was not nice meeting me.") \
 				% person.first_name
 	return Activities.start_dating(state, person, (interest - Dating.SUCCESS) / 4)
+
+
+## Pays for the plan, then rolls the crime once with its changes. {"cancel": true} or an
+## incomplete or unaffordable plan calls it off.
+static func _heist_finish(state: GameState, plan: Dictionary, result: Dictionary) -> String:
+	var picks: Dictionary = result.get("picks", {})
+	var summary := Heist.summarize(plan, picks)
+	var p := state.player
+	if result.get("cancel", false) or not summary["complete"] or summary["cost"] > p.money:
+		return TextFormat.line("I called off the heist. Wisdom or cowardice, who's to say.")
+	p.money -= int(summary["cost"])
+	var text := state.crimes.commit(state, String(plan["crime"]), summary["mods"])
+	if int(summary["cost"]) > 0:
+		text = TextFormat.line("I spent %s getting ready.") % TextFormat.money(summary["cost"]) \
+				+ " " + text
+	return text
 
 
 ## Replays the moves; anything short of the gap counts as getting caught.

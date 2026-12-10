@@ -89,6 +89,12 @@ static func crime_options(state: GameState) -> Array[Dictionary]:
 			"id": "crime:" + String(def["id"]),
 			"label": "%s (%d%%)" % [TextFormat.line(String(def["name"])), odds],
 		})
+	if state.heist_data != null and state.heist_data.is_ready():
+		for def in state.crimes.available(state):
+			if def.get("planner", false):
+				out.append({"id": "minigame:heist:" + String(def["id"]),
+						"label": TextFormat.line("%s, step by step (play)")
+								% TextFormat.line(String(def["name"]))})
 	return out
 
 

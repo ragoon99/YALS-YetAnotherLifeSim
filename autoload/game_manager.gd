@@ -23,6 +23,7 @@ var _hobbies := Hobbies.new()
 var _social := Social.new()
 var _quiz := Quiz.new()
 var _dating := Dating.new()
+var _heist := Heist.new()
 # The end-of-life milestone check runs once per life.
 var _final_check_done := false
 
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_social.load_file("res://data/platforms.json")
 	_quiz.load_file("res://data/quiz.json")
 	_dating.load_file("res://data/dating.json")
+	_heist.load_file("res://data/heist.json")
 
 
 func has_save() -> bool:
@@ -171,6 +173,7 @@ func _ribbon_names(ids: Array) -> Array[String]:
 func _make_session(state: GameState) -> LifeSession:
 	state.quiz_data = _quiz
 	state.dating_data = _dating
+	state.heist_data = _heist
 	return LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets,
 			_generator.countries, _crimes, _ailments,
 			_pets, _hobbies, _social)

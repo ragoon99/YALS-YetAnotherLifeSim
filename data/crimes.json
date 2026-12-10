@@ -115,6 +115,7 @@
 			"violent": true,
 			"murder_chance": 0.1,
 			"flag": "heist_success",
+			"planner": true,
 			"success": "We hit the armored truck on a Tuesday. My cut came to %s. Nobody was hurt, unless you count the bank's feelings.",
 			"escape": "The getaway driver never showed up. We scattered and I hid in a dumpster until dawn.",
 			"murder": "The heist went wrong. A guard drew a gun, someone fired, and a man is dead."

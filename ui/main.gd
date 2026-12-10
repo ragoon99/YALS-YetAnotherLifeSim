@@ -16,6 +16,7 @@ const MINIGAMES := {
 	"quiz": preload("res://ui/minigames/quiz_screen.tscn"),
 	"date": preload("res://ui/minigames/date_screen.tscn"),
 	"escape": preload("res://ui/minigames/escape_screen.tscn"),
+	"heist": preload("res://ui/minigames/heist_screen.tscn"),
 }
 
 var _screen: Control
