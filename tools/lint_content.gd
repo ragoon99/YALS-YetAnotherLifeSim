@@ -14,6 +14,7 @@ const SKILL_TREE_PATH := "res://data/skill_tree.json"
 const COUNTRIES_PATH := "res://data/countries.json"
 const NAMES_PATH := "res://data/names.json"
 const CRIMES_PATH := "res://data/crimes.json"
+const AILMENTS_PATH := "res://data/ailments.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
 const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
@@ -25,9 +26,13 @@ const INVESTMENT_CONDITIONS: Array[String] = ["has_investments("]
 const PRISON_CONDITIONS: Array[String] = ["in_prison(", "death_row("]
 
 var _errors: Array[String] = []
+## Ailment ids from ailments.json, for effects and conditions that name one.
+var _ailment_ids := {}
+var _ailment_ref := RegEx.create_from_string("(?:has_ailment|had_ailment|cured)\\('([a-z_]+)'\\)")
 
 
 func _init() -> void:
+	_lint_ailments()
 	_lint_events()
 	_lint_interactions()
 	_lint_careers(_lint_majors())
@@ -90,6 +95,7 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 		elif _array_or_empty(ev["target_age"]).size() != 2:
 			_err(where, "target_age must be [min, max]")
 	var cond_error := Conditions.validate(String(ev.get("when", "")))
+	_check_ailment_refs(where, String(ev.get("when", "")))
 	if not cond_error.is_empty():
 		_err(where, "bad 'when': " + cond_error)
 	if ev.has("weight") and float(ev["weight"]) < 0.0:
@@ -193,6 +199,10 @@ func _lint_effects(where: String, effects: Variant, has_target: bool, when: Stri
 		var problem := Effects.validate(effect)
 		if not problem.is_empty():
 			_err(where, problem)
+		elif effect.has("ailment") or effect.has("cure"):
+			var id := String(effect.get("ailment", effect.get("cure")))
+			if not _ailment_ids.has(id):
+				_err(where, "unknown ailment '%s'" % id)
 		elif Effects.needs_target(effect) and not has_target:
 			_err(where, "%s needs an event target" % effect)
 		elif Effects.needs_school(effect) and not _mentions_any(when, SCHOOL_CONDITIONS):
@@ -371,6 +381,7 @@ func _lint_prestige() -> void:
 			career_ids[(c as Dictionary).get("id")] = true
 	var career_ref := RegEx.create_from_string("career\\(\\) == '([a-z_]+)'")
 	for m: Variant in _array_or_empty(milestone_data.get("milestones")):
+		_check_ailment_refs("milestones.json", JSON.stringify(m))
 		for found in career_ref.search_all(JSON.stringify(m)):
 			if not career_ids.has(found.get_string(1)):
 				_err("milestones.json", "unknown career '%s'" % found.get_string(1))
@@ -478,3 +489,21 @@ func _lint_crimes() -> void:
 		_err("crimes.json", problem)
 	var list: Array = data.get("crimes", [])
 	print("lint_content: checked %d crimes" % list.size())
+
+
+func _lint_ailments() -> void:
+	var data := DataLoader.load_dict(AILMENTS_PATH)
+	for problem in Ailments.validate(data):
+		_err("ailments.json", problem)
+	var list: Array = data.get("ailments", [])
+	for def: Variant in list:
+		if typeof(def) == TYPE_DICTIONARY:
+			_ailment_ids[(def as Dictionary).get("id")] = true
+	print("lint_content: checked %d ailments" % list.size())
+
+
+## has_ailment('x'), had_ailment('x') and cured('x') must name real ailments.
+func _check_ailment_refs(where: String, text: String) -> void:
+	for found in _ailment_ref.search_all(text):
+		if not _ailment_ids.has(found.get_string(1)):
+			_err(where, "unknown ailment '%s'" % found.get_string(1))

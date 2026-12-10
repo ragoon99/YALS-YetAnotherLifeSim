@@ -58,6 +58,11 @@ static func money(amount: int) -> String:
 	return _with_symbol(amount, currency_symbol)
 
 
+## "the flu" -> "The flu" (String.capitalize() would title-case every word).
+static func upper_first(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
+
+
 # "$5,000" -> the scaled amount with the local symbol. Decimals ("$9.4 million") are left
 # alone, since they're figures of speech rather than amounts paid.
 static func _local_amounts(state: GameState, text: String) -> String:

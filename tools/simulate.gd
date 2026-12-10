@@ -12,6 +12,7 @@ extends SceneTree
 ## Legacy: --dynasty continues each life as its eldest living child when there is one, and
 ## reports how long families last and how wealth moves across generations.
 ## Crime: CRIMINAL_SHARE of lives commit crimes often, the rest rarely (see _crime_turn).
+## Health: everyone treats what they know about and can afford, some work out (_health_turn).
 
 const MAX_AGE := 130
 const CRIMINAL_SHARE := 0.1
@@ -35,6 +36,8 @@ func _init() -> void:
 	assets.load_file(String(args.get("assets", "res://data/assets.json")))
 	var crimes := Crimes.new()
 	crimes.load_file("res://data/crimes.json")
+	var ailments := Ailments.new()
+	ailments.load_file("res://data/ailments.json")
 	var milestones := Milestones.new()
 	milestones.load_file("res://data/milestones.json")
 	var tree := SkillTree.new()
@@ -87,6 +90,11 @@ func _init() -> void:
 	var milestones_total := 0
 	var pp_total := 0
 	var lives_with_milestone := 0
+	var ailment_lives := {}  # ailment id -> lives that had it
+	var health_spent: Array[int] = []
+	var ailments_had_total := 0
+	var addicted_lives := 0
+	var gym_lives := 0  # lives with 10+ workout years
 	var attr_totals := {}
 	for attr: String in LifeConst.ATTRIBUTES:
 		attr_totals[attr] = 0
@@ -112,7 +120,7 @@ func _init() -> void:
 			state = generator.create(base_seed + i, 2000, life_options)
 		var birth_country := state.country
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
-				assets, generator.countries, crimes)
+				assets, generator.countries, crimes, ailments)
 		var criminal := state.rng.chance(CRIMINAL_SHARE)
 		var committed := false
 		var years_by_career := {}
@@ -135,6 +143,9 @@ func _init() -> void:
 				var choices: Array = session.current_event()["choices"]
 				session.choose(session.state.rng.randi_range(0, choices.size() - 1))
 				_court_turn(session)
+			if session.is_over():
+				break
+			_health_turn(session)
 			if session.is_over():
 				break
 			if session.state.legal.in_prison():
@@ -191,6 +202,14 @@ func _init() -> void:
 		owned_at_death += int(session.state.home != null and session.state.home.is_owned())
 		invested_at_death += int(not session.state.finances.investments.is_empty())
 		ages.append(p.age)
+		var health := session.state.health
+		for id in health.history:
+			ailment_lives[id] = int(ailment_lives.get(id, 0)) + 1
+		ailments_had_total += health.history.size()
+		addicted_lives += int(health.history.any(func(id: String) -> bool:
+			return ailments.is_addiction(id)))
+		gym_lives += int(health.workout_years >= 10)
+		health_spent.append(health.spent)
 		money.append(p.money)
 		var cause: String = p.flags.get("death_cause", "still alive at %d" % MAX_AGE)
 		causes[cause] = int(causes.get(cause, 0)) + 1
@@ -299,6 +318,8 @@ func _init() -> void:
 			if not values.is_empty():
 				print("  generation %s: %d lives, median net worth %d" % [
 					str(gen) if gen < 4 else "4+", values.size(), _pct(values, 0.5)])
+	_print_health(ailments, ailment_lives, causes, health_spent, lives, ailments_had_total,
+			addicted_lives, gym_lives)
 	_print_countries(by_country)
 	_print_milestones(milestones, milestone_counts, lives, milestones_total, pp_total,
 			lives_with_milestone)
@@ -387,6 +408,41 @@ func _court_turn(session: LifeSession) -> void:
 	var crime_id := Court.case_crime(session.state)
 	var guilty := session.state.crimes.sentence_range(crime_id)[1] <= 2
 	session.do_court_option(options[0]["id"] if guilty else options[-1]["id"])
+
+
+## Treats each known ailment with the likeliest cure it can afford (keeping half its money),
+## gets checkups more often with age, and sometimes works out, diets or gets surgery.
+func _health_turn(session: LifeSession) -> void:
+	var state := session.state
+	var rng := state.rng
+	var age := state.player.age
+	var ids := session.activities().map(func(a: Dictionary) -> String: return a["id"])
+	if "doctor" in ids:
+		if rng.chance(0.3 if age >= 40 else 0.05):
+			session.do_activity("health:checkup")
+		var best := {}  # ailment id -> [odds, option id]
+		for o in session.activity_options("doctor"):
+			var parts := String(o["id"]).split(":")
+			if parts.size() < 4:
+				continue
+			var t := state.ailments.get_treatment(parts[2], parts[3])
+			if Ailments.price(state, int(t["cost"])) > state.player.money / 2:
+				continue
+			var odds := Ailments.treatment_chance(state, t)
+			if odds > float((best.get(parts[2], [0.0, ""]) as Array)[0]):
+				best[parts[2]] = [odds, o["id"]]
+		for id: String in best:
+			if rng.chance(0.85) and not session.is_over():
+				session.do_activity(String(best[id][1]))
+	if "fitness" in ids:
+		if age >= 18 and state.player.money >= 3000 and rng.chance(0.15):
+			session.do_activity("health:gym")
+		if rng.chance(0.1):
+			session.do_activity("health:run")
+		if rng.chance(0.08):
+			session.do_activity("health:diet")
+	if "surgery" in ids and state.player.money > 100000 and rng.chance(0.01):
+		session.do_activity("health:surgery:touch_up")
 
 
 ## Behaves, works out, asks for parole when it can and sometimes tries to escape.
@@ -649,6 +705,20 @@ func _track_job(session: LifeSession, years_by_career: Dictionary,
 		var fit := Careers.fit(session.state.player, session.careers.get_career(job.career_id))
 		stints.append({"job": job, "stars": Attributes.fit_stars(fit), "max_level": job.level})
 	stints[-1]["max_level"] = maxi(stints[-1]["max_level"], job.level)
+
+
+func _print_health(ailments: Ailments, ailment_lives: Dictionary, causes: Dictionary,
+		spent: Array[int], lives: int, had_total: int, addicted: int, gym: int) -> void:
+	spent.sort()
+	print(("Health: %.2f kinds of ailment per life, addiction %.1f%%, 10+ workout years %.1f%%, "
+			+ "medical spending median %d, p90 %d") % [
+		float(had_total) / lives, 100.0 * addicted / lives, 100.0 * gym / lives,
+		_pct(spent, 0.5), _pct(spent, 0.9)])
+	for def in ailments.defs:
+		var id := String(def["id"])
+		var died := int(causes.get(String(def.get("death", "")), 0)) if def.has("death") else 0
+		print("  %-16s had %5.1f%%, died of it %4.1f%%" % [
+			id, 100.0 * int(ailment_lives.get(id, 0)) / lives, 100.0 * died / lives])
 
 
 func _sum(values: Array) -> int:

@@ -120,6 +120,10 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			data["dynasty"] = {"family_name": String(player.get("last_name", "")), "generation": 1}
 			data["last_career"] = ""
 			return data
+		8:
+			# v9: health. Everyone starts with a clean bill of health.
+			data["health"] = {}
+			return data
 	return null
 
 

@@ -1,7 +1,7 @@
 class_name Activities
 extends RefCounted
-## Things the player can go do: meet people, date, adopt, commit crimes.
-## In prison, the list is the prison actions instead (see Prison).
+## Things the player can go do: meet people, date, adopt, commit crimes, see a doctor, work
+## out, get surgery (see Clinic). In prison, the list is the prison actions and the infirmary.
 ## Each activity has options; do_option() returns the result text.
 
 const DATE_CHECK_DC := 35
@@ -12,7 +12,9 @@ const RECORD_DATE_PENALTY := 10
 ## [{"id", "label"}] activities available right now.
 static func available(state: GameState) -> Array[Dictionary]:
 	if state.legal.in_prison():
-		return Prison.available(state)
+		var inside := Prison.available(state)
+		inside.append_array(Clinic.activities(state))
+		return inside
 	var age := state.player.age
 	var out: Array[Dictionary] = []
 	if age >= 5:
@@ -24,6 +26,7 @@ static func available(state: GameState) -> Array[Dictionary]:
 		out.append({"id": "adopt", "label": TextFormat.line("Adopt a child (%s)") % TextFormat.money(Family.ADOPTION_COST)})
 	if state.crimes != null and not state.crimes.available(state).is_empty():
 		out.append({"id": "crime", "label": TextFormat.line("Crime")})
+	out.append_array(Clinic.activities(state))
 	return out
 
 
@@ -31,6 +34,8 @@ static func available(state: GameState) -> Array[Dictionary]:
 static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 	if activity_id.begins_with("prison:"):
 		return [{"id": activity_id, "label": TextFormat.line("Do it")}]
+	if Clinic.is_activity(activity_id):
+		return Clinic.options(state, activity_id)
 	match activity_id:
 		"meet":
 			return [{"id": "meet", "label": TextFormat.line("Strike up a conversation")}]
@@ -63,6 +68,8 @@ static func crime_options(state: GameState) -> Array[Dictionary]:
 static func prompt(state: GameState, activity_id: String) -> String:
 	if activity_id.begins_with("prison:"):
 		return Prison.prompt(state, activity_id.trim_prefix("prison:"))
+	if Clinic.is_activity(activity_id):
+		return Clinic.prompt(state, activity_id)
 	match activity_id:
 		"meet":
 			return TextFormat.line("Somewhere out there is a person who will laugh at my jokes.")
@@ -87,6 +94,8 @@ static func do_option(state: GameState, people: People, option_id: String) -> St
 		return state.crimes.commit(state, option_id.trim_prefix("crime:"))
 	if option_id.begins_with("prison:"):
 		return Prison.act(state, option_id.trim_prefix("prison:"))
+	if option_id.begins_with("health:"):
+		return Clinic.do_option(state, option_id)
 	match option_id:
 		"meet":
 			return _meet(state, people)

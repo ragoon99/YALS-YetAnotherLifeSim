@@ -3,7 +3,7 @@
 	"countries": [
 		{"id": "amerigo", "name": "United States of Amerigo", "short": "Amerigo", "symbol": "$", "names": "",
 			"weight": 30, "salary": 1.0, "cost": 1.0, "housing": 1.0, "tax": 0.2, "tuition": 1.0,
-			"laws": {"drinking_age": 21, "gambling": true, "death_penalty": true},
+			"laws": {"drinking_age": 21, "gambling": true, "death_penalty": true, "free_healthcare": false},
 			"visa": {"chance": 0.35, "min_money": 20000, "needs": "degree"},
 			"blurb": "Land of the free refill. Tuition costs a kidney; the kidney costs extra.",
 			"cities": [
@@ -14,7 +14,7 @@
 			]},
 		{"id": "drizzlain", "name": "Kingdom of Great Drizzlain", "short": "Great Drizzlain", "symbol": "£", "names": "",
 			"weight": 8, "salary": 0.9, "cost": 1.0, "housing": 1.3, "tax": 0.25, "tuition": 0.7,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false},
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
 			"visa": {"chance": 0.5, "min_money": 15000, "needs": "job"},
 			"blurb": "It rains, then it drizzles, then everyone apologizes for the weather.",
 			"cities": [
@@ -24,7 +24,7 @@
 			]},
 		{"id": "baguettia", "name": "Republic of Baguettia", "short": "Baguettia", "symbol": "€", "names": "french",
 			"weight": 6, "salary": 0.85, "cost": 0.95, "housing": 1.1, "tax": 0.3, "tuition": 0.1,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false},
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
 			"visa": {"chance": 0.55, "min_money": 15000, "needs": ""},
 			"blurb": "Lunch takes three hours and the trains are on strike, but the bread is perfect.",
 			"cities": [
@@ -34,7 +34,7 @@
 			]},
 		{"id": "teutonia", "name": "Federal Republic of Teutonia", "short": "Teutonia", "symbol": "€", "names": "german",
 			"weight": 6, "salary": 1.0, "cost": 0.95, "housing": 0.95, "tax": 0.32, "tuition": 0.05,
-			"laws": {"drinking_age": 16, "gambling": true, "death_penalty": false},
+			"laws": {"drinking_age": 16, "gambling": true, "death_penalty": false, "free_healthcare": true},
 			"visa": {"chance": 0.55, "min_money": 20000, "needs": "job"},
 			"blurb": "Everything runs on time, including the paperwork about running on time.",
 			"cities": [
@@ -44,7 +44,7 @@
 			]},
 		{"id": "nordheim", "name": "Kingdom of Nordheim", "short": "Nordheim", "symbol": "kr ", "names": "nordic",
 			"weight": 4, "salary": 1.1, "cost": 1.25, "housing": 1.2, "tax": 0.4, "tuition": 0.0,
-			"laws": {"drinking_age": 20, "gambling": true, "death_penalty": false},
+			"laws": {"drinking_age": 20, "gambling": true, "death_penalty": false, "free_healthcare": true},
 			"visa": {"chance": 0.4, "min_money": 30000, "needs": "degree"},
 			"blurb": "Free university, cozy candles and a sun that clocks out in October.",
 			"cities": [
@@ -54,7 +54,7 @@
 			]},
 		{"id": "costa_siesta", "name": "Republic of Costa Siesta", "short": "Costa Siesta", "symbol": "₱", "names": "latin",
 			"weight": 6, "salary": 0.45, "cost": 0.5, "housing": 0.45, "tax": 0.15, "tuition": 0.3,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false},
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
 			"visa": {"chance": 0.75, "min_money": 5000, "needs": ""},
 			"blurb": "Beaches, hammocks and a national motto that translates to \"tomorrow, probably\".",
 			"cities": [
@@ -64,7 +64,7 @@
 			]},
 		{"id": "carnavalia", "name": "Federative Republic of Carnavalia", "short": "Carnavalia", "symbol": "R$", "names": "latin",
 			"weight": 6, "salary": 0.4, "cost": 0.5, "housing": 0.5, "tax": 0.25, "tuition": 0.2,
-			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false},
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
 			"visa": {"chance": 0.7, "min_money": 5000, "needs": ""},
 			"blurb": "The party lasts five days a year. The traffic jam lasts the other 360.",
 			"cities": [
@@ -74,7 +74,7 @@
 			]},
 		{"id": "neon_isles", "name": "Neon Isles", "short": "Neon Isles", "symbol": "¥", "names": "japanese",
 			"weight": 6, "salary": 0.95, "cost": 1.1, "housing": 1.4, "tax": 0.25, "tuition": 0.8,
-			"laws": {"drinking_age": 20, "gambling": false, "death_penalty": true},
+			"laws": {"drinking_age": 20, "gambling": false, "death_penalty": true, "free_healthcare": true},
 			"visa": {"chance": 0.35, "min_money": 20000, "needs": "job"},
 			"blurb": "Trains leave to the second. Overtime leaves never.",
 			"cities": [
@@ -84,7 +84,7 @@
 			]},
 		{"id": "tiger_bay", "name": "Republic of Tiger Bay", "short": "Tiger Bay", "symbol": "T$", "names": "sea",
 			"weight": 3, "salary": 1.15, "cost": 1.3, "housing": 1.9, "tax": 0.15, "tuition": 0.9,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true},
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
 			"visa": {"chance": 0.3, "min_money": 50000, "needs": "degree"},
 			"blurb": "Spotless streets, fines for everything, and the best food court on the planet.",
 			"cities": [
@@ -93,7 +93,7 @@
 			]},
 		{"id": "kangaria", "name": "Commonwealth of Kangaria", "short": "Kangaria", "symbol": "K$", "names": "",
 			"weight": 4, "salary": 1.0, "cost": 1.05, "housing": 1.3, "tax": 0.25, "tuition": 0.7,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false},
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
 			"visa": {"chance": 0.45, "min_money": 20000, "needs": "job"},
 			"blurb": "Sunny, relaxed, and home to eleven of the world's top ten deadliest spiders.",
 			"cities": [
@@ -103,7 +103,7 @@
 			]},
 		{"id": "maplestan", "name": "Dominion of Maplestan", "short": "Maplestan", "symbol": "M$", "names": "",
 			"weight": 5, "salary": 0.9, "cost": 0.95, "housing": 1.15, "tax": 0.26, "tuition": 0.5,
-			"laws": {"drinking_age": 19, "gambling": true, "death_penalty": false},
+			"laws": {"drinking_age": 19, "gambling": true, "death_penalty": false, "free_healthcare": true},
 			"visa": {"chance": 0.55, "min_money": 15000, "needs": ""},
 			"blurb": "Polite to a fault. People apologize to the moose that hit their car.",
 			"cities": [
@@ -113,7 +113,7 @@
 			]},
 		{"id": "borschtovia", "name": "Borschtovia", "short": "Borschtovia", "symbol": "₽", "names": "slavic",
 			"weight": 6, "salary": 0.35, "cost": 0.45, "housing": 0.45, "tax": 0.13, "tuition": 0.2,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false},
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
 			"visa": {"chance": 0.8, "min_money": 3000, "needs": ""},
 			"blurb": "Winters are long, soup is red and the potholes have their own postal codes.",
 			"cities": [

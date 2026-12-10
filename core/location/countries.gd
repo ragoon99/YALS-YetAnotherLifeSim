@@ -9,7 +9,9 @@ extends RefCounted
 ## Multipliers on the default (Amerigo) economy.
 const FACTORS: Array[String] = ["salary", "cost", "housing", "tuition"]
 ## Law key -> value used when a country doesn't set it (or there is no country data).
-const DEFAULT_LAWS := {"drinking_age": 18, "gambling": true, "death_penalty": false}
+const DEFAULT_LAWS := {
+	"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false,
+}
 ## What a visa application needs besides the money: nothing, any degree past high school,
 ## or a job.
 const VISA_NEEDS: Array[String] = ["", "degree", "job"]

@@ -12,6 +12,7 @@ var careers: Careers
 var assets: Assets
 var countries: Countries
 var crimes: Crimes
+var ailments: Ailments
 var time := TimeService.new()
 ## Weight for 0, 1, 2, 3… events per year.
 var events_per_year_weights: Array[int] = [25, 45, 22, 8]
@@ -19,7 +20,8 @@ var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 
 func _init(game_state: GameState, event_engine: EventEngine, people_factory: People,
 		interaction_data: Interactions, career_data: Careers, asset_data: Assets,
-		country_data: Countries = null, crime_data: Crimes = null) -> void:
+		country_data: Countries = null, crime_data: Crimes = null,
+		ailment_data: Ailments = null) -> void:
 	state = game_state
 	events = event_engine
 	people = people_factory
@@ -33,7 +35,10 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	TextFormat.currency_symbol = Countries.symbol(state)
 	crimes = crime_data if crime_data != null else Crimes.new()
 	state.crimes = crimes
+	ailments = ailment_data if ailment_data != null else Ailments.new()
+	state.ailments = ailments
 	time.register(AgingSystem.new())
+	time.register(HealthSystem.new(ailments))
 	time.register(CrimeSystem.new(crimes))
 	time.register(RelationshipSystem.new(people))
 	time.register(EducationSystem.new(careers))

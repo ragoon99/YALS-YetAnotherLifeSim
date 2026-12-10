@@ -1,0 +1,350 @@
+{
+	"ailments": [
+		{
+			"id": "flu",
+			"name": "the flu",
+			"kind": "illness",
+			"min_age": 0,
+			"chance": 0.08,
+			"attr": "endurance",
+			"health": -2,
+			"happiness": -2,
+			"recover": 0.9,
+			"onset": "I caught the flu. Everything hurts, including my hair.",
+			"treatments": [
+				{"id": "rest", "name": "Bed rest and soup", "cost": 0, "success": 0.6, "result": "cure", "basic": true,
+					"success_text": "Three days of soup and daytime TV. I'm cured, and I know too much about antiques.",
+					"fail_text": "I rested so hard I got bored, but the flu stayed."},
+				{"id": "antivirals", "name": "Antivirals", "cost": 80, "success": 0.9, "result": "cure",
+					"success_text": "The pills worked. I can breathe through my nose like a citizen again.",
+					"fail_text": "The pills did nothing except make my pee a fun color."}
+			]
+		},
+		{
+			"id": "pneumonia",
+			"name": "pneumonia",
+			"kind": "illness",
+			"min_age": 0,
+			"chance": 0.003,
+			"per_decade": 1.3,
+			"attr": "endurance",
+			"risk": {"nicotine": 2.0, "flu": 1.5},
+			"health": -8,
+			"happiness": -3,
+			"recover": 0.5,
+			"fatal": 0.04,
+			"death": "pneumonia",
+			"onset": "My cough turned into pneumonia. Breathing is now a part-time job.",
+			"treatments": [
+				{"id": "antibiotics", "name": "Antibiotics", "cost": 300, "success": 0.85, "result": "cure", "basic": true,
+					"success_text": "The antibiotics cleared my lungs. I celebrated by breathing loudly.",
+					"fail_text": "The bacteria laughed at the antibiotics. I could hear it, in my chest."},
+				{"id": "hospital", "name": "Hospital stay", "cost": 6000, "success": 0.97, "result": "cure",
+					"success_text": "A week in the hospital fixed me. The jello did not.",
+					"fail_text": "They sent me home after a week, still wheezing, with a souvenir bracelet."}
+			]
+		},
+		{
+			"id": "migraine",
+			"name": "migraines",
+			"kind": "illness",
+			"min_age": 12,
+			"chance": 0.005,
+			"mood": true,
+			"happiness": -4,
+			"recover": 0.12,
+			"onset": "I get migraines now. Light, sound and opinions all hurt.",
+			"treatments": [
+				{"id": "painkillers", "name": "Painkillers", "cost": 50, "success": 0.9, "result": "manage", "basic": true,
+					"success_text": "The pills keep the migraines down to a dull, manageable throb.",
+					"fail_text": "The painkillers dulled everything except the migraine."},
+				{"id": "neurologist", "name": "See a neurologist", "cost": 2500, "success": 0.55, "result": "cure",
+					"success_text": "The neurologist found my trigger: cheese. I've lost a friend but gained my life.",
+					"fail_text": "The neurologist scanned my brain and found nothing. Rude, but expensive."}
+			]
+		},
+		{
+			"id": "diabetes",
+			"name": "diabetes",
+			"kind": "illness",
+			"min_age": 30,
+			"chance": 0.0025,
+			"per_decade": 1.5,
+			"attr": "endurance",
+			"lifestyle": true,
+			"hidden": true,
+			"health": -3,
+			"happiness": -1,
+			"recover": 0.0,
+			"fatal": 0.01,
+			"death": "complications of diabetes",
+			"onset": "I've been diagnosed with diabetes. Cake has been reclassified as a weapon.",
+			"treatments": [
+				{"id": "insulin", "name": "Insulin", "cost": 1500, "success": 0.95, "result": "manage", "basic": true,
+					"success_text": "Daily insulin keeps it under control. My fingertips are pin cushions now.",
+					"fail_text": "My blood sugar ignored the insulin. The doctor is 'adjusting the dose'."},
+				{"id": "lifestyle", "name": "Overhaul my lifestyle", "cost": 0, "success": 0.4, "result": "manage", "attr": "willpower",
+					"success_text": "I gave up sugar, white bread and joy. My numbers are perfect.",
+					"fail_text": "I lasted four days. A birthday cake ended the experiment."}
+			]
+		},
+		{
+			"id": "heart_disease",
+			"name": "heart disease",
+			"kind": "illness",
+			"min_age": 40,
+			"chance": 0.003,
+			"per_decade": 1.7,
+			"attr": "endurance",
+			"lifestyle": true,
+			"hidden": true,
+			"risk": {"nicotine": 2.0, "alcohol": 1.5, "diabetes": 1.5},
+			"health": -4,
+			"happiness": -1,
+			"recover": 0.0,
+			"fatal": 0.04,
+			"death": "a heart attack",
+			"onset": "My heart has been diagnosed as 'not great'. It's the one organ I can't blame on anyone.",
+			"treatments": [
+				{"id": "meds", "name": "Heart medication", "cost": 2000, "success": 0.9, "result": "manage", "basic": true,
+					"success_text": "The pills keep my heart ticking on schedule, like a nervous Swiss watch.",
+					"fail_text": "The medication didn't agree with me. My heart and I are still arguing."},
+				{"id": "bypass", "name": "Bypass surgery", "cost": 70000, "success": 0.75, "result": "cure",
+					"success_text": "They rerouted my arteries like a city fixing traffic. It actually worked.",
+					"fail_text": "The bypass didn't take. I have a zipper scar and the same old heart."}
+			]
+		},
+		{
+			"id": "cancer",
+			"name": "cancer",
+			"kind": "illness",
+			"min_age": 30,
+			"chance": 0.0015,
+			"per_decade": 1.6,
+			"hidden": true,
+			"risk": {"nicotine": 3.0, "alcohol": 1.3},
+			"health": -7,
+			"happiness": -6,
+			"recover": 0.02,
+			"fatal": 0.08,
+			"death": "cancer",
+			"onset": "The doctor sat down before telling me. It's cancer.",
+			"treatments": [
+				{"id": "chemo", "name": "Chemotherapy", "cost": 50000, "success": 0.5, "result": "cure", "basic": true,
+					"success_text": "After months of chemo, the scans are clear. I'm bald, broke and alive.",
+					"fail_text": "The chemo took my hair and my energy. The cancer kept both of its own."},
+				{"id": "surgery", "name": "Surgery", "cost": 35000, "success": 0.4, "result": "cure",
+					"success_text": "The surgeon got it all. I'd like to buy her a car.",
+					"fail_text": "The surgeon got most of it. 'Most' is a terrible word."},
+				{"id": "crystals", "name": "Healing crystals from a wellness influencer", "cost": 5000, "success": 0.02, "result": "cure",
+					"success_text": "The cancer went into remission. The influencer is taking full credit in a 40-minute video.",
+					"fail_text": "The crystals were very pretty. The tumor did not care."}
+			]
+		},
+		{
+			"id": "dementia",
+			"name": "dementia",
+			"kind": "illness",
+			"min_age": 65,
+			"chance": 0.005,
+			"per_decade": 2.0,
+			"attr": "logic",
+			"hidden": true,
+			"health": -2,
+			"happiness": -3,
+			"recover": 0.0,
+			"onset": "I've been diagnosed with dementia. I keep finding my keys in the fridge.",
+			"treatments": [
+				{"id": "meds", "name": "Memory medication", "cost": 3000, "success": 0.7, "result": "manage", "basic": true,
+					"success_text": "The pills slow it down. Today I remembered all my grandkids' names, in order.",
+					"fail_text": "The medication didn't help. At least every TV show is new again."}
+			]
+		},
+		{
+			"id": "broken_bone",
+			"name": "a broken bone",
+			"kind": "injury",
+			"min_age": 3,
+			"chance": 0.01,
+			"attr": "agility",
+			"health": -4,
+			"happiness": -2,
+			"recover": 0.85,
+			"onset": "I broke a bone. The X-ray tech said 'ooh', which is not a medical term.",
+			"treatments": [
+				{"id": "cast", "name": "Get a cast", "cost": 1500, "success": 0.95, "result": "cure", "basic": true,
+					"success_text": "The cast came off and the bone is good as new. The cast's signatures are lost forever.",
+					"fail_text": "The bone healed crooked. Now I can predict rain."}
+			]
+		},
+		{
+			"id": "back_injury",
+			"name": "a bad back",
+			"kind": "injury",
+			"min_age": 25,
+			"chance": 0.006,
+			"per_decade": 1.2,
+			"attr": "strength",
+			"health": -2,
+			"happiness": -3,
+			"recover": 0.15,
+			"onset": "I threw out my back picking up a sock. A single sock.",
+			"treatments": [
+				{"id": "physio", "name": "Physical therapy", "cost": 2500, "success": 0.6, "result": "cure",
+					"success_text": "Months of stretches with a cheerful physio fixed it. I can tie my shoes again.",
+					"fail_text": "The physio was cheerful. My back was not."},
+				{"id": "painkillers", "name": "Strong painkillers", "cost": 100, "success": 0.95, "result": "manage", "basic": true,
+					"risk": {"ailment": "painkillers", "chance": 0.12},
+					"success_text": "The pills make the pain go away, and also some of Tuesday.",
+					"fail_text": "The pills just made me sleepy and sore."}
+			]
+		},
+		{
+			"id": "depression",
+			"name": "depression",
+			"kind": "mental",
+			"min_age": 13,
+			"chance": 0.006,
+			"attr": "willpower",
+			"mood": true,
+			"happiness": -8,
+			"recover": 0.15,
+			"onset": "Everything feels gray and heavy. A doctor called it depression.",
+			"treatments": [
+				{"id": "therapy", "name": "Therapy", "cost": 2000, "success": 0.55, "result": "cure", "attr": "willpower",
+					"success_text": "A year of therapy and I can see colors again. My therapist says I did the work.",
+					"fail_text": "Therapy hasn't clicked yet. My therapist says that's normal. Everything is 'normal' to her."},
+				{"id": "antidepressants", "name": "Antidepressants", "cost": 600, "success": 0.8, "result": "manage", "basic": true,
+					"success_text": "The pills take the edge off. Not off everything, just the sharp parts.",
+					"fail_text": "The first pill didn't work. Neither did the second. The doctor has a list."}
+			]
+		},
+		{
+			"id": "anxiety",
+			"name": "anxiety",
+			"kind": "mental",
+			"min_age": 10,
+			"chance": 0.006,
+			"attr": "willpower",
+			"mood": true,
+			"happiness": -5,
+			"recover": 0.15,
+			"onset": "My heart races for no reason. A doctor called it anxiety, which made me anxious.",
+			"treatments": [
+				{"id": "therapy", "name": "Therapy", "cost": 2000, "success": 0.55, "result": "cure", "attr": "willpower",
+					"success_text": "Therapy taught me to breathe. I didn't know I'd been doing it wrong.",
+					"fail_text": "I spent every session worrying about whether I was doing therapy right."},
+				{"id": "meds", "name": "Anxiety medication", "cost": 500, "success": 0.8, "result": "manage", "basic": true,
+					"success_text": "The pills turned my inner alarm from 'fire' to 'mild drizzle'.",
+					"fail_text": "The pills made me drowsy and anxious, a new and exciting combination."}
+			]
+		},
+		{
+			"id": "burnout",
+			"name": "burnout",
+			"kind": "mental",
+			"min_age": 18,
+			"chance": 0.0,
+			"happiness": -6,
+			"health": -2,
+			"recover": 0.35,
+			"onset": "I'm burned out. I stared at my inbox for an hour and it stared back.",
+			"treatments": [
+				{"id": "vacation", "name": "A long vacation", "cost": 3000, "success": 0.8, "result": "cure",
+					"success_text": "Three weeks somewhere without Wi-Fi. I remember who I am now.",
+					"fail_text": "I checked my work email from the beach. The vacation never stood a chance."},
+				{"id": "therapy", "name": "Therapy", "cost": 2000, "success": 0.6, "result": "cure", "attr": "willpower",
+					"success_text": "My therapist taught me the word 'no'. I use it constantly now.",
+					"fail_text": "I rescheduled therapy four times because of work, which says it all."}
+			]
+		},
+		{
+			"id": "alcohol",
+			"name": "a drinking problem",
+			"kind": "addiction",
+			"min_age": 18,
+			"chance": 0.002,
+			"attr": "willpower",
+			"mood": true,
+			"health": -4,
+			"happiness": -2,
+			"money": -1500,
+			"recover": 0.03,
+			"fatal": 0.005,
+			"death": "liver failure",
+			"onset": "I drink more than I'd admit to a doctor. So I have a drinking problem.",
+			"treatments": [
+				{"id": "rehab", "name": "Rehab", "cost": 15000, "success": 0.6, "result": "cure", "attr": "willpower",
+					"success_text": "Rehab worked. I'm sober, and I have a lot of feelings about it.",
+					"fail_text": "I left rehab early. The bar across the street was very convenient."},
+				{"id": "meetings", "name": "Support group meetings", "cost": 0, "success": 0.3, "result": "cure", "attr": "willpower", "basic": true,
+					"success_text": "One day at a time, in a church basement with bad coffee. I'm sober.",
+					"fail_text": "I went to a few meetings. Then I went to a few bars."}
+			]
+		},
+		{
+			"id": "nicotine",
+			"name": "a smoking habit",
+			"kind": "addiction",
+			"min_age": 14,
+			"chance": 0.002,
+			"attr": "willpower",
+			"health": -2,
+			"looks": -1,
+			"money": -1200,
+			"recover": 0.04,
+			"onset": "I smoke now. It started as 'just at parties' and now I'm the party.",
+			"treatments": [
+				{"id": "patches", "name": "Nicotine patches", "cost": 400, "success": 0.45, "result": "cure", "attr": "willpower", "basic": true,
+					"success_text": "The patches worked. I quit smoking and gained a deep hatred of everyone smoking.",
+					"fail_text": "I wore the patch and smoked anyway, to be thorough."},
+				{"id": "cold_turkey", "name": "Quit cold turkey", "cost": 0, "success": 0.2, "result": "cure", "attr": "willpower",
+					"success_text": "I quit cold turkey. I was unbearable for a month, but I quit.",
+					"fail_text": "I quit cold turkey for six hours. Personal best."}
+			]
+		},
+		{
+			"id": "gambling",
+			"name": "a gambling problem",
+			"kind": "addiction",
+			"min_age": 18,
+			"chance": 0.0,
+			"attr": "willpower",
+			"happiness": -3,
+			"money": -4000,
+			"recover": 0.04,
+			"onset": "I can't stop gambling. I'm due for a win. I've been due for a while.",
+			"treatments": [
+				{"id": "rehab", "name": "Gambling rehab", "cost": 10000, "success": 0.55, "result": "cure", "attr": "willpower",
+					"success_text": "Rehab broke the spell. I walked past a casino today and felt nothing.",
+					"fail_text": "I bet another patient I'd finish rehab. I lost."},
+				{"id": "meetings", "name": "Support group meetings", "cost": 0, "success": 0.3, "result": "cure", "attr": "willpower", "basic": true,
+					"success_text": "The meetings helped. I haven't placed a bet in months. I'd bet on that.",
+					"fail_text": "I started a betting pool on who'd relapse first. It was me."}
+			]
+		},
+		{
+			"id": "painkillers",
+			"name": "a painkiller addiction",
+			"kind": "addiction",
+			"min_age": 14,
+			"chance": 0.0,
+			"attr": "willpower",
+			"health": -5,
+			"happiness": -3,
+			"money": -2000,
+			"recover": 0.03,
+			"fatal": 0.01,
+			"death": "an overdose",
+			"onset": "I'm hooked on painkillers. The pain is gone; so is everything else.",
+			"treatments": [
+				{"id": "rehab", "name": "Rehab", "cost": 15000, "success": 0.55, "result": "cure", "attr": "willpower",
+					"success_text": "Rehab was the hardest month of my life. I'm clean.",
+					"fail_text": "I made it two weeks in rehab. Withdrawal made it feel like two years."},
+				{"id": "detox", "name": "Supervised detox", "cost": 2000, "success": 0.35, "result": "cure", "attr": "willpower", "basic": true,
+					"success_text": "The detox was hell, but I came out the other side clean.",
+					"fail_text": "I couldn't finish the detox. The pills won this round."}
+			]
+		}
+	]
+}

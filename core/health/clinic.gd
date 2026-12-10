@@ -1,0 +1,257 @@
+class_name Clinic
+extends RefCounted
+## Health activities: the doctor (checkups and treatments), the gym and diets, and cosmetic
+## surgery. Option ids start with "health:". Each action can be used once a year
+## (Health.used_this_year); a treatment once a year per ailment.
+
+const CHECKUP_COST := 150
+const GYM_COST := 600
+const WORKOUT_XP := 3.0
+const RUN_XP := 2.0
+## Cosmetic surgery: {"cost", "looks": [min, max], "botch" (chance), "botch_looks", "death"}.
+const SURGERY := {
+	"touch_up": {"cost": 4000, "looks": [4, 8], "botch": 0.08, "botch_looks": -8, "death": 0.0},
+	"makeover": {"cost": 20000, "looks": [10, 18], "botch": 0.12, "botch_looks": -12,
+			"death": 0.004},
+}
+const SURGERY_MIN_AGE := 18
+const FITNESS_MIN_AGE := 12
+
+
+## [{"id", "label"}] health activities available now.
+static func activities(state: GameState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if state.ailments == null:
+		return out
+	var age := state.player.age
+	var inside := state.legal.in_prison()
+	if inside:
+		out.append({"id": "doctor", "label": TextFormat.line("Prison infirmary")})
+		return out
+	if age >= 5 or not state.health.known().is_empty():
+		out.append({"id": "doctor", "label": TextFormat.line("Doctor")})
+	if age >= FITNESS_MIN_AGE:
+		out.append({"id": "fitness", "label": TextFormat.line("Gym and diet")})
+	if age >= SURGERY_MIN_AGE:
+		out.append({"id": "surgery", "label": TextFormat.line("Cosmetic surgery")})
+	return out
+
+
+static func is_activity(activity_id: String) -> bool:
+	return activity_id in ["doctor", "fitness", "surgery"]
+
+
+## [{"id", "label"}] options for one health activity.
+static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
+	var health := state.health
+	var out: Array[Dictionary] = []
+	match activity_id:
+		"doctor":
+			if "checkup" not in health.used_this_year:
+				out.append({"id": "health:checkup", "label": "%s (%s)" % [
+					TextFormat.line("Get a checkup"), _cost_text(state, CHECKUP_COST)]})
+			out.append_array(_treatment_options(state))
+		"fitness":
+			if "gym" not in health.used_this_year:
+				var gym_cost := GYM_COST if state.player.age >= 18 else 0
+				out.append({"id": "health:gym", "label": "%s (%s)" % [
+					TextFormat.line("Work out at the gym"), _cost_text(state, gym_cost, false)]})
+			if "run" not in health.used_this_year:
+				out.append({"id": "health:run", "label": TextFormat.line("Go running")})
+			if "diet" not in health.used_this_year:
+				out.append({"id": "health:diet",
+						"label": TextFormat.line("Eat healthy for a year")})
+		"surgery":
+			if "surgery" not in health.used_this_year:
+				for kind: String in SURGERY:
+					out.append({"id": "health:surgery:" + kind, "label": "%s (%s)" % [
+						_surgery_name(kind), _cost_text(state, int(SURGERY[kind]["cost"]), false)]})
+	return out
+
+
+static func prompt(state: GameState, activity_id: String) -> String:
+	match activity_id:
+		"doctor":
+			var known := state.health.known()
+			if known.is_empty():
+				return TextFormat.line(
+						"As far as I know, I'm healthy. A checkup would know better.")
+			var names := known.map(func(a: Dictionary) -> String:
+				var text := state.ailments.name_of(a["id"])
+				return text + TextFormat.line(" (managed)") if a["managed"] else text)
+			return TextFormat.line("My chart says: %s.") % ", ".join(names)
+		"fitness":
+			return TextFormat.line("My body is a temple. A temple with a sofa.")
+		"surgery":
+			return TextFormat.line(
+					"Looks: %d/100. A surgeon could change that, in either direction.") \
+					% state.player.get_stat("looks")
+	return ""
+
+
+static func do_option(state: GameState, option_id: String) -> String:
+	var parts := option_id.trim_prefix("health:").split(":")
+	match parts[0]:
+		"checkup":
+			return _checkup(state)
+		"treat":
+			return _treat(state, parts[1], parts[2])
+		"gym", "run", "diet":
+			return _fitness(state, parts[0])
+		"surgery":
+			return _surgery(state, parts[1])
+	push_error("Clinic: unknown option " + option_id)
+	return ""
+
+
+static func _treatment_options(state: GameState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var inside := state.legal.in_prison()
+	for a in state.health.known():
+		var id := String(a["id"])
+		if "treat:" + id in state.health.used_this_year:
+			continue
+		for t in state.ailments.treatments(id):
+			if inside and not bool(t.get("basic", false)):
+				continue
+			if a["managed"] and t.get("result") == "manage":
+				continue
+			var odds := roundi(Ailments.treatment_chance(state, t) * 100)
+			out.append({
+				"id": "health:treat:%s:%s" % [id, t["id"]],
+				"label": "%s: %s (%s, %d%%)" % [TextFormat.upper_first(state.ailments.name_of(id)),
+					TextFormat.line(String(t["name"])), _cost_text(state, int(t["cost"])), odds],
+			})
+	return out
+
+
+static func _cost_text(state: GameState, base: int, medical: bool = true) -> String:
+	var amount := Ailments.price(state, base) if medical else Countries.scale_money(state, base)
+	return TextFormat.line("free") if amount <= 0 else TextFormat.money(amount)
+
+
+# Charges the player; false (and nothing paid) when they can't afford it.
+static func _pay(state: GameState, amount: int) -> bool:
+	if amount > state.player.money:
+		return false
+	state.player.money -= amount
+	state.health.spent += amount
+	return true
+
+
+static func _checkup(state: GameState) -> String:
+	if not _pay(state, Ailments.price(state, CHECKUP_COST)):
+		return TextFormat.line("I can't afford a checkup. I'll just assume I'm fine.")
+	var health := state.health
+	health.used_this_year.append("checkup")
+	var found: Array[String] = []
+	for a in health.ailments:
+		if not a["known"]:
+			a["known"] = true
+			found.append(state.ailments.name_of(a["id"]))
+	if found.is_empty():
+		state.player.add_stat("happiness", 2)
+		return TextFormat.line("The doctor found nothing wrong. She seemed almost disappointed.")
+	state.player.add_stat("happiness", -6)
+	return TextFormat.line("The checkup found something: %s. Better now than later.") \
+			% ", ".join(found)
+
+
+static func _treat(state: GameState, id: String, treatment_id: String) -> String:
+	var ailments := state.ailments
+	var treatment := ailments.get_treatment(id, treatment_id)
+	var health := state.health
+	if treatment.is_empty() or not health.has(id):
+		push_error("Clinic: no treatment %s for %s" % [treatment_id, id])
+		return ""
+	if not _pay(state, Ailments.price(state, int(treatment.get("cost", 0)))):
+		return TextFormat.line("I can't afford that treatment. My wallet is also unwell.")
+	health.used_this_year.append("treat:" + id)
+	var risk: Dictionary = treatment.get("risk", {})
+	var hooked := false
+	if not risk.is_empty():
+		hooked = ailments.contract(state, String(risk["ailment"]), float(risk.get("chance", 0.0)))
+	var text := ""
+	if state.rng.chance(Ailments.treatment_chance(state, treatment)):
+		if treatment.get("result") == "cure":
+			ailments.cure(state, id)
+			if id not in health.cured:
+				health.cured.append(id)
+		else:
+			health.get_ailment(id)["managed"] = true
+		state.player.add_stat("happiness", 5)
+		text = TextFormat.line(String(treatment.get("success_text", "")))
+	else:
+		state.player.add_stat("happiness", -3)
+		text = TextFormat.line(String(treatment.get("fail_text", "")))
+	if hooked:
+		text += "\n" + TextFormat.line("I also like those pills a little too much now.")
+	return text
+
+
+static func _fitness(state: GameState, action: String) -> String:
+	var p := state.player
+	var health := state.health
+	var xp_mult := Bonuses.xp_multiplier(state.bonuses)
+	if action == "gym":
+		var cost := Countries.scale_money(state, GYM_COST) if p.age >= 18 else 0
+		if cost > p.money:
+			return TextFormat.line("I can't afford a gym membership. Push-ups are free, in theory.")
+		p.money -= cost
+	health.used_this_year.append(action)
+	match action:
+		"gym":
+			Attributes.add_xp(p, "strength", WORKOUT_XP * xp_mult)
+			Attributes.add_xp(p, "endurance", WORKOUT_XP * xp_mult)
+			p.add_stat("health", 2)
+			p.add_stat("looks", 1)
+			_worked_out(health, p.age)
+			return TextFormat.line("I lifted heavy things and put them back down, all year long.")
+		"run":
+			Attributes.add_xp(p, "endurance", RUN_XP * xp_mult)
+			Attributes.add_xp(p, "agility", RUN_XP * xp_mult)
+			p.add_stat("health", 1)
+			p.add_stat("happiness", 1)
+			_worked_out(health, p.age)
+			return TextFormat.line("I ran most mornings. My knees have filed a complaint.")
+	health.last_diet = p.age
+	p.add_stat("health", 2)
+	p.add_stat("looks", 1)
+	p.add_stat("happiness", -2)
+	return TextFormat.line(
+			"A year of vegetables. I've forgotten what joy tastes like, but I look great.")
+
+
+static func _worked_out(health: Health, age: int) -> void:
+	if health.last_workout != age:
+		health.workout_years += 1
+	health.last_workout = age
+
+
+static func _surgery(state: GameState, kind: String) -> String:
+	var def: Dictionary = SURGERY[kind]
+	var p := state.player
+	var cost := Countries.scale_money(state, int(def["cost"]))
+	if cost > p.money:
+		return TextFormat.line("The surgeon looked at my bank balance and suggested a hat.")
+	p.money -= cost
+	state.health.spent += cost
+	state.health.surgeries += 1
+	state.health.used_this_year.append("surgery")
+	if state.rng.chance(float(def["death"])):
+		p.alive = false
+		p.flags["death_cause"] = "a botched makeover"
+		return TextFormat.line("I never woke up from the anesthesia. I looked fantastic, though.")
+	if state.rng.chance(float(def["botch"])):
+		p.add_stat("looks", int(def["botch_looks"]))
+		p.add_stat("happiness", -10)
+		return TextFormat.line("The surgery went wrong. My face now looks permanently surprised.")
+	var range_value: Array = def["looks"]
+	p.add_stat("looks", state.rng.randi_range(int(range_value[0]), int(range_value[1])))
+	p.add_stat("happiness", 6)
+	return TextFormat.line("The swelling went down and a better-looking me came out.")
+
+
+static func _surgery_name(kind: String) -> String:
+	return TextFormat.line("Minor touch-up") if kind == "touch_up" \
+			else TextFormat.line("Full makeover")

@@ -253,6 +253,61 @@ func crimes_done() -> int:
 	return _state.legal.crimes_done
 
 
+## True while the player has the ailment (ailments.json id), diagnosed or not.
+func has_ailment(id: String) -> bool:
+	return _state.health.has(id)
+
+
+## True if the player has had the ailment at any point in this life.
+func had_ailment(id: String) -> bool:
+	return id in _state.health.history
+
+
+## Different ailments had in this life (a second flu doesn't count twice).
+func ailments_had() -> int:
+	return _state.health.history.size()
+
+
+## Current ailments, diagnosed or not.
+func ailment_count() -> int:
+	return _state.health.ailments.size()
+
+
+## True while the player has any addiction.
+func addicted() -> bool:
+	if _state.ailments == null:
+		return false
+	return _state.health.ailments.any(
+			func(a: Dictionary) -> bool: return _state.ailments.is_addiction(a["id"]))
+
+
+## True if a treatment ever cured this ailment in this life.
+func cured(id: String) -> bool:
+	return id in _state.health.cured
+
+
+## Longest current sober streak after a cured addiction; 0 without one.
+func sober_years() -> int:
+	var best := 0
+	for id: String in _state.health.sober:
+		best = maxi(best, int(_state.health.sober[id]))
+	return best
+
+
+## Years with at least one workout in this life.
+func workout_years() -> int:
+	return _state.health.workout_years
+
+
+## Worked out this year or last year.
+func fit() -> bool:
+	return _state.health.fit(_state.player.age)
+
+
+func surgeries() -> int:
+	return _state.health.surgeries
+
+
 ## 1 for a family's first life, 2 for its first heir…
 func generation() -> int:
 	return _state.dynasty.generation

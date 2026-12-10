@@ -1,0 +1,977 @@
+{
+	"events": [
+		{
+			"id": "health_first_cigarette",
+			"when": "age >= 14 and age <= 30 and not has_ailment('nicotine') and not cured('nicotine')",
+			"weight": 5,
+			"cooldown": 6,
+			"text": "Someone behind the gym offers me a cigarette. Apparently this is how cool people breathe.",
+			"choices": [
+				{
+					"label": "Try one",
+					"check": {
+						"attr": "willpower",
+						"dc": 35
+					},
+					"success": {
+						"text": "I coughed for ten minutes and decided cool people are idiots.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -1
+							}
+						]
+					},
+					"fail": {
+						"text": "I coughed, then I asked for another one. That's how it starts.",
+						"effects": [
+							{
+								"ailment": "nicotine",
+								"chance": 0.5
+							},
+							{
+								"stat": "happiness",
+								"add": 2
+							}
+						]
+					}
+				},
+				{
+					"label": "No thanks",
+					"text": "I said no. They called me a nerd. Nerds live longer.",
+					"effects": [
+						{
+							"stat": "health",
+							"add": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_another_round",
+			"when": "can_drink() and age <= 65 and not has_ailment('alcohol')",
+			"weight": 6,
+			"cooldown": 3,
+			"text": "It's 1 a.m. and the bar is starting to feel like family. Someone yells 'one more round!'",
+			"choices": [
+				{
+					"label": "One more round",
+					"text": "I closed the bar. The bar knows my name now, which seems bad.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 3
+						},
+						{
+							"stat": "health",
+							"add": -2
+						},
+						{
+							"ailment": "alcohol",
+							"chance": 0.08
+						}
+					]
+				},
+				{
+					"label": "Go home",
+					"text": "I went home and drank water like a responsible ghost.",
+					"effects": [
+						{
+							"stat": "health",
+							"add": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_casino_night",
+			"when": "age >= 18 and law('gambling') and not has_ailment('gambling') and money >= 500",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "A casino opened downtown. The carpet is designed to keep me from finding the exit.",
+			"choices": [
+				{
+					"label": "Play a few hands",
+					"chance": 0.4,
+					"success": {
+						"text": "I won $2,000! I'm basically a professional now.",
+						"effects": [
+							{
+								"money": 2000
+							},
+							{
+								"stat": "happiness",
+								"add": 6
+							},
+							{
+								"ailment": "gambling",
+								"chance": 0.15
+							}
+						]
+					},
+					"fail": {
+						"text": "I lost $500 and then spent an hour trying to win it back.",
+						"effects": [
+							{
+								"money": -500
+							},
+							{
+								"stat": "happiness",
+								"add": -3
+							},
+							{
+								"ailment": "gambling",
+								"chance": 0.1
+							}
+						]
+					}
+				},
+				{
+					"label": "Just look at the carpet",
+					"text": "Honestly, it's a great carpet.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "health_drinking_wakeup",
+			"when": "has_ailment('alcohol')",
+			"cooldown": 4,
+			"text": "I woke up on a stranger's lawn wearing one shoe. The shoe isn't mine either.",
+			"choices": [
+				{
+					"label": "Pour every bottle down the sink",
+					"check": {
+						"attr": "willpower",
+						"dc": 65
+					},
+					"success": {
+						"text": "I poured it all out and haven't touched a drop since. The sink is thriving.",
+						"effects": [
+							{
+								"cure": "alcohol"
+							},
+							{
+								"stat": "happiness",
+								"add": 5
+							}
+						]
+					},
+					"fail": {
+						"text": "I poured out half. The other half was 'for emergencies'. Everything is an emergency.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -3
+							}
+						]
+					}
+				},
+				{
+					"label": "Find the other shoe",
+					"text": "I found it at the bar. I stayed for one drink, then several.",
+					"effects": [
+						{
+							"stat": "health",
+							"add": -3
+						},
+						{
+							"money": -100
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_smokers_cough",
+			"when": "has_ailment('nicotine') and age >= 30",
+			"cooldown": 5,
+			"text": "My morning cough has a morning cough. The dog leaves the room when I wake up.",
+			"choices": [
+				{
+					"label": "Quit for real this time",
+					"check": {
+						"attr": "willpower",
+						"dc": 60
+					},
+					"success": {
+						"text": "I quit. Food tastes amazing again, which is a new problem.",
+						"effects": [
+							{
+								"cure": "nicotine"
+							},
+							{
+								"stat": "health",
+								"add": 3
+							}
+						]
+					},
+					"fail": {
+						"text": "I quit for nine days. Day ten had a lot of stress in it.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -2
+							}
+						]
+					}
+				},
+				{
+					"label": "Light up and think about it",
+					"text": "I thought about it. The cigarette won the argument.",
+					"effects": [
+						{
+							"stat": "health",
+							"add": -3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_loan_shark",
+			"when": "has_ailment('gambling') and age >= 18",
+			"cooldown": 4,
+			"text": "A man named Knuckles says I owe his employer money. He seems to know where I live, because he's in my kitchen.",
+			"choices": [
+				{
+					"label": "Pay him off",
+					"text": "I paid. Knuckles left a business card. Who prints those?",
+					"effects": [
+						{
+							"money": -3000
+						},
+						{
+							"stat": "happiness",
+							"add": -4
+						}
+					]
+				},
+				{
+					"label": "Double or nothing on one coin flip",
+					"chance": 0.5,
+					"success": {
+						"text": "Heads. Knuckles shook my hand and left. I've never felt more alive or more stupid.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 6
+							}
+						]
+					},
+					"fail": {
+						"text": "Tails. Knuckles took my car keys and my dignity.",
+						"effects": [
+							{
+								"money": -6000
+							},
+							{
+								"stat": "health",
+								"add": -5
+							},
+							{
+								"stat": "happiness",
+								"add": -6
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "health_pill_shopping",
+			"when": "has_ailment('painkillers')",
+			"cooldown": 3,
+			"text": "My prescription ran out. The pharmacist is looking at me like she's read my file, because she has.",
+			"choices": [
+				{
+					"label": "Find a new doctor who'll write one",
+					"text": "Doctor number four wrote it without looking up. I hate how relieved I am.",
+					"effects": [
+						{
+							"money": -400
+						},
+						{
+							"stat": "health",
+							"add": -3
+						}
+					]
+				},
+				{
+					"label": "Ride out the withdrawal",
+					"check": {
+						"attr": "willpower",
+						"dc": 65
+					},
+					"success": {
+						"text": "A week of shaking and sweating, and then it was over. I'm clean.",
+						"effects": [
+							{
+								"cure": "painkillers"
+							},
+							{
+								"stat": "health",
+								"add": -3
+							},
+							{
+								"stat": "happiness",
+								"add": 4
+							}
+						]
+					},
+					"fail": {
+						"text": "I lasted three days and then called doctor number four anyway.",
+						"effects": [
+							{
+								"stat": "health",
+								"add": -4
+							},
+							{
+								"stat": "happiness",
+								"add": -4
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "health_pickup_game",
+			"when": "age >= 12 and age <= 45 and not has_ailment('broken_bone')",
+			"weight": 5,
+			"cooldown": 4,
+			"text": "The neighborhood pickup game needs one more player and nobody is checking skill levels.",
+			"choices": [
+				{
+					"label": "Play hard",
+					"check": {
+						"attr": "agility",
+						"dc": 45
+					},
+					"success": {
+						"text": "I scored the winning point and ran a victory lap nobody asked for.",
+						"effects": [
+							{
+								"xp": "agility",
+								"amount": 2
+							},
+							{
+								"stat": "happiness",
+								"add": 4
+							}
+						]
+					},
+					"fail": {
+						"text": "I went up for the ball and came down at a new angle.",
+						"effects": [
+							{
+								"ailment": "broken_bone"
+							}
+						]
+					}
+				},
+				{
+					"label": "Play goalie and mostly stand",
+					"text": "I stood with great intensity. We lost.",
+					"effects": [
+						{
+							"stat": "health",
+							"add": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_ski_trip",
+			"when": "age >= 16 and age <= 65 and money >= 2000 and not has_ailment('broken_bone')",
+			"cooldown": 6,
+			"text": "Friends invite me on a ski trip. I've skied once, if a toboggan counts.",
+			"choices": [
+				{
+					"label": "Take the black run",
+					"check": {
+						"attr": "agility",
+						"dc": 55
+					},
+					"success": {
+						"text": "I made it down! I said 'gnarly' unironically at dinner.",
+						"effects": [
+							{
+								"money": -1500
+							},
+							{
+								"stat": "happiness",
+								"add": 8
+							},
+							{
+								"xp": "agility",
+								"amount": 2
+							}
+						]
+					},
+					"fail": {
+						"text": "I took the black run and then a helicopter.",
+						"effects": [
+							{
+								"money": -1500
+							},
+							{
+								"ailment": "broken_bone"
+							},
+							{
+								"stat": "happiness",
+								"add": -3
+							}
+						]
+					}
+				},
+				{
+					"label": "Stay in the lodge",
+					"text": "Hot chocolate by the fire. I'm the real winner of this trip.",
+					"effects": [
+						{
+							"money": -1000
+						},
+						{
+							"stat": "happiness",
+							"add": 4
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_moving_day",
+			"when": "age >= 25 and relation_count('friend') >= 1 and not has_ailment('back_injury')",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "A friend is moving and has offered pizza in exchange for my spine.",
+			"choices": [
+				{
+					"label": "Lift the couch",
+					"check": {
+						"attr": "strength",
+						"dc": 45
+					},
+					"success": {
+						"text": "We got the couch up three flights. I've earned this pizza and a nap.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 3
+							},
+							{
+								"xp": "strength",
+								"amount": 1
+							}
+						]
+					},
+					"fail": {
+						"text": "The couch made it. My back did not.",
+						"effects": [
+							{
+								"ailment": "back_injury"
+							}
+						]
+					}
+				},
+				{
+					"label": "Carry the lamps",
+					"text": "I carried every lamp with great care. Nobody was impressed.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "health_crunch_time",
+			"when": "has_job() and age >= 21 and not has_ailment('burnout')",
+			"weight": 6,
+			"cooldown": 4,
+			"text": "Work wants me on a 70-hour week 'just until the launch'. The launch has been next month for a year.",
+			"choices": [
+				{
+					"label": "Push through",
+					"text": "I pushed through. My boss loves me; I no longer love anything.",
+					"effects": [
+						{
+							"performance": 10
+						},
+						{
+							"stat": "happiness",
+							"add": -4
+						},
+						{
+							"ailment": "burnout",
+							"chance": 0.5
+						}
+					]
+				},
+				{
+					"label": "Leave at five",
+					"text": "I left at five every day. My boss now says my name with a sigh.",
+					"effects": [
+						{
+							"performance": -6
+						},
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_flu_shot",
+			"when": "age >= 5 and not has_ailment('flu')",
+			"weight": 6,
+			"cooldown": 3,
+			"text": "A pharmacy offers free flu shots, with a lollipop if I don't cry.",
+			"choices": [
+				{
+					"label": "Get the shot",
+					"text": "I didn't cry. I took two lollipops anyway.",
+					"effects": [
+						{
+							"stat": "health",
+							"add": 1
+						}
+					]
+				},
+				{
+					"label": "Skip it",
+					"chance": 0.5,
+					"success": {
+						"text": "I skipped it and was fine. I'm invincible, scientifically.",
+						"effects": []
+					},
+					"fail": {
+						"text": "I skipped it and the flu found me within a week.",
+						"effects": [
+							{
+								"ailment": "flu"
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "health_marathon",
+			"when": "fit() and age >= 18 and age <= 65",
+			"cooldown": 5,
+			"text": "I've been training, and now there's a marathon. It's 42 kilometers, which seems excessive.",
+			"choices": [
+				{
+					"label": "Run it",
+					"check": {
+						"attr": "endurance",
+						"dc": 50
+					},
+					"success": {
+						"text": "I finished! I'll be mentioning this at every party for the rest of my life.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 8
+							},
+							{
+								"stat": "health",
+								"add": 2
+							},
+							{
+								"xp": "endurance",
+								"amount": 3
+							}
+						]
+					},
+					"fail": {
+						"text": "I hit the wall at kilometer 30. The wall won.",
+						"effects": [
+							{
+								"stat": "health",
+								"add": -3
+							},
+							{
+								"stat": "happiness",
+								"add": -2
+							}
+						]
+					}
+				},
+				{
+					"label": "Cheer from the sidelines",
+					"text": "I held up a sign that said 'Run like there's free pizza'. Morale improved.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_wellness_retreat",
+			"when": "age >= 25 and money >= 8000",
+			"weight": 4,
+			"cooldown": 8,
+			"text": "A wellness retreat promises to 'realign my energies' for $4,000. The brochure is printed on bamboo.",
+			"choices": [
+				{
+					"label": "Book it",
+					"text": "I meditated, ate kale and screamed into a forest. I do feel better, and poorer.",
+					"effects": [
+						{
+							"money": -4000
+						},
+						{
+							"stat": "happiness",
+							"add": 6
+						},
+						{
+							"stat": "health",
+							"add": 2
+						}
+					]
+				},
+				{
+					"label": "Scream into my own forest",
+					"text": "I screamed in the park for free. A dog joined in.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_open_up",
+			"when": "has_ailment('depression') or has_ailment('anxiety')",
+			"weight": 6,
+			"cooldown": 3,
+			"text": "An old friend asks how I'm really doing, and looks like they actually want to know.",
+			"choices": [
+				{
+					"label": "Tell the truth",
+					"text": "I told them everything. They listened. I'd forgotten that was an option.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 6
+						}
+					]
+				},
+				{
+					"label": "'Fine, you?'",
+					"text": "I said I was fine. We talked about the weather for forty minutes.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_charity_run",
+			"when": "cured('cancer')",
+			"once": true,
+			"text": "The hospital asked survivors to lead its charity run. I'm a survivor. I'm leading something.",
+			"choices": [
+				{
+					"label": "Lead the run",
+					"text": "I crossed the finish line in the middle of a crowd of strangers who cheered for me.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 10
+						},
+						{
+							"stat": "health",
+							"add": 1
+						}
+					]
+				},
+				{
+					"label": "Hand out water",
+					"text": "I handed out 400 cups of water and told everyone they were doing great.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 6
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_sober_party",
+			"when": "(cured('alcohol') or cured('painkillers')) and sober_years() >= 1 and not addicted()",
+			"cooldown": 4,
+			"text": "My old crowd is throwing a party. 'You can just have one,' they say. They always say that.",
+			"choices": [
+				{
+					"label": "Go, and stick to soda",
+					"check": {
+						"attr": "willpower",
+						"dc": 50
+					},
+					"success": {
+						"text": "I drank six sodas and danced. I remember all of it, which is a first.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 4
+							}
+						]
+					},
+					"fail": {
+						"text": "I had one. Then I had the rest.",
+						"effects": [
+							{
+								"ailment": "alcohol"
+							},
+							{
+								"stat": "happiness",
+								"add": -6
+							}
+						]
+					}
+				},
+				{
+					"label": "Stay home",
+					"text": "I stayed home and called my sponsor. We talked about birds for an hour.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_symptom_search",
+			"when": "age >= 13",
+			"weight": 5,
+			"cooldown": 6,
+			"text": "I have a weird rash. The internet is open in front of me.",
+			"choices": [
+				{
+					"label": "Search my symptoms",
+					"text": "According to the internet I have eleven rare diseases and a curse.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -4
+						}
+					]
+				},
+				{
+					"label": "See a real doctor",
+					"text": "The doctor said it was a rash and charged me for saying so.",
+					"effects": [
+						{
+							"money": -100
+						},
+						{
+							"stat": "happiness",
+							"add": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_slippery_floor",
+			"when": "age >= 70 and not has_ailment('broken_bone')",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "Somebody mopped the kitchen floor and told nobody. The floor is a trap.",
+			"choices": [
+				{
+					"label": "Walk across it carefully",
+					"check": {
+						"attr": "agility",
+						"dc": 40
+					},
+					"success": {
+						"text": "I crossed like a figure skater. Nobody saw. Nobody ever sees.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 2
+							}
+						]
+					},
+					"fail": {
+						"text": "I went down like a sack of potatoes. A sack with a hip.",
+						"effects": [
+							{
+								"ailment": "broken_bone"
+							},
+							{
+								"stat": "health",
+								"add": -3
+							}
+						]
+					}
+				},
+				{
+					"label": "Wait for it to dry",
+					"text": "I waited twenty minutes. Life is long, and also floors dry.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "health_chickenpox",
+			"when": "age >= 3 and age <= 10",
+			"weight": 4,
+			"once": true,
+			"text": "I got chickenpox. I'm covered in spots and forbidden to scratch any of them.",
+			"effects": [
+				{
+					"stat": "health",
+					"add": -2
+				},
+				{
+					"stat": "happiness",
+					"add": -3
+				}
+			]
+		},
+		{
+			"id": "health_juice_cleanse",
+			"when": "age >= 18 and age <= 65",
+			"weight": 4,
+			"cooldown": 8,
+			"text": "A coworker swears by a seven-day juice cleanse. She has never looked hungrier.",
+			"choices": [
+				{
+					"label": "Try the cleanse",
+					"check": {
+						"attr": "willpower",
+						"dc": 50
+					},
+					"success": {
+						"text": "Seven days of juice. I lost three pounds and the will to live, then found both again.",
+						"effects": [
+							{
+								"stat": "looks",
+								"add": 1
+							},
+							{
+								"stat": "happiness",
+								"add": -3
+							},
+							{
+								"money": -150
+							}
+						]
+					},
+					"fail": {
+						"text": "I made it to lunch on day one and then ate a whole pizza.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 2
+							},
+							{
+								"money": -150
+							}
+						]
+					}
+				},
+				{
+					"label": "Eat a sandwich at her",
+					"text": "I ate a sandwich at her. Nobody won.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "health_energy_drinks",
+			"when": "in_school() and age >= 14 and age <= 25",
+			"weight": 5,
+			"cooldown": 3,
+			"text": "Exams are coming. A classmate is selling energy drinks with a lightning bolt and a lawsuit on the can.",
+			"choices": [
+				{
+					"label": "Drink three a night",
+					"text": "I studied for 30 hours straight and could hear colors.",
+					"effects": [
+						{
+							"grades": 6
+						},
+						{
+							"stat": "health",
+							"add": -4
+						},
+						{
+							"ailment": "anxiety",
+							"chance": 0.2
+						}
+					]
+				},
+				{
+					"label": "Sleep like a normal person",
+					"text": "I slept. My brain thanked me on exam day.",
+					"effects": [
+						{
+							"grades": 2
+						},
+						{
+							"stat": "health",
+							"add": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "health_gym_supplements",
+			"when": "fit() and age >= 16 and age <= 50",
+			"weight": 4,
+			"cooldown": 5,
+			"text": "A huge man at the gym offers me 'vitamins' from an unlabeled bag. His neck is wider than his head.",
+			"choices": [
+				{
+					"label": "Take the vitamins",
+					"text": "My muscles grew. So did my temper and some places I won't mention.",
+					"effects": [
+						{
+							"xp": "strength",
+							"amount": 4
+						},
+						{
+							"stat": "looks",
+							"add": 2
+						},
+						{
+							"stat": "health",
+							"add": -6
+						}
+					]
+				},
+				{
+					"label": "Stick to protein shakes",
+					"text": "I stuck to shakes. They taste like a chalk-flavored milkshake, but legal.",
+					"effects": [
+						{
+							"xp": "strength",
+							"amount": 1
+						}
+					]
+				}
+			]
+		}
+	]
+}

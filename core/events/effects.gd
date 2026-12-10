@@ -19,13 +19,15 @@ extends RefCounted
 ## Credit score: {"credit": -40} (kept within 300–850)
 ## Crime: {"heat": 10} (0–100)   {"arrest": true} (for the worst unsolved crime, if any)
 ## Prison only: {"behavior": -10}   {"prison_time": 1} (years added)   {"gang": true/false}
+## Health (ailments.json ids): {"ailment": "flu"} (optional "chance": 0–1, resisted by the
+##   ailment's attribute, e.g. Willpower for addictions)   {"cure": "flu"}
 
 const KINDS: PackedStringArray = [
 	"stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die",
 	"closeness", "set_kind", "divorce", "target_dies",
 	"grades", "performance", "fired", "debt",
 	"home_condition", "car_condition", "investments", "credit", "lose_car",
-	"heat", "arrest", "behavior", "prison_time", "gang",
+	"heat", "arrest", "behavior", "prison_time", "gang", "ailment", "cure",
 ]
 const TARGET_KINDS: PackedStringArray = ["closeness", "set_kind", "divorce", "target_dies"]
 const SCHOOL_KINDS: PackedStringArray = ["grades"]
@@ -140,6 +142,12 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 				legal.sentence = maxi(1, legal.sentence + years)
 		"gang":
 			state.legal.gang = bool(effect["gang"])
+		"ailment":
+			if state.ailments != null:
+				state.ailments.contract(state, effect["ailment"], float(effect.get("chance", 1.0)))
+		"cure":
+			if state.ailments != null:
+				state.ailments.cure(state, effect["cure"])
 		_:
 			push_error("Effects: unknown effect %s" % effect)
 
@@ -174,6 +182,12 @@ static func validate(effect: Dictionary) -> String:
 		"gang":
 			if typeof(effect["gang"]) != TYPE_BOOL:
 				return "gang must be true or false"
+		"ailment", "cure":
+			if typeof(effect[kind]) != TYPE_STRING:
+				return "%s must be an ailment id" % kind
+			var chance := float(effect.get("chance", 1.0))
+			if chance <= 0.0 or chance > 1.0:
+				return "chance must be above 0 and at most 1"
 		"fired", "lose_car", "arrest":
 			if typeof(effect[kind]) != TYPE_BOOL or not effect[kind]:
 				return "%s must be true" % kind

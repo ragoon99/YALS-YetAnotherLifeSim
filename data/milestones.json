@@ -269,6 +269,25 @@
 			"description": "Reach a $10M net worth after 5+ years of prison sentences. Your memoir is a bestseller."},
 		{"id": "spry", "name": "Spry", "tier": "gold", "reward": 8, "check": "death",
 			"when": "age >= 88 and attrs_at_least(50) >= 3",
-			"description": "Die at 88 or older with three attributes at 50+. You did push-ups at the party."}
+			"description": "Die at 88 or older with three attributes at 50+. You did push-ups at the party."},
+		{"id": "survivor", "name": "Survivor", "tier": "bronze", "reward": 2, "check": "year",
+			"when": "cured('cancer')",
+			"description": "Beat cancer. You ring the bell at every hospital you pass now."},
+		{"id": "one_day_at_a_time", "name": "One Day at a Time", "tier": "bronze", "reward": 2, "check": "year",
+			"when": "sober_years() >= 10",
+			"description": "Stay sober for 10 years after beating an addiction."},
+		{"id": "iron_constitution", "name": "Iron Constitution", "tier": "gold", "reward": 8, "check": "death",
+			"when": "age >= 80 and ailments_had() <= 3",
+			"description": "Die at 80 or older having had three or fewer kinds of ailment. Germs were scared of you."},
+		{"id": "lifer_lifter", "name": "Lifelong Lifter", "check": "year",
+			"ranks": [
+				{"tier": "bronze", "reward": 2, "when": "workout_years() >= 20"},
+				{"tier": "silver", "reward": 4, "when": "workout_years() >= 40"}
+			],
+			"description": "Work out in many different years (Gym and diet). Leg day is every day."},
+		{"id": "new_face", "name": "???", "tier": "bronze", "reward": 1, "check": "year", "hidden": true,
+			"reveal_name": "New Face", "hint": "Mirror, mirror, on the operating table.",
+			"when": "surgeries() >= 3",
+			"description": "Have cosmetic surgery three times. Your passport photo no longer matches."}
 	]
 }
