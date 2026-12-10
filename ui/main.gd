@@ -14,6 +14,7 @@ const ORIGIN_PICKER := preload("res://ui/origin_picker.tscn")
 const FAMILY_TREE := preload("res://ui/family_tree.tscn")
 const MINIGAMES := {
 	"quiz": preload("res://ui/minigames/quiz_screen.tscn"),
+	"date": preload("res://ui/minigames/date_screen.tscn"),
 }
 
 var _screen: Control
@@ -177,6 +178,9 @@ func _on_choice(index: int) -> void:
 		PopupMode.ACTIVITY:
 			if index >= _options.size():  # "Cancel"
 				_life.hide_modal()
+				return
+			if Minigames.is_minigame(_options[index]["id"]):
+				_start_minigame(_options[index]["id"])
 				return
 			var text := GameManager.do_activity(_options[index]["id"])
 			_refresh()

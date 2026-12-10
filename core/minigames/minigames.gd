@@ -28,8 +28,11 @@ static func context_of(option_id: String) -> String:
 
 
 ## What the minigame screen needs to start: {"kind", "title", ...kind-specific data}.
-static func setup(state: GameState, option_id: String) -> Dictionary:
+## Pass the same dictionary back to finish().
+static func setup(state: GameState, option_id: String, people: People = null) -> Dictionary:
 	match kind_of(option_id):
+		"date":
+			return _date_setup(state, people, context_of(option_id))
 		"quiz":
 			var questions := state.quiz_data if state.quiz_data != null else Quiz.new()
 			var quiz := questions.build(state)
@@ -41,11 +44,13 @@ static func setup(state: GameState, option_id: String) -> Dictionary:
 	return {}
 
 
-## Applies a finished minigame. result is what the screen reported (e.g. {"score": 4}).
-## Returns the text for the feed.
-static func finish(state: GameState, careers: Careers, option_id: String,
+## Applies a finished minigame. data is setup()'s result; result is what the screen
+## reported (e.g. {"score": 4}). Returns the text for the feed.
+static func finish(state: GameState, careers: Careers, option_id: String, data: Dictionary,
 		result: Dictionary) -> String:
 	match kind_of(option_id):
+		"date":
+			return _date_finish(state, data, result.get("picks", []))
 		"quiz":
 			var score := clampi(int(result.get("score", 0)), 0, Quiz.QUESTIONS)
 			if context_of(option_id) == "entrance":
@@ -65,6 +70,35 @@ static func entrance_bonus(state: GameState) -> float:
 
 static func took_entrance_exam(state: GameState) -> bool:
 	return state.applications.any(func(a: String) -> bool: return a.begins_with("exam:"))
+
+
+## Date chat: each line carries its hidden "feeling" and "reaction" so the screen can react.
+static func _date_setup(state: GameState, people: People, gender: String) -> Dictionary:
+	var dating := state.dating_data
+	var person := Activities.make_date(state, people, gender)
+	var data := dating.build(state, person)
+	var rounds: Array = data["rounds"]
+	for i in rounds.size():
+		var options: Array = rounds[i]["lines"]
+		for line: Dictionary in options:
+			line["feeling"] = Dating.feeling(data["personality"], line["style"])
+			line["shift"] = Dating.SHIFT[line["feeling"]]
+			line["reaction"] = dating.reaction(line["feeling"], i)
+	data["kind"] = "date"
+	data["title"] = TextFormat.line("Date with %s, %d") % [person.first_name, person.age]
+	data["success"] = Dating.SUCCESS
+	return data
+
+
+static func _date_finish(state: GameState, data: Dictionary, picks: Array) -> String:
+	var interest := Dating.interest_after(data, picks)
+	var person: LifeCharacter = data["person"]
+	Attributes.add_xp(state.player, "charisma", Bonuses.xp_multiplier(state.bonuses))
+	if interest < Dating.SUCCESS:
+		state.player.add_stat("happiness", -4)
+		return TextFormat.line("%s said it was nice meeting me. It was not nice meeting me.") \
+				% person.first_name
+	return Activities.start_dating(state, person, (interest - Dating.SUCCESS) / 4)
 
 
 static func _practice_exam(state: GameState, careers: Careers, score: int) -> String:

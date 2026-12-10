@@ -71,6 +71,8 @@ var hobby_data: Hobbies = null
 var social_data: Social = null
 ## Exam quiz questions. Runtime only, not saved.
 var quiz_data: Quiz = null
+## Dating chat personalities and lines. Runtime only, not saved.
+var dating_data: Dating = null
 
 
 static func new_life(seed_value: int, birth_year: int) -> GameState:

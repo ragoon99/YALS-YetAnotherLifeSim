@@ -51,10 +51,16 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 		"meet":
 			return [{"id": "meet", "label": TextFormat.line("Strike up a conversation")}]
 		"date":
-			return [
+			var dates: Array[Dictionary] = [
 				{"id": "date_male", "label": TextFormat.line("Date a man")},
 				{"id": "date_female", "label": TextFormat.line("Date a woman")},
 			]
+			if state.dating_data != null and state.dating_data.is_ready():
+				dates.append({"id": "minigame:date:male",
+						"label": TextFormat.line("Chat up a man (play)")})
+				dates.append({"id": "minigame:date:female",
+						"label": TextFormat.line("Chat up a woman (play)")})
+			return dates
 		"adopt":
 			if Family.can_adopt(state):
 				return [{"id": "adopt", "label": TextFormat.line("Start the adoption")}]
@@ -156,19 +162,25 @@ static func _meet(state: GameState, people: People) -> String:
 ## creates an affair.
 static func _date(state: GameState, people: People, gender: String) -> String:
 	var p := state.player
-	var appeal := (p.get_attr("charisma") + p.get_stat("looks")) / 2 \
-			+ state.fame.level() / FAME_DATE_DIVISOR
-	if state.legal.has_record():
-		appeal -= RECORD_DATE_PENALTY
-	if not state.rng.chance(Attributes.check_chance(appeal, DATE_CHECK_DC)):
+	if not state.rng.chance(Attributes.check_chance(Dating.appeal(state), DATE_CHECK_DC)):
 		p.add_stat("happiness", -4)
 		return TextFormat.line("My date left during the appetizers. Rude, but efficient.")
-	var age := maxi(16, p.age + state.rng.randi_range(-4, 4))
-	var date := people.make(state, gender, age)
+	return start_dating(state, make_date(state, people, gender), 0)
+
+
+## Someone the player's age, give or take a few years.
+static func make_date(state: GameState, people: People, gender: String) -> LifeCharacter:
+	var age := maxi(16, state.player.age + state.rng.randi_range(-4, 4))
+	return people.make(state, gender, age)
+
+
+## A date that went well: a new partner, or an affair when already committed.
+static func start_dating(state: GameState, date: LifeCharacter, closeness_bonus: int) -> String:
+	var p := state.player
 	var committed := not state.living(["partner", "spouse"]).is_empty()
 	var kind := "affair" if committed else "partner"
-	var closeness := state.rng.randi_range(40, 55) + _impression(state)
-	state.add_relation(Relationship.create(date, kind, closeness, p.age))
+	var closeness := state.rng.randi_range(40, 55) + _impression(state) + closeness_bonus
+	state.add_relation(Relationship.create(date, kind, mini(closeness, 100), p.age))
 	p.add_stat("happiness", 6)
 	if committed:
 		return TextFormat.line("I started seeing %s behind my partner's back. What could go wrong?") % date.first_name

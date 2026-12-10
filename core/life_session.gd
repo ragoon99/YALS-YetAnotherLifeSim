@@ -17,6 +17,9 @@ var pet_data: Pets
 var hobby_data: Hobbies
 var social_data: Social
 var time := TimeService.new()
+# The minigame being played: its option id and Minigames.setup() data (runtime only).
+var _minigame_id := ""
+var _minigame: Dictionary = {}
 ## Weight for 0, 1, 2, 3… events per year.
 var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 
@@ -189,12 +192,19 @@ func do_work_option(option_id: String) -> String:
 
 ## See Minigames.setup. option_id comes from work, activity or person options.
 func minigame_setup(option_id: String) -> Dictionary:
-	return Minigames.setup(state, option_id)
+	_minigame_id = option_id
+	_minigame = Minigames.setup(state, option_id, people)
+	return _minigame
 
 
 ## Applies a played minigame (see Minigames.finish) and logs its text.
 func finish_minigame(option_id: String, result: Dictionary) -> String:
-	var text := Minigames.finish(state, careers, option_id, result)
+	if option_id != _minigame_id:
+		push_error("LifeSession: minigame %s wasn't started" % option_id)
+		return ""
+	var text := Minigames.finish(state, careers, option_id, _minigame, result)
+	_minigame_id = ""
+	_minigame = {}
 	if not text.is_empty():
 		state.log_entry(text)
 	_drop_stale_pending()

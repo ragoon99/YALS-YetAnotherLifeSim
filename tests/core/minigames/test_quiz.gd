@@ -86,10 +86,10 @@ func test_option_ids() -> void:
 func test_practice_exam_moves_grades() -> void:
 	state.education.stage = "secondary"
 	state.education.grades = 50
-	Minigames.finish(state, careers, "minigame:quiz:study", {"score": 5})
+	Minigames.finish(state, careers, "minigame:quiz:study", {}, {"score": 5})
 	assert_eq(state.education.grades, 59)
 	assert_true(state.education.studied_this_year)
-	Minigames.finish(state, careers, "minigame:quiz:study", {"score": 0})
+	Minigames.finish(state, careers, "minigame:quiz:study", {}, {"score": 0})
 	assert_eq(state.education.grades, 53)
 	assert_false(Work.options(state, careers, "study").is_empty())
 
@@ -102,12 +102,12 @@ func test_entrance_exam_changes_university_odds() -> void:
 	var ids := Work.options(state, careers, "university").map(
 			func(o: Dictionary) -> String: return o["id"])
 	assert_has(ids, "minigame:quiz:entrance")
-	var text := Minigames.finish(state, careers, "minigame:quiz:entrance", {"score": 5})
+	var text := Minigames.finish(state, careers, "minigame:quiz:entrance", {}, {"score": 5})
 	assert_string_contains(text, "+15%")
 	assert_almost_eq(Work.university_chance(state), base + 0.15, 0.001)
 	ids = Work.options(state, careers, "university").map(
 			func(o: Dictionary) -> String: return o["id"])
 	assert_does_not_have(ids, "minigame:quiz:entrance")
 	state.applications.clear()
-	Minigames.finish(state, careers, "minigame:quiz:entrance", {"score": 0})
+	Minigames.finish(state, careers, "minigame:quiz:entrance", {}, {"score": 0})
 	assert_almost_eq(Work.university_chance(state), base - 0.10, 0.001)

@@ -185,6 +185,33 @@ func test_practice_exam_quiz_plays_and_logs() -> void:
 	assert_true(_modal(life).visible, "result shown")
 
 
+func test_date_chat_plays_three_rounds() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 25
+	state.player.set_attr("charisma", 90)
+	life.activity_selected.emit("date")
+	var buttons := _modal_buttons(life)
+	assert_eq((buttons[2] as Button).text, "Chat up a man (play)")
+	(buttons[2] as Button).pressed.emit()
+	var screen := main.get_child(main.get_child_count() - 1) as DateScreen
+	assert_not_null(screen)
+	assert_true((screen.get_node("%Interest") as Control).visible, "high charisma shows meter")
+	assert_string_contains((screen.get_node("%Tell") as Label).text, "I notice")
+	var log_size := state.life_log.size()
+	for i in Dating.ROUNDS:
+		(screen.get_node("%Lines").get_child(0) as Button).pressed.emit()
+		assert_ne((screen.get_node("%Reaction") as Label).text, "")
+		_press(screen, "NextButton")
+	assert_null(screen.get_parent(), "date closed")
+	var texts := state.life_log.slice(log_size).map(func(e: Dictionary) -> String:
+		return e["text"])
+	assert_true(texts.any(func(t: String) -> bool:
+		return "together" in t or "nice meeting me" in t), "date result logged")
+	assert_true(_modal(life).visible, "result shown")
+
+
 func test_work_action_without_options_shows_prompt() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)

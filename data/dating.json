@@ -1,0 +1,144 @@
+{
+	"personalities": [
+		{
+			"id": "bookworm",
+			"attrs": [
+				"logic"
+			],
+			"tell": "They brought a book. To a date. It's annotated.",
+			"loves": "clever",
+			"likes": "sweet",
+			"hates": "bold"
+		},
+		{
+			"id": "artist",
+			"attrs": [
+				"creativity"
+			],
+			"tell": "There's paint under their fingernails and a sketch on the napkin.",
+			"loves": "weird",
+			"likes": "sweet",
+			"hates": "clever"
+		},
+		{
+			"id": "jock",
+			"attrs": [
+				"strength",
+				"agility",
+				"endurance"
+			],
+			"tell": "They arrived in running shoes and asked if I lift.",
+			"loves": "bold",
+			"likes": "funny",
+			"hates": "weird"
+		},
+		{
+			"id": "charmer",
+			"attrs": [
+				"charisma"
+			],
+			"tell": "They already know the waiter's name, life story and star sign.",
+			"loves": "funny",
+			"likes": "bold",
+			"hates": "sweet"
+		},
+		{
+			"id": "detective",
+			"attrs": [
+				"perception"
+			],
+			"tell": "They noticed my socks don't match before I sat down.",
+			"loves": "weird",
+			"likes": "clever",
+			"hates": "sweet"
+		},
+		{
+			"id": "stoic",
+			"attrs": [
+				"willpower"
+			],
+			"tell": "They ordered water. No ice. No lemon. No small talk.",
+			"loves": "sweet",
+			"likes": "clever",
+			"hates": "funny"
+		}
+	],
+	"prompts": [
+		"So, what do you do for fun?",
+		"Tell me something nobody knows about you.",
+		"What's your idea of a perfect weekend?",
+		"Where do you see yourself in five years?",
+		"What's the worst date you've ever been on?",
+		"If you could live anywhere, where would it be?",
+		"What's your biggest fear?",
+		"What are you most proud of?",
+		"Cats or dogs? Choose carefully.",
+		"What would you do with a million dollars?",
+		"What's the last thing that made you laugh?",
+		"Do you believe in love at first sight?"
+	],
+	"lines": {
+		"funny": [
+			"Honestly? Mostly I just try to keep my houseplants alive. Two survivors so far.",
+			"I'd tell you, but my lawyer says I should stop telling that story.",
+			"I'm working on it. My therapist says I'm 'a lot', so that's a start.",
+			"Whatever it is, I'd do it badly, but with confidence.",
+			"Probably something involving snacks. It's always snacks.",
+			"I once got lost in a parking garage for two hours. I'm still a little lost."
+		],
+		"bold": [
+			"Right now? Sitting across from you, and I like it.",
+			"I'd rather show you than tell you. Want to get out of here after dessert?",
+			"Climbing a mountain. Then another. Then telling everyone about it.",
+			"I don't do fear. I do push-ups until the fear goes away.",
+			"Somewhere with a view, a fast car and you in the passenger seat.",
+			"I'm going to be running the place. Any place, really."
+		],
+		"sweet": [
+			"Something quiet, with someone who's easy to talk to. Like this.",
+			"I call my grandmother every Sunday. She rates my week out of ten.",
+			"Honestly, nights like this one. Good food, good company.",
+			"I'm proud of the people I love. They make me look good.",
+			"I believe in second dates, at least. Fingers crossed.",
+			"Wherever the people I care about are. Plus a garden."
+		],
+		"clever": [
+			"I read about it once. Statistically, I'm already ahead of most people.",
+			"Depends. Are we optimizing for joy, money or a good story?",
+			"I have a spreadsheet for that. Color-coded. Don't laugh.",
+			"Five years is a long time. I have a ten-year plan, though.",
+			"Investments, mostly. Then a very small, very nice library.",
+			"That's a trick question, and I respect it."
+		],
+		"weird": [
+			"I collect lost gloves. Just the left ones. Don't ask why.",
+			"I'd live in a lighthouse and talk exclusively to the seagulls.",
+			"In a past life I was definitely a very anxious goose.",
+			"I think about octopuses a lot. Like, a concerning amount.",
+			"My dream is to own a haunted house and befriend the ghost.",
+			"I name all my kitchen appliances. The toaster is Gerald."
+		]
+	},
+	"reactions": {
+		"loves": [
+			"Their eyes light up. They lean in.",
+			"They laugh, the real kind, with a snort.",
+			"They put their phone face down. That's serious."
+		],
+		"likes": [
+			"They smile. A good sign.",
+			"They nod and sip their drink, looking pleased.",
+			"They say 'same!' a little too fast. Cute."
+		],
+		"neutral": [
+			"They nod politely.",
+			"They say 'huh, interesting' in a neutral voice.",
+			"They look at the menu for a second too long."
+		],
+		"hates": [
+			"They glance at the exit.",
+			"Their smile freezes. Something died in their eyes.",
+			"They check their watch. They aren't wearing a watch."
+		]
+	}
+}
