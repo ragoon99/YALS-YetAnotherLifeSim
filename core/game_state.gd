@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 9
+const SAVE_VERSION := 10
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
@@ -41,6 +41,8 @@ var city: String = ""
 var legal: Legal = Legal.new()
 ## Ailments, addictions in recovery and fitness habits.
 var health: Health = Health.new()
+## Pets and hobby skills.
+var leisure: Leisure = Leisure.new()
 ## The family line: ancestors, generation and reputation.
 var dynasty: Dynasty = Dynasty.new()
 ## Career of the latest job held (kept after quitting or retiring), for the family tree.
@@ -55,6 +57,9 @@ var countries: Countries = null
 var crimes: Crimes = null
 ## Ailment catalog for health rules and texts. Runtime only, not saved.
 var ailments: Ailments = null
+## Pet kinds and hobby definitions. Runtime only, not saved.
+var pet_data: Pets = null
+var hobby_data: Hobbies = null
 
 
 static func new_life(seed_value: int, birth_year: int) -> GameState:
@@ -123,6 +128,7 @@ func to_dict() -> Dictionary:
 		"city": city,
 		"legal": legal.to_dict(),
 		"health": health.to_dict(),
+		"leisure": leisure.to_dict(),
 		"dynasty": dynasty.to_dict(),
 		"last_career": last_career,
 	}
@@ -177,6 +183,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.city = String(d.get("city", ""))
 	s.legal = Legal.from_dict(d.get("legal", {}))
 	s.health = Health.from_dict(d.get("health", {}))
+	s.leisure = Leisure.from_dict(d.get("leisure", {}))
 	s.dynasty = Dynasty.from_dict(d.get("dynasty", {}))
 	s.last_career = String(d.get("last_career", ""))
 	return s

@@ -288,6 +288,21 @@
 		{"id": "new_face", "name": "???", "tier": "bronze", "reward": 1, "check": "year", "hidden": true,
 			"reveal_name": "New Face", "hint": "Mirror, mirror, on the operating table.",
 			"when": "surgeries() >= 3",
-			"description": "Have cosmetic surgery three times. Your passport photo no longer matches."}
+			"description": "Have cosmetic surgery three times. Your passport photo no longer matches."},
+		{"id": "full_ark", "name": "Full Ark", "tier": "bronze", "reward": 1, "check": "year",
+			"when": "pet_count() >= 3",
+			"description": "Own three pets at once. The house smells like a petting zoo."},
+		{"id": "old_faithful", "name": "Old Faithful", "tier": "bronze", "reward": 2, "check": "year",
+			"when": "oldest_pet() >= 25",
+			"description": "Have a pet reach 25. Someone in this house is aging gracefully."},
+		{"id": "virtuoso", "name": "Virtuoso", "tier": "silver", "reward": 4, "check": "year",
+			"when": "max_hobby() >= 90",
+			"description": "Reach 90 skill in a hobby. It stopped being a hobby a while ago."},
+		{"id": "jack_of_all_trades", "name": "Jack of All Trades", "tier": "silver", "reward": 3, "check": "year",
+			"when": "hobbies_at_least(40) >= 3",
+			"description": "Get three hobbies to 40 skill. Master of none, but who's counting?"},
+		{"id": "champion", "name": "Champion", "tier": "silver", "reward": 4, "check": "year",
+			"when": "hobby_wins() >= 10",
+			"description": "Win ten hobby competitions or shows. Your shelf needs a shelf."}
 	]
 }

@@ -308,6 +308,62 @@ func surgeries() -> int:
 	return _state.health.surgeries
 
 
+func has_pet() -> bool:
+	return not _state.leisure.pets.is_empty()
+
+
+func pet_count() -> int:
+	return _state.leisure.pets.size()
+
+
+## True if any current pet is of this kind (pets.json id).
+func has_pet_kind(kind: String) -> bool:
+	return _state.leisure.pets.any(func(p: Dictionary) -> bool: return p["kind"] == kind)
+
+
+## Bond with the favorite pet, 0 without pets.
+func pet_bond() -> int:
+	var pet := _state.leisure.favorite()
+	return int(pet["bond"]) if not pet.is_empty() else 0
+
+
+## Pets that died in this life.
+func pets_lost() -> int:
+	return _state.leisure.pets_lost
+
+
+## Oldest age any of this life's pets reached.
+func oldest_pet() -> int:
+	return _state.leisure.oldest_pet
+
+
+## Skill 0–100 in a hobby (hobbies.json id); 0 if never taken up.
+func hobby_level(id: String) -> int:
+	return _state.leisure.skill(id)
+
+
+func has_hobby(id: String) -> bool:
+	return _state.leisure.hobbies.has(id)
+
+
+## Best skill across hobbies.
+func max_hobby() -> int:
+	return _state.leisure.max_skill()
+
+
+## How many hobbies are at skill n or above.
+func hobbies_at_least(n: int) -> int:
+	var count := 0
+	for id: String in _state.leisure.hobbies:
+		count += int(_state.leisure.skill(id) >= n)
+	return count
+
+
+## Competitions and performances won in this life.
+func hobby_wins() -> int:
+	return _state.leisure.wins
+
+
 ## 1 for a family's first life, 2 for its first heir…
 func generation() -> int:
 	return _state.dynasty.generation

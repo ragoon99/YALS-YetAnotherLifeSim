@@ -124,6 +124,10 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			# v9: health. Everyone starts with a clean bill of health.
 			data["health"] = {}
 			return data
+		9:
+			# v10: pets and hobbies. Nobody has either yet.
+			data["leisure"] = {}
+			return data
 	return null
 
 

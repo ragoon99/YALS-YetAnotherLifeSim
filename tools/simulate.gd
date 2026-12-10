@@ -13,6 +13,7 @@ extends SceneTree
 ## reports how long families last and how wealth moves across generations.
 ## Crime: CRIMINAL_SHARE of lives commit crimes often, the rest rarely (see _crime_turn).
 ## Health: everyone treats what they know about and can afford, some work out (_health_turn).
+## Leisure: some lives keep pets, most practice one or two hobbies (_leisure_turn).
 
 const MAX_AGE := 130
 const CRIMINAL_SHARE := 0.1
@@ -38,6 +39,10 @@ func _init() -> void:
 	crimes.load_file("res://data/crimes.json")
 	var ailments := Ailments.new()
 	ailments.load_file("res://data/ailments.json")
+	var pets := Pets.new()
+	pets.load_file("res://data/pets.json")
+	var hobbies := Hobbies.new()
+	hobbies.load_file("res://data/hobbies.json")
 	var milestones := Milestones.new()
 	milestones.load_file("res://data/milestones.json")
 	var tree := SkillTree.new()
@@ -95,6 +100,12 @@ func _init() -> void:
 	var ailments_had_total := 0
 	var addicted_lives := 0
 	var gym_lives := 0  # lives with 10+ workout years
+	var pet_lives := 0
+	var pets_total := 0
+	var hobby_50 := 0  # lives with a hobby at 50+
+	var hobby_90 := 0
+	var hobby_wins := 0
+	var hobby_lives := {}  # hobby id -> lives that took it up
 	var attr_totals := {}
 	for attr: String in LifeConst.ATTRIBUTES:
 		attr_totals[attr] = 0
@@ -120,8 +131,11 @@ func _init() -> void:
 			state = generator.create(base_seed + i, 2000, life_options)
 		var birth_country := state.country
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
-				assets, generator.countries, crimes, ailments)
+				assets, generator.countries, crimes, ailments, pets, hobbies)
 		var criminal := state.rng.chance(CRIMINAL_SHARE)
+		var favorites: Array[String] = []  # hobbies this life sticks with
+		for n in state.rng.randi_range(0, 2):
+			favorites.append(String(state.rng.pick(hobbies.defs)["id"]))
 		var committed := false
 		var years_by_career := {}
 		var stints: Array[Dictionary] = []  # {"job": Job, "stars": int, "max_level": int}
@@ -148,6 +162,7 @@ func _init() -> void:
 			_health_turn(session)
 			if session.is_over():
 				break
+			_leisure_turn(session, favorites)
 			if session.state.legal.in_prison():
 				continue
 			committed = _crime_turn(session, criminal) or committed
@@ -210,6 +225,14 @@ func _init() -> void:
 			return ailments.is_addiction(id)))
 		gym_lives += int(health.workout_years >= 10)
 		health_spent.append(health.spent)
+		var leisure := session.state.leisure
+		pet_lives += int(leisure.pets_had > 0)
+		pets_total += leisure.pets_had
+		hobby_50 += int(leisure.max_skill() >= 50)
+		hobby_90 += int(leisure.max_skill() >= 90)
+		hobby_wins += leisure.wins
+		for id: String in leisure.hobbies:
+			hobby_lives[id] = int(hobby_lives.get(id, 0)) + 1
 		money.append(p.money)
 		var cause: String = p.flags.get("death_cause", "still alive at %d" % MAX_AGE)
 		causes[cause] = int(causes.get(cause, 0)) + 1
@@ -320,6 +343,12 @@ func _init() -> void:
 					str(gen) if gen < 4 else "4+", values.size(), _pct(values, 0.5)])
 	_print_health(ailments, ailment_lives, causes, health_spent, lives, ailments_had_total,
 			addicted_lives, gym_lives)
+	print(("Leisure: had a pet %.1f%%, pets per life %.2f; best hobby 50+ %.1f%%, 90+ %.1f%%, "
+			+ "wins per life %.2f") % [100.0 * pet_lives / lives, float(pets_total) / lives,
+		100.0 * hobby_50 / lives, 100.0 * hobby_90 / lives, float(hobby_wins) / lives])
+	for def in hobbies.defs:
+		print("  %-12s taken up in %5.1f%% of lives" % [
+			def["id"], 100.0 * int(hobby_lives.get(def["id"], 0)) / lives])
 	_print_countries(by_country)
 	_print_milestones(milestones, milestone_counts, lives, milestones_total, pp_total,
 			lives_with_milestone)
@@ -443,6 +472,34 @@ func _health_turn(session: LifeSession) -> void:
 			session.do_activity("health:diet")
 	if "surgery" in ids and state.player.money > 100000 and rng.chance(0.01):
 		session.do_activity("health:surgery:touch_up")
+
+
+## Practices favorite hobbies (taking them up when old enough), competes when it can, and
+## sometimes gets a pet, plays with it and takes it to the vet when it's unwell.
+func _leisure_turn(session: LifeSession, favorites: Array[String]) -> void:
+	var state := session.state
+	var rng := state.rng
+	var ids := session.activities().map(func(a: Dictionary) -> String: return a["id"])
+	if "hobbies" in ids:
+		var options := session.activity_options("hobbies").map(
+				func(o: Dictionary) -> String: return o["id"])
+		for id in favorites:
+			for prefix: String in ["hobby:start:", "hobby:practice:"]:
+				if prefix + id in options and rng.chance(0.6):
+					session.do_activity(prefix + id)
+			if "hobby:compete:" + id in options and rng.chance(0.5):
+				session.do_activity("hobby:compete:" + id)
+	if "pets" not in ids:
+		return
+	var leisure := state.leisure
+	if leisure.pets.is_empty() and state.player.money > 10000 and rng.chance(0.08):
+		session.do_activity("pets:adopt" if rng.chance(0.6) else "pets:buy:" + String(
+				rng.pick(state.pet_data.kinds)["id"]))
+	for pet: Dictionary in leisure.pets.duplicate():
+		if rng.chance(0.7):
+			session.do_activity("pets:play:%d" % pet["id"])
+		if int(pet["health"]) < 60:
+			session.do_activity("pets:vet:%d" % pet["id"])
 
 
 ## Behaves, works out, asks for parole when it can and sometimes tries to escape.

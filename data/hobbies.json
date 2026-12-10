@@ -1,0 +1,255 @@
+{
+	"hobbies": [
+		{
+			"id": "guitar",
+			"name": "guitar",
+			"start": "Learn the guitar",
+			"practice": "Practice guitar",
+			"attrs": [
+				"creativity",
+				"perception"
+			],
+			"min_age": 8,
+			"cost": 300,
+			"careers": [
+				"musician"
+			],
+			"compete": "Play a gig",
+			"win": "I played a packed bar and the crowd sang along. I made %s and one groupie.",
+			"lose": "I played to three people and a bartender who asked me to stop.",
+			"prize": [
+				200,
+				3000
+			],
+			"practice_text": "I practiced until my fingertips went numb. The neighbors went numb too."
+		},
+		{
+			"id": "piano",
+			"name": "piano",
+			"start": "Take piano lessons",
+			"practice": "Practice piano",
+			"attrs": [
+				"creativity",
+				"logic"
+			],
+			"min_age": 5,
+			"cost": 1500,
+			"careers": [
+				"musician"
+			],
+			"compete": "Enter a piano competition",
+			"win": "I won the competition and %s. The judges cried, or had allergies.",
+			"lose": "My hands froze on the second page. The silence was loud.",
+			"prize": [
+				500,
+				5000
+			],
+			"practice_text": "Scales, scales, scales. Then one beautiful song. Then scales."
+		},
+		{
+			"id": "painting",
+			"name": "painting",
+			"start": "Take up painting",
+			"practice": "Paint",
+			"attrs": [
+				"creativity",
+				"perception"
+			],
+			"min_age": 5,
+			"cost": 200,
+			"careers": [
+				"graphic_designer"
+			],
+			"compete": "Show at a gallery",
+			"win": "A collector bought my painting for %s. She says it's 'raw'. I say it's a cat.",
+			"lose": "Nobody bought anything. One man stood in front of my work for a while; he was waiting for the bathroom.",
+			"prize": [
+				300,
+				8000
+			],
+			"practice_text": "I painted all year. Some of it is art. Most of it is brown."
+		},
+		{
+			"id": "writing",
+			"name": "writing",
+			"start": "Start writing a novel",
+			"practice": "Write",
+			"attrs": [
+				"creativity",
+				"logic"
+			],
+			"min_age": 10,
+			"cost": 0,
+			"careers": [
+				"journalist"
+			],
+			"compete": "Submit to a writing contest",
+			"win": "My story won the contest and %s. My mother finally read something of mine.",
+			"lose": "The rejection letter was so polite I almost framed it.",
+			"prize": [
+				300,
+				6000
+			],
+			"practice_text": "I wrote 50,000 words this year. Some of them were in the right order."
+		},
+		{
+			"id": "coding",
+			"name": "coding",
+			"start": "Learn to code",
+			"practice": "Code a side project",
+			"attrs": [
+				"logic",
+				"willpower"
+			],
+			"min_age": 10,
+			"cost": 0,
+			"careers": [
+				"software_engineer"
+			],
+			"compete": "Enter a hackathon",
+			"win": "Our app won the hackathon and %s. It mostly works.",
+			"lose": "Our demo crashed on stage. The judges were kind about the error message.",
+			"prize": [
+				500,
+				8000
+			],
+			"practice_text": "I built an app nobody asked for. It has dark mode, though."
+		},
+		{
+			"id": "chess",
+			"name": "chess",
+			"start": "Join a chess club",
+			"practice": "Study chess",
+			"attrs": [
+				"logic",
+				"perception"
+			],
+			"min_age": 6,
+			"cost": 30,
+			"compete": "Play a chess tournament",
+			"win": "I won the tournament and %s. My opponent tipped over his king and then the table.",
+			"lose": "I lost to a nine-year-old who was also eating a sandwich.",
+			"prize": [
+				200,
+				4000
+			],
+			"practice_text": "I studied openings all year. I can now lose in much more sophisticated ways."
+		},
+		{
+			"id": "soccer",
+			"name": "soccer",
+			"start": "Join a soccer team",
+			"practice": "Train with the team",
+			"attrs": [
+				"agility",
+				"endurance"
+			],
+			"min_age": 5,
+			"cost": 150,
+			"careers": [
+				"pro_athlete"
+			],
+			"compete": "Play in a tournament",
+			"win": "We won the cup! I scored the winner and %s in prize money.",
+			"lose": "We lost on penalties. I missed mine by about a kilometer.",
+			"prize": [
+				200,
+				3000
+			],
+			"practice_text": "Practice twice a week. I can now dribble without falling over, mostly."
+		},
+		{
+			"id": "running",
+			"name": "running",
+			"start": "Start running",
+			"practice": "Train for races",
+			"attrs": [
+				"endurance",
+				"willpower"
+			],
+			"min_age": 8,
+			"cost": 120,
+			"careers": [
+				"pro_athlete"
+			],
+			"compete": "Race a half marathon",
+			"win": "I finished in the top three and won %s. I may never walk normally again.",
+			"lose": "I finished behind a man dressed as a banana. He was very fast.",
+			"prize": [
+				100,
+				2500
+			],
+			"practice_text": "I ran in the rain, the heat and once, regrettably, through a wedding."
+		},
+		{
+			"id": "photography",
+			"name": "photography",
+			"start": "Take up photography",
+			"practice": "Go shooting",
+			"attrs": [
+				"perception",
+				"creativity"
+			],
+			"min_age": 10,
+			"cost": 800,
+			"careers": [
+				"journalist",
+				"graphic_designer"
+			],
+			"compete": "Enter a photo contest",
+			"win": "My photo won and %s. It's of a pigeon, but a dignified one.",
+			"lose": "The judges said my photo was 'a little blurry'. It was a lot blurry.",
+			"prize": [
+				200,
+				5000
+			],
+			"practice_text": "I took 10,000 photos this year. Three of them are good."
+		},
+		{
+			"id": "cooking",
+			"name": "cooking",
+			"start": "Learn to cook",
+			"practice": "Cook something ambitious",
+			"attrs": [
+				"creativity",
+				"perception"
+			],
+			"min_age": 10,
+			"cost": 100,
+			"careers": [
+				"chef"
+			],
+			"compete": "Enter a cooking competition",
+			"win": "The judges loved my dish. I won %s and the right to be insufferable about it.",
+			"lose": "I served the judges something 'deconstructed'. They reconstructed their faces into disgust.",
+			"prize": [
+				200,
+				4000
+			],
+			"practice_text": "I cooked my way through a whole cookbook. The smoke alarm and I are close now."
+		},
+		{
+			"id": "acting",
+			"name": "acting",
+			"start": "Join a theater group",
+			"practice": "Rehearse",
+			"attrs": [
+				"charisma",
+				"creativity"
+			],
+			"min_age": 8,
+			"cost": 0,
+			"careers": [
+				"actor"
+			],
+			"compete": "Audition for a big role",
+			"win": "I got the part and %s. My name is on a poster, spelled almost right.",
+			"lose": "The casting director said 'we'll call you'. She did not.",
+			"prize": [
+				500,
+				6000
+			],
+			"practice_text": "I rehearsed in front of the mirror all year. The mirror has notes."
+		}
+	]
+}

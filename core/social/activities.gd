@@ -1,7 +1,8 @@
 class_name Activities
 extends RefCounted
 ## Things the player can go do: meet people, date, adopt, commit crimes, see a doctor, work
-## out, get surgery (see Clinic). In prison, the list is the prison actions and the infirmary.
+## out, get surgery (see Clinic), pets (Pets) and hobbies (Hobbies). In prison, the list is the
+## prison actions and the infirmary.
 ## Each activity has options; do_option() returns the result text.
 
 const DATE_CHECK_DC := 35
@@ -27,6 +28,11 @@ static func available(state: GameState) -> Array[Dictionary]:
 	if state.crimes != null and not state.crimes.available(state).is_empty():
 		out.append({"id": "crime", "label": TextFormat.line("Crime")})
 	out.append_array(Clinic.activities(state))
+	if state.pet_data != null and not state.pet_data.kinds.is_empty() \
+			and (not state.leisure.pets.is_empty() or age >= Pets.MIN_AGE):
+		out.append({"id": "pets", "label": TextFormat.line("Pets")})
+	if state.hobby_data != null and not state.hobby_data.defs.is_empty() and age >= 5:
+		out.append({"id": "hobbies", "label": TextFormat.line("Hobbies")})
 	return out
 
 
@@ -49,6 +55,10 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 				return [{"id": "adopt", "label": TextFormat.line("Start the adoption")}]
 		"crime":
 			return crime_options(state)
+		"pets":
+			return state.pet_data.options(state)
+		"hobbies":
+			return state.hobby_data.options(state)
 	return []
 
 
@@ -86,6 +96,10 @@ static func prompt(state: GameState, activity_id: String) -> String:
 				return TextFormat.line("The police already know my face. Heat: %d/100.") \
 						% state.legal.heat
 			return TextFormat.line("Crime pays, until it doesn't. Heat: %d/100.") % state.legal.heat
+		"pets":
+			return state.pet_data.prompt(state)
+		"hobbies":
+			return state.hobby_data.prompt(state)
 	return ""
 
 
@@ -96,6 +110,10 @@ static func do_option(state: GameState, people: People, option_id: String) -> St
 		return Prison.act(state, option_id.trim_prefix("prison:"))
 	if option_id.begins_with("health:"):
 		return Clinic.do_option(state, option_id)
+	if option_id.begins_with("pets:"):
+		return state.pet_data.do_option(state, option_id)
+	if option_id.begins_with("hobby:"):
+		return state.hobby_data.do_option(state, option_id)
 	match option_id:
 		"meet":
 			return _meet(state, people)

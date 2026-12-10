@@ -15,6 +15,8 @@ const COUNTRIES_PATH := "res://data/countries.json"
 const NAMES_PATH := "res://data/names.json"
 const CRIMES_PATH := "res://data/crimes.json"
 const AILMENTS_PATH := "res://data/ailments.json"
+const PETS_PATH := "res://data/pets.json"
+const HOBBIES_PATH := "res://data/hobbies.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
 const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
@@ -24,15 +26,24 @@ const CAR_CONDITIONS: Array[String] = ["has_car(", "car_tier("]
 const INVESTMENT_CONDITIONS: Array[String] = ["has_investments("]
 ## Prison events ("prison": true) count as requiring prison.
 const PRISON_CONDITIONS: Array[String] = ["in_prison(", "death_row("]
+## Condition functions that show an event only fires with a pet ({pet} text, pet effects).
+const PET_CONDITIONS: Array[String] = ["has_pet(", "pet_count(", "has_pet_kind(", "pet_bond("]
 
 var _errors: Array[String] = []
 ## Ailment ids from ailments.json, for effects and conditions that name one.
 var _ailment_ids := {}
+## Pet kind and hobby ids, for effects and conditions that name one.
+var _pet_ids := {}
+var _hobby_ids := {}
+var _pet_ref := RegEx.create_from_string("has_pet_kind\\('([a-z_]+)'\\)")
+var _hobby_ref := RegEx.create_from_string("(?:hobby_level|has_hobby)\\('([a-z_]+)'\\)")
 var _ailment_ref := RegEx.create_from_string("(?:has_ailment|had_ailment|cured)\\('([a-z_]+)'\\)")
 
 
 func _init() -> void:
 	_lint_ailments()
+	_lint_pets()
+	_lint_hobbies()
 	_lint_events()
 	_lint_interactions()
 	_lint_careers(_lint_majors())
@@ -96,6 +107,9 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 			_err(where, "target_age must be [min, max]")
 	var cond_error := Conditions.validate(String(ev.get("when", "")))
 	_check_ailment_refs(where, String(ev.get("when", "")))
+	var pet_text := "{pet" in JSON.stringify(ev)
+	if pet_text and not _mentions_any(String(ev.get("when", "")), PET_CONDITIONS):
+		_err(where, "{pet} text needs a 'when' that requires a pet (e.g. has_pet())")
 	if not cond_error.is_empty():
 		_err(where, "bad 'when': " + cond_error)
 	if ev.has("weight") and float(ev["weight"]) < 0.0:
@@ -203,6 +217,13 @@ func _lint_effects(where: String, effects: Variant, has_target: bool, when: Stri
 			var id := String(effect.get("ailment", effect.get("cure")))
 			if not _ailment_ids.has(id):
 				_err(where, "unknown ailment '%s'" % id)
+		elif effect.has("pet") and not _pet_ids.has(String(effect["pet"])):
+			_err(where, "unknown pet kind '%s'" % effect["pet"])
+		elif (effect.has("hobby") or effect.has("hobby_xp")) \
+				and not _hobby_ids.has(String(effect.get("hobby", effect.get("hobby_xp")))):
+			_err(where, "unknown hobby '%s'" % effect.get("hobby", effect.get("hobby_xp")))
+		elif Effects.needs_pet(effect) and not _mentions_any(when, PET_CONDITIONS):
+			_err(where, "%s needs a 'when' that requires a pet (e.g. has_pet())" % effect)
 		elif Effects.needs_target(effect) and not has_target:
 			_err(where, "%s needs an event target" % effect)
 		elif Effects.needs_school(effect) and not _mentions_any(when, SCHOOL_CONDITIONS):
@@ -502,8 +523,41 @@ func _lint_ailments() -> void:
 	print("lint_content: checked %d ailments" % list.size())
 
 
-## has_ailment('x'), had_ailment('x') and cured('x') must name real ailments.
+## has_ailment('x'), had_ailment('x') and cured('x') must name real ailments; the same for
+## has_pet_kind('x') and hobby_level('x') / has_hobby('x').
 func _check_ailment_refs(where: String, text: String) -> void:
 	for found in _ailment_ref.search_all(text):
 		if not _ailment_ids.has(found.get_string(1)):
 			_err(where, "unknown ailment '%s'" % found.get_string(1))
+	for found in _pet_ref.search_all(text):
+		if not _pet_ids.has(found.get_string(1)):
+			_err(where, "unknown pet kind '%s'" % found.get_string(1))
+	for found in _hobby_ref.search_all(text):
+		if not _hobby_ids.has(found.get_string(1)):
+			_err(where, "unknown hobby '%s'" % found.get_string(1))
+
+
+func _lint_pets() -> void:
+	var data := DataLoader.load_dict(PETS_PATH)
+	for problem in Pets.validate(data):
+		_err("pets.json", problem)
+	var list: Array = data.get("kinds", [])
+	for def: Variant in list:
+		if typeof(def) == TYPE_DICTIONARY:
+			_pet_ids[(def as Dictionary).get("id")] = true
+	print("lint_content: checked %d pet kinds" % list.size())
+
+
+func _lint_hobbies() -> void:
+	var data := DataLoader.load_dict(HOBBIES_PATH)
+	var career_ids := {}
+	for c: Variant in _array_or_empty(DataLoader.load_dict(CAREERS_PATH).get("careers")):
+		if typeof(c) == TYPE_DICTIONARY:
+			career_ids[(c as Dictionary).get("id")] = true
+	for problem in Hobbies.validate(data, career_ids):
+		_err("hobbies.json", problem)
+	var list: Array = data.get("hobbies", [])
+	for def: Variant in list:
+		if typeof(def) == TYPE_DICTIONARY:
+			_hobby_ids[(def as Dictionary).get("id")] = true
+	print("lint_content: checked %d hobbies" % list.size())

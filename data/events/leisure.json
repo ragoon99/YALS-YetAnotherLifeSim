@@ -1,0 +1,771 @@
+{
+	"events": [
+		{
+			"id": "leisure_beg_for_puppy",
+			"when": "age >= 6 and age <= 14 and not has_pet()",
+			"weight": 6,
+			"once": true,
+			"text": "I want a puppy more than I've ever wanted anything, including dessert.",
+			"choices": [
+				{
+					"label": "Beg my parents with a slideshow",
+					"check": {
+						"attr": "charisma",
+						"dc": 45
+					},
+					"success": {
+						"text": "My slideshow had charts. My parents caved. I have a puppy!",
+						"effects": [
+							{
+								"pet": "dog"
+							},
+							{
+								"stat": "happiness",
+								"add": 10
+							}
+						]
+					},
+					"fail": {
+						"text": "They said no, but complimented my transitions.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -3
+							}
+						]
+					}
+				},
+				{
+					"label": "Settle for a goldfish",
+					"text": "I got a goldfish. It's not a puppy, but it's mine.",
+					"effects": [
+						{
+							"pet": "goldfish"
+						},
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_stray_cat",
+			"when": "age >= 18 and pet_count() < 3",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "A scruffy cat has been sitting on my doorstep for three days, judging me.",
+			"choices": [
+				{
+					"label": "Let it in",
+					"text": "The cat walked in like it owned the place. It does now.",
+					"effects": [
+						{
+							"pet": "cat"
+						},
+						{
+							"stat": "happiness",
+							"add": 5
+						}
+					]
+				},
+				{
+					"label": "Call the shelter",
+					"text": "The shelter took the cat. It looked back at me once, with contempt.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_pet_ate_something",
+			"when": "has_pet()",
+			"weight": 6,
+			"cooldown": 4,
+			"text": "{pet} ate something off the floor. I don't know what it was, and neither does {pet}.",
+			"choices": [
+				{
+					"label": "Rush to the emergency vet",
+					"text": "$400 later, the vet handed me back {pet} and a sock.",
+					"effects": [
+						{
+							"money": -400
+						},
+						{
+							"pet_bond": 5
+						}
+					]
+				},
+				{
+					"label": "Wait and see",
+					"chance": 0.6,
+					"success": {
+						"text": "{pet} was fine. {pet} is always fine. I aged a year.",
+						"effects": []
+					},
+					"fail": {
+						"text": "{pet} got very sick. It took weeks to recover.",
+						"effects": [
+							{
+								"pet_health": -40
+							},
+							{
+								"stat": "happiness",
+								"add": -4
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "leisure_dog_show",
+			"when": "has_pet_kind('dog') and age >= 16",
+			"cooldown": 6,
+			"text": "There's a dog show this weekend. My dog has never been brushed on purpose.",
+			"choices": [
+				{
+					"label": "Enter",
+					"chance": 0.3,
+					"success": {
+						"text": "Best in Show! The judges called my dog 'spirited'. I won $500.",
+						"effects": [
+							{
+								"money": 500
+							},
+							{
+								"stat": "happiness",
+								"add": 8
+							},
+							{
+								"pet_bond": 10
+							}
+						]
+					},
+					"fail": {
+						"text": "We lost to a poodle with a better haircut than mine.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 1
+							},
+							{
+								"pet_bond": 5
+							}
+						]
+					}
+				},
+				{
+					"label": "Watch from the stands",
+					"text": "I ate a hot dog and booed the poodle quietly.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_pet_viral",
+			"when": "has_pet() and age >= 13",
+			"weight": 4,
+			"cooldown": 8,
+			"text": "I posted a video of {pet} doing something stupid. It has two million views.",
+			"choices": [
+				{
+					"label": "Start a fan account",
+					"text": "{pet} has more followers than I do. A brand sent us free snacks.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 5
+						},
+						{
+							"money": 300
+						}
+					]
+				},
+				{
+					"label": "Let the moment pass",
+					"text": "Fame is fleeting. {pet} didn't notice either way.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_couch_destroyed",
+			"when": "has_pet_kind('dog') or has_pet_kind('cat') or has_pet_kind('raccoon')",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "I came home to find the couch turned inside out. {pet} is sitting in the middle of it, proud.",
+			"choices": [
+				{
+					"label": "Scold {pet}",
+					"text": "{pet} looked ashamed for four seconds, then fell asleep in the stuffing.",
+					"effects": [
+						{
+							"money": -300
+						},
+						{
+							"pet_bond": -10
+						}
+					]
+				},
+				{
+					"label": "Forgive and buy a new couch",
+					"text": "New couch. Same pet. I know how this ends.",
+					"effects": [
+						{
+							"money": -600
+						},
+						{
+							"pet_bond": 5
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_raccoon_heist",
+			"when": "has_pet_kind('raccoon')",
+			"cooldown": 6,
+			"text": "My raccoon came home with the neighbor's sandwich, wallet and car keys.",
+			"choices": [
+				{
+					"label": "Return everything",
+					"text": "I returned it all. The neighbor now locks his doors against my pet.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 1
+						}
+					]
+				},
+				{
+					"label": "Keep the sandwich",
+					"text": "It was a good sandwich. Nobody needs to know.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_parrot_swears",
+			"when": "has_pet_kind('parrot') and age >= 18",
+			"cooldown": 6,
+			"text": "My parrot greeted my dinner guests with a word I definitely did not teach it.",
+			"choices": [
+				{
+					"label": "Blame the previous owner",
+					"text": "Everyone nodded. Nobody believed me. The parrot said it again.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -1
+						}
+					]
+				},
+				{
+					"label": "Laugh it off",
+					"text": "It turned into the best dinner party I've ever thrown.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 3
+						},
+						{
+							"xp": "charisma",
+							"amount": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_pet_runs_away",
+			"when": "has_pet() and pet_bond() < 40",
+			"cooldown": 5,
+			"text": "The gate was open and {pet} is gone. We haven't been close lately.",
+			"choices": [
+				{
+					"label": "Search all night",
+					"check": {
+						"attr": "perception",
+						"dc": 40
+					},
+					"success": {
+						"text": "I found {pet} at a neighbor's barbecue, living their best life. We're closer now.",
+						"effects": [
+							{
+								"pet_bond": 25
+							},
+							{
+								"stat": "happiness",
+								"add": 4
+							}
+						]
+					},
+					"fail": {
+						"text": "I searched for days. {pet} never came home.",
+						"effects": [
+							{
+								"lose_pet": "ran away"
+							},
+							{
+								"stat": "happiness",
+								"add": -8
+							}
+						]
+					}
+				},
+				{
+					"label": "Put up posters and hope",
+					"text": "The posters got wet. {pet} never came back.",
+					"effects": [
+						{
+							"lose_pet": "ran away"
+						},
+						{
+							"stat": "happiness",
+							"add": -6
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_pet_comfort",
+			"when": "has_pet() and stat('happiness') < 45",
+			"cooldown": 3,
+			"text": "It's been a rough year. {pet} curled up next to me and refused to leave.",
+			"effects": [
+				{
+					"stat": "happiness",
+					"add": 6
+				},
+				{
+					"pet_bond": 5
+				}
+			]
+		},
+		{
+			"id": "leisure_kids_want_pet",
+			"when": "age >= 25 and not has_pet()",
+			"target": [
+				"child"
+			],
+			"weight": 5,
+			"cooldown": 6,
+			"text": "{target} has been begging for a pet every day for a month, with tears.",
+			"choices": [
+				{
+					"label": "Get a hamster",
+					"text": "{target} named the hamster after a cartoon villain. {target} has never been happier.",
+					"effects": [
+						{
+							"pet": "hamster"
+						},
+						{
+							"closeness": 8
+						}
+					]
+				},
+				{
+					"label": "Say no",
+					"text": "{target} drew a picture of a dog and wrote 'MY DREAM' on it. Brutal.",
+					"effects": [
+						{
+							"closeness": -5
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_garage_band",
+			"when": "has_hobby('guitar') and hobby_level('guitar') >= 30 and age >= 14 and age <= 40",
+			"cooldown": 8,
+			"text": "Some friends are starting a band in a garage. They need someone who can play guitar.",
+			"choices": [
+				{
+					"label": "Join the band",
+					"text": "We're called Unpaid Parking Ticket. We practice twice a week and are very loud.",
+					"effects": [
+						{
+							"hobby_xp": "guitar",
+							"amount": 1.0
+						},
+						{
+							"stat": "happiness",
+							"add": 5
+						}
+					]
+				},
+				{
+					"label": "Stay solo",
+					"text": "I kept playing alone in my room, where nobody can kick me out.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "leisure_recital",
+			"when": "age >= 6 and age <= 17 and (has_hobby('piano') or has_hobby('guitar'))",
+			"weight": 5,
+			"cooldown": 3,
+			"text": "The school recital is tonight. My parents are filming from the front row.",
+			"choices": [
+				{
+					"label": "Play my piece",
+					"check": {
+						"attr": "creativity",
+						"dc": 40
+					},
+					"success": {
+						"text": "I nailed it. My parents posted the video eleven times.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 6
+							},
+							{
+								"xp": "charisma",
+								"amount": 1
+							}
+						]
+					},
+					"fail": {
+						"text": "I skipped a whole page. Nobody noticed except me, the teacher and every parent there.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -3
+							}
+						]
+					}
+				},
+				{
+					"label": "Fake a stomach ache",
+					"text": "I stayed home. The recital went on without me, which hurt more.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_chess_simul",
+			"when": "has_hobby('chess') and hobby_level('chess') >= 40",
+			"cooldown": 6,
+			"text": "A visiting grandmaster is playing 30 people at once. I've signed up.",
+			"choices": [
+				{
+					"label": "Play for the win",
+					"chance": 0.2,
+					"success": {
+						"text": "I beat the grandmaster. She shook my hand and asked my rating. I lied.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 10
+							},
+							{
+								"hobby_xp": "chess",
+								"amount": 1.0
+							}
+						]
+					},
+					"fail": {
+						"text": "She beat me in 19 moves while eating a croissant.",
+						"effects": [
+							{
+								"hobby_xp": "chess",
+								"amount": 0.5
+							}
+						]
+					}
+				},
+				{
+					"label": "Play for a draw",
+					"text": "We drew. She offered it, out of pity, I think. I'll take it.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 4
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_book_deal",
+			"when": "has_hobby('writing') and hobby_level('writing') >= 60 and age >= 18",
+			"once": true,
+			"text": "A literary agent read my manuscript and wants to sell it. She used the word 'quirky' twice.",
+			"choices": [
+				{
+					"label": "Sign the deal",
+					"text": "My book is out! It sold well, and my aunt is furious about chapter 3.",
+					"effects": [
+						{
+							"money": 15000
+						},
+						{
+							"stat": "happiness",
+							"add": 10
+						}
+					]
+				},
+				{
+					"label": "Keep polishing it",
+					"text": "I'm keeping it until it's perfect. It will never be perfect.",
+					"effects": [
+						{
+							"hobby_xp": "writing",
+							"amount": 1.0
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_side_project",
+			"when": "has_hobby('coding') and hobby_level('coding') >= 60 and age >= 18",
+			"once": true,
+			"text": "My side project has 50,000 users and a company wants to buy it.",
+			"choices": [
+				{
+					"label": "Sell it",
+					"text": "I sold my side project for $25,000. The new owners immediately added ads.",
+					"effects": [
+						{
+							"money": 25000
+						},
+						{
+							"stat": "happiness",
+							"add": 8
+						}
+					]
+				},
+				{
+					"label": "Keep it running",
+					"text": "I kept it. Now I do unpaid customer support at 2 a.m.",
+					"effects": [
+						{
+							"hobby_xp": "coding",
+							"amount": 1.0
+						},
+						{
+							"stat": "happiness",
+							"add": -1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_sports_injury",
+			"when": "(has_hobby('soccer') or has_hobby('running')) and age >= 12",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "Something went 'pop' in my leg during training.",
+			"choices": [
+				{
+					"label": "Play through it",
+					"text": "I played through it. My leg filed a formal complaint.",
+					"effects": [
+						{
+							"ailment": "broken_bone",
+							"chance": 0.4
+						},
+						{
+							"stat": "health",
+							"add": -3
+						}
+					]
+				},
+				{
+					"label": "Rest it properly",
+					"text": "Two weeks on the couch. My leg forgave me.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "leisure_try_something",
+			"when": "age >= 8 and age <= 35 and hobbies_at_least(0) == 0",
+			"weight": 6,
+			"cooldown": 6,
+			"text": "A friend says I need a hobby that isn't watching other people's hobbies online.",
+			"choices": [
+				{
+					"label": "Try painting",
+					"text": "I painted a bowl of fruit. It looked like a bowl of fruit, sort of. I'm hooked.",
+					"effects": [
+						{
+							"hobby": "painting"
+						},
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				},
+				{
+					"label": "Try chess",
+					"text": "I lost every game and loved it. I joined the club.",
+					"effects": [
+						{
+							"hobby": "chess"
+						},
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				},
+				{
+					"label": "Try running",
+					"text": "I ran 2 kilometers and lay on the ground for 20 minutes. I'll be back.",
+					"effects": [
+						{
+							"hobby": "running"
+						},
+						{
+							"stat": "health",
+							"add": 1
+						}
+					]
+				},
+				{
+					"label": "Not for me",
+					"text": "I'm going to stick with my current hobby of not having one.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "leisure_midlife_piano",
+			"when": "age >= 40 and age <= 65 and not has_hobby('piano')",
+			"weight": 3,
+			"once": true,
+			"text": "I've always wanted to play the piano. A teacher in town takes students 'of any age'.",
+			"choices": [
+				{
+					"label": "Sign up",
+					"text": "I'm the oldest student by 30 years. I'm also the most dedicated.",
+					"effects": [
+						{
+							"hobby": "piano"
+						},
+						{
+							"money": -500
+						},
+						{
+							"stat": "happiness",
+							"add": 4
+						}
+					]
+				},
+				{
+					"label": "Maybe in my next life",
+					"text": "I'll put it on the list. The list is long.",
+					"effects": []
+				}
+			]
+		},
+		{
+			"id": "leisure_photo_published",
+			"when": "has_hobby('photography') and hobby_level('photography') >= 40",
+			"cooldown": 8,
+			"text": "A magazine wants to print one of my photos and pay me for it.",
+			"effects": [
+				{
+					"money": 800
+				},
+				{
+					"stat": "happiness",
+					"add": 6
+				},
+				{
+					"log": "A magazine printed my photo. I bought ten copies."
+				}
+			]
+		},
+		{
+			"id": "leisure_dinner_party",
+			"when": "has_hobby('cooking') and hobby_level('cooking') >= 30 and age >= 18",
+			"weight": 4,
+			"cooldown": 4,
+			"text": "I'm hosting a dinner party to show off my cooking.",
+			"choices": [
+				{
+					"label": "Cook something fancy",
+					"check": {
+						"attr": "creativity",
+						"dc": 45
+					},
+					"success": {
+						"text": "Everyone asked for the recipe. I said it's a family secret. It's from a video.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 6
+							},
+							{
+								"hobby_xp": "cooking",
+								"amount": 0.5
+							}
+						]
+					},
+					"fail": {
+						"text": "The souffle collapsed and so did my confidence. We ordered pizza.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -3
+							},
+							{
+								"money": -80
+							}
+						]
+					}
+				},
+				{
+					"label": "Make my reliable lasagna",
+					"text": "The lasagna never fails. Neither do I, when I stick to lasagna.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				}
+			]
+		}
+	]
+}

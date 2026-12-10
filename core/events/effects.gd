@@ -21,6 +21,11 @@ extends RefCounted
 ## Prison only: {"behavior": -10}   {"prison_time": 1} (years added)   {"gang": true/false}
 ## Health (ailments.json ids): {"ailment": "flu"} (optional "chance": 0–1, resisted by the
 ##   ailment's attribute, e.g. Willpower for addictions)   {"cure": "flu"}
+## Pets (pets.json kinds): {"pet": "dog"} (a new pet, if there's room)
+##   On the favorite pet (ignored without pets): {"pet_bond": 10}   {"pet_health": -30}
+##   {"lose_pet": "ran away"} (the pet leaves; the text is only for the writer)
+## Hobbies (hobbies.json ids): {"hobby": "guitar"} (takes it up for free)
+##   {"hobby_xp": "guitar", "amount": 1.0} (years of practice; ignored without the hobby)
 
 const KINDS: PackedStringArray = [
 	"stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die",
@@ -28,6 +33,7 @@ const KINDS: PackedStringArray = [
 	"grades", "performance", "fired", "debt",
 	"home_condition", "car_condition", "investments", "credit", "lose_car",
 	"heat", "arrest", "behavior", "prison_time", "gang", "ailment", "cure",
+	"pet", "pet_bond", "pet_health", "lose_pet", "hobby", "hobby_xp",
 ]
 const TARGET_KINDS: PackedStringArray = ["closeness", "set_kind", "divorce", "target_dies"]
 const SCHOOL_KINDS: PackedStringArray = ["grades"]
@@ -36,6 +42,7 @@ const HOME_KINDS: PackedStringArray = ["home_condition"]
 const CAR_KINDS: PackedStringArray = ["car_condition", "lose_car"]
 const INVESTMENT_KINDS: PackedStringArray = ["investments"]
 const PRISON_KINDS: PackedStringArray = ["behavior", "prison_time", "gang"]
+const PET_KINDS: PackedStringArray = ["pet_bond", "pet_health", "lose_pet"]
 const RELATION_KINDS: PackedStringArray = [
 	"mother", "father", "grandmother", "grandfather", "sibling", "child",
 	"friend", "partner", "spouse", "affair", "ex",
@@ -142,6 +149,25 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 				legal.sentence = maxi(1, legal.sentence + years)
 		"gang":
 			state.legal.gang = bool(effect["gang"])
+		"pet":
+			if state.pet_data != null and state.leisure.pets.size() < Pets.MAX_PETS:
+				state.pet_data.give(state, effect["pet"])
+		"pet_bond", "pet_health":
+			var pet := state.leisure.favorite()
+			if not pet.is_empty():
+				var key := "bond" if kind == "pet_bond" else "health"
+				pet[key] = clampi(int(pet[key]) + int(effect[kind]), 0, 100)
+		"lose_pet":
+			var pet := state.leisure.favorite()
+			if not pet.is_empty():
+				state.leisure.remove_pet(int(pet["id"]))
+		"hobby":
+			if not state.leisure.hobbies.has(effect["hobby"]):
+				state.leisure.hobbies[effect["hobby"]] = Hobbies.START_SKILL
+				state.leisure.last_practice[effect["hobby"]] = p.age
+		"hobby_xp":
+			if state.hobby_data != null and state.leisure.hobbies.has(effect["hobby_xp"]):
+				state.hobby_data.train(state, effect["hobby_xp"], float(effect.get("amount", 1.0)))
 		"ailment":
 			if state.ailments != null:
 				state.ailments.contract(state, effect["ailment"], float(effect.get("chance", 1.0)))
@@ -182,6 +208,17 @@ static func validate(effect: Dictionary) -> String:
 		"gang":
 			if typeof(effect["gang"]) != TYPE_BOOL:
 				return "gang must be true or false"
+		"pet_bond", "pet_health":
+			if typeof(effect[kind]) not in [TYPE_INT, TYPE_FLOAT]:
+				return "%s must be a number" % kind
+		"pet", "lose_pet", "hobby":
+			if typeof(effect[kind]) != TYPE_STRING or String(effect[kind]).is_empty():
+				return "%s must be a non-empty string" % kind
+		"hobby_xp":
+			if typeof(effect["hobby_xp"]) != TYPE_STRING:
+				return "hobby_xp must be a hobby id"
+			if float(effect.get("amount", -1)) <= 0.0:
+				return "hobby_xp needs a positive 'amount'"
 		"ailment", "cure":
 			if typeof(effect[kind]) != TYPE_STRING:
 				return "%s must be an ailment id" % kind
@@ -219,6 +256,10 @@ static func needs_car(effect: Dictionary) -> bool:
 
 static func needs_prison(effect: Dictionary) -> bool:
 	return _kind(effect) in PRISON_KINDS
+
+
+static func needs_pet(effect: Dictionary) -> bool:
+	return _kind(effect) in PET_KINDS
 
 
 static func needs_investments(effect: Dictionary) -> bool:

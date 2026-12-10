@@ -14,6 +14,7 @@ static var _amount_regex: RegEx = null
 ## ("" when not applicable) and {top_careers} (the 3 best-fit careers).
 ## With asset data loaded: {home} (home name) and {car} (best car name), "" when none.
 ## Asset names start lowercase there, since event text uses them mid-sentence ("the {car}").
+## {pet} and {pet_kind}: name and kind of the favorite pet ("" without pets).
 static func format(state: GameState, text: String, target: Relationship = null) -> String:
 	var p := state.player
 	var vars := {
@@ -37,6 +38,10 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 		if state.home != null:
 			vars["home"] = _lower_first(state.assets.name_of("homes", state.home.def_id))
 		vars["car"] = _lower_first(state.assets.name_of("cars", car.def_id)) if car != null else ""
+	var pet := state.leisure.favorite()
+	vars["pet"] = String(pet.get("name", ""))
+	vars["pet_kind"] = state.pet_data.kind_name(pet["kind"]) \
+			if state.pet_data != null and not pet.is_empty() else ""
 	if state.countries != null and not state.country.is_empty():
 		vars["country"] = state.countries.short_name(state.country)
 		vars["city"] = state.countries.city_name(state.country, state.city)

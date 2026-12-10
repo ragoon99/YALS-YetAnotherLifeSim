@@ -1,0 +1,187 @@
+{
+	"names": [
+		"Biscuit",
+		"Pickles",
+		"Mr. Whiskers",
+		"Noodle",
+		"Pepper",
+		"Captain",
+		"Waffles",
+		"Bean",
+		"Luna",
+		"Max",
+		"Princess",
+		"Gerald",
+		"Sir Fluffington",
+		"Taco",
+		"Mochi",
+		"Ziggy",
+		"Dumpling",
+		"Rex",
+		"Sprout",
+		"Nugget",
+		"Admiral Snuggles",
+		"Pancake",
+		"Olive",
+		"Bandit",
+		"Kevin",
+		"Muffin",
+		"Duchess",
+		"Turbo",
+		"Shadow",
+		"Clementine"
+	],
+	"kinds": [
+		{
+			"id": "dog",
+			"name": "dog",
+			"lifespan": [
+				10,
+				15
+			],
+			"adopt": 150,
+			"buy": 1500,
+			"upkeep": 900,
+			"happiness": 3,
+			"xp": {
+				"endurance": 1.0
+			},
+			"sick": 0.08,
+			"play": "I took {name} to the park. {name} greeted every single person there, personally."
+		},
+		{
+			"id": "cat",
+			"name": "cat",
+			"lifespan": [
+				12,
+				20
+			],
+			"adopt": 100,
+			"buy": 1000,
+			"upkeep": 600,
+			"happiness": 2,
+			"sick": 0.06,
+			"play": "I played with {name} for ten minutes before {name} decided I was boring and left."
+		},
+		{
+			"id": "rabbit",
+			"name": "rabbit",
+			"lifespan": [
+				8,
+				12
+			],
+			"adopt": 50,
+			"buy": 150,
+			"upkeep": 400,
+			"happiness": 2,
+			"sick": 0.08,
+			"play": "{name} did a happy little jump in the air. Rabbits call it a binky. I call it joy."
+		},
+		{
+			"id": "hamster",
+			"name": "hamster",
+			"lifespan": [
+				2,
+				3
+			],
+			"adopt": 20,
+			"buy": 30,
+			"upkeep": 100,
+			"happiness": 1,
+			"sick": 0.1,
+			"play": "{name} ran 9 kilometers on the wheel last night. {name} has a better cardio routine than me."
+		},
+		{
+			"id": "goldfish",
+			"name": "goldfish",
+			"lifespan": [
+				5,
+				10
+			],
+			"buy": 10,
+			"upkeep": 50,
+			"happiness": 1,
+			"sick": 0.05,
+			"play": "I tapped the glass and {name} swam over. We have a connection, or {name} thought I was food."
+		},
+		{
+			"id": "parrot",
+			"name": "parrot",
+			"lifespan": [
+				40,
+				60
+			],
+			"buy": 2000,
+			"upkeep": 500,
+			"happiness": 2,
+			"xp": {
+				"charisma": 0.5
+			},
+			"sick": 0.04,
+			"play": "I taught {name} a new word. {name} prefers the old words, which are mostly swear words."
+		},
+		{
+			"id": "snake",
+			"name": "snake",
+			"lifespan": [
+				15,
+				25
+			],
+			"buy": 300,
+			"upkeep": 300,
+			"happiness": 1,
+			"xp": {
+				"willpower": 0.5
+			},
+			"sick": 0.04,
+			"play": "{name} wrapped around my arm and stared into my soul. I think it's affection."
+		},
+		{
+			"id": "horse",
+			"name": "horse",
+			"lifespan": [
+				25,
+				30
+			],
+			"buy": 8000,
+			"upkeep": 6000,
+			"happiness": 4,
+			"xp": {
+				"agility": 1.0,
+				"strength": 0.5
+			},
+			"sick": 0.06,
+			"play": "I rode {name} through the fields. For one hour, I was in a perfume commercial."
+		},
+		{
+			"id": "tortoise",
+			"name": "tortoise",
+			"lifespan": [
+				50,
+				80
+			],
+			"buy": 500,
+			"upkeep": 100,
+			"happiness": 1,
+			"sick": 0.02,
+			"play": "{name} walked across the garden. It took all afternoon, and I watched the whole thing."
+		},
+		{
+			"id": "raccoon",
+			"name": "rescue raccoon",
+			"lifespan": [
+				8,
+				12
+			],
+			"adopt": 80,
+			"buy": 600,
+			"upkeep": 700,
+			"happiness": 3,
+			"xp": {
+				"perception": 0.5
+			},
+			"sick": 0.1,
+			"play": "{name} opened the fridge again. I'm not mad; I'm impressed."
+		}
+	]
+}

@@ -114,7 +114,7 @@ func listings(state: GameState) -> Array[Dictionary]:
 	for career in careers:
 		if not is_eligible(state, career):
 			continue
-		var f := fit(state.player, career)
+		var f := player_fit(state, career)
 		out.append({
 			"career": career,
 			"fit": f,
@@ -150,7 +150,7 @@ func top_career_names(c: LifeCharacter, count: int = 3) -> String:
 func hire(state: GameState, career: Dictionary) -> Job:
 	var job := Job.new()
 	job.career_id = career["id"]
-	job.salary = local_salary(state, career, 1, fit(state.player, career))
+	job.salary = local_salary(state, career, 1, player_fit(state, career))
 	return job
 
 
@@ -161,6 +161,14 @@ static func local_salary(state: GameState, career: Dictionary, level: int, fit_s
 
 static func fit(c: LifeCharacter, career: Dictionary) -> int:
 	return Attributes.career_fit(c, career.get("weights", {}), career.get("minimums", {}))
+
+
+## fit() plus the bonus from a related hobby (see Hobbies.fit_bonus), at most 100.
+static func player_fit(state: GameState, career: Dictionary) -> int:
+	var value := fit(state.player, career)
+	if state.hobby_data != null:
+		value += state.hobby_data.fit_bonus(state, String(career.get("id", "")))
+	return mini(value, 100)
 
 
 static func hire_chance(fit_value: int) -> float:

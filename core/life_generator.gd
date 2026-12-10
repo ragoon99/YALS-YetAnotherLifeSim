@@ -112,6 +112,10 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 	if p.age >= HEIR_DEGREE_AGE and p.get_stat("smarts") >= HEIR_DEGREE_SMARTS:
 		s.education.add_degree("bachelor")
 	var inherited := _inherit(old, s, heir_id)
+	# The family pets stay with the family.
+	for pet in old.leisure.pets:
+		s.leisure.pets.append(pet.duplicate())
+	s.leisure.next_pet_id = old.leisure.next_pet_id
 	var careers: Careers = options.get("careers", null)
 	if careers != null:
 		_give_heir_job(s, careers)

@@ -29,7 +29,7 @@ func on_year(state: GameState) -> void:
 		state.job = null
 		return
 	state.last_career = job.career_id
-	var fit := Careers.fit(state.player, career)
+	var fit := Careers.player_fit(state, career)
 	var delta := roundi((fit - 50) / 10.0) \
 			+ state.rng.randi_range(-PERFORMANCE_NOISE, PERFORMANCE_NOISE)
 	if job.worked_hard_this_year:

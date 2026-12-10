@@ -355,7 +355,7 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 		push_error("Work: not eligible for career " + career_id)
 		return ""
 	state.applications.append("job:" + career_id)
-	var fit := Careers.fit(state.player, career)
+	var fit := Careers.player_fit(state, career)
 	var chance := Careers.hire_chance(fit) * Countries.jobs_factor(state) \
 			* Court.hire_factor(state) * state.dynasty.hire_factor()
 	if not state.rng.chance(minf(chance, 1.0)):
