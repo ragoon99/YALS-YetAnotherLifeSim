@@ -21,6 +21,7 @@ var _ailments := Ailments.new()
 var _pets := Pets.new()
 var _hobbies := Hobbies.new()
 var _social := Social.new()
+var _quiz := Quiz.new()
 # The end-of-life milestone check runs once per life.
 var _final_check_done := false
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_pets.load_file("res://data/pets.json")
 	_hobbies.load_file("res://data/hobbies.json")
 	_social.load_file("res://data/platforms.json")
+	_quiz.load_file("res://data/quiz.json")
 
 
 func has_save() -> bool:
@@ -121,6 +123,17 @@ func do_activity(option_id: String) -> String:
 	return text
 
 
+## What a minigame screen needs to start (see Minigames.setup).
+func minigame_setup(option_id: String) -> Dictionary:
+	return session.minigame_setup(option_id)
+
+
+func finish_minigame(option_id: String, result: Dictionary) -> String:
+	var text := session.finish_minigame(option_id, result)
+	_save()
+	return text
+
+
 func do_work_option(option_id: String) -> String:
 	var text := session.do_work_option(option_id)
 	_save()
@@ -154,6 +167,7 @@ func _ribbon_names(ids: Array) -> Array[String]:
 
 
 func _make_session(state: GameState) -> LifeSession:
+	state.quiz_data = _quiz
 	return LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets,
 			_generator.countries, _crimes, _ailments,
 			_pets, _hobbies, _social)

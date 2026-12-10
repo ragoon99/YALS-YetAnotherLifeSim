@@ -62,8 +62,9 @@ func test_university_options_list_majors() -> void:
 	state.player.age = 18
 	state.education.degrees.append("high_school")
 	var options := Work.options(state, careers, "university")
-	assert_eq(options.size(), 2)
+	assert_eq(options.size(), 3, "two majors and the entrance exam")
 	assert_eq(options[0]["id"], "uni:computer_science")
+	assert_eq(options[-1]["id"], "minigame:quiz:entrance")
 	assert_string_contains(options[0]["label"], "$24,000")
 	assert_string_contains(Work.prompt(state, careers, "university"), "%")
 
@@ -151,7 +152,7 @@ func test_session_wrappers_log_results() -> void:
 	state.player.age = 8
 	state.education.stage = "primary"
 	assert_eq(session.work_actions().size(), 2)
-	assert_eq(session.work_options("study").size(), 1)
+	assert_eq(session.work_options("study").size(), 2, "study or a practice exam")
 	assert_ne(session.work_prompt("study"), "")
 	var log_size := state.life_log.size()
 	var text := session.do_work_option("study")

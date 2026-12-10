@@ -149,6 +149,42 @@ func test_work_find_job_logs_result() -> void:
 		assert_false(_modal(life).visible)
 
 
+func test_practice_exam_quiz_plays_and_logs() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 12
+	state.player.set_stat("smarts", 40)
+	state.education.stage = "secondary"
+	state.education.grades = 50
+	life.work_action_selected.emit("study")
+	var buttons := _modal_buttons(life)
+	assert_eq((buttons[1] as Button).text, "Take a practice exam (play)")
+	(buttons[1] as Button).pressed.emit()
+	assert_false(_modal(life).visible)
+	var quiz := main.get_child(main.get_child_count() - 1) as QuizScreen
+	assert_not_null(quiz, "quiz shown over the life screen")
+	assert_true(main.call("handle_back"), "back is ignored mid-quiz")
+	assert_not_null(quiz.get_parent())
+	var hint := quiz.get_node("%HintButton") as Button
+	assert_eq(hint.text, "Hint (1 left)")
+	hint.pressed.emit()
+	var answers := quiz.get_node("%Answers")
+	var shown := answers.get_children().filter(func(b: Button) -> bool: return b.visible)
+	assert_eq(shown.size(), 3, "hint removed a wrong answer")
+	assert_true(hint.disabled)
+	for i in Quiz.QUESTIONS:
+		(answers.get_child(3) as Button).pressed.emit()
+		_press(quiz, "NextButton")
+	assert_string_contains((quiz.get_node("%Question") as Label).text, "out of 5")
+	var log_size := state.life_log.size()
+	_press(quiz, "NextButton")  # Done
+	assert_null(quiz.get_parent(), "quiz closed")
+	assert_eq(state.life_log.size(), log_size + 1)
+	assert_string_contains(String(state.life_log[-1]["text"]), "practice exam")
+	assert_true(_modal(life).visible, "result shown")
+
+
 func test_work_action_without_options_shows_prompt() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)

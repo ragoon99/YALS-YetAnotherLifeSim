@@ -1,0 +1,598 @@
+{
+	"questions": [
+		{
+			"q": "How many legs does a spider have?",
+			"answers": [
+				"8",
+				"6",
+				"10",
+				"Depends on its mood"
+			]
+		},
+		{
+			"q": "What do bees make?",
+			"answers": [
+				"Honey",
+				"Jam",
+				"Excuses",
+				"Tiny furniture"
+			]
+		},
+		{
+			"q": "What color do you get by mixing blue and yellow?",
+			"answers": [
+				"Green",
+				"Purple",
+				"Beige, somehow",
+				"Orange"
+			]
+		},
+		{
+			"q": "How many days are in a leap year?",
+			"answers": [
+				"366",
+				"365",
+				"364",
+				"As many as you need"
+			]
+		},
+		{
+			"q": "Which planet is known as the Red Planet?",
+			"answers": [
+				"Mars",
+				"Venus",
+				"Jupiter",
+				"Planet Sunburn"
+			]
+		},
+		{
+			"q": "What is frozen water called?",
+			"answers": [
+				"Ice",
+				"Steam",
+				"Crunchy water",
+				"Snowflakes, individually"
+			]
+		},
+		{
+			"q": "How many continents are there?",
+			"answers": [
+				"7",
+				"5",
+				"9",
+				"Two, if you squint"
+			]
+		},
+		{
+			"q": "What is the largest ocean on Earth?",
+			"answers": [
+				"The Pacific",
+				"The Atlantic",
+				"The Indian",
+				"The kiddie pool at the gym"
+			]
+		},
+		{
+			"q": "Which animal is the largest that has ever lived?",
+			"answers": [
+				"The blue whale",
+				"The T. rex",
+				"The elephant",
+				"My uncle's ego"
+			]
+		},
+		{
+			"q": "How many sides does a hexagon have?",
+			"answers": [
+				"6",
+				"5",
+				"8",
+				"It's round, actually"
+			]
+		},
+		{
+			"q": "What gas do plants take in from the air?",
+			"answers": [
+				"Carbon dioxide",
+				"Oxygen",
+				"Helium",
+				"Gossip"
+			]
+		},
+		{
+			"q": "What is the closest star to Earth?",
+			"answers": [
+				"The Sun",
+				"Polaris",
+				"Sirius",
+				"Your teacher, they think"
+			]
+		},
+		{
+			"q": "How many minutes are in an hour?",
+			"answers": [
+				"60",
+				"100",
+				"45",
+				"Too many in math class"
+			]
+		},
+		{
+			"q": "What do caterpillars turn into?",
+			"answers": [
+				"Butterflies or moths",
+				"Snakes",
+				"Worms with ambition",
+				"Bees"
+			]
+		},
+		{
+			"q": "Which is a mammal?",
+			"answers": [
+				"A dolphin",
+				"A shark",
+				"A tuna",
+				"A very confident lizard"
+			]
+		},
+		{
+			"q": "How many strings does a standard violin have?",
+			"answers": [
+				"4",
+				"6",
+				"5",
+				"12, for drama"
+			]
+		},
+		{
+			"q": "What is the boiling point of water at sea level, in Celsius?",
+			"answers": [
+				"100",
+				"90",
+				"212",
+				"Whenever you stop watching it"
+			]
+		},
+		{
+			"q": "What does a thermometer measure?",
+			"answers": [
+				"Temperature",
+				"Wind",
+				"Weight",
+				"Your mother's patience"
+			]
+		},
+		{
+			"q": "Which organ pumps blood around the body?",
+			"answers": [
+				"The heart",
+				"The liver",
+				"The lungs",
+				"The appendix, secretly"
+			]
+		},
+		{
+			"q": "How many bones are in an adult human body?",
+			"answers": [
+				"206",
+				"106",
+				"306",
+				"Just the funny one"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "What is the chemical symbol for gold?",
+			"answers": [
+				"Au",
+				"Go",
+				"Gd",
+				"$"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "What is the hardest natural substance?",
+			"answers": [
+				"Diamond",
+				"Granite",
+				"Iron",
+				"Week-old bread"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "Which part of the cell holds most of its DNA?",
+			"answers": [
+				"The nucleus",
+				"The membrane",
+				"The cytoplasm",
+				"A tiny filing cabinet"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "What force keeps us on the ground?",
+			"answers": [
+				"Gravity",
+				"Magnetism",
+				"Friction",
+				"Peer pressure"
+			],
+			"min_age": 8
+		},
+		{
+			"q": "Light travels fastest through…",
+			"answers": [
+				"A vacuum",
+				"Water",
+				"Glass",
+				"Bureaucracy"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "Which of these is a prime number?",
+			"answers": [
+				"13",
+				"15",
+				"21",
+				"27"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "What is the square root of 81?",
+			"answers": [
+				"9",
+				"8",
+				"7",
+				"Eighty-one, but sad"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "How many degrees are in a right angle?",
+			"answers": [
+				"90",
+				"180",
+				"45",
+				"Depends who's right"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "What is 25% of 200?",
+			"answers": [
+				"50",
+				"25",
+				"75",
+				"A quarter of a lot"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "What is the next number: 2, 4, 8, 16…?",
+			"answers": [
+				"32",
+				"24",
+				"20",
+				"Sixteen again, for symmetry"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "A triangle's angles add up to…",
+			"answers": [
+				"180 degrees",
+				"360 degrees",
+				"90 degrees",
+				"Whatever the textbook wants"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "What do you call a word that means the opposite of another?",
+			"answers": [
+				"An antonym",
+				"A synonym",
+				"A homonym",
+				"A rival"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "Which of these is a verb?",
+			"answers": [
+				"Run",
+				"Blue",
+				"Quickly",
+				"Table"
+			],
+			"min_age": 8
+		},
+		{
+			"q": "What is the plural of 'mouse'?",
+			"answers": [
+				"Mice",
+				"Mouses",
+				"Meese",
+				"A problem"
+			],
+			"min_age": 8
+		},
+		{
+			"q": "Which punctuation mark ends a question?",
+			"answers": [
+				"?",
+				"!",
+				".",
+				"A shrug"
+			]
+		},
+		{
+			"q": "What is a group of lions called?",
+			"answers": [
+				"A pride",
+				"A pack",
+				"A flock",
+				"A committee"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "What is a baby kangaroo called?",
+			"answers": [
+				"A joey",
+				"A kit",
+				"A calf",
+				"A pocket roommate"
+			],
+			"min_age": 8
+		},
+		{
+			"q": "How many players does a soccer team have on the field?",
+			"answers": [
+				"11",
+				"9",
+				"15",
+				"Everyone who showed up"
+			]
+		},
+		{
+			"q": "Which instrument has 88 keys?",
+			"answers": [
+				"The piano",
+				"The guitar",
+				"The flute",
+				"A janitor's key ring"
+			]
+		},
+		{
+			"q": "Which is the longest bone in the human body?",
+			"answers": [
+				"The femur",
+				"The spine",
+				"The skull",
+				"The funny bone, stretched"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "What causes tides on Earth?",
+			"answers": [
+				"Mainly the Moon's gravity",
+				"The wind",
+				"Whales",
+				"Fish all swimming one way"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "What is the main gas in Earth's air?",
+			"answers": [
+				"Nitrogen",
+				"Oxygen",
+				"Carbon dioxide",
+				"Hot air from politicians"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "Which blood cells fight infection?",
+			"answers": [
+				"White blood cells",
+				"Red blood cells",
+				"Platelets",
+				"Blood cell police"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "Sound can't travel through…",
+			"answers": [
+				"A vacuum",
+				"Water",
+				"Steel",
+				"Your bedroom door, apparently"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "What is the freezing point of water in Fahrenheit?",
+			"answers": [
+				"32",
+				"0",
+				"100",
+				"Below cozy"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "Which shape has all points the same distance from its center?",
+			"answers": [
+				"A circle",
+				"A square",
+				"An oval",
+				"A pentagon trying its best"
+			],
+			"min_age": 8
+		},
+		{
+			"q": "What is a fraction with a bigger top than bottom called?",
+			"answers": [
+				"An improper fraction",
+				"A proper fraction",
+				"A mixed fraction",
+				"A rebellious fraction"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "What do you call the answer to a multiplication?",
+			"answers": [
+				"The product",
+				"The sum",
+				"The quotient",
+				"The result of crying"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "What is 0 multiplied by any number?",
+			"answers": [
+				"0",
+				"That number",
+				"1",
+				"Undefined, like my career plans"
+			],
+			"min_age": 8
+		},
+		{
+			"q": "Which of these is a renewable energy source?",
+			"answers": [
+				"Wind",
+				"Coal",
+				"Oil",
+				"Gas station sushi"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "What does DNA stand for?",
+			"answers": [
+				"Deoxyribonucleic acid",
+				"Do Not Ask",
+				"Dynamic nucleic atom",
+				"Daily nutrient allowance"
+			],
+			"min_age": 13
+		},
+		{
+			"q": "What is the powerhouse of the cell?",
+			"answers": [
+				"The mitochondria",
+				"The ribosome",
+				"The nucleus",
+				"Coffee"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "Which layer of the atmosphere do we live in?",
+			"answers": [
+				"The troposphere",
+				"The stratosphere",
+				"The mesosphere",
+				"The vibe-osphere"
+			],
+			"min_age": 13
+		},
+		{
+			"q": "What is the main job of the lungs?",
+			"answers": [
+				"Exchanging oxygen and carbon dioxide",
+				"Digesting food",
+				"Pumping blood",
+				"Storing sighs"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "In a story, who is the protagonist?",
+			"answers": [
+				"The main character",
+				"The villain",
+				"The narrator's cat",
+				"The person who wrote the blurb"
+			],
+			"min_age": 10
+		},
+		{
+			"q": "What is a haiku?",
+			"answers": [
+				"A short three-line poem",
+				"A type of sushi",
+				"A martial art",
+				"A sneeze in Japanese"
+			],
+			"min_age": 12
+		},
+		{
+			"q": "A noun is a word for…",
+			"answers": [
+				"A person, place or thing",
+				"An action",
+				"A feeling about verbs",
+				"Something your teacher yells"
+			],
+			"min_age": 8
+		},
+		{
+			"q": "Which of these is an even number?",
+			"answers": [
+				"14",
+				"15",
+				"17",
+				"19"
+			]
+		},
+		{
+			"q": "How many hours are in a day?",
+			"answers": [
+				"24",
+				"12",
+				"48",
+				"Never enough"
+			]
+		},
+		{
+			"q": "What is half of 50?",
+			"answers": [
+				"25",
+				"20",
+				"30",
+				"Fifty, but smaller"
+			]
+		},
+		{
+			"q": "How many weeks are in a year?",
+			"answers": [
+				"52",
+				"48",
+				"60",
+				"One long Monday"
+			]
+		},
+		{
+			"q": "What is the opposite of 'ancient'?",
+			"answers": [
+				"Modern",
+				"Old",
+				"Dusty",
+				"Grandpa"
+			],
+			"min_age": 8
+		}
+	]
+}

@@ -187,6 +187,20 @@ func do_work_option(option_id: String) -> String:
 	return text
 
 
+## See Minigames.setup. option_id comes from work, activity or person options.
+func minigame_setup(option_id: String) -> Dictionary:
+	return Minigames.setup(state, option_id)
+
+
+## Applies a played minigame (see Minigames.finish) and logs its text.
+func finish_minigame(option_id: String, result: Dictionary) -> String:
+	var text := Minigames.finish(state, careers, option_id, result)
+	if not text.is_empty():
+		state.log_entry(text)
+	_drop_stale_pending()
+	return text
+
+
 ## {"net_worth": int, "lines": Array[String]} for the Money tab.
 func money_summary() -> Dictionary:
 	return Money.summary(state, assets)

@@ -105,6 +105,8 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 	match action_id:
 		"study":
 			out.append({"id": "study", "label": TextFormat.line("Hit the books")})
+			out.append({"id": "minigame:quiz:study",
+					"label": TextFormat.line("Take a practice exam (play)")})
 		"skip_class":
 			out.append({"id": "skip_class", "label": TextFormat.line("Ditch class")})
 		"drop_out":
@@ -117,6 +119,9 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 						TextFormat.money(EducationSystem.tuition(state, int(major.get("tuition", 0)))),
 					]
 					out.append({"id": "uni:" + String(major["id"]), "label": label})
+				if not Minigames.took_entrance_exam(state):
+					out.append({"id": "minigame:quiz:entrance",
+							"label": TextFormat.line("Take the entrance exam first (play)")})
 		"grad_school":
 			if "grad" not in state.applications:
 				for program in _open_programs(state, careers):
@@ -173,7 +178,7 @@ static func prompt(state: GameState, careers: Careers, action_id: String) -> Str
 					"With grades of %d/100, my odds of getting in are about %d%%."
 			) % [
 				grades,
-				roundi(100.0 * acceptance_chance(grades)),
+				roundi(100.0 * university_chance(state)),
 			]
 		"grad_school":
 			if "grad" in state.applications:
@@ -245,6 +250,12 @@ static func can_apply_grad_school(state: GameState, careers: Careers) -> bool:
 	return false
 
 
+## acceptance_chance plus this year's entrance exam result.
+static func university_chance(state: GameState) -> float:
+	return clampf(acceptance_chance(state.education.grades) + Minigames.entrance_bonus(state),
+			0.05, 0.95)
+
+
 static func acceptance_chance(grades: int) -> float:
 	return clampf((grades - 40) / 50.0, 0.05, 0.95)
 
@@ -312,7 +323,7 @@ static func _apply_university(state: GameState, careers: Careers, major_id: Stri
 		push_error("Work: can't apply to university for " + major_id)
 		return ""
 	state.applications.append("uni")
-	if not state.rng.chance(acceptance_chance(state.education.grades)):
+	if not state.rng.chance(university_chance(state)):
 		state.player.add_stat("happiness", -5)
 		return TextFormat.line("Every university rejected me. Their loss. Mostly mine.")
 	var text := TextFormat.line(

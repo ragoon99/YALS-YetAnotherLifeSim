@@ -112,6 +112,7 @@ func _advance(session: LifeSession, years: int) -> void:
 		var actions := session.work_actions().map(func(a: Dictionary) -> String: return a["id"])
 		for action_id: String in ["study", "university", "find_job", "work_hard"]:
 			if action_id in actions and session.state.rng.chance(0.6):
-				var options := session.work_options(action_id)
+				var options := session.work_options(action_id).filter(
+						func(o: Dictionary) -> bool: return not Minigames.is_minigame(o["id"]))
 				if not options.is_empty():
 					session.do_work_option(session.state.rng.pick(options)["id"])

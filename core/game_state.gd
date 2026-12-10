@@ -69,6 +69,8 @@ var pet_data: Pets = null
 var hobby_data: Hobbies = null
 ## Social media platforms and post styles. Runtime only, not saved.
 var social_data: Social = null
+## Exam quiz questions. Runtime only, not saved.
+var quiz_data: Quiz = null
 
 
 static func new_life(seed_value: int, birth_year: int) -> GameState:

@@ -12,6 +12,9 @@ const OBITUARY := preload("res://ui/obituary.tscn")
 const PRESTIGE := preload("res://ui/prestige_screen.tscn")
 const ORIGIN_PICKER := preload("res://ui/origin_picker.tscn")
 const FAMILY_TREE := preload("res://ui/family_tree.tscn")
+const MINIGAMES := {
+	"quiz": preload("res://ui/minigames/quiz_screen.tscn"),
+}
 
 var _screen: Control
 var _life: LifeScreen
@@ -19,6 +22,8 @@ var _mode := PopupMode.EVENT
 var _person_id := 0
 # Person actions, activity, work or money options shown in the popup.
 var _options: Array[Dictionary] = []
+# A minigame screen shown over the life screen, or null.
+var _minigame: Control
 
 
 func _ready() -> void:
@@ -40,6 +45,8 @@ func _notification(what: int) -> void:
 func handle_back() -> bool:
 	if _screen is MainMenu:
 		return false
+	if _minigame != null:
+		return true  # a started minigame must be finished
 	if _life == null:
 		if _screen.has_signal("back_requested"):
 			_screen.emit_signal("back_requested")
@@ -178,6 +185,9 @@ func _on_choice(index: int) -> void:
 			if index >= _options.size():  # "Cancel" / "OK"
 				_life.hide_modal()
 				return
+			if Minigames.is_minigame(_options[index]["id"]):
+				_start_minigame(_options[index]["id"])
+				return
 			var text := GameManager.do_work_option(_options[index]["id"])
 			_refresh()
 			_life.show_result(text, "")
@@ -192,6 +202,30 @@ func _on_choice(index: int) -> void:
 			var text := GameManager.do_court_option(_options[index]["id"])
 			_refresh()
 			_life.show_result(text, "")
+
+
+func _start_minigame(option_id: String) -> void:
+	_life.hide_modal()
+	var data := GameManager.minigame_setup(option_id)
+	var scene: PackedScene = MINIGAMES[data["kind"]]
+	_minigame = scene.instantiate()
+	add_child(_minigame)
+	_minigame.call("setup", data)
+	_minigame.connect("finished", _on_minigame_finished.bind(option_id))
+
+
+func _on_minigame_finished(result: Dictionary, option_id: String) -> void:
+	_close_minigame()
+	var text := GameManager.finish_minigame(option_id, result)
+	_refresh()
+	_life.show_result(text, "")
+
+
+func _close_minigame() -> void:
+	if _minigame != null:
+		remove_child(_minigame)
+		_minigame.queue_free()
+		_minigame = null
 
 
 func _show_result(result: Dictionary) -> void:
@@ -318,6 +352,7 @@ func _labels_plus(last: String) -> Array[String]:
 
 
 func _swap(scene: PackedScene) -> Control:
+	_close_minigame()
 	if _screen:
 		remove_child(_screen)
 		_screen.queue_free()
