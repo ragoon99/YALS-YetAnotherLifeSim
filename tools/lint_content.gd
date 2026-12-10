@@ -18,6 +18,7 @@ const AILMENTS_PATH := "res://data/ailments.json"
 const PETS_PATH := "res://data/pets.json"
 const HOBBIES_PATH := "res://data/hobbies.json"
 const PLATFORMS_PATH := "res://data/platforms.json"
+const RIBBONS_PATH := "res://data/ribbons.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
 const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
@@ -48,6 +49,7 @@ func _init() -> void:
 	_lint_pets()
 	_lint_hobbies()
 	_lint_platforms()
+	_lint_ribbons()
 	_lint_events()
 	_lint_interactions()
 	_lint_careers(_lint_majors())
@@ -542,6 +544,14 @@ func _check_ailment_refs(where: String, text: String) -> void:
 	for found in _platform_ref.search_all(text):
 		if not _platform_ids.has(found.get_string(1)):
 			_err(where, "unknown platform '%s'" % found.get_string(1))
+
+
+func _lint_ribbons() -> void:
+	var data := DataLoader.load_dict(RIBBONS_PATH)
+	for problem in Ribbons.validate(data):
+		_err("ribbons.json", problem)
+	_check_ailment_refs("ribbons.json", JSON.stringify(data))
+	print("lint_content: checked %d ribbons" % _array_or_empty(data.get("ribbons")).size())
 
 
 func _lint_platforms() -> void:

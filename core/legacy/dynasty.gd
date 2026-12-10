@@ -26,7 +26,7 @@ var family_name: String = ""
 var generation: int = 1
 var reputation: int = 0
 ## Past lives, oldest first: {"name", "gender", "born", "died", "age", "cause", "career",
-## "net_worth", "record": bool, "top": bool, "fame": int (peak fame)}.
+## "net_worth", "record": bool, "top": bool, "fame": int (peak fame), "ribbons": Array}.
 var ancestors: Array[Dictionary] = []
 
 
@@ -70,6 +70,7 @@ static func life_entry(state: GameState) -> Dictionary:
 		"record": state.legal.has_record(),
 		"top": p.has_flag("reached_top"),
 		"fame": state.fame.peak_fame,
+		"ribbons": state.ribbons.duplicate(),
 	}
 
 
@@ -154,5 +155,7 @@ static func from_dict(d: Dictionary) -> Dynasty:
 			"record": bool(a.get("record", false)),
 			"top": bool(a.get("top", false)),
 			"fame": int(a.get("fame", 0)),
+			"ribbons": (a.get("ribbons", []) as Array).map(func(r: Variant) -> String:
+				return String(r)),
 		})
 	return dyn

@@ -151,6 +151,7 @@ func hire(state: GameState, career: Dictionary) -> Job:
 	var job := Job.new()
 	job.career_id = career["id"]
 	job.salary = local_salary(state, career, 1, player_fit(state, career))
+	state.jobs_held += 1
 	return job
 
 

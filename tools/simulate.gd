@@ -47,6 +47,10 @@ func _init() -> void:
 	hobbies.load_file("res://data/hobbies.json")
 	var social := Social.new()
 	social.load_file("res://data/platforms.json")
+	var ribbons := Ribbons.new()
+	ribbons.load_file("res://data/ribbons.json")
+	var ribbon_counts := {}  # ribbon id -> lives that earned it
+	var ribbons_total := 0
 	var milestones := Milestones.new()
 	milestones.load_file("res://data/milestones.json")
 	var tree := SkillTree.new()
@@ -190,6 +194,9 @@ func _init() -> void:
 				reached_40 += 1
 				owned_at_40 += int(session.state.home != null and session.state.home.is_owned())
 		milestones.check(session.state, profile, "death")
+		for id in ribbons.earned_by(session.state):
+			ribbon_counts[id] = int(ribbon_counts.get(id, 0)) + 1
+			ribbons_total += 1
 		var earned := session.state.milestones_this_life
 		for m in earned:
 			var key := "%s %d" % [m["id"], m["rank"]]
@@ -380,6 +387,9 @@ func _init() -> void:
 		_pct(sponsor_totals, 0.5) if not sponsor_totals.is_empty() else 0])
 	for t: Array in Fame.TIERS:
 		print("  peak %-10s %5.1f%%" % [t[1], 100.0 * int(fame_tiers.get(t[1], 0)) / lives])
+	print("Ribbons: %.2f per life" % (float(ribbons_total) / lives))
+	for def in ribbons.defs:
+		print("  %-18s %5.1f%%" % [def["id"], 100.0 * int(ribbon_counts.get(def["id"], 0)) / lives])
 	_print_countries(by_country)
 	_print_milestones(milestones, milestone_counts, lives, milestones_total, pp_total,
 			lives_with_milestone)

@@ -9,6 +9,7 @@ var profile_path := DEFAULT_PROFILE_PATH
 var profile := Profile.new()
 var milestones := Milestones.new()
 var tree := SkillTree.new()
+var ribbons := Ribbons.new()
 var config: Dictionary = DEFAULT_CURRENCY.duplicate()
 
 # False when the saved profile is corrupt or newer than the game: it is never overwritten.
@@ -21,6 +22,7 @@ func _ready() -> void:
 	milestones.load_file("res://data/milestones.json")
 	milestones.currency_short = currency_short()
 	tree.load_file("res://data/skill_tree.json")
+	ribbons.load_file("res://data/ribbons.json")
 	load_profile()
 
 
@@ -48,6 +50,7 @@ func bonuses_for_new_life() -> Dictionary:
 func check_milestones(state: GameState, moment: String) -> Array[Dictionary]:
 	var earned := milestones.check(state, profile, moment)
 	if moment == "death":
+		ribbons.award(state, profile)
 		profile.lives_played += 1
 		profile.best_score = maxi(profile.best_score, LifeSummary.score(state.player))
 	if not earned.is_empty() or moment == "death":

@@ -404,6 +404,28 @@ func famous_generations() -> int:
 	return _state.dynasty.famous_streak(_state.fame.peak_fame)
 
 
+## Partners ever had: partners, spouses, exes and affairs, living or not.
+func partners_had() -> int:
+	var kinds := ["partner", "spouse", "ex", "affair"]
+	return _state.relations.filter(func(r: Relationship) -> bool: return r.kind in kinds).size()
+
+
+## Jobs started in this life (part-time included).
+func jobs_held() -> int:
+	return _state.jobs_held
+
+
+## Countries lived in, the birth country included.
+func countries_lived() -> int:
+	var seen := {}
+	for c in _state.countries_lived:
+		seen[c] = true
+	for c: String in [_state.player.country, _state.country]:
+		if not c.is_empty():
+			seen[c] = true
+	return seen.size()
+
+
 ## 1 for a family's first life, 2 for its first heir…
 func generation() -> int:
 	return _state.dynasty.generation

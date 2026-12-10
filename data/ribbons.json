@@ -1,0 +1,172 @@
+{
+	"ribbons": [
+		{
+			"id": "hermit",
+			"name": "Hermit",
+			"description": "Died at 40+ with no friends and no spouse. Peace and quiet, forever.",
+			"when": "age >= 40 and relation_count('friend') == 0 and not has_relation('spouse')"
+		},
+		{
+			"id": "mogul",
+			"name": "Mogul",
+			"description": "Died worth $10 million or more.",
+			"when": "net_worth() >= 10000000"
+		},
+		{
+			"id": "flat_broke",
+			"name": "Flat Broke",
+			"description": "Died with nothing, or less than nothing.",
+			"when": "net_worth() <= 0"
+		},
+		{
+			"id": "jailbird",
+			"name": "Jailbird",
+			"description": "Convicted three or more times.",
+			"when": "convictions() >= 3"
+		},
+		{
+			"id": "on_the_run",
+			"name": "On the Run",
+			"description": "Died a fugitive. They never caught me. Well, death did.",
+			"when": "fugitive()"
+		},
+		{
+			"id": "cat_person",
+			"name": "Cat Person",
+			"description": "Died with two or more pets, at least one a cat.",
+			"when": "pet_count() >= 2 and has_pet_kind('cat')"
+		},
+		{
+			"id": "zookeeper",
+			"name": "Zookeeper",
+			"description": "Died with three pets.",
+			"when": "pet_count() >= 3"
+		},
+		{
+			"id": "content_creator",
+			"name": "Content Creator",
+			"description": "Went viral twice or more.",
+			"when": "virals() >= 2"
+		},
+		{
+			"id": "star",
+			"name": "Star",
+			"description": "Reached fame 55 or more.",
+			"when": "peak_fame() >= 55"
+		},
+		{
+			"id": "tabloid_fixture",
+			"name": "Tabloid Fixture",
+			"description": "Caused three or more scandals.",
+			"when": "scandals() >= 3"
+		},
+		{
+			"id": "couch_potato",
+			"name": "Couch Potato",
+			"description": "Reached 50 without a single workout year.",
+			"when": "age >= 50 and workout_years() == 0"
+		},
+		{
+			"id": "century",
+			"name": "Century",
+			"description": "Lived to 100.",
+			"when": "age >= 100"
+		},
+		{
+			"id": "gone_too_soon",
+			"name": "Gone Too Soon",
+			"description": "Died before 30.",
+			"when": "age < 30"
+		},
+		{
+			"id": "serial_monogamist",
+			"name": "Serial Monogamist",
+			"description": "Had five or more partners.",
+			"when": "partners_had() >= 5"
+		},
+		{
+			"id": "heartbreaker",
+			"name": "Heartbreaker",
+			"description": "Had three or more partners and died unmarried.",
+			"when": "partners_had() >= 3 and not has_relation('spouse')"
+		},
+		{
+			"id": "globetrotter",
+			"name": "Globetrotter",
+			"description": "Lived in three or more countries.",
+			"when": "countries_lived() >= 3"
+		},
+		{
+			"id": "job_hopper",
+			"name": "Job Hopper",
+			"description": "Started eight or more jobs.",
+			"when": "jobs_held() >= 8"
+		},
+		{
+			"id": "company_lifer",
+			"name": "Company Lifer",
+			"description": "Retired from the only job I ever had.",
+			"when": "jobs_held() == 1 and retired()"
+		},
+		{
+			"id": "full_house",
+			"name": "Full House",
+			"description": "Had five or more children.",
+			"when": "relation_count('child') >= 5"
+		},
+		{
+			"id": "overeducated",
+			"name": "Overeducated",
+			"description": "Earned a law, medical or MBA degree.",
+			"when": "has_degree('law') or has_degree('medical') or has_degree('mba')"
+		},
+		{
+			"id": "dropout",
+			"name": "Dropout",
+			"description": "Reached 30 without a high school diploma.",
+			"when": "age >= 30 and not has_degree('high_school')"
+		},
+		{
+			"id": "medical_marvel",
+			"name": "Medical Marvel",
+			"description": "Had eight or more kinds of ailment.",
+			"when": "ailments_had() >= 8"
+		},
+		{
+			"id": "clean",
+			"name": "Clean",
+			"description": "Beat an addiction and stayed sober for at least a year.",
+			"when": "sober_years() >= 1"
+		},
+		{
+			"id": "maestro",
+			"name": "Maestro",
+			"description": "Reached 90 skill in a hobby.",
+			"when": "max_hobby() >= 90"
+		},
+		{
+			"id": "died_happy",
+			"name": "Died Happy",
+			"description": "Died at 80+ with happiness maxed out.",
+			"when": "age >= 80 and stat('happiness') >= 100"
+		},
+		{
+			"id": "miserable",
+			"name": "Miserable",
+			"description": "Died with happiness at 10 or less.",
+			"when": "stat('happiness') <= 10"
+		},
+		{
+			"id": "big_brain",
+			"name": "Big Brain",
+			"description": "Died with smarts at 95 or more.",
+			"when": "stat('smarts') >= 95"
+		},
+		{
+			"id": "stunning",
+			"name": "Stunning",
+			"description": "Died with looks at 95 or more.",
+			"when": "stat('looks') >= 95"
+		}
+	]
+}

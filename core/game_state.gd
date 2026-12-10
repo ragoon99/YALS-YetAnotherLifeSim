@@ -49,6 +49,11 @@ var fame: Fame = Fame.new()
 var dynasty: Dynasty = Dynasty.new()
 ## Career of the latest job held (kept after quitting or retiring), for the family tree.
 var last_career: String = ""
+## Jobs ever started, and countries moved to (besides the birth country), for ribbons.
+var jobs_held: int = 0
+var countries_lived: Array[String] = []
+## Ribbon ids earned by this life, set when it ends (see Ribbons).
+var ribbons: Array[String] = []
 ## Career/major data for text placeholders. Runtime only (set by LifeSession), not saved.
 var careers: Careers = null
 ## Asset catalog for text placeholders, conditions and net worth. Runtime only, not saved.
@@ -136,6 +141,9 @@ func to_dict() -> Dictionary:
 		"fame": fame.to_dict(),
 		"dynasty": dynasty.to_dict(),
 		"last_career": last_career,
+		"jobs_held": jobs_held,
+		"countries_lived": countries_lived.duplicate(),
+		"ribbons": ribbons.duplicate(),
 	}
 
 
@@ -192,4 +200,12 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.fame = Fame.from_dict(d.get("fame", {}))
 	s.dynasty = Dynasty.from_dict(d.get("dynasty", {}))
 	s.last_career = String(d.get("last_career", ""))
+	# Added without a save version bump: older saves simply start these at zero.
+	s.jobs_held = int(d.get("jobs_held", 0))
+	var saved_countries: Array = d.get("countries_lived", [])
+	for c: Variant in saved_countries:
+		s.countries_lived.append(String(c))
+	var saved_ribbons: Array = d.get("ribbons", [])
+	for r: Variant in saved_ribbons:
+		s.ribbons.append(String(r))
 	return s

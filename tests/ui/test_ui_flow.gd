@@ -259,6 +259,12 @@ func test_prestige_screen_buys_a_node() -> void:
 	assert_not_null(screen)
 	assert_eq((screen.get_node("%Balance") as Label).text, "5 PP")
 	assert_gt((screen.get_node("%MilestoneList") as Node).get_child_count(), 30)
+	var ribbon_list := screen.get_node("%RibbonList") as Node
+	assert_eq(ribbon_list.get_child_count(), ProfileManager.ribbons.defs.size())
+	assert_string_contains((ribbon_list.get_child(0) as Label).text, "???")
+	_press(screen, "RibbonsTab")
+	assert_true((screen.get_node("%RibbonsPage") as Control).visible)
+	_press(screen, "MilestonesTab")
 	var node := screen.get_node("%TreeList").find_child("body_sturdy", true, false) as Button
 	assert_false(node.disabled, "affordable tier 1 node")
 	var locked := screen.get_node("%TreeList").find_child("body_athlete", true, false) as Button

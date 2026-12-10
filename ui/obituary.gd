@@ -51,6 +51,9 @@ func show_summary(summary: Dictionary) -> void:
 		lines.insert(lines.size() - 2, TextFormat.line("Fame: %s at the peak, %s followers") % [
 			TextFormat.line(Fame.tier_for(peak_fame)),
 			TextFormat.count(int(summary.get("followers", 0)))])
+	var ribbon_names: Array = summary.get("ribbon_names", [])
+	if not ribbon_names.is_empty():
+		lines.append(TextFormat.line("Ribbons: %s") % ", ".join(PackedStringArray(ribbon_names)))
 	var milestones: Array = summary.get("milestones", [])
 	if not milestones.is_empty():
 		var short: String = summary.get("currency_short", "PP")

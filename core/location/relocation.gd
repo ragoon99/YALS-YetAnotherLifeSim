@@ -153,6 +153,8 @@ static func _emigrate(state: GameState, assets: Assets, country_id: String) -> S
 	for r in state.living(LEFT_BEHIND):
 		r.add_closeness(FRIEND_CLOSENESS_LOSS)
 	state.country = country_id
+	if country_id not in state.countries_lived:
+		state.countries_lived.append(country_id)
 	state.city = state.countries.pick_city(state.rng, country_id)
 	TextFormat.currency_symbol = Countries.symbol(state)
 	var text := TextFormat.line("I moved to %s, %s. New country, new rules, new everything.") % [

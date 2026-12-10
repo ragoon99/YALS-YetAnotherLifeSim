@@ -90,8 +90,10 @@ func _on_respec(screen: PrestigeScreen) -> void:
 
 
 func _show_prestige_view(screen: PrestigeScreen) -> void:
-	screen.show_view(PrestigeView.build(ProfileManager.profile, ProfileManager.milestones,
-			ProfileManager.tree, ProfileManager.currency_short()))
+	var view := PrestigeView.build(ProfileManager.profile, ProfileManager.milestones,
+			ProfileManager.tree, ProfileManager.currency_short())
+	view["ribbons"] = ProfileManager.ribbons.view(ProfileManager.profile)
+	screen.show_view(view)
 
 
 func _balance() -> String:

@@ -38,7 +38,11 @@ static func migrate(data: Dictionary) -> Variant:
 
 
 ## Upgrades data from from_version to from_version + 1. Add a case whenever
-## Profile.VERSION is bumped. Returns null if there is no migration (none yet: version 1
-## is the first).
-static func _migrate_step(_from_version: int, _data: Dictionary) -> Variant:
+## Profile.VERSION is bumped. Returns null if there is no migration.
+static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
+	match from_version:
+		1:
+			# v2: ribbons. None collected yet.
+			data["ribbons"] = {}
+			return data
 	return null

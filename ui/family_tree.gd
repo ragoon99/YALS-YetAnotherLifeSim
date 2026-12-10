@@ -45,6 +45,9 @@ static func _entry_text(generation: int, e: Dictionary) -> String:
 	lines.append(TextFormat.line("Net worth: %s") % TextFormat.money(e["net_worth"]))
 	if e["record"]:
 		lines.append(TextFormat.line("Criminal record"))
+	var ribbon_names: Array = e.get("ribbon_names", [])
+	if not ribbon_names.is_empty():
+		lines.append(TextFormat.line("Ribbons: %s") % ", ".join(PackedStringArray(ribbon_names)))
 	if died > 0:
 		lines.append(TextFormat.line("Died at %d from %s.") % [e["age"], e["cause"]])
 	return "\n".join(lines)

@@ -1,7 +1,7 @@
 class_name PrestigeScreen
 extends MarginContainer
-## Milestones and the skill tree. Shows PrestigeView data; buying and resetting go up as
-## signals after the player confirms.
+## Milestones, the skill tree and ribbons. Shows PrestigeView data; buying and resetting go up
+## as signals after the player confirms.
 
 signal back_requested
 signal unlock_requested(node_id: String)
@@ -19,10 +19,11 @@ var _pending_unlock := ""
 @onready var _earned: Label = %Earned
 @onready var _milestone_list: VBoxContainer = %MilestoneList
 @onready var _tree_list: VBoxContainer = %TreeList
+@onready var _ribbon_list: VBoxContainer = %RibbonList
 @onready var _reset: Button = %ResetButton
 @onready var _confirm: ConfirmationDialog = %ConfirmDialog
-@onready var _pages: Array[Control] = [%MilestonesPage, %TreePage]
-@onready var _tabs: Array[Button] = [%MilestonesTab, %TreeTab]
+@onready var _pages: Array[Control] = [%MilestonesPage, %TreePage, %RibbonsPage]
+@onready var _tabs: Array[Button] = [%MilestonesTab, %TreeTab, %RibbonsTab]
 
 
 func _ready() -> void:
@@ -63,6 +64,10 @@ func show_view(view: Dictionary) -> void:
 			_tree_list.add_child(_node_button(node))
 			any_owned = any_owned or node["state"] == "owned"
 	_reset.disabled = not any_owned
+	_clear(_ribbon_list)
+	var ribbons: Array = view.get("ribbons", [])
+	for r: Dictionary in ribbons:
+		_ribbon_list.add_child(_ribbon_row(r))
 
 
 func _milestone_row(m: Dictionary) -> Label:
@@ -72,6 +77,17 @@ func _milestone_row(m: Dictionary) -> Label:
 	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
 	row.modulate.a = 1.0 if m["earned"] else 0.75
+	return row
+
+
+func _ribbon_row(r: Dictionary) -> Label:
+	var row := Label.new()
+	var count := int(r["count"])
+	var times := TextFormat.line("×%d") % count if count > 0 else ""
+	row.text = "%s %s\n%s" % [r["name"], times, r["description"]]
+	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
+	row.modulate.a = 1.0 if count > 0 else 0.75
 	return row
 
 

@@ -81,7 +81,11 @@ func successors() -> Array[Dictionary]:
 
 
 func family_tree() -> Dictionary:
-	return Dynasty.tree_view(session.state)
+	var view := Dynasty.tree_view(session.state)
+	var entries: Array = view["entries"]
+	for e: Dictionary in entries:
+		e["ribbon_names"] = _ribbon_names(e.get("ribbons", []))
+	return view
 
 
 func continue_life() -> bool:
@@ -138,6 +142,14 @@ func do_court_option(option_id: String) -> String:
 func summary() -> Dictionary:
 	var out := LifeSummary.build(session.state)
 	out["currency_short"] = ProfileManager.currency_short()
+	out["ribbon_names"] = _ribbon_names(session.state.ribbons)
+	return out
+
+
+func _ribbon_names(ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for id: Variant in ids:
+		out.append(ProfileManager.ribbons.name_of(String(id)))
 	return out
 
 
