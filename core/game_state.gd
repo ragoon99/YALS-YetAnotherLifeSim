@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 11
+const SAVE_VERSION := 12
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
@@ -45,6 +45,8 @@ var health: Health = Health.new()
 var leisure: Leisure = Leisure.new()
 ## Fame, followers and social media accounts.
 var fame: Fame = Fame.new()
+## Time-slot mode: seasons, slots and needs (off unless chosen for this life).
+var slots: Slots = Slots.new()
 ## The family line: ancestors, generation and reputation.
 var dynasty: Dynasty = Dynasty.new()
 ## Career of the latest job held (kept after quitting or retiring), for the family tree.
@@ -145,6 +147,7 @@ func to_dict() -> Dictionary:
 		"health": health.to_dict(),
 		"leisure": leisure.to_dict(),
 		"fame": fame.to_dict(),
+		"slots": slots.to_dict(),
 		"dynasty": dynasty.to_dict(),
 		"last_career": last_career,
 		"jobs_held": jobs_held,
@@ -204,6 +207,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.health = Health.from_dict(d.get("health", {}))
 	s.leisure = Leisure.from_dict(d.get("leisure", {}))
 	s.fame = Fame.from_dict(d.get("fame", {}))
+	s.slots = Slots.from_dict(d.get("slots", {}))
 	s.dynasty = Dynasty.from_dict(d.get("dynasty", {}))
 	s.last_career = String(d.get("last_career", ""))
 	# Added without a save version bump: older saves simply start these at zero.

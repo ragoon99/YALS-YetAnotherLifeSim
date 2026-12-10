@@ -19,6 +19,8 @@ const MAX_FEED_NODES := 300
 var _toast_tween: Tween
 var _tab := 0
 var _bars: Dictionary = {}  # stat/attribute key -> {"label": Label, "bar": ProgressBar}
+var _need_bars: Dictionary = {}  # time-slot need -> {"label": Label, "bar": ProgressBar}
+var _slots := ""  # "Spring · 2 of 3 slots left" in time-slot mode
 var _rendered_entries := 0
 var _last_feed_age := -1
 var _follow_feed := false  # scroll to the newest entry once the layout has grown
@@ -33,6 +35,7 @@ var _status := ""  # "In prison (3 years left)", "On death row" or ""
 @onready var _feed: VBoxContainer = %FeedList
 @onready var _stats: GridContainer = %StatsGrid
 @onready var _attributes: GridContainer = %AttributesGrid
+@onready var _needs: GridContainer = %NeedsGrid
 @onready var _age_up: Button = %AgeUpButton
 @onready var _attributes_toggle: Button = %AttributesToggle
 @onready var _modal: EventModal = %EventModal
@@ -47,8 +50,9 @@ var _status := ""  # "In prison (3 years left)", "On death row" or ""
 
 
 func _ready() -> void:
-	_build_bars(_stats, LifeConst.BASIC_STATS)
-	_build_bars(_attributes, LifeConst.ATTRIBUTES)
+	_build_bars(_stats, LifeConst.BASIC_STATS, _bars)
+	_build_bars(_attributes, LifeConst.ATTRIBUTES, _bars)
+	_build_bars(_needs, Slots.NEEDS, _need_bars)
 	_age_up.pressed.connect(age_up_requested.emit)
 	_attributes_toggle.toggled.connect(_attributes.set_visible)
 	_scroll.get_v_scroll_bar().changed.connect(_on_feed_range_changed)
@@ -110,7 +114,15 @@ func show_state(state: GameState) -> void:
 			state.countries.short_name(state.country),
 		]
 	_status = _legal_status(state.legal)
+	_slots = Slots.status(state)
 	_update_info()
+	_needs.visible = state.slots.enabled
+	for key: String in _need_bars:
+		var need := roundi(state.slots.needs[key])
+		_need_bars[key]["bar"].value = need
+		_need_bars[key]["label"].text = "%s %d" % [TextFormat.line(key.capitalize()), need]
+	_age_up.text = TextFormat.line("Next season ›") if state.slots.enabled \
+			else TextFormat.line("Age Up +")
 	for key: String in _bars:
 		var value := Attributes.value_of(p, key)
 		_bars[key]["bar"].value = value
@@ -150,6 +162,8 @@ func _update_info() -> void:
 	if _player == null:
 		return
 	var parts := PackedStringArray([TextFormat.line("Age %d") % _player.age])
+	if not _slots.is_empty():
+		parts.append(_slots)
 	if not _status.is_empty():
 		parts.append(_status)
 	elif not _place.is_empty():
@@ -212,10 +226,10 @@ func _on_feed_range_changed() -> void:
 		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
 
 
-func _build_bars(grid: GridContainer, keys: Array[String]) -> void:
+func _build_bars(grid: GridContainer, keys: Array[String], into: Dictionary) -> void:
 	for key in keys:
 		var label := Label.new()
-		label.custom_minimum_size.x = 200
+		label.custom_minimum_size.x = 200 if into == _bars else 150
 		label.add_theme_font_size_override("font_size", 22)
 		var bar := ProgressBar.new()
 		bar.max_value = LifeConst.STAT_MAX
@@ -225,4 +239,4 @@ func _build_bars(grid: GridContainer, keys: Array[String]) -> void:
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		grid.add_child(label)
 		grid.add_child(bar)
-		_bars[key] = {"label": label, "bar": bar}
+		into[key] = {"label": label, "bar": bar}

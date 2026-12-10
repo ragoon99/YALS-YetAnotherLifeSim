@@ -62,6 +62,8 @@ func new_life(seed_value: int = -1, options: Dictionary = {}) -> void:
 	var life_options := options.duplicate()
 	life_options["bonuses"] = ProfileManager.bonuses_for_new_life()
 	life_options["pure_life"] = ProfileManager.profile.pure_life
+	if not life_options.has("slots"):
+		life_options["slots"] = Settings.time_slots
 	session = _make_session(_generator.create(seed_value, birth_year, life_options))
 	_final_check_done = false
 	_save()

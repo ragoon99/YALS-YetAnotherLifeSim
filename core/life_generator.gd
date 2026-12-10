@@ -57,6 +57,7 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 
 	state.bonuses = bonuses.duplicate(true)
 	state.pure_life = bool(options.get("pure_life", false))
+	state.slots.enabled = bool(options.get("slots", false))
 
 	var parents := _add_parents(state)
 	p.potentials = Attributes.inherit(rng, parents[0].potentials, parents[1].potentials)
@@ -101,6 +102,7 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 	s.dynasty.generation += 1
 	s.bonuses = Succession.heir_bonuses(options.get("bonuses", {}))
 	s.pure_life = bool(options.get("pure_life", false))
+	s.slots.enabled = bool(options.get("slots", old.slots.enabled))
 
 	var p := _copy(heir_rel.person)
 	p.id = 1

@@ -57,6 +57,10 @@ func _init() -> void:
 	tree.load_file(String(args.get("tree", "res://data/skill_tree.json")))
 	var max_tree := args.has("max-tree")
 	var dynasty_mode := args.has("dynasty")
+	var slot_mode := args.has("slots")
+	var kept_seasons := 0
+	var neglected_seasons := 0
+	var slot_seasons := 0
 	var carry: GameState = null  # finished life whose eldest child plays next (--dynasty)
 	var family_lengths: Array[int] = []  # generations per finished family
 	var worth_by_gen := {}  # generation (capped at 4) -> Array[int] net worths
@@ -130,15 +134,16 @@ func _init() -> void:
 			bonuses = tree.bonuses(tree.node_ids())
 		elif profile_run:
 			bonuses = tree.bonuses(profile.unlocked)
-		var life_options := {"bonuses": bonuses}
+		var life_options := {"bonuses": bonuses, "slots": slot_mode}
 		if not forced_country.is_empty():
 			bonuses = bonuses.duplicate()
 			bonuses["choose_country"] = true
-			life_options = {"bonuses": bonuses, "country": forced_country}
+			life_options = {"bonuses": bonuses, "country": forced_country, "slots": slot_mode}
 		var state: GameState = null
 		if carry != null:
 			var heir_id := int(Succession.heirs(carry)[0]["id"])
-			state = generator.create_heir(carry, heir_id, {"bonuses": bonuses, "careers": careers})
+			state = generator.create_heir(carry, heir_id,
+					{"bonuses": bonuses, "careers": careers, "slots": slot_mode})
 			carry = null
 		else:
 			state = generator.create(base_seed + i, 2000, life_options)
@@ -158,6 +163,12 @@ func _init() -> void:
 		while not session.is_over() and session.state.player.age < MAX_AGE:
 			var before := _money_situation(session.state)
 			session.age_up()
+			# Time-slot mode: needs every season, the yearly routine spread over the seasons
+			# (season -1 = yearly mode, where everything runs every turn).
+			var season := -1
+			if slot_mode and not session.is_over():
+				season = session.state.slots.season
+				_care_turn(session)
 			if not went_bankrupt and session.state.finances.bankrupt_years > 0:
 				went_bankrupt = true
 				for tag in before:
@@ -166,7 +177,7 @@ func _init() -> void:
 			var inside := session.state.legal.in_prison()
 			if inside:
 				_prison_turn(session)
-			else:
+			elif season in [-1, 1]:
 				_social_turn(session)
 			while session.has_pending() and not session.is_over():
 				var choices: Array = session.current_event()["choices"]
@@ -174,26 +185,34 @@ func _init() -> void:
 				_court_turn(session)
 			if session.is_over():
 				break
-			_health_turn(session)
+			if season in [-1, 0]:
+				_health_turn(session)
 			if session.is_over():
 				break
-			_leisure_turn(session, favorites)
-			if poster:
-				_fame_turn(session)
+			if season in [-1, 2]:
+				_leisure_turn(session, favorites)
+				if poster:
+					_fame_turn(session)
 			if session.state.legal.in_prison():
 				continue
-			committed = _crime_turn(session, criminal) or committed
-			_court_turn(session)
+			if season in [-1, 3]:
+				committed = _crime_turn(session, criminal) or committed
+				_court_turn(session)
 			if session.state.legal.in_prison():
 				continue
-			_work_turn(session)
-			_money_turn(session)
-			_track_job(session, years_by_career, stints)
-			milestones.check(session.state, profile, "year")
-			if session.state.player.age == 40:
-				reached_40 += 1
-				owned_at_40 += int(session.state.home != null and session.state.home.is_owned())
+			if season in [-1, 0]:
+				_work_turn(session)
+				_money_turn(session)
+				_track_job(session, years_by_career, stints)
+				# Yearly bookkeeping: once per year, right after the year tick.
+				milestones.check(session.state, profile, "year")
+				if session.state.player.age == 40:
+					reached_40 += 1
+					owned_at_40 += int(session.state.home != null and session.state.home.is_owned())
 		milestones.check(session.state, profile, "death")
+		kept_seasons += session.state.slots.kept_seasons
+		neglected_seasons += session.state.slots.neglected_seasons
+		slot_seasons += maxi(session.state.player.age - Slots.NEEDS_AGE, 0) * Slots.SEASONS.size()
 		for id in ribbons.earned_by(session.state):
 			ribbon_counts[id] = int(ribbon_counts.get(id, 0)) + 1
 			ribbons_total += 1
@@ -387,6 +406,10 @@ func _init() -> void:
 		_pct(sponsor_totals, 0.5) if not sponsor_totals.is_empty() else 0])
 	for t: Array in Fame.TIERS:
 		print("  peak %-10s %5.1f%%" % [t[1], 100.0 * int(fame_tiers.get(t[1], 0)) / lives])
+	if slot_mode:
+		print("Slots: %.1f%% of seasons well kept, %.1f%% neglected" % [
+			100.0 * kept_seasons / maxi(slot_seasons, 1),
+			100.0 * neglected_seasons / maxi(slot_seasons, 1)])
 	print("Ribbons: %.2f per life" % (float(ribbons_total) / lives))
 	for def in ribbons.defs:
 		print("  %-18s %5.1f%%" % [def["id"], 100.0 * int(ribbon_counts.get(def["id"], 0)) / lives])
@@ -572,6 +595,20 @@ func _prison_turn(session: LifeSession) -> void:
 			session.do_activity(id)
 	if "prison:escape" in ids and session.state.legal.in_prison() and rng.chance(0.1):
 		session.do_activity("prison:escape")
+
+
+## Time-slot mode: tops up any need below half, lowest first.
+func _care_turn(session: LifeSession) -> void:
+	var state := session.state
+	if state.player.age < Slots.NEEDS_AGE:
+		return
+	var by_need := {"energy": "care:rest", "hunger": "care:eat", "hygiene": "care:wash"}
+	var order: Array[String] = Slots.NEEDS.duplicate()
+	order.sort_custom(func(a: String, b: String) -> bool:
+		return float(state.slots.needs[a]) < float(state.slots.needs[b]))
+	for need in order:
+		if float(state.slots.needs[need]) < 50.0 and Slots.can_act(state):
+			session.do_activity(by_need[need])
 
 
 ## A rough "typical player": socializes, dates, marries, has kids, keeps family close.

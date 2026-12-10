@@ -79,6 +79,8 @@ func show_main_menu() -> void:
 	menu.pure_life_toggled.connect(ProfileManager.set_pure_life)
 	menu.set_vibration(Settings.vibration)
 	menu.vibration_toggled.connect(Settings.set_vibration)
+	menu.set_time_slots(Settings.time_slots)
+	menu.time_slots_toggled.connect(Settings.set_time_slots)
 
 
 func show_prestige() -> void:

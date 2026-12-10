@@ -74,9 +74,16 @@ func has_pending() -> bool:
 
 ## Advances a year, applies automatic events and queues choice events.
 ## Returns the texts of automatic events, for the feed.
+## In time-slot mode this ends a season; the yearly tick only runs after Winter.
 func age_up() -> Array[String]:
 	assert(not has_pending() and not in_court(), "resolve pending events before aging up")
 	var auto_texts: Array[String] = []
+	if state.slots.enabled:
+		var year_over := Slots.end_season(state, auto_texts)
+		for text in auto_texts:
+			state.log_entry(text)
+		if not state.player.alive or not year_over:
+			return auto_texts
 	time.advance(state)
 	state.peak_net_worth = maxi(state.peak_net_worth, net_worth())
 	if is_over():
@@ -138,11 +145,17 @@ func do_court_option(option_id: String) -> String:
 	return text
 
 
+## Empty when time-slot mode has no slot left this season.
 func person_actions(person_id: int) -> Array[Dictionary]:
+	if not Slots.can_act(state):
+		return []
 	return interactions.available(state, state.find_relation(person_id))
 
 
 func interact(person_id: int, interaction_id: String) -> Dictionary:
+	if not Slots.can_act(state):
+		return {"text": Slots.out_of_time(), "rolled": false, "success": false}
+	Slots.spend(state)
 	return interactions.perform(state, people, state.find_relation(person_id), interaction_id)
 
 
@@ -151,14 +164,19 @@ func activities() -> Array[Dictionary]:
 
 
 func activity_options(activity_id: String) -> Array[Dictionary]:
+	if not Slots.can_act(state):
+		return []
 	return Activities.options(state, activity_id)
 
 
 func activity_prompt(activity_id: String) -> String:
-	return Activities.prompt(state, activity_id)
+	return _with_slots(Activities.prompt(state, activity_id))
 
 
 func do_activity(option_id: String) -> String:
+	if not Slots.can_act(state):
+		return Slots.out_of_time()
+	Slots.spend(state)
 	var text := Activities.do_option(state, people, option_id)
 	state.log_entry(text)
 	_drop_stale_pending()
@@ -175,14 +193,19 @@ func work_actions() -> Array[Dictionary]:
 
 
 func work_options(action_id: String) -> Array[Dictionary]:
+	if not Slots.can_act(state):
+		return []
 	return Work.options(state, careers, action_id)
 
 
 func work_prompt(action_id: String) -> String:
-	return Work.prompt(state, careers, action_id)
+	return _with_slots(Work.prompt(state, careers, action_id))
 
 
 func do_work_option(option_id: String) -> String:
+	if not Slots.can_act(state):
+		return Slots.out_of_time()
+	Slots.spend(state)
 	var text := Work.do_option(state, careers, option_id)
 	if not text.is_empty():
 		state.log_entry(text)
@@ -192,6 +215,7 @@ func do_work_option(option_id: String) -> String:
 
 ## See Minigames.setup. option_id comes from work, activity or person options.
 func minigame_setup(option_id: String) -> Dictionary:
+	Slots.spend(state)
 	_minigame_id = option_id
 	_minigame = Minigames.setup(state, option_id, people)
 	return _minigame
@@ -262,3 +286,11 @@ func _pending_is_valid(p: Dictionary) -> bool:
 		var r := state.find_relation(int(p["target"]))
 		return r != null and r.is_alive()
 	return true
+
+
+# Adds the season's slots (or that none are left) under a prompt in time-slot mode.
+func _with_slots(prompt: String) -> String:
+	if not state.slots.enabled:
+		return prompt
+	var note := Slots.status(state) if Slots.can_act(state) else Slots.out_of_time()
+	return prompt + "\n" + note

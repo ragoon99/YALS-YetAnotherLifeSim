@@ -132,6 +132,10 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			# v11: fame. Everyone starts out unknown.
 			data["fame"] = {}
 			return data
+		11:
+			# v12: time-slot mode. Existing lives keep yearly turns.
+			data["slots"] = {}
+			return data
 	return null
 
 

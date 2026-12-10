@@ -17,9 +17,13 @@ static func available(state: GameState) -> Array[Dictionary]:
 	if state.legal.in_prison():
 		var inside := Prison.available(state)
 		inside.append_array(Clinic.activities(state))
+		if state.slots.enabled:
+			inside.append({"id": "care", "label": TextFormat.line("Self care")})
 		return inside
 	var age := state.player.age
 	var out: Array[Dictionary] = []
+	if state.slots.enabled:
+		out.append({"id": "care", "label": TextFormat.line("Self care")})
 	if age >= 5:
 		out.append({"id": "meet", "label": TextFormat.line("Meet new people")})
 	if age >= 16:
@@ -71,6 +75,8 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 				return [{"id": "adopt", "label": TextFormat.line("Start the adoption")}]
 		"crime":
 			return crime_options(state)
+		"care":
+			return Slots.care_options(state)
 		"pets":
 			return state.pet_data.options(state)
 		"hobbies":
@@ -105,6 +111,8 @@ static func prompt(state: GameState, activity_id: String) -> String:
 	if Clinic.is_activity(activity_id):
 		return Clinic.prompt(state, activity_id)
 	match activity_id:
+		"care":
+			return Slots.care_prompt(state)
 		"meet":
 			return TextFormat.line("Somewhere out there is a person who will laugh at my jokes.")
 		"date":
@@ -134,6 +142,8 @@ static func do_option(state: GameState, people: People, option_id: String) -> St
 		return state.crimes.commit(state, option_id.trim_prefix("crime:"))
 	if option_id.begins_with("prison:"):
 		return Prison.act(state, option_id.trim_prefix("prison:"))
+	if option_id.begins_with("care:"):
+		return Slots.do_care(state, option_id)
 	if option_id.begins_with("health:"):
 		return Clinic.do_option(state, option_id)
 	if option_id.begins_with("pets:"):

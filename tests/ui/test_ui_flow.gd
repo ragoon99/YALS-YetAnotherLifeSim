@@ -5,6 +5,7 @@ const MAIN := preload("res://ui/main.tscn")
 const OBITUARY := preload("res://ui/obituary.tscn")
 const TEST_SAVE := "user://test_saves/ui_flow.json"
 const TEST_PROFILE := "user://test_saves/ui_profile.json"
+const TEST_SETTINGS := "user://test_saves/ui_settings.cfg"
 
 
 func before_each() -> void:
@@ -13,6 +14,9 @@ func before_each() -> void:
 	ProfileManager.profile_path = TEST_PROFILE
 	DirAccess.remove_absolute(TEST_PROFILE)
 	ProfileManager.load_profile()
+	# Default device settings (yearly turns), whatever this machine has saved.
+	Settings.path = TEST_SETTINGS
+	DirAccess.remove_absolute(TEST_SETTINGS)
 
 
 # Screens are freed with queue_free(); let frames pass so GUT doesn't report them as orphans.
@@ -24,6 +28,8 @@ func after_all() -> void:
 	GameManager.save_path = GameManager.DEFAULT_SAVE_PATH
 	ProfileManager.profile_path = ProfileManager.DEFAULT_PROFILE_PATH
 	ProfileManager.load_profile()
+	Settings.path = Settings.DEFAULT_PATH
+	Settings.load_settings()
 	TextFormat.currency_symbol = "$"
 
 
@@ -261,9 +267,12 @@ func test_heist_planner_picks_then_rolls() -> void:
 		(screen.find_child(name, true, false) as Button).pressed.emit()
 	assert_false(pull.disabled)
 	assert_string_contains((screen.get_node("%Summary") as Label).text, "Prep costs")
+	var log_size := state.life_log.size()
 	pull.pressed.emit()
 	assert_null(screen.get_parent())
-	assert_string_contains(String(state.life_log[-1]["text"]), "getting ready")
+	var texts := state.life_log.slice(log_size).map(func(e: Dictionary) -> String:
+		return e["text"])
+	assert_true(texts.any(func(t: String) -> bool: return "getting ready" in t), "heist logged")
 	assert_true(_modal(life).visible, "result shown")
 
 

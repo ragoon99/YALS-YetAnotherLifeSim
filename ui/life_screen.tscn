@@ -76,6 +76,12 @@ unique_name_in_owner = true
 layout_mode = 2
 columns = 4
 
+[node name="NeedsGrid" type="GridContainer" parent="Margin/VBox/LifePage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+columns = 6
+
 [node name="AttributesToggle" type="Button" parent="Margin/VBox/LifePage"]
 unique_name_in_owner = true
 layout_mode = 2
