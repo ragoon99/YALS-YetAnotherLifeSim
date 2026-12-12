@@ -57,6 +57,7 @@ func _ready() -> void:
 	DisplayServer.set_system_theme_change_callback(_on_system_theme_changed)
 	_apply_text_size()
 	GameManager.milestones_earned.connect(_on_milestones_earned)
+	GameManager.save_failed.connect(_on_save_failed)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	show_main_menu()
@@ -160,6 +161,11 @@ func _on_milestones_earned(earned: Array[Dictionary]) -> void:
 		])
 	_life.show_toast("\n".join(lines))
 	Haptics.milestone()
+
+
+func _on_save_failed() -> void:
+	if _life != null:
+		_life.show_toast(TextFormat.line("Couldn't save your progress. Free up some storage space."))
 
 
 ## With the Origins "choose_country" skill, pick a birth place first.

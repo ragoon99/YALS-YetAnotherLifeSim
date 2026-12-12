@@ -140,7 +140,7 @@ func test_save_and_reload_mid_life_plays_out_identically() -> void:
 	assert_eq(SaveIO.save(reloaded.state, path), OK)
 	reloaded = _session(SaveIO.load_state(path))
 	_advance(reloaded, 20)
-	DirAccess.remove_absolute(path)
+	SaveIO.delete(path)
 	assert_eq(reloaded.state.to_dict(), straight.state.to_dict())
 
 

@@ -7,12 +7,12 @@ static func save(profile: Profile, path: String) -> Error:
 	return SaveIO.write_json(profile.to_dict(), path)
 
 
-## A fresh Profile if the file is missing. null if it is corrupt or from a newer version,
+## A fresh Profile if the file is missing. Falls back to the backup; null if both are corrupt or from a newer version,
 ## so the caller can refuse to overwrite it.
 static func load_profile(path: String) -> Profile:
-	if not FileAccess.file_exists(path):
+	if not SaveIO.exists(path):
 		return Profile.new()
-	var data: Variant = SaveIO.read_json(path)
+	var data: Variant = SaveIO.read_json_or_backup(path)
 	if data == null:
 		return null
 	data = migrate(data)

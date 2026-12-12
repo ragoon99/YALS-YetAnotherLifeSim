@@ -10,9 +10,9 @@ const TEST_SETTINGS := "user://test_saves/ui_settings.cfg"
 
 func before_each() -> void:
 	GameManager.save_path = TEST_SAVE
-	DirAccess.remove_absolute(TEST_SAVE)
+	SaveIO.delete(TEST_SAVE)
 	ProfileManager.profile_path = TEST_PROFILE
-	DirAccess.remove_absolute(TEST_PROFILE)
+	SaveIO.delete(TEST_PROFILE)
 	ProfileManager.load_profile()
 	# Default device settings (yearly turns), whatever this machine has saved.
 	Settings.path = TEST_SETTINGS

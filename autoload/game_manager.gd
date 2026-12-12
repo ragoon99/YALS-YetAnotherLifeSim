@@ -5,6 +5,8 @@ extends Node
 
 ## Milestones earned by the last change: [{"id", "rank", "name", "reward", "tier"}].
 signal milestones_earned(earned: Array[Dictionary])
+## The life couldn't be saved (e.g. the device is full). Emitted once per run of failures.
+signal save_failed
 
 const DEFAULT_SAVE_PATH := "user://saves/current.json"
 
@@ -26,6 +28,7 @@ var _dating := Dating.new()
 var _heist := Heist.new()
 # The end-of-life milestone check runs once per life.
 var _final_check_done := false
+var _save_failing := false
 
 
 func _ready() -> void:
@@ -46,7 +49,7 @@ func _ready() -> void:
 
 
 func has_save() -> bool:
-	return FileAccess.file_exists(save_path)
+	return SaveIO.exists(save_path)
 
 
 ## For the menu's Continue card: {"name", "age", "generation", "city"}, or {} without a save.
@@ -203,11 +206,14 @@ func _make_session(state: GameState) -> LifeSession:
 func _save() -> void:
 	_check_milestones()
 	if session.is_over():
-		DirAccess.remove_absolute(save_path)
+		SaveIO.delete(save_path)
 		return
 	var err := SaveIO.save(session.state, save_path)
 	if err != OK:
 		push_error("GameManager: save failed (%s)" % error_string(err))
+		if not _save_failing:
+			save_failed.emit()
+	_save_failing = err != OK
 
 
 func _check_milestones() -> void:

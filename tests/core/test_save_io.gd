@@ -23,12 +23,49 @@ func test_missing_file_returns_null() -> void:
 
 
 func test_corrupt_file_returns_null() -> void:
-	DirAccess.make_dir_recursive_absolute(DIR)
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	f.store_string("{not json")
-	f.close()
+	_write(path, "{not json")
 	assert_null(SaveIO.load_state(path))
 	assert_push_error("corrupt file")
+
+
+func test_second_save_keeps_backup() -> void:
+	var s := _sample_state()
+	SaveIO.save(s, path)
+	assert_false(FileAccess.file_exists(SaveIO.backup_path(path)), "no backup on first save")
+	s.player.age = 21
+	SaveIO.save(s, path)
+	var backup: Dictionary = SaveIO.read_json(SaveIO.backup_path(path))
+	assert_eq(int(backup["player"]["age"]), 20, "backup holds the previous save")
+
+
+func test_corrupt_file_falls_back_to_backup() -> void:
+	var s := _sample_state()
+	SaveIO.save(s, path)
+	SaveIO.save(s, path)
+	_write(path, "{\"version\": 12, \"play")
+	var loaded := SaveIO.load_state(path)
+	assert_not_null(loaded)
+	assert_eq(loaded.player.first_name, "Rin")
+
+
+func test_corrupt_file_is_not_backed_up() -> void:
+	var s := _sample_state()
+	SaveIO.save(s, path)
+	SaveIO.save(s, path)
+	_write(path, "garbage")
+	s.player.age = 30
+	SaveIO.save(s, path)
+	var backup: Dictionary = SaveIO.read_json(SaveIO.backup_path(path))
+	assert_eq(int(backup["player"]["age"]), 20, "good backup kept")
+
+
+func test_delete_removes_backup() -> void:
+	var s := _sample_state()
+	SaveIO.save(s, path)
+	SaveIO.save(s, path)
+	assert_true(SaveIO.exists(path))
+	SaveIO.delete(path)
+	assert_false(SaveIO.exists(path))
 
 
 func test_newer_version_rejected() -> void:
@@ -61,3 +98,10 @@ func _sample_state() -> GameState:
 	s.log_entry("Got a job.")
 	s.rng.randf()
 	return s
+
+
+func _write(file_path: String, text: String) -> void:
+	DirAccess.make_dir_recursive_absolute(file_path.get_base_dir())
+	var f := FileAccess.open(file_path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()

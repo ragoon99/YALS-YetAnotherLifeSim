@@ -5,7 +5,7 @@ const PATH := "user://test_saves/profile.json"
 
 
 func after_each() -> void:
-	DirAccess.remove_absolute(PATH)
+	SaveIO.delete(PATH)
 
 
 func test_round_trip() -> void:

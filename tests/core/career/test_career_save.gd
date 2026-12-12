@@ -15,7 +15,7 @@ func before_all() -> void:
 
 
 func after_each() -> void:
-	DirAccess.remove_absolute(PATH)
+	SaveIO.delete(PATH)
 
 
 func test_migration_infers_education_from_age() -> void:

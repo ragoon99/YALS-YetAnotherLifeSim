@@ -18,7 +18,7 @@ func before_all() -> void:
 
 
 func after_each() -> void:
-	DirAccess.remove_absolute(PATH)
+	SaveIO.delete(PATH)
 
 
 func test_v3_save_migrates_to_v4() -> void:
