@@ -16,6 +16,8 @@ const SKIP_DATA_FILES: Array[String] = ["names.json"]
 const SKIP_DATA_KEYS: Array[String] = ["id", "when", "requires", "symbol", "flag", "unflag"]
 ## JSON keys whose values are shown even when they look like ids ("cat", "cancer").
 const TEXT_DATA_KEYS: Array[String] = ["name", "charge", "death"]
+## Code files with no player-facing text (crash reporting setup: DSN, release name).
+const SKIP_CODE_FILES: Array[String] = ["res://ui/app_main_loop.gd"]
 ## Code lines with these are for developers, not players.
 const SKIP_LINE_MARKERS: Array[String] = [
 	"push_error(", "push_warning(", "assert(", "print(", "printerr(", "preload(", "load(",
@@ -77,7 +79,7 @@ func _init() -> void:
 
 func _scan_code_dir(dir: String) -> void:
 	for f in DirAccess.get_files_at(dir):
-		if f.ends_with(".gd"):
+		if f.ends_with(".gd") and dir.path_join(f) not in SKIP_CODE_FILES:
 			_scan_code_file(dir.path_join(f))
 		elif f.ends_with(".tscn"):
 			_scan_scene_file(dir.path_join(f))

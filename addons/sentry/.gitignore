@@ -1,0 +1,8 @@
+# Only the Android and iOS libraries are committed (the shipping targets). The rest stay local:
+# download sentry-godot from https://github.com/getsentry/sentry-godot/releases (same version)
+# and copy its addons/sentry/bin folders here to run Sentry on desktop.
+bin/linux/
+bin/macos/
+bin/windows/
+bin/web/
+web/
