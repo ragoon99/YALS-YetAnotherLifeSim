@@ -28,6 +28,7 @@ var _identifier_regex := RegEx.create_from_string("^[a-z0-9_:./#-]*$")
 var _camel_regex := RegEx.create_from_string("^[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*$")
 var _placeholder_regex := RegEx.create_from_string("%[-+0-9.]*[sdfxX%]|\\{[a-z_]+\\}")
 var _word_regex := RegEx.create_from_string("[A-Za-z]{2,}")
+var _hex_color_regex := RegEx.create_from_string("^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")
 # "a " +\n "b" and "a "\n + "b".
 var _concat_regex := RegEx.create_from_string(
 		"\"[ \\t]*(\\+[ \\t]*\\\\?[ \\t]*\\n[ \\t]*|\\\\?[ \\t]*\\n[ \\t]*\\+[ \\t]*)\"")
@@ -154,6 +155,8 @@ func _scan_value(value: Variant, key: String) -> void:
 func _add(text: String, forced: bool = false, camel_is_code: bool = true) -> void:
 	var bare := _placeholder_regex.sub(text, "", true)
 	if text.strip_edges().is_empty() or _word_regex.search(bare) == null:
+		return
+	if _hex_color_regex.search(text) != null:  # palette colours like "#7C9CBF"
 		return
 	if not forced and (_identifier_regex.search(bare) != null
 			or (camel_is_code and _camel_regex.search(text) != null)):

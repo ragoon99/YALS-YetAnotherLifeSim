@@ -41,9 +41,10 @@ func test_data_is_valid() -> void:
 func test_validate_reports_bad_data() -> void:
 	var problems := " ".join(Dating.validate({"personalities": [
 		{"id": "x", "attrs": ["magic"], "loves": "funny", "likes": "funny", "hates": "nope"},
-	]}))
+	], "prompts": [{"text": "Hi?", "lines": {"funny": "Hello."}}, {"lines": {}}]}))
 	for needle: String in ["unknown attribute", "missing tell", "different style",
-			"prompts", "no lines", "no reactions"]:
+			"need at least", "no line for style 'bold'", "prompt 1: missing text",
+			"no reactions"]:
 		assert_string_contains(problems, needle)
 
 
@@ -77,6 +78,10 @@ func test_charisma_reveals_tell_and_meter() -> void:
 		var styles := (r["lines"] as Array).map(func(l: Dictionary) -> String: return l["style"])
 		assert_eq(styles.size(), Dating.LINES_PER_ROUND)
 		assert_eq(styles.size(), {styles[0]: 1, styles[1]: 1, styles[2]: 1}.size(), "distinct")
+		var prompt: Dictionary = dating.prompts.filter(func(p: Dictionary) -> bool:
+			return p["text"] == r["prompt"])[0]
+		for line: Dictionary in r["lines"]:
+			assert_eq(line["text"], prompt["lines"][line["style"]], "reply answers its prompt")
 
 
 func test_interest_after_picks() -> void:

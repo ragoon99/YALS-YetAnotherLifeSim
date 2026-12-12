@@ -589,6 +589,17 @@ func test_obituary_shows_net_worth_and_heirs() -> void:
 	assert_string_contains(text, "Heirs")
 
 
+func test_obituary_phrases_negative_bank_as_debt() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	GameManager.session.state.player.money = -13_652
+	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
+	obituary.show_summary(GameManager.summary())
+	var details := (obituary.get_node("%Details") as Label).text
+	assert_string_contains(details, "Left %s of debt." % TextFormat.money(13_652))
+	assert_false(details.contains("in the bank"))
+
+
 func test_obituary_scrolls_long_summaries() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	_start_life_without_pending(main)

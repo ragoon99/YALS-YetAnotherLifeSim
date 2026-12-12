@@ -55,6 +55,7 @@ func _initialize() -> void:
 	life.show_tab(1, false)
 	await _shot("03_people")
 	life.show_tab(0, false)
+	await _shoot_date(life)
 	await _play_to_the_end()
 	await _shot("06_obituary")
 	(_main as Object).call("show_prestige")
@@ -131,6 +132,28 @@ func _show_event_card() -> void:
 			return
 		_step()
 		await process_frame
+
+
+# Opens the dating minigame from Activities, shoots its first round, then plays it out.
+func _shoot_date(life: LifeScreen) -> void:
+	life.activity_selected.emit("date")
+	await process_frame
+	var play: Button = null
+	for child in _modal().get_node("%Choices").get_children():
+		if (child as Button).text.ends_with("(play)"):
+			play = child as Button
+	if play == null:
+		print("screenshots: no date minigame for this life, skipped 04_minigame")
+		await _resolve_modals()
+		return
+	play.pressed.emit()
+	var date := _main.get_child(_main.get_child_count() - 1) as DateScreen
+	await _shot("04_minigame")
+	while is_instance_valid(date) and date.is_inside_tree():
+		(date.get_node("%Lines").get_child(0) as Button).pressed.emit()
+		(date.get_node("%NextButton") as Button).pressed.emit()
+		await process_frame
+	await _resolve_modals()
 
 
 func _resolve_modals() -> void:

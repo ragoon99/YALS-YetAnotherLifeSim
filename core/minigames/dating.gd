@@ -5,6 +5,7 @@ extends RefCounted
 ## Charisma reveals the personality's tell, and at higher levels shows the interest meter.
 ##
 ## Personality: {"id", "attrs": [attribute], "tell", "loves", "likes", "hates"} (styles).
+## Prompt: {"text", "lines": {style: reply}}, one reply per style that answers the prompt.
 
 const ROUNDS := 3
 const LINES_PER_ROUND := 3
@@ -19,8 +20,7 @@ const TELL_CHARISMA := 35
 const METER_CHARISMA := 70
 
 var personalities: Array[Dictionary] = []
-var prompts: Array[String] = []
-var lines: Dictionary = {}  # style -> Array of lines
+var prompts: Array[Dictionary] = []
 var reactions: Dictionary = {}  # loves/likes/neutral/hates -> Array of texts
 
 
@@ -36,9 +36,8 @@ func set_data(data: Dictionary) -> void:
 	for p: Dictionary in list:
 		personalities.append(p)
 	var prompt_list: Array = data.get("prompts", [])
-	for p: Variant in prompt_list:
-		prompts.append(String(p))
-	lines = data.get("lines", {})
+	for p: Dictionary in prompt_list:
+		prompts.append(p)
 	reactions = data.get("reactions", {})
 
 
@@ -85,14 +84,14 @@ func build(state: GameState, person: LifeCharacter) -> Dictionary:
 	var prompt_pool := prompts.duplicate()
 	var rounds: Array[Dictionary] = []
 	for i in ROUNDS:
-		var prompt: String = prompt_pool.pop_at(rng.randi_range(0, prompt_pool.size() - 1))
+		var prompt: Dictionary = prompt_pool.pop_at(rng.randi_range(0, prompt_pool.size() - 1))
+		var replies: Dictionary = prompt["lines"]
 		var styles := STYLES.duplicate()
 		var options: Array[Dictionary] = []
 		for j in LINES_PER_ROUND:
 			var style: String = styles.pop_at(rng.randi_range(0, styles.size() - 1))
-			var pool: Array = lines.get(style, [])
-			options.append({"text": TextFormat.line(String(rng.pick(pool))), "style": style})
-		rounds.append({"prompt": TextFormat.line(prompt), "lines": options})
+			options.append({"text": TextFormat.line(String(replies[style])), "style": style})
+		rounds.append({"prompt": TextFormat.line(String(prompt["text"])), "lines": options})
 	return {
 		"person": person,
 		"personality": personality,
@@ -150,12 +149,18 @@ static func validate(data: Dictionary) -> Array[String]:
 			if style not in STYLES or used.has(style):
 				problems.append("%s: %s must be a different style from %s" % [id, key, STYLES])
 			used[style] = true
-	if (data.get("prompts", []) as Array).size() < ROUNDS:
+	var prompt_list: Array = data.get("prompts", [])
+	if prompt_list.size() < ROUNDS:
 		problems.append("need at least %d prompts" % ROUNDS)
-	var line_data: Dictionary = data.get("lines", {})
-	for style in STYLES:
-		if (line_data.get(style, []) as Array).is_empty():
-			problems.append("no lines for style '%s'" % style)
+	for i in prompt_list.size():
+		var prompt: Variant = prompt_list[i]
+		if not prompt is Dictionary or String((prompt as Dictionary).get("text", "")).is_empty():
+			problems.append("prompt %d: missing text" % i)
+			continue
+		var replies: Dictionary = (prompt as Dictionary).get("lines", {})
+		for style in STYLES:
+			if String(replies.get(style, "")).is_empty():
+				problems.append("prompt %d: no line for style '%s'" % [i, style])
 	var reaction_data: Dictionary = data.get("reactions", {})
 	for key: String in SHIFT:
 		if (reaction_data.get(key, []) as Array).is_empty():

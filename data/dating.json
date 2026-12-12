@@ -64,61 +64,127 @@
 		}
 	],
 	"prompts": [
-		"So, what do you do for fun?",
-		"Tell me something nobody knows about you.",
-		"What's your idea of a perfect weekend?",
-		"Where do you see yourself in five years?",
-		"What's the worst date you've ever been on?",
-		"If you could live anywhere, where would it be?",
-		"What's your biggest fear?",
-		"What are you most proud of?",
-		"Cats or dogs? Choose carefully.",
-		"What would you do with a million dollars?",
-		"What's the last thing that made you laugh?",
-		"Do you believe in love at first sight?"
+		{
+			"text": "So, what do you do for fun?",
+			"lines": {
+				"funny": "Honestly? Mostly I just try to keep my houseplants alive. Two survivors so far.",
+				"bold": "Climbing a mountain. Then another. Then telling everyone about it.",
+				"sweet": "Long walks, bad movies, good company. Tonight counts.",
+				"clever": "Crosswords in pen. I like to live dangerously, but neatly.",
+				"weird": "I collect lost gloves. Just the left ones. Don't ask why."
+			}
+		},
+		{
+			"text": "Tell me something nobody knows about you.",
+			"lines": {
+				"funny": "I'd tell you, but my lawyer says I should stop telling that story.",
+				"bold": "I almost didn't come tonight. Glad I did.",
+				"sweet": "I call my grandmother every Sunday. She rates my week out of ten.",
+				"clever": "I have a spreadsheet for my whole life. Color-coded. Don't laugh.",
+				"weird": "I name all my kitchen appliances. The toaster is Gerald."
+			}
+		},
+		{
+			"text": "What's your idea of a perfect weekend?",
+			"lines": {
+				"funny": "Probably something involving snacks. It's always snacks.",
+				"bold": "Somewhere with a view, a fast car and you in the passenger seat.",
+				"sweet": "Something quiet, with someone who's easy to talk to. Like this.",
+				"clever": "Depends. Are we optimizing for joy, rest or a good story?",
+				"weird": "Two full days talking to pigeons in the park. They're great listeners."
+			}
+		},
+		{
+			"text": "Where do you see yourself in five years?",
+			"lines": {
+				"funny": "I'm working on it. My therapist says I'm 'a lot', so that's a start.",
+				"bold": "Running the place. Any place, really.",
+				"sweet": "Somewhere happy, with the people I love close by.",
+				"clever": "Five years is a long time. I have a ten-year plan, though.",
+				"weird": "On a houseboat, raising a very small goat."
+			}
+		},
+		{
+			"text": "What's the worst date you've ever been on?",
+			"lines": {
+				"funny": "I once got lost in a parking garage for two hours. My date left after one.",
+				"bold": "Can't remember. This one's already the best, so who cares?",
+				"sweet": "I don't really do bad dates. Everyone's a little nervous.",
+				"clever": "Statistically, one of them had to be the worst. I'd rather not name the winner.",
+				"weird": "They brought their mother. And their mother brought a ferret."
+			}
+		},
+		{
+			"text": "If you could live anywhere, where would it be?",
+			"lines": {
+				"funny": "Somewhere with a really good bakery and no stairs.",
+				"bold": "Everywhere. One year at a time.",
+				"sweet": "Wherever the people I care about are. Plus a garden.",
+				"clever": "Somewhere with low taxes, good trains and fast internet.",
+				"weird": "In a lighthouse, talking exclusively to the seagulls."
+			}
+		},
+		{
+			"text": "What's your biggest fear?",
+			"lines": {
+				"funny": "Saying 'you too' when the waiter says 'enjoy your meal'. Again.",
+				"bold": "I don't do fear. I do push-ups until the fear goes away.",
+				"sweet": "Losing the people I love. The rest I can handle.",
+				"clever": "Running out of time to read everything. The math is not on my side.",
+				"weird": "Geese. In a past life I was definitely a very anxious goose."
+			}
+		},
+		{
+			"text": "What are you most proud of?",
+			"lines": {
+				"funny": "Assembling a wardrobe with only three leftover screws.",
+				"bold": "Everything I've built. And I'm just getting started.",
+				"sweet": "I'm proud of the people I love. They make me look good.",
+				"clever": "Paying off my debts early. Compound interest is a love story, if you think about it.",
+				"weird": "I once stared down a seagull for ten minutes. It blinked first."
+			}
+		},
+		{
+			"text": "Cats or dogs? Choose carefully.",
+			"lines": {
+				"funny": "Dogs. Cats know too much.",
+				"bold": "Both. Plus a horse. Go big.",
+				"sweet": "Whichever one needs a home the most.",
+				"clever": "That's a trick question, and I respect it.",
+				"weird": "Octopuses. I think about octopuses a lot. Like, a concerning amount."
+			}
+		},
+		{
+			"text": "What would you do with a million dollars?",
+			"lines": {
+				"funny": "Buy a very nice couch and never get up again.",
+				"bold": "Double it. Then we'd talk.",
+				"sweet": "Help my family first. Then a long trip with someone special.",
+				"clever": "Investments, mostly. Then a very small, very nice library.",
+				"weird": "Buy a haunted house and befriend the ghost."
+			}
+		},
+		{
+			"text": "What's the last thing that made you laugh?",
+			"lines": {
+				"funny": "My own reflection this morning. Rough night.",
+				"bold": "Something you said five minutes ago. Keep going.",
+				"sweet": "My niece explaining dinosaurs to me. Very seriously.",
+				"clever": "A pun so bad it went all the way around to good.",
+				"weird": "A duck. It looked at me like it knew something."
+			}
+		},
+		{
+			"text": "Do you believe in love at first sight?",
+			"lines": {
+				"funny": "I believe in love at first snack. Are you sharing those fries?",
+				"bold": "Sitting across from you? I'm starting to.",
+				"sweet": "I believe in second dates, at least. Fingers crossed.",
+				"clever": "I read about it once. Statistically, I'm already ahead of most people.",
+				"weird": "Only with houseplants. And one very handsome lamp."
+			}
+		}
 	],
-	"lines": {
-		"funny": [
-			"Honestly? Mostly I just try to keep my houseplants alive. Two survivors so far.",
-			"I'd tell you, but my lawyer says I should stop telling that story.",
-			"I'm working on it. My therapist says I'm 'a lot', so that's a start.",
-			"Whatever it is, I'd do it badly, but with confidence.",
-			"Probably something involving snacks. It's always snacks.",
-			"I once got lost in a parking garage for two hours. I'm still a little lost."
-		],
-		"bold": [
-			"Right now? Sitting across from you, and I like it.",
-			"I'd rather show you than tell you. Want to get out of here after dessert?",
-			"Climbing a mountain. Then another. Then telling everyone about it.",
-			"I don't do fear. I do push-ups until the fear goes away.",
-			"Somewhere with a view, a fast car and you in the passenger seat.",
-			"I'm going to be running the place. Any place, really."
-		],
-		"sweet": [
-			"Something quiet, with someone who's easy to talk to. Like this.",
-			"I call my grandmother every Sunday. She rates my week out of ten.",
-			"Honestly, nights like this one. Good food, good company.",
-			"I'm proud of the people I love. They make me look good.",
-			"I believe in second dates, at least. Fingers crossed.",
-			"Wherever the people I care about are. Plus a garden."
-		],
-		"clever": [
-			"I read about it once. Statistically, I'm already ahead of most people.",
-			"Depends. Are we optimizing for joy, money or a good story?",
-			"I have a spreadsheet for that. Color-coded. Don't laugh.",
-			"Five years is a long time. I have a ten-year plan, though.",
-			"Investments, mostly. Then a very small, very nice library.",
-			"That's a trick question, and I respect it."
-		],
-		"weird": [
-			"I collect lost gloves. Just the left ones. Don't ask why.",
-			"I'd live in a lighthouse and talk exclusively to the seagulls.",
-			"In a past life I was definitely a very anxious goose.",
-			"I think about octopuses a lot. Like, a concerning amount.",
-			"My dream is to own a haunted house and befriend the ghost.",
-			"I name all my kitchen appliances. The toaster is Gerald."
-		]
-	},
 	"reactions": {
 		"loves": [
 			"Their eyes light up. They lean in.",

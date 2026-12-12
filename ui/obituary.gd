@@ -68,15 +68,17 @@ func show_summary(summary: Dictionary) -> void:
 	_estate_card.visible = not heirs.is_empty()
 
 
-# "Died at 87 from old age. Left $12,000 in the bank. Best known for Logic, Charisma."
+# "Died at 87 from old age. Left $12,000 in the bank (or "$500 of debt"). Best known for Logic."
 static func _paragraph(summary: Dictionary) -> String:
 	var top_keys: Array[String] = summary["top_attributes"]
 	var top := PackedStringArray()
 	for key in top_keys:
-		top.append(key.capitalize())
+		top.append(TextFormat.line(key.capitalize()))
+	var money := int(summary["money"])
 	var parts := PackedStringArray([
 		TextFormat.line("Died at %d from %s.") % [summary["age"], summary["cause"]],
-		TextFormat.line("Left %s in the bank.") % TextFormat.money(summary["money"]),
+		TextFormat.line("Left %s in the bank.") % TextFormat.money(money) if money >= 0
+				else TextFormat.line("Left %s of debt.") % TextFormat.money(-money),
 		TextFormat.line("Best known for %s.") % ", ".join(top),
 	])
 	var peak_fame := int(summary.get("fame", 0))
