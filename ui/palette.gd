@@ -53,6 +53,10 @@ const LIGHT := {
 	"fun_icon": "#52786A",
 	"fame_tint": "#E3EAF2",
 	"fame_icon": "#50708F",
+	"male_tint": "#E3EAF2",
+	"male_icon": "#46647F",
+	"female_tint": "#F6E3E6",
+	"female_icon": "#8A5663",
 }
 ## Every LIGHT key, for dark mode.
 const DARK := {
@@ -100,8 +104,12 @@ const DARK := {
 	"fun_icon": "#8DB8A6",
 	"fame_tint": "#2D3744",
 	"fame_icon": "#9DB8D6",
+	"male_tint": "#2D3744",
+	"male_icon": "#9DB8D6",
+	"female_tint": "#43303A",
+	"female_icon": "#E0A3B2",
 }
-const GROUPS: Array[String] = ["body", "love", "crime", "fun", "fame"]
+const GROUPS: Array[String] = ["body", "love", "crime", "fun", "fame", "male", "female"]
 
 const DARK_BG := Color("#3A3430")
 const DARK_SURFACE := Color("#47403B")

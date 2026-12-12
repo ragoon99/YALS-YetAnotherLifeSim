@@ -98,6 +98,18 @@ func test_free_interactions_allowed_in_debt() -> void:
 	assert_does_not_have(_ids(friend), "gift")
 
 
+func test_perform_remembers_the_interaction() -> void:
+	var friend := _add("friend", 20, 50)
+	interactions.perform(state, people, friend, "spend_time")
+	assert_eq(friend.history.size(), 1)
+	var entry: Dictionary = friend.history[0]
+	assert_eq(entry["id"], "spend_time")
+	assert_eq(entry["label"], "Spend time together")
+	assert_eq(int(entry["age"]), 20)
+	assert_eq(int(entry["delta"]), friend.closeness - 50)
+	assert_eq(state.recent_people, [friend.person.id] as Array[int])
+
+
 func _add(kind: String, age: int, closeness := 50) -> Relationship:
 	var c := people.make(state, "female", age)
 	return state.add_relation(Relationship.create(c, kind, closeness, state.player.age))

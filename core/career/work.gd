@@ -30,7 +30,7 @@ const DEGREE_NAMES := {
 ## "" for none), "meter_label"/"meter" (performance or grades 0-100, -1 for none) and "notes"
 ## (the lines those don't cover). "tab" names the tab for the player's stage (School, Studies,
 ## Work, Retired); "side_job" ({"title", "pay", "performance"}) is a job held while in school,
-## shown in its own card.
+## shown in its own card. "school": true while school leads the tab (Education first).
 static func summary(state: GameState, careers: Careers) -> Dictionary:
 	var e := state.education
 	var job := state.job
@@ -92,7 +92,8 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 	if state.debt > 0:
 		lines.append(TextFormat.line("Student debt: %s") % TextFormat.money(state.debt))
 		notes.append(lines[-1])
-	var out := {"title": title, "lines": lines, "notes": notes, "tab": tab_label(state)}
+	var out := {"title": title, "lines": lines, "notes": notes, "tab": tab_label(state),
+			"school": e.in_school() or (state.player.age < MIN_WORK_AGE and e.degrees.is_empty())}
 	out.merge(card)
 	return out
 

@@ -264,6 +264,71 @@ func test_people_page_lists_family() -> void:
 	assert_eq(rows, GameManager.session.state.relations.size())
 
 
+func test_people_page_folds_sections_and_sorts_memory() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	var people := People.new()
+	people.load_names("res://data/names.json")
+	for died_at: int in [3, 9, Relationship.UNKNOWN_DEATH, 5, 1, 7, 8]:
+		var r := state.add_relation(Relationship.create(
+				people.make(state, "male", 90), "friend", 50, 0))
+		r.person.alive = false
+		r.died_at = died_at
+		r.person.first_name = "Dead%d" % died_at
+	life.show_state(state)
+	var page := life.get_node("%PeoplePage") as PeoplePage
+	var memory := _people_section(page, "In memory")
+	assert_eq(memory.size(), 6, "five people and Show 2 more")
+	assert_string_starts_with(_row_name(memory[0]), "Dead9", "newest death first")
+	assert_string_starts_with(_row_name(memory[4]), "Dead3")
+	assert_eq((memory[5] as Button).text, "Show 2 more")
+	(memory[5] as Button).pressed.emit()
+	memory = _people_section(page, "In memory")
+	assert_eq(memory.size(), 8)
+	assert_string_starts_with(_row_name(memory[6]), "Dead-2", "unknown death last")
+	var family := _section_header(page, "Family")
+	family.pressed.emit()
+	assert_true(_people_section(page, "Family").is_empty(), "folded")
+	_section_header(page, "Family").pressed.emit()
+	assert_false(_people_section(page, "Family").is_empty(), "open again")
+
+
+func test_person_sheet_pins_last_action_and_history() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 10
+	var mom := GameManager.session.state.living(["mother"])[0]
+	life.person_selected.emit(mom.person.id)
+	var pinned := _modal(life).get_node("%Pinned") as Control
+	assert_false(pinned.visible, "nothing done with her yet")
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # Spend time together
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK, back on her sheet
+	assert_true(pinned.visible)
+	var recent := pinned.get_child(1) as Button
+	assert_eq(recent.text, "Spend time together")
+	assert_true((_modal(life).get_node("%History") as Control).visible)
+	recent.pressed.emit()
+	assert_eq(mom.history.size(), 2, "the pinned button does the action")
+
+
+func test_sheet_scrolls_when_choices_run_past_the_cap() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var labels: Array[String] = []
+	for i in 30:
+		labels.append("Choice %d" % i)
+	_modal(life).show_event("Pick one.", labels)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var panel := _modal(life).get_node("%Panel") as Control
+	var limit := life.get_viewport_rect().size.y * EventModal.SHEET_MAX_SHARE
+	assert_lt(panel.get_combined_minimum_size().y, limit + 1.0)
+	var scroll := _modal(life).get_node("%ChoicesScroll") as ScrollContainer
+	assert_lt(scroll.custom_minimum_size.y,
+			(_modal(life).get_node("%ChoicesBox") as Control).get_combined_minimum_size().y)
+
+
 func test_activity_meet_people() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
@@ -834,6 +899,33 @@ func _tap_outside(life: LifeScreen) -> void:
 	(_modal(life).find_child("Dim", true, false) as Control).gui_input.emit(release)
 
 
+# Rows (and the Show more button) under a People section header, up to the next header.
+func _people_section(page: PeoplePage, title: String) -> Array[Node]:
+	var out: Array[Node] = []
+	var inside := false
+	for child in page.get_node("%List").get_children():
+		var header := child.get_child_count() > 0 and child.get_child(0) is HBoxContainer \
+				and child is Button
+		if header:
+			if inside:
+				break
+			inside = (child as Button).accessibility_name.begins_with(title + ",")
+		elif inside:
+			out.append(child)
+	return out
+
+
+func _section_header(page: PeoplePage, title: String) -> Button:
+	for child in page.get_node("%List").get_children():
+		if child is Button and (child as Button).accessibility_name.begins_with(title + ","):
+			return child as Button
+	return null
+
+
+func _row_name(row: Node) -> String:
+	return (row.get_child(0) as Button).accessibility_name
+
+
 func _modal_buttons(life: LifeScreen) -> Array[Node]:
 	return _modal(life).get_node("%Choices").get_children()
 
@@ -854,8 +946,15 @@ func _refresh_work(life: LifeScreen) -> void:
 
 func _work_button_labels(life: LifeScreen) -> Array[String]:
 	var labels: Array[String] = []
-	for child in life.get_node("%WorkPage").get_node("%List").get_children():
-		labels.append((child as Button).text)
+	var page := life.get_node("%WorkPage")
+	for child in page.find_children("*", "Button", true, false):
+		var shown := true
+		var node: Node = child
+		while node != page:  # visible within the page, whether or not its tab is open
+			shown = shown and (node as CanvasItem).visible
+			node = node.get_parent()
+		if shown:
+			labels.append((child as Button).text)
 	return labels
 
 

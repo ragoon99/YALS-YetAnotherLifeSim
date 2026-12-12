@@ -18,9 +18,61 @@ func before_each() -> void:
 func test_relationship_round_trip() -> void:
 	var r := _add("friend", 20, 42)
 	r.interactions_this_year = 2
+	r.remember(19, "chat", "Chat", 3)
+	r.remember(20, "insult", "Insult", -8)
 	var back := Relationship.from_dict(
 			JSON.parse_string(JSON.stringify(r.to_dict(), "", true, true)))
 	assert_eq(back.to_dict(), r.to_dict())
+
+
+func test_history_keeps_newest_five() -> void:
+	var r := _add("friend", 20)
+	for i in 7:
+		r.remember(10 + i, "chat", "Chat", i)
+	assert_eq(r.history.size(), Relationship.HISTORY_SIZE)
+	assert_eq(int(r.history[0]["age"]), 16, "newest first")
+	assert_eq(int(r.history[-1]["age"]), 12, "oldest kept")
+	assert_eq(r.last_interaction(), "chat")
+
+
+func test_old_save_dead_relation_has_unknown_death() -> void:
+	var r := _add("grandfather", 80)
+	r.person.alive = false
+	var d := r.to_dict()
+	d.erase("died_at")
+	d.erase("history")
+	var back := Relationship.from_dict(d)
+	assert_eq(back.died_at, Relationship.UNKNOWN_DEATH)
+	assert_true(back.history.is_empty())
+	state.relations.append(back)
+	state.stamp_deaths()
+	assert_eq(back.died_at, Relationship.UNKNOWN_DEATH, "not stamped with today's age")
+
+
+func test_stamp_deaths_records_player_age() -> void:
+	state.player.age = 31
+	var r := _add("grandmother", 84)
+	assert_eq(r.died_at, Relationship.NOT_DEAD)
+	r.person.alive = false
+	state.stamp_deaths()
+	assert_eq(r.died_at, 31)
+	state.player.age = 32
+	state.stamp_deaths()
+	assert_eq(r.died_at, 31, "stamped once")
+
+
+func test_recent_people_newest_first_unique_and_capped() -> void:
+	var a := _add("friend", 20)
+	var b := _add("friend", 21)
+	var c := _add("friend", 22)
+	var d := _add("friend", 23)
+	for r: Relationship in [a, b, a, c, d]:
+		state.remember_interaction(r, "chat", "Chat", 1)
+	assert_eq(state.recent_relations(), [d, c, a] as Array[Relationship])
+	d.person.alive = false
+	assert_eq(state.recent_relations(), [c, a] as Array[Relationship], "living only")
+	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	assert_eq(back.recent_people, state.recent_people)
 
 
 func test_titles() -> void:

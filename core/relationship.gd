@@ -4,6 +4,9 @@ extends RefCounted
 
 const FAMILY: Array[String] = ["mother", "father", "grandmother", "grandfather", "sibling", "child"]
 const ROMANTIC: Array[String] = ["partner", "spouse", "affair"]
+const HISTORY_SIZE := 5
+const NOT_DEAD := -1
+const UNKNOWN_DEATH := -2
 
 var person: LifeCharacter
 # mother, father, grandmother, grandfather, sibling, child, friend, partner, spouse,
@@ -12,6 +15,11 @@ var kind: String = ""
 var closeness: int = 50
 var met_age: int = 0  # player's age when they met
 var interactions_this_year: int = 0
+## Player's age when this person died; NOT_DEAD while alive, UNKNOWN_DEATH for old saves.
+var died_at: int = NOT_DEAD
+## Newest first: [{"age": player age, "id": interaction id, "label": its untranslated label,
+## "delta": closeness change}].
+var history: Array[Dictionary] = []
 
 
 static func create(p: LifeCharacter, relation_kind: String, start_closeness: int,
@@ -30,6 +38,18 @@ func add_closeness(delta: int) -> void:
 
 func is_alive() -> bool:
 	return person.alive
+
+
+## Remembers an interaction for the person sheet, keeping the newest HISTORY_SIZE.
+func remember(player_age: int, interaction_id: String, label: String, delta: int) -> void:
+	history.push_front({"age": player_age, "id": interaction_id, "label": label, "delta": delta})
+	if history.size() > HISTORY_SIZE:
+		history.resize(HISTORY_SIZE)
+
+
+## Id of the last interaction with this person, or "".
+func last_interaction() -> String:
+	return String(history[0]["id"]) if not history.is_empty() else ""
 
 
 func is_family() -> bool:
@@ -52,6 +72,8 @@ func to_dict() -> Dictionary:
 		"closeness": closeness,
 		"met_age": met_age,
 		"interactions_this_year": interactions_this_year,
+		"died_at": died_at,
+		"history": history,
 	}
 
 
@@ -62,6 +84,16 @@ static func from_dict(d: Dictionary) -> Relationship:
 	r.closeness = int(d.get("closeness", 50))
 	r.met_age = int(d.get("met_age", 0))
 	r.interactions_this_year = int(d.get("interactions_this_year", 0))
+	var unknown := NOT_DEAD if r.person.alive else UNKNOWN_DEATH
+	r.died_at = int(d.get("died_at", unknown))
+	var saved: Array = d.get("history", [])
+	for h: Dictionary in saved:
+		r.history.append({
+			"age": int(h.get("age", 0)),
+			"id": String(h.get("id", "")),
+			"label": String(h.get("label", "")),
+			"delta": int(h.get("delta", 0)),
+		})
 	return r
 
 

@@ -51,6 +51,7 @@ func perform(state: GameState, people: People, r: Relationship,
 	var i: Dictionary = _by_id.get(interaction_id, {})
 	assert(not i.is_empty() and is_allowed(state, r, i),
 			"interaction not allowed: " + interaction_id)
+	var before := r.closeness
 	var result: Dictionary
 	if i.get("special", "") == "try_for_baby":
 		var text := Family.try_for_baby(state, people, r)
@@ -58,5 +59,6 @@ func perform(state: GameState, people: People, r: Relationship,
 		result = {"text": text, "success": true, "rolled": false}
 	else:
 		result = EventEngine.resolve_choice(state, i, r, closeness_scale(r))
+	state.remember_interaction(r, interaction_id, i["label"], r.closeness - before)
 	r.interactions_this_year += 1
 	return result

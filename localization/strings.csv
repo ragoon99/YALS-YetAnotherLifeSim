@@ -9,6 +9,7 @@ keys,en
 %d left,%d left
 %d of %d milestones earned,%d of %d milestones earned
 %d practices left this year,%d practices left this year
+%d years ago,%d years ago
 %d · Odds,%d · Odds
 %d – · you,%d – · you
 %d%% of my estate is assigned. The rest goes to my family by default.,%d%% of my estate is assigned. The rest goes to my family by default.
@@ -542,6 +543,7 @@ Captain,Captain
 Car loan: %s,Car loan: %s
 "Car: %s, worth %s, condition %d/100","Car: %s, worth %s, condition %d/100"
 Carbon dioxide,Carbon dioxide
+Career,Career
 Career: %s,Career: %s
 Carnavalia,Carnavalia
 "Carnival is here. The whole city is dancing, and my upstairs neighbor has been practicing drums since 6 AM.","Carnival is here. The whole city is dancing, and my upstairs neighbor has been practicing drums since 6 AM."
@@ -906,6 +908,7 @@ Federal Republic of Teutonia,Federal Republic of Teutonia
 Federative Republic of Carnavalia,Federative Republic of Carnavalia
 Feed it every day,Feed it every day
 Feed it when I remember,Feed it when I remember
+Female,Female
 "Field trip to the natural history museum. The dinosaur skeleton is roped off, which feels like a challenge.","Field trip to the natural history museum. The dinosaur skeleton is roped off, which feels like a challenge."
 "Fifteen-second videos, an algorithm that knows me better than my mother.","Fifteen-second videos, an algorithm that knows me better than my mother."
 "Fifty, but smaller","Fifty, but smaller"
@@ -2526,6 +2529,7 @@ Make small talk,Make small talk
 Make up my own ending,Make up my own ending
 Make up something magical,Make up something magical
 Make {target} a kidfluencer,Make {target} a kidfluencer
+Male,Male
 Management Consultant,Management Consultant
 Management removed all the walls to 'foster collaboration'. Now everyone wears noise-canceling headphones.,Management removed all the walls to 'foster collaboration'. Now everyone wears noise-canceling headphones.
 Management rolled out an AI assistant that summarizes my emails into slightly wrong emails.,Management rolled out an AI assistant that summarizes my emails into slightly wrong emails.
@@ -2950,7 +2954,6 @@ Pancake,Pancake
 Panic and offer a handshake,Panic and offer a handshake
 Parole denied. The board said I 'lack remorse'. I lack a lot of things.,Parole denied. The board said I 'lack remorse'. I lack a lot of things.
 Parole granted! I walked out with a bus ticket and a plastic bag.,Parole granted! I walked out with a bus ticket and a plastic bag.
-Part-time job,Part-time job
 Partner,Partner
 Partner Track,Partner Track
 Pass,Pass
@@ -3190,6 +3193,8 @@ Read the fine print,Read the fine print
 Read their mind,Read their mind
 Reasonable Doubt,Reasonable Doubt
 Rebellion postponed indefinitely.,Rebellion postponed indefinitely.
+Recent,Recent
+Recent with %s,Recent with %s
 "Recess. A game of tag is forming, and the rules change every thirty seconds.","Recess. A game of tag is forming, and the rules change every thirty seconds."
 Record a sincere video,Record a sincere video
 Red blood cells,Red blood cells
@@ -3365,7 +3370,9 @@ Shift Lead,Shift Lead
 Ship to the office,Ship to the office
 Shoplift,Shoplift
 Short Memory,Short Memory
+Show %d more,Show %d more
 Show at a gallery,Show at a gallery
+Show fewer,Show fewer
 Show my parents,Show my parents
 Show my scab,Show my scab
 Shred it,Shred it
@@ -4433,6 +4440,7 @@ hamster,hamster
 heart disease,heart disease
 horse,horse
 juvenile detention,juvenile detention
+last year,last year
 liver failure,liver failure
 migraines,migraines
 murder,murder
@@ -4458,6 +4466,7 @@ soccer,soccer
 son,son
 the flu,the flu
 this country,this country
+this year,this year
 tortoise,tortoise
 unknown causes,unknown causes
 visa odds %d%%,visa odds %d%%

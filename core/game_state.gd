@@ -3,6 +3,7 @@ extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
 const SAVE_VERSION := 12
+const RECENT_PEOPLE_SIZE := 3
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
@@ -14,6 +15,8 @@ var event_last_age: Dictionary = {}  # event id -> player age when last seen
 ## Saved so an app kill loses nothing.
 var pending_events: Array[Dictionary] = []
 var relations: Array[Relationship] = []
+## Person ids the player interacted with lately, newest first (People › Recent).
+var recent_people: Array[int] = []
 var next_person_id: int = 2  # 1 is the player
 var education: Education = Education.new()
 var job: Job = null  # null = no job
@@ -107,6 +110,33 @@ func find_relation(person_id: int) -> Relationship:
 	return null
 
 
+## Notes an interaction for the Recent section and the person's history.
+func remember_interaction(r: Relationship, interaction_id: String, label: String,
+		delta: int) -> void:
+	r.remember(player.age, interaction_id, label, delta)
+	recent_people.erase(r.person.id)
+	recent_people.push_front(r.person.id)
+	if recent_people.size() > RECENT_PEOPLE_SIZE:
+		recent_people.resize(RECENT_PEOPLE_SIZE)
+
+
+## Living relations from recent_people, newest first.
+func recent_relations() -> Array[Relationship]:
+	var out: Array[Relationship] = []
+	for id in recent_people:
+		var r := find_relation(id)
+		if r != null and r.is_alive():
+			out.append(r)
+	return out
+
+
+## Sets died_at on relations that died since the last call.
+func stamp_deaths() -> void:
+	for r in relations:
+		if not r.is_alive() and r.died_at == Relationship.NOT_DEAD:
+			r.died_at = player.age
+
+
 ## Living relations, optionally only of the given kinds.
 func living(kinds: Array[String] = []) -> Array[Relationship]:
 	var out: Array[Relationship] = []
@@ -127,6 +157,7 @@ func to_dict() -> Dictionary:
 		"event_last_age": event_last_age.duplicate(),
 		"pending_events": pending_events.duplicate(true),
 		"relations": relations.map(func(r: Relationship) -> Dictionary: return r.to_dict()),
+		"recent_people": recent_people.duplicate(),
 		"next_person_id": next_person_id,
 		"education": education.to_dict(),
 		"job": job.to_dict() if job != null else null,
@@ -172,6 +203,9 @@ static func from_dict(d: Dictionary) -> GameState:
 	var saved_relations: Array = d.get("relations", [])
 	for r: Dictionary in saved_relations:
 		s.relations.append(Relationship.from_dict(r))
+	var saved_recent: Array = d.get("recent_people", [])
+	for id: Variant in saved_recent:
+		s.recent_people.append(int(id))
 	s.next_person_id = int(d.get("next_person_id", 2))
 	s.education = Education.from_dict(d.get("education", {}))
 	if typeof(d.get("job")) == TYPE_DICTIONARY:

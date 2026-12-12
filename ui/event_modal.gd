@@ -22,6 +22,10 @@ const HIGH_ATTRIBUTE := 75
 # The character sheet scrolls past this share of the screen height.
 const DETAILS_MAX_SHARE := 0.62
 const HOBBIES_MAX_SHARE := 0.74
+## The whole sheet stays under this share of the screen; its choices scroll past it.
+const SHEET_MAX_SHARE := 0.75
+## Design px of choices that always show, however tall the rest of the sheet is.
+const CHOICES_MIN_HEIGHT := 150
 ## Design px: a drag this far starts moving the sheet; past CLOSE_DRAG it closes on release.
 const DRAG_START := 12
 const CLOSE_DRAG := 140
@@ -37,6 +41,10 @@ var _dragging := false
 @onready var _tag: Label = %Tag
 @onready var _text: Label = %Text
 @onready var _choices: VBoxContainer = %Choices
+@onready var _choices_scroll: ScrollContainer = %ChoicesScroll
+@onready var _choices_box: VBoxContainer = %ChoicesBox
+@onready var _history: VBoxContainer = %History
+@onready var _pinned: VBoxContainer = %Pinned
 @onready var _person: HBoxContainer = %Person
 @onready var _chips: HFlowContainer = %Chips
 @onready var _note: Label = %Note
@@ -52,6 +60,7 @@ func _ready() -> void:
 	_dim.gui_input.connect(_on_dim_input)
 	_dim.color = Palette.dim
 	_handle.color = Palette.notch
+	get_viewport().size_changed.connect(_queue_fit)
 
 
 # Drag down to close: follows a vertical drag that starts on the sheet, unless the drag is
@@ -102,14 +111,19 @@ func show_event(text: String, labels: Array[String], important := false) -> void
 		_add_button(labels[i], choice_selected.emit.bind(i), &"ChoiceButton")
 	_choices.visible = not labels.is_empty()  # the character sheet has no buttons
 	_open()
+	_queue_fit()
 
 
-## A person's sheet: initials, name, "Mom · 56" and a closeness bar over the actions.
-## info: {"name", "role", "closeness", "bar"} (bar = the closeness bar variation).
+## A person's sheet: initials, name, "Mom · 56" and a closeness bar over the actions, then
+## "Recent with <name>" (the history) under them and the last action pinned at the bottom.
+## info: {"name", "first_name", "gender", "role", "closeness", "bar" (closeness bar
+## variation), "history": [{"age", "label", "delta"}], "recent": index into labels or -1}.
 func show_person(info: Dictionary, labels: Array[String]) -> void:
 	show_event("", labels)
 	_text.hide()
-	var text := _header(info["name"], info["role"], &"Tile", &"Subheading", 56)
+	var gender := String(info.get("gender", ""))
+	var look := PeoplePage.tile_look(gender)
+	var text := _header(info["name"], info["role"], look[0], &"Subheading", 56, gender)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Palette.px(10))
 	var bar := UiKit.bar(float(info["closeness"]), info["bar"], 6)
@@ -118,6 +132,17 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	row.add_child(bar)
 	row.add_child(UiKit.label(TextFormat.line("Closeness %d") % int(info["closeness"]), &"Small"))
 	text.add_child(row)
+	var history: Array = info.get("history", [])
+	if not history.is_empty():
+		_show_history(TextFormat.line("Recent with %s") % info.get("first_name", ""), history)
+	var recent := int(info.get("recent", -1))
+	if recent >= 0 and recent < labels.size():
+		_pinned.add_child(UiKit.section(TextFormat.line("Recent")))
+		var button := _make_button(labels[recent], choice_selected.emit.bind(recent),
+				&"RecentChoiceButton")
+		button.icon = Icons.named("repeat")
+		_pinned.add_child(button)
+		_pinned.show()
 
 
 ## The player's sheet from tapping their name: header, then facts, stats and attributes.
@@ -198,6 +223,7 @@ func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note 
 	_add_button("OK", dismissed.emit, &"PrimaryButton")
 	_choices.show()
 	_open()
+	_queue_fit()
 
 
 ## True while showing an outcome (one OK button) rather than choices.
@@ -206,16 +232,21 @@ func is_result() -> bool:
 
 
 func _add_button(label: String, on_pressed: Callable, variation: StringName) -> void:
+	_choices.add_child(_make_button(label, on_pressed, variation))
+
+
+func _make_button(label: String, on_pressed: Callable, variation: StringName) -> Button:
 	var button := Button.new()
 	button.theme_type_variation = variation
 	button.text = label
 	# Choices: 14 px padding around 15 px text; the OK button is 52 px tall.
 	button.custom_minimum_size.y = Palette.px(52)
-	if variation == &"ChoiceButton":
+	if variation != &"PrimaryButton":
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the choices
 	button.pressed.connect(on_pressed)
-	_choices.add_child(button)
+	return button
 
 
 # Slides the sheet up and fades the dim in, unless it is already open (event -> result).
@@ -247,8 +278,11 @@ func _set_important(important: bool) -> void:
 
 
 func _scrolled_under(point: Vector2) -> bool:
-	return _details_scroll.visible and _details_scroll.scroll_vertical > 0 \
-			and _details_scroll.get_global_rect().has_point(point)
+	for scroll: ScrollContainer in [_details_scroll, _choices_scroll]:
+		if scroll.visible and scroll.scroll_vertical > 0 \
+				and scroll.get_global_rect().has_point(point):
+			return true
+	return false
 
 
 func _begin_drag() -> void:
@@ -288,17 +322,31 @@ func _closed_by_drag() -> void:
 	outside_pressed.emit()
 
 
-# Initials tile, name and a caption under it; returns the text column for more rows.
+# Initials tile, name (with a gender icon when given) and a caption under it; returns the
+# text column for more rows.
 func _header(full_name: String, caption: String, tile: StringName, initials: StringName,
-		design_size: int) -> VBoxContainer:
+		design_size: int, gender := "") -> VBoxContainer:
 	UiKit.clear(_person)
-	_person.add_child(UiKit.tile(UiKit.initials(full_name), design_size, tile, initials))
+	var tile_color := Color.TRANSPARENT
+	if gender in ["male", "female"]:
+		tile_color = Palette.tones[gender][1]
+	_person.add_child(UiKit.tile(UiKit.initials(full_name), design_size, tile, initials,
+			tile_color))
 	var text := UiKit.vbox(4)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var name_label := UiKit.label(full_name, &"Heading")
 	name_label.name = "PersonName"
-	text.add_child(name_label)
+	var icon := PeoplePage.gender_icon(gender)
+	if icon == null:
+		text.add_child(name_label)
+	else:
+		var name_row := HBoxContainer.new()
+		name_row.add_theme_constant_override("separation", Palette.px(6))
+		icon.custom_minimum_size = Vector2.ONE * Palette.px(16)
+		name_row.add_child(name_label)
+		name_row.add_child(icon)
+		text.add_child(name_row)
 	text.add_child(UiKit.label(caption, &"Caption"))
 	_person.add_child(text)
 	_person.show()
@@ -328,6 +376,55 @@ func _hide_extras() -> void:
 	_chips.hide()
 	_note.hide()
 	_details_scroll.hide()
+	UiKit.clear(_history)
+	_history.hide()
+	UiKit.clear(_pinned)
+	_pinned.hide()
+	_choices_scroll.scroll_vertical = 0
+
+
+# "RECENT WITH DANIEL" over rows of "Age 33   Spend time together   +5".
+func _show_history(title: String, history: Array) -> void:
+	_history.add_child(UiKit.section(title))
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"SoftCard"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rows := UiKit.vbox(8)
+	for entry: Dictionary in history:
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", Palette.px(10))
+		var age := UiKit.label(TextFormat.line("Age %d") % int(entry["age"]), &"Small")
+		age.custom_minimum_size.x = Palette.px(52)
+		row.add_child(age)
+		var what := UiKit.label(String(entry["label"]), &"Body", true)
+		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(what)
+		var delta := int(entry["delta"])
+		if delta != 0:
+			row.add_child(UiKit.label("%+d" % delta,
+					&"ChipPositiveText" if delta > 0 else &"ChipNegativeText"))
+		rows.add_child(row)
+	card.add_child(rows)
+	_history.add_child(card)
+	_history.show()
+
+
+func _queue_fit() -> void:
+	if is_inside_tree():
+		_fit_choices.call_deferred()
+
+
+# Caps the sheet at SHEET_MAX_SHARE of the screen: the choices (and the history under them)
+# scroll inside; the header, text and pinned Recent stay put.
+func _fit_choices() -> void:
+	if not is_inside_tree():  # freed before the deferred call ran
+		return
+	var needed := _choices_box.get_combined_minimum_size().y
+	var others := _panel.get_combined_minimum_size().y - _choices_scroll.custom_minimum_size.y
+	var room := get_viewport_rect().size.y * SHEET_MAX_SHARE - others
+	_choices_scroll.custom_minimum_size.y = minf(needed,
+			maxf(room, Palette.px(CHOICES_MIN_HEIGHT)))
 
 
 # On release, so the lifted finger can't land on whatever is under the closed sheet.

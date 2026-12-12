@@ -79,36 +79,9 @@ func has_pending() -> bool:
 ## Returns the texts of automatic events, for the feed.
 ## In time-slot mode this ends a season; the yearly tick only runs after Winter.
 func age_up() -> Array[String]:
-	assert(not has_pending() and not in_court(), "resolve pending events before aging up")
-	var auto_texts: Array[String] = []
-	if state.slots.enabled:
-		var year_over := Slots.end_season(state, auto_texts)
-		for text in auto_texts:
-			state.log_entry(text)
-		if not state.player.alive or not year_over:
-			return auto_texts
-	time.advance(state)
-	state.peak_net_worth = maxi(state.peak_net_worth, net_worth())
-	if is_over():
-		return auto_texts
-	var count := maxi(state.rng.weighted_index(events_per_year_weights), 0)
-	var picks: Array[Dictionary] = []
-	if state.rng.chance(milestone_event_chance):
-		picks.append_array(events.roll(state, 1, true))
-	picks.append_array(events.roll(state, count))
-	for picked in picks:
-		var ev: Dictionary = picked["event"]
-		var target: Relationship = picked["target"]
-		if EventEngine.has_choices(ev):
-			state.pending_events.append({
-				"id": ev["id"],
-				"target": target.person.id if target else 0,
-			})
-		else:
-			auto_texts.append(events.apply_auto(state, ev, target))
-			if is_over():
-				break
-	return auto_texts
+	var texts := _advance()
+	state.stamp_deaths()
+	return texts
 
 
 ## The first event waiting for a choice, or {} if none.
@@ -166,7 +139,9 @@ func interact(person_id: int, interaction_id: String) -> Dictionary:
 	if not Slots.can_act(state):
 		return {"text": Slots.out_of_time(), "rolled": false, "success": false}
 	Slots.spend(state)
-	return interactions.perform(state, people, state.find_relation(person_id), interaction_id)
+	var result := interactions.perform(state, people, state.find_relation(person_id), interaction_id)
+	state.stamp_deaths()
+	return result
 
 
 func activities() -> Array[Dictionary]:
@@ -279,9 +254,43 @@ func net_worth() -> int:
 	return Estate.net_worth(state, assets)
 
 
+func _advance() -> Array[String]:
+	assert(not has_pending() and not in_court(), "resolve pending events before aging up")
+	var auto_texts: Array[String] = []
+	if state.slots.enabled:
+		var year_over := Slots.end_season(state, auto_texts)
+		for text in auto_texts:
+			state.log_entry(text)
+		if not state.player.alive or not year_over:
+			return auto_texts
+	time.advance(state)
+	state.peak_net_worth = maxi(state.peak_net_worth, net_worth())
+	if is_over():
+		return auto_texts
+	var count := maxi(state.rng.weighted_index(events_per_year_weights), 0)
+	var picks: Array[Dictionary] = []
+	if state.rng.chance(milestone_event_chance):
+		picks.append_array(events.roll(state, 1, true))
+	picks.append_array(events.roll(state, count))
+	for picked in picks:
+		var ev: Dictionary = picked["event"]
+		var target: Relationship = picked["target"]
+		if EventEngine.has_choices(ev):
+			state.pending_events.append({
+				"id": ev["id"],
+				"target": target.person.id if target else 0,
+			})
+		else:
+			auto_texts.append(events.apply_auto(state, ev, target))
+			if is_over():
+				break
+	return auto_texts
+
+
 # After an action, drops pending events whose condition no longer holds
 # (e.g. a work event queued in the same year as a choice that got me fired).
 func _drop_stale_pending() -> void:
+	state.stamp_deaths()
 	state.pending_events.assign(state.pending_events.filter(func(p: Dictionary) -> bool:
 		if not _pending_is_valid(p):
 			return false

@@ -452,11 +452,28 @@ func _open_person(person_id: int) -> void:
 	_mode = PopupMode.PERSON
 	_person_id = person_id
 	_options = GameManager.session.person_actions(person_id)
+	var state: GameState = GameManager.session.state
+	var history: Array[Dictionary] = []
+	for h in r.history:
+		history.append({
+			"age": h["age"],
+			"label": TextFormat.format(state, String(h["label"])),
+			"delta": h["delta"],
+		})
+	var recent := -1
+	var last := r.last_interaction()
+	for i in _options.size():
+		if _options[i]["id"] == last:
+			recent = i
 	var info := {
 		"name": r.person.full_name(),
+		"first_name": r.person.first_name,
+		"gender": r.person.gender,
 		"role": "%s · %d" % [r.title(), r.person.age],
 		"closeness": r.closeness,
 		"bar": PeoplePage.closeness_bar(r.closeness),
+		"history": history,
+		"recent": recent,
 	}
 	_life.show_person(info, _labels_plus(TextFormat.line("Close")))
 

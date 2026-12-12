@@ -81,6 +81,8 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["StatLabelMuted", "semi", 12, Palette.muted],
 		["StatLabelLove", "semi", 12, Palette.tones["love"][1]],
 		["TileLabelLove", "heading", 14, Palette.tones["love"][1]],
+		["TileLabelMale", "heading", 14, Palette.tones["male"][1]],
+		["TileLabelFemale", "heading", 14, Palette.tones["female"][1]],
 		["ChipLabelBlue", "semi", 12, Palette.tones["fame"][1]],
 		["Caption", "body", 13, Palette.muted],
 		["CaptionOnDark", "body", 14, Palette.DARK_MUTED],
@@ -222,6 +224,13 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 	t.set_constant("h_separation", "NavButton", Palette.px(4))
 	_button_variation(t, "ChoiceButton", Palette.surface_alt, Palette.button,
 			Palette.primary_tint, Palette.ink, 14, 14, 14)
+	# The last action with a person, pinned under the sheet's actions.
+	_button_variation(t, "RecentChoiceButton", Palette.primary_tint, Palette.primary_tint,
+			Palette.track if Palette.dark else Palette.SAGE_LIGHT, Palette.ink, 14, 14, 14)
+	for key: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color",
+			"icon_hover_pressed_color", "icon_focus_color"]:
+		t.set_color(key, "RecentChoiceButton", Palette.primary_pressed)
+	t.set_constant("icon_max_width", "RecentChoiceButton", Palette.px(16))
 	_button_variation(t, "CardButton", Palette.surface, Palette.button,
 			Palette.primary_tint, Palette.ink, 14, 14, 12)
 	t.set_constant("h_separation", "CardButton", Palette.px(12))
@@ -382,6 +391,9 @@ static func _panels(t: Theme) -> void:
 		["AvatarMenu", Palette.primary, 14, 0, 0],
 		["Tile", Palette.bg, 12, 0, 0],
 		["TintTile", Palette.primary_tint, 12, 0, 0],
+		["TileMale", Palette.tones["male"][0], 12, 0, 0],
+		["TileFemale", Palette.tones["female"][0], 12, 0, 0],
+		["TileMuted", Palette.button, 12, 0, 0],
 		["Badge", Palette.primary_tint, 12, 0, 0],
 		["BadgeMuted", Palette.track, 12, 0, 0],
 		["NavBar", Palette.surface, 0, 6, 0],
