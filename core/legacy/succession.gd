@@ -17,7 +17,13 @@ static func heirs(state: GameState) -> Array[Dictionary]:
 		return a.person.age > b.person.age)
 	var out: Array[Dictionary] = []
 	for r in kids:
-		out.append({"id": r.person.id, "name": r.person.first_name, "age": r.person.age})
+		out.append({
+			"id": r.person.id,
+			"name": r.person.first_name,
+			"full_name": r.person.full_name(),
+			"age": r.person.age,
+			"inherits": inheritance(state, r.person.id),
+		})
 	return out
 
 

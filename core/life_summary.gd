@@ -16,6 +16,9 @@ static func build(state: GameState) -> Dictionary:
 		"heirs": Estate.heirs(state, state.assets),
 		"top_attributes": top_attributes(p, 3),
 		"score": score(p),
+		"happiness": Attributes.value_of(p, "happiness"),
+		"city": state.countries.city_name(state.country, state.city)
+				if state.countries != null and not state.country.is_empty() else "",
 		"fame": state.fame.peak_fame,
 		"followers": state.fame.peak_followers,
 		"ribbons": state.ribbons.duplicate(),

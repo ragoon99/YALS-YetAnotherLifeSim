@@ -1,13 +1,13 @@
 class_name EscapeScreen
 extends PanelContainer
-## Plays a yard from Minigames.setup() (kind "escape"): tap a tile next to you to move, or
-## wait. Guards ("G" plus facing) see the "!" tiles; "g" marks where they go next when
+## Plays a yard from Minigames.setup() (kind "escape"): tap a tile next to you or use the
+## arrow pad to move, or wait. Guards ("G" plus facing) see the "!" tiles; "g" marks where they go next when
 ## Perception allows. Emits finished({"moves": Array[Vector2i]}) after the night ends.
 
 signal finished(result: Dictionary)
 
-const TILE_SIZE := 84
-const TILE_FONT_SIZE := 26
+## 280 design px grid: 7 tiles with 3 px gaps inside a 3 px frame.
+const TILE_SIZE := 67
 const FACING := {Vector2i.UP: "^", Vector2i.DOWN: "v", Vector2i.LEFT: "<", Vector2i.RIGHT: ">"}
 
 var _yard: Dictionary = {}
@@ -17,7 +17,6 @@ var _turn := 0
 var _over := false
 
 @onready var _title: Label = %Title
-@onready var _help: Label = %Help
 @onready var _moves_left: Label = %MovesLeft
 @onready var _grid: GridContainer = %Grid
 @onready var _status: Label = %Status
@@ -27,6 +26,10 @@ var _over := false
 
 func _ready() -> void:
 	_wait.pressed.connect(move.bind(Vector2i.ZERO))
+	(%UpButton as Button).pressed.connect(move.bind(Vector2i.UP))
+	(%DownButton as Button).pressed.connect(move.bind(Vector2i.DOWN))
+	(%LeftButton as Button).pressed.connect(move.bind(Vector2i.LEFT))
+	(%RightButton as Button).pressed.connect(move.bind(Vector2i.RIGHT))
 	_done.pressed.connect(func() -> void: finished.emit({"moves": _moves.duplicate()}))
 
 
@@ -34,23 +37,21 @@ func _ready() -> void:
 func setup(data: Dictionary) -> void:
 	_yard = data
 	_title.text = data.get("title", "")
-	_help.text = TextFormat.line(
-			"Reach the EXIT before dawn. Guards see the ! tiles. Tap a tile next to me to move.")
+	_status.text = TextFormat.line(
+			"Reach the exit before dawn. Guards see the red tiles. Tap a tile next to me to move.")
 	_moves.clear()
 	_pos = data["start"]
 	_turn = 0
 	_over = false
 	_grid.columns = EscapeGrid.SIZE
-	for child in _grid.get_children():
-		_grid.remove_child(child)
-		child.queue_free()
+	UiKit.clear(_grid)
 	for y in EscapeGrid.SIZE:
 		for x in EscapeGrid.SIZE:
 			var tile := Button.new()
 			tile.name = "Tile%d_%d" % [x, y]
 			tile.custom_minimum_size = Vector2(TILE_SIZE, TILE_SIZE)
 			tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			tile.add_theme_font_size_override("font_size", TILE_FONT_SIZE)
+			tile.clip_text = true
 			tile.pressed.connect(_on_tile.bind(Vector2i(x, y)))
 			_grid.add_child(tile)
 	_draw()
@@ -84,12 +85,13 @@ func _end(text: String) -> void:
 	_over = true
 	_status.text = text
 	_wait.visible = false
+	(%Pad as Control).visible = false
 	_done.visible = true
 
 
 func _draw() -> void:
 	var left := int(_yard["moves"]) - _turn
-	_moves_left.text = TextFormat.line("Moves before dawn: %d") % left
+	_moves_left.text = str(left)
 	var seen := EscapeGrid.seen_tiles(_yard, _turn)
 	var guards: Array = _yard["guards"]
 	var preview := {}
@@ -107,10 +109,8 @@ func _draw() -> void:
 				text = TextFormat.line("EXIT")
 				look = &"TileExit"
 			elif y == 0 or at in walls:
-				text = "##"
 				look = &"TileWall"
 			elif seen.has(at):
-				text = "!"
 				look = &"TileSeen"
 			elif preview.has(at):
 				text = "g"
@@ -120,7 +120,7 @@ func _draw() -> void:
 					text = "G" + String(FACING.get(EscapeGrid.facing(g, _turn), ""))
 					look = &"TileGuard"
 			if at == _pos:
-				text = TextFormat.line("YOU")
+				text = TextFormat.line("You")
 				look = &"TileYou"
 			tile.text = text
 			tile.theme_type_variation = look

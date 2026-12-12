@@ -8,66 +8,129 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"Screen"
+theme_type_variation = &"WhiteScreen"
 script = ExtResource("1_script")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 48
-theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 48
+theme_override_constants/separation = 0
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="Header" type="MarginContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/margin_left = 37
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 37
+theme_override_constants/margin_bottom = 22
 
-[node name="Title" type="Label" parent="Margin/VBox"]
+[node name="HeaderVBox" type="VBoxContainer" parent="VBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Who" type="HBoxContainer" parent="VBox/Header/HeaderVBox"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Avatar" type="PanelContainer" parent="VBox/Header/HeaderVBox/Who"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"AvatarLove"
+
+[node name="Initials" type="Label" parent="VBox/Header/HeaderVBox/Who/Avatar"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Heading"
+theme_type_variation = &"TileLabel"
+theme_override_colors/font_color = Color(0.5803922, 0.3764706, 0.42352942, 1)
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Tell" type="Label" parent="Margin/VBox"]
+[node name="Names" type="VBoxContainer" parent="VBox/Header/HeaderVBox/Who"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="VBox/Header/HeaderVBox/Who/Names"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Caption"
+theme_type_variation = &"Strong"
+theme_override_font_sizes/font_size = 30
+
+[node name="Tell" type="Label" parent="VBox/Header/HeaderVBox/Who/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Small"
 autowrap_mode = 3
 
-[node name="Interest" type="ProgressBar" parent="Margin/VBox"]
+[node name="InterestRow" type="HBoxContainer" parent="VBox/Header/HeaderVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
-theme_type_variation = &"StatBar_looks"
+theme_override_constants/separation = 18
+
+[node name="InterestLabel" type="Label" parent="VBox/Header/HeaderVBox/InterestRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"StatLabel"
+theme_override_colors/font_color = Color(0.45882353, 0.40784314, 0.36862746, 1)
+text = "Interest"
+
+[node name="Interest" type="ProgressBar" parent="VBox/Header/HeaderVBox/InterestRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"StatBar_interest"
 show_percentage = false
 
-[node name="Progress" type="Label" parent="Margin/VBox"]
+[node name="InterestValue" type="Label" parent="VBox/Header/HeaderVBox/InterestRow"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(63, 0)
 layout_mode = 2
-theme_type_variation = &"SectionLabel"
-horizontal_alignment = 1
+theme_type_variation = &"StatLabel"
+theme_override_colors/font_color = Color(0.5803922, 0.3764706, 0.42352942, 1)
+horizontal_alignment = 2
 
-[node name="Prompt" type="Label" parent="Margin/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"BubbleThem"
-autowrap_mode = 3
-
-[node name="Lines" type="VBoxContainer" parent="Margin/VBox"]
+[node name="ChatScroll" type="ScrollContainer" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_type_variation = &"ChatArea"
+horizontal_scroll_mode = 0
 
-[node name="Reaction" type="Label" parent="Margin/VBox"]
+[node name="Chat" type="VBoxContainer" parent="VBox/ChatScroll"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"BubbleThem"
-horizontal_alignment = 1
-autowrap_mode = 3
+size_flags_horizontal = 3
+theme_override_constants/separation = 15
 
-[node name="NextButton" type="Button" parent="Margin/VBox"]
+[node name="Replies" type="MarginContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 44
+
+[node name="RepliesVBox" type="VBoxContainer" parent="VBox/Replies"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="PickLabel" type="Label" parent="VBox/Replies/RepliesVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+theme_override_font_sizes/font_size = 20
+text = "Pick a reply"
+uppercase = true
+
+[node name="Lines" type="VBoxContainer" parent="VBox/Replies/RepliesVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="NextButton" type="Button" parent="VBox/Replies/RepliesVBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"

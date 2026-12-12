@@ -10,7 +10,8 @@ const TIER_NAMES := {
 ## {"balance": String, "earned": String, "milestones": [...], "branches": [...]}.
 ## milestones: [{"name", "description", "tier", "earned": bool, "reward": String}],
 ## grouped bronze -> legendary (ranked milestones are listed under their next rank's tier).
-## branches: [{"name", "nodes": [{"id", "name", "description", "cost", "state", "reason"}]}],
+## branches: [{"name", "nodes": [{"id", "name", "description", "cost", "tier", "state",
+## "reason"}]}],
 ## state is "owned", "available" or "locked"; reason says why a node is locked.
 static func build(profile: Profile, milestones: Milestones, tree: SkillTree,
 		currency_short: String) -> Dictionary:
@@ -65,6 +66,7 @@ static func _branches(profile: Profile, tree: SkillTree, currency_short: String)
 				"name": tree.node_name(id),
 				"description": TextFormat.line(String(node.get("description", ""))),
 				"cost": TextFormat.line("%d %s") % [tree.cost(id), currency_short],
+				"tier": int(node.get("tier", 1)),
 				"state": state,
 				"reason": reason,
 			})

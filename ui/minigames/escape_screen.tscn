@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/minigames/escape_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/arrow_up.svg" id="up"]
+[ext_resource type="Texture2D" path="res://assets/icons/arrow_down.svg" id="down"]
+[ext_resource type="Texture2D" path="res://assets/icons/arrow_left.svg" id="left"]
+[ext_resource type="Texture2D" path="res://assets/icons/arrow_right.svg" id="right"]
 
 [node name="EscapeScreen" type="PanelContainer"]
 anchors_preset = 15
@@ -8,64 +12,203 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"DarkFill"
+theme_type_variation = &"PrisonScreen"
 script = ExtResource("1_script")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 48
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 48
+theme_override_constants/separation = 26
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="Header" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
 
-[node name="Title" type="Label" parent="Margin/VBox"]
+[node name="Titles" type="VBoxContainer" parent="VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="VBox/Header/Titles"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"HeadingOnDark"
-horizontal_alignment = 1
+theme_type_variation = &"StatLabelOnDark"
+theme_override_colors/font_color = Color(0.8039216, 0.7490196, 0.69803923, 1)
 
-[node name="Help" type="Label" parent="Margin/VBox"]
-unique_name_in_owner = true
+[node name="Heading" type="Label" parent="VBox/Header/Titles"]
 layout_mode = 2
-theme_type_variation = &"CaptionOnDark"
-autowrap_mode = 3
+theme_type_variation = &"SubheadingOnDark"
+text = "Escape attempt"
 
-[node name="MovesLeft" type="Label" parent="Margin/VBox"]
+[node name="Moves" type="VBoxContainer" parent="VBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="MovesCaption" type="Label" parent="VBox/Header/Moves"]
+layout_mode = 2
+theme_type_variation = &"TinyOnDark"
+text = "Moves left"
+horizontal_alignment = 2
+
+[node name="MovesLeft" type="Label" parent="VBox/Header/Moves"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Gold"
-horizontal_alignment = 1
+horizontal_alignment = 2
 
-[node name="Grid" type="GridContainer" parent="Margin/VBox"]
+[node name="Frame" type="PanelContainer" parent="VBox"]
+custom_minimum_size = Vector2(517, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"GridFrame"
+
+[node name="Grid" type="GridContainer" parent="VBox/Frame"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 3
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
 columns = 7
 
-[node name="Status" type="Label" parent="Margin/VBox"]
-unique_name_in_owner = true
+[node name="Legend" type="HFlowContainer" parent="VBox"]
 layout_mode = 2
-theme_type_variation = &"LabelOnDark"
-horizontal_alignment = 1
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 11
+
+[node name="Key0" type="HBoxContainer" parent="VBox/Legend"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Swatch" type="ColorRect" parent="VBox/Legend/Key0"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.6627451, 0.7882353, 0.72156864, 1)
+
+[node name="Name" type="Label" parent="VBox/Legend/Key0"]
+layout_mode = 2
+theme_type_variation = &"SmallOnDark"
+text = "You"
+
+[node name="Key1" type="HBoxContainer" parent="VBox/Legend"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Swatch" type="ColorRect" parent="VBox/Legend/Key1"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.7882353, 0.5176471, 0.4392157, 1)
+
+[node name="Name" type="Label" parent="VBox/Legend/Key1"]
+layout_mode = 2
+theme_type_variation = &"SmallOnDark"
+text = "Guard"
+
+[node name="Key2" type="HBoxContainer" parent="VBox/Legend"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Swatch" type="ColorRect" parent="VBox/Legend/Key2"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.36078432, 0.22745098, 0.18039216, 1)
+
+[node name="Name" type="Label" parent="VBox/Legend/Key2"]
+layout_mode = 2
+theme_type_variation = &"SmallOnDark"
+text = "Guard sees"
+
+[node name="Key3" type="HBoxContainer" parent="VBox/Legend"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Swatch" type="ColorRect" parent="VBox/Legend/Key3"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.5764706, 0.73333335, 0.627451, 1)
+
+[node name="Name" type="Label" parent="VBox/Legend/Key3"]
+layout_mode = 2
+theme_type_variation = &"SmallOnDark"
+text = "Exit"
+
+[node name="Status" type="Label" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_type_variation = &"BodyOnDark"
+theme_override_font_sizes/font_size = 26
 autowrap_mode = 3
 
-[node name="WaitButton" type="Button" parent="Margin/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 88)
+[node name="Spacer" type="Control" parent="VBox"]
 layout_mode = 2
-theme_type_variation = &"DarkButton"
+size_flags_vertical = 3
+
+[node name="Pad" type="GridContainer" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 15
+theme_override_constants/v_separation = 15
+columns = 3
+
+[node name="Blank1" type="Control" parent="VBox/Pad"]
+layout_mode = 2
+
+[node name="UpButton" type="Button" parent="VBox/Pad"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 96)
+layout_mode = 2
+tooltip_text = "Move up"
+theme_type_variation = &"PadButton"
+theme_override_constants/icon_max_width = 41
+icon = ExtResource("up")
+icon_alignment = 1
+
+[node name="Blank2" type="Control" parent="VBox/Pad"]
+layout_mode = 2
+
+[node name="LeftButton" type="Button" parent="VBox/Pad"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 96)
+layout_mode = 2
+tooltip_text = "Move left"
+theme_type_variation = &"PadButton"
+theme_override_constants/icon_max_width = 41
+icon = ExtResource("left")
+icon_alignment = 1
+
+[node name="DownButton" type="Button" parent="VBox/Pad"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 96)
+layout_mode = 2
+tooltip_text = "Move down"
+theme_type_variation = &"PadButton"
+theme_override_constants/icon_max_width = 41
+icon = ExtResource("down")
+icon_alignment = 1
+
+[node name="RightButton" type="Button" parent="VBox/Pad"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 96)
+layout_mode = 2
+tooltip_text = "Move right"
+theme_type_variation = &"PadButton"
+theme_override_constants/icon_max_width = 41
+icon = ExtResource("right")
+icon_alignment = 1
+
+[node name="WaitButton" type="Button" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 81)
+layout_mode = 2
+theme_type_variation = &"PadButton"
 text = "Wait a turn"
 
-[node name="DoneButton" type="Button" parent="Margin/VBox"]
+[node name="DoneButton" type="Button" parent="VBox"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 88)
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
+theme_type_variation = &"AccentButton"
 text = "Done"

@@ -36,22 +36,29 @@ theme_type_variation = &"Sheet"
 
 [node name="VBox" type="VBoxContainer" parent="Layout/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 28
+theme_override_constants/separation = 30
 
 [node name="Handle" type="ColorRect" parent="Layout/Panel/VBox"]
-custom_minimum_size = Vector2(72, 8)
+custom_minimum_size = Vector2(74, 7)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-color = Color(0.92941177, 0.89411765, 0.84705883, 1)
+color = Color(0.8627451, 0.8117647, 0.7529412, 1)
+
+[node name="Tag" type="Label" parent="Layout/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Title"
+autowrap_mode = 3
 
 [node name="Text" type="Label" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_type_variation = &"SheetText"
 autowrap_mode = 3
 
 [node name="Choices" type="VBoxContainer" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 18

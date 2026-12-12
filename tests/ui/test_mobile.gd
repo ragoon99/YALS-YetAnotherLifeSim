@@ -75,7 +75,7 @@ func test_time_slots_toggle_starts_season_lives() -> void:
 		(modal.get_node("%Choices").get_child(0) as Button).pressed.emit()
 	assert_true(GameManager.session.state.slots.enabled)
 	var age_up := life.get_node("%AgeUpButton") as Button
-	assert_eq(age_up.text, "Next season ›")
+	assert_eq(age_up.text, "Next season")
 	assert_true((life.get_node("%NeedsGrid") as Control).visible)
 	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "Spring")
 	var age := GameManager.session.state.player.age

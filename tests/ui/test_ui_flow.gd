@@ -49,7 +49,7 @@ func test_play_full_life_to_obituary() -> void:
 		_step(_screen(main))
 		steps += 1
 	assert_is(_screen(main), Obituary)
-	assert_string_contains((_screen(main).get_node("%Details") as Label).text, "Life score")
+	assert_string_contains(_texts(_screen(main)), "Life score")
 	assert_false(FileAccess.file_exists(TEST_SAVE), "finished life's save removed")
 
 
@@ -173,7 +173,7 @@ func test_practice_exam_quiz_plays_and_logs() -> void:
 	assert_true(main.call("handle_back"), "back is ignored mid-quiz")
 	assert_not_null(quiz.get_parent())
 	var hint := quiz.get_node("%HintButton") as Button
-	assert_eq(hint.text, "Hint (1 left)")
+	assert_eq((quiz.get_node("%HintsLeft") as Label).text, "1 hint left")
 	hint.pressed.emit()
 	var answers := quiz.get_node("%Answers")
 	var shown := answers.get_children().filter(func(b: Button) -> bool: return b.visible)
@@ -314,8 +314,7 @@ func test_money_buy_home_logs_result() -> void:
 	var labels := _money_button_labels(life)
 	assert_has(labels, "Rent a place")
 	assert_has(labels, "Buy a home")
-	assert_string_contains((life.get_node("%InfoLabel") as Label).text,
-			TextFormat.money(2_000_000))
+	assert_eq((life.get_node("%BankLabel") as Label).text, TextFormat.money(2_000_000))
 	var log_size := state.life_log.size()
 	life.money_action_selected.emit("buy_home")
 	var buttons := _modal_buttons(life)
@@ -328,7 +327,8 @@ func test_money_buy_home_logs_result() -> void:
 	for entry: Dictionary in state.life_log.slice(log_size + 1):
 		assert_string_contains(String(entry["text"]), "Milestone:")
 	assert_not_null(state.home, "home bought")
-	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "net worth")
+	var money_page := life.get_node("%MoneyPage")
+	assert_true((money_page.get_node("%AssetsSection") as Control).visible, "home listed")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
 	if not GameManager.session.is_over() and not GameManager.session.has_pending():
 		assert_false(_modal(life).visible)
@@ -354,9 +354,9 @@ func test_obituary_shows_net_worth_and_heirs() -> void:
 	GameManager.session.state.player.money = 250_000
 	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
 	obituary.show_summary(GameManager.summary())
-	var text := (obituary.get_node("%Details") as Label).text
-	assert_string_contains(text, "Net worth: " + TextFormat.money(250_000))
-	assert_string_contains(text, "Heirs:")
+	var text := _texts(obituary)
+	assert_string_contains(text, TextFormat.money(250_000) + "\nNet worth")
+	assert_string_contains(text, "Heirs")
 
 
 func test_obituary_scrolls_long_summaries() -> void:
@@ -372,7 +372,7 @@ func test_obituary_scrolls_long_summaries() -> void:
 	await wait_process_frames(2)
 	var details := obituary.get_node("%Details") as Label
 	var button := obituary.get_node("%NewLifeButton") as Button
-	assert_is(details.get_parent(), ScrollContainer)
+	assert_true((obituary.get_node("%Scroll") as Node).is_ancestor_of(details))
 	var screen_bottom := obituary.get_viewport_rect().end.y
 	assert_lte(button.get_global_rect().end.y, screen_bottom, "the button stays on screen")
 
@@ -443,8 +443,8 @@ func test_milestone_shows_toast_and_obituary_entry() -> void:
 			func(total: int, m: Dictionary) -> int: return total + int(m["reward"]), 0))
 	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
 	obituary.show_summary(GameManager.summary())
-	var text := (obituary.get_node("%Details") as Label).text
-	assert_string_contains(text, "Milestones: +")
+	var text := _texts(obituary)
+	assert_string_contains(text, "Milestones earned")
 	assert_string_contains(text, String(state.milestones_this_life[0]["name"]))
 
 
@@ -496,7 +496,8 @@ func test_court_case_then_prison_actions() -> void:
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
 	assert_false(_modal(life).visible)
 	var activities: Array[String] = []
-	for child in life.get_node("%ActivitiesPage").get_node("%List").get_children():
+	for child in life.get_node("%ActivitiesPage").get_node("%List").find_children("*", "Button",
+			true, false):
 		activities.append((child as Button).text)
 	assert_has(activities, "Keep my head down")
 	assert_does_not_have(activities, "Meet new people")
@@ -527,13 +528,21 @@ func test_continue_as_heir_and_family_tree() -> void:
 	obituary = _screen(main) as Obituary
 	var heir_buttons := obituary.get_node("%HeirButtons").get_children()
 	assert_eq(heir_buttons.size(), 1)
-	assert_eq((heir_buttons[0] as Button).text, "Continue as Robin (30)")
+	assert_eq((heir_buttons[0] as Button).accessibility_name, "Play as Robin, 30")
 	(heir_buttons[0] as Button).pressed.emit()
 	var next := _screen(main) as LifeScreen
 	assert_not_null(next)
 	assert_eq(GameManager.session.state.player.first_name, "Robin")
 	assert_eq(GameManager.session.state.dynasty.generation, 2)
 	assert_true(GameManager.has_save())
+
+
+# Every visible label's text under node, one per line, in tree order.
+func _texts(node: Node) -> String:
+	var out := PackedStringArray()
+	for label: Label in node.find_children("*", "Label", true, false):
+		out.append(label.text)
+	return "\n".join(out)
 
 
 func _screen(main: Control) -> Control:

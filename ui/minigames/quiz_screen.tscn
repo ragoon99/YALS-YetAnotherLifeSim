@@ -11,53 +11,116 @@ grow_vertical = 2
 theme_type_variation = &"Screen"
 script = ExtResource("1_script")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 48
-theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 48
+theme_override_constants/separation = 0
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="Header" type="PanelContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_type_variation = &"QuizHeader"
 
-[node name="Title" type="Label" parent="Margin/VBox"]
+[node name="HeaderVBox" type="VBoxContainer" parent="VBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Titles" type="VBoxContainer" parent="VBox/Header/HeaderVBox"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="VBox/Header/HeaderVBox/Titles"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SectionLabel"
+theme_type_variation = &"StatLabel"
+theme_override_colors/font_color = Color(0.45882353, 0.40784314, 0.36862746, 1)
 
-[node name="Progress" type="Label" parent="Margin/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"Heading"
-
-[node name="Question" type="Label" parent="Margin/VBox"]
+[node name="Progress" type="Label" parent="VBox/Header/HeaderVBox/Titles"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Subheading"
-autowrap_mode = 3
 
-[node name="Answers" type="VBoxContainer" parent="Margin/VBox"]
+[node name="Segments" type="HBoxContainer" parent="VBox/Header/HeaderVBox"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 11)
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Scroll" type="ScrollContainer" parent="VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 16
+horizontal_scroll_mode = 0
 
-[node name="Feedback" type="Label" parent="Margin/VBox"]
+[node name="Margin" type="MarginContainer" parent="VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 37
+theme_override_constants/margin_top = 44
+theme_override_constants/margin_right = 37
+theme_override_constants/margin_bottom = 44
+
+[node name="Main" type="VBoxContainer" parent="VBox/Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 37
+
+[node name="Chips" type="HBoxContainer" parent="VBox/Scroll/Margin/Main"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="HintChip" type="PanelContainer" parent="VBox/Scroll/Margin/Main/Chips"]
+layout_mode = 2
+theme_type_variation = &"ChipBlue"
+
+[node name="HintsLeft" type="Label" parent="VBox/Scroll/Margin/Main/Chips/HintChip"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Subheading"
-horizontal_alignment = 1
+theme_type_variation = &"ChipLabel"
+theme_override_colors/font_color = Color(0.3137255, 0.4392157, 0.56078434, 1)
+
+[node name="ScoreChip" type="PanelContainer" parent="VBox/Scroll/Margin/Main/Chips"]
+layout_mode = 2
+theme_type_variation = &"ChipLight"
+
+[node name="Score" type="Label" parent="VBox/Scroll/Margin/Main/Chips/ScoreChip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ChipLabel"
+
+[node name="Question" type="Label" parent="VBox/Scroll/Margin/Main"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Question"
 autowrap_mode = 3
 
-[node name="HintButton" type="Button" parent="Margin/VBox"]
+[node name="Answers" type="VBoxContainer" parent="VBox/Scroll/Margin/Main"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
+theme_override_constants/separation = 18
 
-[node name="NextButton" type="Button" parent="Margin/VBox"]
+[node name="Feedback" type="Label" parent="VBox/Scroll/Margin/Main"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 88)
+visible = false
 layout_mode = 2
+theme_type_variation = &"Feedback"
+autowrap_mode = 3
+
+[node name="BottomBar" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+theme_type_variation = &"BottomBar"
+
+[node name="Buttons" type="HBoxContainer" parent="VBox/BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="HintButton" type="Button" parent="VBox/BottomBar/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_type_variation = &"HintButton"
+text = "Use hint"
+
+[node name="NextButton" type="Button" parent="VBox/BottomBar/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PrimaryButton"
+text = "Next question"

@@ -80,7 +80,7 @@ func handle_back() -> bool:
 
 func show_main_menu() -> void:
 	var menu := _swap(MAIN_MENU) as MainMenu
-	menu.set_can_continue(GameManager.has_save())
+	menu.set_continue(GameManager.save_preview())
 	menu.set_prestige(_balance(), ProfileManager.profile.pure_life)
 	menu.new_life_requested.connect(_on_new_life)
 	menu.continue_requested.connect(_on_continue)
@@ -92,8 +92,9 @@ func show_main_menu() -> void:
 	menu.time_slots_toggled.connect(Settings.set_time_slots)
 
 
-func show_prestige() -> void:
+func show_prestige(tab: int = PrestigeScreen.TREE) -> void:
 	var screen := _swap(PRESTIGE) as PrestigeScreen
+	screen.show_tab(tab)
 	screen.back_requested.connect(show_main_menu)
 	screen.unlock_requested.connect(_on_unlock.bind(screen))
 	screen.respec_requested.connect(_on_respec.bind(screen))

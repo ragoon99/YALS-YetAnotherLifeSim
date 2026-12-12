@@ -25,22 +25,36 @@ const DEGREE_NAMES := {
 }
 
 
-## {"title": String, "lines": Array[String]} describing school and job.
+## {"title": String, "lines": Array[String]} describing school and job. The Work page's card
+## also gets "kicker" (career or school year), "figure_label"/"figure" (salary or grades,
+## "" for none), "meter_label"/"meter" (performance or grades 0-100, -1 for none) and "notes"
+## (the lines those don't cover).
 static func summary(state: GameState, careers: Careers) -> Dictionary:
 	var e := state.education
 	var job := state.job
 	var lines: Array[String] = []
+	var notes: Array[String] = []
 	var title := ""
+	var card := {"kicker": "", "figure_label": "", "figure": "", "meter_label": "", "meter": -1}
 	if e.in_school():
 		title = _school_name(e, careers)
 		lines.append(TextFormat.line("Grades: %d/100") % e.grades)
 		lines.append(TextFormat.line("Year %d") % (e.years_in_stage + 1))
+		card["kicker"] = TextFormat.line("Year %d") % (e.years_in_stage + 1)
+		card["meter_label"] = TextFormat.line("Grades")
+		card["meter"] = e.grades
 	if job != null:
 		var job_title := TextFormat.line("%s at level %d") % [careers.title(job), job.level]
 		if title.is_empty():
 			title = job_title
+			card["kicker"] = careers.career_name(job.career_id)
+			card["figure_label"] = TextFormat.line("Salary")
+			card["figure"] = TextFormat.money(job.salary)
+			card["meter_label"] = TextFormat.line("Performance")
+			card["meter"] = job.performance
 		else:
 			lines.append(job_title)
+			notes.append(TextFormat.line("%s, %s a year") % [job_title, TextFormat.money(job.salary)])
 		lines.append(TextFormat.line("Career: %s") % careers.career_name(job.career_id))
 		lines.append(TextFormat.line("Salary: %s a year") % TextFormat.money(job.salary))
 		lines.append(TextFormat.line("Performance: %d/100") % job.performance)
@@ -48,6 +62,7 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 	if legal.in_prison():
 		if not title.is_empty():
 			lines.insert(0, title)
+			notes.insert(0, title)
 		title = TextFormat.line("On death row") if legal.death_row \
 				else TextFormat.line("In prison, %d years left") % legal.prison_years
 	if title.is_empty():
@@ -59,14 +74,20 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 			title = TextFormat.line("Unemployed")
 	if state.retired:
 		lines.append(TextFormat.line("Pension: %s a year") % TextFormat.money(state.pension))
+		card["figure_label"] = TextFormat.line("Pension")
+		card["figure"] = TextFormat.money(state.pension)
 	if not e.degrees.is_empty():
 		var names := PackedStringArray()
 		for d in e.degrees:
 			names.append(degree_name(d))
 		lines.append(TextFormat.line("Education: %s") % ", ".join(names))
+		notes.append(lines[-1])
 	if state.debt > 0:
 		lines.append(TextFormat.line("Student debt: %s") % TextFormat.money(state.debt))
-	return {"title": title, "lines": lines}
+		notes.append(lines[-1])
+	var out := {"title": title, "lines": lines, "notes": notes}
+	out.merge(card)
+	return out
 
 
 ## [{"id", "label"}] actions available right now.

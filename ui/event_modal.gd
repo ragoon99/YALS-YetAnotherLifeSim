@@ -7,12 +7,14 @@ signal dismissed
 
 var _result := false
 
+@onready var _tag: Label = %Tag
 @onready var _text: Label = %Text
 @onready var _choices: VBoxContainer = %Choices
 
 
 func show_event(text: String, labels: Array[String]) -> void:
 	_text.text = text
+	_tag.hide()
 	_result = false
 	_clear_choices()
 	for i in labels.size():
@@ -22,7 +24,9 @@ func show_event(text: String, labels: Array[String]) -> void:
 
 ## tag: "" for plain choices, otherwise e.g. "Success!" / "Failed".
 func show_result(text: String, tag: String) -> void:
-	_text.text = text if tag.is_empty() else "%s\n\n%s" % [tag, text]
+	_text.text = text
+	_tag.text = tag
+	_tag.visible = not tag.is_empty()
 	_result = true
 	_clear_choices()
 	_add_button("OK", dismissed.emit, &"PrimaryButton")
@@ -38,7 +42,8 @@ func _add_button(label: String, on_pressed: Callable, variation: StringName) -> 
 	var button := Button.new()
 	button.theme_type_variation = variation
 	button.text = label
-	button.custom_minimum_size.y = 96
+	# Choices: 14 px padding around 15 px text; the OK button is 52 px tall.
+	button.custom_minimum_size.y = Palette.px(52)
 	if variation == &"ChoiceButton":
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

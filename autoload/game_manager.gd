@@ -49,6 +49,24 @@ func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
 
 
+## For the menu's Continue card: {"name", "age", "generation", "city"}, or {} without a save.
+func save_preview() -> Dictionary:
+	if not has_save():
+		return {}
+	var state := SaveIO.load_state(save_path)
+	if state == null:
+		return {}
+	var city := ""
+	if not state.country.is_empty():
+		city = countries().city_name(state.country, state.city)
+	return {
+		"name": state.player.full_name(),
+		"age": state.player.age,
+		"generation": state.dynasty.generation,
+		"city": city,
+	}
+
+
 func countries() -> Countries:
 	return _generator.countries
 

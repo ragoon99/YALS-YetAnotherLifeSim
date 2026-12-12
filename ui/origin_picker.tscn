@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/origin_picker.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="2_back"]
 
 [node name="OriginPicker" type="PanelContainer"]
 anchors_preset = 15
@@ -13,60 +14,104 @@ script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 0
 
-[node name="BackButton" type="Button" parent="VBox"]
+[node name="Header" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+theme_type_variation = &"PageHeader"
+
+[node name="Row" type="HBoxContainer" parent="VBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="BackButton" type="Button" parent="VBox/Header/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(81, 81)
 layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"TextButton"
-text = "‹ Back"
+tooltip_text = "Back to menu"
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 41
+icon = ExtResource("2_back")
+icon_alignment = 1
 
-[node name="Title" type="Label" parent="VBox"]
+[node name="Title" type="Label" parent="VBox/Header/Row"]
 layout_mode = 2
-theme_type_variation = &"Title"
-theme_override_font_sizes/font_size = 52
-text = "Where should I be born?"
-autowrap_mode = 3
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+text = "New life"
 
-[node name="Card" type="PanelContainer" parent="VBox"]
+[node name="RandomButton" type="Button" parent="VBox/Header/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"TintSmallButton"
+text = "Randomize"
 
-[node name="CardVBox" type="VBoxContainer" parent="VBox/Card"]
+[node name="Scroll" type="ScrollContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="CountryLabel" type="Label" parent="VBox/Card/CardVBox"]
+[node name="Margin" type="MarginContainer" parent="VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 37
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 37
+theme_override_constants/margin_bottom = 30
+
+[node name="Body" type="VBoxContainer" parent="VBox/Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="BornLabel" type="Label" parent="VBox/Scroll/Margin/Body"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-text = "COUNTRY"
+text = "Born in"
+uppercase = true
 
-[node name="CountryOption" type="OptionButton" parent="VBox/Card/CardVBox"]
+[node name="Countries" type="GridContainer" parent="VBox/Scroll/Margin/Body"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
+theme_override_constants/h_separation = 15
+theme_override_constants/v_separation = 15
+columns = 2
 
-[node name="Blurb" type="Label" parent="VBox/Card/CardVBox"]
+[node name="Blurb" type="Label" parent="VBox/Scroll/Margin/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Caption"
-theme_override_font_sizes/font_size = 26
 autowrap_mode = 3
 
-[node name="CityOption" type="OptionButton" parent="VBox/Card/CardVBox"]
+[node name="CitySection" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Gap" type="Control" parent="VBox/Scroll/Margin/Body/CitySection"]
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
-[node name="Spacer" type="Control" parent="VBox"]
+[node name="CityLabel" type="Label" parent="VBox/Scroll/Margin/Body/CitySection"]
 layout_mode = 2
-size_flags_vertical = 3
+theme_type_variation = &"SectionLabel"
+text = "City"
+uppercase = true
 
-[node name="StartButton" type="Button" parent="VBox"]
+[node name="CityOption" type="OptionButton" parent="VBox/Scroll/Margin/Body/CitySection"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 112)
+custom_minimum_size = Vector2(0, 81)
+layout_mode = 2
+theme_type_variation = &"FieldButton"
+
+[node name="BottomBar" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+theme_type_variation = &"BottomBar"
+
+[node name="StartButton" type="Button" parent="VBox/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 103)
 layout_mode = 2
 theme_type_variation = &"AccentButton"
-theme_override_font_sizes/font_size = 34
-text = "Be born"
+text = "Be born anywhere"

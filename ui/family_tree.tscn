@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/family_tree.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="2_back"]
 
 [node name="FamilyTree" type="PanelContainer"]
 anchors_preset = 15
@@ -13,36 +14,62 @@ script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 0
 
-[node name="BackButton" type="Button" parent="VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+[node name="Header" type="PanelContainer" parent="VBox"]
 layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"TextButton"
-text = "‹ Back"
+theme_type_variation = &"PageHeader"
 
-[node name="Title" type="Label" parent="VBox"]
-unique_name_in_owner = true
+[node name="Row" type="HBoxContainer" parent="VBox/Header"]
 layout_mode = 2
-theme_type_variation = &"Title"
-theme_override_font_sizes/font_size = 52
-autowrap_mode = 3
+theme_override_constants/separation = 7
 
-[node name="Subtitle" type="Label" parent="VBox"]
+[node name="BackButton" type="Button" parent="VBox/Header/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(81, 81)
+layout_mode = 2
+tooltip_text = "Back"
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 41
+icon = ExtResource("2_back")
+icon_alignment = 1
+
+[node name="Title" type="Label" parent="VBox/Header/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Caption"
-autowrap_mode = 3
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+text_overrun_behavior = 3
+
+[node name="Subtitle" type="Label" parent="VBox/Header/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StatLabel"
+theme_override_colors/font_color = Color(0.45882353, 0.40784314, 0.36862746, 1)
 
 [node name="Scroll" type="ScrollContainer" parent="VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Entries" type="VBoxContainer" parent="VBox/Scroll"]
-unique_name_in_owner = true
+[node name="Margin" type="MarginContainer" parent="VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 37
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 37
+
+[node name="Body" type="VBoxContainer" parent="VBox/Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Reputation" type="Label" parent="VBox/Scroll/Margin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Small"
+
+[node name="Entries" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_constants/separation = 0

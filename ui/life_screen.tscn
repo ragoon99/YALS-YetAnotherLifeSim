@@ -6,12 +6,12 @@
 [ext_resource type="PackedScene" path="res://ui/activities_page.tscn" id="4_activities"]
 [ext_resource type="PackedScene" path="res://ui/work_page.tscn" id="5_work"]
 [ext_resource type="PackedScene" path="res://ui/money_page.tscn" id="6_money"]
-[ext_resource type="Texture2D" path="res://assets/icons/life.svg" id="7_icon_life"]
 [ext_resource type="Texture2D" path="res://assets/icons/people.svg" id="8_icon_people"]
 [ext_resource type="Texture2D" path="res://assets/icons/work.svg" id="9_icon_work"]
-[ext_resource type="Texture2D" path="res://assets/icons/money.svg" id="10_icon_money"]
+[ext_resource type="Texture2D" path="res://assets/icons/home.svg" id="10_icon_assets"]
 [ext_resource type="Texture2D" path="res://assets/icons/activities.svg" id="11_icon_activities"]
 [ext_resource type="Texture2D" path="res://assets/icons/ageup.svg" id="12_icon_ageup"]
+[ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="13_icon_back"]
 
 [node name="LifeScreen" type="Control"]
 layout_mode = 3
@@ -21,6 +21,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -32,21 +41,22 @@ grow_vertical = 2
 theme_override_constants/separation = 0
 
 [node name="Header" type="PanelContainer" parent="VBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeaderBar"
 
 [node name="HeaderVBox" type="VBoxContainer" parent="VBox/Header"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 26
 
 [node name="Identity" type="HBoxContainer" parent="VBox/Header/HeaderVBox"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 22
 
 [node name="Avatar" type="PanelContainer" parent="VBox/Header/HeaderVBox/Identity"]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
-size_flags_vertical = 0
+size_flags_vertical = 4
 theme_type_variation = &"Avatar"
 
 [node name="AvatarLabel" type="Label" parent="VBox/Header/HeaderVBox/Identity/Avatar"]
@@ -59,8 +69,8 @@ vertical_alignment = 1
 [node name="NameBox" type="VBoxContainer" parent="VBox/Header/HeaderVBox/Identity"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_constants/separation = 4
-alignment = 1
 
 [node name="NameLabel" type="Label" parent="VBox/Header/HeaderVBox/Identity/NameBox"]
 unique_name_in_owner = true
@@ -74,172 +84,256 @@ layout_mode = 2
 theme_type_variation = &"Caption"
 autowrap_mode = 3
 
+[node name="Bank" type="VBoxContainer" parent="VBox/Header/HeaderVBox/Identity"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="BankCaption" type="Label" parent="VBox/Header/HeaderVBox/Identity/Bank"]
+layout_mode = 2
+theme_type_variation = &"Tiny"
+text = "Bank"
+horizontal_alignment = 2
+uppercase = true
+
+[node name="BankLabel" type="Label" parent="VBox/Header/HeaderVBox/Identity/Bank"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Money"
+horizontal_alignment = 2
+
 [node name="StatsGrid" type="GridContainer" parent="VBox/Header/HeaderVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 32
-theme_override_constants/v_separation = 16
+theme_override_constants/h_separation = 30
+theme_override_constants/v_separation = 18
 columns = 2
 
 [node name="NeedsGrid" type="GridContainer" parent="VBox/Header/HeaderVBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/h_separation = 24
-theme_override_constants/v_separation = 16
+theme_override_constants/h_separation = 30
+theme_override_constants/v_separation = 18
 columns = 3
 
-[node name="AttributesToggle" type="Button" parent="VBox/Header/HeaderVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"TextButton"
-theme_override_font_sizes/font_size = 24
-toggle_mode = true
-text = "Attributes"
-
-[node name="AttributesGrid" type="GridContainer" parent="VBox/Header/HeaderVBox"]
+[node name="PageHeader" type="PanelContainer" parent="VBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/h_separation = 32
-theme_override_constants/v_separation = 12
-columns = 2
+theme_type_variation = &"PageHeader"
 
-[node name="Body" type="MarginContainer" parent="VBox"]
+[node name="Row" type="HBoxContainer" parent="VBox/PageHeader"]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 16
+theme_override_constants/separation = 7
 
-[node name="Pages" type="VBoxContainer" parent="VBox/Body"]
+[node name="BackButton" type="Button" parent="VBox/PageHeader/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(81, 81)
 layout_mode = 2
+tooltip_text = "Back to life"
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 41
+icon = ExtResource("13_icon_back")
+icon_alignment = 1
 
-[node name="LifePage" type="VBoxContainer" parent="VBox/Body/Pages"]
+[node name="PageTitle" type="Label" parent="VBox/PageHeader/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
 
-[node name="FeedScroll" type="ScrollContainer" parent="VBox/Body/Pages/LifePage"]
+[node name="FamilyTreeLink" type="Button" parent="VBox/PageHeader/Row"]
 unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 81)
+layout_mode = 2
+theme_type_variation = &"TextButton"
+text = "Family tree"
+
+[node name="Pages" type="Control" parent="VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="LifePage" type="MarginContainer" parent="VBox/Pages"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 37
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 37
+theme_override_constants/margin_bottom = 30
+
+[node name="FeedScroll" type="ScrollContainer" parent="VBox/Pages/LifePage"]
+unique_name_in_owner = true
+layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="FeedList" type="VBoxContainer" parent="VBox/Body/Pages/LifePage/FeedScroll"]
+[node name="FeedList" type="VBoxContainer" parent="VBox/Pages/LifePage/FeedScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 0
 
-[node name="PeoplePage" parent="VBox/Body/Pages" instance=ExtResource("3_people")]
+[node name="PeoplePage" parent="VBox/Pages" instance=ExtResource("3_people")]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="WorkPage" parent="VBox/Body/Pages" instance=ExtResource("5_work")]
+[node name="WorkPage" parent="VBox/Pages" instance=ExtResource("5_work")]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="MoneyPage" parent="VBox/Body/Pages" instance=ExtResource("6_money")]
+[node name="MoneyPage" parent="VBox/Pages" instance=ExtResource("6_money")]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="ActivitiesPage" parent="VBox/Body/Pages" instance=ExtResource("4_activities")]
+[node name="ActivitiesPage" parent="VBox/Pages" instance=ExtResource("4_activities")]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="NavArea" type="Control" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 147)
 layout_mode = 2
 
-[node name="Nav" type="PanelContainer" parent="VBox"]
-layout_mode = 2
+[node name="NavBar" type="PanelContainer" parent="VBox/NavArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_type_variation = &"NavBar"
 
-[node name="TabBar" type="HBoxContainer" parent="VBox/Nav"]
+[node name="TabBar" type="HBoxContainer" parent="VBox/NavArea/NavBar"]
 layout_mode = 2
-theme_override_constants/separation = 4
-alignment = 1
+theme_override_constants/separation = 0
 
-[node name="LifeTab" type="Button" parent="VBox/Nav/TabBar"]
+[node name="WorkTab" type="Button" parent="VBox/NavArea/NavBar/TabBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "Life"
-icon = ExtResource("7_icon_life")
-icon_alignment = 1
-vertical_icon_alignment = 0
-
-[node name="PeopleTab" type="Button" parent="VBox/Nav/TabBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "People"
-icon = ExtResource("8_icon_people")
-icon_alignment = 1
-vertical_icon_alignment = 0
-
-[node name="AgeUpButton" type="Button" parent="VBox/Nav/TabBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(136, 136)
+custom_minimum_size = Vector2(111, 96)
 layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"AgeUpButton"
-theme_override_font_sizes/font_size = 24
-text = "Age Up +"
-icon = ExtResource("12_icon_ageup")
-icon_alignment = 1
-vertical_icon_alignment = 0
-autowrap_mode = 3
-
-[node name="WorkTab" type="Button" parent="VBox/Nav/TabBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_type_variation = &"TabButton"
-toggle_mode = true
+theme_type_variation = &"NavButton"
+theme_override_constants/icon_max_width = 41
 text = "Work"
 icon = ExtResource("9_icon_work")
 icon_alignment = 1
 vertical_icon_alignment = 0
 
-[node name="MoneyTab" type="Button" parent="VBox/Nav/TabBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
+[node name="Gap1" type="Control" parent="VBox/NavArea/NavBar/TabBar"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="MoneyTab" type="Button" parent="VBox/NavArea/NavBar/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(111, 96)
+layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "Money"
-icon = ExtResource("10_icon_money")
+theme_type_variation = &"NavButton"
+theme_override_constants/icon_max_width = 41
+text = "Assets"
+icon = ExtResource("10_icon_assets")
 icon_alignment = 1
 vertical_icon_alignment = 0
 
-[node name="ActivitiesTab" type="Button" parent="VBox/Nav/TabBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
+[node name="Gap2" type="Control" parent="VBox/NavArea/NavBar/TabBar"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="AgeUpSlot" type="Control" parent="VBox/NavArea/NavBar/TabBar"]
+custom_minimum_size = Vector2(155, 0)
+layout_mode = 2
+
+[node name="Gap3" type="Control" parent="VBox/NavArea/NavBar/TabBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PeopleTab" type="Button" parent="VBox/NavArea/NavBar/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(111, 96)
+layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"TabButton"
-toggle_mode = true
+theme_type_variation = &"NavButton"
+theme_override_constants/icon_max_width = 41
+text = "People"
+icon = ExtResource("8_icon_people")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Gap4" type="Control" parent="VBox/NavArea/NavBar/TabBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ActivitiesTab" type="Button" parent="VBox/NavArea/NavBar/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(111, 96)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"NavButton"
+theme_override_constants/icon_max_width = 41
 text = "Activities"
 icon = ExtResource("11_icon_activities")
 icon_alignment = 1
 vertical_icon_alignment = 0
+
+[node name="AgeUpButton" type="Button" parent="VBox/NavArea"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(155, 155)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -78.0
+offset_top = -55.0
+offset_right = 77.0
+offset_bottom = 100.0
+grow_horizontal = 2
+theme_type_variation = &"AgeUpButton"
+text = "Age Up"
+
+[node name="AgeUpIcon" type="TextureRect" parent="VBox/NavArea/AgeUpButton"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -18.0
+offset_top = 34.0
+offset_right = 19.0
+offset_bottom = 71.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("12_icon_ageup")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Toast" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -247,9 +341,9 @@ visible = false
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 32.0
-offset_top = 32.0
-offset_right = -32.0
+offset_left = 37.0
+offset_top = 37.0
+offset_right = -37.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"Toast"
@@ -258,7 +352,6 @@ theme_type_variation = &"Toast"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"LabelOnDark"
-theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 autowrap_mode = 3
 

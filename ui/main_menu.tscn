@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://ui/main_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/logo_on_sage.svg" id="2_logo"]
+[ext_resource type="Texture2D" path="res://assets/logo_watermark.svg" id="3_mark"]
+[ext_resource type="Texture2D" path="res://assets/icons/star.svg" id="4_star"]
+[ext_resource type="Texture2D" path="res://assets/icons/gear.svg" id="5_gear"]
+[ext_resource type="Texture2D" path="res://assets/icons/chevron.svg" id="6_chevron"]
 
 [node name="MainMenu" type="PanelContainer"]
 anchors_preset = 15
@@ -12,30 +16,65 @@ grow_vertical = 2
 theme_type_variation = &"MenuScreen"
 script = ExtResource("1_script")
 
+[node name="Watermark" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Mark" type="TextureRect" parent="Watermark"]
+modulate = Color(1, 1, 1, 0.12)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -399.0
+offset_top = 74.0
+offset_right = 266.0
+offset_bottom = 739.0
+mouse_filter = 2
+texture = ExtResource("3_mark")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 37
 
 [node name="TopBar" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-alignment = 2
 
 [node name="PrestigeButton" type="Button" parent="VBox/TopBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 74)
 layout_mode = 2
-theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 26
-text = "Prestige"
+theme_type_variation = &"GhostPill"
+theme_override_constants/icon_max_width = 30
+text = "0 PP"
+icon = ExtResource("4_star")
+
+[node name="Spacer" type="Control" parent="VBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SettingsButton" type="Button" parent="VBox/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(81, 81)
+layout_mode = 2
+tooltip_text = "Settings"
+theme_type_variation = &"GhostPill"
+theme_override_constants/icon_max_width = 37
+toggle_mode = true
+icon = ExtResource("5_gear")
+icon_alignment = 1
 
 [node name="Hero" type="VBoxContainer" parent="VBox"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 18
 alignment = 1
 
 [node name="Logo" type="TextureRect" parent="VBox/Hero"]
-custom_minimum_size = Vector2(176, 176)
+custom_minimum_size = Vector2(162, 162)
 layout_mode = 2
 size_flags_horizontal = 0
 texture = ExtResource("2_logo")
@@ -45,61 +84,165 @@ stretch_mode = 5
 [node name="Kicker" type="Label" parent="VBox/Hero"]
 layout_mode = 2
 theme_type_variation = &"Kicker"
-text = "YET ANOTHER LIFE SIM"
+text = "Yet Another Life Sim"
+uppercase = true
 
-[node name="Title" type="Label" parent="VBox/Hero"]
+[node name="TitleBox" type="Control" parent="VBox/Hero"]
+custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="VBox/Hero/TitleBox"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = -40.0
+offset_bottom = 201.0
+grow_horizontal = 2
 theme_type_variation = &"Display"
 text = "YALS"
+vertical_alignment = 1
 
 [node name="Tagline" type="Label" parent="VBox/Hero"]
+custom_minimum_size = Vector2(517, 0)
 layout_mode = 2
+size_flags_horizontal = 0
 theme_type_variation = &"TaglineOnSage"
-text = "One life at a time. Mostly."
+text = "Be born. Make choices. Regret some of them. Pass it all on."
 autowrap_mode = 3
 
-[node name="ContinueButton" type="Button" parent="VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 112)
-layout_mode = 2
-theme_type_variation = &"CardButton"
-theme_override_font_sizes/font_size = 32
-text = "Continue"
-
-[node name="NewLifeButton" type="Button" parent="VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
-layout_mode = 2
-theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 32
-text = "New Life"
-
 [node name="Settings" type="PanelContainer" parent="VBox"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
+size_flags_vertical = 6
 
 [node name="SettingsVBox" type="VBoxContainer" parent="VBox/Settings"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
+[node name="SettingsTitle" type="Label" parent="VBox/Settings/SettingsVBox"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Settings"
+uppercase = true
+
 [node name="PureLifeToggle" type="CheckButton" parent="VBox/Settings/SettingsVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
 text = "Pure Life (no skill tree bonuses)"
 autowrap_mode = 3
 
 [node name="TimeSlotsToggle" type="CheckButton" parent="VBox/Settings/SettingsVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
 text = "Time slots (seasons and needs, new lives)"
 autowrap_mode = 3
 
 [node name="VibrationToggle" type="CheckButton" parent="VBox/Settings/SettingsVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
 text = "Vibration"
+
+[node name="Actions" type="VBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ContinueButton" type="Button" parent="VBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 133)
+layout_mode = 2
+theme_type_variation = &"ContinueCard"
+
+[node name="Margin" type="MarginContainer" parent="VBox/Actions/ContinueButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_right = 30
+
+[node name="Row" type="HBoxContainer" parent="VBox/Actions/ContinueButton/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="Avatar" type="PanelContainer" parent="VBox/Actions/ContinueButton/Margin/Row"]
+custom_minimum_size = Vector2(81, 81)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"AvatarMenu"
+
+[node name="ContinueInitials" type="Label" parent="VBox/Actions/ContinueButton/Margin/Row/Avatar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AvatarLabel"
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Text" type="VBoxContainer" parent="VBox/Actions/ContinueButton/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ContinueName" type="Label" parent="VBox/Actions/ContinueButton/Margin/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Strong"
+theme_override_font_sizes/font_size = 30
+text = "Continue"
+text_overrun_behavior = 3
+
+[node name="ContinueSub" type="Label" parent="VBox/Actions/ContinueButton/Margin/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Small"
+text_overrun_behavior = 3
+
+[node name="Chevron" type="TextureRect" parent="VBox/Actions/ContinueButton/Margin/Row"]
+modulate = Color(0.32156864, 0.47058824, 0.41568628, 1)
+custom_minimum_size = Vector2(33, 33)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_chevron")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NewLifeButton" type="Button" parent="VBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 103)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "Start a new life"
+
+[node name="Grid" type="GridContainer" parent="VBox/Actions"]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+columns = 2
+
+[node name="SkillTreeButton" type="Button" parent="VBox/Actions/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 89)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GhostSoftButton"
+text = "Skill tree"
+
+[node name="MilestonesButton" type="Button" parent="VBox/Actions/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 89)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GhostSoftButton"
+text = "Milestones"

@@ -5,20 +5,28 @@ extends RefCounted
 const DIR := "res://assets/icons/%s.svg"
 const FALLBACK := "sparkle"
 
-## Activity id (or its prefix before ":") -> [icon, tint].
+## Activity id (or its prefix before ":") -> [icon, group]. Groups match the design's
+## sections and pick the row's tint (Palette.TONES).
 const ACTIVITIES := {
-	"care": ["care", Palette.HEALTH],
-	"meet": ["meet", Palette.SMARTS],
-	"date": ["date", Palette.LOOKS],
-	"adopt": ["adopt", Palette.LOOKS],
-	"crime": ["crime", Palette.ACCENT],
-	"prison": ["prison", Palette.ACCENT],
-	"doctor": ["doctor", Palette.HEALTH],
-	"fitness": ["fitness", Palette.HEALTH],
-	"surgery": ["surgery", Palette.LOOKS],
-	"pets": ["pets", Palette.HAPPINESS],
-	"hobbies": ["hobbies", Palette.HAPPINESS],
-	"social": ["social", Palette.SMARTS],
+	"care": ["care", "body"],
+	"doctor": ["doctor", "body"],
+	"fitness": ["fitness", "body"],
+	"surgery": ["surgery", "body"],
+	"meet": ["meet", "love"],
+	"date": ["date", "love"],
+	"adopt": ["adopt", "love"],
+	"crime": ["crime", "crime"],
+	"prison": ["prison", "crime"],
+	"pets": ["pets", "fun"],
+	"hobbies": ["hobbies", "fun"],
+	"social": ["social", "fame"],
+}
+const GROUP_NAMES := {
+	"body": "Mind & body",
+	"love": "Love",
+	"crime": "Crime",
+	"fun": "Leisure",
+	"fame": "Fame",
 }
 
 
@@ -34,4 +42,4 @@ static func activity(activity_id: String) -> Array:
 	var key := activity_id.get_slice(":", 0)
 	if ACTIVITIES.has(key):
 		return ACTIVITIES[key]
-	return [FALLBACK, Palette.PRIMARY]
+	return [FALLBACK, "fun"]

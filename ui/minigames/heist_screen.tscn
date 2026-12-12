@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/minigames/heist_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="2_back"]
 
 [node name="HeistScreen" type="PanelContainer"]
 anchors_preset = 15
@@ -8,53 +9,151 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"DarkFill"
+theme_type_variation = &"PrisonScreenFlush"
 script = ExtResource("1_script")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 48
-theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 48
+theme_override_constants/separation = 0
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="Header" type="MarginContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 37
+theme_override_constants/margin_bottom = 22
 
-[node name="Title" type="Label" parent="Margin/VBox"]
+[node name="Row" type="HBoxContainer" parent="VBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="CancelButton" type="Button" parent="VBox/Header/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(81, 81)
+layout_mode = 2
+tooltip_text = "Call it off"
+theme_type_variation = &"IconButtonOnDark"
+theme_override_constants/icon_max_width = 41
+icon = ExtResource("2_back")
+icon_alignment = 1
+
+[node name="Titles" type="VBoxContainer" parent="VBox/Header/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="VBox/Header/Row/Titles"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"HeadingOnDark"
-horizontal_alignment = 1
+theme_type_variation = &"StatLabelOnDark"
+theme_override_colors/font_color = Color(0.8039216, 0.7490196, 0.69803923, 1)
+text_overrun_behavior = 3
 
-[node name="Scroll" type="ScrollContainer" parent="Margin/VBox"]
+[node name="Heading" type="Label" parent="VBox/Header/Row/Titles"]
+layout_mode = 2
+theme_type_variation = &"SubheadingOnDark"
+text = "Plan the heist"
+
+[node name="Take" type="VBoxContainer" parent="VBox/Header/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="TakeCaption" type="Label" parent="VBox/Header/Row/Take"]
+layout_mode = 2
+theme_type_variation = &"TinyOnDark"
+text = "Est. take"
+horizontal_alignment = 2
+
+[node name="TakeValue" type="Label" parent="VBox/Header/Row/Take"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Gold"
+theme_override_font_sizes/font_size = 33
+horizontal_alignment = 2
+
+[node name="Scroll" type="ScrollContainer" parent="VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Steps" type="VBoxContainer" parent="Margin/VBox/Scroll"]
-unique_name_in_owner = true
+[node name="Margin" type="MarginContainer" parent="VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/margin_left = 37
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 37
+theme_override_constants/margin_bottom = 30
 
-[node name="Summary" type="Label" parent="Margin/VBox"]
+[node name="Body" type="VBoxContainer" parent="VBox/Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="Steps" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SummaryOnDark"
+theme_override_constants/separation = 30
+
+[node name="OddsSection" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="OddsLabel" type="Label" parent="VBox/Scroll/Margin/Body/OddsSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionLabelOnDark"
+uppercase = true
+
+[node name="OddsCard" type="PanelContainer" parent="VBox/Scroll/Margin/Body/OddsSection"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"StatTileWide"
+
+[node name="OddsVBox" type="VBoxContainer" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Top" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard/OddsVBox"]
+layout_mode = 2
+
+[node name="Chance" type="Label" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard/OddsVBox/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_type_variation = &"RowTitleOnDark"
+text = "Success chance"
+
+[node name="Odds" type="Label" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard/OddsVBox/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StatValueOnDark"
+theme_override_font_sizes/font_size = 48
+
+[node name="OddsBar" type="ProgressBar" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard/OddsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 2
+theme_type_variation = &"DarkBar"
+show_percentage = false
+
+[node name="Summary" type="Label" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard/OddsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallOnDark"
 autowrap_mode = 3
 
-[node name="PullButton" type="Button" parent="Margin/VBox"]
+[node name="Bottom" type="MarginContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 37
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 37
+theme_override_constants/margin_bottom = 44
+
+[node name="PullButton" type="Button" parent="VBox/Bottom"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 88)
+custom_minimum_size = Vector2(0, 103)
 layout_mode = 2
 theme_type_variation = &"AccentButton"
 text = "Pull it off"
-
-[node name="CancelButton" type="Button" parent="Margin/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 88)
-layout_mode = 2
-theme_type_variation = &"DarkButton"
-text = "Call it off"
