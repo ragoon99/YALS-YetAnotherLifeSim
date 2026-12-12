@@ -89,6 +89,11 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["ChipPositiveText", "bold", 13, Palette.POSITIVE],
 		["ChipNegativeText", "bold", 13, Palette.NEGATIVE],
 		["ChipNeutralText", "bold", 13, Palette.MUTED],
+		["LevelBeginnerText", "bold", 11, Palette.MUTED],
+		["LevelSkilledText", "bold", 11, Palette.POSITIVE],
+		["LevelExpertText", "bold", 11, Palette.GOLD_TEXT],
+		["CardTitle", "heading", 17, Palette.INK],
+		["Warning", "bold", 12, Palette.NEGATIVE],
 		["BadgeLabel", "bold", 13, Palette.DARK_SURFACE_ALT],
 		["NameOnDark", "heading", 34, Palette.SURFACE],
 		["StatValueOnDark", "heading", 24, Palette.SURFACE],
@@ -187,6 +192,15 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 	t.set_stylebox("disabled", "AccentButton", _box(Palette.DARK_SURFACE_ALT, 16, 14, 10))
 	t.set_color("font_disabled_color", "AccentButton", Palette.DARK_MUTED)
 	_age_up(t, heading)
+	# Actions on a hobby card: sage Practice, honey Compete; both go flat grey when used up.
+	_button_variation(t, "CardAction", Palette.PRIMARY, Palette.PRIMARY_PRESSED,
+			Palette.PRIMARY_PRESSED, Palette.SURFACE, 12, 10, 8)
+	_button_variation(t, "CompeteButton", Color("#F6ECD9"), Color("#EDDDBE"),
+			Color("#EDDDBE"), Color("#8A6528"), 12, 10, 8)
+	for action: String in ["CardAction", "CompeteButton"]:
+		_font_for(t, action, f["bold"] as Font, 14)
+		t.set_stylebox("disabled", action, _box(Palette.BG, 12, 10, 8))
+		t.set_color("font_disabled_color", action, Palette.DARK_FAINT)
 	# Inline text action: no fill, sage text.
 	_flat_button(t, "TextButton", Palette.PRIMARY, Palette.PRIMARY_PRESSED)
 	_font_for(t, "TextButton", semi, 13)
@@ -295,17 +309,22 @@ static func _age_up(t: Theme, heading: Font) -> void:
 	for spec: Array in [["normal", Palette.ACCENT], ["hover", Palette.ACCENT],
 			["pressed", Palette.ACCENT_PRESSED], ["hover_pressed", Palette.ACCENT_PRESSED],
 			["disabled", Palette.TRACK], ["focus", Color.TRANSPARENT]]:
-		var box := _box(spec[1] as Color, 42, 0, 0)
+		var box := _box(spec[1] as Color, 40, 0, 0)
 		# Room above the label for the arrow (a child of the button, see life_screen.tscn).
 		box.content_margin_top = Palette.px(24)
 		box.set_border_width_all(Palette.px(5))
 		box.border_color = Palette.BG
+		# Floats over the feed: a soft shadow below, as in the design.
+		box.shadow_color = Color(Palette.INK, 0.22)
+		box.shadow_size = Palette.px(10)
+		box.shadow_offset = Vector2(0, Palette.px(4))
 		if spec[0] == "focus":
 			box.draw_center = false
 			box.border_color = Palette.PRIMARY
+			box.shadow_size = 0
 		t.set_stylebox(spec[0], "AgeUpButton", box)
 	_button_colors(t, "AgeUpButton", Palette.SURFACE)
-	_font_for(t, "AgeUpButton", heading, 15)
+	_font_for(t, "AgeUpButton", heading, 14)
 	t.set_constant("h_separation", "AgeUpButton", Palette.px(2))
 
 
@@ -350,6 +369,10 @@ static func _panels(t: Theme) -> void:
 		["ChipPositive", Palette.SUCCESS_TINT, 8, 10, 4],
 		["ChipNegative", Palette.DANGER_TINT, 8, 10, 4],
 		["ChipNeutral", Palette.BG, 8, 10, 4],
+		["LevelBeginner", Palette.TRACK, 6, 8, 2],
+		["LevelSkilled", Palette.SUCCESS_TINT, 6, 8, 2],
+		["LevelExpert", Palette.GOLD, 6, 8, 2],
+		["HobbyCard", Palette.SURFACE_ALT, 18, 14, 14],
 		["GridFrame", Palette.DARK_SURFACE_ALT, 12, 3, 3],
 	]
 	for s: Array in specs:

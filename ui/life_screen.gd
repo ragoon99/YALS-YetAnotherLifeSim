@@ -15,6 +15,8 @@ signal family_tree_requested
 signal repeat_requested
 signal character_requested
 signal modal_outside_pressed
+## An action on the hobbies sheet, by option id.
+signal hobby_option_selected(option_id: String)
 
 const TOAST_SECONDS := 2.5
 ## Oldest feed lines are dropped past this many nodes, so long lives stay fast on phones
@@ -130,6 +132,7 @@ func _ready() -> void:
 	_modal.choice_selected.connect(choice_made.emit)
 	_modal.dismissed.connect(result_closed.emit)
 	_modal.outside_pressed.connect(modal_outside_pressed.emit)
+	_modal.option_selected.connect(hobby_option_selected.emit)
 	_people.person_selected.connect(person_selected.emit)
 	_people.family_tree_requested.connect(family_tree_requested.emit)
 	_work.work_action_selected.connect(work_action_selected.emit)
@@ -284,8 +287,9 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_money.show_money(summary, actions)
 
 
-func show_event(text: String, labels: Array[String]) -> void:
-	_modal.show_event(text, labels)
+## important: an event that must be answered (no notch, no drag down, no tap outside).
+func show_event(text: String, labels: Array[String], important := false) -> void:
+	_modal.show_event(text, labels, important)
 
 
 func show_person(info: Dictionary, labels: Array[String]) -> void:
@@ -295,6 +299,10 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 ## chips: [{"text", "kind"}] ("positive", "negative", "neutral") for what changed.
 func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note := "") -> void:
 	_modal.show_result(text, tag, chips, note)
+
+
+func show_hobbies(info: Dictionary, banner: String) -> void:
+	_modal.show_hobbies(info, banner)
 
 
 func show_character(info: Dictionary) -> void:

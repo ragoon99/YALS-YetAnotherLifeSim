@@ -5,7 +5,7 @@ extends Control
 ## Also handles the Android back button (handle_back) and keeps the UI inside the phone's
 ## safe area.
 
-enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, COURT, CONFIRM, CHARACTER }
+enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, COURT, CONFIRM, CHARACTER, HOBBIES }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
@@ -191,6 +191,7 @@ func _show_life(tab: int = 0) -> void:
 	_life.family_tree_requested.connect(_show_family_tree)
 	_life.repeat_requested.connect(_on_repeat)
 	_life.character_requested.connect(_open_character)
+	_life.hobby_option_selected.connect(_on_hobby_option)
 	_life.modal_outside_pressed.connect(_close_popup)
 	_life.show_tab(tab)
 	_refresh()
@@ -443,6 +444,9 @@ func _open_person(person_id: int) -> void:
 
 
 func _open_activity(activity_id: String) -> void:
+	if activity_id == "hobbies":
+		_open_hobbies("")
+		return
 	var session: LifeSession = GameManager.session
 	_mode = PopupMode.ACTIVITY
 	_source = activity_id
@@ -481,7 +485,7 @@ func _next_step() -> void:
 		# No cancel button: the case must be settled.
 		_mode = PopupMode.COURT
 		_options = session.court_options()
-		_life.show_event(session.court_prompt(), _labels_plus(""))
+		_life.show_event(session.court_prompt(), _labels_plus(""), true)
 	elif session.has_pending():
 		var ev := session.current_event()
 		var labels: Array[String] = []
@@ -489,7 +493,7 @@ func _next_step() -> void:
 			labels.append(TextFormat.format(session.state, choice["label"],
 					session.current_target()))
 		var text := TextFormat.format(session.state, ev["text"], session.current_target())
-		_life.show_event(text, labels)
+		_life.show_event(text, labels, true)
 	else:
 		_life.hide_modal()
 
@@ -529,6 +533,23 @@ func _refresh() -> void:
 	var option := _repeat_option()
 	_life.set_repeat("" if option.is_empty()
 			else TextFormat.line("Repeat: %s") % _repeat_label(option))
+
+
+# banner: the outcome of the action just taken, shown at the top of the sheet.
+func _open_hobbies(banner: String) -> void:
+	var state: GameState = GameManager.session.state
+	_mode = PopupMode.HOBBIES
+	_source = "hobbies"
+	_life.show_hobbies(state.hobby_data.sheet(state), banner)
+
+
+func _on_hobby_option(option_id: String) -> void:
+	_mode = PopupMode.ACTIVITY  # so Repeat replays it like any other activity
+	_source = "hobbies"
+	_remember(option_id)
+	var text := GameManager.do_activity(option_id)
+	_refresh()
+	_open_hobbies(text)
 
 
 func _remember(option_id: String) -> void:

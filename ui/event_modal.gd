@@ -1,11 +1,15 @@
 class_name EventModal
 extends Control
 ## Overlay sheet: an event with its choices then the outcome (with chips for what changed), a
-## person's actions, or the player's character sheet.
+## person's actions, the hobbies sheet or the player's character sheet.
+## Sheets that may be closed show a notch and can be dragged down; important ones (events that
+## need an answer) have no notch and stay put.
 
 signal choice_selected(index: int)
+## An action on the hobbies sheet, by option id ("hobby:practice:guitar").
+signal option_selected(option_id: String)
 signal dismissed
-## A tap on the dim area around the sheet; main.gd decides whether it closes.
+## A tap on the dim area around the sheet, or the sheet dragged down; main.gd closes it.
 signal outside_pressed
 
 const SLIDE_SECONDS := 0.2
@@ -17,9 +21,18 @@ const CHIP_STYLES := {
 const HIGH_ATTRIBUTE := 75
 # The character sheet scrolls past this share of the screen height.
 const DETAILS_MAX_SHARE := 0.62
+const HOBBIES_MAX_SHARE := 0.74
+## Design px: a drag this far starts moving the sheet; past CLOSE_DRAG it closes on release.
+const DRAG_START := 12
+const CLOSE_DRAG := 140
+## Design px of drag over which the dim fades out.
+const DIM_FADE_DRAG := 400
 
 var _result := false
+var _important := false
 var _tween: Tween
+var _drag_from := Vector2.INF
+var _dragging := false
 
 @onready var _tag: Label = %Tag
 @onready var _text: Label = %Text
@@ -31,18 +44,56 @@ var _tween: Tween
 @onready var _details: VBoxContainer = %Details
 @onready var _layout: Control = %Layout
 @onready var _dim: Control = %Dim
+@onready var _handle: Control = %Handle
+@onready var _panel: Control = %Panel
 
 
 func _ready() -> void:
 	_dim.gui_input.connect(_on_dim_input)
 
 
-func show_event(text: String, labels: Array[String]) -> void:
+# Drag down to close: follows a vertical drag that starts on the sheet, unless the drag is
+# scrolling a list that isn't at its top.
+func _input(event: InputEvent) -> void:
+	if not visible or _important:
+		return
+	var press := event as InputEventMouseButton
+	if press != null and press.button_index == MOUSE_BUTTON_LEFT:
+		if press.pressed:
+			_dragging = false
+			_drag_from = press.position \
+					if _panel.get_global_rect().has_point(press.position) else Vector2.INF
+		elif _drag_from != Vector2.INF:
+			if _dragging:
+				get_viewport().set_input_as_handled()
+				_end_drag(press.position.y - _drag_from.y)
+			_drag_from = Vector2.INF
+		return
+	var motion := event as InputEventMouseMotion
+	if motion == null or _drag_from == Vector2.INF:
+		return
+	var moved := motion.position - _drag_from
+	if not _dragging:
+		var start := float(Palette.px(DRAG_START))
+		if moved.y > start and moved.y > absf(moved.x) * 1.5 \
+				and not _scrolled_under(_drag_from):
+			_begin_drag()
+		elif absf(moved.x) > start or moved.y < -start:
+			_drag_from = Vector2.INF
+			return
+	if _dragging:
+		get_viewport().set_input_as_handled()
+		_drag_to(maxf(moved.y - Palette.px(DRAG_START), 0.0))
+
+
+## important: an event that must be answered (no notch, no drag, no tap outside).
+func show_event(text: String, labels: Array[String], important := false) -> void:
 	_text.text = text
 	_text.show()
 	_person.hide()
 	_tag.hide()
 	_hide_extras()
+	_set_important(important)
 	_result = false
 	_clear_choices()
 	for i in labels.size():
@@ -102,7 +153,22 @@ func show_character(info: Dictionary) -> void:
 		var look := &"StatBar_high" if amount >= HIGH_ATTRIBUTE else &"ProgressBar"
 		attributes.add_child(UiKit.meter(String(attribute[0]), amount, look, 6))
 	_details_scroll.show()
-	_fit_details.call_deferred()
+	_fit_details.call_deferred(DETAILS_MAX_SHARE)
+
+
+## The hobbies sheet from Hobbies.sheet(); banner: the last action's outcome ("" for none).
+## Its buttons emit option_selected; closed by a tap outside, a drag down or back.
+func show_hobbies(info: Dictionary, banner: String) -> void:
+	show_event("", [])
+	_text.hide()
+	UiKit.clear(_person)
+	_person.add_child(HobbySheet.header(int(info["left"])))
+	_person.show()
+	UiKit.clear(_details)
+	_details.add_child(HobbySheet.build(info, banner, option_selected.emit))
+	_details_scroll.scroll_vertical = 0
+	_details_scroll.show()
+	_fit_details.call_deferred(HOBBIES_MAX_SHARE)
 
 
 ## tag: "" for plain choices, otherwise e.g. "Success!" / "Failed". chips: [{"text", "kind"}]
@@ -124,6 +190,7 @@ func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note 
 	_chips.visible = not chips.is_empty()
 	_note.text = note
 	_note.visible = not note.is_empty()
+	_set_important(false)
 	_result = true
 	_clear_choices()
 	_add_button("OK", dismissed.emit, &"PrimaryButton")
@@ -172,6 +239,53 @@ func _open() -> void:
 	_tween.tween_property(_dim, "modulate:a", 1.0, SLIDE_SECONDS)
 
 
+func _set_important(important: bool) -> void:
+	_important = important
+	_handle.visible = not important
+
+
+func _scrolled_under(point: Vector2) -> bool:
+	return _details_scroll.visible and _details_scroll.scroll_vertical > 0 \
+			and _details_scroll.get_global_rect().has_point(point)
+
+
+func _begin_drag() -> void:
+	_dragging = true
+	if _tween != null:
+		_tween.kill()
+	# Toggling disabled drops the press on the button under the finger, so it won't fire.
+	for button in _panel.find_children("*", "BaseButton", true, false):
+		var b := button as BaseButton
+		if not b.disabled:
+			b.disabled = true
+			b.disabled = false
+
+
+func _drag_to(distance: float) -> void:
+	_layout.offset_top = distance
+	_layout.offset_bottom = distance
+	_dim.modulate.a = clampf(1.0 - distance / Palette.px(DIM_FADE_DRAG), 0.0, 1.0)
+
+
+func _end_drag(distance: float) -> void:
+	_dragging = false
+	var close := distance >= Palette.px(CLOSE_DRAG)
+	var target := get_viewport_rect().size.y if close else 0.0
+	var seconds := 0.0 if Settings.reduce_motion else SLIDE_SECONDS
+	_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_tween.tween_property(_layout, "offset_top", target, seconds)
+	_tween.tween_property(_layout, "offset_bottom", target, seconds)
+	_tween.tween_property(_dim, "modulate:a", 0.0 if close else 1.0, seconds)
+	if close:
+		_tween.chain().tween_callback(_closed_by_drag)
+
+
+# Back in place before main.gd decides: it hides the sheet or shows the next one in it.
+func _closed_by_drag() -> void:
+	_drag_to(0.0)
+	outside_pressed.emit()
+
+
 # Initials tile, name and a caption under it; returns the text column for more rows.
 func _header(full_name: String, caption: String, tile: StringName, initials: StringName,
 		design_size: int) -> VBoxContainer:
@@ -202,10 +316,9 @@ func _section_grid(title: String) -> GridContainer:
 
 
 # Tall sheets scroll inside instead of running off the top of the screen.
-func _fit_details() -> void:
+func _fit_details(share: float) -> void:
 	var needed := _details.get_combined_minimum_size().y
-	_details_scroll.custom_minimum_size.y = minf(needed,
-			get_viewport_rect().size.y * DETAILS_MAX_SHARE)
+	_details_scroll.custom_minimum_size.y = minf(needed, get_viewport_rect().size.y * share)
 
 
 func _hide_extras() -> void:

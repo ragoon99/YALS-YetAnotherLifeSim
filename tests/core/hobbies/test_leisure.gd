@@ -146,6 +146,36 @@ func test_practice_slows_near_the_top_and_rusts() -> void:
 	assert_lt(state.leisure.hobbies["chess"] as float, 90.0)
 
 
+func test_hobby_sheet_lists_cards_and_new_hobbies() -> void:
+	state.leisure.hobbies = {"guitar": 62.0, "chess": 18.0}
+	state.leisure.last_practice = {"guitar": 28, "chess": 30}
+	state.leisure.used_this_year.append("practice:chess")
+	var sheet := hobbies.sheet(state)
+	assert_eq(sheet["left"], 1)
+	var owned: Array = sheet["owned"]
+	assert_eq(owned.size(), 2)
+	var guitar: Dictionary = owned[0]
+	assert_eq(guitar["name"], "Guitar")
+	assert_eq(guitar["level"], "Skilled")
+	assert_true(guitar["rusty"], "two years since practice")
+	assert_true(guitar["practice"]["enabled"])
+	assert_true(guitar["compete"]["enabled"])
+	assert_string_contains(guitar["compete"]["label"], "12%")
+	var chess: Dictionary = owned[1]
+	assert_eq(chess["level"], "Beginner")
+	assert_false(chess["practice"]["enabled"], "already practiced")
+	assert_false(chess["rusty"])
+	assert_eq(chess["compete"]["label"], "Compete at 50")
+	var fresh: Array = sheet["new"]
+	assert_eq(fresh.size(), hobbies.defs.size() - 2)
+	assert_true(fresh.all(func(h: Dictionary) -> bool: return h["enabled"]))
+	state.leisure.used_this_year.append("practice:guitar")
+	sheet = hobbies.sheet(state)
+	fresh = sheet["new"]
+	assert_false(fresh.any(func(h: Dictionary) -> bool: return h["enabled"]),
+			"no practices left to start one")
+
+
 func test_kids_hobbies_are_free_and_age_gated() -> void:
 	state.player.age = 6
 	var options := _option_ids("hobbies")

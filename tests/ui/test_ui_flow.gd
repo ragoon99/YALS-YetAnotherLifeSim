@@ -169,6 +169,54 @@ func test_swiping_right_on_a_page_goes_back_to_life() -> void:
 	assert_false(_modal(life).visible, "the swipe didn't open anything underneath")
 
 
+func test_dragging_a_sheet_down_closes_it_but_not_an_event() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var modal := _modal(life)
+	var handle := modal.get_node("%Handle") as Control
+	life.activity_selected.emit("meet")
+	await wait_process_frames(2)
+	assert_true(handle.visible, "a closable sheet shows the notch")
+	_drag_sheet(life, 60.0)
+	await wait_seconds(0.4)
+	assert_true(modal.visible, "a short drag springs back")
+	_drag_sheet(life, 220.0)
+	await wait_seconds(0.4)
+	assert_false(modal.visible, "a long drag closes it")
+	life.show_event("Something happened.", ["Ok"] as Array[String], true)
+	await wait_process_frames(2)
+	assert_false(handle.visible, "an event that needs an answer has no notch")
+	_drag_sheet(life, 220.0)
+	await wait_seconds(0.4)
+	assert_true(modal.visible, "and can't be dragged away")
+
+
+func test_hobbies_sheet_practices_and_shows_the_outcome() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 20
+	state.player.money = 100000
+	life.activity_selected.emit("hobbies")
+	var modal := _modal(life)
+	assert_true(modal.visible)
+	var tiles := modal.find_children("*", "Button", true, false).filter(
+			func(b: Node) -> bool: return (b as Button).accessibility_name.begins_with("Guitar"))
+	assert_eq(tiles.size(), 1, "guitar is offered as a new hobby")
+	(tiles[0] as Button).pressed.emit()
+	assert_true(state.leisure.hobbies.has("guitar"))
+	assert_true(modal.visible, "the sheet stays open")
+	assert_not_null(modal.find_child("Banner", true, false), "with the outcome on top")
+	var practice := modal.find_children("*", "Button", true, false).filter(
+			func(b: Node) -> bool: return (b as Button).theme_type_variation == &"CardAction")
+	assert_eq(practice.size(), 1)
+	assert_true((practice[0] as Button).disabled, "starting it was this year's practice")
+	assert_eq((practice[0] as Button).text, "Practiced this year")
+	assert_eq(state.hobby_data.practices_left(state), 1)
+	_tap_outside(life)
+	assert_false(modal.visible)
+
+
 func test_new_life_over_a_save_asks_first() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	_start_life_without_pending(main)
@@ -746,6 +794,18 @@ func _step(life: LifeScreen) -> void:
 
 func _modal(life: LifeScreen) -> EventModal:
 	return life.get_node("%EventModal") as EventModal
+
+
+# Presses on the sheet's notch and drags down by design_px.
+func _drag_sheet(life: LifeScreen, design_px: float) -> void:
+	var panel := _modal(life).get_node("%Panel") as Control
+	var start := panel.get_global_rect().position + Vector2(panel.size.x / 2.0, Palette.px(10))
+	_mouse(life, start, true)
+	for step in 4:
+		var motion := InputEventMouseMotion.new()
+		motion.position = start + Vector2(0, Palette.px(design_px) * (step + 1) / 4.0)
+		life.get_viewport().push_input(motion, true)
+	_mouse(life, start + Vector2(0, Palette.px(design_px)), false)
 
 
 func _mouse(life: LifeScreen, at: Vector2, pressed: bool) -> void:
