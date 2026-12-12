@@ -78,7 +78,7 @@ static func prompt(state: GameState, activity_id: String) -> String:
 						"As far as I know, I'm healthy. A checkup would know better.")
 			var names := known.map(func(a: Dictionary) -> String:
 				var text := state.ailments.name_of(a["id"])
-				return text + TextFormat.line(" (managed)") if a["managed"] else text)
+				return text + " " + TextFormat.line("(managed)") if a["managed"] else text)
 			return TextFormat.line("My chart says: %s.") % ", ".join(names)
 		"fitness":
 			return TextFormat.line("My body is a temple. A temple with a sofa.")

@@ -46,6 +46,9 @@ jobs:
       - name: Content lint
         run: ~/godot/$GODOT_BIN --headless --path . -s tools/lint_content.gd
 
+      - name: Localization CSV up to date
+        run: ~/godot/$GODOT_BIN --headless --path . -s tools/extract_strings.gd -- --check
+
       # The sim exits 0 even after a script error, so fail on errors in its output.
       - name: Balance simulation (smoke)
         run: |

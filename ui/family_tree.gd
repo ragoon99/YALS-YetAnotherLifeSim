@@ -67,7 +67,7 @@ static func _person_tile(e: Dictionary) -> PanelContainer:
 	])
 	var career := String(e["career_name"])
 	if not career.is_empty():
-		note.append(career + (TextFormat.line(" (top)") if e["top"] else ""))
+		note.append(career + (" " + TextFormat.line("(top)") if e["top"] else ""))
 	note.append(TextFormat.money(e["net_worth"]))
 	if e["record"]:
 		note.append(TextFormat.line("Criminal record"))

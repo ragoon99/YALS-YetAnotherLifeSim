@@ -5,6 +5,10 @@ extends RefCounted
 ## Shown before amounts. Set from the player's country by LifeSession (and on emigration);
 ## money is one internal unit, so only the symbol changes.
 static var currency_symbol := "$"
+## When true, source strings without an English translation are collected in missing
+## (test_localization.gd uses this to find text that tools/extract_strings.gd can't see).
+static var track_missing := false
+static var missing: Dictionary = {}
 
 static var _amount_regex: RegEx = null
 
@@ -30,6 +34,7 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 		vars["target_title"] = target.title().to_lower()
 		vars["target_name"] = target.person.full_name()
 		vars["target_age"] = target.person.age
+	_note(text)
 	var translated := TranslationServer.translate(text)
 	if state.careers != null:
 		_add_career_vars(state, translated, vars)
@@ -57,6 +62,7 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 
 ## Translates a code-side string; callers apply % formatting afterwards.
 static func line(text: String) -> String:
+	_note(text)
 	return TranslationServer.translate(text)
 
 
@@ -128,3 +134,11 @@ static func _add_career_vars(state: GameState, text: String, vars: Dictionary) -
 
 static func _lower_first(text: String) -> String:
 	return text.left(1).to_lower() + text.substr(1)
+
+
+static func _note(text: String) -> void:
+	if not track_missing or text.is_empty():
+		return
+	var en := TranslationServer.get_translation_object("en")
+	if en == null or en.get_message(text) == &"":
+		missing[text] = true

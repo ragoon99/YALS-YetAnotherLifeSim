@@ -47,6 +47,10 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 theme/custom="res://ui/theme.tres"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/strings.en.translation")
+
 [rendering]
 
 renderer/rendering_method="mobile"
