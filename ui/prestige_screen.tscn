@@ -2,16 +2,13 @@
 
 [ext_resource type="Script" path="res://ui/prestige_screen.gd" id="1_script"]
 
-[node name="PrestigeScreen" type="MarginContainer"]
+[node name="PrestigeScreen" type="PanelContainer"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 16
+theme_type_variation = &"DarkScreen"
 script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
@@ -24,25 +21,27 @@ theme_override_constants/separation = 16
 
 [node name="BackButton" type="Button" parent="VBox/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 80)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-text = "Back"
+theme_type_variation = &"DarkButton"
+text = "‹ Back"
 
 [node name="Title" type="Label" parent="VBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 40
+theme_type_variation = &"HeadingOnDark"
 text = "Prestige"
 
 [node name="Balance" type="Label" parent="VBox/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"Gold"
 
 [node name="Earned" type="Label" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"CaptionOnDark"
+autowrap_mode = 3
 
 [node name="MilestonesPage" type="ScrollContainer" parent="VBox"]
 unique_name_in_owner = true
@@ -76,6 +75,7 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
+theme_type_variation = &"DarkButton"
 text = "Reset tree (full refund)"
 
 [node name="RibbonsPage" type="ScrollContainer" parent="VBox"]
@@ -99,7 +99,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"TabButton"
+theme_type_variation = &"DarkTabButton"
 toggle_mode = true
 text = "Milestones"
 
@@ -108,7 +108,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"TabButton"
+theme_type_variation = &"DarkTabButton"
 toggle_mode = true
 text = "Skill Tree"
 
@@ -117,7 +117,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"TabButton"
+theme_type_variation = &"DarkTabButton"
 toggle_mode = true
 text = "Ribbons"
 

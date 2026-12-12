@@ -1,5 +1,5 @@
 class_name PrestigeScreen
-extends MarginContainer
+extends PanelContainer
 ## Milestones, the skill tree and ribbons. Shows PrestigeView data; buying and resetting go up
 ## as signals after the player confirms.
 
@@ -57,6 +57,7 @@ func show_view(view: Dictionary) -> void:
 	for branch in branches:
 		var title := Label.new()
 		title.text = branch["name"]
+		title.theme_type_variation = &"Gold"
 		title.add_theme_font_size_override("font_size", BRANCH_FONT_SIZE)
 		_tree_list.add_child(title)
 		var nodes: Array[Dictionary] = branch["nodes"]
@@ -75,8 +76,8 @@ func _milestone_row(m: Dictionary) -> Label:
 	var mark := "✓ " if m["earned"] else ""
 	row.text = "%s%s · %s · %s\n%s" % [mark, m["name"], m["tier"], m["reward"], m["description"]]
 	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
-	row.modulate.a = 1.0 if m["earned"] else 0.75
+	row.theme_type_variation = &"DarkRow"
+	row.modulate.a = 1.0 if m["earned"] else 0.7
 	return row
 
 
@@ -86,8 +87,8 @@ func _ribbon_row(r: Dictionary) -> Label:
 	var times := TextFormat.line("×%d") % count if count > 0 else ""
 	row.text = "%s %s\n%s" % [r["name"], times, r["description"]]
 	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
-	row.modulate.a = 1.0 if count > 0 else 0.75
+	row.theme_type_variation = &"DarkRow"
+	row.modulate.a = 1.0 if count > 0 else 0.7
 	return row
 
 
@@ -102,11 +103,14 @@ func _node_button(node: Dictionary) -> Button:
 		"owned":
 			status = TextFormat.line("Owned")
 			button.disabled = true
+			button.theme_type_variation = &"NodeOwned"
 		"available":
 			status = node["cost"]
+			button.theme_type_variation = &"NodeAvailable"
 		_:
 			status = "%s · %s" % [node["cost"], node["reason"]]
 			button.disabled = true
+			button.theme_type_variation = &"NodeLocked"
 	button.text = "%s · %s\n%s" % [node["name"], status, node["description"]]
 	button.pressed.connect(_ask_unlock.bind(String(node["id"]), String(node["name"]),
 			String(node["cost"])))

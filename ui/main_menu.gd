@@ -1,5 +1,5 @@
 class_name MainMenu
-extends MarginContainer
+extends PanelContainer
 ## Title screen.
 
 signal new_life_requested

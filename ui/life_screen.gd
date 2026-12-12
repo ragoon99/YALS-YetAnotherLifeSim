@@ -21,6 +21,7 @@ var _tab := 0
 var _bars: Dictionary = {}  # stat/attribute key -> {"label": Label, "bar": ProgressBar}
 var _need_bars: Dictionary = {}  # time-slot need -> {"label": Label, "bar": ProgressBar}
 var _slots := ""  # "Spring · 2 of 3 slots left" in time-slot mode
+var _needs_enabled := false
 var _rendered_entries := 0
 var _last_feed_age := -1
 var _follow_feed := false  # scroll to the newest entry once the layout has grown
@@ -29,6 +30,7 @@ var _net_worth := 0
 var _place := ""  # "City, Country", or "" without country data
 var _status := ""  # "In prison (3 years left)", "On death row" or ""
 
+@onready var _avatar: Label = %AvatarLabel
 @onready var _name: Label = %NameLabel
 @onready var _info: Label = %InfoLabel
 @onready var _scroll: ScrollContainer = %FeedScroll
@@ -54,7 +56,7 @@ func _ready() -> void:
 	_build_bars(_attributes, LifeConst.ATTRIBUTES, _bars)
 	_build_bars(_needs, Slots.NEEDS, _need_bars)
 	_age_up.pressed.connect(age_up_requested.emit)
-	_attributes_toggle.toggled.connect(_attributes.set_visible)
+	_attributes_toggle.toggled.connect(_on_attributes_toggled)
 	_scroll.get_v_scroll_bar().changed.connect(_on_feed_range_changed)
 	_modal.choice_selected.connect(choice_made.emit)
 	_modal.dismissed.connect(result_closed.emit)
@@ -87,6 +89,7 @@ func show_tab(index: int) -> void:
 	for i in _pages.size():
 		_pages[i].visible = i == index
 	_tabs[index].button_pressed = true
+	_update_header_bars()
 
 
 ## 0 = Life, then People, Work, Money, Activities.
@@ -107,6 +110,7 @@ func show_state(state: GameState) -> void:
 	var p := state.player
 	_player = p
 	_name.text = p.full_name()
+	_avatar.text = _initials(p.full_name())
 	_place = ""
 	if state.countries != null and not state.country.is_empty():
 		_place = "%s, %s" % [
@@ -116,7 +120,8 @@ func show_state(state: GameState) -> void:
 	_status = _legal_status(state.legal)
 	_slots = Slots.status(state)
 	_update_info()
-	_needs.visible = state.slots.enabled
+	_needs_enabled = state.slots.enabled
+	_update_header_bars()
 	for key: String in _need_bars:
 		var need := roundi(state.slots.needs[key])
 		_need_bars[key]["bar"].value = need
@@ -203,10 +208,10 @@ func _append_feed(entries: Array[Dictionary]) -> void:
 			_last_feed_age = entry["age"]
 			var header := Label.new()
 			header.text = "Age %d" % _last_feed_age
-			header.add_theme_font_size_override("font_size", 26)
-			header.add_theme_color_override("font_color", Color(0.55, 0.75, 1.0))
+			header.theme_type_variation = &"AgeLabel"
 			_feed.add_child(header)
 		var line := Label.new()
+		line.theme_type_variation = &"FeedLine"
 		line.text = entry["text"]
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_feed.add_child(line)
@@ -226,17 +231,41 @@ func _on_feed_range_changed() -> void:
 		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
 
 
+# Each cell is a label over a thin bar; stats and needs get their own bar colour.
 func _build_bars(grid: GridContainer, keys: Array[String], into: Dictionary) -> void:
 	for key in keys:
+		var cell := VBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_constant_override("separation", 6)
 		var label := Label.new()
-		label.custom_minimum_size.x = 200 if into == _bars else 150
-		label.add_theme_font_size_override("font_size", 22)
+		label.theme_type_variation = &"StatLabel"
 		var bar := ProgressBar.new()
 		bar.max_value = LifeConst.STAT_MAX
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 24)
-		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		grid.add_child(label)
-		grid.add_child(bar)
+		bar.custom_minimum_size = Vector2(0, 14)
+		if Palette.STAT_COLORS.has(key):
+			bar.theme_type_variation = StringName("StatBar_" + key)
+		cell.add_child(label)
+		cell.add_child(bar)
+		grid.add_child(cell)
 		into[key] = {"label": label, "bar": bar}
+
+
+# Stat bars only show on the Life tab, so the other tabs get the room.
+func _update_header_bars() -> void:
+	var on_life := _tab == 0
+	_stats.visible = on_life
+	_needs.visible = on_life and _needs_enabled
+	_attributes_toggle.visible = on_life
+	_attributes.visible = on_life and _attributes_toggle.button_pressed
+
+
+func _on_attributes_toggled(_on: bool) -> void:
+	_update_header_bars()
+
+
+static func _initials(full_name: String) -> String:
+	var letters := ""
+	for word in full_name.split(" ", false):
+		letters += word.left(1).to_upper()
+	return letters.left(2)

@@ -36,6 +36,7 @@ func setup(data: Dictionary) -> void:
 	for s: Dictionary in steps:
 		var heading := Label.new()
 		heading.text = s["name"]
+		heading.theme_type_variation = &"Gold"
 		heading.add_theme_font_size_override("font_size", STEP_FONT_SIZE)
 		_steps.add_child(heading)
 		var group := ButtonGroup.new()
@@ -45,6 +46,8 @@ func setup(data: Dictionary) -> void:
 			button.name = "%s_%s" % [s["id"], o["id"]]
 			button.toggle_mode = true
 			button.button_group = group
+			button.theme_type_variation = &"OptionDark"
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			var cost := int(o["cost"])
 			var price := " · %s" % TextFormat.money(cost) if cost > 0 else ""
 			button.text = "%s%s\n%s" % [o["name"], price, o["text"]]

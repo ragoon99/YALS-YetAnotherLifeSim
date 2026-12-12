@@ -55,8 +55,11 @@ func pick(index: int) -> void:
 	_interest = clampi(_interest + int(line["shift"]), 0, 100)
 	_update_meter()
 	_reaction.text = line["reaction"]
-	for button: Button in _line_buttons():
+	_reaction.visible = true
+	var buttons := _line_buttons()
+	for button: Button in buttons:
 		button.disabled = true
+	buttons[index].theme_type_variation = &"BubbleMe"
 	_next.visible = true
 	_next.text = TextFormat.line("Next") if _index + 1 < _rounds.size() \
 			else TextFormat.line("End the date")
@@ -67,6 +70,7 @@ func _show_round() -> void:
 	_progress.text = TextFormat.line("Round %d of %d") % [_index + 1, _rounds.size()]
 	_prompt.text = TextFormat.line("“%s”") % _rounds[_index]["prompt"]
 	_reaction.text = ""
+	_reaction.visible = false
 	for child in _lines.get_children():
 		_lines.remove_child(child)
 		child.queue_free()
@@ -75,6 +79,8 @@ func _show_round() -> void:
 		var button := Button.new()
 		button.name = "Line%d" % i
 		button.text = options[i]["text"]
+		button.theme_type_variation = &"CardButton"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size.y = LINE_MIN_HEIGHT
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.add_theme_font_size_override("font_size", LINE_FONT_SIZE)

@@ -19,8 +19,6 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	for a in actions:
-		var button := Button.new()
-		button.text = a["label"]
-		button.custom_minimum_size.y = 88
+		var button := ActionButton.make(a["label"])
 		button.pressed.connect(work_action_selected.emit.bind(a["id"]))
 		_list.add_child(button)

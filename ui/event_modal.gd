@@ -16,7 +16,7 @@ func show_event(text: String, labels: Array[String]) -> void:
 	_result = false
 	_clear_choices()
 	for i in labels.size():
-		_add_button(labels[i], choice_selected.emit.bind(i))
+		_add_button(labels[i], choice_selected.emit.bind(i), &"ChoiceButton")
 	show()
 
 
@@ -25,7 +25,7 @@ func show_result(text: String, tag: String) -> void:
 	_text.text = text if tag.is_empty() else "%s\n\n%s" % [tag, text]
 	_result = true
 	_clear_choices()
-	_add_button("OK", dismissed.emit)
+	_add_button("OK", dismissed.emit, &"PrimaryButton")
 	show()
 
 
@@ -34,10 +34,13 @@ func is_result() -> bool:
 	return _result
 
 
-func _add_button(label: String, on_pressed: Callable) -> void:
+func _add_button(label: String, on_pressed: Callable, variation: StringName) -> void:
 	var button := Button.new()
+	button.theme_type_variation = variation
 	button.text = label
-	button.custom_minimum_size.y = 88
+	button.custom_minimum_size.y = 96
+	if variation == &"ChoiceButton":
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(on_pressed)
 	_choices.add_child(button)

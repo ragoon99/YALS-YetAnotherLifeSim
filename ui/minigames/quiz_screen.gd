@@ -50,8 +50,12 @@ func answer(index: int) -> void:
 	else:
 		var answers: Array = q["answers"]
 		_feedback.text = TextFormat.line("Wrong. It was %s.") % answers[correct]
-	for button: Button in _answer_buttons():
+	var buttons := _answer_buttons()
+	for button: Button in buttons:
 		button.disabled = true
+	buttons[correct].theme_type_variation = &"AnswerRight"
+	if index != correct:
+		buttons[index].theme_type_variation = &"AnswerWrong"
 	_hint.visible = false
 	_next.visible = true
 	_next.text = TextFormat.line("Next") if _index + 1 < _questions.size() \
@@ -86,6 +90,8 @@ func _show_question() -> void:
 		var button := Button.new()
 		button.name = "Answer%d" % i
 		button.text = answers[i]
+		button.theme_type_variation = &"CardButton"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size.y = ANSWER_MIN_HEIGHT
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.add_theme_font_size_override("font_size", ANSWER_FONT_SIZE)

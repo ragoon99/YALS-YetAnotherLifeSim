@@ -1,5 +1,5 @@
 class_name FamilyTree
-extends MarginContainer
+extends PanelContainer
 ## The family line, oldest generation first: one entry per life with years, career, net
 ## worth and how it ended.
 
@@ -24,11 +24,23 @@ func show_tree(view: Dictionary) -> void:
 		_entries.remove_child(child)
 		child.queue_free()
 	var entries: Array = view["entries"]
+	# One card per generation, joined by a short line; the newest is highlighted.
 	for i in entries.size():
+		if i > 0:
+			var link := ColorRect.new()
+			link.color = Palette.TRACK
+			link.custom_minimum_size = Vector2(4, 28)
+			link.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			_entries.add_child(link)
+		var card := PanelContainer.new()
+		if i == entries.size() - 1:
+			card.theme_type_variation = &"TintCard"
 		var label := Label.new()
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override("font_size", 26)
 		label.text = _entry_text(i + 1, entries[i])
-		_entries.add_child(label)
+		card.add_child(label)
+		_entries.add_child(card)
 
 
 static func _entry_text(generation: int, e: Dictionary) -> String:

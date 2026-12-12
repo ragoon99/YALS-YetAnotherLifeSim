@@ -10,18 +10,27 @@ script = ExtResource("1_script")
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="VBox"]
+[node name="Summary" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+theme_type_variation = &"DarkCard"
+
+[node name="SummaryVBox" type="VBoxContainer" parent="VBox/Summary"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="VBox/Summary/SummaryVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"HeadingOnDark"
 autowrap_mode = 3
 
-[node name="Lines" type="Label" parent="VBox"]
+[node name="Lines" type="Label" parent="VBox/Summary/SummaryVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"CaptionOnDark"
+theme_override_constants/line_spacing = 6
 autowrap_mode = 3
 
 [node name="List" type="VBoxContainer" parent="VBox"]

@@ -1,71 +1,105 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/main_menu.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/logo_on_sage.svg" id="2_logo"]
 
-[node name="MainMenu" type="MarginContainer"]
+[node name="MainMenu" type="PanelContainer"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 48
-theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 48
+theme_type_variation = &"MenuScreen"
 script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 24
+theme_override_constants/separation = 20
 
-[node name="Title" type="Label" parent="VBox"]
+[node name="TopBar" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 64
-text = "Many Lives"
-horizontal_alignment = 1
+alignment = 2
 
-[node name="Tagline" type="Label" parent="VBox"]
-layout_mode = 2
-text = "One life at a time. Mostly."
-horizontal_alignment = 1
-
-[node name="Spacer" type="Control" parent="VBox"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-
-[node name="NewLifeButton" type="Button" parent="VBox"]
+[node name="PrestigeButton" type="Button" parent="VBox/TopBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
-text = "New Life"
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 26
+text = "Prestige"
+
+[node name="Hero" type="VBoxContainer" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Logo" type="TextureRect" parent="VBox/Hero"]
+custom_minimum_size = Vector2(176, 176)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = ExtResource("2_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Kicker" type="Label" parent="VBox/Hero"]
+layout_mode = 2
+theme_type_variation = &"Kicker"
+text = "YET ANOTHER LIFE SIM"
+
+[node name="Title" type="Label" parent="VBox/Hero"]
+layout_mode = 2
+theme_type_variation = &"Display"
+text = "YALS"
+
+[node name="Tagline" type="Label" parent="VBox/Hero"]
+layout_mode = 2
+theme_type_variation = &"TaglineOnSage"
+text = "One life at a time. Mostly."
+autowrap_mode = 3
 
 [node name="ContinueButton" type="Button" parent="VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
+theme_type_variation = &"CardButton"
+theme_override_font_sizes/font_size = 32
 text = "Continue"
 
-[node name="PrestigeButton" type="Button" parent="VBox"]
+[node name="NewLifeButton" type="Button" parent="VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
-text = "Prestige"
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 32
+text = "New Life"
 
-[node name="PureLifeToggle" type="CheckButton" parent="VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
+[node name="Settings" type="PanelContainer" parent="VBox"]
 layout_mode = 2
+
+[node name="SettingsVBox" type="VBoxContainer" parent="VBox/Settings"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PureLifeToggle" type="CheckButton" parent="VBox/Settings/SettingsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
 text = "Pure Life (no skill tree bonuses)"
+autowrap_mode = 3
 
-[node name="TimeSlotsToggle" type="CheckButton" parent="VBox"]
+[node name="TimeSlotsToggle" type="CheckButton" parent="VBox/Settings/SettingsVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
+theme_override_font_sizes/font_size = 26
 text = "Time slots (seasons and needs, new lives)"
+autowrap_mode = 3
 
-[node name="VibrationToggle" type="CheckButton" parent="VBox"]
+[node name="VibrationToggle" type="CheckButton" parent="VBox/Settings/SettingsVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
+theme_override_font_sizes/font_size = 26
 text = "Vibration"

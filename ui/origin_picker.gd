@@ -1,5 +1,5 @@
 class_name OriginPicker
-extends MarginContainer
+extends PanelContainer
 ## Birth country (and city) choice for the Origins skills. "" means random.
 
 signal start_requested(country_id: String, city_id: String)

@@ -6,7 +6,7 @@ signal money_action_selected(action_id: String)
 
 @onready var _title: Label = %Title
 @onready var _lines: Label = %Lines
-@onready var _list: VBoxContainer = %List
+@onready var _list: GridContainer = %List
 
 
 ## summary: {"net_worth", "lines"}; actions: [{"id", "label"}], both from LifeSession.
@@ -21,13 +21,13 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 		child.queue_free()
 	if actions.is_empty():
 		var label := Label.new()
+		label.theme_type_variation = &"Caption"
 		label.text = TextFormat.line("Money stuff starts at 18.")
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_list.add_child(label)
 		return
 	for a in actions:
-		var button := Button.new()
-		button.text = a["label"]
-		button.custom_minimum_size.y = 88
+		var button := ActionButton.make(a["label"], false)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(money_action_selected.emit.bind(a["id"]))
 		_list.add_child(button)

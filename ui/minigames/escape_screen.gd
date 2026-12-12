@@ -6,13 +6,9 @@ extends PanelContainer
 
 signal finished(result: Dictionary)
 
-const TILE_SIZE := 120
+const TILE_SIZE := 84
 const TILE_FONT_SIZE := 26
 const FACING := {Vector2i.UP: "^", Vector2i.DOWN: "v", Vector2i.LEFT: "<", Vector2i.RIGHT: ">"}
-const COLOR_SEEN := Color(1.0, 0.55, 0.55)
-const COLOR_PREVIEW := Color(1.0, 0.85, 0.6)
-const COLOR_GAP := Color(0.6, 1.0, 0.6)
-const COLOR_WALL := Color(0.45, 0.45, 0.45)
 
 var _yard: Dictionary = {}
 var _moves: Array[Vector2i] = []
@@ -106,24 +102,26 @@ func _draw() -> void:
 			var at := Vector2i(x, y)
 			var tile := _grid.get_child(y * EscapeGrid.SIZE + x) as Button
 			var text := ""
-			var color := Color.WHITE
+			var look := &"TileFloor"
 			if at == _yard["gap"]:
 				text = TextFormat.line("EXIT")
-				color = COLOR_GAP
+				look = &"TileExit"
 			elif y == 0 or at in walls:
 				text = "##"
-				color = COLOR_WALL
+				look = &"TileWall"
 			elif seen.has(at):
 				text = "!"
-				color = COLOR_SEEN
+				look = &"TileSeen"
 			elif preview.has(at):
 				text = "g"
-				color = COLOR_PREVIEW
+				look = &"TilePreview"
 			for g: Dictionary in guards:
 				if EscapeGrid.guard_at(g, _turn) == at:
 					text = "G" + String(FACING.get(EscapeGrid.facing(g, _turn), ""))
+					look = &"TileGuard"
 			if at == _pos:
 				text = TextFormat.line("YOU")
+				look = &"TileYou"
 			tile.text = text
-			tile.self_modulate = color
+			tile.theme_type_variation = look
 			tile.disabled = _over

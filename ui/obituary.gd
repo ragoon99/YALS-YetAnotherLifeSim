@@ -1,5 +1,5 @@
 class_name Obituary
-extends MarginContainer
+extends PanelContainer
 ## End-of-life summary, with buttons to continue as an heir, see the family tree or start over.
 
 signal new_life_requested
@@ -24,8 +24,9 @@ func show_successors(successors: Array[Dictionary]) -> void:
 		child.queue_free()
 	for heir in successors:
 		var button := Button.new()
+		button.theme_type_variation = &"CardButton"
 		button.text = TextFormat.line("Continue as %s (%d)") % [heir["name"], heir["age"]]
-		button.custom_minimum_size.y = 96
+		button.custom_minimum_size.y = 104
 		button.pressed.connect(heir_chosen.emit.bind(heir["id"]))
 		_heir_buttons.add_child(button)
 
