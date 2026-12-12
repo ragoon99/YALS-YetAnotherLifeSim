@@ -63,6 +63,19 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 26
 
+[node name="EventTag" type="PanelContainer" parent="Layout/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"Pill"
+
+[node name="EventTagLabel" type="Label" parent="Layout/Panel/VBox/EventTag"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"EventTag"
+
 [node name="Text" type="Label" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -89,6 +102,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
 
 [node name="Details" type="VBoxContainer" parent="Layout/Panel/VBox/DetailsScroll"]
 unique_name_in_owner = true
@@ -96,10 +110,30 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 30
 
+[node name="ChoicesHeader" type="VBoxContainer" parent="Layout/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="Rule" type="ColorRect" parent="Layout/Panel/VBox/ChoicesHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ChoicesLabel" type="Label" parent="Layout/Panel/VBox/ChoicesHeader"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "What do you do?"
+uppercase = true
+
 [node name="ChoicesScroll" type="ScrollContainer" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
 
 [node name="ChoicesBox" type="VBoxContainer" parent="Layout/Panel/VBox/ChoicesScroll"]
 unique_name_in_owner = true

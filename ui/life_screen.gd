@@ -292,7 +292,7 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 
 ## important: an event that must be answered (no notch, no drag down, no tap outside).
 func show_event(text: String, labels: Array[String], important := false) -> void:
-	_modal.show_event(text, labels, important)
+	_modal.show_event(text, labels, important, TextFormat.line("Age %d") % _player.age)
 
 
 func show_person(info: Dictionary, labels: Array[String]) -> void:

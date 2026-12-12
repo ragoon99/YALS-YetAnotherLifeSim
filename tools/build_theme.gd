@@ -73,6 +73,8 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["Body", "body", 14, Palette.ink],
 		["BodyOnDark", "body", 15, Palette.track],
 		["SheetText", "body", 15, Palette.DARK_SURFACE_ALT],
+		["EventText", "semi", 19, Palette.ink],
+		["EventTag", "bold", 13, Palette.primary_pressed],
 		["RowTitle", "semi", 15, Palette.ink],
 		["RowTitleOnDark", "bold", 14, Palette.ON_DARK],
 		["Strong", "bold", 14, Palette.ink],
@@ -118,6 +120,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		_label_variation(t, s[0], f[s[1]] as Font, Palette.px(s[2]), s[3] as Color)
 	t.set_constant("line_spacing", "Body", Palette.px(1))
 	t.set_constant("line_spacing", "SheetText", Palette.px(3))
+	t.set_constant("line_spacing", "EventText", Palette.px(4))
 	t.set_constant("line_spacing", "BodyOnDark", Palette.px(3))
 	t.set_constant("line_spacing", "Caption", Palette.px(1))
 	# Year header above a feed card: the 14 px gap between years sits on top of it.

@@ -312,6 +312,23 @@ func test_person_sheet_pins_last_action_and_history() -> void:
 	assert_eq(mom.history.size(), 2, "the pinned button does the action")
 
 
+func test_event_shows_age_tag_and_choices_header_only_when_important() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var modal := _modal(life)
+	var tag := modal.get_node("%EventTag") as Control
+	var header := modal.get_node("%ChoicesHeader") as Control
+	life.show_event("Something happened.", ["Ok"] as Array[String], true)
+	await wait_process_frames(2)
+	assert_true(tag.visible and header.visible, "an event shows its age and the header")
+	assert_eq((modal.get_node("%EventTagLabel") as Label).text,
+			TextFormat.line("Age %d") % GameManager.session.state.player.age)
+	assert_eq((modal.get_node("%Text") as Label).theme_type_variation, &"EventText")
+	life.activity_selected.emit("meet")
+	await wait_process_frames(2)
+	assert_false(tag.visible or header.visible, "a closable sheet has neither")
+
+
 func test_sheet_scrolls_when_choices_run_past_the_cap() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)

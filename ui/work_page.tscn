@@ -10,6 +10,7 @@ grow_horizontal = 2
 grow_vertical = 2
 horizontal_scroll_mode = 0
 script = ExtResource("1_script")
+vertical_scroll_mode = 3
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2

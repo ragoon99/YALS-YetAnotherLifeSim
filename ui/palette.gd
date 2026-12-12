@@ -36,6 +36,7 @@ const LIGHT := {
 	"positive": "#4E7A5E",
 	"notch": "#DCCFC0",
 	"dim": "#3A34308C",
+	"dim_focus": "#2A2521B8",
 	"highlight": "#FBEBCB",
 	"health": "#79A88A",
 	"happiness": "#D2A962",
@@ -87,6 +88,7 @@ const DARK := {
 	"positive": "#93C4A2",
 	"notch": "#5A5048",
 	"dim": "#0000009E",
+	"dim_focus": "#0000009E",
 	"highlight": "#4A3D22",
 	"health": "#86B897",
 	"happiness": "#DDB673",
@@ -154,6 +156,8 @@ static var negative: Color
 static var positive: Color
 static var notch: Color
 static var dim: Color
+## Darker dim behind events, so the feed does not compete with them.
+static var dim_focus: Color
 static var highlight: Color
 static var health: Color
 static var happiness: Color
@@ -204,6 +208,7 @@ static func use(dark_mode: bool) -> void:
 	positive = c.call("positive")
 	notch = c.call("notch")
 	dim = c.call("dim")
+	dim_focus = c.call("dim_focus")
 	highlight = c.call("highlight")
 	health = c.call("health")
 	happiness = c.call("happiness")

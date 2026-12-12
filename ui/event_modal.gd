@@ -39,7 +39,11 @@ var _drag_from := Vector2.INF
 var _dragging := false
 
 @onready var _tag: Label = %Tag
+@onready var _event_tag: PanelContainer = %EventTag
+@onready var _event_tag_label: Label = %EventTagLabel
 @onready var _text: Label = %Text
+@onready var _choices_header: VBoxContainer = %ChoicesHeader
+@onready var _rule: ColorRect = %Rule
 @onready var _choices: VBoxContainer = %Choices
 @onready var _choices_scroll: ScrollContainer = %ChoicesScroll
 @onready var _choices_box: VBoxContainer = %ChoicesBox
@@ -60,6 +64,7 @@ func _ready() -> void:
 	_dim.gui_input.connect(_on_dim_input)
 	_dim.color = Palette.dim
 	_handle.color = Palette.notch
+	_rule.color = Palette.track
 	get_viewport().size_changed.connect(_queue_fit)
 
 
@@ -97,13 +102,19 @@ func _input(event: InputEvent) -> void:
 		_drag_to(maxf(moved.y - Palette.px(DRAG_START), 0.0))
 
 
-## important: an event that must be answered (no notch, no drag, no tap outside).
-func show_event(text: String, labels: Array[String], important := false) -> void:
+## important: an event that must be answered (no notch, no drag, no tap outside), shown in
+## focus: a darker dim, the age tag over the story and "What do you do?" over the choices.
+func show_event(text: String, labels: Array[String], important := false, age_tag := "") -> void:
 	_text.text = text
+	_text.theme_type_variation = &"EventText"
 	_text.show()
 	_person.hide()
 	_tag.hide()
 	_hide_extras()
+	_event_tag_label.text = age_tag
+	_event_tag.visible = important and not age_tag.is_empty()
+	_choices_header.visible = important and not labels.is_empty()
+	_dim.color = Palette.dim_focus if important else Palette.dim
 	_set_important(important)
 	_result = false
 	_clear_choices()
@@ -202,6 +213,7 @@ func show_hobbies(info: Dictionary, banner: String) -> void:
 ## with kind "positive", "negative" or "neutral"; note: a line under them ("" for none).
 func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note := "") -> void:
 	_text.text = text
+	_text.theme_type_variation = &"SheetText"
 	_text.show()  # a person sheet hides the text and shows its header instead
 	_person.hide()
 	_hide_extras()
@@ -372,6 +384,8 @@ func _fit_details(share: float) -> void:
 
 
 func _hide_extras() -> void:
+	_event_tag.hide()
+	_choices_header.hide()
 	UiKit.clear(_chips)
 	_chips.hide()
 	_note.hide()
