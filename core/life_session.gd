@@ -19,6 +19,9 @@ var social_data: Social
 var time := TimeService.new()
 ## Weight for 0, 1, 2, 3… events per year.
 var events_per_year_weights: Array[int] = [25, 45, 22, 8]
+## Chance per year of one extra event drawn only from once-in-a-lifetime events ("once": true,
+## e.g. the first day of school or a driving test), which the full pool would otherwise drown out.
+var milestone_event_chance := 0.6
 # The minigame being played: its option id and Minigames.setup() data (runtime only).
 var _minigame_id := ""
 var _minigame: Dictionary = {}
@@ -89,7 +92,11 @@ func age_up() -> Array[String]:
 	if is_over():
 		return auto_texts
 	var count := maxi(state.rng.weighted_index(events_per_year_weights), 0)
-	for picked in events.roll(state, count):
+	var picks: Array[Dictionary] = []
+	if state.rng.chance(milestone_event_chance):
+		picks.append_array(events.roll(state, 1, true))
+	picks.append_array(events.roll(state, count))
+	for picked in picks:
 		var ev: Dictionary = picked["event"]
 		var target: Relationship = picked["target"]
 		if EventEngine.has_choices(ev):

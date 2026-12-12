@@ -60,9 +60,12 @@ func eligible(state: GameState) -> Array[Dictionary]:
 
 
 ## Picks up to `count` distinct eligible events, weighted, and marks them seen.
+## once_only limits the pick to once-in-a-lifetime events.
 ## Returns [{"event": Dictionary, "target": Relationship or null}].
-func roll(state: GameState, count: int) -> Array[Dictionary]:
+func roll(state: GameState, count: int, once_only: bool = false) -> Array[Dictionary]:
 	var pool := eligible(state)
+	if once_only:
+		pool = pool.filter(func(ev: Dictionary) -> bool: return ev.get("once", false))
 	var picked: Array[Dictionary] = []
 	while picked.size() < count and not pool.is_empty():
 		var weights := pool.map(

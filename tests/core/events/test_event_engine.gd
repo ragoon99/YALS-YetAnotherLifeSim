@@ -40,6 +40,16 @@ func test_roll_with_small_pool() -> void:
 	assert_eq(engine.roll(state, 3).size(), 1)
 
 
+func test_roll_once_only_picks_from_once_events() -> void:
+	for i in 5:
+		engine.add_event({"id": "e%d" % i, "text": "x", "weight": 100})
+	engine.add_event({"id": "rite", "once": true, "text": "y", "weight": 1})
+	var picked := engine.roll(state, 1, true)
+	assert_eq(picked.size(), 1)
+	assert_eq(picked[0]["event"]["id"], "rite")
+	assert_eq(engine.roll(state, 1, true).size(), 0, "a seen once-event can't come back")
+
+
 func test_apply_auto_logs_and_applies() -> void:
 	var ev := {"id": "a", "text": "Hi {first_name}", "effects": [{"money": 5}]}
 	state.player.first_name = "Ivy"

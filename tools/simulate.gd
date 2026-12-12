@@ -17,6 +17,8 @@ extends SceneTree
 ## Fame: SOCIAL_SHARE of lives post on social media every year (_fame_turn).
 
 const MAX_AGE := 130
+## Lives after which the profile run reports the PP earned so far.
+const PP_CHECKPOINTS: Array[int] = [10, 25, 50, 75, 100, 150, 200, 300]
 const CRIMINAL_SHARE := 0.1
 const SOCIAL_SHARE := 0.6
 
@@ -68,6 +70,7 @@ func _init() -> void:
 	var profile_run := args.has("profile-run")
 	var shared_profile := Profile.new()
 	var tree_done_at := 0  # life number when the profile run owned every node
+	var pp_by_life: Array[String] = []  # "lives: PP earned so far" at PP_CHECKPOINTS
 
 	var ages: Array[int] = []
 	var causes := {}
@@ -229,6 +232,8 @@ func _init() -> void:
 			_buy_cheapest_nodes(tree, profile)
 			if tree_done_at == 0 and profile.unlocked.size() == tree.node_ids().size():
 				tree_done_at = i + 1
+			if i + 1 in PP_CHECKPOINTS:
+				pp_by_life.append("%d: %d" % [i + 1, pp_total])
 		var p := session.state.player
 		var legal := session.state.legal
 		var dyn := session.state.dynasty
@@ -430,6 +435,7 @@ func _init() -> void:
 			("tree finished after %d lives" % tree_done_at) if tree_done_at > 0
 					else "tree not finished",
 		])
+		print("PP earned by life " + ", ".join(pp_by_life))
 	print("Events: share of lives where each fired")
 	var never: Array[String] = []
 	var needs_dynasty: Array[String] = []
