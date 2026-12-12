@@ -51,13 +51,17 @@ static func next_grades(state: GameState) -> int:
 
 
 ## Attributes trained by the current major or grad program (Logic in primary/secondary).
-static func study_attrs(careers: Careers, e: Education) -> Array:
+static func study_attrs(careers: Careers, e: Education) -> Array[String]:
+	var raw: Array = ["logic"]
 	match e.stage:
 		"university":
-			return careers.get_major(e.major).get("attrs", [])
+			raw = careers.get_major(e.major).get("attrs", [])
 		"grad_school":
-			return careers.get_program(e.program).get("attrs", [])
-	return ["logic"]
+			raw = careers.get_program(e.program).get("attrs", [])
+	var out: Array[String] = []
+	for attr: Variant in raw:
+		out.append(String(attr))
+	return out
 
 
 ## A year of tuition in the player's country (data prices are for the default country);

@@ -5,7 +5,7 @@ extends RefCounted
 
 const MAX_FAME := 100.0
 ## Fame tiers, lowest first: [minimum fame, name].
-const TIERS: Array = [
+const TIERS: Array[Array] = [
 	[0, "Nobody"], [10, "Local"], [30, "Known"], [55, "Famous"], [80, "Superstar"],
 ]
 const FAMOUS := 55
