@@ -43,13 +43,15 @@ var _dragging := false
 @onready var _details_scroll: ScrollContainer = %DetailsScroll
 @onready var _details: VBoxContainer = %Details
 @onready var _layout: Control = %Layout
-@onready var _dim: Control = %Dim
-@onready var _handle: Control = %Handle
+@onready var _dim: ColorRect = %Dim
+@onready var _handle: ColorRect = %Handle
 @onready var _panel: Control = %Panel
 
 
 func _ready() -> void:
 	_dim.gui_input.connect(_on_dim_input)
+	_dim.color = Palette.dim
+	_handle.color = Palette.notch
 
 
 # Drag down to close: follows a vertical drag that starts on the sheet, unless the drag is
@@ -129,7 +131,7 @@ func show_character(info: Dictionary) -> void:
 	var facts := UiKit.vbox(0)
 	for fact: Array in info["facts"]:
 		var line := ColorRect.new()
-		line.color = Palette.TRACK
+		line.color = Palette.track
 		line.custom_minimum_size.y = 1
 		facts.add_child(line)
 		var row := HBoxContainer.new()

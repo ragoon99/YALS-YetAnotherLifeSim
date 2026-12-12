@@ -5,8 +5,6 @@ extends PanelContainer
 
 signal back_requested
 
-const PLAYED := Color("#FBEBCB")
-
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
 @onready var _reputation: Label = %Reputation
@@ -54,7 +52,7 @@ static func _person_tile(e: Dictionary) -> PanelContainer:
 	var tile := PanelContainer.new()
 	tile.mouse_filter = Control.MOUSE_FILTER_PASS  # let drags reach the scroll
 	var style := StyleBoxFlat.new()
-	style.bg_color = Palette.PRIMARY_TINT if died == 0 else PLAYED
+	style.bg_color = Palette.primary_tint if died == 0 else Palette.highlight
 	style.set_corner_radius_all(Palette.px(12))
 	style.set_content_margin_all(Palette.px(10))
 	tile.add_theme_stylebox_override("panel", style)

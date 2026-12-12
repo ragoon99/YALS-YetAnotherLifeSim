@@ -129,6 +129,27 @@ theme_type_variation = &"SectionLabel"
 text = "Settings"
 uppercase = true
 
+[node name="AppearanceRow" type="HBoxContainer" parent="VBox/Settings/SettingsVBox"]
+custom_minimum_size = Vector2(0, 81)
+layout_mode = 2
+
+[node name="AppearanceLabel" type="Label" parent="VBox/Settings/SettingsVBox/AppearanceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Appearance"
+
+[node name="AppearanceBar" type="PanelContainer" parent="VBox/Settings/SettingsVBox/AppearanceRow"]
+layout_mode = 2
+size_flags_vertical = 4
+accessibility_name = "Appearance"
+theme_type_variation = &"SegmentBar"
+
+[node name="AppearanceSegments" type="HBoxContainer" parent="VBox/Settings/SettingsVBox/AppearanceRow/AppearanceBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
 [node name="PureLifeToggle" type="CheckButton" parent="VBox/Settings/SettingsVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 81)
@@ -236,7 +257,6 @@ theme_type_variation = &"Small"
 text_overrun_behavior = 3
 
 [node name="Chevron" type="TextureRect" parent="VBox/Actions/ContinueButton/Margin/Row"]
-modulate = Color(0.32156864, 0.47058824, 0.41568628, 1)
 custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_vertical = 4

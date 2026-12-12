@@ -12,6 +12,8 @@ signal vibration_toggled(on: bool)
 signal time_slots_toggled(on: bool)
 signal text_size_changed(index: int)
 signal reduce_motion_toggled(on: bool)
+## index: one of the Settings.APPEARANCE_* values.
+signal appearance_changed(index: int)
 
 var _continue_name := ""
 
@@ -25,6 +27,7 @@ var _continue_name := ""
 @onready var _vibration: CheckButton = %VibrationToggle
 @onready var _time_slots: CheckButton = %TimeSlotsToggle
 @onready var _text_size: OptionButton = %TextSizeOption
+@onready var _appearance: HBoxContainer = %AppearanceSegments
 @onready var _reduce_motion: CheckButton = %ReduceMotionToggle
 
 
@@ -34,6 +37,7 @@ func _ready() -> void:
 	dialog.confirmed.connect(new_life_requested.emit)
 	UiKit.style_dialog(dialog)
 	_continue.pressed.connect(continue_requested.emit)
+	(_continue.get_node("Margin/Row/Chevron") as CanvasItem).modulate = Palette.primary
 	_prestige.pressed.connect(prestige_requested.emit.bind(PrestigeScreen.TREE))
 	(%SkillTreeButton as Button).pressed.connect(
 			prestige_requested.emit.bind(PrestigeScreen.TREE))
@@ -51,8 +55,23 @@ func _ready() -> void:
 	size_label.add_theme_font_override("font", _vibration.get_theme_font("font"))
 	size_label.add_theme_font_size_override("font_size",
 			_vibration.get_theme_font_size("font_size"))
-	size_label.add_theme_color_override("font_color", Palette.INK)
+	size_label.add_theme_color_override("font_color", Palette.ink)
 	_reduce_motion.toggled.connect(reduce_motion_toggled.emit)
+	var look_label := %AppearanceLabel as Label
+	look_label.add_theme_font_override("font", _vibration.get_theme_font("font"))
+	look_label.add_theme_font_size_override("font_size",
+			_vibration.get_theme_font_size("font_size"))
+	look_label.add_theme_color_override("font_color", Palette.ink)
+	var group := ButtonGroup.new()
+	for i in Settings.APPEARANCE_NAMES.size():
+		var segment := Button.new()
+		segment.theme_type_variation = &"SegmentButton"
+		segment.text = TextFormat.line(Settings.APPEARANCE_NAMES[i])
+		segment.toggle_mode = true
+		segment.button_group = group
+		segment.custom_minimum_size.y = Palette.px(32)
+		segment.toggled.connect(_on_appearance_toggled.bind(i))
+		_appearance.add_child(segment)
 
 
 ## preview: from GameManager.save_preview(); {} hides the Continue card.
@@ -93,6 +112,16 @@ func set_display(text_size: int, reduce_motion: bool) -> void:
 	_reduce_motion.set_pressed_no_signal(reduce_motion)
 
 
+## index: one of the Settings.APPEARANCE_* values.
+func set_appearance(index: int) -> void:
+	(_appearance.get_child(index) as Button).set_pressed_no_signal(true)
+
+
+## Opens the settings card in place of the logo (after the menu is rebuilt in a new look).
+func show_settings() -> void:
+	_settings_button.button_pressed = true
+
+
 # A life in progress would be replaced, so ask first.
 func _on_new_life() -> void:
 	if not _continue.visible:
@@ -102,6 +131,11 @@ func _on_new_life() -> void:
 	dialog.dialog_text = TextFormat.line("Start over? %s's life will be gone for good.") \
 			% _continue_name
 	dialog.popup_centered(Vector2i(Palette.px(330), 0))
+
+
+func _on_appearance_toggled(on: bool, index: int) -> void:
+	if on:
+		appearance_changed.emit(index)
 
 
 func _on_settings_toggled(on: bool) -> void:

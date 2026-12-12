@@ -7,6 +7,11 @@ const DEFAULT_PATH := "user://settings.cfg"
 ## grid) still fits a 720 px wide phone.
 const TEXT_SCALES: Array[float] = [1.0, 1.1, 1.2]
 const TEXT_SIZE_NAMES: Array[String] = ["Default", "Large", "Larger"]
+## Appearance: follow the phone, or always light or dark.
+const APPEARANCE_SYSTEM := 0
+const APPEARANCE_LIGHT := 1
+const APPEARANCE_DARK := 2
+const APPEARANCE_NAMES: Array[String] = ["System", "Light", "Dark"]
 
 static var path := DEFAULT_PATH
 static var vibration := true
@@ -16,6 +21,8 @@ static var time_slots := false
 static var text_size := 0
 ## Skip slides, fades and bar animations.
 static var reduce_motion := false
+## One of the APPEARANCE_* values.
+static var appearance := APPEARANCE_SYSTEM
 
 
 static func load_settings() -> void:
@@ -25,11 +32,14 @@ static func load_settings() -> void:
 		time_slots = false
 		text_size = 0
 		reduce_motion = false
+		appearance = APPEARANCE_SYSTEM
 		return
 	vibration = bool(cfg.get_value("feedback", "vibration", true))
 	time_slots = bool(cfg.get_value("game", "time_slots", false))
 	text_size = clampi(int(cfg.get_value("display", "text_size", 0)), 0, TEXT_SCALES.size() - 1)
 	reduce_motion = bool(cfg.get_value("display", "reduce_motion", false))
+	appearance = clampi(int(cfg.get_value("display", "appearance", APPEARANCE_SYSTEM)),
+			APPEARANCE_SYSTEM, APPEARANCE_DARK)
 
 
 static func save_settings() -> void:
@@ -38,6 +48,7 @@ static func save_settings() -> void:
 	cfg.set_value("game", "time_slots", time_slots)
 	cfg.set_value("display", "text_size", text_size)
 	cfg.set_value("display", "reduce_motion", reduce_motion)
+	cfg.set_value("display", "appearance", appearance)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var err := cfg.save(path)
 	if err != OK:
@@ -57,6 +68,18 @@ static func set_vibration(on: bool) -> void:
 static func set_text_size(index: int) -> void:
 	text_size = clampi(index, 0, TEXT_SCALES.size() - 1)
 	save_settings()
+
+
+static func set_appearance(index: int) -> void:
+	appearance = clampi(index, APPEARANCE_SYSTEM, APPEARANCE_DARK)
+	save_settings()
+
+
+## Whether to draw in dark mode: the setting, or the phone's own mode for System.
+static func is_dark() -> bool:
+	if appearance == APPEARANCE_SYSTEM:
+		return DisplayServer.is_dark_mode_supported() and DisplayServer.is_dark_mode()
+	return appearance == APPEARANCE_DARK
 
 
 static func text_scale() -> float:

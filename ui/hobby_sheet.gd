@@ -4,7 +4,7 @@ extends RefCounted
 ## skill bar with the compete mark, rust warning, Practice and Compete) and a grid of new
 ## hobbies to start. Buttons call on_option with the option id.
 
-## Hobby id -> Palette.TONES group for its icon square.
+## Hobby id -> Palette.tones group for its icon square.
 const TONES := {
 	"guitar": "crime",
 	"piano": "love",
@@ -85,7 +85,7 @@ static func _left_pill(left: int) -> PanelContainer:
 	for i in Hobbies.MAX_PRACTICE:
 		var dot := Panel.new()
 		var box := StyleBoxFlat.new()
-		box.bg_color = Palette.PRIMARY if i < left else Palette.SAGE_LIGHT
+		box.bg_color = Palette.primary if i < left else Color(Palette.primary, 0.3)
 		box.set_corner_radius_all(Palette.px(4))
 		dot.add_theme_stylebox_override("panel", box)
 		dot.custom_minimum_size = Vector2.ONE * Palette.px(8)
@@ -186,7 +186,7 @@ static func _new_tile(hobby: Dictionary, on_option: Callable) -> Button:
 
 
 static func _icon(hobby_id: String, design_size: int, design_icon: int) -> PanelContainer:
-	var tone: Array = Palette.TONES[TONES.get(hobby_id, "fun")]
+	var tone: Array = Palette.tones[TONES.get(hobby_id, "fun")]
 	var square := PanelContainer.new()
 	square.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	square.size_flags_vertical = Control.SIZE_SHRINK_CENTER

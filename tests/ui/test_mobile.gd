@@ -28,6 +28,8 @@ func after_all() -> void:
 	Settings.path = Settings.DEFAULT_PATH
 	Settings.load_settings()
 	TextFormat.currency_symbol = "$"
+	Palette.use(false)
+	get_tree().root.theme = null
 
 
 func test_safe_area_insets_scale_to_viewport() -> void:
@@ -76,6 +78,49 @@ func test_menu_text_size_scales_the_ui() -> void:
 	assert_almost_eq(get_tree().root.content_scale_factor, Settings.TEXT_SCALES[1], 0.001)
 	option.item_selected.emit(0)
 	assert_almost_eq(get_tree().root.content_scale_factor, 1.0, 0.001)
+
+
+func test_appearance_round_trip() -> void:
+	Settings.load_settings()
+	assert_eq(Settings.appearance, Settings.APPEARANCE_SYSTEM, "follows the phone by default")
+	Settings.set_appearance(Settings.APPEARANCE_DARK)
+	Settings.appearance = Settings.APPEARANCE_SYSTEM
+	Settings.load_settings()
+	assert_eq(Settings.appearance, Settings.APPEARANCE_DARK)
+	assert_true(Settings.is_dark())
+	Settings.set_appearance(Settings.APPEARANCE_LIGHT)
+	assert_false(Settings.is_dark())
+
+
+func test_palette_switches_between_light_and_dark() -> void:
+	Palette.use(true)
+	assert_true(Palette.dark)
+	assert_eq(Palette.bg, Color(String(Palette.DARK["bg"])))
+	assert_eq(Palette.tones["fun"][0], Color(String(Palette.DARK["fun_tint"])))
+	assert_eq(Palette.DARK.keys().size(), Palette.LIGHT.keys().size(), "every colour has both")
+	for key: String in Palette.LIGHT:
+		assert_true(Palette.DARK.has(key), key)
+	Palette.use(false)
+	assert_eq(Palette.bg, Color(String(Palette.LIGHT["bg"])))
+
+
+func test_menu_appearance_switches_the_theme() -> void:
+	Settings.load_settings()
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var segments := main.get_child(0).get_node("%AppearanceSegments") as Control
+	assert_eq(segments.get_child_count(), Settings.APPEARANCE_NAMES.size())
+	assert_true((segments.get_child(Settings.APPEARANCE_SYSTEM) as Button).button_pressed)
+	(segments.get_child(Settings.APPEARANCE_DARK) as Button).button_pressed = true
+	assert_eq(Settings.appearance, Settings.APPEARANCE_DARK)
+	assert_true(Palette.dark)
+	assert_eq(get_tree().root.theme.resource_path, "res://ui/theme_dark.tres")
+	var menu := main.get_child(0) as MainMenu
+	assert_true((menu.get_node("%Settings") as Control).visible, "settings stay open")
+	segments = menu.get_node("%AppearanceSegments") as Control
+	assert_true((segments.get_child(Settings.APPEARANCE_DARK) as Button).button_pressed)
+	(segments.get_child(Settings.APPEARANCE_LIGHT) as Button).button_pressed = true
+	assert_false(Palette.dark)
+	assert_eq(get_tree().root.theme.resource_path, "res://ui/theme.tres")
 
 
 func test_menu_vibration_toggle_saves() -> void:

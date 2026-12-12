@@ -22,7 +22,7 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_add_figure(TextFormat.line("Investments"), TextFormat.money(summary.get("investments", 0)))
 	var debt := int(summary.get("debt", 0))
 	_add_figure(TextFormat.line("Debt"), "−" + TextFormat.money(debt) if debt > 0
-			else TextFormat.money(0), Palette.NEGATIVE if debt > 0 else Palette.INK)
+			else TextFormat.money(0), Palette.negative if debt > 0 else Palette.ink)
 	var notes: Array = summary.get("notes", [])
 	_notes.text = " · ".join(notes)
 	_notes.visible = not notes.is_empty()
@@ -53,7 +53,7 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 		_list.add_child(button)
 
 
-func _add_figure(caption: String, value: String, color := Palette.INK) -> void:
+func _add_figure(caption: String, value: String, color := Palette.ink) -> void:
 	var cell := UiKit.vbox(0)
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cell.add_child(UiKit.label(caption, &"Tiny"))
@@ -69,7 +69,7 @@ func _asset_row(row: Dictionary) -> PanelContainer:
 	var content := HBoxContainer.new()
 	content.add_theme_constant_override("separation", Palette.px(12))
 	card.add_child(content)
-	content.add_child(UiKit.tile(row["mark"], 40, &"TintTile", &"TileLabel", Palette.PRIMARY))
+	content.add_child(UiKit.tile(row["mark"], 40, &"TintTile", &"TileLabel", Palette.primary))
 	var text := UiKit.vbox(2)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER

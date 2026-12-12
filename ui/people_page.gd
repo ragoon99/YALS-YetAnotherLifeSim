@@ -77,7 +77,7 @@ func _add_row(r: Relationship) -> void:
 	if alive:
 		text.add_child(UiKit.bar(r.closeness, closeness_bar(r.closeness), 6))
 	else:
-		name_label.add_theme_color_override("font_color", Palette.MUTED)
+		name_label.add_theme_color_override("font_color", Palette.muted)
 	content.add_child(text)
 	row.add_child(button)
 	_list.add_child(row)

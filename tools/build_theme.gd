@@ -1,9 +1,10 @@
 extends SceneTree
-## Builds ui/theme.tres from ui/palette.gd and the fonts in assets/fonts.
-## Run after changing the palette: godot --headless --path . -s tools/build_theme.gd
+## Builds ui/theme.tres (light) and ui/theme_dark.tres from ui/palette.gd and the fonts in
+## assets/fonts. Run after changing the palette:
+## godot --headless --path . -s tools/build_theme.gd
 ## Sizes are the design's CSS px (390 px wide phone) scaled to the 720 px viewport by px().
 
-const OUT_PATH := "res://ui/theme.tres"
+const OUT_PATHS := {false: "res://ui/theme.tres", true: "res://ui/theme_dark.tres"}
 const HEADING_FONT := "res://assets/fonts/Nunito.ttf"
 const BODY_FONT := "res://assets/fonts/NunitoSans.ttf"
 ## OpenType "wght" axis tag as an int.
@@ -13,12 +14,16 @@ const STATES: Array[String] = ["normal", "hover", "pressed", "hover_pressed", "d
 
 
 func _init() -> void:
-	var err := ResourceSaver.save(build(), OUT_PATH)
-	if err != OK:
-		push_error("build_theme: could not save %s (%s)" % [OUT_PATH, error_string(err)])
-		quit(1)
-		return
-	print("build_theme: wrote ", OUT_PATH)
+	for dark: bool in OUT_PATHS:
+		Palette.use(dark)
+		var path: String = OUT_PATHS[dark]
+		var err := ResourceSaver.save(build(), path)
+		if err != OK:
+			push_error("build_theme: could not save %s (%s)" % [path, error_string(err)])
+			quit(1)
+			return
+		print("build_theme: wrote ", path)
+	Palette.use(false)
 	quit()
 
 
@@ -45,63 +50,67 @@ static func build() -> Theme:
 
 
 static func _labels(t: Theme, f: Dictionary) -> void:
-	t.set_color("font_color", "Label", Palette.INK)
-	t.set_color("default_color", "RichTextLabel", Palette.INK)
+	t.set_color("font_color", "Label", Palette.ink)
+	t.set_color("default_color", "RichTextLabel", Palette.ink)
 	var specs := [
 		# name, font, design px, colour
-		["Display", "display", 96, Palette.SURFACE],
-		["BigNumber", "heading", 36, Palette.INK],
-		["Title", "heading", 26, Palette.INK],
-		["Heading", "heading", 22, Palette.INK],
-		["HeadingOnDark", "heading", 22, Palette.SURFACE],
-		["Subheading", "heading", 20, Palette.INK],
-		["SubheadingOnDark", "heading", 20, Palette.SURFACE],
-		["Money", "heading", 18, Palette.INK],
-		["MoneyOnDark", "heading", 18, Palette.SURFACE],
+		["Display", "display", 96, Palette.ON_DARK],
+		["BigNumber", "heading", 36, Palette.ink],
+		["Title", "heading", 26, Palette.ink],
+		["Heading", "heading", 22, Palette.ink],
+		["HeadingOnDark", "heading", 22, Palette.ON_DARK],
+		["Subheading", "heading", 20, Palette.ink],
+		["SubheadingOnDark", "heading", 20, Palette.ON_DARK],
+		["Money", "heading", 18, Palette.ink],
+		["MoneyOnDark", "heading", 18, Palette.ON_DARK],
 		["Gold", "heading", 20, Palette.GOLD],
-		["AgeLabel", "heading", 14, Palette.PRIMARY],
-		["AvatarLabel", "heading", 20, Palette.SURFACE],
+		["AgeLabel", "heading", 14, Palette.primary],
+		["AvatarLabel", "heading", 20, Palette.surface],
 		["TileLabel", "heading", 14, Palette.DARK_SURFACE_ALT],
-		["Question", "heading", 24, Palette.INK],
+		["Question", "heading", 24, Palette.ink],
 		["Kicker", "kicker", 13, Palette.SAGE_LIGHT],
 		["TaglineOnSage", "body", 16, Palette.SAGE_PALE],
-		["Body", "body", 14, Palette.INK],
-		["BodyOnDark", "body", 15, Palette.TRACK],
+		["Body", "body", 14, Palette.ink],
+		["BodyOnDark", "body", 15, Palette.track],
 		["SheetText", "body", 15, Palette.DARK_SURFACE_ALT],
-		["RowTitle", "semi", 15, Palette.INK],
-		["RowTitleOnDark", "bold", 14, Palette.SURFACE],
-		["Strong", "bold", 14, Palette.INK],
-		["StatLabel", "semi", 12, Palette.INK],
-		["StatLabelOnDark", "body", 12, Palette.SURFACE],
-		["Caption", "body", 13, Palette.MUTED],
+		["RowTitle", "semi", 15, Palette.ink],
+		["RowTitleOnDark", "bold", 14, Palette.ON_DARK],
+		["Strong", "bold", 14, Palette.ink],
+		["StatLabel", "semi", 12, Palette.ink],
+		["StatLabelOnDark", "body", 12, Palette.ON_DARK],
+		["StatLabelMuted", "semi", 12, Palette.muted],
+		["StatLabelLove", "semi", 12, Palette.tones["love"][1]],
+		["TileLabelLove", "heading", 14, Palette.tones["love"][1]],
+		["ChipLabelBlue", "semi", 12, Palette.tones["fame"][1]],
+		["Caption", "body", 13, Palette.muted],
 		["CaptionOnDark", "body", 14, Palette.DARK_MUTED],
-		["Small", "body", 12, Palette.MUTED],
+		["Small", "body", 12, Palette.muted],
 		["SmallOnDark", "body", 12, Palette.DARK_MUTED],
-		["Tiny", "body", 11, Palette.MUTED],
+		["Tiny", "body", 11, Palette.muted],
 		["TinyOnDark", "body", 11, Palette.DARK_MUTED],
-		["SectionLabel", "over", 12, Palette.MUTED],
+		["SectionLabel", "over", 12, Palette.muted],
 		["SectionLabelOnDark", "over", 12, Palette.DARK_MUTED],
-		["LinkLabel", "semi", 13, Palette.PRIMARY],
+		["LinkLabel", "semi", 13, Palette.primary],
 		["GoldChip", "bold", 14, Palette.GOLD],
-		["ChipLabel", "semi", 12, Palette.MUTED],
-		["NavTab", "semi", 11, Palette.MUTED],
-		["NavTabActive", "bold", 11, Palette.INK],
-		["ChipPositiveText", "bold", 13, Palette.POSITIVE],
-		["ChipNegativeText", "bold", 13, Palette.NEGATIVE],
-		["ChipNeutralText", "bold", 13, Palette.MUTED],
-		["LevelBeginnerText", "bold", 11, Palette.MUTED],
-		["LevelSkilledText", "bold", 11, Palette.POSITIVE],
-		["LevelExpertText", "bold", 11, Palette.GOLD_TEXT],
-		["CardTitle", "heading", 17, Palette.INK],
-		["Warning", "bold", 12, Palette.NEGATIVE],
+		["ChipLabel", "semi", 12, Palette.muted],
+		["NavTab", "semi", 11, Palette.muted],
+		["NavTabActive", "bold", 11, Palette.ink],
+		["ChipPositiveText", "bold", 13, Palette.positive],
+		["ChipNegativeText", "bold", 13, Palette.negative],
+		["ChipNeutralText", "bold", 13, Palette.muted],
+		["LevelBeginnerText", "bold", 11, Palette.muted],
+		["LevelSkilledText", "bold", 11, Palette.positive],
+		["LevelExpertText", "bold", 11, Palette.gold_text],
+		["CardTitle", "heading", 17, Palette.ink],
+		["Warning", "bold", 12, Palette.negative],
 		["BadgeLabel", "bold", 13, Palette.DARK_SURFACE_ALT],
-		["NameOnDark", "heading", 34, Palette.SURFACE],
-		["StatValueOnDark", "heading", 24, Palette.SURFACE],
+		["NameOnDark", "heading", 34, Palette.ON_DARK],
+		["StatValueOnDark", "heading", 24, Palette.ON_DARK],
 		["KickerOnDark", "over", 12, Palette.DARK_FAINT],
-		["ChipLabelOnDark", "semi", 12, Palette.SURFACE],
+		["ChipLabelOnDark", "semi", 12, Palette.ON_DARK],
 		["TierLabel", "bold", 11, Palette.DARK_BG],
-		["NodeName", "bold", 13, Palette.SURFACE],
-		["LabelOnDark", "body", 14, Palette.SURFACE],
+		["NodeName", "bold", 13, Palette.ON_DARK],
+		["LabelOnDark", "body", 14, Palette.ON_DARK],
 	]
 	for s: Array in specs:
 		_label_variation(t, s[0], f[s[1]] as Font, Palette.px(s[2]), s[3] as Color)
@@ -121,9 +130,9 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		_label_variation(t, name, null, Palette.px(12), Palette.DARK_MUTED)
 		t.set_stylebox("normal", name, _box(Palette.DARK_SURFACE, 14, 14, 12))
 		t.set_constant("line_spacing", name, Palette.px(2))
-	t.set_color("font_color", "DarkRow", Palette.SURFACE)
+	t.set_color("font_color", "DarkRow", Palette.ON_DARK)
 	_label_variation(t, "Feedback", null, Palette.px(14), Palette.DARK_SURFACE_ALT)
-	t.set_stylebox("normal", "Feedback", _box(Palette.SURFACE, 12, 14, 12))
+	t.set_stylebox("normal", "Feedback", _box(Palette.surface, 12, 14, 12))
 	t.set_constant("line_spacing", "Feedback", Palette.px(2))
 
 
@@ -140,9 +149,9 @@ static func _feed_lines(t: Theme) -> void:
 	}
 	for name: String in looks:
 		var l: Array = looks[name]
-		_label_variation(t, name, null, Palette.px(14), Palette.INK)
+		_label_variation(t, name, null, Palette.px(14), Palette.ink)
 		t.set_constant("line_spacing", name, Palette.px(1))
-		var box := _box(Palette.SURFACE, 14, pad_x, 0)
+		var box := _box(Palette.surface, 14, pad_x, 0)
 		box.content_margin_top = Palette.px(l[0])
 		box.content_margin_bottom = Palette.px(l[1])
 		var r := Palette.px(14)
@@ -158,8 +167,8 @@ static func _feed_lines(t: Theme) -> void:
 
 # Date chat: their lines on white (bottom-left corner squared), mine on sage.
 static func _bubbles(t: Theme) -> void:
-	for spec: Array in [["BubbleThem", Palette.SURFACE, Palette.INK, true],
-			["BubbleMe", Palette.PRIMARY, Palette.SURFACE, false]]:
+	for spec: Array in [["BubbleThem", Palette.surface, Palette.ink, true],
+			["BubbleMe", Palette.primary, Palette.surface, false]]:
 		_label_variation(t, spec[0], null, Palette.px(14), spec[2] as Color)
 		t.set_constant("line_spacing", spec[0], Palette.px(1))
 		var box := _box(spec[1] as Color, 18, 14, 10)
@@ -168,134 +177,145 @@ static func _bubbles(t: Theme) -> void:
 		else:
 			box.corner_radius_bottom_right = Palette.px(4)
 		t.set_stylebox("normal", spec[0], box)
-	_label_variation(t, "ChatNote", null, Palette.px(11), Palette.MUTED)
+	_label_variation(t, "ChatNote", null, Palette.px(11), Palette.muted)
 
 
 static func _buttons(t: Theme, f: Dictionary) -> void:
 	for type: String in ["Button", "OptionButton", "MenuButton"]:
-		_button_styles(t, type, Palette.BUTTON, Palette.BUTTON_HOVER, Palette.TRACK, 14, 14, 10)
-		_button_colors(t, type, Palette.INK)
+		_button_styles(t, type, Palette.button, Palette.button_hover, Palette.track, 14, 14, 10)
+		_button_colors(t, type, Palette.ink)
 		t.set_font("font", type, f["semi"] as Font)
 		t.set_font_size("font_size", type, Palette.px(15))
 	t.set_constant("h_separation", "Button", Palette.px(12))
 	var heading := f["heading"] as Font
 	var semi := f["semi"] as Font
 
-	_button_variation(t, "PrimaryButton", Palette.PRIMARY, Palette.PRIMARY_PRESSED,
-			Palette.PRIMARY_PRESSED, Palette.SURFACE, 14)
+	_button_variation(t, "PrimaryButton", Palette.primary, Palette.primary_pressed,
+			Palette.primary_pressed, Palette.surface, 14)
 	_font_for(t, "PrimaryButton", heading, 16)
-	t.set_stylebox("disabled", "PrimaryButton", _box(Palette.TRACK, 14, 14, 10))
-	t.set_color("font_disabled_color", "PrimaryButton", Palette.MUTED)
-	_button_variation(t, "AccentButton", Palette.ACCENT, Palette.ACCENT_PRESSED,
-			Palette.ACCENT_PRESSED, Palette.SURFACE, 16)
+	t.set_stylebox("disabled", "PrimaryButton", _box(Palette.track, 14, 14, 10))
+	t.set_color("font_disabled_color", "PrimaryButton", Palette.muted)
+	_button_variation(t, "AccentButton", Palette.accent, Palette.accent_pressed,
+			Palette.accent_pressed, Palette.surface, 16)
 	_font_for(t, "AccentButton", heading, 17)
 	t.set_stylebox("disabled", "AccentButton", _box(Palette.DARK_SURFACE_ALT, 16, 14, 10))
 	t.set_color("font_disabled_color", "AccentButton", Palette.DARK_MUTED)
 	_age_up(t, heading)
 	# Actions on a hobby card: sage Practice, honey Compete; both go flat grey when used up.
-	_button_variation(t, "CardAction", Palette.PRIMARY, Palette.PRIMARY_PRESSED,
-			Palette.PRIMARY_PRESSED, Palette.SURFACE, 12, 10, 8)
-	_button_variation(t, "CompeteButton", Color("#F6ECD9"), Color("#EDDDBE"),
-			Color("#EDDDBE"), Color("#8A6528"), 12, 10, 8)
+	_button_variation(t, "CardAction", Palette.primary, Palette.primary_pressed,
+			Palette.primary_pressed, Palette.surface, 12, 10, 8)
+	_button_variation(t, "CompeteButton", Palette.honey_tint, Palette.honey_pressed,
+			Palette.honey_pressed, Palette.honey_text, 12, 10, 8)
 	for action: String in ["CardAction", "CompeteButton"]:
 		_font_for(t, action, f["bold"] as Font, 14)
-		t.set_stylebox("disabled", action, _box(Palette.BG, 12, 10, 8))
-		t.set_color("font_disabled_color", action, Palette.DARK_FAINT)
+		t.set_stylebox("disabled", action, _box(Palette.bg, 12, 10, 8))
+		t.set_color("font_disabled_color", action, Palette.faint)
 	# Inline text action: no fill, sage text.
-	_flat_button(t, "TextButton", Palette.PRIMARY, Palette.PRIMARY_PRESSED)
+	_flat_button(t, "TextButton", Palette.primary, Palette.primary_pressed)
 	_font_for(t, "TextButton", semi, 13)
 	# Back chevron in page headers.
-	_flat_button(t, "IconButton", Palette.INK, Palette.PRIMARY)
-	_flat_button(t, "IconButtonOnDark", Palette.SURFACE, Palette.GOLD)
+	_flat_button(t, "IconButton", Palette.ink, Palette.primary)
+	_flat_button(t, "IconButtonOnDark", Palette.ON_DARK, Palette.GOLD)
 	# Bottom nav item on the Life screen: icon over a small label.
-	_flat_button(t, "NavButton", Palette.MUTED, Palette.INK)
+	_flat_button(t, "NavButton", Palette.muted, Palette.ink)
 	_font_for(t, "NavButton", semi, 11)
 	t.set_constant("h_separation", "NavButton", Palette.px(4))
-	_button_variation(t, "ChoiceButton", Palette.SURFACE_ALT, Palette.BUTTON,
-			Palette.PRIMARY_TINT, Palette.INK, 14, 14, 14)
-	_button_variation(t, "CardButton", Palette.SURFACE, Palette.BUTTON,
-			Palette.PRIMARY_TINT, Palette.INK, 14, 14, 12)
+	_button_variation(t, "ChoiceButton", Palette.surface_alt, Palette.button,
+			Palette.primary_tint, Palette.ink, 14, 14, 14)
+	_button_variation(t, "CardButton", Palette.surface, Palette.button,
+			Palette.primary_tint, Palette.ink, 14, 14, 12)
 	t.set_constant("h_separation", "CardButton", Palette.px(12))
 	# Row inside a list card: no fill; the left padding leaves room for the tinted icon square.
 	_button_variation(t, "RowButton", Color.TRANSPARENT, Color.TRANSPARENT,
-			Palette.PRIMARY_TINT, Palette.INK, 14, 14, 10)
+			Palette.primary_tint, Palette.ink, 14, 14, 10)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		(t.get_stylebox(state, "RowButton") as StyleBoxFlat).content_margin_left = Palette.px(62)
 	_font_for(t, "RowButton", semi, 15)
 	for key: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color",
 			"icon_hover_pressed_color", "icon_focus_color"]:
-		t.set_color(key, "RowButton", Palette.CHEVRON)
+		t.set_color(key, "RowButton", Palette.faint)
 	t.set_constant("icon_max_width", "RowButton", Palette.px(16))
 	# Small action on a light card (person actions, exam hint).
-	_button_variation(t, "SoftButton", Palette.BG, Palette.BUTTON, Palette.TRACK, Palette.INK, 12)
+	_button_variation(t, "SoftButton", Palette.bg, Palette.button, Palette.track, Palette.ink, 12)
 	_font_for(t, "SoftButton", semi, 13)
 	_button_variation(t, "DarkButton", Palette.DARK_SURFACE, Palette.DARK_SURFACE_ALT,
-			Palette.DARK_SURFACE_ALT, Palette.SURFACE, 16)
+			Palette.DARK_SURFACE_ALT, Palette.ON_DARK, 16)
 	_font_for(t, "DarkButton", semi, 15)
 	_button_variation(t, "DarkSmallButton", Palette.DARK_SURFACE_ALT, Palette.DARK_SURFACE,
-			Palette.DARK_SURFACE, Palette.SURFACE, 12)
+			Palette.DARK_SURFACE, Palette.ON_DARK, 12)
 	_font_for(t, "DarkSmallButton", semi, 13)
-	_button_variation(t, "LightSmallButton", Palette.SURFACE, Palette.SURFACE_ALT,
-			Palette.BUTTON, Palette.INK, 12)
+	_button_variation(t, "LightSmallButton", Palette.surface, Palette.surface_alt,
+			Palette.button, Palette.ink, 12)
 	_font_for(t, "LightSmallButton", semi, 13)
 	# Selectable tile (birth country): sage tint when picked.
-	_button_variation(t, "SelectCard", Palette.SURFACE, Palette.SURFACE, Palette.PRIMARY_TINT,
-			Palette.INK, 12, 12, 8)
+	_button_variation(t, "SelectCard", Palette.surface, Palette.surface, Palette.primary_tint,
+			Palette.ink, 12, 12, 8)
 	# Small sage-tinted action (Randomize).
-	_button_variation(t, "TintSmallButton", Palette.PRIMARY_TINT, Palette.PRIMARY_TINT,
-			Palette.SAGE_LIGHT, Palette.PRIMARY, 10, 12, 0)
+	_button_variation(t, "TintSmallButton", Palette.primary_tint, Palette.primary_tint,
+			Palette.track if Palette.dark else Palette.SAGE_LIGHT, Palette.primary, 10, 12, 0)
 	_font_for(t, "TintSmallButton", semi, 13)
 	# Dropdown that looks like a text field.
-	_button_variation(t, "FieldButton", Palette.SURFACE, Palette.SURFACE, Palette.SURFACE_ALT,
-			Palette.INK, 12, 12, 0)
+	_button_variation(t, "FieldButton", Palette.surface, Palette.surface, Palette.surface_alt,
+			Palette.ink, 12, 12, 0)
 	t.set_type_variation("FieldButton", "OptionButton")
 	_font_for(t, "FieldButton", f["body"] as Font, 15)
 	_button_variation(t, "PadButton", Palette.DARK_SURFACE_ALT, Palette.DARK_SURFACE_ALT,
-			Palette.DARK_SURFACE, Palette.SURFACE, 14, 14, 0)
+			Palette.DARK_SURFACE, Palette.ON_DARK, 14, 14, 0)
 	_font_for(t, "PadButton", semi, 14)
-	_button_variation(t, "HintButton", Palette.BG, Palette.BG, Palette.BUTTON, Palette.INK,
+	_button_variation(t, "HintButton", Palette.bg, Palette.bg, Palette.button, Palette.ink,
 			14, 18, 0)
 	_font_for(t, "HintButton", semi, 15)
 	# Translucent buttons on the sage menu.
 	var ghost := Color(1, 1, 1, 0.24)
 	var soft := Color(1, 1, 1, 0.14)
 	_button_variation(t, "GhostButton", ghost, Color(1, 1, 1, 0.32), Color(1, 1, 1, 0.32),
-			Palette.SURFACE, 18)
+			Palette.ON_DARK, 18)
 	_font_for(t, "GhostButton", heading, 17)
-	_button_variation(t, "ContinueCard", Palette.SURFACE, Palette.SURFACE, Palette.PRIMARY_TINT,
-			Palette.INK, 18, 16, 14)
-	_button_variation(t, "GhostSoftButton", soft, ghost, ghost, Palette.SURFACE, 14)
+	_button_variation(t, "ContinueCard", Palette.surface, Palette.surface, Palette.primary_tint,
+			Palette.ink, 18, 16, 14)
+	_button_variation(t, "GhostSoftButton", soft, ghost, ghost, Palette.ON_DARK, 14)
 	_font_for(t, "GhostSoftButton", semi, 14)
-	_button_variation(t, "GhostPill", soft, ghost, ghost, Palette.SURFACE, PILL, 14, 0)
+	_button_variation(t, "GhostPill", soft, ghost, ghost, Palette.ON_DARK, PILL, 14, 0)
 	_font_for(t, "GhostPill", f["bold"] as Font, 14)
 	# Floating "Latest" pill: jumps the feed back to the newest year.
-	_button_variation(t, "LatestPill", Palette.SURFACE, Palette.SURFACE, Palette.SURFACE_ALT,
-			Palette.PRIMARY, PILL, 14, 7)
+	_button_variation(t, "LatestPill", Palette.surface, Palette.surface, Palette.surface_alt,
+			Palette.primary, PILL, 14, 7)
 	_font_for(t, "LatestPill", f["bold"] as Font, 13)
 	for state: String in STATES:
 		(t.get_stylebox(state, "LatestPill") as StyleBoxFlat).shadow_color = Color(0, 0, 0, 0.14)
 		(t.get_stylebox(state, "LatestPill") as StyleBoxFlat).shadow_size = Palette.px(8)
 	# Floating "Repeat: …" pill over the feed.
-	_button_variation(t, "RepeatPill", Palette.INK, Palette.INK, Palette.DARK_SURFACE_ALT,
-			Palette.SURFACE, PILL, 16, 9)
+	_button_variation(t, "RepeatPill", Palette.ink, Palette.ink, Palette.DARK_SURFACE_ALT,
+			Palette.surface, PILL, 16, 9)
 	_font_for(t, "RepeatPill", f["bold"] as Font, 14)
 	for state: String in STATES:
 		(t.get_stylebox(state, "RepeatPill") as StyleBoxFlat).shadow_color = Color(0, 0, 0, 0.18)
 		(t.get_stylebox(state, "RepeatPill") as StyleBoxFlat).shadow_size = Palette.px(8)
 	# Chips (prestige tabs, branch names): sage when selected.
 	_button_variation(t, "ChipDark", Palette.DARK_SURFACE, Palette.DARK_SURFACE,
-			Palette.PRIMARY, Palette.SURFACE, PILL, 14, 0)
+			Palette.SAGE, Palette.ON_DARK, PILL, 14, 0)
 	_font_for(t, "ChipDark", semi, 13)
+	# Segmented choice (Appearance): the picked segment is a raised card on the track.
+	_button_variation(t, "SegmentButton", Color.TRANSPARENT, Color.TRANSPARENT,
+			Palette.surface, Palette.muted, 9, 11, 0)
+	for state: String in ["pressed", "hover_pressed"]:
+		var raised := t.get_stylebox(state, "SegmentButton") as StyleBoxFlat
+		raised.shadow_color = Color(0, 0, 0, 0.18)
+		raised.shadow_size = Palette.px(2)
+	t.set_color("font_pressed_color", "SegmentButton", Palette.ink)
+	t.set_color("font_hover_pressed_color", "SegmentButton", Palette.ink)
+	_font_for(t, "SegmentButton", f["bold"] as Font, 13)
 	_minigame_buttons(t, f)
 
-	t.set_icon("checked", "CheckButton", load("res://assets/icons/toggle_on.svg") as Texture2D)
-	t.set_icon("unchecked", "CheckButton", load("res://assets/icons/toggle_off.svg") as Texture2D)
-	t.set_icon("checked_disabled", "CheckButton",
-			load("res://assets/icons/toggle_on.svg") as Texture2D)
-	t.set_icon("unchecked_disabled", "CheckButton",
-			load("res://assets/icons/toggle_off.svg") as Texture2D)
+	var suffix := "_dark" if Palette.dark else ""
+	var toggle_on := load("res://assets/icons/toggle_on%s.svg" % suffix) as Texture2D
+	var toggle_off := load("res://assets/icons/toggle_off%s.svg" % suffix) as Texture2D
+	t.set_icon("checked", "CheckButton", toggle_on)
+	t.set_icon("unchecked", "CheckButton", toggle_off)
+	t.set_icon("checked_disabled", "CheckButton", toggle_on)
+	t.set_icon("unchecked_disabled", "CheckButton", toggle_off)
 	for type: String in ["CheckBox", "CheckButton"]:
-		_button_colors(t, type, Palette.INK)
+		_button_colors(t, type, Palette.ink)
 		t.set_font("font", type, semi)
 		t.set_font_size("font_size", type, Palette.px(14))
 		var empty := StyleBoxEmpty.new()
@@ -306,73 +326,74 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 # 84 px terracotta circle with a 5 px ring in the page colour, raised over the nav bar.
 static func _age_up(t: Theme, heading: Font) -> void:
 	t.set_type_variation("AgeUpButton", "Button")
-	for spec: Array in [["normal", Palette.ACCENT], ["hover", Palette.ACCENT],
-			["pressed", Palette.ACCENT_PRESSED], ["hover_pressed", Palette.ACCENT_PRESSED],
-			["disabled", Palette.TRACK], ["focus", Color.TRANSPARENT]]:
+	for spec: Array in [["normal", Palette.accent], ["hover", Palette.accent],
+			["pressed", Palette.accent_pressed], ["hover_pressed", Palette.accent_pressed],
+			["disabled", Palette.track], ["focus", Color.TRANSPARENT]]:
 		var box := _box(spec[1] as Color, 40, 0, 0)
 		# Room above the label for the arrow (a child of the button, see life_screen.tscn).
 		box.content_margin_top = Palette.px(24)
 		box.set_border_width_all(Palette.px(5))
-		box.border_color = Palette.BG
+		box.border_color = Palette.bg
 		# Floats over the feed: a soft shadow below, as in the design.
-		box.shadow_color = Color(Palette.INK, 0.22)
+		box.shadow_color = Color(0, 0, 0, 0.5) if Palette.dark else Color(Palette.ink, 0.22)
 		box.shadow_size = Palette.px(10)
 		box.shadow_offset = Vector2(0, Palette.px(4))
 		if spec[0] == "focus":
 			box.draw_center = false
-			box.border_color = Palette.PRIMARY
+			box.border_color = Palette.primary
 			box.shadow_size = 0
 		t.set_stylebox(spec[0], "AgeUpButton", box)
-	_button_colors(t, "AgeUpButton", Palette.SURFACE)
+	_button_colors(t, "AgeUpButton", Palette.surface)
 	_font_for(t, "AgeUpButton", heading, 14)
 	t.set_constant("h_separation", "AgeUpButton", Palette.px(2))
 
 
 static func _panels(t: Theme) -> void:
-	t.set_stylebox("panel", "PanelContainer", _box(Palette.SURFACE, 14, 14, 14))
-	t.set_stylebox("panel", "Panel", _box(Palette.BG, 0, 0, 0))
+	t.set_stylebox("panel", "PanelContainer", _box(Palette.surface, 14, 14, 14))
+	t.set_stylebox("panel", "Panel", _box(Palette.bg, 0, 0, 0))
 	var specs := [
 		# name, colour, radius, pad x, pad y
-		["Screen", Palette.BG, 0, 0, 0],
-		["PageScreen", Palette.BG, 0, 0, 0],
+		["Screen", Palette.bg, 0, 0, 0],
+		["PageScreen", Palette.bg, 0, 0, 0],
 		["DarkFill", Palette.DARK_BG, 0, 0, 0],
-		["MenuScreen", Palette.PRIMARY, 0, 24, 30],
+		["MenuScreen", Palette.menu_bg, 0, 24, 30],
 		["DarkScreen", Palette.DARK_BG, 0, 20, 28],
-		["Card", Palette.SURFACE, 18, 18, 18],
+		["Card", Palette.surface, 18, 18, 18],
 		["DarkCard", Palette.DARK_BG, 18, 18, 18],
 		["DarkTile", Palette.DARK_SURFACE, 16, 14, 14],
-		["TintCard", Palette.PRIMARY_TINT, 14, 14, 14],
-		["SoftCard", Palette.SURFACE_ALT, 12, 10, 10],
-		["ListCard", Palette.SURFACE, 14, 0, 0],
-		["Pill", Palette.PRIMARY_TINT, PILL, 10, 4],
-		["PillMuted", Palette.BG, PILL, 10, 6],
+		["TintCard", Palette.primary_tint, 14, 14, 14],
+		["SoftCard", Palette.surface_alt, 12, 10, 10],
+		["ListCard", Palette.surface, 14, 0, 0],
+		["Pill", Palette.primary_tint, PILL, 10, 4],
+		["PillMuted", Palette.bg, PILL, 10, 6],
 		["PillOnDark", Palette.DARK_SURFACE, PILL, 10, 5],
 		["PillDark", Palette.DARK_SURFACE_ALT, PILL, 12, 0],
 		["StatTile", Palette.DARK_SURFACE, 14, 10, 12],
-		["ChipBlue", Color("#E3EAF2"), PILL, 10, 4],
-		["WhiteScreen", Palette.SURFACE, 0, 0, 0],
+		["ChipBlue", Palette.tones["fame"][0], PILL, 10, 4],
+		["WhiteScreen", Palette.surface, 0, 0, 0],
 		["PrisonScreen", Color("#3E3732"), 0, 20, 12],
 		["PrisonScreenFlush", Color("#3E3732"), 0, 0, 0],
 		["StatTileWide", Palette.DARK_SURFACE, 14, 14, 14],
-		["AvatarLove", Color("#F6E3E6"), PILL, 0, 0],
-		["ChipLight", Palette.SURFACE, PILL, 10, 4],
-		["GenerationCard", Palette.SURFACE, 16, 12, 12],
-		["Avatar", Palette.PRIMARY, 16, 0, 0],
-		["AvatarSmall", Palette.PRIMARY, 12, 0, 0],
-		["AvatarMenu", Palette.PRIMARY, 14, 0, 0],
-		["Tile", Palette.BG, 12, 0, 0],
-		["TintTile", Palette.PRIMARY_TINT, 12, 0, 0],
-		["Badge", Palette.PRIMARY_TINT, 12, 0, 0],
-		["BadgeMuted", Palette.TRACK, 12, 0, 0],
-		["NavBar", Palette.SURFACE, 0, 6, 0],
-		["NavPill", Palette.PRIMARY_TINT, PILL, 0, 0],
-		["ChipPositive", Palette.SUCCESS_TINT, 8, 10, 4],
-		["ChipNegative", Palette.DANGER_TINT, 8, 10, 4],
-		["ChipNeutral", Palette.BG, 8, 10, 4],
-		["LevelBeginner", Palette.TRACK, 6, 8, 2],
-		["LevelSkilled", Palette.SUCCESS_TINT, 6, 8, 2],
-		["LevelExpert", Palette.GOLD, 6, 8, 2],
-		["HobbyCard", Palette.SURFACE_ALT, 18, 14, 14],
+		["AvatarLove", Palette.tones["love"][0], PILL, 0, 0],
+		["ChipLight", Palette.surface, PILL, 10, 4],
+		["GenerationCard", Palette.surface, 16, 12, 12],
+		["Avatar", Palette.primary, 16, 0, 0],
+		["AvatarSmall", Palette.primary, 12, 0, 0],
+		["AvatarMenu", Palette.primary, 14, 0, 0],
+		["Tile", Palette.bg, 12, 0, 0],
+		["TintTile", Palette.primary_tint, 12, 0, 0],
+		["Badge", Palette.primary_tint, 12, 0, 0],
+		["BadgeMuted", Palette.track, 12, 0, 0],
+		["NavBar", Palette.surface, 0, 6, 0],
+		["NavPill", Palette.primary_tint, PILL, 0, 0],
+		["ChipPositive", Palette.success_tint, 8, 10, 4],
+		["ChipNegative", Palette.danger_tint, 8, 10, 4],
+		["ChipNeutral", Palette.bg, 8, 10, 4],
+		["LevelBeginner", Palette.track, 6, 8, 2],
+		["LevelSkilled", Palette.success_tint, 6, 8, 2],
+		["LevelExpert", Palette.gold_tint, 6, 8, 2],
+		["HobbyCard", Palette.surface_alt, 18, 14, 14],
+		["SegmentBar", Palette.track, 12, 3, 3],
 		["GridFrame", Palette.DARK_SURFACE_ALT, 12, 3, 3],
 	]
 	for s: Array in specs:
@@ -381,53 +402,53 @@ static func _panels(t: Theme) -> void:
 	nav.content_margin_top = Palette.px(6)
 	nav.content_margin_bottom = Palette.px(14)
 	nav.border_width_top = 1
-	nav.border_color = Palette.TRACK
+	nav.border_color = Palette.track
 	# Life header: 20 px sides and top, 14 px below.
-	var header := _box(Palette.SURFACE, 0, 20, 20)
+	var header := _box(Palette.surface, 0, 20, 20)
 	header.content_margin_bottom = Palette.px(14)
 	_panel_variation(t, "HeaderBar", header)
 	# Page header: back chevron hugs the left edge.
-	var page := _box(Palette.SURFACE, 0, 20, 12)
+	var page := _box(Palette.surface, 0, 20, 12)
 	page.content_margin_left = Palette.px(8)
 	_panel_variation(t, "PageHeader", page)
 	# Section header in the Life screen (no back chevron: the tab bar and swipes go back).
-	var section := _box(Palette.SURFACE, 0, 20, 18)
+	var section := _box(Palette.surface, 0, 20, 18)
 	section.content_margin_bottom = Palette.px(14)
 	_panel_variation(t, "SectionHeader", section)
 	var dark_page := page.duplicate() as StyleBoxFlat
 	dark_page.bg_color = Palette.DARK_BG
 	_panel_variation(t, "PageHeaderOnDark", dark_page)
 	# Bottom action bar (exam, new life): white strip.
-	var bar := _box(Palette.SURFACE, 0, 20, 12)
+	var bar := _box(Palette.surface, 0, 20, 12)
 	bar.content_margin_bottom = Palette.px(24)
 	_panel_variation(t, "BottomBar", bar)
-	var quiz := _box(Palette.SURFACE, 0, 20, 12)
+	var quiz := _box(Palette.surface, 0, 20, 12)
 	quiz.content_margin_bottom = Palette.px(14)
 	_panel_variation(t, "QuizHeader", quiz)
-	var sheet := _box(Palette.SURFACE, 0, 20, 12)
+	var sheet := _box(Palette.surface, 0, 20, 12)
 	sheet.content_margin_bottom = Palette.px(28)
 	sheet.corner_radius_top_left = Palette.px(24)
 	sheet.corner_radius_top_right = Palette.px(24)
 	_panel_variation(t, "Sheet", sheet)
 	t.set_type_variation("ChatArea", "ScrollContainer")
-	t.set_stylebox("panel", "ChatArea", _box(Palette.BG, 0, 16, 16))
+	t.set_stylebox("panel", "ChatArea", _box(Palette.bg, 0, 16, 16))
 	var toast := _box(Palette.DARK_BG, PILL, 16, 10)
 	toast.bg_color.a = 0.94
 	_panel_variation(t, "Toast", toast)
 
 
 static func _bars(t: Theme) -> void:
-	t.set_stylebox("background", "ProgressBar", _box(Palette.TRACK, 4, 0, 0))
-	t.set_stylebox("fill", "ProgressBar", _box(Palette.ATTRIBUTE, 4, 0, 0))
-	t.set_color("font_color", "ProgressBar", Palette.INK)
-	var fills := Palette.STAT_COLORS.duplicate()
-	fills["high"] = Palette.PRIMARY
-	fills["interest"] = Palette.LOOKS
+	t.set_stylebox("background", "ProgressBar", _box(Palette.track, 4, 0, 0))
+	t.set_stylebox("fill", "ProgressBar", _box(Palette.attribute, 4, 0, 0))
+	t.set_color("font_color", "ProgressBar", Palette.ink)
+	var fills := Palette.stat_colors.duplicate()
+	fills["high"] = Palette.primary
+	fills["interest"] = Palette.looks
 	for key: String in fills:
 		var name := "StatBar_" + key
 		t.set_type_variation(name, "ProgressBar")
 		t.set_stylebox("fill", name, _box(fills[key] as Color, 4, 0, 0))
-	t.set_stylebox("background", "StatBar_interest", _box(Color("#F1E1E4"), 4, 0, 0))
+	t.set_stylebox("background", "StatBar_interest", _box(Palette.interest_track, 4, 0, 0))
 	# Bars on dark cards.
 	t.set_type_variation("DarkBar", "ProgressBar")
 	t.set_stylebox("background", "DarkBar", _box(Color("#57504A"), 4, 0, 0))
@@ -438,35 +459,35 @@ static func _bars(t: Theme) -> void:
 
 static func _inputs(t: Theme) -> void:
 	for type: String in ["LineEdit", "TextEdit", "SpinBox"]:
-		t.set_stylebox("normal", type, _box(Palette.SURFACE, 12, 12, 10))
-		t.set_stylebox("read_only", type, _box(Palette.SURFACE_ALT, 12, 12, 10))
+		t.set_stylebox("normal", type, _box(Palette.surface, 12, 12, 10))
+		t.set_stylebox("read_only", type, _box(Palette.surface_alt, 12, 12, 10))
 		t.set_stylebox("focus", type, _focus(12))
-		t.set_color("font_color", type, Palette.INK)
-		t.set_color("font_placeholder_color", type, Palette.MUTED)
-		t.set_color("caret_color", type, Palette.PRIMARY)
-		t.set_color("selection_color", type, Palette.PRIMARY_TINT)
+		t.set_color("font_color", type, Palette.ink)
+		t.set_color("font_placeholder_color", type, Palette.muted)
+		t.set_color("caret_color", type, Palette.primary)
+		t.set_color("selection_color", type, Palette.primary_tint)
 
 
 static func _misc(t: Theme) -> void:
-	var grabber := _box(Color(Palette.MUTED, 0.35), 3, 0, 0)
+	var grabber := _box(Color(Palette.muted, 0.35), 3, 0, 0)
 	for type: String in ["VScrollBar", "HScrollBar"]:
 		t.set_stylebox("scroll", type, _box(Color.TRANSPARENT, 3, 2, 2))
 		t.set_stylebox("grabber", type, grabber)
 		t.set_stylebox("grabber_highlight", type, grabber)
 		t.set_stylebox("grabber_pressed", type, grabber)
 	var line := StyleBoxLine.new()
-	line.color = Palette.TRACK
+	line.color = Palette.track
 	line.thickness = 2
 	t.set_stylebox("separator", "HSeparator", line)
 	t.set_constant("separation", "HSeparator", Palette.px(8))
 	for type: String in ["PopupMenu", "PopupPanel", "TooltipPanel"]:
-		t.set_stylebox("panel", type, _box(Palette.SURFACE, 18, 14, 12))
-	t.set_color("font_color", "PopupMenu", Palette.INK)
-	t.set_color("font_hover_color", "PopupMenu", Palette.INK)
-	t.set_stylebox("hover", "PopupMenu", _box(Palette.PRIMARY_TINT, 8, 8, 4))
-	t.set_color("font_color", "TooltipLabel", Palette.INK)
+		t.set_stylebox("panel", type, _box(Palette.surface, 18, 14, 12))
+	t.set_color("font_color", "PopupMenu", Palette.ink)
+	t.set_color("font_hover_color", "PopupMenu", Palette.ink)
+	t.set_stylebox("hover", "PopupMenu", _box(Palette.primary_tint, 8, 8, 4))
+	t.set_color("font_color", "TooltipLabel", Palette.ink)
 	# Dialogs (confirmations): one white card with the title inside it, no grey frame.
-	var frame := _box(Palette.SURFACE, 18, 0, 0)
+	var frame := _box(Palette.surface, 18, 0, 0)
 	frame.expand_margin_top = Palette.px(44)
 	frame.expand_margin_left = Palette.px(6)
 	frame.expand_margin_right = Palette.px(6)
@@ -477,14 +498,14 @@ static func _misc(t: Theme) -> void:
 	t.set_stylebox("embedded_unfocused_border", "Window", frame)
 	t.set_font("title_font", "Window", _font(HEADING_FONT, 700))
 	t.set_font_size("title_font_size", "Window", Palette.px(18))
-	t.set_color("title_color", "Window", Palette.INK)
+	t.set_color("title_color", "Window", Palette.ink)
 	t.set_constant("title_height", "Window", Palette.px(40))
 	t.set_icon("close", "Window", PlaceholderTexture2D.new())
 	t.set_icon("close_pressed", "Window", PlaceholderTexture2D.new())
 	# The dialog's own viewport clears to the app background, so the panel must paint the
 	# card colour. Square corners stay inside the frame's rounding (6px inset).
 	var inside := StyleBoxFlat.new()
-	inside.bg_color = Palette.SURFACE
+	inside.bg_color = Palette.surface
 	inside.content_margin_left = Palette.px(20)
 	inside.content_margin_right = Palette.px(20)
 	inside.content_margin_top = Palette.px(8)
@@ -498,20 +519,20 @@ static func _minigame_buttons(t: Theme, f: Dictionary) -> void:
 	var semi := f["semi"] as Font
 	var looks := {
 		# name: [background, text, radius]
-		"Answer": [Palette.SURFACE, Palette.INK, 14],
-		"AnswerRight": [Color("#DCEBDD"), Palette.INK, 14],
-		"AnswerWrong": [Color("#F6D9CF"), Palette.INK, 14],
-		"ReplyButton": [Palette.SURFACE_ALT, Palette.INK, 14],
-		"TileFloor": [Color("#5E5550"), Palette.SURFACE, 6],
+		"Answer": [Palette.surface, Palette.ink, 14],
+		"AnswerRight": [Palette.success_tint, Palette.ink, 14],
+		"AnswerWrong": [Palette.danger_tint, Palette.ink, 14],
+		"ReplyButton": [Palette.surface_alt, Palette.ink, 14],
+		"TileFloor": [Color("#5E5550"), Palette.ON_DARK, 6],
 		"TileWall": [Palette.DARK_BG, Palette.DARK_MUTED, 6],
-		"TileSeen": [Color("#5C3A2E"), Palette.SURFACE, 6],
-		"TilePreview": [Color("#6E5F43"), Palette.SURFACE, 6],
-		"TileExit": [Color("#93BBA0"), Palette.INK, 6],
-		"TileYou": [Palette.SAGE_SOFT, Palette.INK, 6],
-		"TileGuard": [Color("#C98470"), Palette.INK, 6],
-		"OptionDark": [Palette.DARK_SURFACE, Palette.SURFACE, 12],
-		"NodeOwned": [Color("#4E7A5E"), Palette.SURFACE, 16],
-		"NodeAvailable": [Color("#355C4E"), Palette.SURFACE, 16],
+		"TileSeen": [Color("#5C3A2E"), Palette.ON_DARK, 6],
+		"TilePreview": [Color("#6E5F43"), Palette.ON_DARK, 6],
+		"TileExit": [Color("#93BBA0"), Palette.LIGHT_INK, 6],
+		"TileYou": [Palette.SAGE_SOFT, Palette.LIGHT_INK, 6],
+		"TileGuard": [Color("#C98470"), Palette.LIGHT_INK, 6],
+		"OptionDark": [Palette.DARK_SURFACE, Palette.ON_DARK, 12],
+		"NodeOwned": [Color("#4E7A5E"), Palette.ON_DARK, 16],
+		"NodeAvailable": [Color("#355C4E"), Palette.ON_DARK, 16],
 		"NodeLocked": [Palette.DARK_SURFACE, Color("#A8998C"), 16],
 	}
 	for name: String in looks:
@@ -535,8 +556,8 @@ static func _minigame_buttons(t: Theme, f: Dictionary) -> void:
 			"TileYou", "TileGuard"]:
 		_font_for(t, name, f["bold"] as Font, 9)
 	# A picked heist option turns sage.
-	t.set_stylebox("pressed", "OptionDark", _box(Palette.PRIMARY, 12, 12, 8))
-	t.set_stylebox("hover_pressed", "OptionDark", _box(Palette.PRIMARY, 12, 12, 8))
+	t.set_stylebox("pressed", "OptionDark", _box(Palette.SAGE, 12, 12, 8))
+	t.set_stylebox("hover_pressed", "OptionDark", _box(Palette.SAGE, 12, 12, 8))
 	_font_for(t, "OptionDark", f["body"] as Font, 12)
 	for name: String in ["NodeOwned", "NodeAvailable", "NodeLocked"]:
 		_font_for(t, name, f["body"] as Font, 11)
@@ -574,7 +595,7 @@ static func _focus(radius: int) -> StyleBoxFlat:
 	var b := _box(Color.TRANSPARENT, radius, 0, 0)
 	b.draw_center = false
 	b.set_border_width_all(3)
-	b.border_color = Palette.PRIMARY
+	b.border_color = Palette.primary
 	b.set_expand_margin_all(3)
 	return b
 

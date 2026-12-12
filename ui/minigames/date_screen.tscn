@@ -39,8 +39,7 @@ theme_type_variation = &"AvatarLove"
 [node name="Initials" type="Label" parent="VBox/Header/HeaderVBox/Who/Avatar"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TileLabel"
-theme_override_colors/font_color = Color(0.5803922, 0.3764706, 0.42352942, 1)
+theme_type_variation = &"TileLabelLove"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -70,8 +69,7 @@ theme_override_constants/separation = 18
 [node name="InterestLabel" type="Label" parent="VBox/Header/HeaderVBox/InterestRow"]
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
-theme_type_variation = &"StatLabel"
-theme_override_colors/font_color = Color(0.45882353, 0.40784314, 0.36862746, 1)
+theme_type_variation = &"StatLabelMuted"
 text = "Interest"
 
 [node name="Interest" type="ProgressBar" parent="VBox/Header/HeaderVBox/InterestRow"]
@@ -87,8 +85,7 @@ show_percentage = false
 unique_name_in_owner = true
 custom_minimum_size = Vector2(63, 0)
 layout_mode = 2
-theme_type_variation = &"StatLabel"
-theme_override_colors/font_color = Color(0.5803922, 0.3764706, 0.42352942, 1)
+theme_type_variation = &"StatLabelLove"
 horizontal_alignment = 2
 
 [node name="ChatScroll" type="ScrollContainer" parent="VBox"]

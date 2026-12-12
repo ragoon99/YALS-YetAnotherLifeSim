@@ -175,7 +175,7 @@ func _node_button(node: Dictionary) -> Button:
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name.add_theme_color_override("font_color",
-			Palette.DARK_FAINT if node["state"] == "locked" else Palette.SURFACE)
+			Palette.DARK_FAINT if node["state"] == "locked" else Palette.ON_DARK)
 	name.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	name.offset_top = Palette.px(10)
 	name.offset_left = Palette.px(8)

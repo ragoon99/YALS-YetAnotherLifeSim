@@ -101,7 +101,7 @@ func _show_milestones(summary: Dictionary) -> void:
 		_milestone_rows.add_child(row)
 
 
-func _add_stat(value: String, caption: String, color := Palette.SURFACE) -> void:
+func _add_stat(value: String, caption: String, color := Palette.ON_DARK) -> void:
 	var tile := PanelContainer.new()
 	tile.mouse_filter = Control.MOUSE_FILTER_PASS  # let drags reach the scroll
 	tile.theme_type_variation = &"StatTile"
@@ -162,7 +162,7 @@ func _heir_card(heir: Dictionary) -> Button:
 	content.add_child(text)
 	var chevron := TextureRect.new()
 	chevron.texture = Icons.named("chevron")
-	chevron.modulate = Palette.PRIMARY
+	chevron.modulate = Palette.primary
 	chevron.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	chevron.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	chevron.custom_minimum_size = Vector2.ONE * Palette.px(18)

@@ -15,5 +15,5 @@ static func make(label: String, chevron := true) -> Button:
 		button.icon = Icons.named("chevron")
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		for key: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color"]:
-			button.add_theme_color_override(key, Palette.MUTED)
+			button.add_theme_color_override(key, Palette.muted)
 	return button

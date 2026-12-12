@@ -91,7 +91,6 @@ custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-self_modulate = Color(0.65882355, 0.6, 0.54901963, 1)
 texture = ExtResource("14_icon_chevron")
 expand_mode = 1
 stretch_mode = 5

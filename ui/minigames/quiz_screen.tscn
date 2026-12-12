@@ -30,8 +30,7 @@ theme_override_constants/separation = 0
 [node name="Title" type="Label" parent="VBox/Header/HeaderVBox/Titles"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"StatLabel"
-theme_override_colors/font_color = Color(0.45882353, 0.40784314, 0.36862746, 1)
+theme_type_variation = &"StatLabelMuted"
 
 [node name="Progress" type="Label" parent="VBox/Header/HeaderVBox/Titles"]
 unique_name_in_owner = true
@@ -72,8 +71,7 @@ theme_type_variation = &"ChipBlue"
 [node name="HintsLeft" type="Label" parent="VBox/Scroll/Margin/Main/Chips/HintChip"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"ChipLabel"
-theme_override_colors/font_color = Color(0.3137255, 0.4392157, 0.56078434, 1)
+theme_type_variation = &"ChipLabelBlue"
 
 [node name="ScoreChip" type="PanelContainer" parent="VBox/Scroll/Margin/Main/Chips"]
 layout_mode = 2

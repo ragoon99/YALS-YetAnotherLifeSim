@@ -9,6 +9,8 @@ enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, COURT, CONFIRM, CHARACTER
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
+const LIGHT_THEME := preload("res://ui/theme.tres")
+const DARK_THEME := preload("res://ui/theme_dark.tres")
 const OBITUARY := preload("res://ui/obituary.tscn")
 const PRESTIGE := preload("res://ui/prestige_screen.tscn")
 const ORIGIN_PICKER := preload("res://ui/origin_picker.tscn")
@@ -51,6 +53,8 @@ var _before: Dictionary = {}
 
 func _ready() -> void:
 	Settings.load_settings()
+	_apply_appearance()
+	DisplayServer.set_system_theme_change_callback(_on_system_theme_changed)
 	_apply_text_size()
 	GameManager.milestones_earned.connect(_on_milestones_earned)
 	get_viewport().size_changed.connect(_apply_safe_area)
@@ -59,6 +63,9 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		_on_system_theme_changed()  # the phone may have changed mode while we were away
+		return
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	var now := Time.get_ticks_msec()
@@ -107,6 +114,8 @@ func show_main_menu() -> void:
 	menu.set_display(Settings.text_size, Settings.reduce_motion)
 	menu.text_size_changed.connect(_on_text_size_changed)
 	menu.reduce_motion_toggled.connect(Settings.set_reduce_motion)
+	menu.set_appearance(Settings.appearance)
+	menu.appearance_changed.connect(_on_appearance_changed)
 
 
 func show_prestige(tab: int = PrestigeScreen.TREE) -> void:
@@ -630,6 +639,34 @@ func _swap(scene: PackedScene) -> Control:
 	_screen = scene.instantiate()
 	add_child(_screen)
 	return _screen
+
+
+func _on_appearance_changed(index: int) -> void:
+	Settings.set_appearance(index)
+	if Settings.is_dark() != Palette.dark:
+		_apply_appearance()
+		show_main_menu()
+		(_screen as MainMenu).show_settings()
+
+
+# The phone switched between light and dark: follow it if the setting is System. Screens
+# are rebuilt so colours set in code change too; a screen with a popup or minigame open
+# keeps its look until it is next shown.
+func _on_system_theme_changed() -> void:
+	if Settings.is_dark() == Palette.dark:
+		return
+	_apply_appearance()
+	if _screen is MainMenu:
+		show_main_menu()
+	elif _life != null and _minigame == null and not _life.is_modal_open():
+		_show_life(_life.current_tab())
+
+
+# Colours set in code read Palette; everything else comes from the theme.
+func _apply_appearance() -> void:
+	var dark := Settings.is_dark()
+	Palette.use(dark)
+	get_tree().root.theme = DARK_THEME if dark else LIGHT_THEME
 
 
 func _on_text_size_changed(index: int) -> void:

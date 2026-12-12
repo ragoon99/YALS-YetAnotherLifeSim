@@ -9,14 +9,6 @@ signal finished(result: Dictionary)
 const ANSWER_MIN_HEIGHT := 56
 const BADGE := 30
 const KEYS := "ABCD"
-## Answer badge colours: [background, letter].
-const BADGE_COLORS := {
-	&"Answer": [Palette.BG, Palette.DARK_SURFACE_ALT],
-	&"AnswerRight": [Palette.HEALTH, Palette.SURFACE],
-	&"AnswerWrong": [Palette.DANGER, Palette.SURFACE],
-}
-const SEGMENT_DONE := Palette.HEALTH
-const SEGMENT_NOW := Palette.PRIMARY
 
 var _questions: Array = []
 var _hints := 0
@@ -140,7 +132,12 @@ func _answer_button(i: int, text: String) -> Button:
 
 static func _set_look(button: Button, look: StringName) -> void:
 	button.theme_type_variation = look
-	var colors: Array = BADGE_COLORS[look]
+	# Badge colours: [background, letter].
+	var colors: Array = {
+		&"Answer": [Palette.bg, Palette.muted],
+		&"AnswerRight": [Palette.health, Palette.surface],
+		&"AnswerWrong": [Palette.danger, Palette.surface],
+	}[look]
 	var badge := button.get_node("Badge") as PanelContainer
 	var style := StyleBoxFlat.new()
 	style.bg_color = colors[0]
@@ -154,8 +151,8 @@ func _update_segments() -> void:
 	for i in _segments.get_child_count():
 		var style := StyleBoxFlat.new()
 		style.set_corner_radius_all(Palette.px(3))
-		style.bg_color = SEGMENT_DONE if i < _index else SEGMENT_NOW if i == _index \
-				else Palette.TRACK
+		style.bg_color = Palette.health if i < _index else Palette.primary if i == _index \
+				else Palette.track
 		(_segments.get_child(i) as Panel).add_theme_stylebox_override("panel", style)
 
 

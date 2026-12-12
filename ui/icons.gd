@@ -6,7 +6,7 @@ const DIR := "res://assets/icons/%s.svg"
 const FALLBACK := "sparkle"
 
 ## Activity id (or its prefix before ":") -> [icon, group]. Groups match the design's
-## sections and pick the row's tint (Palette.TONES).
+## sections and pick the row's tint (Palette.tones).
 const ACTIVITIES := {
 	"care": ["care", "body"],
 	"doctor": ["doctor", "body"],

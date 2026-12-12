@@ -125,6 +125,9 @@ func _ready() -> void:
 	for control: Control in [%Avatar, %NameBox]:
 		control.gui_input.connect(_on_identity_input)
 	_name_row.resized.connect(_fit_name)
+	# Icons are white strokes: tint them for the current palette (light or dark).
+	(_name_row.get_node("NameChevron") as CanvasItem).self_modulate = Palette.faint
+	(_age_up.get_node("AgeUpIcon") as CanvasItem).modulate = Palette.surface
 	(%LifePage as MarginContainer).add_theme_constant_override("margin_bottom", FEED_BOTTOM)
 	(_age_up.get_parent() as Control).resized.connect(_fit_repeat)
 	_family_link.pressed.connect(family_tree_requested.emit)
@@ -405,7 +408,7 @@ func _build_bars(grid: GridContainer, keys: Array[String], into: Dictionary) -> 
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var value := Label.new()
 		value.theme_type_variation = &"StatLabel"
-		value.add_theme_color_override("font_color", Palette.MUTED)
+		value.add_theme_color_override("font_color", Palette.muted)
 		var delta := Label.new()
 		delta.theme_type_variation = &"StatLabel"
 		delta.modulate.a = 0.0
@@ -417,7 +420,7 @@ func _build_bars(grid: GridContainer, keys: Array[String], into: Dictionary) -> 
 		bar.max_value = LifeConst.STAT_MAX
 		bar.show_percentage = false
 		bar.custom_minimum_size = Vector2(0, STAT_BAR_HEIGHT)
-		if Palette.STAT_COLORS.has(key):
+		if Palette.stat_colors.has(key):
 			bar.theme_type_variation = StringName("StatBar_" + key)
 		cell.add_child(row)
 		cell.add_child(bar)
@@ -507,7 +510,7 @@ func _build_tab(button: Button, icon: Texture2D, tab_name: String) -> Dictionary
 func _style_tab(index: int, open: bool) -> void:
 	var parts := _tab_parts[index]
 	(parts["pill"] as Control).self_modulate.a = 1.0 if open else 0.0
-	(parts["icon"] as Control).modulate = Palette.PRIMARY_PRESSED if open else Palette.MUTED
+	(parts["icon"] as Control).modulate = Palette.primary_pressed if open else Palette.muted
 	var label := parts["label"] as Label
 	label.theme_type_variation = &"NavTabActive" if open else &"NavTab"
 
@@ -558,7 +561,7 @@ func _set_stat(cell: Dictionary, value: int) -> void:
 	var delta := cell["delta"] as Label
 	delta.text = "%+d" % (value - old) if value > old else "−%d" % (old - value)
 	delta.add_theme_color_override("font_color",
-			Palette.POSITIVE if value > old else Palette.NEGATIVE)
+			Palette.positive if value > old else Palette.negative)
 	if cell.has("tween"):
 		(cell["tween"] as Tween).kill()
 	delta.modulate.a = 1.0
@@ -592,7 +595,7 @@ func _begin_swipe() -> void:
 	# Life shows underneath; the page gets a solid background and a shadow while it moves.
 	_pages[0].visible = true
 	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.BG
+	box.bg_color = Palette.bg
 	box.shadow_color = Color(0, 0, 0, 0.2)
 	box.shadow_size = Palette.px(12)
 	page.add_theme_stylebox_override("panel", box)

@@ -49,7 +49,7 @@ func _add_group(group: String) -> VBoxContainer:
 
 # The button's text is the activity name; the tinted icon square sits in its left padding.
 func _row(a: Dictionary, icon: String, group: String) -> Button:
-	var tone: Array = Palette.TONES[group]
+	var tone: Array = Palette.tones[group]
 	var button := Button.new()
 	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
 	button.theme_type_variation = &"RowButton"
