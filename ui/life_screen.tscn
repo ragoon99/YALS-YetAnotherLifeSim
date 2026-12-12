@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/icons/arrow_down.svg" id="latest_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/repeat.svg" id="repeat_icon"]
 [ext_resource type="Script" path="res://ui/life_screen.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/event_modal.tscn" id="2_modal"]
 [ext_resource type="PackedScene" path="res://ui/people_page.tscn" id="3_people"]
@@ -128,6 +130,7 @@ layout_mode = 2
 theme_override_constants/separation = 7
 
 [node name="BackButton" type="Button" parent="VBox/PageHeader/Row"]
+accessibility_name = "Back to my life"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(81, 81)
 layout_mode = 2
@@ -218,6 +221,45 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="RepeatButton" type="Button" parent="VBox/Pages"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -150.0
+offset_bottom = -76.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"RepeatPill"
+theme_override_constants/icon_max_width = 30
+theme_override_constants/h_separation = 14
+icon = ExtResource("repeat_icon")
+
+[node name="LatestButton" type="Button" parent="VBox/Pages"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -150.0
+offset_bottom = -76.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"LatestPill"
+theme_override_constants/icon_max_width = 26
+theme_override_constants/h_separation = 10
+text = "Latest"
+icon = ExtResource("latest_icon")
 
 [node name="NavArea" type="Control" parent="VBox"]
 unique_name_in_owner = true

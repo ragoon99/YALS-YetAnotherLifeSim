@@ -83,7 +83,8 @@ func test_people_tab_interaction_returns_to_person() -> void:
 	var before := mom.closeness
 	life.person_selected.emit(mom.person.id)
 	assert_true(_modal(life).visible)
-	assert_string_contains((_modal(life).get_node("%Text") as Label).text, mom.person.first_name)
+	var person_name := _modal(life).find_child("PersonName", true, false) as Label
+	assert_eq(person_name.text, mom.person.full_name())
 	var buttons := _modal_buttons(life)
 	assert_eq((buttons[0] as Button).text, "Spend time together")
 	assert_eq((buttons[-1] as Button).text, "Close")
@@ -93,6 +94,43 @@ func test_people_tab_interaction_returns_to_person() -> void:
 	assert_true(_modal(life).visible, "person sheet reopens")
 	(_modal_buttons(life)[-1] as Button).pressed.emit()  # Close
 	assert_false(_modal(life).visible)
+
+
+func test_new_life_over_a_save_asks_first() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	var name := GameManager.session.state.player.full_name()
+	var main2: Control = add_child_autofree(MAIN.instantiate())
+	var dialog := _screen(main2).get_node("%OverwriteDialog") as ConfirmationDialog
+	_press(_screen(main2), "NewLifeButton")
+	assert_is(_screen(main2), MainMenu, "nothing replaced yet")
+	assert_true(dialog.visible)
+	assert_string_contains(dialog.dialog_text, name)
+	dialog.confirmed.emit()
+	assert_is(_screen(main2), LifeScreen)
+
+
+func test_break_up_asks_before_doing_it() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 25
+	var date := Activities.make_date(state, GameManager.session.people, "male")
+	state.add_relation(Relationship.create(date, "partner", 60, 25))
+	life.person_selected.emit(date.id)
+	var labels: Array[String] = []
+	for b in _modal_buttons(life):
+		labels.append((b as Button).text)
+	var index := labels.find("Break up")
+	assert_gt(index, -1, "break up offered")
+	(_modal_buttons(life)[index] as Button).pressed.emit()
+	assert_string_contains((_modal(life).get_node("%Text") as Label).text, date.first_name)
+	(_modal_buttons(life)[1] as Button).pressed.emit()  # Never mind
+	assert_eq(state.living(["partner"]).size(), 1, "still together")
+	assert_eq((_modal_buttons(life)[index] as Button).text, "Break up", "back on the person")
+	(_modal_buttons(life)[index] as Button).pressed.emit()
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # Break up
+	assert_true(state.living(["partner"]).is_empty(), "broken up")
 
 
 func test_people_page_lists_family() -> void:
@@ -118,6 +156,75 @@ func test_activity_meet_people() -> void:
 	assert_eq(GameManager.session.state.life_log.size(), log_size + 1, "result logged")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
 	assert_false(_modal(life).visible)
+
+
+func test_repeat_pill_redoes_last_activity() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var repeat := life.get_node("%RepeatButton") as Button
+	GameManager.session.state.player.age = 20
+	assert_false(repeat.visible, "nothing to repeat yet")
+	life.activity_selected.emit("meet")
+	var label := (_modal_buttons(life)[0] as Button).text
+	(_modal_buttons(life)[0] as Button).pressed.emit()
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
+	life.show_tab(0)
+	assert_true(repeat.visible)
+	assert_eq(repeat.text, "Repeat: " + label)
+	var log_size := GameManager.session.state.life_log.size()
+	repeat.pressed.emit()
+	assert_eq(GameManager.session.state.life_log.size(), log_size + 1, "done again")
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
+	assert_false(_modal(life).visible)
+	life.show_tab(4)
+	assert_false(repeat.visible, "Life tab only")
+
+
+func test_holding_age_up_keeps_ageing_until_a_popup() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var age_up := life.get_node("%AgeUpButton") as Button
+	var start := GameManager.session.state.player.age
+	age_up.toggle_mode = true  # lets the test hold the button down
+	age_up.button_pressed = true
+	life.call("_on_age_up_down")
+	for i in 40:
+		if _modal(life).visible or not life.is_holding_age_up():
+			break
+		life.call("_on_hold_tick")
+	assert_gt(GameManager.session.state.player.age, start, "aged while held")
+	if _modal(life).visible:
+		var age := GameManager.session.state.player.age
+		life.call("_on_hold_tick")
+		assert_eq(GameManager.session.state.player.age, age, "stops at a popup")
+	age_up.button_pressed = false
+	age_up.button_up.emit()
+	assert_false(life.is_holding_age_up())
+
+
+func test_stat_change_shows_a_badge() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var p := GameManager.session.state.player
+	p.set_stat("health", 50)
+	life.show_state(GameManager.session.state)
+	p.set_stat("health", 57)
+	life.show_state(GameManager.session.state)
+	assert_true(_texts(life).split("\n").has("+7"), "gain badge")
+	p.set_stat("health", 52)
+	life.show_state(GameManager.session.state)
+	assert_true(_texts(life).split("\n").has("−5"), "loss badge")
+
+
+func test_family_tree_back_returns_to_people() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	_press(life, "PeopleTab")
+	_press(life, "FamilyTreeLink")
+	assert_is(_screen(main), FamilyTree)
+	(_screen(main) as FamilyTree).back_requested.emit()
+	assert_is(_screen(main), LifeScreen)
+	assert_eq((_screen(main) as LifeScreen).current_tab(), 1)
 
 
 func test_work_tab_lists_school_actions() -> void:

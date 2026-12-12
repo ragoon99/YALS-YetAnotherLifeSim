@@ -65,6 +65,7 @@ func _option(s: Dictionary, o: Dictionary, group: ButtonGroup) -> Button:
 	button.name = "%s_%s" % [s["id"], o["id"]]
 	button.toggle_mode = true
 	button.button_group = group
+	button.accessibility_name = String(o["name"])
 	var content := UiKit.card_button(button, &"OptionDark", OPTION_MIN_HEIGHT, 12, 8)
 	var text := UiKit.vbox(2)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL

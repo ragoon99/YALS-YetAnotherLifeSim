@@ -140,6 +140,9 @@ static func _feed_lines(t: Theme) -> void:
 		box.corner_radius_top_right = r if l[2] else 0
 		box.corner_radius_bottom_left = r if l[3] else 0
 		box.corner_radius_bottom_right = r if l[3] else 0
+		# Joined pieces overlap by a pixel: scaled UIs (text size) would show a seam.
+		if not l[2]:
+			box.expand_margin_top = 1
 		t.set_stylebox("normal", name, box)
 
 
@@ -245,6 +248,20 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 	_font_for(t, "GhostSoftButton", semi, 14)
 	_button_variation(t, "GhostPill", soft, ghost, ghost, Palette.SURFACE, PILL, 14, 0)
 	_font_for(t, "GhostPill", f["bold"] as Font, 14)
+	# Floating "Latest" pill: jumps the feed back to the newest year.
+	_button_variation(t, "LatestPill", Palette.SURFACE, Palette.SURFACE, Palette.SURFACE_ALT,
+			Palette.PRIMARY, PILL, 14, 7)
+	_font_for(t, "LatestPill", f["bold"] as Font, 13)
+	for state: String in STATES:
+		(t.get_stylebox(state, "LatestPill") as StyleBoxFlat).shadow_color = Color(0, 0, 0, 0.14)
+		(t.get_stylebox(state, "LatestPill") as StyleBoxFlat).shadow_size = Palette.px(8)
+	# Floating "Repeat: …" pill over the feed.
+	_button_variation(t, "RepeatPill", Palette.INK, Palette.INK, Palette.DARK_SURFACE_ALT,
+			Palette.SURFACE, PILL, 16, 9)
+	_font_for(t, "RepeatPill", f["bold"] as Font, 14)
+	for state: String in STATES:
+		(t.get_stylebox(state, "RepeatPill") as StyleBoxFlat).shadow_color = Color(0, 0, 0, 0.18)
+		(t.get_stylebox(state, "RepeatPill") as StyleBoxFlat).shadow_size = Palette.px(8)
 	# Chips (prestige tabs, branch names): sage when selected.
 	_button_variation(t, "ChipDark", Palette.DARK_SURFACE, Palette.DARK_SURFACE,
 			Palette.PRIMARY, Palette.SURFACE, PILL, 14, 0)
@@ -403,12 +420,38 @@ static func _misc(t: Theme) -> void:
 	line.thickness = 2
 	t.set_stylebox("separator", "HSeparator", line)
 	t.set_constant("separation", "HSeparator", Palette.px(8))
-	for type: String in ["PopupMenu", "PopupPanel", "AcceptDialog", "TooltipPanel"]:
+	for type: String in ["PopupMenu", "PopupPanel", "TooltipPanel"]:
 		t.set_stylebox("panel", type, _box(Palette.SURFACE, 18, 14, 12))
 	t.set_color("font_color", "PopupMenu", Palette.INK)
 	t.set_color("font_hover_color", "PopupMenu", Palette.INK)
 	t.set_stylebox("hover", "PopupMenu", _box(Palette.PRIMARY_TINT, 8, 8, 4))
 	t.set_color("font_color", "TooltipLabel", Palette.INK)
+	# Dialogs (confirmations): one white card with the title inside it, no grey frame.
+	var frame := _box(Palette.SURFACE, 18, 0, 0)
+	frame.expand_margin_top = Palette.px(44)
+	frame.expand_margin_left = Palette.px(6)
+	frame.expand_margin_right = Palette.px(6)
+	frame.expand_margin_bottom = Palette.px(6)
+	frame.shadow_color = Color(0, 0, 0, 0.25)
+	frame.shadow_size = Palette.px(12)
+	t.set_stylebox("embedded_border", "Window", frame)
+	t.set_stylebox("embedded_unfocused_border", "Window", frame)
+	t.set_font("title_font", "Window", _font(HEADING_FONT, 700))
+	t.set_font_size("title_font_size", "Window", Palette.px(18))
+	t.set_color("title_color", "Window", Palette.INK)
+	t.set_constant("title_height", "Window", Palette.px(40))
+	t.set_icon("close", "Window", PlaceholderTexture2D.new())
+	t.set_icon("close_pressed", "Window", PlaceholderTexture2D.new())
+	# The dialog's own viewport clears to the app background, so the panel must paint the
+	# card colour. Square corners stay inside the frame's rounding (6px inset).
+	var inside := StyleBoxFlat.new()
+	inside.bg_color = Palette.SURFACE
+	inside.content_margin_left = Palette.px(20)
+	inside.content_margin_right = Palette.px(20)
+	inside.content_margin_top = Palette.px(8)
+	inside.content_margin_bottom = Palette.px(16)
+	t.set_stylebox("panel", "AcceptDialog", inside)
+	t.set_constant("buttons_separation", "AcceptDialog", Palette.px(10))
 
 
 # Minigame buttons. Disabled states keep their colour: these lock once a round is decided.

@@ -3,11 +3,19 @@ extends RefCounted
 ## Device preferences (not part of a life or the profile), stored in a small config file.
 
 const DEFAULT_PATH := "user://settings.cfg"
+## UI scale per text size step. Kept small enough that the widest fixed layout (the escape
+## grid) still fits a 720 px wide phone.
+const TEXT_SCALES: Array[float] = [1.0, 1.1, 1.2]
+const TEXT_SIZE_NAMES: Array[String] = ["Default", "Large", "Larger"]
 
 static var path := DEFAULT_PATH
 static var vibration := true
 ## Start new lives in time-slot mode (seasons and needs).
 static var time_slots := false
+## Index into TEXT_SCALES.
+static var text_size := 0
+## Skip slides, fades and bar animations.
+static var reduce_motion := false
 
 
 static func load_settings() -> void:
@@ -15,15 +23,21 @@ static func load_settings() -> void:
 	if cfg.load(path) != OK:
 		vibration = true
 		time_slots = false
+		text_size = 0
+		reduce_motion = false
 		return
 	vibration = bool(cfg.get_value("feedback", "vibration", true))
 	time_slots = bool(cfg.get_value("game", "time_slots", false))
+	text_size = clampi(int(cfg.get_value("display", "text_size", 0)), 0, TEXT_SCALES.size() - 1)
+	reduce_motion = bool(cfg.get_value("display", "reduce_motion", false))
 
 
 static func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("feedback", "vibration", vibration)
 	cfg.set_value("game", "time_slots", time_slots)
+	cfg.set_value("display", "text_size", text_size)
+	cfg.set_value("display", "reduce_motion", reduce_motion)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var err := cfg.save(path)
 	if err != OK:
@@ -37,4 +51,18 @@ static func set_time_slots(on: bool) -> void:
 
 static func set_vibration(on: bool) -> void:
 	vibration = on
+	save_settings()
+
+
+static func set_text_size(index: int) -> void:
+	text_size = clampi(index, 0, TEXT_SCALES.size() - 1)
+	save_settings()
+
+
+static func text_scale() -> float:
+	return TEXT_SCALES[text_size]
+
+
+static func set_reduce_motion(on: bool) -> void:
+	reduce_motion = on
 	save_settings()

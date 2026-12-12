@@ -10,6 +10,10 @@ signal prestige_requested(tab: int)
 signal pure_life_toggled(on: bool)
 signal vibration_toggled(on: bool)
 signal time_slots_toggled(on: bool)
+signal text_size_changed(index: int)
+signal reduce_motion_toggled(on: bool)
+
+var _continue_name := ""
 
 @onready var _new_life: Button = %NewLifeButton
 @onready var _continue: Button = %ContinueButton
@@ -20,10 +24,15 @@ signal time_slots_toggled(on: bool)
 @onready var _pure_life: CheckButton = %PureLifeToggle
 @onready var _vibration: CheckButton = %VibrationToggle
 @onready var _time_slots: CheckButton = %TimeSlotsToggle
+@onready var _text_size: OptionButton = %TextSizeOption
+@onready var _reduce_motion: CheckButton = %ReduceMotionToggle
 
 
 func _ready() -> void:
-	_new_life.pressed.connect(new_life_requested.emit)
+	_new_life.pressed.connect(_on_new_life)
+	var dialog := %OverwriteDialog as ConfirmationDialog
+	dialog.confirmed.connect(new_life_requested.emit)
+	UiKit.style_dialog(dialog)
 	_continue.pressed.connect(continue_requested.emit)
 	_prestige.pressed.connect(prestige_requested.emit.bind(PrestigeScreen.TREE))
 	(%SkillTreeButton as Button).pressed.connect(
@@ -34,6 +43,15 @@ func _ready() -> void:
 	_pure_life.toggled.connect(pure_life_toggled.emit)
 	_vibration.toggled.connect(vibration_toggled.emit)
 	_time_slots.toggled.connect(time_slots_toggled.emit)
+	for size_name in Settings.TEXT_SIZE_NAMES:
+		_text_size.add_item(TextFormat.line(size_name))
+	_text_size.item_selected.connect(text_size_changed.emit)
+	# The row label reads like the toggles above it.
+	var size_label := %TextSizeLabel as Label
+	size_label.add_theme_font_override("font", _vibration.get_theme_font("font"))
+	size_label.add_theme_font_size_override("font_size", _vibration.get_theme_font_size("font_size"))
+	size_label.add_theme_color_override("font_color", Palette.INK)
+	_reduce_motion.toggled.connect(reduce_motion_toggled.emit)
 
 
 ## preview: from GameManager.save_preview(); {} hides the Continue card.
@@ -43,6 +61,7 @@ func set_continue(preview: Dictionary) -> void:
 	if preview.is_empty():
 		return
 	var full_name: String = preview["name"]
+	_continue_name = full_name
 	(%ContinueInitials as Label).text = UiKit.initials(full_name)
 	(%ContinueName as Label).text = TextFormat.line("Continue: %s") % full_name
 	var parts := PackedStringArray([
@@ -66,6 +85,22 @@ func set_time_slots(on: bool) -> void:
 
 func set_vibration(on: bool) -> void:
 	_vibration.set_pressed_no_signal(on)
+
+
+func set_display(text_size: int, reduce_motion: bool) -> void:
+	_text_size.select(text_size)
+	_reduce_motion.set_pressed_no_signal(reduce_motion)
+
+
+# A life in progress would be replaced, so ask first.
+func _on_new_life() -> void:
+	if not _continue.visible:
+		new_life_requested.emit()
+		return
+	var dialog := %OverwriteDialog as ConfirmationDialog
+	dialog.dialog_text = TextFormat.line("Start over? %s's life will be gone for good.") \
+			% _continue_name
+	dialog.popup_centered(Vector2i(Palette.px(330), 0))
 
 
 func _on_settings_toggled(on: bool) -> void:

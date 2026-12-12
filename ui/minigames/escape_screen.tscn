@@ -156,6 +156,7 @@ columns = 3
 layout_mode = 2
 
 [node name="UpButton" type="Button" parent="VBox/Pad"]
+accessibility_name = "Move up"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(118, 96)
 layout_mode = 2
@@ -169,6 +170,7 @@ icon_alignment = 1
 layout_mode = 2
 
 [node name="LeftButton" type="Button" parent="VBox/Pad"]
+accessibility_name = "Move left"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(118, 96)
 layout_mode = 2
@@ -179,6 +181,7 @@ icon = ExtResource("left")
 icon_alignment = 1
 
 [node name="DownButton" type="Button" parent="VBox/Pad"]
+accessibility_name = "Move down"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(118, 96)
 layout_mode = 2
@@ -189,6 +192,7 @@ icon = ExtResource("down")
 icon_alignment = 1
 
 [node name="RightButton" type="Button" parent="VBox/Pad"]
+accessibility_name = "Move right"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(118, 96)
 layout_mode = 2

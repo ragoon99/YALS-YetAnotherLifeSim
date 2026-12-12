@@ -51,6 +51,33 @@ func test_settings_round_trip() -> void:
 	assert_false(Settings.vibration)
 
 
+func test_display_settings_round_trip() -> void:
+	Settings.load_settings()
+	assert_eq(Settings.text_size, 0)
+	assert_false(Settings.reduce_motion)
+	Settings.set_text_size(2)
+	Settings.set_reduce_motion(true)
+	Settings.text_size = 0
+	Settings.reduce_motion = false
+	Settings.load_settings()
+	assert_eq(Settings.text_size, 2)
+	assert_true(Settings.reduce_motion)
+	Settings.set_text_size(99)
+	assert_eq(Settings.text_size, Settings.TEXT_SCALES.size() - 1, "clamped")
+
+
+func test_menu_text_size_scales_the_ui() -> void:
+	Settings.load_settings()
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var option := main.get_child(0).get_node("%TextSizeOption") as OptionButton
+	assert_eq(option.item_count, Settings.TEXT_SCALES.size())
+	option.item_selected.emit(1)
+	assert_eq(Settings.text_size, 1)
+	assert_almost_eq(get_tree().root.content_scale_factor, Settings.TEXT_SCALES[1], 0.001)
+	option.item_selected.emit(0)
+	assert_almost_eq(get_tree().root.content_scale_factor, 1.0, 0.001)
+
+
 func test_menu_vibration_toggle_saves() -> void:
 	Settings.load_settings()
 	var main: Control = add_child_autofree(MAIN.instantiate())

@@ -111,6 +111,15 @@ static func fit_height(button: Button, content: Control, design_min_height: int,
 				content.get_combined_minimum_size().y + 2 * Palette.px(design_pad_y)))
 
 
+## Dialog buttons in the theme's look: sage OK, soft Cancel, both full height.
+static func style_dialog(dialog: ConfirmationDialog) -> void:
+	for pair: Array in [[dialog.get_ok_button(), &"PrimaryButton"],
+			[dialog.get_cancel_button(), &"HintButton"]]:
+		var button := pair[0] as Button
+		button.theme_type_variation = pair[1]
+		button.custom_minimum_size = Vector2(Palette.px(110), Palette.px(48))
+
+
 static func initials(full_name: String) -> String:
 	var letters := ""
 	for word in full_name.split(" ", false):

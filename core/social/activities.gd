@@ -5,6 +5,8 @@ extends RefCounted
 ## In prison, the list is the prison actions and the infirmary.
 ## Each activity has options; do_option() returns the result text.
 
+const MIN_DATING_AGE := 16
+const ADULT_AGE := 18
 const DATE_CHECK_DC := 35
 ## A criminal record makes dates warier.
 const RECORD_DATE_PENALTY := 10
@@ -191,8 +193,18 @@ static func _date(state: GameState, people: People, gender: String) -> String:
 
 ## Someone the player's age, give or take a few years.
 static func make_date(state: GameState, people: People, gender: String) -> LifeCharacter:
-	var age := maxi(16, state.player.age + state.rng.randi_range(-4, 4))
+	var span := date_ages(state.player.age)
+	var age := clampi(state.player.age + state.rng.randi_range(-4, 4), span.x, span.y)
 	return people.make(state, gender, age)
+
+
+## [min, max] age of someone the player can date. Teens date teens (16–17); adults date
+## adults from "half your age plus seven" up to 8 years older (at least 18).
+static func date_ages(player_age: int) -> Vector2i:
+	if player_age < ADULT_AGE:
+		return Vector2i(MIN_DATING_AGE, ADULT_AGE - 1)
+	var low := maxi(ADULT_AGE, player_age / 2 + 7)
+	return Vector2i(low, maxi(low, player_age + 8))
 
 
 ## A date that went well: a new partner, or an affair when already committed.

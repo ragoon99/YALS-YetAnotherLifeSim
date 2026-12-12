@@ -4,7 +4,7 @@ extends Control
 ## _mode says which. Also handles the Android back button (handle_back) and keeps the UI
 ## inside the phone's safe area.
 
-enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, COURT }
+enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, COURT, CONFIRM }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
@@ -18,8 +18,14 @@ const MINIGAMES := {
 	"escape": preload("res://ui/minigames/escape_screen.tscn"),
 	"heist": preload("res://ui/minigames/heist_screen.tscn"),
 }
+## Person interactions that can't be undone: the popup asks once more before doing them.
+const CONFIRM_INTERACTIONS := {
+	"break_up": "Break up with %s? There's no taking it back.",
+	"divorce": "Divorce %s? Lawyers will be involved.",
+}
 # Android can deliver one back press as two requests a few ms apart; the second is ignored.
 const BACK_DEBOUNCE_MS := 250
+const PEOPLE_TAB := 1
 
 var _screen: Control
 var _life: LifeScreen
@@ -30,10 +36,19 @@ var _options: Array[Dictionary] = []
 # A minigame screen shown over the life screen, or null.
 var _minigame: Control
 var _last_back_ms := -BACK_DEBOUNCE_MS
+# The interaction waiting for "yes" in PopupMode.CONFIRM.
+var _confirm_interaction := ""
+# Activity, work or money action whose options are in the popup.
+var _source := ""
+# Last option picked, for the repeat pill: {"mode", "source", "person", "id"}; {} = none.
+var _last_action: Dictionary = {}
+# The current result came from the repeat pill, so closing it doesn't reopen the person.
+var _repeating := false
 
 
 func _ready() -> void:
 	Settings.load_settings()
+	_apply_text_size()
 	GameManager.milestones_earned.connect(_on_milestones_earned)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
@@ -90,6 +105,9 @@ func show_main_menu() -> void:
 	menu.vibration_toggled.connect(Settings.set_vibration)
 	menu.set_time_slots(Settings.time_slots)
 	menu.time_slots_toggled.connect(Settings.set_time_slots)
+	menu.set_display(Settings.text_size, Settings.reduce_motion)
+	menu.text_size_changed.connect(_on_text_size_changed)
+	menu.reduce_motion_toggled.connect(Settings.set_reduce_motion)
 
 
 func show_prestige(tab: int = PrestigeScreen.TREE) -> void:
@@ -149,18 +167,20 @@ func _on_new_life() -> void:
 
 
 func _start_life(country_id: String, city_id: String) -> void:
+	_last_action = {}
 	GameManager.new_life(-1, {"country": country_id, "city": city_id})
 	_show_life()
 
 
 func _on_continue() -> void:
+	_last_action = {}
 	if GameManager.continue_life():
 		_show_life()
 	else:
 		show_main_menu()
 
 
-func _show_life() -> void:
+func _show_life(tab: int = 0) -> void:
 	_life = _swap(LIFE_SCREEN) as LifeScreen
 	_life.age_up_requested.connect(_on_age_up)
 	_life.choice_made.connect(_on_choice)
@@ -170,6 +190,8 @@ func _show_life() -> void:
 	_life.work_action_selected.connect(_open_work)
 	_life.money_action_selected.connect(_open_money)
 	_life.family_tree_requested.connect(_show_family_tree)
+	_life.repeat_requested.connect(_on_repeat)
+	_life.show_tab(tab)
 	_refresh()
 	_next_step()
 
@@ -188,11 +210,22 @@ func _on_choice(index: int) -> void:
 			if index >= _options.size():  # "Close"
 				_life.hide_modal()
 				return
-			_show_result(GameManager.interact(_person_id, _options[index]["id"]))
+			var interaction: String = _options[index]["id"]
+			if CONFIRM_INTERACTIONS.has(interaction):
+				_ask_interaction(interaction, String(_options[index]["label"]))
+				return
+			_remember(interaction)
+			_show_result(GameManager.interact(_person_id, interaction))
+		PopupMode.CONFIRM:
+			if index == 0:
+				_show_result(GameManager.interact(_person_id, _confirm_interaction))
+			else:
+				_open_person(_person_id)
 		PopupMode.ACTIVITY:
 			if index >= _options.size():  # "Cancel"
 				_life.hide_modal()
 				return
+			_remember(_options[index]["id"])
 			if Minigames.is_minigame(_options[index]["id"]):
 				_start_minigame(_options[index]["id"])
 				return
@@ -203,6 +236,7 @@ func _on_choice(index: int) -> void:
 			if index >= _options.size():  # "Cancel" / "OK"
 				_life.hide_modal()
 				return
+			_remember(_options[index]["id"])
 			if Minigames.is_minigame(_options[index]["id"]):
 				_start_minigame(_options[index]["id"])
 				return
@@ -213,6 +247,7 @@ func _on_choice(index: int) -> void:
 			if index >= _options.size():  # "Cancel" / "OK"
 				_life.hide_modal()
 				return
+			_remember(_options[index]["id"])
 			var text := GameManager.do_money_option(_options[index]["id"])
 			_refresh()
 			_life.show_result(text, "")
@@ -220,6 +255,15 @@ func _on_choice(index: int) -> void:
 			var text := GameManager.do_court_option(_options[index]["id"])
 			_refresh()
 			_life.show_result(text, "")
+
+
+func _ask_interaction(interaction: String, label: String) -> void:
+	var r := GameManager.session.state.find_relation(_person_id)
+	_mode = PopupMode.CONFIRM
+	_confirm_interaction = interaction
+	var prompt := TextFormat.line(String(CONFIRM_INTERACTIONS[interaction])) % r.person.first_name
+	var labels: Array[String] = [label, TextFormat.line("Never mind")]
+	_life.show_event(prompt, labels)
 
 
 func _start_minigame(option_id: String) -> void:
@@ -261,7 +305,9 @@ func _show_result(result: Dictionary) -> void:
 ## After a person interaction, return to that person so the player can keep going.
 func _on_result_closed() -> void:
 	var session: LifeSession = GameManager.session
-	if _mode == PopupMode.PERSON and not session.is_over():
+	var repeated := _repeating
+	_repeating = false
+	if not repeated and _mode in [PopupMode.PERSON, PopupMode.CONFIRM] and not session.is_over():
 		var r := session.state.find_relation(_person_id)
 		if r != null and r.is_alive():
 			_open_person(_person_id)
@@ -274,16 +320,19 @@ func _open_person(person_id: int) -> void:
 	_mode = PopupMode.PERSON
 	_person_id = person_id
 	_options = GameManager.session.person_actions(person_id)
-	var text := "%s\n%s, %d\n%s" % [
-		r.title(), r.person.full_name(), r.person.age,
-		TextFormat.line("Closeness: %d/100") % r.closeness,
-	]
-	_life.show_event(text, _labels_plus(TextFormat.line("Close")))
+	var info := {
+		"name": r.person.full_name(),
+		"role": "%s · %d" % [r.title(), r.person.age],
+		"closeness": r.closeness,
+		"bar": PeoplePage.closeness_bar(r.closeness),
+	}
+	_life.show_person(info, _labels_plus(TextFormat.line("Close")))
 
 
 func _open_activity(activity_id: String) -> void:
 	var session: LifeSession = GameManager.session
 	_mode = PopupMode.ACTIVITY
+	_source = activity_id
 	_options = session.activity_options(activity_id)
 	_life.show_event(session.activity_prompt(activity_id), _labels_plus(TextFormat.line("Cancel")))
 
@@ -292,6 +341,7 @@ func _open_activity(activity_id: String) -> void:
 func _open_work(action_id: String) -> void:
 	var session: LifeSession = GameManager.session
 	_mode = PopupMode.WORK
+	_source = action_id
 	_options = session.work_options(action_id)
 	var close := TextFormat.line("OK" if _options.is_empty() else "Cancel")
 	_life.show_event(session.work_prompt(action_id), _labels_plus(close))
@@ -301,6 +351,7 @@ func _open_work(action_id: String) -> void:
 func _open_money(action_id: String) -> void:
 	var session: LifeSession = GameManager.session
 	_mode = PopupMode.MONEY
+	_source = action_id
 	_options = session.money_options(action_id)
 	var close := TextFormat.line("OK" if _options.is_empty() else "Cancel")
 	_life.show_event(session.money_prompt(action_id), _labels_plus(close))
@@ -338,6 +389,7 @@ func _show_obituary() -> void:
 
 
 func _on_heir_chosen(person_id: int) -> void:
+	_last_action = {}
 	GameManager.continue_as_heir(person_id)
 	_show_life()
 
@@ -349,7 +401,7 @@ func _show_family_tree() -> void:
 	if GameManager.session.is_over():
 		tree.back_requested.connect(_show_obituary)
 	else:
-		tree.back_requested.connect(_show_life)
+		tree.back_requested.connect(_show_life.bind(PEOPLE_TAB))
 
 
 func _refresh() -> void:
@@ -357,6 +409,68 @@ func _refresh() -> void:
 	_life.show_state(session.state)
 	_life.show_work(session.work_summary(), session.work_actions())
 	_life.show_money(session.money_summary(), session.money_actions())
+	var option := _repeat_option()
+	_life.set_repeat("" if option.is_empty()
+			else TextFormat.line("Repeat: %s") % _repeat_label(option))
+
+
+func _remember(option_id: String) -> void:
+	_last_action = {"mode": _mode, "source": _source, "person": _person_id, "id": option_id}
+
+
+# The options the last action came from, as they are now ([] when no longer offered).
+func _repeat_options() -> Array[Dictionary]:
+	var session: LifeSession = GameManager.session
+	if _last_action.is_empty() or session == null or session.is_over():
+		return []
+	var source: String = _last_action["source"]
+	match _last_action["mode"]:
+		PopupMode.PERSON:
+			var r := session.state.find_relation(_last_action["person"])
+			if r == null or not r.is_alive():
+				return []
+			return session.person_actions(_last_action["person"])
+		PopupMode.ACTIVITY:
+			return session.activity_options(source)
+		PopupMode.WORK:
+			return session.work_options(source)
+		PopupMode.MONEY:
+			return session.money_options(source)
+	return []
+
+
+# The last picked option if it can be picked again right now, else {}.
+func _repeat_option() -> Dictionary:
+	for o in _repeat_options():
+		if o["id"] == _last_action["id"]:
+			return o
+	return {}
+
+
+func _repeat_label(option: Dictionary) -> String:
+	var label: String = option["label"]
+	if _last_action["mode"] == PopupMode.PERSON:
+		var r := GameManager.session.state.find_relation(_last_action["person"])
+		return "%s · %s" % [label, r.person.first_name]
+	return label
+
+
+## The repeat pill: pick the last option again, as if chosen from its popup.
+func _on_repeat() -> void:
+	var options := _repeat_options()
+	var index := -1
+	for i in options.size():
+		if options[i]["id"] == _last_action["id"]:
+			index = i
+	if index < 0 or _life.is_modal_open():
+		_refresh()
+		return
+	_mode = _last_action["mode"]
+	_source = _last_action["source"]
+	_person_id = _last_action["person"]
+	_options = options
+	_repeating = true
+	_on_choice(index)
 
 
 ## Option labels plus a last button (none when last is empty).
@@ -378,6 +492,16 @@ func _swap(scene: PackedScene) -> Control:
 	_screen = scene.instantiate()
 	add_child(_screen)
 	return _screen
+
+
+func _on_text_size_changed(index: int) -> void:
+	Settings.set_text_size(index)
+	_apply_text_size()
+
+
+# Scales the whole UI; the layout (containers + safe area) adapts to the smaller canvas.
+func _apply_text_size() -> void:
+	get_tree().root.content_scale_factor = Settings.text_scale()
 
 
 func _apply_safe_area() -> void:

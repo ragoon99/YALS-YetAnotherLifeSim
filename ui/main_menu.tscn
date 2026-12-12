@@ -43,6 +43,7 @@ theme_override_constants/separation = 37
 layout_mode = 2
 
 [node name="PrestigeButton" type="Button" parent="VBox/TopBar"]
+accessibility_name = "Skill tree"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 74)
 layout_mode = 2
@@ -56,6 +57,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="SettingsButton" type="Button" parent="VBox/TopBar"]
+accessibility_name = "Settings"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(81, 81)
 layout_mode = 2
@@ -146,6 +148,30 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
 text = "Vibration"
+
+[node name="TextSizeRow" type="HBoxContainer" parent="VBox/Settings/SettingsVBox"]
+custom_minimum_size = Vector2(0, 81)
+layout_mode = 2
+
+[node name="TextSizeLabel" type="Label" parent="VBox/Settings/SettingsVBox/TextSizeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Text size"
+
+[node name="TextSizeOption" type="OptionButton" parent="VBox/Settings/SettingsVBox/TextSizeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 66)
+layout_mode = 2
+size_flags_vertical = 4
+accessibility_name = "Text size"
+theme_type_variation = &"FieldButton"
+
+[node name="ReduceMotionToggle" type="CheckButton" parent="VBox/Settings/SettingsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 81)
+layout_mode = 2
+text = "Reduce motion"
 
 [node name="Actions" type="VBoxContainer" parent="VBox"]
 layout_mode = 2
@@ -246,3 +272,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"GhostSoftButton"
 text = "Milestones"
+
+[node name="OverwriteDialog" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "New life"
+ok_button_text = "Start over"
+cancel_button_text = "Keep playing"
+dialog_autowrap = true

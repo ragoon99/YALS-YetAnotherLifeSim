@@ -11,6 +11,7 @@ signal activity_selected(activity_id: String)
 signal work_action_selected(action_id: String)
 signal money_action_selected(action_id: String)
 signal family_tree_requested
+signal repeat_requested
 
 const TOAST_SECONDS := 2.5
 ## Oldest feed lines are dropped past this many nodes, so long lives stay fast on phones
@@ -19,9 +20,27 @@ const MAX_FEED_NODES := 300
 const PAGE_TITLES: Array[String] = ["", "People", "Work", "Money", "Activities"]
 const FEED_JOIN := {&"FeedSingle": &"FeedTop", &"FeedBottom": &"FeedMid"}
 const STAT_BAR_HEIGHT := 15
+# Holding Age Up: first extra year after HOLD_DELAY, then one every HOLD_REPEAT seconds.
+const HOLD_DELAY := 0.45
+const HOLD_REPEAT := 0.3
+const FEED_BOTTOM := 30
+# Motion: stat change badges, page slides, toast fades.
+const DELTA_SECONDS := 2.5
+const BAR_SECONDS := 0.4
+const PAGE_SLIDE_SECONDS := 0.18
+const TOAST_FADE_SECONDS := 0.2
+# Feed scrolled up by more than this (px) shows the "Latest" button.
+const LATEST_THRESHOLD := 300
+# The floating buttons sit above the nav; the "Latest" one stacks over "Repeat" when both show.
+const FLOAT_BOTTOM := -76
+const FLOAT_STEP := 90
+const FEED_BOTTOM_WITH_PILL := 170
 
 var _toast_tween: Tween
 var _tab := 0
+var _hold_timer: Timer
+var _hold_fired := false  # the hold already aged up, so the release press is ignored
+var _repeat_text := ""
 var _bars: Dictionary = {}  # stat key -> {"value": Label, "bar": ProgressBar}
 var _need_bars: Dictionary = {}  # time-slot need -> {"value": Label, "bar": ProgressBar}
 var _slots := ""  # "Spring · 2 of 3 slots left" in time-slot mode
@@ -47,6 +66,8 @@ var _status := ""  # "In prison (3 years left)", "On death row" or ""
 @onready var _stats: GridContainer = %StatsGrid
 @onready var _needs: GridContainer = %NeedsGrid
 @onready var _age_up: Button = %AgeUpButton
+@onready var _repeat: Button = %RepeatButton
+@onready var _latest: Button = %LatestButton
 @onready var _modal: EventModal = %EventModal
 @onready var _toast: Control = %Toast
 @onready var _toast_label: Label = %ToastLabel
@@ -62,7 +83,16 @@ var _status := ""  # "In prison (3 years left)", "On death row" or ""
 func _ready() -> void:
 	_build_bars(_stats, LifeConst.BASIC_STATS, _bars)
 	_build_bars(_needs, Slots.NEEDS, _need_bars)
-	_age_up.pressed.connect(age_up_requested.emit)
+	_hold_timer = Timer.new()
+	_hold_timer.one_shot = true
+	_hold_timer.timeout.connect(_on_hold_tick)
+	add_child(_hold_timer)
+	_age_up.pressed.connect(_on_age_up_pressed)
+	_age_up.button_down.connect(_on_age_up_down)
+	_age_up.button_up.connect(_hold_timer.stop)
+	_repeat.pressed.connect(repeat_requested.emit)
+	_latest.pressed.connect(_scroll_to_latest)
+	_scroll.get_v_scroll_bar().value_changed.connect(_on_feed_scrolled.unbind(1))
 	(%BackButton as Button).pressed.connect(show_tab.bind(0))
 	_family_link.pressed.connect(family_tree_requested.emit)
 	_scroll.get_v_scroll_bar().changed.connect(_on_feed_range_changed)
@@ -85,12 +115,18 @@ func show_toast(text: String) -> void:
 	_toast.show()
 	if _toast_tween != null:
 		_toast_tween.kill()
+	var fade := 0.0 if Settings.reduce_motion else TOAST_FADE_SECONDS
+	_toast.modulate.a = 0.0 if fade > 0.0 else 1.0
 	_toast_tween = create_tween()
+	_toast_tween.tween_property(_toast, "modulate:a", 1.0, fade)
 	_toast_tween.tween_interval(TOAST_SECONDS)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, fade)
 	_toast_tween.tween_callback(_toast.hide)
 
 
 func show_tab(index: int) -> void:
+	if index != _tab and is_inside_tree() and not Settings.reduce_motion:
+		_slide_in(_pages[index], 1 if index != 0 else -1)
 	_tab = index
 	for i in _pages.size():
 		_pages[i].visible = i == index
@@ -100,6 +136,19 @@ func show_tab(index: int) -> void:
 	_page_header.visible = not home
 	_page_title.text = TextFormat.line(PAGE_TITLES[index]) if not home else ""
 	_family_link.visible = index == 1
+	_update_repeat()
+	_update_latest()
+
+
+## Text for the floating repeat pill ("" hides it). Shown on the Life tab only.
+func set_repeat(text: String) -> void:
+	_repeat_text = text
+	_update_repeat()
+
+
+## True while Age Up is held down and the hold keeps ageing.
+func is_holding_age_up() -> bool:
+	return not _hold_timer.is_stopped()
 
 
 ## 0 = Life, then People, Work, Money, Activities.
@@ -137,7 +186,7 @@ func show_state(state: GameState) -> void:
 	_age_up.text = TextFormat.line("Next season") if state.slots.enabled \
 			else TextFormat.line("Age Up")
 	for key: String in _bars:
-		_set_bar(_bars[key], Attributes.value_of(p, key))
+		_set_stat(_bars[key], Attributes.value_of(p, key))
 	_append_feed(state.life_log)
 	_people.show_people(state)
 	_work.show_attributes(p)
@@ -156,6 +205,10 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 
 func show_event(text: String, labels: Array[String]) -> void:
 	_modal.show_event(text, labels)
+
+
+func show_person(info: Dictionary, labels: Array[String]) -> void:
+	_modal.show_person(info, labels)
 
 
 func show_result(text: String, tag: String) -> void:
@@ -242,6 +295,7 @@ func _on_feed_range_changed() -> void:
 	if _follow_feed:
 		_follow_feed = false
 		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+	_update_latest()
 
 
 # Each cell: "Health" and "82%" on one row over a thin bar in the stat's colour.
@@ -258,8 +312,13 @@ func _build_bars(grid: GridContainer, keys: Array[String], into: Dictionary) -> 
 		var value := Label.new()
 		value.theme_type_variation = &"StatLabel"
 		value.add_theme_color_override("font_color", Palette.MUTED)
+		var delta := Label.new()
+		delta.theme_type_variation = &"StatLabel"
+		delta.modulate.a = 0.0
 		row.add_child(label)
+		row.add_child(delta)
 		row.add_child(value)
+		row.add_theme_constant_override("separation", Palette.px(6))
 		var bar := ProgressBar.new()
 		bar.max_value = LifeConst.STAT_MAX
 		bar.show_percentage = false
@@ -269,7 +328,7 @@ func _build_bars(grid: GridContainer, keys: Array[String], into: Dictionary) -> 
 		cell.add_child(row)
 		cell.add_child(bar)
 		grid.add_child(cell)
-		into[key] = {"value": value, "bar": bar}
+		into[key] = {"value": value, "bar": bar, "delta": delta, "shown": -1}
 
 
 static func _set_bar(cell: Dictionary, value: int) -> void:
@@ -282,3 +341,95 @@ static func _initials(full_name: String) -> String:
 	for word in full_name.split(" ", false):
 		letters += word.left(1).to_upper()
 	return letters.left(2)
+
+
+func _update_repeat() -> void:
+	_repeat.text = _repeat_text
+	_repeat.visible = _tab == 0 and not _repeat_text.is_empty()
+	# Room under the newest feed card so the pill doesn't cover it.
+	(%LifePage as MarginContainer).add_theme_constant_override("margin_bottom",
+			FEED_BOTTOM_WITH_PILL if _repeat.visible else FEED_BOTTOM)
+	_update_latest()
+
+
+func _on_feed_scrolled() -> void:
+	_update_latest()
+
+
+func _update_latest() -> void:
+	var bar := _scroll.get_v_scroll_bar()
+	var behind := bar.max_value - bar.page - _scroll.scroll_vertical
+	_latest.visible = _tab == 0 and behind > LATEST_THRESHOLD
+	var bottom := FLOAT_BOTTOM - (FLOAT_STEP if _repeat.visible else 0)
+	_latest.offset_bottom = bottom
+	_latest.offset_top = bottom - Palette.px(40)
+
+
+func _scroll_to_latest() -> void:
+	var target := int(_scroll.get_v_scroll_bar().max_value)
+	if Settings.reduce_motion:
+		_scroll.scroll_vertical = target
+		return
+	create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC) \
+			.tween_property(_scroll, "scroll_vertical", target, PAGE_SLIDE_SECONDS * 2)
+
+
+# The new page slides in from the right (deeper) or left (back to Life) and fades in.
+func _slide_in(page: Control, direction: int) -> void:
+	# Offsets (not position) so a page shown before the first layout still ends full size.
+	var shift := direction * get_viewport_rect().size.x * 0.25
+	page.offset_left = shift
+	page.offset_right = shift
+	page.modulate.a = 0.0
+	var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT) \
+			.set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(page, "offset_left", 0.0, PAGE_SLIDE_SECONDS)
+	tween.tween_property(page, "offset_right", 0.0, PAGE_SLIDE_SECONDS)
+	tween.tween_property(page, "modulate:a", 1.0, PAGE_SLIDE_SECONDS)
+
+
+# Stat cell: the bar grows to the new value and a "+3" / "−5" badge shows for a moment.
+# The first value (a new screen) is set without animation.
+func _set_stat(cell: Dictionary, value: int) -> void:
+	var old: int = cell["shown"]
+	cell["shown"] = value
+	var bar := cell["bar"] as ProgressBar
+	(cell["value"] as Label).text = "%d%%" % value
+	if old < 0 or old == value or not is_inside_tree():
+		bar.value = value
+		return
+	var delta := cell["delta"] as Label
+	delta.text = "%+d" % (value - old) if value > old else "−%d" % (old - value)
+	delta.add_theme_color_override("font_color", Palette.POSITIVE if value > old else Palette.NEGATIVE)
+	if cell.has("tween"):
+		(cell["tween"] as Tween).kill()
+	delta.modulate.a = 1.0
+	var calm := Settings.reduce_motion  # badge still shows; the bar jumps and nothing fades
+	var tween := create_tween()
+	tween.tween_property(bar, "value", float(value), 0.0 if calm else BAR_SECONDS) \
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_interval(DELTA_SECONDS)
+	tween.tween_property(delta, "modulate:a", 0.0, 0.0 if calm else TOAST_FADE_SECONDS)
+	cell["tween"] = tween
+
+
+func _on_age_up_down() -> void:
+	_hold_fired = false
+	_hold_timer.start(HOLD_DELAY)
+
+
+func _on_age_up_pressed() -> void:
+	if _hold_fired:
+		_hold_fired = false
+		return
+	age_up_requested.emit()
+
+
+# Keeps ageing while held; stops as soon as a popup (event, court, result) opens.
+func _on_hold_tick() -> void:
+	if not _age_up.is_pressed() or is_modal_open() or not _age_up.is_visible_in_tree():
+		return
+	_hold_fired = true
+	age_up_requested.emit()
+	if is_inside_tree() and not is_modal_open():
+		_hold_timer.start(HOLD_REPEAT)

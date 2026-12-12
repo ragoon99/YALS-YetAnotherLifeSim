@@ -42,6 +42,7 @@ func _ready() -> void:
 	(%BackButton as Button).pressed.connect(back_requested.emit)
 	_reset.pressed.connect(_ask_reset)
 	_confirm.confirmed.connect(_on_confirmed)
+	UiKit.style_dialog(_confirm)
 	var group := ButtonGroup.new()
 	for i in _tabs.size():
 		_tabs[i].button_group = group

@@ -66,7 +66,7 @@ func _add_row(r: Relationship) -> void:
 	top.add_child(UiKit.label(role_text, &"Small"))
 	text.add_child(top)
 	if alive:
-		text.add_child(UiKit.bar(r.closeness, _closeness_bar(r.closeness), 6))
+		text.add_child(UiKit.bar(r.closeness, closeness_bar(r.closeness), 6))
 	else:
 		name_label.add_theme_color_override("font_color", Palette.MUTED)
 	content.add_child(text)
@@ -74,7 +74,8 @@ func _add_row(r: Relationship) -> void:
 	_list.add_child(row)
 
 
-static func _closeness_bar(closeness: float) -> StringName:
+## Closeness bar variation: green when close, gold in between, red when distant.
+static func closeness_bar(closeness: float) -> StringName:
 	if closeness >= 70:
 		return &"StatBar_health"
 	if closeness >= 40:

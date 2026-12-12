@@ -19,6 +19,19 @@ func before_each() -> void:
 	state.dating_data = dating
 
 
+func test_dates_respect_age_lines() -> void:
+	assert_eq(Activities.date_ages(16), Vector2i(16, 17))
+	assert_eq(Activities.date_ages(17), Vector2i(16, 17))
+	assert_eq(Activities.date_ages(18), Vector2i(18, 26))
+	assert_eq(Activities.date_ages(40), Vector2i(27, 48))
+	for player_age: int in [16, 17, 18, 19, 25, 60]:
+		state.player.age = player_age
+		var span := Activities.date_ages(player_age)
+		for i in 30:
+			var date := Activities.make_date(state, people, "male")
+			assert_between(date.age, span.x, span.y, "date for a %d-year-old" % player_age)
+
+
 func test_data_is_valid() -> void:
 	assert_eq(Dating.validate(DataLoader.load_dict("res://data/dating.json")),
 			[] as Array[String])
