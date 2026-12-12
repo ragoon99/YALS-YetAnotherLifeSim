@@ -110,7 +110,8 @@ static func _buttons(t: Theme, body_bold: Font, heading: Font) -> void:
 	_button_variation(t, "ChoiceButton", Palette.SURFACE_ALT, Palette.BUTTON,
 			Palette.PRIMARY_TINT, Palette.INK, RADIUS)
 	t.set_constant("align_to_largest_stylebox", "ChoiceButton", 1)
-	_button_variation(t, "CardButton", Palette.SURFACE, Palette.SURFACE_ALT,
+	# Hover sticks after a tap on touch screens, so it must stay visibly a card.
+	_button_variation(t, "CardButton", Palette.SURFACE, Palette.BUTTON,
 			Palette.PRIMARY_TINT, Palette.INK, RADIUS)
 	t.set_constant("h_separation", "CardButton", 20)
 	t.set_constant("h_separation", "ChoiceButton", 20)
