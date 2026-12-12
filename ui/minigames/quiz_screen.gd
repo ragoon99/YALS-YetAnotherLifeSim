@@ -162,8 +162,8 @@ func _update_segments() -> void:
 func _update_chips() -> void:
 	_hints_left.text = TextFormat.line("%d hints left") % _hints if _hints != 1 \
 			else TextFormat.line("1 hint left")
-	var answered := _index + (1 if _answered else 0)
-	_score_label.text = TextFormat.line("Score %d/%d") % [_score, answered]
+	# Out of every question in the exam, not just the ones answered so far.
+	_score_label.text = TextFormat.line("Score %d/%d") % [_score, _questions.size()]
 
 
 func _update_hint() -> void:

@@ -60,6 +60,20 @@ static func line(text: String) -> String:
 	return TranslationServer.translate(text)
 
 
+## 1st, 2nd, 3rd, 4th... 11th, 12th, 13th, 21st.
+static func ordinal(n: int) -> String:
+	var suffix := "th"
+	if n % 100 < 11 or n % 100 > 13:
+		match n % 10:
+			1:
+				suffix = "st"
+			2:
+				suffix = "nd"
+			3:
+				suffix = "rd"
+	return "%d%s" % [n, suffix]
+
+
 ## 1234567 -> "$1,234,567", -50 -> "-$50" (with the current currency_symbol).
 static func money(amount: int) -> String:
 	return _with_symbol(amount, currency_symbol)

@@ -36,6 +36,7 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	if actions.is_empty():
 		var note := UiKit.label(TextFormat.line("Money stuff starts at 18."), &"Caption", true)
 		note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_list.add_child(note)
 		return
 	for a in actions:

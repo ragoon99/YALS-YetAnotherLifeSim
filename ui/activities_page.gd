@@ -14,9 +14,14 @@ const DOT := 36
 ## activities: [{"id", "label"}] from Activities.available().
 func show_activities(activities: Array[Dictionary]) -> void:
 	UiKit.clear(_list)
+	# The "too young" note sits in the middle of the page; the list starts at the top.
+	_list.alignment = BoxContainer.ALIGNMENT_CENTER if activities.is_empty() \
+			else BoxContainer.ALIGNMENT_BEGIN
 	if activities.is_empty():
-		_list.add_child(UiKit.label(TextFormat.line("I'm too young to do much besides nap."),
-				&"Caption", true))
+		var note := UiKit.label(TextFormat.line("I'm too young to do much besides nap."),
+				&"Caption", true)
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_list.add_child(note)
 		return
 	var groups := {}  # group key -> rows VBox, in first-seen order
 	for a in activities:

@@ -84,6 +84,11 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["LinkLabel", "semi", 13, Palette.PRIMARY],
 		["GoldChip", "bold", 14, Palette.GOLD],
 		["ChipLabel", "semi", 12, Palette.MUTED],
+		["NavTab", "semi", 11, Palette.MUTED],
+		["NavTabActive", "bold", 11, Palette.INK],
+		["ChipPositiveText", "bold", 13, Palette.POSITIVE],
+		["ChipNegativeText", "bold", 13, Palette.NEGATIVE],
+		["ChipNeutralText", "bold", 13, Palette.MUTED],
 		["BadgeLabel", "bold", 13, Palette.DARK_SURFACE_ALT],
 		["NameOnDark", "heading", 34, Palette.SURFACE],
 		["StatValueOnDark", "heading", 24, Palette.SURFACE],
@@ -340,14 +345,20 @@ static func _panels(t: Theme) -> void:
 		["TintTile", Palette.PRIMARY_TINT, 12, 0, 0],
 		["Badge", Palette.PRIMARY_TINT, 12, 0, 0],
 		["BadgeMuted", Palette.TRACK, 12, 0, 0],
-		["NavBar", Palette.SURFACE, 0, 12, 0],
+		["NavBar", Palette.SURFACE, 0, 6, 0],
+		["NavPill", Palette.PRIMARY_TINT, PILL, 0, 0],
+		["ChipPositive", Palette.SUCCESS_TINT, 8, 10, 4],
+		["ChipNegative", Palette.DANGER_TINT, 8, 10, 4],
+		["ChipNeutral", Palette.BG, 8, 10, 4],
 		["GridFrame", Palette.DARK_SURFACE_ALT, 12, 3, 3],
 	]
 	for s: Array in specs:
 		_panel_variation(t, s[0], _box(s[1] as Color, s[2], s[3], s[4]))
 	var nav := t.get_stylebox("panel", "NavBar") as StyleBoxFlat
-	nav.content_margin_top = Palette.px(10)
-	nav.content_margin_bottom = Palette.px(18)
+	nav.content_margin_top = Palette.px(6)
+	nav.content_margin_bottom = Palette.px(14)
+	nav.border_width_top = 1
+	nav.border_color = Palette.TRACK
 	# Life header: 20 px sides and top, 14 px below.
 	var header := _box(Palette.SURFACE, 0, 20, 20)
 	header.content_margin_bottom = Palette.px(14)
@@ -356,6 +367,10 @@ static func _panels(t: Theme) -> void:
 	var page := _box(Palette.SURFACE, 0, 20, 12)
 	page.content_margin_left = Palette.px(8)
 	_panel_variation(t, "PageHeader", page)
+	# Section header in the Life screen (no back chevron: the tab bar and swipes go back).
+	var section := _box(Palette.SURFACE, 0, 20, 18)
+	section.content_margin_bottom = Palette.px(14)
+	_panel_variation(t, "SectionHeader", section)
 	var dark_page := page.duplicate() as StyleBoxFlat
 	dark_page.bg_color = Palette.DARK_BG
 	_panel_variation(t, "PageHeaderOnDark", dark_page)

@@ -1,7 +1,8 @@
 class_name LifeScreen
 extends Control
-## Main play screen. Life (header, yearly feed, nav with Age Up) is home; People, Work, Money
-## and Activities open as full pages with a back header. Also owns the popup and toasts.
+## Main play screen. A tab bar switches between Life (header, yearly feed, floating Age Up) and
+## the People, Work, Money and Activities pages; a right swipe on a page goes back to Life.
+## Tapping the name opens the character sheet. Also owns the popup and toasts.
 
 signal age_up_requested
 signal choice_made(index: int)
@@ -12,6 +13,8 @@ signal work_action_selected(action_id: String)
 signal money_action_selected(action_id: String)
 signal family_tree_requested
 signal repeat_requested
+signal character_requested
+signal modal_outside_pressed
 
 const TOAST_SECONDS := 2.5
 ## Oldest feed lines are dropped past this many nodes, so long lives stay fast on phones
@@ -23,7 +26,8 @@ const STAT_BAR_HEIGHT := 15
 # Holding Age Up: first extra year after HOLD_DELAY, then one every HOLD_REPEAT seconds.
 const HOLD_DELAY := 0.45
 const HOLD_REPEAT := 0.3
-const FEED_BOTTOM := 30
+# Room under the newest feed card for the floating Age Up row.
+const FEED_BOTTOM := 190
 # Motion: stat change badges, page slides, toast fades.
 const DELTA_SECONDS := 2.5
 const BAR_SECONDS := 0.4
@@ -31,10 +35,25 @@ const PAGE_SLIDE_SECONDS := 0.18
 const TOAST_FADE_SECONDS := 0.2
 # Feed scrolled up by more than this (px) shows the "Latest" button.
 const LATEST_THRESHOLD := 300
-# The floating buttons sit above the nav; the "Latest" one stacks over "Repeat" when both show.
-const FLOAT_BOTTOM := -76
-const FLOAT_STEP := 90
-const FEED_BOTTOM_WITH_PILL := 170
+# Floating row on Life: Repeat on the left, Age Up on the right, 20/12 design px from the edges.
+const FLOAT_SIDE := 20
+const FLOAT_GAP := 12
+# Tab bar: a tinted pill behind the open tab's icon.
+const TAB_ICON := 21
+const TAB_PILL := Vector2i(52, 30)
+const TAB_ICONS: Array[Texture2D] = [
+	preload("res://assets/icons/heart.svg"),
+	preload("res://assets/icons/people.svg"),
+	preload("res://assets/icons/work.svg"),
+	preload("res://assets/icons/home.svg"),
+	preload("res://assets/icons/activities.svg"),
+]
+const TAB_NAMES: Array[String] = ["Life", "People", "Work", "Assets", "Activities"]
+const SCHOOL_ICON := preload("res://assets/icons/school.svg")
+# Swipe back: a drag this far (design px) to the right, mostly sideways, starts it; letting
+# go past this share of the width goes back to Life.
+const SWIPE_START := 16
+const SWIPE_BACK_SHARE := 0.33
 
 var _toast_tween: Tween
 var _tab := 0
@@ -51,6 +70,12 @@ var _follow_feed := false  # scroll to the newest entry once the layout has grow
 var _player: LifeCharacter
 var _place := ""  # "City, Country", or "" without country data
 var _status := ""  # "In prison (3 years left)", "On death row" or ""
+var _work_name := "Work"  # the Work tab's name for the player's stage (School, Studies...)
+var _tab_parts: Array[Dictionary] = []  # per tab: {"pill", "icon", "label"}
+var _tap_start := Vector2.INF  # press on the name or initials, to tell a tap from a drag
+var _swipe_start := Vector2.INF
+var _swiping := false
+var _swipe_tween: Tween
 
 @onready var _avatar: Label = %AvatarLabel
 @onready var _name: Label = %NameLabel
@@ -59,6 +84,8 @@ var _status := ""  # "In prison (3 years left)", "On death row" or ""
 @onready var _header: Control = %Header
 @onready var _page_header: Control = %PageHeader
 @onready var _page_title: Label = %PageTitle
+@onready var _name_row: Control = %NameRow
+@onready var _swipe_arrow: Control = %SwipeArrow
 @onready var _family_link: Button = %FamilyTreeLink
 @onready var _nav: Control = %NavArea
 @onready var _scroll: ScrollContainer = %FeedScroll
@@ -76,8 +103,8 @@ var _status := ""  # "In prison (3 years left)", "On death row" or ""
 @onready var _money: MoneyPage = %MoneyPage
 @onready var _activities: ActivitiesPage = %ActivitiesPage
 @onready var _pages: Array[Control] = [%LifePage, _people, _work, _money, _activities]
-# Index into _pages for each nav button; Life (0) has none, it is where the nav lives.
-@onready var _tabs: Dictionary = {1: %PeopleTab, 2: %WorkTab, 3: %MoneyTab, 4: %ActivitiesTab}
+# Tab bar buttons by page index (the bar's order is Life, Work, Assets, People, Activities).
+@onready var _tabs: Array[Button] = [%LifeTab, %PeopleTab, %WorkTab, %MoneyTab, %ActivitiesTab]
 
 
 func _ready() -> void:
@@ -93,20 +120,60 @@ func _ready() -> void:
 	_repeat.pressed.connect(repeat_requested.emit)
 	_latest.pressed.connect(_scroll_to_latest)
 	_scroll.get_v_scroll_bar().value_changed.connect(_on_feed_scrolled.unbind(1))
-	(%BackButton as Button).pressed.connect(show_tab.bind(0))
+	for control: Control in [%Avatar, %NameBox]:
+		control.gui_input.connect(_on_identity_input)
+	_name_row.resized.connect(_fit_name)
+	(%LifePage as MarginContainer).add_theme_constant_override("margin_bottom", FEED_BOTTOM)
+	(_age_up.get_parent() as Control).resized.connect(_fit_repeat)
 	_family_link.pressed.connect(family_tree_requested.emit)
 	_scroll.get_v_scroll_bar().changed.connect(_on_feed_range_changed)
 	_modal.choice_selected.connect(choice_made.emit)
 	_modal.dismissed.connect(result_closed.emit)
+	_modal.outside_pressed.connect(modal_outside_pressed.emit)
 	_people.person_selected.connect(person_selected.emit)
 	_people.family_tree_requested.connect(family_tree_requested.emit)
 	_work.work_action_selected.connect(work_action_selected.emit)
 	_money.money_action_selected.connect(money_action_selected.emit)
 	_activities.activity_selected.connect(activity_selected.emit)
-	for i: int in _tabs:
-		(_tabs[i] as Button).pressed.connect(show_tab.bind(i))
+	for i in _tabs.size():
+		_tab_parts.append(_build_tab(_tabs[i], TAB_ICONS[i], TAB_NAMES[i]))
+		_tabs[i].pressed.connect(show_tab.bind(i))
 	show_tab(0)
 	_modal.hide()
+
+
+# Swipe back: on a section page, a sideways drag to the right moves the page with the finger
+# over Life; letting go far enough goes to Life. Vertical drags stay with the page's scroll.
+func _input(event: InputEvent) -> void:
+	if _tab == 0 or is_modal_open() or not is_visible_in_tree():
+		return
+	var press := event as InputEventMouseButton
+	if press != null and press.button_index == MOUSE_BUTTON_LEFT:
+		if press.pressed:
+			var pages := _age_up.get_parent() as Control
+			_swiping = false
+			_swipe_start = press.position \
+					if pages.get_global_rect().has_point(press.position) else Vector2.INF
+		elif _swipe_start != Vector2.INF:
+			if _swiping:
+				get_viewport().set_input_as_handled()
+				_end_swipe(press.position.x - _swipe_start.x)
+			_swipe_start = Vector2.INF
+		return
+	var motion := event as InputEventMouseMotion
+	if motion == null or _swipe_start == Vector2.INF:
+		return
+	var moved := motion.position - _swipe_start
+	if not _swiping:
+		var start := float(Palette.px(SWIPE_START))
+		if moved.x > start and absf(moved.x) > absf(moved.y) * 2.0:
+			_begin_swipe()
+		elif absf(moved.y) > start or moved.x < -start:
+			_swipe_start = Vector2.INF  # a scroll, not a swipe
+			return
+	if _swiping:
+		get_viewport().set_input_as_handled()
+		_drag_swipe(maxf(moved.x, 0.0))
 
 
 ## Brief non-blocking message at the top (e.g. milestones earned).
@@ -124,17 +191,19 @@ func show_toast(text: String) -> void:
 	_toast_tween.tween_callback(_toast.hide)
 
 
-func show_tab(index: int) -> void:
-	if index != _tab and is_inside_tree() and not Settings.reduce_motion:
-		_slide_in(_pages[index], 1 if index != 0 else -1)
+func show_tab(index: int, animate := true) -> void:
+	if animate and index != _tab and is_inside_tree() and not Settings.reduce_motion:
+		_slide_in(_pages[index], 1 if index > _tab else -1)
 	_tab = index
 	for i in _pages.size():
 		_pages[i].visible = i == index
 	var home := index == 0
 	_header.visible = home
-	_nav.visible = home
+	_age_up.visible = home
 	_page_header.visible = not home
-	_page_title.text = TextFormat.line(PAGE_TITLES[index]) if not home else ""
+	_page_title.text = _page_name(index) if not home else ""
+	for i in _tab_parts.size():
+		_style_tab(i, i == index)
 	_family_link.visible = index == 1
 	_update_repeat()
 	_update_latest()
@@ -144,6 +213,18 @@ func show_tab(index: int) -> void:
 func set_repeat(text: String) -> void:
 	_repeat_text = text
 	_update_repeat()
+
+
+## The Work tab's name for the player's stage: "School" and "Studies" get a school icon.
+func set_work_tab(tab_name: String) -> void:
+	_work_name = tab_name
+	var parts := _tab_parts[2]
+	(parts["label"] as Label).text = tab_name
+	(parts["icon"] as TextureRect).texture = SCHOOL_ICON \
+			if tab_name in [TextFormat.line("School"), TextFormat.line("Studies")] else TAB_ICONS[2]
+	_tabs[2].accessibility_name = tab_name
+	if _tab == 2:
+		_page_title.text = tab_name
 
 
 ## True while Age Up is held down and the hold keeps ageing.
@@ -189,7 +270,7 @@ func show_state(state: GameState) -> void:
 		_set_stat(_bars[key], Attributes.value_of(p, key))
 	_append_feed(state.life_log)
 	_people.show_people(state)
-	_work.show_attributes(p)
+	_fit_name()
 	_activities.show_activities(Activities.available(state))
 
 
@@ -211,8 +292,13 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	_modal.show_person(info, labels)
 
 
-func show_result(text: String, tag: String) -> void:
-	_modal.show_result(text, tag)
+## chips: [{"text", "kind"}] ("positive", "negative", "neutral") for what changed.
+func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note := "") -> void:
+	_modal.show_result(text, tag, chips, note)
+
+
+func show_character(info: Dictionary) -> void:
+	_modal.show_character(info)
 
 
 func hide_modal() -> void:
@@ -346,10 +432,76 @@ static func _initials(full_name: String) -> String:
 func _update_repeat() -> void:
 	_repeat.text = _repeat_text
 	_repeat.visible = _tab == 0 and not _repeat_text.is_empty()
-	# Room under the newest feed card so the pill doesn't cover it.
-	(%LifePage as MarginContainer).add_theme_constant_override("margin_bottom",
-			FEED_BOTTOM_WITH_PILL if _repeat.visible else FEED_BOTTOM)
+	_fit_repeat()
 	_update_latest()
+
+
+# The Repeat pill hugs its text but stops short of Age Up, shortening the text with "…".
+func _fit_repeat() -> void:
+	var age_up_size := _age_up.get_combined_minimum_size()
+	var room := (_age_up.get_parent() as Control).size.x - age_up_size.x \
+			- Palette.px(FLOAT_SIDE * 2 + FLOAT_GAP)
+	_repeat.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	var natural := _repeat.get_combined_minimum_size().x
+	if natural > room:
+		_repeat.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_repeat.offset_right = _repeat.offset_left + minf(natural, maxf(room, 0.0))
+	# The pill's middle lines up with Age Up's.
+	var height := _repeat.get_combined_minimum_size().y
+	var middle := _age_up.offset_bottom - age_up_size.y / 2.0
+	_repeat.offset_bottom = middle + height / 2.0
+	_repeat.offset_top = _repeat.offset_bottom - height
+
+
+# The name hugs its text so the chevron sits right after it; long names end in "…".
+func _fit_name() -> void:
+	var font := _name.get_theme_font("font")
+	var width := font.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			_name.get_theme_font_size("font_size")).x
+	var room := _name_row.size.x - Palette.px(18) \
+			- float(_name_row.get_theme_constant("separation"))
+	_name.custom_minimum_size.x = minf(ceilf(width), maxf(room, 0.0))
+
+
+func _page_name(index: int) -> String:
+	return _work_name if index == 2 else TextFormat.line(PAGE_TITLES[index])
+
+
+# Tab content: icon over its label, with a pill behind the icon when the tab is open.
+func _build_tab(button: Button, icon: Texture2D, tab_name: String) -> Dictionary:
+	var column := UiKit.vbox(3)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	var pill := PanelContainer.new()
+	pill.theme_type_variation = &"NavPill"
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.custom_minimum_size = Vector2(Palette.px(TAB_PILL.x), Palette.px(TAB_PILL.y))
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pill.self_modulate.a = 0.0
+	var image := TextureRect.new()
+	image.texture = icon
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.custom_minimum_size = Vector2(Palette.px(TAB_ICON), Palette.px(TAB_ICON))
+	image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.add_child(image)
+	var label := UiKit.label(TextFormat.line(tab_name), &"NavTab")
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(pill)
+	column.add_child(label)
+	button.add_child(column)
+	return {"pill": pill, "icon": image, "label": label}
+
+
+func _style_tab(index: int, open: bool) -> void:
+	var parts := _tab_parts[index]
+	(parts["pill"] as Control).self_modulate.a = 1.0 if open else 0.0
+	(parts["icon"] as Control).modulate = Palette.PRIMARY_PRESSED if open else Palette.MUTED
+	var label := parts["label"] as Label
+	label.theme_type_variation = &"NavTabActive" if open else &"NavTab"
 
 
 func _on_feed_scrolled() -> void:
@@ -360,9 +512,6 @@ func _update_latest() -> void:
 	var bar := _scroll.get_v_scroll_bar()
 	var behind := bar.max_value - bar.page - _scroll.scroll_vertical
 	_latest.visible = _tab == 0 and behind > LATEST_THRESHOLD
-	var bottom := FLOAT_BOTTOM - (FLOAT_STEP if _repeat.visible else 0)
-	_latest.offset_bottom = bottom
-	_latest.offset_top = bottom - Palette.px(40)
 
 
 func _scroll_to_latest() -> void:
@@ -412,6 +561,69 @@ func _set_stat(cell: Dictionary, value: int) -> void:
 	tween.tween_interval(DELTA_SECONDS)
 	tween.tween_property(delta, "modulate:a", 0.0, 0.0 if calm else TOAST_FADE_SECONDS)
 	cell["tween"] = tween
+
+
+# A tap (not a drag) on the initials or the name opens the character sheet.
+func _on_identity_input(event: InputEvent) -> void:
+	var press := event as InputEventMouseButton
+	if press == null or press.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if press.pressed:
+		_tap_start = press.global_position
+	elif _tap_start != Vector2.INF:
+		if press.global_position.distance_to(_tap_start) < Palette.px(SWIPE_START):
+			character_requested.emit()
+		_tap_start = Vector2.INF
+
+
+func _begin_swipe() -> void:
+	_swiping = true
+	if _swipe_tween != null:
+		_swipe_tween.kill()
+	var page := _pages[_tab]
+	# Life shows underneath; the page gets a solid background and a shadow while it moves.
+	_pages[0].visible = true
+	var box := StyleBoxFlat.new()
+	box.bg_color = Palette.BG
+	box.shadow_color = Color(0, 0, 0, 0.2)
+	box.shadow_size = Palette.px(12)
+	page.add_theme_stylebox_override("panel", box)
+	_swipe_arrow.show()
+
+
+func _drag_swipe(distance: float) -> void:
+	var page := _pages[_tab]
+	page.offset_left = distance
+	page.offset_right = distance
+	var progress := clampf(distance / (page.size.x * SWIPE_BACK_SHARE), 0.0, 1.0)
+	_swipe_arrow.modulate.a = progress
+	_swipe_arrow.scale = Vector2.ONE * lerpf(0.6, 1.0, progress)
+	_swipe_arrow.pivot_offset = _swipe_arrow.size / 2.0
+
+
+func _end_swipe(distance: float) -> void:
+	_swiping = false
+	var page := _pages[_tab]
+	var back := distance >= page.size.x * SWIPE_BACK_SHARE
+	var target := page.size.x if back else 0.0
+	var seconds := 0.0 if Settings.reduce_motion else PAGE_SLIDE_SECONDS
+	_swipe_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT) \
+			.set_trans(Tween.TRANS_CUBIC)
+	_swipe_tween.tween_property(page, "offset_left", target, seconds)
+	_swipe_tween.tween_property(page, "offset_right", target, seconds)
+	_swipe_tween.tween_property(_swipe_arrow, "modulate:a", 0.0, seconds)
+	_swipe_tween.chain().tween_callback(_finish_swipe.bind(page, back))
+
+
+func _finish_swipe(page: Control, back: bool) -> void:
+	page.offset_left = 0.0
+	page.offset_right = 0.0
+	page.remove_theme_stylebox_override("panel")
+	_swipe_arrow.hide()
+	if back:
+		show_tab(0, false)
+	else:
+		_pages[0].visible = false
 
 
 func _on_age_up_down() -> void:

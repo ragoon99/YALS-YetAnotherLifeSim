@@ -28,7 +28,9 @@ const DEGREE_NAMES := {
 ## {"title": String, "lines": Array[String]} describing school and job. The Work page's card
 ## also gets "kicker" (career or school year), "figure_label"/"figure" (salary or grades,
 ## "" for none), "meter_label"/"meter" (performance or grades 0-100, -1 for none) and "notes"
-## (the lines those don't cover).
+## (the lines those don't cover). "tab" names the tab for the player's stage (School, Studies,
+## Work, Retired); "side_job" ({"title", "pay", "performance"}) is a job held while in school,
+## shown in its own card.
 static func summary(state: GameState, careers: Careers) -> Dictionary:
 	var e := state.education
 	var job := state.job
@@ -54,9 +56,11 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 			card["meter"] = job.performance
 		else:
 			lines.append(job_title)
-			notes.append(TextFormat.line("%s, %s a year") % [
-				job_title, TextFormat.money(job.salary),
-			])
+			card["side_job"] = {
+				"title": careers.title(job),
+				"pay": TextFormat.line("%s a year") % TextFormat.money(job.salary),
+				"performance": job.performance,
+			}
 		lines.append(TextFormat.line("Career: %s") % careers.career_name(job.career_id))
 		lines.append(TextFormat.line("Salary: %s a year") % TextFormat.money(job.salary))
 		lines.append(TextFormat.line("Performance: %d/100") % job.performance)
@@ -87,9 +91,23 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 	if state.debt > 0:
 		lines.append(TextFormat.line("Student debt: %s") % TextFormat.money(state.debt))
 		notes.append(lines[-1])
-	var out := {"title": title, "lines": lines, "notes": notes}
+	var out := {"title": title, "lines": lines, "notes": notes, "tab": tab_label(state)}
 	out.merge(card)
 	return out
+
+
+## The Work tab's name for the player's stage: School (until school ends, including before it
+## starts), Studies (university and grad school), Retired, or Work.
+static func tab_label(state: GameState) -> String:
+	var e := state.education
+	if e.in_school():
+		return TextFormat.line("Studies") if e.stage in ["university", "grad_school"] \
+				else TextFormat.line("School")
+	if state.retired:
+		return TextFormat.line("Retired")
+	if state.player.age < MIN_WORK_AGE and e.degrees.is_empty():
+		return TextFormat.line("School")
+	return TextFormat.line("Work")
 
 
 ## [{"id", "label"}] actions available right now.

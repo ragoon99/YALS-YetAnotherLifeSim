@@ -90,10 +90,83 @@ func test_people_tab_interaction_returns_to_person() -> void:
 	assert_eq((buttons[-1] as Button).text, "Close")
 	(buttons[0] as Button).pressed.emit()  # spend time
 	assert_gt(mom.closeness, before - 1)
+	var text := _modal(life).find_child("Text", true, false) as Label
+	assert_true(text.visible, "the result text shows")
+	assert_false((_modal(life).find_child("Person", true, false) as Control).visible,
+			"the person header is gone on the result")
+	var chips := _modal(life).get_node("%Chips") as Control
+	assert_true(chips.visible, "the result lists what changed")
+	var texts := chips.get_children().map(
+			func(c: Node) -> String: return (c.get_child(0) as Label).text)
+	assert_true(texts.any(func(t: String) -> bool: return t.begins_with("Closeness")), str(texts))
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK on the result
 	assert_true(_modal(life).visible, "person sheet reopens")
 	(_modal_buttons(life)[-1] as Button).pressed.emit()  # Close
 	assert_false(_modal(life).visible)
+
+
+func test_tapping_outside_closes_dismissable_popups() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 10
+	var mom := GameManager.session.state.living(["mother"])[0]
+	life.person_selected.emit(mom.person.id)
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # spend time -> result
+	_tap_outside(life)
+	assert_true(_modal(life).visible, "outside a result counts as OK: the person reopens")
+	assert_false((_modal(life).find_child("Text", true, false) as Label).visible)
+	_tap_outside(life)
+	assert_false(_modal(life).visible, "outside the person sheet closes it")
+
+
+func test_tab_bar_stays_and_age_up_is_only_on_life() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var age_up := life.get_node("%AgeUpButton") as Button
+	_press(life, "PeopleTab")
+	assert_true((life.get_node("%NavArea") as Control).visible, "the tab bar stays")
+	assert_false(age_up.is_visible_in_tree(), "no Age Up off Life")
+	_press(life, "LifeTab")
+	assert_eq(life.current_tab(), 0)
+	assert_true(age_up.is_visible_in_tree())
+	assert_eq((life.get_node("%WorkTab") as Button).accessibility_name, "School",
+			"a child's Work tab is called School")
+
+
+func test_tapping_the_name_opens_the_character_sheet() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var name_box := life.get_node("%NameBox") as Control
+	for pressed: bool in [true, false]:
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = pressed
+		name_box.gui_input.emit(tap)
+	assert_true(_modal(life).visible)
+	var person_name := _modal(life).find_child("PersonName", true, false) as Label
+	assert_eq(person_name.text, GameManager.session.state.player.full_name())
+	assert_true((_modal(life).get_node("%DetailsScroll") as Control).visible)
+	assert_eq(_modal_buttons(life).size(), 0, "closed by a tap outside, not a button")
+	_tap_outside(life)
+	assert_false(_modal(life).visible)
+
+
+func test_swiping_right_on_a_page_goes_back_to_life() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	life.show_tab(1, false)
+	await wait_process_frames(2)
+	var pages := (life.get_node("%AgeUpButton") as Control).get_parent() as Control
+	var start := pages.get_global_rect().get_center() - Vector2(pages.size.x * 0.3, 0)
+	_mouse(life, start, true)
+	for step in 4:
+		var motion := InputEventMouseMotion.new()
+		motion.position = start + Vector2(pages.size.x * 0.15 * (step + 1), 2)
+		life.get_viewport().push_input(motion, true)
+	_mouse(life, start + Vector2(pages.size.x * 0.6, 2), false)
+	await wait_seconds(0.4)
+	assert_eq(life.current_tab(), 0, "back on Life")
+	assert_false(_modal(life).visible, "the swipe didn't open anything underneath")
 
 
 func test_new_life_over_a_save_asks_first() -> void:
@@ -281,6 +354,8 @@ func test_practice_exam_quiz_plays_and_logs() -> void:
 	assert_not_null(quiz.get_parent())
 	var hint := quiz.get_node("%HintButton") as Button
 	assert_eq((quiz.get_node("%HintsLeft") as Label).text, "1 hint left")
+	assert_eq((quiz.get_node("%Score") as Label).text, "Score 0/5",
+			"out of every question from the start")
 	hint.pressed.emit()
 	var answers := quiz.get_node("%Answers")
 	var shown := answers.get_children().filter(func(b: Button) -> bool: return b.visible)
@@ -671,6 +746,21 @@ func _step(life: LifeScreen) -> void:
 
 func _modal(life: LifeScreen) -> EventModal:
 	return life.get_node("%EventModal") as EventModal
+
+
+func _mouse(life: LifeScreen, at: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = at
+	event.pressed = pressed
+	life.get_viewport().push_input(event, true)
+
+
+func _tap_outside(life: LifeScreen) -> void:
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	(_modal(life).find_child("Dim", true, false) as Control).gui_input.emit(release)
 
 
 func _modal_buttons(life: LifeScreen) -> Array[Node]:

@@ -21,6 +21,36 @@ func test_toddler_has_no_actions() -> void:
 	assert_eq(Work.summary(state, careers)["title"], "Too young for school")
 
 
+func test_tab_name_follows_the_players_stage() -> void:
+	state.player.age = 3
+	assert_eq(Work.tab_label(state), "School", "before school starts")
+	state.player.age = 8
+	state.education.stage = "primary"
+	assert_eq(Work.tab_label(state), "School")
+	state.player.age = 19
+	state.education.stage = "university"
+	assert_eq(Work.tab_label(state), "Studies")
+	state.education.stage = ""
+	state.education.degrees.append("bachelor")
+	assert_eq(Work.tab_label(state), "Work")
+	state.retired = true
+	assert_eq(Work.summary(state, careers)["tab"], "Retired")
+
+
+func test_job_while_in_school_gets_its_own_card() -> void:
+	state.player.age = 15
+	state.education.stage = "secondary"
+	state.job = careers.hire(state, careers.get_career("cashier"))
+	var summary := Work.summary(state, careers)
+	assert_eq(summary["title"], "Secondary school")
+	var job: Dictionary = summary["side_job"]
+	assert_eq(job["title"], careers.title(state.job))
+	assert_string_contains(job["pay"], "a year")
+	var notes: Array = summary["notes"]
+	assert_false(notes.any(func(n: String) -> bool: return n.contains(job["title"])),
+			"the job isn't repeated in the school card")
+
+
 func test_primary_school_actions() -> void:
 	state.player.age = 8
 	state.education.stage = "primary"
