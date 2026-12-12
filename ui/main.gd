@@ -18,6 +18,8 @@ const MINIGAMES := {
 	"escape": preload("res://ui/minigames/escape_screen.tscn"),
 	"heist": preload("res://ui/minigames/heist_screen.tscn"),
 }
+# Android can deliver one back press as two requests a few ms apart; the second is ignored.
+const BACK_DEBOUNCE_MS := 250
 
 var _screen: Control
 var _life: LifeScreen
@@ -27,6 +29,7 @@ var _person_id := 0
 var _options: Array[Dictionary] = []
 # A minigame screen shown over the life screen, or null.
 var _minigame: Control
+var _last_back_ms := -BACK_DEBOUNCE_MS
 
 
 func _ready() -> void:
@@ -38,7 +41,13 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not handle_back():
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_back_ms < BACK_DEBOUNCE_MS:
+		return
+	_last_back_ms = now
+	if not handle_back():
 		get_tree().quit()
 
 

@@ -103,6 +103,18 @@ func test_back_button_walks_back_to_menu() -> void:
 	assert_true(main.get_child(0) is MainMenu, "then to the menu")
 
 
+func test_double_back_request_goes_back_one_step() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	(main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
+	var life := main.get_child(0) as LifeScreen
+	_clear_pending(life)
+	life.show_tab(2)
+	main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_eq(main.get_child(0), life, "still on the life screen")
+	assert_eq(life.current_tab(), 0, "one step back, not two")
+
+
 func test_back_ignores_events_that_need_a_choice() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	(main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
