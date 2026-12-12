@@ -93,7 +93,8 @@ func _init() -> void:
 	var foreclosed := 0
 	var repossessed := 0
 	var forced_country := String(args.get("country", ""))
-	var by_country := {}  # birth country -> {"lives", "ages": Array, "worth": Array, "bankrupt", "moved"}
+	# birth country -> {"lives", "ages": Array, "worth": Array, "bankrupt", "moved"}
+	var by_country := {}
 	var bankrupt_profile := {}  # situation the year before going bankrupt -> lives
 	var crime_lives := 0  # lives that committed at least one crime
 	var convicted := 0
@@ -300,7 +301,8 @@ func _init() -> void:
 		for stint in stints:
 			var totals: Array = stint_levels.get(stint["stars"], [0, 0])
 			stint_levels[stint["stars"]] = [totals[0] + stint["max_level"], totals[1] + 1]
-		var log_text := "\n".join(session.state.life_log.map(func(e: Dictionary) -> String: return e["text"]))
+		var log_text := "\n".join(session.state.life_log.map(
+				func(e: Dictionary) -> String: return e["text"]))
 		if "they said yes" in log_text:
 			married += 1
 		divorced += int(p.has_flag("divorced"))
@@ -318,7 +320,8 @@ func _init() -> void:
 		by_country[birth_country] = cs
 		foreclosed += int("foreclosed on my" in log_text)
 		repossessed += int("repossessed my" in log_text)
-		kids_total += session.state.relations.filter(func(r: Relationship) -> bool: return r.kind == "child").size()
+		kids_total += session.state.relations.filter(
+				func(r: Relationship) -> bool: return r.kind == "child").size()
 		relations_total += session.state.relations.size()
 
 	ages.sort()
@@ -328,7 +331,9 @@ func _init() -> void:
 	print("Lifespan: mean %.1f, median %d, p10 %d, p90 %d, min %d, max %d" % [
 		_mean(ages), _pct(ages, 0.5), _pct(ages, 0.1), _pct(ages, 0.9), ages[0], ages[-1]])
 	print("Events per life: %.1f" % (float(events_seen) / lives))
-	print("Money at death: median %d, p90 %d, max %d" % [_pct(money, 0.5), _pct(money, 0.9), money[-1]])
+	print("Money at death: median %d, p90 %d, max %d" % [
+			_pct(money, 0.5), _pct(money, 0.9), money[-1],
+	])
 	print("Net worth at death: median %d, p10 %d, p90 %d" % [
 		_pct(net_worths, 0.5), _pct(net_worths, 0.1), _pct(net_worths, 0.9)])
 	print("Home owners: %.1f%% at 40 (of %d lives reaching 40), %.1f%% at death" % [
@@ -422,7 +427,8 @@ func _init() -> void:
 		print("Profile run: %d PP earned, %d of %d nodes owned (%d PP of %d spent); %s" % [
 			pp_total, shared_profile.unlocked.size(), tree.node_ids().size(),
 			tree.total_cost() - _unowned_cost(tree, shared_profile), tree.total_cost(),
-			"tree finished after %d lives" % tree_done_at if tree_done_at > 0 else "tree not finished",
+			("tree finished after %d lives" % tree_done_at) if tree_done_at > 0
+					else "tree not finished",
 		])
 	print("Events: share of lives where each fired")
 	var never: Array[String] = []

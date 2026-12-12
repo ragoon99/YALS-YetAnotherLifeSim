@@ -96,6 +96,25 @@ func show_view(view: Dictionary) -> void:
 		_ribbon_list.add_child(_ribbon_row(r))
 
 
+## Small uppercase tier label on its tier colour ("BRONZE").
+static func tier_badge(tier: String) -> PanelContainer:
+	var badge := PanelContainer.new()
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = TIER_COLORS.get(tier, Palette.DARK_MUTED)
+	style.set_corner_radius_all(Palette.px(6))
+	style.content_margin_left = Palette.px(7)
+	style.content_margin_right = Palette.px(7)
+	style.content_margin_top = Palette.px(1)
+	style.content_margin_bottom = Palette.px(1)
+	badge.add_theme_stylebox_override("panel", style)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var label := UiKit.label(tier, &"TierLabel")
+	label.uppercase = true
+	badge.add_child(label)
+	return badge
+
+
 # Card: tier badge, name and reward, then the description. Unearned ones are dimmed.
 func _milestone_row(m: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
@@ -117,25 +136,6 @@ func _milestone_row(m: Dictionary) -> PanelContainer:
 	box.add_child(top)
 	box.add_child(UiKit.label(m["description"], &"SmallOnDark", true))
 	return card
-
-
-## Small uppercase tier label on its tier colour ("BRONZE").
-static func tier_badge(tier: String) -> PanelContainer:
-	var badge := PanelContainer.new()
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = TIER_COLORS.get(tier, Palette.DARK_MUTED)
-	style.set_corner_radius_all(Palette.px(6))
-	style.content_margin_left = Palette.px(7)
-	style.content_margin_right = Palette.px(7)
-	style.content_margin_top = Palette.px(1)
-	style.content_margin_bottom = Palette.px(1)
-	badge.add_theme_stylebox_override("panel", style)
-	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var label := UiKit.label(tier, &"TierLabel")
-	label.uppercase = true
-	badge.add_child(label)
-	return badge
 
 
 func _ribbon_row(r: Dictionary) -> Label:

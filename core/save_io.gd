@@ -63,6 +63,25 @@ static func migrate(data: Dictionary) -> Variant:
 	return data
 
 
+## Schooling implied by age alone: adults have a diploma (used for old saves and heirs).
+static func education_for_age(age: int) -> Dictionary:
+	var stage := ""
+	var years := 0
+	var degrees: Array[String] = []
+	if age >= 18:
+		degrees.append("high_school")
+	elif age >= 12:
+		stage = "secondary"
+		years = age - 12
+	elif age >= 5:
+		stage = "primary"
+		years = age - 5
+	return {
+		"stage": stage, "grades": 50, "major": "", "program": "",
+		"years_in_stage": years, "degrees": degrees, "studied_this_year": false,
+	}
+
+
 ## Upgrades data from from_version to from_version + 1. Add a case whenever
 ## GameState.SAVE_VERSION is bumped. Returns null if there is no migration.
 static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
@@ -137,22 +156,3 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			data["slots"] = {}
 			return data
 	return null
-
-
-## Schooling implied by age alone: adults have a diploma (used for old saves and heirs).
-static func education_for_age(age: int) -> Dictionary:
-	var stage := ""
-	var years := 0
-	var degrees: Array[String] = []
-	if age >= 18:
-		degrees.append("high_school")
-	elif age >= 12:
-		stage = "secondary"
-		years = age - 12
-	elif age >= 5:
-		stage = "primary"
-		years = age - 5
-	return {
-		"stage": stage, "grades": 50, "major": "", "program": "",
-		"years_in_stage": years, "degrees": degrees, "studied_this_year": false,
-	}

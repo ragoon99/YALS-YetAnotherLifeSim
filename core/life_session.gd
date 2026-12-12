@@ -17,11 +17,11 @@ var pet_data: Pets
 var hobby_data: Hobbies
 var social_data: Social
 var time := TimeService.new()
+## Weight for 0, 1, 2, 3… events per year.
+var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 # The minigame being played: its option id and Minigames.setup() data (runtime only).
 var _minigame_id := ""
 var _minigame: Dictionary = {}
-## Weight for 0, 1, 2, 3… events per year.
-var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 
 
 func _init(game_state: GameState, event_engine: EventEngine, people_factory: People,
@@ -93,7 +93,10 @@ func age_up() -> Array[String]:
 		var ev: Dictionary = picked["event"]
 		var target: Relationship = picked["target"]
 		if EventEngine.has_choices(ev):
-			state.pending_events.append({"id": ev["id"], "target": target.person.id if target else 0})
+			state.pending_events.append({
+				"id": ev["id"],
+				"target": target.person.id if target else 0,
+			})
 		else:
 			auto_texts.append(events.apply_auto(state, ev, target))
 			if is_over():

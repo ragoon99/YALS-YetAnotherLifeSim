@@ -12,7 +12,8 @@ func test_different_seed_differs() -> void:
 func test_round_trip_through_json_resumes_sequence() -> void:
 	var r := LifeRng.new(-8_234_567_890_123)  # large 64-bit seed
 	_sequence(r, 5)
-	var restored := LifeRng.from_dict(JSON.parse_string(JSON.stringify(r.to_dict(), "", true, true)))
+	var restored := LifeRng.from_dict(
+			JSON.parse_string(JSON.stringify(r.to_dict(), "", true, true)))
 	assert_eq(_sequence(restored, 20), _sequence(r, 20))
 
 

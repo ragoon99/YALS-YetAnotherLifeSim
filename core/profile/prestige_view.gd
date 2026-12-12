@@ -47,7 +47,8 @@ static func _milestones(profile: Profile, milestones: Milestones,
 	return out
 
 
-static func _branches(profile: Profile, tree: SkillTree, currency_short: String) -> Array[Dictionary]:
+static func _branches(profile: Profile, tree: SkillTree,
+		currency_short: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for branch in tree.branches:
 		var nodes: Array[Dictionary] = []

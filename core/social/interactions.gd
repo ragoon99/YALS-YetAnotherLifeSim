@@ -46,9 +46,11 @@ static func closeness_scale(r: Relationship) -> float:
 
 
 ## Returns {"text", "success", "rolled"} like EventEngine.resolve.
-func perform(state: GameState, people: People, r: Relationship, interaction_id: String) -> Dictionary:
+func perform(state: GameState, people: People, r: Relationship,
+		interaction_id: String) -> Dictionary:
 	var i: Dictionary = _by_id.get(interaction_id, {})
-	assert(not i.is_empty() and is_allowed(state, r, i), "interaction not allowed: " + interaction_id)
+	assert(not i.is_empty() and is_allowed(state, r, i),
+			"interaction not allowed: " + interaction_id)
 	var result: Dictionary
 	if i.get("special", "") == "try_for_baby":
 		var text := Family.try_for_baby(state, people, r)

@@ -64,7 +64,9 @@ static func _person_tile(e: Dictionary) -> PanelContainer:
 	var years := "%d – %d" % [e["born"], died] if died > 0 \
 			else TextFormat.line("%d – · you") % e["born"]
 	box.add_child(UiKit.label(years, &"Tiny"))
-	var note := PackedStringArray([TextFormat.line("Played") if died > 0 else TextFormat.line("You")])
+	var note := PackedStringArray([
+			TextFormat.line("Played") if died > 0 else TextFormat.line("You"),
+	])
 	var career := String(e["career_name"])
 	if not career.is_empty():
 		note.append(career + (TextFormat.line(" (top)") if e["top"] else ""))

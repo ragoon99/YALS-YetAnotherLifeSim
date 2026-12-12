@@ -39,7 +39,8 @@ func random_last_name(rng: LifeRng, region: String = "") -> String:
 
 
 ## A new person aged `age`. Empty last_name or potentials are randomized.
-func make(state: GameState, gender: String, age: int, last_name: String = "", potentials: Dictionary = {}) -> LifeCharacter:
+func make(state: GameState, gender: String, age: int, last_name: String = "",
+		potentials: Dictionary = {}) -> LifeCharacter:
 	var rng := state.rng
 	var c := LifeCharacter.new()
 	c.id = state.take_person_id()
@@ -48,7 +49,8 @@ func make(state: GameState, gender: String, age: int, last_name: String = "", po
 	c.first_name = random_first_name(rng, gender, region)
 	c.last_name = last_name if not last_name.is_empty() else random_last_name(rng, region)
 	c.country = state.country
-	c.potentials = potentials.duplicate() if not potentials.is_empty() else Attributes.random_potentials(rng)
+	c.potentials = potentials.duplicate() if not potentials.is_empty() \
+			else Attributes.random_potentials(rng)
 	grow_to_age(c, age, rng)
 	c.set_stat("happiness", roundi(rng.gauss(65.0, 12.0)))
 	c.set_stat("smarts", roundi(rng.gauss(30.0 + c.potentials["logic"] * 0.4, 12.0)))

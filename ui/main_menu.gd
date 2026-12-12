@@ -49,7 +49,8 @@ func _ready() -> void:
 	# The row label reads like the toggles above it.
 	var size_label := %TextSizeLabel as Label
 	size_label.add_theme_font_override("font", _vibration.get_theme_font("font"))
-	size_label.add_theme_font_size_override("font_size", _vibration.get_theme_font_size("font_size"))
+	size_label.add_theme_font_size_override("font_size",
+			_vibration.get_theme_font_size("font_size"))
 	size_label.add_theme_color_override("font_color", Palette.INK)
 	_reduce_motion.toggled.connect(reduce_motion_toggled.emit)
 

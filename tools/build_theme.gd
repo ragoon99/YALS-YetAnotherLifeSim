@@ -234,7 +234,8 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 	_button_variation(t, "PadButton", Palette.DARK_SURFACE_ALT, Palette.DARK_SURFACE_ALT,
 			Palette.DARK_SURFACE, Palette.SURFACE, 14, 14, 0)
 	_font_for(t, "PadButton", semi, 14)
-	_button_variation(t, "HintButton", Palette.BG, Palette.BG, Palette.BUTTON, Palette.INK, 14, 18, 0)
+	_button_variation(t, "HintButton", Palette.BG, Palette.BG, Palette.BUTTON, Palette.INK,
+			14, 18, 0)
 	_font_for(t, "HintButton", semi, 15)
 	# Translucent buttons on the sage menu.
 	var ghost := Color(1, 1, 1, 0.24)

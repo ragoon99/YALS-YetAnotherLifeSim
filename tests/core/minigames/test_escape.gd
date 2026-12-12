@@ -10,11 +10,6 @@ func before_each() -> void:
 	state.legal.imprison(10)
 
 
-func _yard(guards: Array = [], walls: Array[Vector2i] = []) -> Dictionary:
-	return {"size": EscapeGrid.SIZE, "start": Vector2i(3, 6), "gap": Vector2i(3, 0),
-			"walls": walls, "guards": guards, "moves": 20, "preview": 0}
-
-
 func test_guards_walk_back_and_forth() -> void:
 	var g := {"route": [Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)], "offset": 0}
 	var walk := range(6).map(func(t: int) -> int: return EscapeGrid.guard_at(g, t).x)
@@ -96,3 +91,8 @@ func test_escape_option_and_results() -> void:
 	assert_false(again.legal.fugitive)
 	assert_true(again.legal.prison_years == 10 + Prison.ESCAPE_FAIL_YEARS
 			or not again.player.alive)
+
+
+func _yard(guards: Array = [], walls: Array[Vector2i] = []) -> Dictionary:
+	return {"size": EscapeGrid.SIZE, "start": Vector2i(3, 6), "gap": Vector2i(3, 0),
+			"walls": walls, "guards": guards, "moves": 20, "preview": 0}

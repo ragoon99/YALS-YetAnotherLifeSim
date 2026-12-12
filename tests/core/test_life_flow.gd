@@ -107,7 +107,8 @@ func test_npcs_age_with_player() -> void:
 func test_pending_event_survives_save_and_resolves() -> void:
 	var state := generator.create(1, 2000)
 	state.pending_events.append({"id": "crayon_wall", "target": 0})
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict(), "", true, true)))
+	var restored := GameState.from_dict(
+			JSON.parse_string(JSON.stringify(state.to_dict(), "", true, true)))
 	var session := _session(restored)
 	assert_eq(session.current_event()["id"], "crayon_wall")
 	session.choose(0)
@@ -118,7 +119,8 @@ func test_pending_targeted_event_keeps_target() -> void:
 	var state := generator.create(1, 2000)
 	var mom := state.living(["mother"])[0]
 	state.pending_events.append({"id": "garage_cleanup", "target": mom.person.id})
-	var session := _session(GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict(), "", true, true))))
+	var session := _session(GameState.from_dict(
+			JSON.parse_string(JSON.stringify(state.to_dict(), "", true, true))))
 	assert_eq(session.current_target().person.id, mom.person.id)
 
 

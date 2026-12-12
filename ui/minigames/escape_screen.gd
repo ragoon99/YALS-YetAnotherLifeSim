@@ -1,8 +1,9 @@
 class_name EscapeScreen
 extends PanelContainer
 ## Plays a yard from Minigames.setup() (kind "escape"): tap a tile next to you or use the
-## arrow pad to move, or wait. Guards ("G" plus facing) see the "!" tiles; "g" marks where they go next when
-## Perception allows. Emits finished({"moves": Array[Vector2i]}) after the night ends.
+## arrow pad to move, or wait. Guards ("G" plus facing) see the "!" tiles; "g" marks where
+## they go next when Perception allows. Emits finished({"moves": Array[Vector2i]}) after the
+## night ends.
 
 signal finished(result: Dictionary)
 
@@ -31,6 +32,44 @@ func _ready() -> void:
 	(%LeftButton as Button).pressed.connect(move.bind(Vector2i.LEFT))
 	(%RightButton as Button).pressed.connect(move.bind(Vector2i.RIGHT))
 	_done.pressed.connect(func() -> void: finished.emit({"moves": _moves.duplicate()}))
+
+
+func _draw() -> void:
+	var left := int(_yard["moves"]) - _turn
+	_moves_left.text = str(left)
+	var seen := EscapeGrid.seen_tiles(_yard, _turn)
+	var guards: Array = _yard["guards"]
+	var preview := {}
+	for step in range(1, int(_yard.get("preview", 0)) + 1):
+		for g: Dictionary in guards:
+			preview[EscapeGrid.guard_at(g, _turn + step)] = true
+	var walls: Array = _yard["walls"]
+	for y in EscapeGrid.SIZE:
+		for x in EscapeGrid.SIZE:
+			var at := Vector2i(x, y)
+			var tile := _grid.get_child(y * EscapeGrid.SIZE + x) as Button
+			var text := ""
+			var look := &"TileFloor"
+			if at == _yard["gap"]:
+				text = TextFormat.line("EXIT")
+				look = &"TileExit"
+			elif y == 0 or at in walls:
+				look = &"TileWall"
+			elif seen.has(at):
+				look = &"TileSeen"
+			elif preview.has(at):
+				text = "g"
+				look = &"TilePreview"
+			for g: Dictionary in guards:
+				if EscapeGrid.guard_at(g, _turn) == at:
+					text = "G" + String(FACING.get(EscapeGrid.facing(g, _turn), ""))
+					look = &"TileGuard"
+			if at == _pos:
+				text = TextFormat.line("You")
+				look = &"TileYou"
+			tile.text = text
+			tile.theme_type_variation = look
+			tile.disabled = _over
 
 
 ## data: from Minigames.setup() with kind "escape". Call after adding to the tree.
@@ -87,41 +126,3 @@ func _end(text: String) -> void:
 	_wait.visible = false
 	(%Pad as Control).visible = false
 	_done.visible = true
-
-
-func _draw() -> void:
-	var left := int(_yard["moves"]) - _turn
-	_moves_left.text = str(left)
-	var seen := EscapeGrid.seen_tiles(_yard, _turn)
-	var guards: Array = _yard["guards"]
-	var preview := {}
-	for step in range(1, int(_yard.get("preview", 0)) + 1):
-		for g: Dictionary in guards:
-			preview[EscapeGrid.guard_at(g, _turn + step)] = true
-	var walls: Array = _yard["walls"]
-	for y in EscapeGrid.SIZE:
-		for x in EscapeGrid.SIZE:
-			var at := Vector2i(x, y)
-			var tile := _grid.get_child(y * EscapeGrid.SIZE + x) as Button
-			var text := ""
-			var look := &"TileFloor"
-			if at == _yard["gap"]:
-				text = TextFormat.line("EXIT")
-				look = &"TileExit"
-			elif y == 0 or at in walls:
-				look = &"TileWall"
-			elif seen.has(at):
-				look = &"TileSeen"
-			elif preview.has(at):
-				text = "g"
-				look = &"TilePreview"
-			for g: Dictionary in guards:
-				if EscapeGrid.guard_at(g, _turn) == at:
-					text = "G" + String(FACING.get(EscapeGrid.facing(g, _turn), ""))
-					look = &"TileGuard"
-			if at == _pos:
-				text = TextFormat.line("You")
-				look = &"TileYou"
-			tile.text = text
-			tile.theme_type_variation = look
-			tile.disabled = _over

@@ -54,7 +54,9 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 			card["meter"] = job.performance
 		else:
 			lines.append(job_title)
-			notes.append(TextFormat.line("%s, %s a year") % [job_title, TextFormat.money(job.salary)])
+			notes.append(TextFormat.line("%s, %s a year") % [
+				job_title, TextFormat.money(job.salary),
+			])
 		lines.append(TextFormat.line("Career: %s") % careers.career_name(job.career_id))
 		lines.append(TextFormat.line("Salary: %s a year") % TextFormat.money(job.salary))
 		lines.append(TextFormat.line("Performance: %d/100") % job.performance)
@@ -137,7 +139,8 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 				for major in careers.majors:
 					var label := TextFormat.line("%s · %s/yr") % [
 						careers.major_name(major["id"]),
-						TextFormat.money(EducationSystem.tuition(state, int(major.get("tuition", 0)))),
+						TextFormat.money(EducationSystem.tuition(state,
+							int(major.get("tuition", 0)))),
 					]
 					out.append({"id": "uni:" + String(major["id"]), "label": label})
 				if not Minigames.took_entrance_exam(state):
@@ -148,7 +151,8 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 				for program in _open_programs(state, careers):
 					var label := TextFormat.line("%s · %s/yr") % [
 						careers.program_name(program["id"]),
-						TextFormat.money(EducationSystem.tuition(state, int(program.get("tuition", 0)))),
+						TextFormat.money(EducationSystem.tuition(state,
+							int(program.get("tuition", 0)))),
 					]
 					out.append({"id": "grad:" + String(program["id"]), "label": label})
 		"find_job":
@@ -187,12 +191,14 @@ static func prompt(state: GameState, careers: Careers, action_id: String) -> Str
 			return TextFormat.line("The sun is out and the teacher is boring.")
 		"drop_out":
 			return TextFormat.line(
-					"Leave school for good? Some billionaires did. Most dropouts aren't billionaires."
+					"Leave school for good? Some billionaires did. " +
+					"Most dropouts aren't billionaires."
 			)
 		"university":
 			if "uni" in state.applications:
 				return TextFormat.line(
-						"I already applied this year. The admissions office has stopped answering my calls."
+						"I already applied this year. " +
+						"The admissions office has stopped answering my calls."
 				)
 			var grades := state.education.grades
 			return TextFormat.line(
@@ -421,5 +427,6 @@ static func _retire(state: GameState) -> String:
 	state.job = null
 	state.player.add_stat("happiness", 8)
 	return TextFormat.line(
-			"I retired with a pension of %s a year. Time for golf, or at least for complaining about golf."
+			"I retired with a pension of %s a year. " +
+			"Time for golf, or at least for complaining about golf."
 	) % TextFormat.money(state.pension)

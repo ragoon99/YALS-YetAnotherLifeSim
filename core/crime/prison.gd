@@ -100,11 +100,13 @@ static func act(state: GameState, action: String) -> String:
 		"study":
 			Attributes.add_xp(p, "logic", STUDY_XP * Bonuses.xp_multiplier(state.bonuses))
 			p.add_stat("smarts", 1)
-			return TextFormat.line("I read everything in the prison library, including the law books.")
+			return TextFormat.line(
+					"I read everything in the prison library, including the law books.")
 		"join_gang":
 			legal.gang = true
 			legal.add_behavior(GANG_BEHAVIOR)
-			return TextFormat.line("I joined a gang. I have a nickname now and I'm not allowed to say it.")
+			return TextFormat.line(
+					"I joined a gang. I have a nickname now and I'm not allowed to say it.")
 		"leave_gang":
 			legal.gang = false
 			p.add_stat("health", LEAVE_GANG_HEALTH)
@@ -117,26 +119,6 @@ static func act(state: GameState, action: String) -> String:
 			return _appeal(state)
 	push_error("Prison: unknown action " + action)
 	return ""
-
-
-static func _add(out: Array[Dictionary], legal: Legal, action: String, label: String) -> void:
-	if action not in legal.used_this_year:
-		out.append({"id": "prison:" + action, "label": label})
-
-
-static func _parole(state: GameState) -> String:
-	if not state.rng.chance(parole_chance(state)):
-		state.player.add_stat("happiness", -5)
-		return TextFormat.line("Parole denied. The board said I 'lack remorse'. I lack a lot of things.")
-	state.legal.release()
-	state.player.add_stat("happiness", 15)
-	return TextFormat.line("Parole granted! I walked out with a bus ticket and a plastic bag.")
-
-
-static func _escape(state: GameState) -> String:
-	if state.rng.chance(escape_chance(state)):
-		return escaped(state)
-	return caught_escaping(state)
 
 
 ## A successful escape: out, wanted, and the rest of the sentence remembered.
@@ -170,6 +152,27 @@ static func caught_escaping(state: GameState) -> String:
 			% ESCAPE_FAIL_YEARS
 
 
+static func _add(out: Array[Dictionary], legal: Legal, action: String, label: String) -> void:
+	if action not in legal.used_this_year:
+		out.append({"id": "prison:" + action, "label": label})
+
+
+static func _parole(state: GameState) -> String:
+	if not state.rng.chance(parole_chance(state)):
+		state.player.add_stat("happiness", -5)
+		return TextFormat.line(
+				"Parole denied. The board said I 'lack remorse'. I lack a lot of things.")
+	state.legal.release()
+	state.player.add_stat("happiness", 15)
+	return TextFormat.line("Parole granted! I walked out with a bus ticket and a plastic bag.")
+
+
+static func _escape(state: GameState) -> String:
+	if state.rng.chance(escape_chance(state)):
+		return escaped(state)
+	return caught_escaping(state)
+
+
 static func _appeal(state: GameState) -> String:
 	if not state.rng.chance(APPEAL_CHANCE):
 		return TextFormat.line("Appeal denied. The clock keeps ticking.")
@@ -177,5 +180,6 @@ static func _appeal(state: GameState) -> String:
 	state.legal.imprison(COMMUTED_YEARS)
 	state.player.flags["commuted"] = true
 	state.player.add_stat("happiness", 20)
-	return TextFormat.line("My death sentence was commuted to %d years. I've never loved a judge more.") \
+	return TextFormat.line(
+			"My death sentence was commuted to %d years. I've never loved a judge more.") \
 			% COMMUTED_YEARS

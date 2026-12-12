@@ -155,5 +155,7 @@ func _award(state: GameState, profile: Profile, def: Dictionary, rank: int,
 		"tier": rank_def["tier"],
 	}
 	state.milestones_this_life.append(entry)
-	state.log_entry(TextFormat.line("Milestone: %s (+%d %s)") % [entry["name"], reward, currency_short])
+	state.log_entry(TextFormat.line("Milestone: %s (+%d %s)") % [
+			entry["name"], reward, currency_short,
+	])
 	return entry

@@ -48,7 +48,8 @@ func test_game_state_round_trips_prestige_fields() -> void:
 	var s := GameState.new_life(5, 2000)
 	s.bonuses = {"potential": {"logic": 5.0}, "tax_cut": 0.02, "prodigy": true}
 	s.pure_life = true
-	s.milestones_this_life.append({"id": "x", "rank": 1, "name": "X", "reward": 2, "tier": "bronze"})
+	s.milestones_this_life.append(
+			{"id": "x", "rank": 1, "name": "X", "reward": 2, "tier": "bronze"})
 	s.peak_net_worth = 123456
 	var copy := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_eq(copy.to_dict(), GameState.from_dict(s.to_dict()).to_dict())

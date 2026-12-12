@@ -137,7 +137,8 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 	_add_heir_family(s)
 
 	var title := TextFormat.line("Mom" if parent.gender == "female" else "Dad")
-	s.log_entry(TextFormat.line("I'm %s, %d. %s is gone, and the %s family story continues with me.")
+	s.log_entry(TextFormat.line(
+			"I'm %s, %d. %s is gone, and the %s family story continues with me.")
 			% [p.first_name, p.age, title, s.dynasty.family_name])
 	if inherited > 0:
 		s.log_entry(TextFormat.line("I inherited %s.") % TextFormat.money(inherited))

@@ -60,6 +60,19 @@ static func study_attrs(careers: Careers, e: Education) -> Array:
 	return ["logic"]
 
 
+## A year of tuition in the player's country (data prices are for the default country);
+## 0 with the "tuition_paid" bonus.
+static func tuition(state: GameState, base: int) -> int:
+	if Bonuses.flag(state.bonuses, "tuition_paid"):
+		return 0
+	return roundi(base * Countries.factor(state, "tuition"))
+
+
+## Adds a year of tuition (see tuition()) to the student debt.
+static func charge_tuition(state: GameState, base: int) -> void:
+	state.debt += tuition(state, base)
+
+
 func _finish_school_year(state: GameState) -> void:
 	var e := state.education
 	e.grades = next_grades(state)
@@ -75,7 +88,8 @@ func _finish_school_year(state: GameState) -> void:
 				e.stage = "secondary"
 				e.years_in_stage = 0
 				state.log_entry(TextFormat.line(
-						"I started secondary school. The lockers are bigger and so are the bullies."))
+						"I started secondary school. " +
+						"The lockers are bigger and so are the bullies."))
 		"secondary":
 			if state.player.age >= SECONDARY_END_AGE:
 				_finish_secondary(state)
@@ -99,20 +113,8 @@ func _finish_secondary(state: GameState) -> void:
 	else:
 		state.player.add_stat("happiness", -5)
 		state.log_entry(TextFormat.line(
-				"I finished secondary school without a diploma. The diploma and I just weren't a good fit."))
-
-
-## A year of tuition in the player's country (data prices are for the default country);
-## 0 with the "tuition_paid" bonus.
-static func tuition(state: GameState, base: int) -> int:
-	if Bonuses.flag(state.bonuses, "tuition_paid"):
-		return 0
-	return roundi(base * Countries.factor(state, "tuition"))
-
-
-## Adds a year of tuition (see tuition()) to the student debt.
-static func charge_tuition(state: GameState, base: int) -> void:
-	state.debt += tuition(state, base)
+				"I finished secondary school without a diploma. " +
+				"The diploma and I just weren't a good fit."))
 
 
 ## Graduates after `years` with passing grades; otherwise charges the next year's tuition.

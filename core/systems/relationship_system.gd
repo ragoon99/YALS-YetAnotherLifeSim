@@ -42,7 +42,9 @@ func _age_person(state: GameState, r: Relationship) -> void:
 	c.alive = false
 	var cause := AgingSystem.death_cause(c)
 	c.flags["death_cause"] = cause
-	state.log_entry(TextFormat.line("My %s %s died of %s at %d.") % [r.title().to_lower(), c.first_name, cause, c.age])
+	state.log_entry(TextFormat.line("My %s %s died of %s at %d.") % [
+			r.title().to_lower(), c.first_name, cause, c.age,
+	])
 	if r.is_family() or r.is_romantic():
 		state.player.add_stat("happiness", -roundi(r.closeness / 6.0))
 
@@ -71,11 +73,14 @@ func _maybe_affair_discovered(state: GameState) -> void:
 	var lover := affairs[0]
 	r.add_closeness(-40)
 	state.player.add_stat("happiness", -10)
-	state.log_entry(TextFormat.line("%s found out about my affair with %s.") % [r.person.first_name, lover.person.first_name])
+	state.log_entry(TextFormat.line("%s found out about my affair with %s.") % [
+			r.person.first_name, lover.person.first_name,
+	])
 	if r.closeness < 20:
 		if r.kind == "spouse":
 			Family.divorce(state, r)
-			state.log_entry(TextFormat.line("%s filed for divorce and took half of everything.") % r.person.first_name)
+			state.log_entry(TextFormat.line("%s filed for divorce and took half of everything.")
+					% r.person.first_name)
 		else:
 			r.kind = "ex"
 			state.log_entry(TextFormat.line("%s dumped me.") % r.person.first_name)
@@ -87,11 +92,15 @@ func _maybe_new_sibling(state: GameState) -> void:
 	if mothers.is_empty() or fathers.is_empty() or state.player.age >= 16:
 		return
 	var mother := mothers[0].person
-	var siblings := state.relations.filter(func(r: Relationship) -> bool: return r.kind == "sibling")
-	if mother.age > 42 or siblings.size() >= MAX_SIBLINGS or not state.rng.chance(SIBLING_BIRTH_CHANCE):
+	var siblings := state.relations.filter(
+			func(r: Relationship) -> bool: return r.kind == "sibling")
+	if mother.age > 42 or siblings.size() >= MAX_SIBLINGS \
+			or not state.rng.chance(SIBLING_BIRTH_CHANCE):
 		return
 	var genes := Attributes.inherit(state.rng, mother.potentials, fathers[0].person.potentials)
-	var baby := people.make(state, people.random_gender(state.rng), 0, state.player.last_name, genes)
-	state.add_relation(Relationship.create(baby, "sibling", state.rng.randi_range(55, 75), state.player.age))
+	var baby := people.make(state, people.random_gender(state.rng), 0, state.player.last_name,
+			genes)
+	state.add_relation(Relationship.create(baby, "sibling", state.rng.randi_range(55, 75),
+			state.player.age))
 	var word := TextFormat.line("girl" if baby.gender == "female" else "boy")
 	state.log_entry(TextFormat.line("My mom had a baby %s named %s.") % [word, baby.first_name])

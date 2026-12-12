@@ -44,11 +44,13 @@ static func try_for_baby(state: GameState, people: People, partner: Relationship
 	var genes := Attributes.inherit(state.rng, state.player.potentials, partner.person.potentials)
 	var family_name := state.player.last_name
 	var child := people.make(state, people.random_gender(state.rng), 0, family_name, genes)
-	state.add_relation(Relationship.create(child, "child", state.rng.randi_range(75, 90), state.player.age))
+	state.add_relation(Relationship.create(child, "child", state.rng.randi_range(75, 90),
+			state.player.age))
 	partner.add_closeness(8)
 	state.player.add_stat("happiness", 12)
 	var word := TextFormat.line("daughter" if child.gender == "female" else "son")
-	return TextFormat.line("%s and I welcomed a %s named %s!") % [partner.person.first_name, word, child.first_name]
+	return TextFormat.line("%s and I welcomed a %s named %s!") \
+			% [partner.person.first_name, word, child.first_name]
 
 
 static func can_adopt(state: GameState) -> bool:
@@ -59,7 +61,9 @@ static func adopt(state: GameState, people: People) -> String:
 	state.player.money -= ADOPTION_COST
 	var child := people.make(state, people.random_gender(state.rng), state.rng.randi_range(0, 6))
 	child.last_name = state.player.last_name
-	state.add_relation(Relationship.create(child, "child", state.rng.randi_range(60, 80), state.player.age))
+	state.add_relation(Relationship.create(child, "child", state.rng.randi_range(60, 80),
+			state.player.age))
 	state.player.add_stat("happiness", 10)
-	return TextFormat.line("I adopted %s, age %d. The paperwork was longer than the pregnancy would have been.") % [
+	return TextFormat.line("I adopted %s, age %d. " +
+			"The paperwork was longer than the pregnancy would have been.") % [
 			child.first_name, child.age]

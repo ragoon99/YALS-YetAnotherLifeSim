@@ -66,71 +66,6 @@ static func summary(state: GameState, assets: Assets) -> Dictionary:
 	}
 
 
-static func _investment_total(f: Finances) -> int:
-	var total := 0
-	for id in f.investment_ids():
-		total += int(f.investments[id])
-	return total
-
-
-static func _debt_total(state: GameState) -> int:
-	var total := state.debt
-	for car in state.cars:
-		total += car.loan
-	if state.home != null:
-		total += state.home.mortgage
-	return total
-
-
-static func _asset_rows(state: GameState, assets: Assets) -> Array[Dictionary]:
-	var rows: Array[Dictionary] = []
-	var home := state.home
-	match FinanceSystem.living_situation(state):
-		"own":
-			var sub := TextFormat.line("Condition %d%%") % home.condition
-			if home.mortgage > 0:
-				sub += " · " + TextFormat.line("%s mortgage") % TextFormat.money(home.mortgage)
-			rows.append(_asset("H", assets.name_of("homes", home.def_id), sub,
-					TextFormat.money(home.value)))
-		"rent":
-			rows.append(_asset("H", TextFormat.line("%s (rent)") % assets.name_of("homes", home.def_id),
-					TextFormat.line("Rented"), TextFormat.line("%s/yr") % TextFormat.money(
-							FinanceSystem.housing_cost(state, assets))))
-	for car in state.cars:
-		var sub := TextFormat.line("Condition %d%%") % car.condition
-		if car.loan > 0:
-			sub += " · " + TextFormat.line("%s loan") % TextFormat.money(car.loan)
-		rows.append(_asset("C", assets.name_of("cars", car.def_id), sub, TextFormat.money(car.value)))
-	var f := state.finances
-	for id in f.investment_ids():
-		rows.append(_asset("I", assets.name_of("investments", id), TextFormat.line("Investment"),
-				TextFormat.money(int(f.investments[id]))))
-	for id in f.items:
-		rows.append(_asset("O", assets.name_of("items", id), TextFormat.line("Owned"), ""))
-	return rows
-
-
-static func _asset(mark: String, name: String, sub: String, value: String) -> Dictionary:
-	return {"mark": mark, "name": name, "sub": sub, "value": value}
-
-
-static func _notes(state: GameState) -> Array[String]:
-	var f := state.finances
-	var notes: Array[String] = []
-	match FinanceSystem.living_situation(state):
-		"parents":
-			notes.append(TextFormat.line("Living with my parents"))
-		"couch":
-			notes.append(TextFormat.line("Couch surfing"))
-	notes.append(TextFormat.line("Credit score: %d") % f.credit_score)
-	var income := FameSystem.sponsor_income(state)
-	if income > 0:
-		notes.append(TextFormat.line("Brand deals: %s a year") % TextFormat.money(income))
-	if f.bankrupt_years > 0:
-		notes.append(TextFormat.line("Bankruptcy on record for %d more years") % f.bankrupt_years)
-	return notes
-
-
 ## [{"id", "label"}] actions available right now.
 static func actions(state: GameState, assets: Assets) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -350,7 +285,8 @@ static func prompt(state: GameState, assets: Assets, action_id: String) -> Strin
 				) % [f.credit_score, FinanceSystem.MIN_LOAN_CREDIT]
 			if empty:
 				return TextFormat.line(
-						"I need 20% down and an income that can carry the mortgage. I have neither.")
+						"I need 20% down and an income that can carry the mortgage. " +
+						"I have neither.")
 			var rate := FinanceSystem.loan_rate(f.credit_score, FinanceSystem.rate_cut(state))
 			return TextFormat.line("With my credit score of %d, the bank offers %.1f%% a year.") % [
 				f.credit_score,
@@ -484,6 +420,73 @@ static func home_tier(state: GameState, assets: Assets) -> int:
 	if state.home == null or assets == null:
 		return 0
 	return int(assets.home(state.home.def_id).get("tier", 0))
+
+
+static func _investment_total(f: Finances) -> int:
+	var total := 0
+	for id in f.investment_ids():
+		total += int(f.investments[id])
+	return total
+
+
+static func _debt_total(state: GameState) -> int:
+	var total := state.debt
+	for car in state.cars:
+		total += car.loan
+	if state.home != null:
+		total += state.home.mortgage
+	return total
+
+
+static func _asset_rows(state: GameState, assets: Assets) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var home := state.home
+	match FinanceSystem.living_situation(state):
+		"own":
+			var sub := TextFormat.line("Condition %d%%") % home.condition
+			if home.mortgage > 0:
+				sub += " · " + TextFormat.line("%s mortgage") % TextFormat.money(home.mortgage)
+			rows.append(_asset("H", assets.name_of("homes", home.def_id), sub,
+					TextFormat.money(home.value)))
+		"rent":
+			rows.append(_asset("H",
+					TextFormat.line("%s (rent)") % assets.name_of("homes", home.def_id),
+					TextFormat.line("Rented"), TextFormat.line("%s/yr") % TextFormat.money(
+							FinanceSystem.housing_cost(state, assets))))
+	for car in state.cars:
+		var sub := TextFormat.line("Condition %d%%") % car.condition
+		if car.loan > 0:
+			sub += " · " + TextFormat.line("%s loan") % TextFormat.money(car.loan)
+		rows.append(_asset("C", assets.name_of("cars", car.def_id), sub,
+				TextFormat.money(car.value)))
+	var f := state.finances
+	for id in f.investment_ids():
+		rows.append(_asset("I", assets.name_of("investments", id), TextFormat.line("Investment"),
+				TextFormat.money(int(f.investments[id]))))
+	for id in f.items:
+		rows.append(_asset("O", assets.name_of("items", id), TextFormat.line("Owned"), ""))
+	return rows
+
+
+static func _asset(mark: String, name: String, sub: String, value: String) -> Dictionary:
+	return {"mark": mark, "name": name, "sub": sub, "value": value}
+
+
+static func _notes(state: GameState) -> Array[String]:
+	var f := state.finances
+	var notes: Array[String] = []
+	match FinanceSystem.living_situation(state):
+		"parents":
+			notes.append(TextFormat.line("Living with my parents"))
+		"couch":
+			notes.append(TextFormat.line("Couch surfing"))
+	notes.append(TextFormat.line("Credit score: %d") % f.credit_score)
+	var income := FameSystem.sponsor_income(state)
+	if income > 0:
+		notes.append(TextFormat.line("Brand deals: %s a year") % TextFormat.money(income))
+	if f.bankrupt_years > 0:
+		notes.append(TextFormat.line("Bankruptcy on record for %d more years") % f.bankrupt_years)
+	return notes
 
 
 static func _home_lines(state: GameState, assets: Assets) -> Array[String]:
@@ -676,8 +679,10 @@ static func _vacation(state: GameState, assets: Assets, id: String) -> String:
 	state.player.add_stat("happiness", int(def.get("happiness", 0)))
 	var name := assets.name_of("vacations", id)
 	# "abroad" trips name a random other country.
-	if bool(def.get("abroad", false)) and state.countries != null and state.countries.defs.size() > 1:
-		var others := state.countries.ids().filter(func(c: String) -> bool: return c != state.country)
+	if bool(def.get("abroad", false)) and state.countries != null \
+			and state.countries.defs.size() > 1:
+		var others := state.countries.ids().filter(
+				func(c: String) -> bool: return c != state.country)
 		var where := state.countries.short_name(String(state.rng.pick(others)))
 		return TextFormat.line("Vacation: %s, in %s. I needed that.") % [name, where]
 	return TextFormat.line("Vacation: %s. I needed that.") % name

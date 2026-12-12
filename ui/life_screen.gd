@@ -400,7 +400,8 @@ func _set_stat(cell: Dictionary, value: int) -> void:
 		return
 	var delta := cell["delta"] as Label
 	delta.text = "%+d" % (value - old) if value > old else "−%d" % (old - value)
-	delta.add_theme_color_override("font_color", Palette.POSITIVE if value > old else Palette.NEGATIVE)
+	delta.add_theme_color_override("font_color",
+			Palette.POSITIVE if value > old else Palette.NEGATIVE)
 	if cell.has("tween"):
 		(cell["tween"] as Tween).kill()
 	delta.modulate.a = 1.0

@@ -12,8 +12,11 @@ func before_each() -> void:
 			{"id": "a", "name": "A", "tier": 1, "requires": [], "description": "d",
 				"effects": {"potential": {"logic": 10}, "xp_bonus": {"study": 0.15}}},
 			{"id": "b", "name": "B", "tier": 2, "requires": ["a"], "description": "d",
-				"effects": {"potential": {"logic": 10}, "xp_bonus": {"study": 0.15}, "tax_cut": 0.02}},
-			{"id": "c", "name": "C", "tier": 3, "requires": ["b"], "capstone": true, "description": "d",
+				"effects": {
+					"potential": {"logic": 10}, "xp_bonus": {"study": 0.15}, "tax_cut": 0.02,
+				}},
+			{"id": "c", "name": "C", "tier": 3, "requires": ["b"], "capstone": true,
+				"description": "d",
 				"effects": {"prodigy": true, "trust_fund": 150000}},
 		]},
 	]})

@@ -9,7 +9,9 @@ static func load_json(path: String) -> Variant:
 		return null
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(path)) != OK:
-		push_error("DataLoader: %s line %d: %s" % [path, json.get_error_line(), json.get_error_message()])
+		push_error("DataLoader: %s line %d: %s" % [
+				path, json.get_error_line(), json.get_error_message(),
+		])
 		return null
 	return json.data
 

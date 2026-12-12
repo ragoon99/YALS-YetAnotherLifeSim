@@ -227,6 +227,29 @@ func test_bankruptcy_record_expires() -> void:
 	assert_true(FinanceSystem.can_borrow(state))
 
 
+func test_student_debt_repaid_above_threshold() -> void:
+	state.debt = 50000
+	assert_eq(FinanceSystem.debt_repayment(state, 15000), 0, "below the threshold")
+	assert_eq(FinanceSystem.debt_repayment(state, 60000), 4000)
+	state.debt = 1000
+	assert_eq(FinanceSystem.debt_repayment(state, 60000), 1000, "never more than owed")
+
+
+func test_unemployment_benefit_for_jobless_adults() -> void:
+	assert_eq(FinanceSystem.unemployment_benefit(state), FinanceSystem.UNEMPLOYMENT_BENEFIT)
+	state.job = Job.new()
+	assert_eq(FinanceSystem.unemployment_benefit(state), 0)
+	state.job = null
+	state.retired = true
+	assert_eq(FinanceSystem.unemployment_benefit(state), 0)
+	state.retired = false
+	state.legal.imprison(2)
+	assert_eq(FinanceSystem.unemployment_benefit(state), 0)
+	state.legal.release()
+	state.player.age = 16
+	assert_eq(FinanceSystem.unemployment_benefit(state), 0)
+
+
 func _give_job(salary: int) -> void:
 	state.job = Job.new()
 	state.job.career_id = "clerk"
@@ -259,26 +282,3 @@ func _car_with_loan(loan: int) -> Car:
 	car.loan_years = FinanceSystem.CAR_LOAN_YEARS
 	state.cars.append(car)
 	return car
-
-
-func test_student_debt_repaid_above_threshold() -> void:
-	state.debt = 50000
-	assert_eq(FinanceSystem.debt_repayment(state, 15000), 0, "below the threshold")
-	assert_eq(FinanceSystem.debt_repayment(state, 60000), 4000)
-	state.debt = 1000
-	assert_eq(FinanceSystem.debt_repayment(state, 60000), 1000, "never more than owed")
-
-
-func test_unemployment_benefit_for_jobless_adults() -> void:
-	assert_eq(FinanceSystem.unemployment_benefit(state), FinanceSystem.UNEMPLOYMENT_BENEFIT)
-	state.job = Job.new()
-	assert_eq(FinanceSystem.unemployment_benefit(state), 0)
-	state.job = null
-	state.retired = true
-	assert_eq(FinanceSystem.unemployment_benefit(state), 0)
-	state.retired = false
-	state.legal.imprison(2)
-	assert_eq(FinanceSystem.unemployment_benefit(state), 0)
-	state.legal.release()
-	state.player.age = 16
-	assert_eq(FinanceSystem.unemployment_benefit(state), 0)

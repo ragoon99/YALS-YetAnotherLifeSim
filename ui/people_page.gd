@@ -38,6 +38,15 @@ func show_people(state: GameState) -> void:
 		_list.add_child(UiKit.label(TextFormat.line("Nobody yet. Go meet people!"), &"Caption"))
 
 
+## Closeness bar variation: green when close, gold in between, red when distant.
+static func closeness_bar(closeness: float) -> StringName:
+	if closeness >= 70:
+		return &"StatBar_health"
+	if closeness >= 40:
+		return &"StatBar_happiness"
+	return &"StatBar_hunger"
+
+
 # One card button per person: initials tile, then name and role over a closeness bar.
 func _add_row(r: Relationship) -> void:
 	var alive := r.is_alive()
@@ -72,12 +81,3 @@ func _add_row(r: Relationship) -> void:
 	content.add_child(text)
 	row.add_child(button)
 	_list.add_child(row)
-
-
-## Closeness bar variation: green when close, gold in between, red when distant.
-static func closeness_bar(closeness: float) -> StringName:
-	if closeness >= 70:
-		return &"StatBar_health"
-	if closeness >= 40:
-		return &"StatBar_happiness"
-	return &"StatBar_hunger"

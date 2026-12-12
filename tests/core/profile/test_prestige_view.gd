@@ -13,14 +13,16 @@ func before_each() -> void:
 	milestones.add({"id": "h", "name": "???", "hidden": true, "reveal_name": "Hidden",
 		"hint": "Hmm.", "tier": "gold", "reward": 9, "check": "year", "when": "age > 1",
 		"description": "Secret."})
-	milestones.add({"id": "r", "name": "Ranked", "check": "year", "description": "Climb.", "ranks": [
+	milestones.add({"id": "r", "name": "Ranked", "check": "year", "description": "Climb.",
+		"ranks": [
 		{"tier": "bronze", "reward": 1, "when": "age > 1"},
 		{"tier": "silver", "reward": 3, "when": "age > 2"},
 	]})
 	tree = SkillTree.new()
 	tree.set_data({"tier_costs": [3, 6], "branches": [{"id": "b", "name": "Body", "nodes": [
 		{"id": "n1", "name": "One", "tier": 1, "requires": [], "description": "d", "effects": {}},
-		{"id": "n2", "name": "Two", "tier": 2, "requires": ["n1"], "description": "d", "effects": {}},
+		{"id": "n2", "name": "Two", "tier": 2, "requires": ["n1"], "description": "d",
+			"effects": {}},
 	]}]})
 	profile = Profile.new()
 
@@ -30,7 +32,8 @@ func test_fresh_profile() -> void:
 	var view := PrestigeView.build(profile, milestones, tree, "PP")
 	assert_eq(view["balance"], "4 PP")
 	assert_eq(view["earned"], "0 of 4 milestones earned")
-	var names: Array = (view["milestones"] as Array).map(func(m: Dictionary) -> String: return m["name"])
+	var names: Array = (view["milestones"] as Array).map(
+			func(m: Dictionary) -> String: return m["name"])
 	assert_eq(names, ["Alpha", "Ranked I", "???"], "grouped by tier")
 	var nodes: Array[Dictionary] = view["branches"][0]["nodes"]
 	assert_eq(nodes[0]["state"], "available")

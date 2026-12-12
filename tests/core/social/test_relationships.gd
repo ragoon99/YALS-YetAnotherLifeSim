@@ -18,7 +18,8 @@ func before_each() -> void:
 func test_relationship_round_trip() -> void:
 	var r := _add("friend", 20, 42)
 	r.interactions_this_year = 2
-	var back := Relationship.from_dict(JSON.parse_string(JSON.stringify(r.to_dict(), "", true, true)))
+	var back := Relationship.from_dict(
+			JSON.parse_string(JSON.stringify(r.to_dict(), "", true, true)))
 	assert_eq(back.to_dict(), r.to_dict())
 
 
@@ -32,7 +33,8 @@ func test_people_make_grows_to_age() -> void:
 	var adult := people.make(state, "male", 30)
 	var baby := people.make(state, "male", 0)
 	assert_eq(adult.age, 30)
-	assert_gt(adult.get_attr("strength") + adult.get_attr("logic"), baby.get_attr("strength") + baby.get_attr("logic"))
+	assert_gt(adult.get_attr("strength") + adult.get_attr("logic"),
+			baby.get_attr("strength") + baby.get_attr("logic"))
 	assert_ne(adult.id, baby.id)
 
 

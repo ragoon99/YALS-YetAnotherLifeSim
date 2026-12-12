@@ -334,7 +334,8 @@ func _pay_trust_fund(state: GameState) -> void:
 	if fund <= 0 or state.player.age != ADULT_AGE:
 		return
 	state.player.money += fund
-	state.log_entry(TextFormat.line("A trust fund I didn't know about paid out %s. Thanks, ancestors.")
+	state.log_entry(TextFormat.line(
+			"A trust fund I didn't know about paid out %s. Thanks, ancestors.")
 			% TextFormat.money(fund))
 
 

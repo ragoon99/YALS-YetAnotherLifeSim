@@ -2,7 +2,8 @@ class_name EventEngine
 extends RefCounted
 ## Loads events from data, picks eligible ones each year, and resolves the player's choice.
 ##
-## Event: {"id", "text", "when"?, "weight"?, "once"?, "cooldown"?, "target"?, "effects"? | "choices"?}
+## Event: {"id", "text", "when"?, "weight"?, "once"?, "cooldown"?, "target"?,
+## "effects"? | "choices"?}
 ## "cooldown" is the number of years before a repeatable event can fire again.
 ## "target" is a list of relation kinds (e.g. ["mother", "father"]); the event then needs a
 ## living person of one of those kinds, picked at random, for {target} text and target effects.
@@ -48,7 +49,8 @@ func eligible(state: GameState) -> Array[Dictionary]:
 		if ev.get("once", false) and state.seen_events.has(ev["id"]):
 			continue
 		if state.event_last_age.has(ev["id"]) and \
-				state.player.age - int(state.event_last_age[ev["id"]]) < int(ev.get("cooldown", DEFAULT_COOLDOWN)):
+				state.player.age - int(state.event_last_age[ev["id"]]) \
+						< int(ev.get("cooldown", DEFAULT_COOLDOWN)):
 			continue
 		if ev.has("target") and targets(state, ev).is_empty():
 			continue
@@ -63,7 +65,8 @@ func roll(state: GameState, count: int) -> Array[Dictionary]:
 	var pool := eligible(state)
 	var picked: Array[Dictionary] = []
 	while picked.size() < count and not pool.is_empty():
-		var weights := pool.map(func(ev: Dictionary) -> float: return float(ev.get("weight", DEFAULT_WEIGHT)))
+		var weights := pool.map(
+				func(ev: Dictionary) -> float: return float(ev.get("weight", DEFAULT_WEIGHT)))
 		var i := state.rng.weighted_index(weights)
 		if i < 0:
 			break
@@ -88,7 +91,8 @@ static func targets(state: GameState, ev: Dictionary) -> Array[Relationship]:
 	if ev.has("target_age"):
 		var lo := int(ev["target_age"][0])
 		var hi := int(ev["target_age"][1])
-		out = out.filter(func(r: Relationship) -> bool: return r.person.age >= lo and r.person.age <= hi)
+		out = out.filter(
+				func(r: Relationship) -> bool: return r.person.age >= lo and r.person.age <= hi)
 	return out
 
 
@@ -111,7 +115,8 @@ func apply_auto(state: GameState, ev: Dictionary, target: Relationship = null) -
 
 
 ## Applies the chosen option. Returns {"text": String, "success": bool, "rolled": bool}.
-func resolve(state: GameState, ev: Dictionary, choice_index: int, target: Relationship = null) -> Dictionary:
+func resolve(state: GameState, ev: Dictionary, choice_index: int,
+		target: Relationship = null) -> Dictionary:
 	return resolve_choice(state, ev["choices"][choice_index], target)
 
 
@@ -132,7 +137,8 @@ static func resolve_choice(state: GameState, choice: Dictionary, target: Relatio
 	return {"text": text, "success": success, "rolled": rolled}
 
 
-static func success_chance(state: GameState, choice: Dictionary, target: Relationship = null) -> float:
+static func success_chance(state: GameState, choice: Dictionary,
+		target: Relationship = null) -> float:
 	if choice.has("check"):
 		var check: Dictionary = choice["check"]
 		var value := 0

@@ -78,7 +78,8 @@ static func prompt(state: GameState, action_id: String) -> String:
 		"emigrate":
 			if empty:
 				return TextFormat.line(
-						"No country will have me right now. Visas want cash (%s for the move, plus savings), and some want a degree or a job."
+						"No country will have me right now. Visas want cash (%s for the move, " +
+						"plus savings), and some want a degree or a job."
 				) % TextFormat.money(EMIGRATE_COST)
 			return TextFormat.line(
 					"Moving abroad ends my job and leaves my home and friends behind.")

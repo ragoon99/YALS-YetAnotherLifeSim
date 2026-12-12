@@ -6,13 +6,16 @@ const FAMILY: Array[String] = ["mother", "father", "grandmother", "grandfather",
 const ROMANTIC: Array[String] = ["partner", "spouse", "affair"]
 
 var person: LifeCharacter
-var kind: String = ""  # mother, father, grandmother, grandfather, sibling, child, friend, partner, spouse, affair, ex
+# mother, father, grandmother, grandfather, sibling, child, friend, partner, spouse,
+# affair, ex
+var kind: String = ""
 var closeness: int = 50
 var met_age: int = 0  # player's age when they met
 var interactions_this_year: int = 0
 
 
-static func create(p: LifeCharacter, relation_kind: String, start_closeness: int, player_age: int) -> Relationship:
+static func create(p: LifeCharacter, relation_kind: String, start_closeness: int,
+		player_age: int) -> Relationship:
 	var r := Relationship.new()
 	r.person = p
 	r.kind = relation_kind

@@ -53,12 +53,14 @@ const RELATION_KINDS: PackedStringArray = [
 
 
 ## closeness_scale multiplies closeness changes (used for diminishing returns).
-static func apply_all(state: GameState, effects: Array, target: Relationship = null, closeness_scale := 1.0) -> void:
+static func apply_all(state: GameState, effects: Array, target: Relationship = null,
+		closeness_scale := 1.0) -> void:
 	for effect: Dictionary in effects:
 		apply(state, effect, target, closeness_scale)
 
 
-static func apply(state: GameState, effect: Dictionary, target: Relationship = null, closeness_scale := 1.0) -> void:
+static func apply(state: GameState, effect: Dictionary, target: Relationship = null,
+		closeness_scale := 1.0) -> void:
 	var p := state.player
 	var kind := _kind(effect)
 	if kind in TARGET_KINDS and target == null:

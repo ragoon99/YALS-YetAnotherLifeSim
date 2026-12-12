@@ -373,8 +373,10 @@ func _next_step() -> void:
 		var ev := session.current_event()
 		var labels: Array[String] = []
 		for choice: Dictionary in ev["choices"]:
-			labels.append(TextFormat.format(session.state, choice["label"], session.current_target()))
-		_life.show_event(TextFormat.format(session.state, ev["text"], session.current_target()), labels)
+			labels.append(TextFormat.format(session.state, choice["label"],
+					session.current_target()))
+		var text := TextFormat.format(session.state, ev["text"], session.current_target())
+		_life.show_event(text, labels)
 	else:
 		_life.hide_modal()
 

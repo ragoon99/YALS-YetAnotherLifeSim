@@ -21,13 +21,6 @@ func before_each() -> void:
 	state.heist_data = heist
 
 
-func _all_first() -> Dictionary:
-	var picks := {}
-	for s in heist.steps:
-		picks[s["id"]] = (s["options"] as Array)[0]["id"]
-	return picks
-
-
 func test_data_is_valid() -> void:
 	assert_eq(Heist.validate(DataLoader.load_dict("res://data/heist.json")), [] as Array[String])
 	assert_eq(heist.steps.size(), 4)
@@ -105,3 +98,10 @@ func test_finish_pays_and_rolls_or_calls_off() -> void:
 	text = Minigames.finish(state, careers, "minigame:heist:heist", plan, {"picks": _all_first()})
 	assert_string_contains(text, "getting ready")
 	assert_gt(state.legal.heat, 0, "the crime was rolled")
+
+
+func _all_first() -> Dictionary:
+	var picks := {}
+	for s in heist.steps:
+		picks[s["id"]] = (s["options"] as Array)[0]["id"]
+	return picks

@@ -196,7 +196,8 @@ func _lint_choice(where: String, choice: Dictionary, has_target: bool, when: Str
 				_err(where, "check uses unknown attribute '%s'" % check.get("attr"))
 			if typeof(check.get("dc")) not in [TYPE_INT, TYPE_FLOAT]:
 				_err(where, "check needs a numeric dc")
-	if choice.has("chance") and not (float(choice["chance"]) > 0.0 and float(choice["chance"]) < 1.0):
+	var chance := float(choice.get("chance", 0.5))
+	if choice.has("chance") and not (chance > 0.0 and chance < 1.0):
 		_err(where, "chance must be between 0 and 1 (exclusive)")
 	if rolled:
 		for branch: String in ["success", "fail"]:
@@ -447,7 +448,8 @@ func _lint_traits() -> void:
 
 func _lint_names() -> void:
 	var data := DataLoader.load_dict("res://data/names.json")
-	var first: Dictionary = data.get("first", {}) if typeof(data.get("first")) == TYPE_DICTIONARY else {}
+	var first: Dictionary = data.get("first", {}) \
+			if typeof(data.get("first")) == TYPE_DICTIONARY else {}
 	if first.is_empty() or _array_or_empty(data.get("last")).is_empty():
 		_err("names.json", "needs non-empty 'first' and 'last'")
 		return

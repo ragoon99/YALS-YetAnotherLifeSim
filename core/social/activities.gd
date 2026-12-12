@@ -30,9 +30,11 @@ static func available(state: GameState) -> Array[Dictionary]:
 		out.append({"id": "meet", "label": TextFormat.line("Meet new people")})
 	if age >= 16:
 		var committed := not state.living(["partner", "spouse"]).is_empty()
-		out.append({"id": "date", "label": TextFormat.line("Go on a secret date" if committed else "Go on a date")})
+		out.append({"id": "date",
+				"label": TextFormat.line("Go on a secret date" if committed else "Go on a date")})
 	if age >= 21:
-		out.append({"id": "adopt", "label": TextFormat.line("Adopt a child (%s)") % TextFormat.money(Family.ADOPTION_COST)})
+		out.append({"id": "adopt", "label": TextFormat.line("Adopt a child (%s)")
+				% TextFormat.money(Family.ADOPTION_COST)})
 	if state.crimes != null and not state.crimes.available(state).is_empty():
 		out.append({"id": "crime", "label": TextFormat.line("Crime")})
 	out.append_array(Clinic.activities(state))
@@ -52,7 +54,8 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 	if activity_id == "prison:escape":
 		return [
 			{"id": activity_id, "label": TextFormat.line("Do it")},
-			{"id": "minigame:escape:yard", "label": TextFormat.line("Sneak across the yard (play)")},
+			{"id": "minigame:escape:yard",
+				"label": TextFormat.line("Sneak across the yard (play)")},
 		]
 	if activity_id.begins_with("prison:"):
 		return [{"id": activity_id, "label": TextFormat.line("Do it")}]
@@ -123,7 +126,8 @@ static func prompt(state: GameState, activity_id: String) -> String:
 			return TextFormat.line("Time to put myself out there.")
 		"adopt":
 			if not Family.can_adopt(state):
-				return TextFormat.line("Adoption costs %s. I can't afford it yet.") % TextFormat.money(Family.ADOPTION_COST)
+				return TextFormat.line("Adoption costs %s. I can't afford it yet.") \
+						% TextFormat.money(Family.ADOPTION_COST)
 			return TextFormat.line("There are kids out there who need a home.")
 		"crime":
 			if state.legal.heat >= 50:
@@ -167,30 +171,6 @@ static func do_option(state: GameState, people: People, option_id: String) -> St
 	return ""
 
 
-static func _meet(state: GameState, people: People) -> String:
-	var p := state.player
-	if not state.rng.chance(Attributes.check_chance(p.get_attr("charisma"), 25)):
-		p.add_stat("happiness", -2)
-		return TextFormat.line("I tried to make a friend. They pretended to get a phone call.")
-	var spread := 2 if p.age < 18 else 8
-	var age := maxi(5, p.age + state.rng.randi_range(-spread, spread))
-	var friend := people.make(state, people.random_gender(state.rng), age)
-	var closeness := state.rng.randi_range(30, 45) + _impression(state)
-	state.add_relation(Relationship.create(friend, "friend", closeness, p.age))
-	Attributes.add_xp(p, "charisma", Bonuses.xp_multiplier(state.bonuses))
-	return TextFormat.line("I met %s, who is %d. We're friends now, apparently.") % [friend.first_name, friend.age]
-
-
-## Success uses the average of Charisma and Looks, plus a little fame. Dating while committed
-## creates an affair.
-static func _date(state: GameState, people: People, gender: String) -> String:
-	var p := state.player
-	if not state.rng.chance(Attributes.check_chance(Dating.appeal(state), DATE_CHECK_DC)):
-		p.add_stat("happiness", -4)
-		return TextFormat.line("My date left during the appetizers. Rude, but efficient.")
-	return start_dating(state, make_date(state, people, gender), 0)
-
-
 ## Someone the player's age, give or take a few years.
 static func make_date(state: GameState, people: People, gender: String) -> LifeCharacter:
 	var span := date_ages(state.player.age)
@@ -216,8 +196,35 @@ static func start_dating(state: GameState, date: LifeCharacter, closeness_bonus:
 	state.add_relation(Relationship.create(date, kind, mini(closeness, 100), p.age))
 	p.add_stat("happiness", 6)
 	if committed:
-		return TextFormat.line("I started seeing %s behind my partner's back. What could go wrong?") % date.first_name
-	return TextFormat.line("I went out with %s and it clicked. We're officially together!") % date.first_name
+		return TextFormat.line("I started seeing %s behind my partner's back. " +
+				"What could go wrong?") % date.first_name
+	return TextFormat.line("I went out with %s and it clicked. We're officially together!") \
+			% date.first_name
+
+
+static func _meet(state: GameState, people: People) -> String:
+	var p := state.player
+	if not state.rng.chance(Attributes.check_chance(p.get_attr("charisma"), 25)):
+		p.add_stat("happiness", -2)
+		return TextFormat.line("I tried to make a friend. They pretended to get a phone call.")
+	var spread := 2 if p.age < 18 else 8
+	var age := maxi(5, p.age + state.rng.randi_range(-spread, spread))
+	var friend := people.make(state, people.random_gender(state.rng), age)
+	var closeness := state.rng.randi_range(30, 45) + _impression(state)
+	state.add_relation(Relationship.create(friend, "friend", closeness, p.age))
+	Attributes.add_xp(p, "charisma", Bonuses.xp_multiplier(state.bonuses))
+	return TextFormat.line("I met %s, who is %d. We're friends now, apparently.") \
+			% [friend.first_name, friend.age]
+
+
+## Success uses the average of Charisma and Looks, plus a little fame. Dating while committed
+## creates an affair.
+static func _date(state: GameState, people: People, gender: String) -> String:
+	var p := state.player
+	if not state.rng.chance(Attributes.check_chance(Dating.appeal(state), DATE_CHECK_DC)):
+		p.add_stat("happiness", -4)
+		return TextFormat.line("My date left during the appetizers. Rude, but efficient.")
+	return start_dating(state, make_date(state, people, gender), 0)
 
 
 # Starting closeness bonus: the "first_impression" skill plus the family's reputation.

@@ -10,7 +10,8 @@ static var _cache: Dictionary = {}
 
 
 ## Pass ctx and inputs when evaluating many conditions against the same state.
-static func evaluate(src: String, state: GameState, ctx: ConditionContext = null, inputs: Array = []) -> bool:
+static func evaluate(src: String, state: GameState, ctx: ConditionContext = null,
+		inputs: Array = []) -> bool:
 	if src.strip_edges().is_empty():
 		return true
 	var expr := _parse(src)
