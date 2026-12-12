@@ -17,6 +17,9 @@ signal reduce_motion_toggled(on: bool)
 ## index: one of the Settings.APPEARANCE_* values.
 signal appearance_changed(index: int)
 
+## Design width of the tagline under the title.
+const TAGLINE_WIDTH := 280
+
 var _continue_name := ""
 # Locale code per item of the language picker ("" = Automatic).
 var _language_codes: Array[String] = []
@@ -81,9 +84,11 @@ func _ready() -> void:
 		segment.text = TextFormat.line(Settings.APPEARANCE_NAMES[i])
 		segment.toggle_mode = true
 		segment.button_group = group
-		segment.custom_minimum_size.y = Palette.px(32)
+		segment.custom_minimum_size.y = Palette.px(44)
 		segment.toggled.connect(_on_appearance_toggled.bind(i))
 		_appearance.add_child(segment)
+	get_viewport().size_changed.connect(_fit_widths)
+	_fit_widths()
 
 
 ## preview: from GameManager.save_preview(); {} hides the Continue card.
@@ -157,3 +162,8 @@ func _on_appearance_toggled(on: bool, index: int) -> void:
 func _on_settings_toggled(on: bool) -> void:
 	_settings.visible = on
 	_hero.visible = not on
+
+
+# The tagline keeps the design's measure unless the screen is narrower.
+func _fit_widths() -> void:
+	UiKit.fit_width([%Tagline as Control] as Array[Control], self, TAGLINE_WIDTH)

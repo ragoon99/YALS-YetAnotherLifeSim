@@ -7,6 +7,9 @@ signal new_life_requested
 signal heir_chosen(person_id: int)
 signal family_tree_requested
 
+## Design width of the paragraph under the name.
+const DETAILS_WIDTH := 310
+
 @onready var _name: Label = %Name
 @onready var _sub: Label = %Sub
 @onready var _details: Label = %Details
@@ -26,6 +29,8 @@ signal family_tree_requested
 func _ready() -> void:
 	_new_life.pressed.connect(new_life_requested.emit)
 	_family_tree.pressed.connect(family_tree_requested.emit)
+	get_viewport().size_changed.connect(_fit_widths)
+	_fit_widths()
 
 
 ## successors: [{"id", "name", "full_name", "age", "inherits"}] from Succession.heirs().
@@ -169,3 +174,8 @@ func _heir_card(heir: Dictionary) -> Button:
 	chevron.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(chevron)
 	return button
+
+
+# The paragraph keeps the design's 310 px measure unless the screen is narrower.
+func _fit_widths() -> void:
+	UiKit.fit_width([_details] as Array[Control], self, DETAILS_WIDTH)

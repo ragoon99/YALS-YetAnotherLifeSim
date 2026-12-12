@@ -45,7 +45,7 @@ MADE FOR PLAYING ANYWHERE
 - Fully offline. No ads, no purchases, no account, no data collected.
 - Light and dark mode, adjustable text size and a reduce-motion option.
 
-More than 450 events, 95 milestones and 28 ribbons to find. No two lives turn out the same.
+More than 450 events, 100+ milestones and 28 ribbons to find. No two lives turn out the same.
 
 ## Category and tags
 

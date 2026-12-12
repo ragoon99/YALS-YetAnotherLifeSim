@@ -53,7 +53,6 @@ autowrap_mode = 3
 
 [node name="Details" type="Label" parent="VBox/Scroll/Body/Head"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(572, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"BodyOnDark"

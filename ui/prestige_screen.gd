@@ -43,6 +43,7 @@ func _ready() -> void:
 	_reset.pressed.connect(_ask_reset)
 	_confirm.confirmed.connect(_on_confirmed)
 	UiKit.style_dialog(_confirm)
+	get_viewport().size_changed.connect(_fit_widths)
 	var group := ButtonGroup.new()
 	for i in _tabs.size():
 		_tabs[i].button_group = group
@@ -90,6 +91,7 @@ func show_view(view: Dictionary) -> void:
 			tier_row.add_child(_node_button(node))
 			any_owned = any_owned or node["state"] == "owned"
 	_reset.disabled = not any_owned
+	_fit_widths()
 	_clear(_ribbon_list)
 	var ribbons: Array = view.get("ribbons", [])
 	for r: Dictionary in ribbons:
@@ -149,6 +151,19 @@ func _ribbon_row(r: Dictionary) -> Label:
 	return row
 
 
+# Node tiles keep the design's 150 px unless a row of them is wider than the screen.
+func _fit_widths() -> void:
+	var tiles: Array[Control] = []
+	var per_row := 1
+	for row in _tree_list.get_children():
+		if row is HBoxContainer:
+			per_row = maxi(per_row, row.get_child_count())
+			for tile in row.get_children():
+				tiles.append(tile as Control)
+	if not tiles.is_empty():
+		UiKit.fit_width(tiles, self, NODE_WIDTH, per_row)
+
+
 # A 150 px tile: the node name on top (a child label), its state as the button text below.
 func _node_button(node: Dictionary) -> Button:
 	var button := Button.new()
@@ -175,7 +190,7 @@ func _node_button(node: Dictionary) -> Button:
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name.add_theme_color_override("font_color",
-			Palette.DARK_FAINT if node["state"] == "locked" else Palette.ON_DARK)
+			Palette.DARK_MUTED if node["state"] == "locked" else Palette.ON_DARK)
 	name.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	name.offset_top = Palette.px(10)
 	name.offset_left = Palette.px(8)

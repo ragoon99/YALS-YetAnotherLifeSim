@@ -1,0 +1,172 @@
+extends SceneTree
+## Accessibility audit: walks the main screens at every text size and reports
+## tap targets smaller than MIN_TARGET design px and screens wider than the viewport (with the
+## control that makes them wide).
+## Needs a renderer for real text layout:
+## xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 720x1280 -s tools/audit_a11y.gd
+## Add `-- --shots <dir>` to save a PNG of every screen that has a problem.
+## Exits 1 when it finds problems. Uses throwaway save, profile and settings files.
+
+const MAIN_PATH := "res://ui/main.tscn"
+const TMP_DIR := "user://a11y_tmp"
+const SEED := 7
+## Apple's minimum is 44 pt; one design px is about one point on a 390-wide phone.
+const MIN_TARGET := 44
+const AUDIT_AGE := 30
+const MAX_STEPS := 4000
+
+var _main: Control
+var _game: Node
+var _problems: Dictionary = {}  # "size label: problem" -> true, so repeats count once
+var _shots_dir := ""
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	var shots_at := args.find("--shots")
+	if shots_at >= 0 and shots_at + 1 < args.size():
+		_shots_dir = args[shots_at + 1]
+		DirAccess.make_dir_recursive_absolute(_shots_dir)
+	await process_frame  # autoloads load their data on the first frame
+	_game = root.get_node("GameManager")
+	var profiles := root.get_node("ProfileManager")
+	DirAccess.make_dir_recursive_absolute(TMP_DIR)
+	_game.set("save_path", TMP_DIR + "/current.json")
+	profiles.set("profile_path", TMP_DIR + "/profile.json")
+	Settings.path = TMP_DIR + "/settings.cfg"
+	for size in Settings.TEXT_SCALES.size():
+		SaveIO.delete(TMP_DIR + "/current.json")
+		SaveIO.delete(TMP_DIR + "/profile.json")
+		profiles.call("load_profile")
+		Settings.load_settings()
+		Settings.reduce_motion = true
+		Settings.text_size = size
+		Settings.save_settings()
+		await _audit_all(Settings.TEXT_SIZE_NAMES[size])
+	for f in DirAccess.get_files_at(TMP_DIR):
+		DirAccess.remove_absolute(TMP_DIR.path_join(f))
+	var lines: Array = _problems.keys()
+	lines.sort()
+	for line: String in lines:
+		print(line)
+	print("audit_a11y: %d problems" % lines.size())
+	quit(1 if not lines.is_empty() else 0)
+
+
+func _audit_all(size_name: String) -> void:
+	seed(SEED)
+	_main = (load(MAIN_PATH) as PackedScene).instantiate()
+	root.add_child(_main)
+	await _settle()
+	await _check(size_name, "Main menu")
+	var menu := _screen()
+	menu.call("show_settings")
+	await _check(size_name, "Settings")
+	_main.call("show_main_menu")
+	await _settle()
+	(_screen().get_node("%NewLifeButton") as Button).pressed.emit()
+	await _settle()
+	await _check(size_name, "Event")
+	while _screen() is LifeScreen and _age() < AUDIT_AGE:
+		await _step()
+	if _screen() is LifeScreen:
+		while _modal().visible:
+			(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
+			await process_frame
+		var life := _screen() as LifeScreen
+		for tab in LifeScreen.TAB_NAMES.size():
+			life.show_tab(tab, false)
+			await _check(size_name, "Life tab %s" % LifeScreen.TAB_NAMES[tab])
+	var steps := 0
+	while _screen() is LifeScreen and steps < MAX_STEPS:
+		steps += 1
+		await _step()
+	await _check(size_name, "Obituary")
+	for tab in 3:
+		_main.call("show_prestige", tab)
+		await _check(size_name, "Prestige tab %d" % tab)
+	_main.queue_free()
+	await _settle()
+
+
+func _screen() -> Control:
+	return _main.get_child(0) as Control
+
+
+func _modal() -> EventModal:
+	return _screen().get_node("%EventModal") as EventModal
+
+
+func _age() -> int:
+	return (_game.get("session") as LifeSession).state.player.age
+
+
+func _step() -> void:
+	if _modal().visible:
+		(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
+	else:
+		(_screen().get_node("%AgeUpButton") as Button).pressed.emit()
+	await process_frame
+
+
+func _settle() -> void:
+	for i in 8:
+		await process_frame
+
+
+func _check(size_name: String, where: String) -> void:
+	await _settle()
+	var before := _problems.size()
+	var screen := _screen()
+	var extra := screen.get_combined_minimum_size().x - root.get_visible_rect().size.x
+	if extra > 1.0:
+		_problems["[%s] %s: %d px too wide, because of %s" % [size_name, where,
+				ceili(extra / Palette.SCALE), _widest(screen)]] = true
+	for node in _main.find_children("*", "Control", true, false):
+		var control := node as Control
+		if not control.is_visible_in_tree():
+			continue
+		var rect := control.get_global_rect()
+		var label := "[%s] %s: %s" % [size_name, where, _describe(control)]
+		if control is BaseButton and control.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			var small := minf(rect.size.x, rect.size.y) / Palette.SCALE
+			if small < MIN_TARGET - 0.5:
+				_problems["%s is %d px (min %d)" % [label, roundi(small), MIN_TARGET]] = true
+	if not _shots_dir.is_empty() and _problems.size() > before:
+		var file := "%s_%s.png" % [size_name, where.to_snake_case()]
+		root.get_texture().get_image().save_png(_shots_dir.path_join(file))
+
+
+# Follows the child with the widest minimum down to the control that sets the width: a leaf,
+# or a row whose children add up.
+func _widest(control: Control) -> String:
+	var current := control
+	while true:
+		if current is HBoxContainer or current is GridContainer:
+			break
+		var widest: Control = null
+		for child in current.get_children():
+			var c := child as Control
+			if c == null or not c.visible or c.top_level:
+				continue
+			if widest == null or c.get_combined_minimum_size().x > widest.get_combined_minimum_size().x:
+				widest = c
+		if widest == null:
+			break
+		current = widest
+	return "%s (min %d px)" % [_path(current), roundi(current.get_combined_minimum_size().x / Palette.SCALE)]
+
+
+# "Parent/Child" with the text, enough to find the node in its scene.
+func _path(control: Control) -> String:
+	return "%s/%s" % [control.get_parent().name, _describe(control)]
+
+
+func _describe(control: Control) -> String:
+	var text := ""
+	if control is Button:
+		text = (control as Button).text
+	elif control is Label:
+		text = (control as Label).text
+	text = text.replace("\n", " ").left(30)
+	return "%s \"%s\"" % [control.name, text] if not text.is_empty() else String(control.name)

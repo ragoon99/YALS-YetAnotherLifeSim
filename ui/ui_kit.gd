@@ -111,6 +111,21 @@ static func fit_height(button: Button, content: Control, design_min_height: int,
 				content.get_combined_minimum_size().y + 2 * Palette.px(design_pad_y)))
 
 
+## Gives each control its design width, narrowed just enough for the screen to fit the
+## viewport (text size scales the canvas down to as little as 325 design px across).
+## per_row: how many of the controls share one row, so each gives up its part.
+static func fit_width(controls: Array[Control], screen: Control, design_width: int,
+		per_row := 1) -> void:
+	var full := float(Palette.px(design_width))
+	for control in controls:
+		control.custom_minimum_size.x = full
+	var extra := screen.get_combined_minimum_size().x - screen.get_viewport_rect().size.x
+	if extra <= 0.0:
+		return
+	for control in controls:
+		control.custom_minimum_size.x = maxf(0.0, full - ceilf(extra / per_row))
+
+
 ## Dialog buttons in the theme's look: sage OK, soft Cancel, both full height.
 static func style_dialog(dialog: ConfirmationDialog) -> void:
 	for pair: Array in [[dialog.get_ok_button(), &"PrimaryButton"],

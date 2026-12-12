@@ -44,7 +44,7 @@ theme_type_variation = &"HeadingOnDark"
 text = "Skill tree"
 
 [node name="BalanceChip" type="PanelContainer" parent="VBox/Header/Row"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"PillDark"
@@ -80,7 +80,7 @@ theme_override_constants/separation = 15
 
 [node name="TreeTab" type="Button" parent="VBox/Chips/TabBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
 theme_type_variation = &"ChipDark"
 toggle_mode = true
@@ -88,7 +88,7 @@ text = "Skill tree"
 
 [node name="MilestonesTab" type="Button" parent="VBox/Chips/TabBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
 theme_type_variation = &"ChipDark"
 toggle_mode = true
@@ -96,7 +96,7 @@ text = "Milestones"
 
 [node name="RibbonsTab" type="Button" parent="VBox/Chips/TabBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
 theme_type_variation = &"ChipDark"
 toggle_mode = true

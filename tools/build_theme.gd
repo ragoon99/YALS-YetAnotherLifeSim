@@ -533,7 +533,7 @@ static func _minigame_buttons(t: Theme, f: Dictionary) -> void:
 		"OptionDark": [Palette.DARK_SURFACE, Palette.ON_DARK, 12],
 		"NodeOwned": [Color("#4E7A5E"), Palette.ON_DARK, 16],
 		"NodeAvailable": [Color("#355C4E"), Palette.ON_DARK, 16],
-		"NodeLocked": [Palette.DARK_SURFACE, Color("#A8998C"), 16],
+		"NodeLocked": [Palette.DARK_SURFACE, Palette.DARK_MUTED, 16],
 	}
 	for name: String in looks:
 		var bg: Color = looks[name][0]

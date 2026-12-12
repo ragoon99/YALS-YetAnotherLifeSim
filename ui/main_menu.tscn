@@ -106,7 +106,7 @@ text = "YALS"
 vertical_alignment = 1
 
 [node name="Tagline" type="Label" parent="VBox/Hero"]
-custom_minimum_size = Vector2(517, 0)
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 theme_type_variation = &"TaglineOnSage"
@@ -129,7 +129,7 @@ theme_type_variation = &"SectionLabel"
 text = "Settings"
 uppercase = true
 
-[node name="AppearanceRow" type="HBoxContainer" parent="VBox/Settings/SettingsVBox"]
+[node name="AppearanceRow" type="HFlowContainer" parent="VBox/Settings/SettingsVBox"]
 custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
 
@@ -182,7 +182,7 @@ text = "Text size"
 
 [node name="TextSizeOption" type="OptionButton" parent="VBox/Settings/SettingsVBox/TextSizeRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 66)
+custom_minimum_size = Vector2(220, 81)
 layout_mode = 2
 size_flags_vertical = 4
 accessibility_name = "Text size"
@@ -200,7 +200,7 @@ text = "Language"
 
 [node name="LanguageOption" type="OptionButton" parent="VBox/Settings/SettingsVBox/LanguageRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 66)
+custom_minimum_size = Vector2(220, 81)
 layout_mode = 2
 size_flags_vertical = 4
 accessibility_name = "Language"
