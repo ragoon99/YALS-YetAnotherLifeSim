@@ -5,8 +5,8 @@ on:
   pull_request:
 
 env:
-  GODOT_VERSION: 4.7-beta4
-  GODOT_BIN: Godot_v4.7-beta4_linux.x86_64
+  GODOT_VERSION: 4.8-stable
+  GODOT_BIN: Godot_v4.8-stable_linux.x86_64
 
 jobs:
   test:

@@ -13,10 +13,12 @@ config_version=5
 config/name="YALS - Yet Another Life Sim"
 run/main_scene="res://ui/main.tscn"
 config/quit_on_go_back=false
-config/features=PackedStringArray("4.7", "Mobile")
+config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/bg_color=Color(0.9490196, 0.93333334, 0.90588236, 1)
 boot_splash/show_image=false
 config/icon="res://icon.svg"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="yals"
 
 [autoload]
 
