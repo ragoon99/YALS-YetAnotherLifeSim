@@ -48,7 +48,7 @@ func show_summary(summary: Dictionary) -> void:
 	_details.text = _paragraph(summary)
 	UiKit.clear(_stats)
 	_add_stat(str(summary["score"]), TextFormat.line("Life score"), Palette.GOLD)
-	_add_stat(TextFormat.money(summary["net_worth"]), TextFormat.line("Net worth"))
+	_add_stat(TextFormat.money_short(summary["net_worth"]), TextFormat.line("Net worth"))
 	_add_stat(str(summary.get("happiness", 0)), TextFormat.line("Happiness"))
 	_show_milestones(summary)
 	UiKit.clear(_ribbons)

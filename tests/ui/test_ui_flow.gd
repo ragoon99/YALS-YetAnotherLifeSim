@@ -585,7 +585,7 @@ func test_obituary_shows_net_worth_and_heirs() -> void:
 	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
 	obituary.show_summary(GameManager.summary())
 	var text := _texts(obituary)
-	assert_string_contains(text, TextFormat.money(250_000) + "\nNet worth")
+	assert_string_contains(text, TextFormat.money_short(250_000) + "\nNet worth")
 	assert_string_contains(text, "Heirs")
 
 

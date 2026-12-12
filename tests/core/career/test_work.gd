@@ -121,8 +121,9 @@ func test_job_actions_and_options() -> void:
 	state.player.age = 60
 	assert_true(_action_ids().has("retire"))
 	var summary := Work.summary(state, careers)
-	assert_eq(summary["title"], "Junior Clerk at level 1")
+	assert_eq(summary["title"], "Junior Clerk")
 	var lines: Array = summary["lines"]
+	assert_has(lines, "Junior Clerk at level 1")
 	assert_true(lines.any(func(l: String) -> bool: return l.begins_with("Salary")))
 
 

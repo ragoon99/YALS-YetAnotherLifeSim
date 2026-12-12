@@ -85,6 +85,28 @@ static func money(amount: int) -> String:
 	return _with_symbol(amount, currency_symbol)
 
 
+## Short form for tight spaces, three digits at most: 950 -> "$950", 16812 -> "$16.8K",
+## 106500 -> "$107K", 2400000 -> "$2.4M", -16812 -> "-$16.8K". Exact amounts stay in money().
+static func money_short(amount: int) -> String:
+	var size := absi(amount)
+	if size < 1000:
+		return money(amount)
+	var suffixes: Array[String] = ["K", "M", "B"]
+	var step := 0
+	var value := _short_round(size / 1000.0)
+	# 999,960 rounds to 1000K, so it moves up to 1M.
+	while value >= 1000.0 and step < suffixes.size() - 1:
+		step += 1
+		value = _short_round(size / pow(1000.0, step + 1))
+	var digits := ("%.1f" % value).trim_suffix(".0")
+	return ("-" if amount < 0 else "") + currency_symbol + digits + suffixes[step]
+
+
+# One decimal below 100 (16.8), whole numbers above (107).
+static func _short_round(value: float) -> float:
+	return snappedf(value, 0.1) if value < 99.95 else roundf(value)
+
+
 ## 1234567 -> "1,234,567" (counts such as followers).
 static func count(amount: int) -> String:
 	return _with_symbol(amount, "")

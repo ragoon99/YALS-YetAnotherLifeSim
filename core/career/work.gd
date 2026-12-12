@@ -48,7 +48,8 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 	if job != null:
 		var job_title := TextFormat.line("%s at level %d") % [careers.title(job), job.level]
 		if title.is_empty():
-			title = job_title
+			title = careers.title(job)
+			lines.append(job_title)
 			card["kicker"] = careers.career_name(job.career_id)
 			card["figure_label"] = TextFormat.line("Salary")
 			card["figure"] = TextFormat.money(job.salary)

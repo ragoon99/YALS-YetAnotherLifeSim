@@ -1,6 +1,18 @@
 extends GutTest
 
 
+func test_money_short() -> void:
+	assert_eq(TextFormat.money_short(950), "$950")
+	assert_eq(TextFormat.money_short(16812), "$16.8K")
+	assert_eq(TextFormat.money_short(-16812), "-$16.8K")
+	assert_eq(TextFormat.money_short(106_500), "$107K")
+	assert_eq(TextFormat.money_short(99_960), "$100K")
+	assert_eq(TextFormat.money_short(2_400_000), "$2.4M")
+	assert_eq(TextFormat.money_short(5_000_000), "$5M")
+	assert_eq(TextFormat.money_short(999_960), "$1M")
+	assert_eq(TextFormat.money_short(1_250_000_000), "$1.3B")
+
+
 func test_money() -> void:
 	assert_eq(TextFormat.money(0), "$0")
 	assert_eq(TextFormat.money(999), "$999")
