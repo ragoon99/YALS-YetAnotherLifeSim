@@ -11,11 +11,15 @@ signal pure_life_toggled(on: bool)
 signal vibration_toggled(on: bool)
 signal time_slots_toggled(on: bool)
 signal text_size_changed(index: int)
+## code: a locale from Settings.languages(), or "" to follow the phone.
+signal language_changed(code: String)
 signal reduce_motion_toggled(on: bool)
 ## index: one of the Settings.APPEARANCE_* values.
 signal appearance_changed(index: int)
 
 var _continue_name := ""
+# Locale code per item of the language picker ("" = Automatic).
+var _language_codes: Array[String] = []
 
 @onready var _new_life: Button = %NewLifeButton
 @onready var _continue: Button = %ContinueButton
@@ -27,6 +31,7 @@ var _continue_name := ""
 @onready var _vibration: CheckButton = %VibrationToggle
 @onready var _time_slots: CheckButton = %TimeSlotsToggle
 @onready var _text_size: OptionButton = %TextSizeOption
+@onready var _language: OptionButton = %LanguageOption
 @onready var _appearance: HBoxContainer = %AppearanceSegments
 @onready var _reduce_motion: CheckButton = %ReduceMotionToggle
 
@@ -50,12 +55,19 @@ func _ready() -> void:
 	for size_name in Settings.TEXT_SIZE_NAMES:
 		_text_size.add_item(TextFormat.line(size_name))
 	_text_size.item_selected.connect(text_size_changed.emit)
-	# The row label reads like the toggles above it.
-	var size_label := %TextSizeLabel as Label
-	size_label.add_theme_font_override("font", _vibration.get_theme_font("font"))
-	size_label.add_theme_font_size_override("font_size",
-			_vibration.get_theme_font_size("font_size"))
-	size_label.add_theme_color_override("font_color", Palette.ink)
+	_language_codes.append("")
+	_language.add_item(TextFormat.line("Automatic"))
+	for code in Settings.languages():
+		_language_codes.append(code)
+		_language.add_item(TranslationServer.get_locale_name(code))
+	_language.item_selected.connect(
+			func(index: int) -> void: language_changed.emit(_language_codes[index]))
+	# The row labels read like the toggles above them.
+	for row_label: Label in [%TextSizeLabel as Label, %LanguageLabel as Label]:
+		row_label.add_theme_font_override("font", _vibration.get_theme_font("font"))
+		row_label.add_theme_font_size_override("font_size",
+				_vibration.get_theme_font_size("font_size"))
+		row_label.add_theme_color_override("font_color", Palette.ink)
 	_reduce_motion.toggled.connect(reduce_motion_toggled.emit)
 	var look_label := %AppearanceLabel as Label
 	look_label.add_theme_font_override("font", _vibration.get_theme_font("font"))
@@ -110,6 +122,10 @@ func set_vibration(on: bool) -> void:
 func set_display(text_size: int, reduce_motion: bool) -> void:
 	_text_size.select(text_size)
 	_reduce_motion.set_pressed_no_signal(reduce_motion)
+
+
+func set_language(code: String) -> void:
+	_language.select(maxi(_language_codes.find(code), 0))
 
 
 ## index: one of the Settings.APPEARANCE_* values.

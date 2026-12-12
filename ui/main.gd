@@ -53,6 +53,7 @@ var _before: Dictionary = {}
 
 func _ready() -> void:
 	Settings.load_settings()
+	Settings.apply_language()
 	_apply_appearance()
 	DisplayServer.set_system_theme_change_callback(_on_system_theme_changed)
 	_apply_text_size()
@@ -114,6 +115,8 @@ func show_main_menu() -> void:
 	menu.time_slots_toggled.connect(Settings.set_time_slots)
 	menu.set_display(Settings.text_size, Settings.reduce_motion)
 	menu.text_size_changed.connect(_on_text_size_changed)
+	menu.set_language(Settings.language)
+	menu.language_changed.connect(_on_language_changed)
 	menu.reduce_motion_toggled.connect(Settings.set_reduce_motion)
 	menu.set_appearance(Settings.appearance)
 	menu.appearance_changed.connect(_on_appearance_changed)
@@ -673,6 +676,14 @@ func _apply_appearance() -> void:
 	var dark := Settings.is_dark()
 	Palette.use(dark)
 	get_tree().root.theme = DARK_THEME if dark else LIGHT_THEME
+
+
+# Text set from code was translated when it was built, so the menu is rebuilt.
+func _on_language_changed(code: String) -> void:
+	Settings.set_language(code)
+	Settings.apply_language()
+	show_main_menu()
+	(_screen as MainMenu).show_settings()
 
 
 func _on_text_size_changed(index: int) -> void:

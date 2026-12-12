@@ -92,6 +92,34 @@ func test_appearance_round_trip() -> void:
 	assert_false(Settings.is_dark())
 
 
+func test_language_round_trip() -> void:
+	Settings.load_settings()
+	assert_eq(Settings.language, "", "follows the phone by default")
+	assert_true("en" in Settings.languages())
+	assert_eq(Settings.locale(), Settings.FALLBACK_LOCALE if not OS.get_locale_language()
+			in Settings.languages() else OS.get_locale_language())
+	Settings.set_language("en")
+	Settings.language = ""
+	Settings.load_settings()
+	assert_eq(Settings.language, "en")
+	Settings.set_language("xx")
+	assert_eq(Settings.language, "", "untranslated languages fall back to Automatic")
+
+
+func test_menu_language_picker_saves_and_keeps_settings_open() -> void:
+	Settings.load_settings()
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var option := main.get_child(0).get_node("%LanguageOption") as OptionButton
+	assert_eq(option.item_count, Settings.languages().size() + 1, "Automatic plus each language")
+	assert_eq(option.selected, 0)
+	option.item_selected.emit(1)
+	assert_eq(Settings.language, Settings.languages()[0])
+	assert_eq(TranslationServer.get_locale(), Settings.languages()[0])
+	var menu := main.get_child(0) as MainMenu
+	assert_true((menu.get_node("%Settings") as Control).visible, "settings stay open")
+	assert_eq((menu.get_node("%LanguageOption") as OptionButton).selected, 1)
+
+
 func test_palette_switches_between_light_and_dark() -> void:
 	Palette.use(true)
 	assert_true(Palette.dark)

@@ -12,6 +12,8 @@ const APPEARANCE_SYSTEM := 0
 const APPEARANCE_LIGHT := 1
 const APPEARANCE_DARK := 2
 const APPEARANCE_NAMES: Array[String] = ["System", "Light", "Dark"]
+## Used when the phone's language has no translation.
+const FALLBACK_LOCALE := "en"
 
 static var path := DEFAULT_PATH
 static var vibration := true
@@ -23,6 +25,8 @@ static var text_size := 0
 static var reduce_motion := false
 ## One of the APPEARANCE_* values.
 static var appearance := APPEARANCE_SYSTEM
+## Locale code such as "en", or "" to follow the phone.
+static var language := ""
 
 
 static func load_settings() -> void:
@@ -33,6 +37,7 @@ static func load_settings() -> void:
 		text_size = 0
 		reduce_motion = false
 		appearance = APPEARANCE_SYSTEM
+		language = ""
 		return
 	vibration = bool(cfg.get_value("feedback", "vibration", true))
 	time_slots = bool(cfg.get_value("game", "time_slots", false))
@@ -40,6 +45,9 @@ static func load_settings() -> void:
 	reduce_motion = bool(cfg.get_value("display", "reduce_motion", false))
 	appearance = clampi(int(cfg.get_value("display", "appearance", APPEARANCE_SYSTEM)),
 			APPEARANCE_SYSTEM, APPEARANCE_DARK)
+	language = String(cfg.get_value("display", "language", ""))
+	if not language.is_empty() and not language in languages():
+		language = ""
 
 
 static func save_settings() -> void:
@@ -49,6 +57,7 @@ static func save_settings() -> void:
 	cfg.set_value("display", "text_size", text_size)
 	cfg.set_value("display", "reduce_motion", reduce_motion)
 	cfg.set_value("display", "appearance", appearance)
+	cfg.set_value("display", "language", language)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var err := cfg.save(path)
 	if err != OK:
@@ -89,3 +98,30 @@ static func text_scale() -> float:
 static func set_reduce_motion(on: bool) -> void:
 	reduce_motion = on
 	save_settings()
+
+
+## Locale codes the game has translations for, sorted.
+static func languages() -> Array[String]:
+	var out: Array[String] = []
+	for code in TranslationServer.get_loaded_locales():
+		if not code in out:
+			out.append(code)
+	out.sort()
+	return out
+
+
+static func set_language(code: String) -> void:
+	language = code if code in languages() else ""
+	save_settings()
+
+
+## The locale to show: the setting, else the phone's language if translated, else English.
+static func locale() -> String:
+	if not language.is_empty():
+		return language
+	var phone := OS.get_locale_language()
+	return phone if phone in languages() else FALLBACK_LOCALE
+
+
+static func apply_language() -> void:
+	TranslationServer.set_locale(locale())
