@@ -81,17 +81,30 @@ func countries() -> Countries:
 	return _generator.countries
 
 
+## The phone's calendar year: a random life is born in it, a custom one at the latest.
+func current_year() -> int:
+	return Time.get_date_dict_from_system()["year"] as int
+
+
+## A random {"first", "last"} name for a custom life born in country_id ("" = any).
+func random_name(country_id: String, gender: String) -> Dictionary:
+	return _generator.random_name(LifeRng.new(randi()), country_id, gender)
+
+
 ## Translated name of what this person likes ("games").
 func likes_name(r: Relationship) -> String:
 	return _gifts.like_name(r.likes)
 
 
 ## Starts a new life. seed_value < 0 picks a random seed. options may hold "country" and
-## "city" (used only with the matching Origins skills).
+## "city" (used only with the matching Origins skills) and, for a custom life, "first_name",
+## "last_name", "gender" and "birth_year" (kept between LifeGenerator.MIN_BIRTH_YEAR and now).
 func new_life(seed_value: int = -1, options: Dictionary = {}) -> void:
 	if seed_value < 0:
 		seed_value = randi()
-	var birth_year := Time.get_date_dict_from_system()["year"] as int
+	var birth_year := current_year()
+	if options.has("birth_year"):
+		birth_year = LifeGenerator.clamp_birth_year(int(options["birth_year"]), birth_year)
 	var life_options := options.duplicate()
 	life_options["bonuses"] = ProfileManager.bonuses_for_new_life()
 	life_options["pure_life"] = ProfileManager.profile.pure_life

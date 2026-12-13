@@ -14,6 +14,8 @@ const DARK_THEME := preload("res://ui/theme_dark.tres")
 const OBITUARY := preload("res://ui/obituary.tscn")
 const PRESTIGE := preload("res://ui/prestige_screen.tscn")
 const ORIGIN_PICKER := preload("res://ui/origin_picker.tscn")
+const CUSTOM_LIFE := preload("res://ui/custom_life.tscn")
+const NEW_LIFE_SHEET := preload("res://ui/new_life_sheet.tscn")
 const FAMILY_TREE := preload("res://ui/family_tree.tscn")
 const MINIGAMES := {
 	"quiz": preload("res://ui/minigames/quiz_screen.tscn"),
@@ -49,6 +51,8 @@ var _last_action: Dictionary = {}
 var _repeating := false
 # Stats, money and closeness before the current choice, to list what changed on its result.
 var _before: Dictionary = {}
+# Random / Custom life sheet over the obituary, or null.
+var _sheet: NewLifeSheet
 
 
 func _ready() -> void:
@@ -84,6 +88,9 @@ func _notification(what: int) -> void:
 func handle_back() -> bool:
 	if _screen is MainMenu:
 		return false
+	if _sheet != null:
+		_close_sheet()
+		return true
 	if _minigame != null:
 		return true  # a started minigame must be finished
 	if _life == null:
@@ -171,22 +178,84 @@ func _on_save_failed() -> void:
 		_life.show_toast(TextFormat.line("Couldn't save your progress. Free up some storage space."))
 
 
-## With the Origins "choose_country" skill, pick a birth place first.
-func _on_new_life() -> void:
-	var bonuses := ProfileManager.bonuses_for_new_life()
-	if not Bonuses.flag(bonuses, "choose_country") or GameManager.countries() == null:
-		_start_life("", "")
+## With the Origins "choose_country" skill, pick a birth place first. A custom life then
+## shows the custom form.
+func _on_new_life(custom: bool) -> void:
+	if not _can_choose_country():
+		if custom:
+			_show_custom_life("", "")
+		else:
+			_start_life("", "")
 		return
+	_show_origin_picker(custom)
+
+
+func _can_choose_country() -> bool:
+	return GameManager.countries() != null \
+			and Bonuses.flag(ProfileManager.bonuses_for_new_life(), "choose_country")
+
+
+## country_id: the country to show picked again (back from the custom form).
+func _show_origin_picker(custom: bool, country_id: String = "") -> void:
 	var picker := _swap(ORIGIN_PICKER) as OriginPicker
-	picker.setup(GameManager.countries().choices(), Bonuses.flag(bonuses, "choose_city"))
-	picker.start_requested.connect(_start_life)
+	picker.setup(GameManager.countries().choices(),
+			Bonuses.flag(ProfileManager.bonuses_for_new_life(), "choose_city"))
+	if custom:
+		picker.set_next_step(true)
+	if not country_id.is_empty():
+		picker.select_country(country_id)
+	picker.start_requested.connect(_show_custom_life if custom else _start_life)
 	picker.back_requested.connect(show_main_menu)
 
 
+func _show_custom_life(country_id: String, city_id: String) -> void:
+	var form := _swap(CUSTOM_LIFE) as CustomLife
+	var can_choose := _can_choose_country()
+	var place := ""
+	if not country_id.is_empty():
+		var countries := GameManager.countries()
+		place = countries.short_name(country_id)
+		if not city_id.is_empty():
+			place = "%s, %s" % [countries.city_name(country_id, city_id), place]
+	form.setup({"country": country_id, "name": place}, can_choose,
+			LifeGenerator.MIN_BIRTH_YEAR, GameManager.current_year())
+	form.name_roll_requested.connect(func(gender: String) -> void:
+		var rolled := GameManager.random_name(country_id, gender)
+		form.fill_name(String(rolled["first"]), String(rolled["last"])))
+	form.start_requested.connect(func(options: Dictionary) -> void:
+		options["country"] = country_id
+		options["city"] = city_id
+		_begin_life(options))
+	if can_choose:
+		form.back_requested.connect(_show_origin_picker.bind(true, country_id))
+		form.change_place_requested.connect(_show_origin_picker.bind(true, country_id))
+	else:
+		form.back_requested.connect(show_main_menu)
+
+
 func _start_life(country_id: String, city_id: String) -> void:
+	_begin_life({"country": country_id, "city": city_id})
+
+
+func _begin_life(options: Dictionary) -> void:
 	_last_action = {}
-	GameManager.new_life(-1, {"country": country_id, "city": city_id})
+	GameManager.new_life(-1, options)
 	_show_life()
+
+
+func _show_new_life_sheet() -> void:
+	_close_sheet()
+	_sheet = NEW_LIFE_SHEET.instantiate() as NewLifeSheet
+	add_child(_sheet)  # over the whole screen, not inside the obituary's margins
+	_sheet.life_chosen.connect(_on_new_life)
+	_sheet.closed.connect(_close_sheet)
+
+
+func _close_sheet() -> void:
+	if _sheet != null:
+		remove_child(_sheet)  # out now, so the next screen is child 0
+		_sheet.queue_free()
+		_sheet = null
 
 
 func _on_continue() -> void:
@@ -540,7 +609,7 @@ func _show_obituary() -> void:
 	var obituary := _swap(OBITUARY) as Obituary
 	obituary.show_summary(GameManager.summary())
 	obituary.show_successors(GameManager.successors())
-	obituary.new_life_requested.connect(_on_new_life)
+	obituary.new_life_requested.connect(_show_new_life_sheet)
 	obituary.heir_chosen.connect(_on_heir_chosen)
 	obituary.family_tree_requested.connect(_show_family_tree)
 
@@ -676,6 +745,7 @@ func _swap(scene: PackedScene) -> Control:
 		remove_child(_screen)
 		_screen.queue_free()
 	_life = null
+	_close_sheet()
 	_screen = scene.instantiate()
 	add_child(_screen)
 	return _screen

@@ -208,6 +208,7 @@ A moose is standing in the middle of the road. It isn't moving. I think it's wai
 "A neighbor needs a babysitter for their three kids, whom they describe as 'spirited'.","A neighbor needs a babysitter for their three kids, whom they describe as 'spirited'."
 A new car loses value the moment it leaves the lot.,A new car loses value the moment it leaves the lot.
 A new moon mission launches. The astronauts' first request is better snacks.,A new moon mission launches. The astronauts' first request is better snacks.
+"A new name, family and year. Let fate deal.","A new name, family and year. Let fate deal."
 A new survey finds most workers are 'quietly quitting'. Managers respond by quietly noticing.,A new survey finds most workers are 'quietly quitting'. Managers respond by quietly noticing.
 "A new tax reform makes the tax code simpler. It is now only 9,000 pages long.","A new tax reform makes the tax code simpler. It is now only 9,000 pages long."
 A nice employee found me and gave me a sticker. Crying is a strategy.,A nice employee found me and gave me a sticker. Crying is a strategy.
@@ -241,6 +242,7 @@ A pun so bad it went all the way around to good.,A pun so bad it went all the wa
 A quarter of a lot,A quarter of a lot
 "A queue has formed outside a shop. Nobody knows what it's for, but leaving it now would be rude.","A queue has formed outside a shop. Nobody knows what it's for, but leaving it now would be rude."
 A radio ad promised to 'erase bad credit forever' using 'a legal loophole the banks hate'.,A radio ad promised to 'erase bad credit forever' using 'a legal loophole the banks hate'.
+A random name,A random name
 A reality show wants me to live in a house with nine strangers and forty cameras.,A reality show wants me to live in a house with nine strangers and forty cameras.
 A rebellious fraction,A rebellious fraction
 A record hot summer. Ice cream trucks are given police escorts.,A record hot summer. Ice cream trucks are given police escorts.
@@ -603,6 +605,7 @@ Batumi,Batumi
 Baucau,Baucau
 Baucau Municipality,Baucau Municipality
 Bay,Bay
+Be born,Be born
 Be born anywhere,Be born anywhere
 Be born in %s,Be born in %s
 Be born. Make choices. Regret some of them. Pass it all on.,Be born. Make choices. Regret some of them. Pass it all on.
@@ -681,6 +684,7 @@ Biology,Biology
 Biology said no. Adoption is an option under Activities.,Biology said no. Adoption is an option under Activities.
 Biratnagar,Biratnagar
 Birkirkara,Birkirkara
+Birth year,Birth year
 "Birthplace of vodun, home of a village built on a lake.","Birthplace of vodun, home of a village built on a lake."
 Biscuit,Biscuit
 Bishkek,Bishkek
@@ -715,6 +719,7 @@ Bookworm,Bookworm
 Borgo Maggiore,Borgo Maggiore
 Borgou,Borgou
 Boring index fund,Boring index fund
+Born %d in %s,Born %d in %s
 Born in,Born in
 "Borscht is a matter of national pride, and sunflowers stretch to the horizon.","Borscht is a matter of national pride, and sunflowers stretch to the horizon."
 Bosnia and Herzegovina,Bosnia and Herzegovina
@@ -906,6 +911,7 @@ Chaguanas,Chaguanas
 Champasak Province,Champasak Province
 Champion,Champion
 Championship game. Last minute. The ball is coming to me.,Championship game. Last minute. The ball is coming to me.
+Change,Change
 Change it myself,Change it myself
 Change it to a B,Change it to a B
 Change the subject,Change the subject
@@ -1091,6 +1097,7 @@ Curious Kid,Curious Kid
 Cusco,Cusco
 Cusco Region,Cusco Region
 "Custard tarts, tiled walls and hills that turn every walk into leg day.","Custard tarts, tiled walls and hills that turn every walk into leg day."
+Custom life,Custom life
 Cut it into 400 slices,Cut it into 400 slices
 Cut them off,Cut them off
 Cyprus,Cyprus
@@ -1285,6 +1292,7 @@ Dusty,Dusty
 Dynamic nucleic atom,Dynamic nucleic atom
 Dynasty,Dynasty
 EXIT,EXIT
+Earlier year,Earlier year
 Early Bird,Early Bird
 Earn a graduate degree before 27. Your student loans send their regards.,Earn a graduate degree before 27. Your student loans send their regards.
 "Earned a law, medical or MBA degree.","Earned a law, medical or MBA degree."
@@ -1467,6 +1475,7 @@ Finish it today anyway,Finish it today anyway
 Finland,Finland
 Firm Handshake,Firm Handshake
 First day of school. I have a new backpack and no idea I'm signing up for the next thirteen years.,First day of school. I have a new backpack and no idea I'm signing up for the next thirteen years.
+First name,First name
 Fish all swimming one way,Fish all swimming one way
 "Five energy drinks and one spiritual awakening later, I passed with flying colors.","Five energy drinks and one spiritual awakening later, I passed with flying colors."
 "Five years is a long time. I have a ten-year plan, though.","Five years is a long time. I have a ten-year plan, though."
@@ -1570,6 +1579,7 @@ Gauteng,Gauteng
 Gbarnga,Gbarnga
 Gd,Gd
 Geese. In a past life I was definitely a very anxious goose.,Geese. In a past life I was definitely a very anxious goose.
+Gender,Gender
 Generation %d,Generation %d
 Generous Grandma,Generous Grandma
 Geneva,Geneva
@@ -3346,8 +3356,10 @@ Large,Large
 Larger,Larger
 Larnaca,Larnaca
 Larnaca District,Larnaca District
+Last name,Last name
 "Last one standing. Nobody could touch me, socially or physically.","Last one standing. Nobody could touch me, socially or physically."
 Late Bloomer,Late Bloomer
+Later year,Later year
 Latest,Latest
 Latgale,Latgale
 Latvia,Latvia
@@ -3956,6 +3968,7 @@ Nairobi,Nairobi
 Nairobi County,Nairobi County
 Namangan,Namangan
 Namangan Region,Namangan Region
+Name,Name
 Name a ridiculous price,Name a ridiculous price
 Name it and coexist,Name it and coexist
 Name it and move on,Name it and move on
@@ -4289,6 +4302,7 @@ Pick a fight,Pick a fight
 Pick a pocket,Pick a pocket
 Pick a reply,Pick a reply
 Pick every step first,Pick every step first
+"Pick your name, gender and birth year.","Pick your name, gender and birth year."
 Pickles,Pickles
 Pierogi for every mood. Name days are a second birthday.,Pierogi for every mood. Name days are a second birthday.
 Pillar of the Community,Pillar of the Community
@@ -4473,6 +4487,8 @@ Rags to Riches,Rags to Riches
 "Rainforest covers almost everything, and the elephants go surfing. Really.","Rainforest covers almost everything, and the elephants go surfing. Really."
 "Rainforest, a waterfall four times taller than Niagara and cricket on Sundays.","Rainforest, a waterfall four times taller than Niagara and cricket on Sundays."
 Rally the troops,Rally the troops
+Random,Random
+Random life,Random life
 Randomize,Randomize
 Ranks: graduate with honors; a graduate degree with honors; all three graduate degrees.,Ranks: graduate with honors; a graduate degree with honors; all three graduate degrees.
 Rant about something,Rant about something
@@ -4714,6 +4730,7 @@ Rival since age %d,Rival since age %d
 Riyadh,Riyadh
 Riyadh Province,Riyadh Province
 Rock the solo,Rock the solo
+Roll a name,Roll a name
 Roman ruins by the sea and a desert that goes on until it doesn't.,Roman ruins by the sea and a desert that goes on until it doesn't.
 Romania,Romania
 Romantic dinner ($100),Romantic dinner ($100)
@@ -5108,7 +5125,6 @@ Stars show how well each job suits me.,Stars show how well each job suits me.
 Start a brand new life,Start a brand new life
 "Start a college fund ($2,000)","Start a college fund ($2,000)"
 Start a fan account,Start a fan account
-Start a new life,Start a new life
 Start over? %s's life will be gone for good.,Start over? %s's life will be gone for good.
 Start running,Start running
 Start the adoption,Start the adoption
@@ -5971,6 +5987,7 @@ University · %s,University · %s
 Unknown country.,Unknown country.
 Unknown skill.,Unknown skill.
 Unlock %s for %s?,Unlock %s for %s?
+Unlock Stork Navigation to choose.,Unlock Stork Navigation to choose.
 Unplug its brain,Unplug its brain
 Update my résumé,Update my résumé
 Upper Austria,Upper Austria
@@ -6352,6 +6369,7 @@ a mixtape,a mixtape
 a new video game,a new video game
 a painkiller addiction,a painkiller addiction
 a phone charger that works sometimes,a phone charger that works sometimes
+a place the stork picks,a place the stork picks
 a pottery class voucher,a pottery class voucher
 a professional knife set,a professional knife set
 a road bike,a road bike

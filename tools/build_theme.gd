@@ -101,6 +101,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["SectionLabel", "over", 12, Palette.muted],
 		["SectionLabelOnDark", "over", 12, Palette.DARK_MUTED],
 		["LinkLabel", "semi", 13, Palette.primary],
+		["FieldLabel", "semi", 13, Palette.body],
 		["GoldChip", "bold", 14, Palette.GOLD],
 		["ChipLabel", "semi", 12, Palette.muted],
 		["NavTab", "semi", 11, Palette.muted],
@@ -333,6 +334,12 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 	t.set_color("font_pressed_color", "SegmentButton", Palette.ink)
 	t.set_color("font_hover_pressed_color", "SegmentButton", Palette.ink)
 	_font_for(t, "SegmentButton", f["bold"] as Font, 13)
+	# Segmented choice in a form (custom life gender): the picked segment fills sage.
+	_button_variation(t, "FillSegment", Color.TRANSPARENT, Palette.surface_alt,
+			Palette.primary, Palette.ink, 10, 10, 0)
+	for key: String in ["font_pressed_color", "font_hover_pressed_color"]:
+		t.set_color(key, "FillSegment", Palette.surface)
+	_font_for(t, "FillSegment", semi, 15)
 	_minigame_buttons(t, f)
 
 	var suffix := "_dark" if Palette.dark else ""
@@ -430,6 +437,9 @@ static func _panels(t: Theme) -> void:
 		["LevelExpert", Palette.gold_tint, 6, 8, 2],
 		["HobbyCard", Palette.surface_alt, 18, 14, 14],
 		["SegmentBar", Palette.track, 12, 3, 3],
+		["SegmentTrack", Palette.surface, 14, 4, 4],
+		["IconTile", Palette.primary_tint, 14, 0, 0],
+		["IconTileAccent", Palette.tones["crime"][0], 14, 0, 0],
 		["GridFrame", Palette.DARK_SURFACE_ALT, 12, 3, 3],
 	]
 	for s: Array in specs:
@@ -528,6 +538,18 @@ static func _misc(t: Theme) -> void:
 		t.set_stylebox("grabber", type, grabber)
 		t.set_stylebox("grabber_highlight", type, grabber)
 		t.set_stylebox("grabber_pressed", type, grabber)
+	# Sliders (custom life birth year): a thin track filled sage up to a ring grabber.
+	var suffix := "_dark" if Palette.dark else ""
+	var slider := _box(Palette.track, 3, 0, 0)
+	slider.content_margin_top = Palette.px(3)
+	slider.content_margin_bottom = Palette.px(3)
+	t.set_stylebox("slider", "HSlider", slider)
+	var filled := _box(Palette.primary, 3, 0, 0)
+	t.set_stylebox("grabber_area", "HSlider", filled)
+	t.set_stylebox("grabber_area_highlight", "HSlider", filled)
+	var grabber_icon := load("res://assets/icons/grabber%s.svg" % suffix) as Texture2D
+	for key: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		t.set_icon(key, "HSlider", grabber_icon)
 	var line := StyleBoxLine.new()
 	line.color = Palette.track
 	line.thickness = 2

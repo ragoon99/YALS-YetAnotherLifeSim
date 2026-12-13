@@ -809,6 +809,87 @@ func test_origins_picker_sets_birth_place() -> void:
 	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "Stockholm, Sweden")
 
 
+func test_custom_life_starts_with_chosen_name_gender_and_year() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_press(_screen(main), "CustomLifeButton")
+	var form := _screen(main) as CustomLife
+	assert_not_null(form, "no Origins skill: straight to the form")
+	assert_true((form.get_node("%LockIcon") as Control).visible)
+	assert_false((form.get_node("%ChangeButton") as Control).visible)
+	assert_eq((form.get_node("%Who") as Label).text, "A random name")
+	(form.get_node("%FirstName") as LineEdit).text = " Ada "
+	(form.get_node("%LastName") as LineEdit).text = "Lovelace"
+	form.select_gender("female")
+	form.set_birth_year(1960)
+	assert_eq((form.get_node("%Year") as Label).text, "1960")
+	_press(form, "MinusButton")
+	assert_eq((form.get_node("%Year") as Label).text, "1959")
+	_press(form, "StartButton")
+	assert_is(_screen(main), LifeScreen)
+	var state := GameManager.session.state
+	assert_eq(state.player.full_name(), "Ada Lovelace")
+	assert_eq(state.player.gender, "female")
+	assert_eq(state.year, 1959)
+
+
+func test_custom_life_rolls_a_name_and_goes_back_to_menu() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_press(_screen(main), "CustomLifeButton")
+	var form := _screen(main) as CustomLife
+	form.select_gender("male")
+	_press(form, "RollButton")
+	var first := (form.get_node("%FirstName") as LineEdit).text
+	assert_ne(first, "")
+	assert_ne((form.get_node("%LastName") as LineEdit).text, "")
+	_press(form, "BackButton")
+	assert_is(_screen(main), MainMenu)
+
+
+func test_custom_life_with_origins_picks_place_first() -> void:
+	ProfileManager.profile.unlocked.assign(["origins_passport", "origins_hometown"])
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_press(_screen(main), "CustomLifeButton")
+	var picker := _screen(main) as OriginPicker
+	assert_not_null(picker, "the picker comes first with the Origins skill")
+	assert_eq((picker.get_node("%StartButton") as Button).text, "Next")
+	picker.select_country("se")
+	picker.select_city(1)
+	assert_eq((picker.get_node("%StartButton") as Button).text, "Next")
+	_press(picker, "StartButton")
+	var form := _screen(main) as CustomLife
+	assert_not_null(form)
+	assert_eq((form.get_node("%BornName") as Label).text, "Stockholm, Sweden")
+	assert_true((form.get_node("%ChangeButton") as Control).visible)
+	_press(form, "ChangeButton")
+	picker = _screen(main) as OriginPicker
+	assert_not_null(picker, "Change goes back to the picker")
+	_press(picker, "StartButton")
+	form = _screen(main) as CustomLife
+	(form.get_node("%LastName") as LineEdit).text = "Berg"
+	_press(form, "StartButton")
+	assert_eq(GameManager.session.state.country, "se")
+	assert_eq(GameManager.session.state.player.last_name, "Berg")
+
+
+func test_obituary_new_life_offers_random_or_custom() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	main.call("_show_obituary")
+	var obituary := _screen(main) as Obituary
+	_press(obituary, "NewLifeButton")
+	assert_eq(_sheets(main).size(), 1, "the sheet opens over the obituary")
+	assert_true(main.call("handle_back"), "back closes the sheet")
+	await wait_process_frames(1)
+	assert_is(_screen(main), Obituary)
+	assert_eq(_sheets(main).size(), 0)
+	_press(obituary, "NewLifeButton")
+	var sheet := _sheets(main)[0] as NewLifeSheet
+	_press(sheet, "CustomButton")
+	assert_is(_screen(main), CustomLife)
+	await wait_process_frames(1)
+	assert_eq(_sheets(main).size(), 0, "the sheet goes with the obituary")
+
+
 func test_origins_picker_search_filters_countries() -> void:
 	ProfileManager.profile.unlocked.assign(["origins_passport", "origins_hometown"])
 	var main: Control = add_child_autofree(MAIN.instantiate())
@@ -911,6 +992,11 @@ func _texts(node: Node) -> String:
 	for label: Label in node.find_children("*", "Label", true, false):
 		out.append(label.text)
 	return "\n".join(out)
+
+
+func _sheets(screen: Node) -> Array[Node]:
+	return screen.get_children().filter(
+			func(n: Node) -> bool: return n is NewLifeSheet and not n.is_queued_for_deletion())
 
 
 func _screen(main: Control) -> Control:

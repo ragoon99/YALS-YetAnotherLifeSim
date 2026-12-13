@@ -1,9 +1,10 @@
 class_name MainMenu
 extends PanelContainer
-## Title screen: PP balance and settings on top, the logo, then Continue / new life / skill
-## tree / milestones. The gear shows the settings card in place of the logo.
+## Title screen: PP balance and settings on top, the logo, then Continue, Random life and
+## Custom life, skill tree and milestones. The gear shows the settings card in place of the logo.
 
-signal new_life_requested
+## custom: true for Custom life (the form), false for Random life.
+signal new_life_requested(custom: bool)
 signal continue_requested
 ## tab: PrestigeScreen tab to open (PrestigeScreen.TREE or MILESTONES).
 signal prestige_requested(tab: int)
@@ -17,10 +18,14 @@ signal reduce_motion_toggled(on: bool)
 ## index: one of the Settings.APPEARANCE_* values.
 signal appearance_changed(index: int)
 
+const DICE_ICON := preload("res://assets/icons/dice.svg")
+const PENCIL_ICON := preload("res://assets/icons/pencil.svg")
 ## Design width of the tagline under the title.
 const TAGLINE_WIDTH := 280
 
 var _continue_name := ""
+# Which new life the overwrite dialog is asking about.
+var _custom := false
 var _continue_icon: TextureRect
 # Locale code per item of the language picker ("" = Automatic).
 var _language_codes: Array[String] = []
@@ -41,9 +46,12 @@ var _language_codes: Array[String] = []
 
 
 func _ready() -> void:
-	_new_life.pressed.connect(_on_new_life)
+	_new_life.pressed.connect(_on_new_life.bind(false))
+	get_viewport().size_changed.connect(_fit_new_life_row)
+	_fit_new_life_row.call_deferred()
+	(%CustomLifeButton as Button).pressed.connect(_on_new_life.bind(true))
 	var dialog := %OverwriteDialog as ConfirmationDialog
-	dialog.confirmed.connect(new_life_requested.emit)
+	dialog.confirmed.connect(func() -> void: new_life_requested.emit(_custom))
 	UiKit.style_dialog(dialog)
 	_continue.pressed.connect(continue_requested.emit)
 	(_continue.get_node("Margin/Row/Chevron") as CanvasItem).modulate = Palette.primary
@@ -147,14 +155,28 @@ func show_settings() -> void:
 
 
 # A life in progress would be replaced, so ask first.
-func _on_new_life() -> void:
+func _on_new_life(custom: bool) -> void:
+	_custom = custom
 	if not _continue.visible:
-		new_life_requested.emit()
+		new_life_requested.emit(custom)
 		return
 	var dialog := %OverwriteDialog as ConfirmationDialog
 	dialog.dialog_text = TextFormat.line("Start over? %s's life will be gone for good.") \
 			% _continue_name
 	dialog.popup_centered(Vector2i(Palette.px(330), 0))
+
+
+# Larger text can make Random life and Custom life too wide to share a row: drop their icons.
+func _fit_new_life_row() -> void:
+	if not is_inside_tree():
+		return  # replaced before the deferred call ran
+	var buttons: Array[Button] = [_new_life, %CustomLifeButton as Button]
+	var icons: Array[Texture2D] = [DICE_ICON, PENCIL_ICON]
+	for i in buttons.size():
+		buttons[i].icon = icons[i]
+	if get_combined_minimum_size().x > get_viewport_rect().size.x:
+		for button in buttons:
+			button.icon = null
 
 
 func _on_appearance_toggled(on: bool, index: int) -> void:

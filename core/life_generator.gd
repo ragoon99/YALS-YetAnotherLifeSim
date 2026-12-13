@@ -18,6 +18,9 @@ const HEIR_JOB_CHANCE := 0.75
 const HEIR_RETIRE_AGE := 65
 ## An adult heir climbs one job level per this many years since 22 (never to the top level).
 const HEIR_YEARS_PER_LEVEL := 8
+## Custom life limits: earliest birth year and longest first or last name.
+const MIN_BIRTH_YEAR := 1950
+const MAX_NAME_LENGTH := 24
 
 var people := People.new()
 var traits: Array[Dictionary] = []
@@ -37,9 +40,10 @@ func load_countries(path: String) -> void:
 	countries.load_file(path)
 
 
-## options may override "first_name", "last_name" and "gender". "country" and "city" are
-## used only with the "choose_country" / "choose_city" bonuses (Origins skills); otherwise,
-## or when unknown, they are picked at random.
+## options may override "first_name", "last_name" and "gender" (custom life); a blank name or
+## an unknown gender is picked at random. "country" and "city" are used only with the
+## "choose_country" / "choose_city" bonuses (Origins skills); otherwise, or when unknown, they
+## are picked at random.
 func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameState:
 	var state := GameState.new_life(seed_value, birth_year)
 	var rng := state.rng
@@ -51,9 +55,14 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	var city_id := String(options.get("city", "")) if Bonuses.flag(bonuses, "choose_city") else ""
 	_place_birth(state, country_id, city_id)
 	var region := Countries.region(state, state.country)
-	p.gender = options.get("gender", people.random_gender(rng))
-	p.first_name = options.get("first_name", people.random_first_name(rng, p.gender, region))
-	p.last_name = options.get("last_name", people.random_last_name(rng, region))
+	var gender := String(options.get("gender", ""))
+	p.gender = gender if gender in People.GENDERS else people.random_gender(rng)
+	p.first_name = clean_name(String(options.get("first_name", "")))
+	if p.first_name.is_empty():
+		p.first_name = people.random_first_name(rng, p.gender, region)
+	p.last_name = clean_name(String(options.get("last_name", "")))
+	if p.last_name.is_empty():
+		p.last_name = people.random_last_name(rng, region)
 
 	state.bonuses = bonuses.duplicate(true)
 	state.pure_life = bool(options.get("pure_life", false))
@@ -145,6 +154,31 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 	if s.home != null:
 		s.log_entry(TextFormat.line("The family home is mine now."))
 	return s
+
+
+## A random {"first", "last"} name from the country's name pool (default pool for "" or an
+## unknown country). An unknown gender gets a random one.
+func random_name(rng: LifeRng, country_id: String, gender: String) -> Dictionary:
+	var region := ""
+	if countries != null:
+		region = String(countries.get_country(country_id).get("names", ""))
+	if gender not in People.GENDERS:
+		gender = people.random_gender(rng)
+	return {
+		"first": people.random_first_name(rng, gender, region),
+		"last": people.random_last_name(rng, region),
+	}
+
+
+## A typed name: edge spaces trimmed, inner runs of spaces collapsed, MAX_NAME_LENGTH at most.
+static func clean_name(text: String) -> String:
+	var words := text.strip_edges().split(" ", false)
+	return " ".join(words).left(MAX_NAME_LENGTH).strip_edges()
+
+
+## A custom birth year kept between MIN_BIRTH_YEAR and current_year.
+static func clamp_birth_year(year: int, current_year: int) -> int:
+	return clampi(year, MIN_BIRTH_YEAR, current_year)
 
 
 func _place_birth(state: GameState, country_id: String, city_id: String) -> void:

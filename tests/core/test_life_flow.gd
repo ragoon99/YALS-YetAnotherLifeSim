@@ -33,6 +33,44 @@ func test_generator_options_override() -> void:
 	assert_eq(s.player.gender, "male")
 
 
+func test_custom_life_options_are_cleaned() -> void:
+	var s := generator.create(2, 1990, {
+		"first_name": "  Ada   May ", "last_name": "Lovelace", "gender": "female",
+	})
+	assert_eq(s.player.first_name, "Ada May")
+	assert_eq(s.player.last_name, "Lovelace")
+	assert_eq(s.player.gender, "female")
+	assert_eq(s.year, 1990)
+	var mother := s.living(["mother"])[0].person
+	assert_eq(mother.last_name, "Lovelace", "the family shares the custom last name")
+
+
+func test_custom_life_blank_name_and_unknown_gender_are_random() -> void:
+	var s := generator.create(3, 2000, {"first_name": "   ", "last_name": "", "gender": "robot"})
+	assert_ne(s.player.first_name, "")
+	assert_ne(s.player.last_name, "")
+	assert_has(People.GENDERS, s.player.gender)
+	var plain := generator.create(3, 2000)
+	assert_eq(s.to_dict(), plain.to_dict(), "blank options play like a random life")
+
+
+func test_custom_name_and_year_limits() -> void:
+	var long_name := "x".repeat(LifeGenerator.MAX_NAME_LENGTH + 10)
+	assert_eq(LifeGenerator.clean_name(long_name).length(), LifeGenerator.MAX_NAME_LENGTH)
+	assert_eq(LifeGenerator.clean_name(" a  b "), "a b")
+	assert_eq(LifeGenerator.clamp_birth_year(1800, 2026), LifeGenerator.MIN_BIRTH_YEAR)
+	assert_eq(LifeGenerator.clamp_birth_year(2100, 2026), 2026)
+	assert_eq(LifeGenerator.clamp_birth_year(1994, 2026), 1994)
+
+
+func test_random_name_uses_gender_pool() -> void:
+	var rng := LifeRng.new(5)
+	for i in 10:
+		var n := generator.random_name(rng, "", "male")
+		assert_has(generator.people.first_names["male"], n["first"])
+		assert_ne(String(n["last"]), "")
+
+
 func test_generator_creates_family() -> void:
 	for seed_value in 30:
 		var s := generator.create(seed_value, 2000)

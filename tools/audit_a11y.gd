@@ -64,6 +64,10 @@ func _audit_all(size_name: String) -> void:
 	await _check(size_name, "Settings")
 	_main.call("show_main_menu")
 	await _settle()
+	(_screen().get_node("%CustomLifeButton") as Button).pressed.emit()
+	await _check(size_name, "Custom life")
+	_main.call("show_main_menu")
+	await _settle()
 	(_screen().get_node("%NewLifeButton") as Button).pressed.emit()
 	await _settle()
 	await _check(size_name, "Event")
@@ -82,6 +86,8 @@ func _audit_all(size_name: String) -> void:
 		steps += 1
 		await _step()
 	await _check(size_name, "Obituary")
+	(_screen().get_node("%NewLifeButton") as Button).pressed.emit()
+	await _check(size_name, "New life sheet")
 	for tab in 3:
 		_main.call("show_prestige", tab)
 		await _check(size_name, "Prestige tab %d" % tab)

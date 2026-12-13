@@ -26,6 +26,8 @@ var _selected := SURPRISE
 var _group := ButtonGroup.new()
 var _allow_city := false
 var _flag: Control
+# The custom life form comes next, so the start button says Next.
+var _next_step := false
 
 @onready var _countries: GridContainer = %Countries
 @onready var _search: LineEdit = %Search
@@ -76,10 +78,17 @@ func setup(choices: Array[Dictionary], allow_city: bool) -> void:
 	_select(SURPRISE)
 
 
+## on: a custom life form follows the pick; the start button says Next.
+func set_next_step(on: bool) -> void:
+	_next_step = on
+	_select(_selected)
+
+
 func select_country(country_id: String) -> void:
 	for i in _choices.size():
 		if _choices[i]["id"] == country_id:
 			_select(i + 1)
+			_scroll.ensure_control_visible.call_deferred(_countries.get_child(i + 1) as Control)
 
 
 func select_city(index: int) -> void:
@@ -146,6 +155,8 @@ func _pick_random() -> void:
 
 
 func _select(index: int) -> void:
+	# set_pressed_no_signal() doesn't release the group's other button, so do it here.
+	(_countries.get_child(_selected) as Button).set_pressed_no_signal(false)
 	_selected = index
 	(_countries.get_child(index) as Button).set_pressed_no_signal(true)
 	if _flag != null:
@@ -157,7 +168,8 @@ func _select(index: int) -> void:
 		_picked_name.text = TextFormat.line("Anywhere at all")
 		_blurb.text = TextFormat.line("The stork decides.")
 		_city_section.visible = false
-		_start.text = TextFormat.line("Be born anywhere")
+		_start.text = TextFormat.line("Next") if _next_step \
+				else TextFormat.line("Be born anywhere")
 		return
 	var choice: Dictionary = _choices[index - 1]
 	_flag = Flags.icon(choice["id"], 24, 18)
@@ -170,7 +182,8 @@ func _select(index: int) -> void:
 		_city.add_item(c["name"])
 	_city.select(0)
 	_city_section.visible = _allow_city
-	_start.text = TextFormat.line("Be born in %s") % choice["short"]
+	_start.text = TextFormat.line("Next") if _next_step \
+			else TextFormat.line("Be born in %s") % choice["short"]
 
 
 func _on_start() -> void:

@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/star.svg" id="4_star"]
 [ext_resource type="Texture2D" path="res://assets/icons/gear.svg" id="5_gear"]
 [ext_resource type="Texture2D" path="res://assets/icons/chevron.svg" id="6_chevron"]
+[ext_resource type="Texture2D" path="res://assets/icons/dice.svg" id="7_dice"]
+[ext_resource type="Texture2D" path="res://assets/icons/pencil.svg" id="8_pencil"]
 
 [node name="MainMenu" type="PanelContainer"]
 anchors_preset = 15
@@ -290,12 +292,31 @@ texture = ExtResource("6_chevron")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="NewLifeButton" type="Button" parent="VBox/Actions"]
+[node name="NewLifeRow" type="HBoxContainer" parent="VBox/Actions"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="NewLifeButton" type="Button" parent="VBox/Actions/NewLifeRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 103)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"GhostButton"
-text = "Start a new life"
+theme_override_constants/icon_max_width = 37
+theme_override_font_sizes/font_size = 30
+text = "Random life"
+icon = ExtResource("7_dice")
+
+[node name="CustomLifeButton" type="Button" parent="VBox/Actions/NewLifeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 103)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GhostButton"
+theme_override_constants/icon_max_width = 37
+theme_override_font_sizes/font_size = 30
+text = "Custom life"
+icon = ExtResource("8_pencil")
 
 [node name="Grid" type="GridContainer" parent="VBox/Actions"]
 layout_mode = 2
