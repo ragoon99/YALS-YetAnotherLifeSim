@@ -113,6 +113,14 @@ func test_kids_and_prisoners_pay_no_upkeep() -> void:
 	assert_eq(state.player.money, 100000)
 
 
+func test_coding_waits_for_home_computers() -> void:
+	state.year = 1970
+	assert_does_not_have(_option_ids("hobbies"), "hobby:start:coding")
+	assert_has(_option_ids("hobbies"), "hobby:start:painting")
+	state.year = 1990
+	assert_has(_option_ids("hobbies"), "hobby:start:coding")
+
+
 func test_hobby_start_practice_compete() -> void:
 	var options := _option_ids("hobbies")
 	assert_has(options, "hobby:start:guitar")

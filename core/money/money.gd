@@ -159,6 +159,8 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 				out.append(_option("stop_renting", TextFormat.line(label)))
 		"buy_car":
 			for def in assets.cars:
+				if not state.launched(def):
+					continue
 				var price := int(def.get("price", 0))
 				var name := assets.name_of("cars", def["id"])
 				if money >= price:
@@ -182,6 +184,8 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 		"invest":
 			if money > 0:
 				for def in assets.investments:
+					if not state.launched(def):
+						continue
 					var name := assets.name_of("investments", def["id"])
 					for amount in AMOUNTS:
 						if amount <= money:
@@ -208,7 +212,7 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 		"buy_item":
 			for def in assets.items:
 				var price := int(def.get("price", 0))
-				if String(def["id"]) not in f.items and price <= money:
+				if String(def["id"]) not in f.items and price <= money and state.launched(def):
 					var label := "%s · %s" % [
 						assets.name_of("items", def["id"]),
 						TextFormat.money(price),

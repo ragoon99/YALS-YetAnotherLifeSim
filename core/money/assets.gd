@@ -125,6 +125,8 @@ static func _def_problems(category: String, def: Dictionary) -> Array[String]:
 		if typeof(def.get("tier")) not in [TYPE_INT, TYPE_FLOAT] or int(def["tier"]) < 1 \
 				or int(def["tier"]) > MAX_TIER:
 			out.append("tier must be 1–%d" % MAX_TIER)
+	if def.has("from_year") and typeof(def["from_year"]) not in [TYPE_INT, TYPE_FLOAT]:
+		out.append("from_year must be a number")
 	if def.has("price") and float(def["price"]) <= 0.0:
 		out.append("price must be positive")
 	match category:

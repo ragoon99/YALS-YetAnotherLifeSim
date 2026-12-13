@@ -103,6 +103,12 @@ static func new_life(seed_value: int, birth_year: int) -> GameState:
 	return s
 
 
+## True once the calendar has reached def's "from_year" (data that only exists from some year
+## on: platforms, gadgets, investments...). Without one it has always been around.
+func launched(def: Dictionary) -> bool:
+	return year >= int(def.get("from_year", 0))
+
+
 ## kind "" is a line about my life; "news" is a world headline (styled apart in the feed).
 func log_entry(text: String, kind: String = "") -> void:
 	var entry := {"age": player.age, "text": text}

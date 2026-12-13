@@ -796,6 +796,8 @@ func _money_turn(session: LifeSession) -> void:
 	var cushion := maxi(10000, bills)
 	if p.money > cushion:
 		var fund: String = "index_fund" if rng.chance(0.75) else rng.pick(["stocks", "crypto"])
+		if not state.launched(assets.investment(fund)):
+			fund = "stocks"  # MoonCoin doesn't exist yet
 		var target := (p.money - cushion) / 2
 		for amount: int in [100000, 10000, 1000]:
 			if amount <= target and session.money_options("invest").any(

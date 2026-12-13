@@ -64,13 +64,9 @@ func has_any(state: GameState) -> bool:
 	if not state.fame.platforms.is_empty():
 		return true
 	for platform in platforms:
-		if launched(state, platform):
+		if state.launched(platform):
 			return true
 	return false
-
-
-static func launched(state: GameState, platform: Dictionary) -> bool:
-	return state.year >= int(platform.get("from_year", 0))
 
 
 func get_style(id: String) -> Dictionary:
@@ -111,7 +107,7 @@ func options(state: GameState) -> Array[Dictionary]:
 			})
 	for platform in platforms:
 		var id := String(platform["id"])
-		if id not in fame.platforms and launched(state, platform) \
+		if id not in fame.platforms and state.launched(platform) \
 				and state.player.age >= int(platform.get("min_age", MIN_AGE)):
 			out.append({"id": "social:join:" + id,
 				"label": TextFormat.line("Join %s") % TextFormat.line(String(platform["name"]))})
@@ -190,7 +186,7 @@ static func validate(data: Dictionary) -> Array[String]:
 		for key: String in ["growth", "risk"]:
 			if float(def.get(key, -1.0)) < 0.0:
 				problems.append("%s: %s must be >= 0" % [id, key])
-		if def.has("from_year") and typeof(def["from_year"]) != TYPE_FLOAT:
+		if def.has("from_year") and typeof(def["from_year"]) not in [TYPE_INT, TYPE_FLOAT]:
 			problems.append("%s: from_year must be a number" % id)
 	var style_list: Array = data.get("styles", [])
 	if style_list.is_empty():

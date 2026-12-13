@@ -19,6 +19,22 @@ func before_each() -> void:
 	state.player.age = 24
 
 
+func test_launch_years_hide_newer_assets() -> void:
+	var real := Assets.new()
+	real.load_file("res://data/assets.json")
+	state.assets = real
+	state.player.money = 1000000
+	state.year = 1990
+	assert_false(_offered(real, "invest").contains("crypto"), "no MoonCoin in 1990")
+	assert_false(_offered(real, "buy_car").contains("smug_electric"))
+	assert_false(_offered(real, "buy_item").contains("gaming_rig"))
+	assert_true(_offered(real, "invest").contains("index_fund"))
+	state.year = 2020
+	assert_true(_offered(real, "invest").contains("crypto"))
+	assert_true(_offered(real, "buy_car").contains("smug_electric"))
+	assert_true(_offered(real, "buy_item").contains("gaming_rig"))
+
+
 func test_minors_have_no_actions() -> void:
 	state.player.age = 17
 	state.player.money = 100000
@@ -280,3 +296,10 @@ func _action_ids() -> Array:
 func _option_ids(action_id: String) -> Array:
 	return Money.options(state, assets, action_id).map(
 			func(o: Dictionary) -> String: return o["id"])
+
+
+func _offered(real: Assets, action: String) -> String:
+	var ids: Array[String] = []
+	for o in Money.options(state, real, action):
+		ids.append(String(o["id"]))
+	return ",".join(ids)

@@ -19,6 +19,27 @@ func before_each() -> void:
 	state.gift_data = gifts
 
 
+func test_gift_items_follow_the_year() -> void:
+	state.year = 1960
+	var seen := {}
+	for i in 200:
+		seen[gifts.item(state, "gadgets", Gifts.Tier.GENEROUS)] = true
+	assert_false(seen.has("a brand-new laptop"), "no laptops in 1960")
+	assert_true(seen.has("a camera with more buttons than I'll ever use"))
+	state.year = 2020
+	for i in 200:
+		seen[gifts.item(state, "gadgets", Gifts.Tier.GENEROUS)] = true
+	assert_true(seen.has("a brand-new laptop"))
+
+
+func test_gift_data_needs_a_timeless_item_per_tier() -> void:
+	assert_eq(Gifts.validate(DataLoader.load_dict("res://data/gifts.json")), [] as Array[String])
+	var problems := Gifts.validate({"likes": [{"id": "x",
+		"cheap": [{"text": "a phone", "from_year": 2000}], "thoughtful": ["a pen"],
+		"generous": [{"text": "a car"}, "a boat"]}]})
+	assert_eq(problems.size(), 2, str(problems))
+
+
 func test_catalog_loads() -> void:
 	assert_true(gifts.is_ready())
 	for like in gifts.likes:

@@ -5,7 +5,8 @@ extends RefCounted
 ## Skill rusts in LeisureSystem; high skill helps related careers (fit_bonus).
 ##
 ## Hobby: {"id", "name" (lower case), "start" (label), "practice" (label), "attrs" (trained),
-## "min_age", "cost" (equipment, default economy; free for kids), "careers"? (career ids),
+## "min_age", "from_year"? (first calendar year it can start), "cost" (equipment, default
+## economy; free for kids), "careers"? (career ids),
 ## "compete" (label), "win" (text, %s = prize), "lose" (text), "prize": [min, max],
 ## "practice_text"}.
 
@@ -96,7 +97,8 @@ func options(state: GameState) -> Array[Dictionary]:
 	if can_practice:
 		for def in defs:
 			var id := String(def["id"])
-			if leisure.hobbies.has(id) or state.player.age < int(def.get("min_age", 0)):
+			if leisure.hobbies.has(id) or state.player.age < int(def.get("min_age", 0)) \
+					or not state.launched(def):
 				continue
 			var cost := _price(state, int(def.get("cost", 0)))
 			var price := TextFormat.line("free") if cost <= 0 else TextFormat.money(cost)
@@ -119,7 +121,7 @@ func sheet(state: GameState) -> Dictionary:
 		var id := String(def["id"])
 		var hobby_name := name_of(id).capitalize()
 		if not leisure.hobbies.has(id):
-			if state.player.age < int(def.get("min_age", 0)):
+			if state.player.age < int(def.get("min_age", 0)) or not state.launched(def):
 				continue
 			var cost := _price(state, int(def.get("cost", 0)))
 			fresh.append({"id": "hobby:start:" + id, "hobby": id, "name": hobby_name,
@@ -218,6 +220,8 @@ static func validate(data: Dictionary, career_ids: Dictionary) -> Array[String]:
 				problems.append("%s: missing %s" % [id, key])
 		if "%s" not in String(def.get("win", "")):
 			problems.append("%s: win text needs %%s for the prize" % id)
+		if def.has("from_year") and typeof(def["from_year"]) not in [TYPE_INT, TYPE_FLOAT]:
+			problems.append("%s: from_year must be a number" % id)
 		var attrs: Array = def.get("attrs", [])
 		if attrs.is_empty():
 			problems.append("%s: no attrs" % id)

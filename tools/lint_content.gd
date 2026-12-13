@@ -18,6 +18,7 @@ const AILMENTS_PATH := "res://data/ailments.json"
 const PETS_PATH := "res://data/pets.json"
 const HOBBIES_PATH := "res://data/hobbies.json"
 const PLATFORMS_PATH := "res://data/platforms.json"
+const GIFTS_PATH := "res://data/gifts.json"
 const RIBBONS_PATH := "res://data/ribbons.json"
 const QUIZ_PATH := "res://data/quiz.json"
 const DATING_PATH := "res://data/dating.json"
@@ -59,6 +60,7 @@ func _init() -> void:
 	_lint_pets()
 	_lint_hobbies()
 	_lint_platforms()
+	_lint_gifts()
 	_lint_ribbons()
 	_lint_quiz()
 	_lint_dating()
@@ -697,6 +699,11 @@ func _lint_ribbons() -> void:
 		_err("ribbons.json", problem)
 	_check_ailment_refs("ribbons.json", JSON.stringify(data))
 	print("lint_content: checked %d ribbons" % _array_or_empty(data.get("ribbons")).size())
+
+
+func _lint_gifts() -> void:
+	for problem in Gifts.validate(DataLoader.load_dict(GIFTS_PATH)):
+		_err("gifts.json", problem)
 
 
 func _lint_platforms() -> void:

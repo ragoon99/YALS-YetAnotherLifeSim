@@ -9,6 +9,7 @@ extends RefCounted
 ##
 ## Data: "givers": {kind: base yearly chance}, "cash": [cheap, thoughtful, generous] amounts,
 ## "likes": [{"id", "name", "attr", "cheap": [items], "thoughtful": [...], "generous": [...]}],
+## where an item is a string or {"text", "from_year"} for things that only exist from that year;
 ## "handmade": [items from young children], "snubs": [passive-aggressive items].
 ## Items start lowercase with an article ("a signed novel"), since text uses them mid-sentence.
 
@@ -101,6 +102,30 @@ func set_data(data: Dictionary) -> void:
 	snubs.assign(snub_list)
 
 
+## Problems in gifts.json likes: every tier needs a list whose items are strings or
+## {"text", "from_year"}, with at least one string so a 1950 life has something to give.
+static func validate(data: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	var list: Array = data.get("likes", [])
+	if list.is_empty():
+		problems.append("no likes")
+	for def: Dictionary in list:
+		var id := String(def.get("id", "?"))
+		for key in TIER_KEYS:
+			var items: Array = def.get(key, [])
+			var timeless := 0
+			for entry: Variant in items:
+				if typeof(entry) == TYPE_STRING:
+					timeless += 1
+				elif typeof(entry) != TYPE_DICTIONARY \
+						or typeof((entry as Dictionary).get("text")) != TYPE_STRING \
+						or typeof((entry as Dictionary).get("from_year")) not in [TYPE_INT, TYPE_FLOAT]:
+					problems.append("%s.%s: items are text or {text, from_year}" % [id, key])
+			if timeless == 0:
+				problems.append("%s.%s: needs an item without from_year" % [id, key])
+	return problems
+
+
 func is_ready() -> bool:
 	return not likes.is_empty()
 
@@ -120,7 +145,12 @@ func ensure_like(state: GameState, r: Relationship) -> void:
 ## Untranslated item of this like and tier, picked at random.
 func item(state: GameState, like_id: String, tier: int) -> String:
 	var def: Dictionary = _by_id.get(like_id, likes[0])
-	var items: Array = def.get(TIER_KEYS[tier], [])
+	var items: Array = []
+	for entry: Variant in def.get(TIER_KEYS[tier], []):
+		if typeof(entry) == TYPE_STRING:
+			items.append(entry)
+		elif state.launched(entry as Dictionary):
+			items.append((entry as Dictionary)["text"])
 	return String(state.rng.pick(items)) if not items.is_empty() else "a gift"
 
 

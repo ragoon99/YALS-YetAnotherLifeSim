@@ -102,6 +102,7 @@
 				"willpower"
 			],
 			"min_age": 10,
+			"from_year": 1980,
 			"cost": 0,
 			"careers": [
 				"software_engineer"
