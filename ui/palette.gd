@@ -17,6 +17,7 @@ const LIGHT := {
 	"track": "#EDE4D8",
 	"ink": "#3A3430",
 	"muted": "#75685E",
+	"body": "#524944",
 	"faint": "#A8998C",
 	"primary": "#52786A",
 	"primary_pressed": "#41625A",
@@ -69,6 +70,7 @@ const DARK := {
 	"track": "#3B342E",
 	"ink": "#F2EBE3",
 	"muted": "#B5A79A",
+	"body": "#DDD3C8",
 	"faint": "#85786D",
 	"primary": "#8DB8A6",
 	"primary_pressed": "#A6CCBC",
@@ -137,6 +139,8 @@ static var button_hover: Color
 static var track: Color
 static var ink: Color
 static var muted: Color
+## Running text on sheets: softer than ink, stronger than muted.
+static var body: Color
 static var faint: Color
 static var primary: Color
 static var primary_pressed: Color
@@ -189,6 +193,7 @@ static func use(dark_mode: bool) -> void:
 	track = c.call("track")
 	ink = c.call("ink")
 	muted = c.call("muted")
+	body = c.call("body")
 	faint = c.call("faint")
 	primary = c.call("primary")
 	primary_pressed = c.call("primary_pressed")

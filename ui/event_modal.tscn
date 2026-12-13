@@ -117,9 +117,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 30
 
-[node name="Rule" type="ColorRect" parent="Layout/Panel/VBox/ChoicesHeader"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 2)
+[node name="Rule" type="HSeparator" parent="Layout/Panel/VBox/ChoicesHeader"]
 layout_mode = 2
 mouse_filter = 2
 

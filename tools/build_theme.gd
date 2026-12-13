@@ -72,7 +72,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["TaglineOnSage", "body", 16, Palette.SAGE_PALE],
 		["Body", "body", 14, Palette.ink],
 		["BodyOnDark", "body", 15, Palette.track],
-		["SheetText", "body", 15, Palette.DARK_SURFACE_ALT],
+		["SheetText", "body", 15, Palette.body],
 		["EventText", "semi", 19, Palette.ink],
 		["EventTag", "bold", 13, Palette.primary_pressed],
 		["RowTitle", "semi", 15, Palette.ink],

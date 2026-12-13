@@ -43,7 +43,6 @@ var _dragging := false
 @onready var _event_tag_label: Label = %EventTagLabel
 @onready var _text: Label = %Text
 @onready var _choices_header: VBoxContainer = %ChoicesHeader
-@onready var _rule: ColorRect = %Rule
 @onready var _choices: VBoxContainer = %Choices
 @onready var _choices_scroll: ScrollContainer = %ChoicesScroll
 @onready var _choices_box: VBoxContainer = %ChoicesBox
@@ -64,7 +63,6 @@ func _ready() -> void:
 	_dim.gui_input.connect(_on_dim_input)
 	_dim.color = Palette.dim
 	_handle.color = Palette.notch
-	_rule.color = Palette.track
 	get_viewport().size_changed.connect(_queue_fit)
 
 
