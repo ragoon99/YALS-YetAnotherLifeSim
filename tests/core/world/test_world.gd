@@ -10,7 +10,7 @@ func before_each() -> void:
 	headlines.load_file("res://data/headlines.json")
 	state = GameState.new_life(5, 2010)
 	state.player.age = 30
-	state.country = "amerigo"
+	state.country = "us"
 	state.headline_data = headlines
 
 
@@ -52,8 +52,8 @@ func test_headlines_fit_economy_country_and_year() -> void:
 	assert_false(Headlines.fits(state, boom_only))
 	state.world.set_phase(World.BOOM)
 	assert_true(Headlines.fits(state, boom_only))
-	assert_false(Headlines.fits(state, {"id": "b", "text": "x", "countries": ["nordheim"]}))
-	assert_true(Headlines.fits(state, {"id": "c", "text": "x", "countries": ["amerigo"]}))
+	assert_false(Headlines.fits(state, {"id": "b", "text": "x", "countries": ["se"]}))
+	assert_true(Headlines.fits(state, {"id": "c", "text": "x", "countries": ["us"]}))
 	assert_false(Headlines.fits(state, {"id": "d", "text": "x", "min_year": 2040}))
 	assert_false(Headlines.fits(state, {"id": "e", "text": "x", "max_year": 2001}))
 

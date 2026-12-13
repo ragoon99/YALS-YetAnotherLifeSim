@@ -799,14 +799,14 @@ func test_origins_picker_sets_birth_place() -> void:
 	assert_is(_screen(main), MainMenu)
 	_press(_screen(main), "NewLifeButton")
 	picker = _screen(main) as OriginPicker
-	picker.select_country("nordheim")
+	picker.select_country("se")
 	picker.select_city(1)
 	_press(picker, "StartButton")
 	var life := _screen(main) as LifeScreen
 	assert_not_null(life)
-	assert_eq(GameManager.session.state.country, "nordheim")
-	assert_eq(GameManager.session.state.city, "hyggeby")
-	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "Hyggeby, Nordheim")
+	assert_eq(GameManager.session.state.country, "se")
+	assert_eq(GameManager.session.state.city, "stockholm")
+	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "Stockholm, Sweden")
 
 
 func test_no_picker_without_origins() -> void:

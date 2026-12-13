@@ -173,13 +173,47 @@ func test_v5_save_migrates_to_default_country() -> void:
 	d.erase("city")
 	d["version"] = 5
 	var migrated := GameState.from_dict(SaveIO.migrate(d))
-	assert_eq(migrated.country, SaveIO.LEGACY_COUNTRY)
-	assert_eq(migrated.city, SaveIO.LEGACY_CITY)
-	assert_eq(migrated.player.country, SaveIO.LEGACY_COUNTRY)
+	var country: String = SaveIO.RENAMED_COUNTRIES[SaveIO.LEGACY_COUNTRY]
+	var city: String = SaveIO.RENAMED_CITIES[SaveIO.LEGACY_CITY]
+	assert_eq(migrated.country, country)
+	assert_eq(migrated.city, city)
+	assert_eq(migrated.player.country, country)
 	var real := Countries.new()
 	real.load_file("res://data/countries.json")
-	assert_false(real.city(SaveIO.LEGACY_COUNTRY, SaveIO.LEGACY_CITY).is_empty(), "exists in data")
-	assert_eq(real.get_country(SaveIO.LEGACY_COUNTRY)["salary"], 1.0, "the balanced economy")
+	assert_false(real.city(country, city).is_empty(), "exists in data")
+	assert_eq(real.get_country(country)["salary"], 1.0, "the balanced economy")
+
+
+func test_v12_save_gets_real_places() -> void:
+	var s := GameState.new_life(4, 2000)
+	s.country = "neon_isles"
+	s.city = "quiet_cove"
+	s.player.country = "tiger_bay"
+	s.countries_lived.assign(["neon_isles", "somewhere_new"])
+	var d := s.to_dict()
+	d["version"] = 12
+	var migrated := GameState.from_dict(SaveIO.migrate(d))
+	assert_eq(migrated.country, "jp")
+	assert_eq(migrated.city, "kagoshima")
+	assert_eq(migrated.player.country, "sg")
+	assert_eq(migrated.countries_lived, ["jp", "somewhere_new"] as Array[String])
+	var real := Countries.new()
+	real.load_file("res://data/countries.json")
+	for old: String in SaveIO.RENAMED_COUNTRIES:
+		assert_false(real.get_country(SaveIO.RENAMED_COUNTRIES[old]).is_empty(), old)
+	var all_cities := {}
+	for c: Dictionary in real.choices():
+		for city: Dictionary in c["cities"]:
+			all_cities[city["id"]] = true
+	for old: String in SaveIO.RENAMED_CITIES:
+		assert_true(all_cities.has(SaveIO.RENAMED_CITIES[old]), old)
+
+
+func test_cities_have_states() -> void:
+	var real := Countries.new()
+	real.load_file("res://data/countries.json")
+	assert_eq(real.state_name("us", "phoenix"), "Arizona")
+	assert_eq(real.state_name("sg", "tampines"), "", "a city-state has none")
 
 
 func test_event_money_and_text_scale_with_cost() -> void:

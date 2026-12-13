@@ -94,9 +94,9 @@ func test_prices() -> void:
 	var countries := Countries.new()
 	countries.load_file("res://data/countries.json")
 	state.countries = countries
-	state.country = "nordheim"
+	state.country = "se"
 	assert_eq(Ailments.price(state, 1000), roundi(1000 * 1.25 * Ailments.COPAY))
-	state.country = "amerigo"
+	state.country = "us"
 	assert_eq(Ailments.price(state, 1000), 1000)
 	state.player.age = 12
 	assert_eq(Ailments.price(state, 1000), 0, "parents pay")

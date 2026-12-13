@@ -6,7 +6,7 @@ extends RefCounted
 ## values (factor 1.0, default laws) when it has no country data, so tests without data and
 ## old behavior are unchanged.
 
-## Multipliers on the default (Amerigo) economy.
+## Multipliers on the default (United States) economy.
 const FACTORS: Array[String] = ["salary", "cost", "housing", "tuition"]
 ## Law key -> value used when a country doesn't set it (or there is no country data).
 const DEFAULT_LAWS := {
@@ -79,6 +79,12 @@ func short_name(country_id: String) -> String:
 
 func city_name(country_id: String, city_id: String) -> String:
 	return TextFormat.line(String(city(country_id, city_id).get("name", city_id)))
+
+
+## The city's state, province or region; "" where the country has none (Singapore).
+func state_name(country_id: String, city_id: String) -> String:
+	var state := String(city(country_id, city_id).get("state", ""))
+	return "" if state.is_empty() else TextFormat.line(state)
 
 
 ## For the birth picker: [{"id", "name", "blurb", "cities": [{"id", "name"}]}].
@@ -203,6 +209,9 @@ static func validate(data: Dictionary) -> Array[String]:
 					problems.append("%s/%s: %s must be positive" % [id, cid, key])
 			if String(c.get("name", "")).is_empty() or int(c.get("weight", 0)) <= 0:
 				problems.append("%s/%s: needs a name and a positive weight" % [id, cid])
+			if c.has("state") and (typeof(c["state"]) != TYPE_STRING or String(c["state"]).is_empty()):
+				problems.append("%s/%s: state must be a non-empty string (leave it out if none)"
+						% [id, cid])
 	if not seen.has(String(data.get("default", ""))):
 		problems.append("default country '%s' doesn't exist" % data.get("default", ""))
 	return problems

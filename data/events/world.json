@@ -65,7 +65,7 @@
 		},
 		{
 			"id": "world_ambulance_bill",
-			"when": "country() == 'amerigo' and age >= 18",
+			"when": "country() == 'us' and age >= 18",
 			"cooldown": 10,
 			"weight": 3,
 			"text": "I sprained my ankle and took an ambulance three blocks. The bill arrived before I got home.",
@@ -78,7 +78,7 @@
 		},
 		{
 			"id": "world_nordheim_darkness",
-			"when": "country() == 'nordheim' and age >= 10",
+			"when": "country() == 'se' and age >= 10",
 			"cooldown": 5,
 			"weight": 4,
 			"text": "It's December in Nordheim. The sun rose at 10:40 and left at 2:15 without saying goodbye.",
@@ -89,7 +89,7 @@
 		},
 		{
 			"id": "world_baguettia_strike",
-			"when": "country() == 'baguettia' and age >= 16",
+			"when": "country() == 'fr' and age >= 16",
 			"cooldown": 4,
 			"weight": 5,
 			"text": "The trains are on strike again. So are the buses, the teachers and, as of this morning, my baker.",
@@ -100,7 +100,7 @@
 		},
 		{
 			"id": "world_neon_overtime",
-			"when": "country() == 'neon_isles' and has_job()",
+			"when": "country() == 'jp' and has_job()",
 			"cooldown": 3,
 			"weight": 6,
 			"text": "It's 9 PM. Nobody in the office has left, because the boss hasn't left, because his boss hasn't left.",
@@ -111,7 +111,7 @@
 		},
 		{
 			"id": "world_tiger_bay_fine",
-			"when": "country() == 'tiger_bay' and age >= 12",
+			"when": "country() == 'sg' and age >= 12",
 			"cooldown": 6,
 			"weight": 4,
 			"text": "A police officer saw me drop a gum wrapper. In Tiger Bay, that's basically a heist.",
@@ -124,7 +124,7 @@
 		},
 		{
 			"id": "world_kangaria_spider",
-			"when": "country() == 'kangaria' and age >= 6",
+			"when": "country() == 'au' and age >= 6",
 			"cooldown": 5,
 			"weight": 5,
 			"text": "There's a spider in my shoe. It's the size of my hand, and it's looking at me like I'm the intruder.",
@@ -137,7 +137,7 @@
 		},
 		{
 			"id": "world_borschtovia_pothole",
-			"when": "country() == 'borschtovia' and has_car()",
+			"when": "country() == 'ru' and has_car()",
 			"cooldown": 4,
 			"weight": 6,
 			"text": "I hit a pothole so deep it had its own weather. My {car} made a noise I can't spell.",
@@ -148,7 +148,7 @@
 		},
 		{
 			"id": "world_maplestan_apology",
-			"when": "country() == 'maplestan' and age >= 8",
+			"when": "country() == 'ca' and age >= 8",
 			"cooldown": 6,
 			"weight": 4,
 			"text": "Someone bumped into me at the store and apologized. Then I apologized. Then they apologized for making me apologize.",
@@ -159,7 +159,7 @@
 		},
 		{
 			"id": "world_carnavalia_carnival",
-			"when": "country() == 'carnavalia' and age >= 14",
+			"when": "country() == 'br' and age >= 14",
 			"cooldown": 3,
 			"weight": 5,
 			"text": "Carnival is here. The whole city is dancing, and my upstairs neighbor has been practicing drums since 6 AM.",
@@ -172,7 +172,7 @@
 		},
 		{
 			"id": "world_drizzlain_queue",
-			"when": "country() == 'drizzlain' and age >= 8",
+			"when": "country() == 'gb' and age >= 8",
 			"cooldown": 5,
 			"weight": 5,
 			"text": "A queue has formed outside a shop. Nobody knows what it's for, but leaving it now would be rude.",
@@ -185,7 +185,7 @@
 		},
 		{
 			"id": "world_teutonia_paperwork",
-			"when": "country() == 'teutonia' and age >= 18",
+			"when": "country() == 'de' and age >= 18",
 			"cooldown": 6,
 			"weight": 5,
 			"text": "To register my address I need a form. To get the form, I need a registered address.",
@@ -200,7 +200,7 @@
 		},
 		{
 			"id": "world_costa_siesta_manana",
-			"when": "country() == 'costa_siesta' and has_job()",
+			"when": "country() == 'mx' and has_job()",
 			"cooldown": 5,
 			"weight": 6,
 			"text": "My boss says the deadline is 'mañana'. In Costa Siesta, mañana is a mood, not a date.",
@@ -213,7 +213,7 @@
 		},
 		{
 			"id": "world_neon_isles_capsule",
-			"when": "country() == 'neon_isles' and age >= 18 and age <= 40",
+			"when": "country() == 'jp' and age >= 18 and age <= 40",
 			"cooldown": 8,
 			"weight": 4,
 			"text": "Rent went up again, so a coworker suggests a capsule hotel. It's a bed in a drawer, with Wi-Fi.",
@@ -226,7 +226,7 @@
 		},
 		{
 			"id": "world_carnavalia_traffic",
-			"when": "country() == 'carnavalia' and has_car()",
+			"when": "country() == 'br' and has_car()",
 			"cooldown": 4,
 			"weight": 6,
 			"text": "Traffic in {city} hasn't moved in forty minutes. A man is selling coconuts between lanes and doing better than my career.",
@@ -239,7 +239,7 @@
 		},
 		{
 			"id": "world_borschtovia_babushka",
-			"when": "country() == 'borschtovia' and age >= 5 and age <= 35",
+			"when": "country() == 'ru' and age >= 5 and age <= 35",
 			"cooldown": 5,
 			"weight": 5,
 			"text": "A babushka on the bus tells me I'm dressed too lightly and will die. It's twelve below. She has a point.",
@@ -252,7 +252,7 @@
 		},
 		{
 			"id": "world_maplestan_moose",
-			"when": "country() == 'maplestan' and has_car()",
+			"when": "country() == 'ca' and has_car()",
 			"cooldown": 6,
 			"weight": 4,
 			"text": "A moose is standing in the middle of the road. It isn't moving. I think it's waiting for an apology.",
@@ -265,7 +265,7 @@
 		},
 		{
 			"id": "world_tiger_bay_hawker",
-			"when": "country() == 'tiger_bay' and age >= 10",
+			"when": "country() == 'sg' and age >= 10",
 			"cooldown": 4,
 			"weight": 5,
 			"text": "The queue for the best chicken rice in Tiger Bay is ninety minutes. The stall next door has no queue, which is suspicious.",
@@ -278,7 +278,7 @@
 		},
 		{
 			"id": "world_amerigo_tip_screen",
-			"when": "country() == 'amerigo' and age >= 16",
+			"when": "country() == 'us' and age >= 16",
 			"cooldown": 4,
 			"weight": 6,
 			"text": "The card reader asks me to tip 25% on a bottle of water I took out of the fridge myself.",

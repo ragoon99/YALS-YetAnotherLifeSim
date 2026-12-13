@@ -2,9 +2,63 @@ class_name SaveIO
 extends RefCounted
 ## Reads/writes GameState as versioned JSON. Older saves are upgraded by _migrate_step().
 
-## Lives saved before countries existed were lived here (the default economy).
+## Lives saved before countries existed were lived here (the default economy). Old ids:
+## version 13 renames them (RENAMED_COUNTRIES).
 const LEGACY_COUNTRY := "amerigo"
 const LEGACY_CITY := "freedomville"
+## v13: the made-up countries and cities became real ones (old id -> new id).
+const RENAMED_COUNTRIES := {
+	"amerigo": "us",
+	"drizzlain": "gb",
+	"baguettia": "fr",
+	"teutonia": "de",
+	"nordheim": "se",
+	"costa_siesta": "mx",
+	"carnavalia": "br",
+	"neon_isles": "jp",
+	"tiger_bay": "sg",
+	"kangaria": "au",
+	"maplestan": "ca",
+	"borschtovia": "ru",
+}
+const RENAMED_CITIES := {
+	"freedomville": "chicago",
+	"port_hustle": "new_york",
+	"lake_casserole": "cleveland",
+	"sunbelt_springs": "phoenix",
+	"londrizzle": "london",
+	"muddleford": "manchester",
+	"puddlesby": "glasgow",
+	"croissy": "paris",
+	"fromage_sur_mer": "marseille",
+	"greveville": "lille",
+	"punktlichburg": "berlin",
+	"bratwursthausen": "leipzig",
+	"autobahnstadt": "stuttgart",
+	"hyggeby": "stockholm",
+	"fjordvik": "gothenburg",
+	"darkmonth": "umea",
+	"ciudad_tardes": "mexico_city",
+	"playa_manana": "cancun",
+	"pueblo_hammock": "oaxaca",
+	"rio_samba": "rio_de_janeiro",
+	"sao_traffic": "sao_paulo",
+	"praia_preguica": "salvador",
+	"neo_shibuyama": "tokyo",
+	"bullet_junction": "osaka",
+	"quiet_cove": "kagoshima",
+	"marina_glitter": "marina_bay",
+	"hawker_heights": "tampines",
+	"sydsun": "sydney",
+	"melbrew": "melbourne",
+	"outback_gap": "alice_springs",
+	"toronta": "toronto",
+	"poutineville": "montreal",
+	"moosejaw_falls": "moose_jaw",
+	"concretegrad": "moscow",
+	"babushkovo": "yekaterinburg",
+	"potato_oblast": "omsk",
+}
 
 
 static func save(state: GameState, path: String) -> Error:
@@ -193,5 +247,19 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 		11:
 			# v12: time-slot mode. Existing lives keep yearly turns.
 			data["slots"] = {}
+			return data
+		12:
+			# v13: real countries and cities. Unknown ids are kept as they are.
+			data["country"] = RENAMED_COUNTRIES.get(data.get("country", ""), data.get("country", ""))
+			data["city"] = RENAMED_CITIES.get(data.get("city", ""), data.get("city", ""))
+			var people: Array = [data.get("player", {})]
+			for r: Dictionary in data.get("relations", []):
+				people.append(r.get("person", {}))
+			for person: Dictionary in people:
+				if person.has("country"):
+					person["country"] = RENAMED_COUNTRIES.get(person["country"], person["country"])
+			var lived: Array = data.get("countries_lived", [])
+			data["countries_lived"] = lived.map(
+					func(c: Variant) -> Variant: return RENAMED_COUNTRIES.get(c, c))
 			return data
 	return null

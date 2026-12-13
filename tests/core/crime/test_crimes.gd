@@ -223,15 +223,15 @@ func test_acquittal_sets_flag_and_charges_fee() -> void:
 
 func test_record_lowers_hiring_and_visas() -> void:
 	assert_eq(Court.hire_factor(state), 1.0)
-	var before := Relocation.visa_chance(state, "baguettia")
+	var before := Relocation.visa_chance(state, "fr")
 	state.legal.record.append({"crime": "fraud", "age": 25, "years": 2})
 	assert_eq(Court.hire_factor(state), Court.RECORD_HIRE)
-	assert_almost_eq(Relocation.visa_chance(state, "baguettia"), before * Relocation.RECORD_VISA,
+	assert_almost_eq(Relocation.visa_chance(state, "fr"), before * Relocation.RECORD_VISA,
 			0.001)
-	assert_eq(Relocation.visa_problem(state, "baguettia"), "")
+	assert_eq(Relocation.visa_problem(state, "fr"), "")
 	state.legal.record.append({"crime": "assault", "age": 26, "years": 1})
 	assert_eq(Court.hire_factor(state), Court.VIOLENT_HIRE)
-	assert_string_contains(Relocation.visa_problem(state, "baguettia"), "violent")
+	assert_string_contains(Relocation.visa_problem(state, "fr"), "violent")
 
 
 func test_conviction_can_end_relationships() -> void:
@@ -253,9 +253,9 @@ func _new_state(seed_value: int) -> GameState:
 	s.crimes = crimes
 	s.countries = countries
 	# No death penalty here, so sentences aren't scaled up.
-	s.country = "maplestan"
-	s.city = "toronta"
-	s.player.country = "maplestan"
+	s.country = "ca"
+	s.city = "toronto"
+	s.player.country = "ca"
 	s.player.age = 30
 	s.player.money = 100000
 	return s

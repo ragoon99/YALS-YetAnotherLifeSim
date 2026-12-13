@@ -19,9 +19,9 @@ func before_each() -> void:
 	state = GameState.new_life(7, 2000)
 	state.assets = assets
 	state.countries = countries
-	state.country = "amerigo"
-	state.city = "freedomville"
-	state.player.country = "amerigo"
+	state.country = "us"
+	state.city = "chicago"
+	state.player.country = "us"
 	state.player.age = 30
 	state.player.money = 100000
 	var person := LifeCharacter.new()
@@ -51,29 +51,29 @@ func test_move_city_sells_home_and_keeps_job() -> void:
 	state.job = Job.new()
 	var ids := Money.options(state, assets, "move_city").map(
 			func(o: Dictionary) -> String: return o["id"])
-	assert_does_not_have(ids, "city:freedomville", "not the current city")
-	var text := Money.do_option(state, assets, "city:port_hustle")
-	assert_eq(state.city, "port_hustle")
+	assert_does_not_have(ids, "city:chicago", "not the current city")
+	var text := Money.do_option(state, assets, "city:new_york")
+	assert_eq(state.city, "new_york")
 	assert_null(state.home)
 	assert_not_null(state.job)
 	assert_eq(state.player.money, 100000 - Relocation.move_city_cost(state) + 100000)
-	assert_string_contains(text, "Port Hustle")
+	assert_string_contains(text, "New York City")
 
 
 func test_visa_requirements() -> void:
-	assert_string_contains(Relocation.visa_problem(state, "nordheim"), "degree")
-	assert_string_contains(Relocation.visa_problem(state, "teutonia"), "job")
+	assert_string_contains(Relocation.visa_problem(state, "se"), "degree")
+	assert_string_contains(Relocation.visa_problem(state, "de"), "job")
 	state.education.degrees.append("bachelor")
-	assert_eq(Relocation.visa_problem(state, "nordheim"), "")
+	assert_eq(Relocation.visa_problem(state, "se"), "")
 	state.player.money = 40000
-	assert_string_contains(Relocation.visa_problem(state, "tiger_bay"), "cash")
-	assert_eq(Relocation.visa_problem(state, "baguettia"), "")
+	assert_string_contains(Relocation.visa_problem(state, "sg"), "cash")
+	assert_eq(Relocation.visa_problem(state, "fr"), "")
 	var ids := Money.options(state, assets, "emigrate").map(
 			func(o: Dictionary) -> String: return o["id"])
-	assert_has(ids, "visa:baguettia")
-	assert_does_not_have(ids, "visa:tiger_bay", "not enough cash")
-	assert_does_not_have(ids, "visa:teutonia", "no job")
-	assert_does_not_have(ids, "visa:amerigo", "already here")
+	assert_has(ids, "visa:fr")
+	assert_does_not_have(ids, "visa:sg", "not enough cash")
+	assert_does_not_have(ids, "visa:de", "no job")
+	assert_does_not_have(ids, "visa:us", "already here")
 
 
 func test_emigrating_leaves_things_behind() -> void:
@@ -83,16 +83,16 @@ func test_emigrating_leaves_things_behind() -> void:
 	rental.def_id = "studio"
 	rental.rented = true
 	state.home = rental
-	var text := Money.do_option(state, assets, "visa:baguettia")
-	assert_eq(state.country, "baguettia")
-	assert_false(countries.city("baguettia", state.city).is_empty())
-	assert_eq(state.player.country, "amerigo", "nationality stays")
+	var text := Money.do_option(state, assets, "visa:fr")
+	assert_eq(state.country, "fr")
+	assert_false(countries.city("fr", state.city).is_empty())
+	assert_eq(state.player.country, "us", "nationality stays")
 	assert_null(state.job)
 	assert_null(state.home)
 	assert_eq(friend.closeness, 40)
 	assert_eq(state.player.money, 100000 - Relocation.EMIGRATE_COST)
 	assert_eq(TextFormat.currency_symbol, "€")
-	assert_string_contains(text, "Baguettia")
+	assert_string_contains(text, "France")
 	assert_true(Conditions.evaluate("abroad()", state))
 
 
@@ -119,11 +119,11 @@ func test_rejected_visa_waits_a_year() -> void:
 
 
 func test_citizens_return_home_without_a_visa() -> void:
-	state.country = "nordheim"
-	state.city = "fjordvik"
+	state.country = "se"
+	state.city = "gothenburg"
 	state.player.money = 15000
-	assert_eq(Relocation.visa_problem(state, "amerigo"), "")
-	assert_eq(Relocation.visa_chance(state, "amerigo"), 1.0)
-	var text := Money.do_option(state, assets, "visa:amerigo")
-	assert_eq(state.country, "amerigo")
+	assert_eq(Relocation.visa_problem(state, "us"), "")
+	assert_eq(Relocation.visa_chance(state, "us"), 1.0)
+	var text := Money.do_option(state, assets, "visa:us")
+	assert_eq(state.country, "us")
 	assert_string_contains(text, "back home")

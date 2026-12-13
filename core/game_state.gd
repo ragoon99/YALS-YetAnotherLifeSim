@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 12
+const SAVE_VERSION := 13
 const RECENT_PEOPLE_SIZE := 3
 ## Oldest log lines are dropped past this many, so saves and the feed stay small.
 const MAX_LOG_ENTRIES := 1500

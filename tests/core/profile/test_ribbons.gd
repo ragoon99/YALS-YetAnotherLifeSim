@@ -53,10 +53,10 @@ func test_life_stats_for_ribbons() -> void:
 		var person := LifeCharacter.new()
 		person.id = state.take_person_id()
 		state.add_relation(Relationship.create(person, kind, 50, 20))
-	state.player.country = "amerigo"
-	state.country = "nordheim"
-	state.countries_lived.append("nordheim")
-	state.countries_lived.append("baguettia")
+	state.player.country = "us"
+	state.country = "se"
+	state.countries_lived.append("se")
+	state.countries_lived.append("fr")
 	var careers := Careers.new()
 	careers.load_files("res://data/careers.json", "res://data/majors.json")
 	careers.hire(state, careers.get_career("fry_cook"))
