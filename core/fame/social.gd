@@ -4,8 +4,8 @@ extends RefCounted
 ## go viral or cause a scandal, take brand deals. Option ids start with "social:".
 ## Yearly fame changes are in FameSystem.
 ##
-## Platform: {"id", "name", "min_age", "growth" (follower gain multiplier), "risk" (scandal
-## multiplier), "blurb"}.
+## Platform: {"id", "name", "min_age", "from_year" (launch year; none = always there), "growth"
+## (follower gain multiplier), "risk" (scandal multiplier), "blurb"}.
 ## Style: {"id", "label", "attr" or "stat" (checked), "dc", "gain", "viral", "scandal" (base
 ## chances), "success", "fail", "viral_text", "scandal_text"}.
 
@@ -59,6 +59,20 @@ func get_platform(id: String) -> Dictionary:
 	return _by_id.get(id, {})
 
 
+## True once some platform has launched by the current year, or the player is already on one.
+func has_any(state: GameState) -> bool:
+	if not state.fame.platforms.is_empty():
+		return true
+	for platform in platforms:
+		if launched(state, platform):
+			return true
+	return false
+
+
+static func launched(state: GameState, platform: Dictionary) -> bool:
+	return state.year >= int(platform.get("from_year", 0))
+
+
 func get_style(id: String) -> Dictionary:
 	for s in styles:
 		if s["id"] == id:
@@ -97,7 +111,8 @@ func options(state: GameState) -> Array[Dictionary]:
 			})
 	for platform in platforms:
 		var id := String(platform["id"])
-		if id not in fame.platforms and state.player.age >= int(platform.get("min_age", MIN_AGE)):
+		if id not in fame.platforms and launched(state, platform) \
+				and state.player.age >= int(platform.get("min_age", MIN_AGE)):
 			out.append({"id": "social:join:" + id,
 				"label": TextFormat.line("Join %s") % TextFormat.line(String(platform["name"]))})
 	if fame.followers >= SPONSOR_MIN:
@@ -175,6 +190,8 @@ static func validate(data: Dictionary) -> Array[String]:
 		for key: String in ["growth", "risk"]:
 			if float(def.get(key, -1.0)) < 0.0:
 				problems.append("%s: %s must be >= 0" % [id, key])
+		if def.has("from_year") and typeof(def["from_year"]) != TYPE_FLOAT:
+			problems.append("%s: from_year must be a number" % id)
 	var style_list: Array = data.get("styles", [])
 	if style_list.is_empty():
 		problems.append("no post styles")

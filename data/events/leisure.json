@@ -174,7 +174,7 @@
 		},
 		{
 			"id": "leisure_pet_viral",
-			"when": "has_pet() and age >= 13",
+			"when": "has_pet() and age >= 13 and year >= 2010",
 			"weight": 4,
 			"cooldown": 8,
 			"text": "I posted a video of {pet} doing something stupid. It has two million views.",
@@ -620,7 +620,7 @@
 			"when": "age >= 8 and age <= 35 and hobbies_at_least(0) == 0",
 			"weight": 6,
 			"cooldown": 6,
-			"text": "A friend says I need a hobby that isn't watching other people's hobbies online.",
+			"text": "A friend says I need a hobby that isn't watching other people's hobbies on TV.",
 			"choices": [
 				{
 					"label": "Try painting",

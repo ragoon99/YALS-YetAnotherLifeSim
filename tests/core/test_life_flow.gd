@@ -71,6 +71,19 @@ func test_random_name_uses_gender_pool() -> void:
 		assert_ne(String(n["last"]), "")
 
 
+func test_modern_events_wait_for_their_year() -> void:
+	var s := generator.create(4, 1950)
+	s.player.age = 15
+	var ids := func() -> Array:
+		return engine.eligible(s).map(func(ev: Dictionary) -> String: return String(ev["id"]))
+	s.year = 1965
+	assert_does_not_have(ids.call(), "teen_viral_post")
+	assert_does_not_have(ids.call(), "teen_first_phone")
+	assert_has(ids.call(), "school_dance", "timeless events still fire")
+	s.year = 2015
+	assert_has(ids.call(), "teen_viral_post")
+
+
 func test_generator_creates_family() -> void:
 	for seed_value in 30:
 		var s := generator.create(seed_value, 2000)

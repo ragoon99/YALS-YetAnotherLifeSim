@@ -83,7 +83,7 @@
 		},
 		{
 			"id": "teen_first_phone",
-			"when": "age >= 13 and age <= 14",
+			"when": "age >= 13 and age <= 14 and year >= 2008",
 			"once": true,
 			"text": "I finally got my own phone. My parents installed an app that tracks me like a parcel.",
 			"choices": [
@@ -93,7 +93,7 @@
 		},
 		{
 			"id": "teen_viral_post",
-			"when": "age >= 13 and age <= 17",
+			"when": "age >= 13 and age <= 17 and year >= 2006",
 			"weight": 6,
 			"cooldown": 5,
 			"text": "A video I posted is getting a suspicious number of views.",
@@ -136,7 +136,7 @@
 			"when": "age >= 14 and age <= 17",
 			"once": true,
 			"weight": 6,
-			"text": "The person I've been seeing for three whole weeks dumped me by text. A lifetime, at my age.",
+			"text": "The person I've been seeing for three whole weeks dumped me with a note passed in class. A lifetime, at my age.",
 			"choices": [
 				{"label": "Cry it out to sad music", "text": "I played the same breakup song 80 times and wrote a poem. It was bad. I felt better.", "effects": [{"stat": "happiness", "add": -4}, {"xp": "creativity", "amount": 3}]},
 				{"label": "Act like I don't care", "check": {"attr": "willpower", "dc": 30},
@@ -450,7 +450,7 @@
 		},
 		{
 			"id": "teen_screen_time",
-			"when": "age >= 14 and age <= 17",
+			"when": "age >= 14 and age <= 17 and year >= 2008",
 			"weight": 8,
 			"text": "My weekly screen time report says nine hours a day. The phone is judging me.",
 			"choices": [
@@ -462,7 +462,7 @@
 		},
 		{
 			"id": "teen_gaming_tournament",
-			"when": "age >= 13 and age <= 17",
+			"when": "age >= 13 and age <= 17 and year >= 2005",
 			"weight": 5,
 			"cooldown": 5,
 			"text": "An online gaming tournament has a $500 prize. My reflexes are finally a marketable skill.",

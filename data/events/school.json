@@ -41,7 +41,7 @@
 				},
 				{
 					"label": "Show my scab",
-					"text": "Half the class was disgusted. The other half became my loyal followers.",
+					"text": "Half the class was disgusted. The other half became my loyal fans.",
 					"effects": [
 						{
 							"xp": "charisma",
@@ -682,7 +682,7 @@
 		},
 		{
 			"id": "uni_office_hours",
-			"when": "in_school() and school_stage() == 'university'",
+			"when": "in_school() and school_stage() == 'university' and year >= 1998",
 			"cooldown": 3,
 			"text": "My {major} professor holds office hours that nobody has attended since 2009.",
 			"choices": [

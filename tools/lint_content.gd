@@ -34,6 +34,9 @@ const INVESTMENT_CONDITIONS: Array[String] = ["has_investments("]
 const PRISON_CONDITIONS: Array[String] = ["in_prison(", "death_row("]
 ## Condition functions that show an event only fires with a pet ({pet} text, pet effects).
 const PET_CONDITIONS: Array[String] = ["has_pet(", "pet_count(", "has_pet_kind(", "pet_bond("]
+## Lives can start in 1950, so text about modern tech needs a "year >= N" gate in "when" (being on
+## a social platform or having followers also counts: platforms have launch years).
+const ERA_GATES: Array[String] = ["year >=", "on_social_media(", "on_platform(", "followers("]
 
 var _errors: Array[String] = []
 ## Ailment ids from ailments.json, for effects and conditions that name one.
@@ -45,6 +48,9 @@ var _pet_ref := RegEx.create_from_string("has_pet_kind\\('([a-z_]+)'\\)")
 var _platform_ids := {}
 var _platform_ref := RegEx.create_from_string("on_platform\\('([a-z_]+)'\\)")
 var _hobby_ref := RegEx.create_from_string("(?:hobby_level|has_hobby)\\('([a-z_]+)'\\)")
+var _era_words := RegEx.create_from_string("(?i)\\b(smartphones?|texted|texting|social media|"
+		+ "e-?mails?|internet|online|viral|podcasts?|memes?|laptops?|crypto|bitcoin|wi-?fi|"
+		+ "selfies?|influencers?|apps?|hashtags?|emojis?|websites?|video calls?|followers)\\b")
 var _ailment_ref := RegEx.create_from_string("(?:has_ailment|had_ailment|cured)\\('([a-z_]+)'\\)")
 
 
@@ -74,6 +80,39 @@ func _init() -> void:
 			printerr("lint_content: " + e)
 		printerr("lint_content: %d problem(s)" % _errors.size())
 	quit(0 if _errors.is_empty() else 1)
+
+
+# Modern-tech words in an event's text need a year gate (see ERA_GATES).
+func _lint_era(where: String, ev: Dictionary) -> void:
+	var when := String(ev.get("when", ""))
+	for gate in ERA_GATES:
+		if when.contains(gate):
+			return
+	var shown := ev.duplicate()
+	shown.erase("when")
+	for text in _strings(shown):
+		var found := _era_words.search(text)
+		if found != null:
+			_err(where, "'%s' needs a year gate in when (lives start from %d)" % [
+				found.get_string(1), LifeGenerator.MIN_BIRTH_YEAR])
+			return
+
+
+# Every string value under v (keys skipped).
+func _strings(v: Variant) -> Array[String]:
+	var out: Array[String] = []
+	match typeof(v):
+		TYPE_STRING:
+			out.append(String(v))
+		TYPE_DICTIONARY:
+			var d: Dictionary = v
+			for key: Variant in d:
+				out.append_array(_strings(d[key]))
+		TYPE_ARRAY:
+			var list: Array = v
+			for item: Variant in list:
+				out.append_array(_strings(item))
+	return out
 
 
 func _lint_events() -> void:
@@ -111,6 +150,7 @@ func _lint_events() -> void:
 func _lint_event(where: String, ev: Dictionary) -> void:
 	if String(ev.get("text", "")).is_empty():
 		_err(where, "missing text")
+	_lint_era(where, ev)
 	var has_target := ev.has("target")
 	if has_target:
 		var target := _array_or_empty(ev["target"])

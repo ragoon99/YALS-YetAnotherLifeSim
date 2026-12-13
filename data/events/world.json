@@ -166,7 +166,7 @@
 			"choices": [
 				{"label": "Join a samba school", "check": {"attr": "agility", "dc": 45},
 					"success": {"text": "I danced down the avenue in feathers. Nobody has ever looked this good while sweating this much.", "effects": [{"stat": "happiness", "add": 9}, {"xp": "agility", "amount": 3}]},
-					"fail": {"text": "I tripped over my own feathers on live TV. I'm a meme now. A happy meme.", "effects": [{"stat": "happiness", "add": 2}, {"stat": "looks", "add": -1}]}},
+					"fail": {"text": "I tripped over my own feathers on live TV. I'm famous now. Happily famous.", "effects": [{"stat": "happiness", "add": 2}, {"stat": "looks", "add": -1}]}},
 				{"label": "Hide at home", "text": "I hid at home with earplugs. The drums found me anyway. They always do.", "effects": [{"stat": "happiness", "add": -2}]}
 			]
 		},
@@ -216,7 +216,7 @@
 			"when": "country() == 'jp' and age >= 18 and age <= 40",
 			"cooldown": 8,
 			"weight": 4,
-			"text": "Rent went up again, so a coworker suggests a capsule hotel. It's a bed in a drawer, with Wi-Fi.",
+			"text": "Rent went up again, so a coworker suggests a capsule hotel. It's a bed in a drawer, with a tiny TV.",
 			"choices": [
 				{"label": "Move into a drawer", "check": {"attr": "willpower", "dc": 45},
 					"success": {"text": "I saved a fortune and learned to change clothes lying down. A true urban skill.", "effects": [{"money": [500, 2000]}, {"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": 1}]},

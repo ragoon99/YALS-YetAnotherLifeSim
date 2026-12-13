@@ -59,7 +59,7 @@
 		},
 		{
 			"id": "family_skeleton",
-			"when": "generation() >= 3 and age >= 20",
+			"when": "generation() >= 3 and age >= 20 and year >= 2005",
 			"once": true,
 			"weight": 6,
 			"text": "A genealogy website revealed something shocking: a great-grandparent of mine had a whole second family.",

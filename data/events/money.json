@@ -22,7 +22,7 @@
 			"choices": [
 				{"label": "Track them down", "check": {"attr": "perception", "dc": 50},
 					"success": {"text": "I found them through a tagged photo at a brunch place. They paid me back out of shame.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 4}]},
-					"fail": {"text": "They have vanished from the internet. Only the cactus remains.", "effects": [{"money": [-2500, -900]}, {"stat": "happiness", "add": -4}]}},
+					"fail": {"text": "They have vanished without a forwarding address. Only the cactus remains.", "effects": [{"money": [-2500, -900]}, {"stat": "happiness", "add": -4}]}},
 				{"label": "Cover it and adopt the cactus", "text": "I covered the rent. The cactus and I are getting along great.", "effects": [{"money": [-2500, -900]}, {"stat": "happiness", "add": -1}]}
 			]
 		},
@@ -202,7 +202,7 @@
 			"when": "has_investments()",
 			"cooldown": 7,
 			"weight": 4,
-			"text": "The market is booming. My portfolio app sent me a confetti animation and I've never felt so seen.",
+			"text": "The market is booming. My broker called just to say congratulations and I've never felt so seen.",
 			"effects": [{"investments": 0.2}, {"stat": "happiness", "add": 6}]
 		},
 		{
@@ -236,7 +236,7 @@
 		},
 		{
 			"id": "money_phishing_text",
-			"when": "age >= 16",
+			"when": "age >= 16 and year >= 2005",
 			"cooldown": 4,
 			"weight": 6,
 			"text": "I got a text: 'UR PARCEL IS HELD. PAY $2 CUSTOMS FEE HERE.' I am expecting a parcel. Probably.",
@@ -249,7 +249,7 @@
 		},
 		{
 			"id": "money_overseas_fortune",
-			"when": "age >= 18",
+			"when": "age >= 18 and year >= 1998",
 			"cooldown": 6,
 			"weight": 5,
 			"text": "An email from a 'barrister' says a relative I've never heard of left me $9.4 million. I just need to wire a small processing fee.",
@@ -327,7 +327,7 @@
 		},
 		{
 			"id": "money_impulse_buy",
-			"when": "age >= 16 and money >= 500",
+			"when": "age >= 16 and money >= 500 and year >= 2010",
 			"cooldown": 4,
 			"weight": 7,
 			"text": "It's 2 a.m. and an ad is showing me a self-stirring pot. I didn't know I needed it. I need it.",
@@ -366,7 +366,7 @@
 		},
 		{
 			"id": "money_app_premium_tier",
-			"when": "has_investments() and age >= 18",
+			"when": "has_investments() and age >= 18 and year >= 2015",
 			"cooldown": 6,
 			"weight": 5,
 			"text": "My investing app launched a premium tier. The free tier now shows ads between my losses.",
@@ -390,7 +390,7 @@
 		},
 		{
 			"id": "money_meme_stock",
-			"when": "age >= 18 and age <= 60 and money >= 3000",
+			"when": "age >= 18 and age <= 60 and money >= 3000 and year >= 2020",
 			"cooldown": 8,
 			"weight": 4,
 			"text": "The internet has decided a failing lamp company is 'going to the moon'. Nobody has asked the lamps.",
@@ -440,7 +440,7 @@
 		},
 		{
 			"id": "money_side_hustle",
-			"when": "age >= 18 and age <= 60",
+			"when": "age >= 18 and age <= 60 and year >= 2012",
 			"cooldown": 6,
 			"weight": 7,
 			"text": "Everyone online says I should 'monetize my hobby'. Apparently a hobby I enjoy is just a business I'm wasting.",
@@ -479,7 +479,7 @@
 		},
 		{
 			"id": "money_tax_deadline",
-			"when": "has_job() and age >= 20",
+			"when": "has_job() and age >= 20 and year >= 2010",
 			"cooldown": 5,
 			"weight": 6,
 			"text": "Taxes are due tomorrow. My documents live in a shoebox, a drawer and one email I starred in February.",

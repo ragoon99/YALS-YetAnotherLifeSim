@@ -4,7 +4,7 @@
 			"id": "npc_wedding_invite",
 			"manual": true,
 			"target": ["sibling", "child", "grandchild", "friend", "ex", "classmate", "rival"],
-			"text": "{target} is marrying {target_partner} and I'm invited. The RSVP card has a QR code, a hashtag and a dress code called 'garden formal'.",
+			"text": "{target} is marrying {target_partner} and I'm invited. The RSVP card has gold edges, three fonts and a dress code called 'garden formal'.",
 			"choices": [
 				{"label": "Go, with a gift ($150)", "text": "I danced, cried during the vows and gave {target} a toaster I couldn't afford. They loved it.",
 					"effects": [{"money": -150}, {"closeness": 10}, {"stat": "happiness", "add": 4}]},
@@ -47,6 +47,7 @@
 		},
 		{
 			"id": "npc_fired_help",
+			"when": "year >= 2008",
 			"manual": true,
 			"target": ["mother", "father", "sibling", "child", "friend", "spouse", "partner"],
 			"text": "{target} got fired. They're taking it well, by which I mean they've started a podcast.",
@@ -87,7 +88,7 @@
 				{"label": "Teach them a hobby", "check": {"attr": "charisma", "dc": 35},
 					"success": {"text": "I got {target} into pottery. Every mug they make is for me. I have nine mugs.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]},
 					"fail": {"text": "{target} now calls me daily with nothing to do. Today it was about clouds.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": -2}]}},
-				{"label": "Send congratulations", "text": "I texted 'Congrats on doing nothing forever!' {target} replied with a thumbs up.",
+				{"label": "Send congratulations", "text": "I wrote 'Congrats on doing nothing forever!' in the card. {target} framed it.",
 					"effects": [{"closeness": 1}]}
 			]
 		},
@@ -161,7 +162,7 @@
 					"effects": [{"closeness": 10}, {"stat": "happiness", "add": 5}]},
 				{"label": "Teach them something", "check": {"attr": "logic", "dc": 35},
 					"success": {"text": "I taught {target} to play chess. They beat me by Sunday. I'm proud and a little angry.", "effects": [{"closeness": 8}, {"xp": "logic", "amount": 1}]},
-					"fail": {"text": "I tried to teach {target} to fish. They taught me how to use my phone.", "effects": [{"closeness": 6}]}},
+					"fail": {"text": "I tried to teach {target} to fish. They taught me a card game and took all my matches.", "effects": [{"closeness": 6}]}},
 				{"label": "Follow the rules", "text": "I followed the list. {target} said I'm 'just like Mom'. It wasn't a compliment.",
 					"effects": [{"closeness": 2}]}
 			]
@@ -228,7 +229,7 @@
 			"choices": [
 				{"label": "Go along", "check": {"attr": "charisma", "dc": 40},
 					"success": {"text": "The double date was great. We're planning a trip as a foursome. Normal friends do that.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 4}]},
-					"fail": {"text": "{target_partner} explained crypto for two hours. My date kicked me under the table.", "effects": [{"closeness": 2}, {"stat": "happiness", "add": -2}]}},
+					"fail": {"text": "{target_partner} explained the stock market for two hours. My date kicked me under the table.", "effects": [{"closeness": 2}, {"stat": "happiness", "add": -2}]}},
 				{"label": "Make an excuse", "text": "I said we had plans. Our plans were the couch.",
 					"effects": [{"closeness": -3}, {"stat": "happiness", "add": 1}]}
 			]
@@ -310,7 +311,7 @@
 			"cooldown": 6,
 			"text": "{target} is bringing {target_partner} home to meet me. {target} has asked me to 'be normal'.",
 			"choices": [
-				{"label": "Be normal", "text": "I was perfectly normal. {target_partner} seems lovely. {target} texted me a heart afterwards.",
+				{"label": "Be normal", "text": "I was perfectly normal. {target_partner} seems lovely. {target} called afterwards just to say thanks.",
 					"effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]},
 				{"label": "Bring out baby photos", "chance": 0.5,
 					"success": {"text": "{target_partner} loved the baby photos. {target} pretended to hate it.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 4}]},
@@ -324,7 +325,7 @@
 			"id": "npc_sibling_kids_babysit",
 			"target": ["sibling"],
 			"target_life": ["parent"],
-			"when": "age >= 16 and age <= 60",
+			"when": "age >= 16 and age <= 60 and year >= 2008",
 			"weight": 5,
 			"cooldown": 5,
 			"text": "{target} needs a babysitter for their kids tonight. They said 'they're angels'. They were lying.",
@@ -366,7 +367,7 @@
 				{"label": "Pay for a specialist ($1,500)", "chance": 0.7,
 					"success": {"text": "The specialist found the right treatment. {target} is already getting better.", "effects": [{"money": -1500}, {"closeness": 12}, {"set_life": "ill", "value": false}]},
 					"fail": {"text": "The specialist charged me $1,500 to say 'rest and fluids'.", "effects": [{"money": -1500}, {"closeness": 6}]}},
-				{"label": "Send a text", "text": "I texted 'get well soon' with a sad emoji. It's something.",
+				{"label": "Send a card", "text": "I sent a 'get well soon' card with a sad face drawn on it. It's something.",
 					"effects": [{"closeness": 1}]}
 			]
 		},

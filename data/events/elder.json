@@ -126,7 +126,7 @@
 			"id": "elder_phone_text_size",
 			"target": ["child"],
 			"target_age": [20, 70],
-			"when": "age >= 65",
+			"when": "age >= 65 and year >= 2010",
 			"cooldown": 4,
 			"weight": 8,
 			"text": "I called {target} to ask how to make the text on my phone bigger. It's now in a language I can't identify.",
@@ -141,7 +141,7 @@
 		},
 		{
 			"id": "elder_social_media",
-			"when": "age >= 65",
+			"when": "age >= 65 and year >= 2008",
 			"cooldown": 6,
 			"weight": 6,
 			"text": "I've joined social media. I comment 'Happy birthday!' on everything, including the news.",

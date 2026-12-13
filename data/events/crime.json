@@ -166,7 +166,7 @@
 			"weight": 5,
 			"text": "I found a wallet on the sidewalk with $300 in it and a library card. The library card looks overdue.",
 			"choices": [
-				{"label": "Return it", "text": "I returned it untouched. The owner gave me a hug and a pamphlet about his podcast.", "effects": [{"stat": "happiness", "add": 4}]},
+				{"label": "Return it", "text": "I returned it untouched. The owner gave me a hug and a pamphlet about his band.", "effects": [{"stat": "happiness", "add": 4}]},
 				{"label": "Keep the cash", "text": "I kept the $300 and mailed back the card. My conscience charges interest.", "effects": [{"money": 300}, {"heat": 5}, {"stat": "happiness", "add": -2}]}
 			]
 		},
@@ -205,7 +205,7 @@
 			"choices": [
 				{"label": "Explain it upfront", "check": {"attr": "charisma", "dc": 50},
 					"success": {"text": "I told my story. HR called it 'a growth journey' and put it in a slideshow.", "effects": [{"performance": 5}, {"stat": "happiness", "add": 3}]},
-					"fail": {"text": "HR nodded, then started cc'ing a lawyer on every email about me.", "effects": [{"performance": -15}, {"stat": "happiness", "add": -5}]}},
+					"fail": {"text": "HR nodded, then started copying a lawyer on every memo about me.", "effects": [{"performance": -15}, {"stat": "happiness", "add": -5}]}},
 				{"label": "Say nothing", "chance": 0.5,
 					"success": {"text": "Nobody read the report. Turns out HR is understaffed.", "effects": [{"stat": "happiness", "add": 2}]},
 					"fail": {"text": "Somebody read the report. The whole office now calls me 'the interesting one'.", "effects": [{"performance": -10}, {"stat": "happiness", "add": -4}]}}
@@ -231,7 +231,7 @@
 			"choices": [
 				{"label": "Meet him", "chance": 0.5,
 					"success": {"text": "He really had gone legit. He runs a food truck. I ate free for a month.", "effects": [{"stat": "happiness", "add": 5}]},
-					"fail": {"text": "His legit business was a van full of 'found' laptops. I left fast, but not fast enough.", "effects": [{"heat": 15}, {"stat": "happiness", "add": -3}]}},
+					"fail": {"text": "His legit business was a van full of 'found' TVs. I left fast, but not fast enough.", "effects": [{"heat": 15}, {"stat": "happiness", "add": -3}]}},
 				{"label": "Leave the past in the past", "text": "I didn't reply. Growth is mostly ignoring messages.", "effects": [{"stat": "happiness", "add": -1}, {"xp": "willpower", "amount": 1}]}
 			]
 		},

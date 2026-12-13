@@ -17,6 +17,7 @@ extends SceneTree
 ## Fame: SOCIAL_SHARE of lives post on social media every year (_fame_turn).
 ## Gifts: birthday gifts and inheritances run unless --no-gifts (for a baseline).
 ## World: the economic cycle, shocks and headlines run unless --no-world (for a baseline).
+## Era: --birth-year <year> (default 2000) starts every life then, like a custom life.
 
 const MAX_AGE := 130
 ## Lives after which the profile run reports the PP earned so far.
@@ -68,6 +69,7 @@ func _init() -> void:
 	var max_tree := args.has("max-tree")
 	var dynasty_mode := args.has("dynasty")
 	var slot_mode := args.has("slots")
+	var birth_year := int(args.get("birth-year", "2000"))
 	var kept_seasons := 0
 	var neglected_seasons := 0
 	var slot_seasons := 0
@@ -158,7 +160,7 @@ func _init() -> void:
 					{"bonuses": bonuses, "careers": careers, "slots": slot_mode})
 			carry = null
 		else:
-			state = generator.create(base_seed + i, 2000, life_options)
+			state = generator.create(base_seed + i, birth_year, life_options)
 		state.log_limit = 0  # stats below read the whole life's log
 		var birth_country := state.country
 		state.gift_data = null if args.has("no-gifts") else gifts

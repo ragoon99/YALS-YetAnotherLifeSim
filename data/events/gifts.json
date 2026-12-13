@@ -12,7 +12,7 @@
 					"success": {"text": "{target} said I was worth it. I pretended to have something in my eye.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "{target} looked hurt and asked if I wanted the receipt. I did not, but now it's weird.", "effects": [{"closeness": -4}]}},
 				{"label": "Quietly sell it", "chance": 0.7,
-					"success": {"text": "I sold it online. {target} will never know. Probably.", "effects": [{"money": [150, 500]}, {"stat": "happiness", "add": 1}]},
+					"success": {"text": "I sold it at a yard sale. {target} will never know. Probably.", "effects": [{"money": [150, 500]}, {"stat": "happiness", "add": 1}]},
 					"fail": {"text": "{target} saw the listing. With my photo. In my kitchen.", "effects": [{"money": [150, 500]}, {"closeness": -20}, {"stat": "happiness", "add": -4}]}},
 				{"label": "Regift it next year", "chance": 0.8,
 					"success": {"text": "I put it in the regift closet. It joins a candle and a fondue set.", "effects": [{"closeness": 2}]},

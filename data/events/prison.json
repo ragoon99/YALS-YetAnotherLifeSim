@@ -72,7 +72,7 @@
 		{
 			"id": "prison_contraband",
 			"prison": true,
-			"when": "not death_row()",
+			"when": "not death_row() and year >= 2000",
 			"cooldown": 4,
 			"text": "Someone offers to sell me a smuggled phone. It has 3% battery and a cracked screen.",
 			"choices": [

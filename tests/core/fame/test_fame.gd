@@ -12,7 +12,7 @@ func before_all() -> void:
 
 
 func before_each() -> void:
-	state = GameState.new_life(1, 2000)
+	state = GameState.new_life(1, 2020)  # every platform has launched
 	state.social_data = social
 	state.player.age = 25
 	state.player.money = 10000
@@ -51,6 +51,18 @@ func test_join_then_post_once_a_year_per_platform() -> void:
 	assert_false(_option_ids().any(func(id: String) -> bool:
 		return id.begins_with("social:post:glimpse")), "once a year")
 	assert_eq(state.fame.used_this_year, ["post:glimpse"] as Array[String])
+
+
+func test_platforms_open_in_their_launch_year() -> void:
+	state.year = 1990
+	assert_does_not_have(_activity_ids(), "social", "no social media before any platform")
+	state.year = 2006
+	assert_has(_activity_ids(), "social")
+	var joins := _option_ids().filter(func(id: String) -> bool: return id.begins_with("social:join:"))
+	assert_eq(joins, ["social:join:yapper", "social:join:linkedout"])
+	Activities.do_option(state, People.new(), "social:join:yapper")
+	state.year = 1990  # an account keeps the activity open (only reachable through old saves)
+	assert_has(_activity_ids(), "social")
 
 
 func test_good_posts_grow_followers_and_big_accounts_saturate() -> void:

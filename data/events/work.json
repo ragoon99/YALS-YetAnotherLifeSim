@@ -2,7 +2,7 @@
 	"events": [
 		{
 			"id": "work_reply_all",
-			"when": "has_job() and age >= 18",
+			"when": "has_job() and age >= 18 and year >= 1998",
 			"once": true,
 			"weight": 7,
 			"text": "I accidentally hit 'reply all' on an email calling my manager 'a human screensaver'.",
@@ -114,7 +114,7 @@
 		},
 		{
 			"id": "work_friday_deploy",
-			"when": "career() == 'software_engineer'",
+			"when": "career() == 'software_engineer' and year >= 1998",
 			"cooldown": 4,
 			"weight": 12,
 			"text": "Someone pushed code to production at 4:59 PM on a Friday. The website is now entirely in Comic Sans.",
@@ -398,7 +398,7 @@
 		},
 		{
 			"id": "work_journalist_garage_source",
-			"when": "career() == 'journalist' and age >= 20 and age <= 75",
+			"when": "career() == 'journalist' and age >= 20 and age <= 75 and year >= 2008",
 			"cooldown": 4,
 			"weight": 10,
 			"text": "An anonymous source wants to meet in a dark parking garage. They could have just emailed.",
@@ -452,7 +452,7 @@
 		},
 		{
 			"id": "work_engineer_standup",
-			"when": "career() == 'software_engineer' and age >= 18 and age <= 70",
+			"when": "career() == 'software_engineer' and age >= 18 and age <= 70 and year >= 2008",
 			"cooldown": 4,
 			"weight": 10,
 			"text": "Our 'quick 15-minute standup' is entering its second hour. Nobody has been allowed to sit down.",
@@ -480,7 +480,7 @@
 		},
 		{
 			"id": "work_burnout",
-			"when": "has_job() and age >= 20 and age <= 70",
+			"when": "has_job() and age >= 20 and age <= 70 and year >= 1998",
 			"cooldown": 6,
 			"weight": 6,
 			"text": "I've answered work emails in my sleep three nights in a row. One of them was surprisingly coherent.",
@@ -493,7 +493,7 @@
 		},
 		{
 			"id": "work_side_hustle_rocks",
-			"when": "has_job() and age >= 18 and age <= 65",
+			"when": "has_job() and age >= 18 and age <= 65 and year >= 2006",
 			"cooldown": 8,
 			"weight": 5,
 			"text": "I'm thinking of starting a side hustle selling hand-painted rocks online. Everyone says it's the future.",
@@ -519,7 +519,7 @@
 		},
 		{
 			"id": "work_remote_camera",
-			"when": "has_job() and age >= 18 and age <= 75",
+			"when": "has_job() and age >= 18 and age <= 75 and year >= 2010",
 			"cooldown": 5,
 			"weight": 7,
 			"text": "My camera turned on in a video call while I was eating cereal in bed, wearing a shirt and no dignity.",
@@ -599,7 +599,7 @@
 		},
 		{
 			"id": "work_ai_assistant",
-			"when": "has_job() and age >= 18 and age <= 75",
+			"when": "has_job() and age >= 18 and age <= 75 and year >= 2023",
 			"cooldown": 5,
 			"weight": 7,
 			"text": "Management rolled out an AI assistant that summarizes my emails into slightly wrong emails.",

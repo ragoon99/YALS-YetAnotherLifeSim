@@ -759,7 +759,7 @@
 		},
 		{
 			"id": "health_symptom_search",
-			"when": "age >= 13",
+			"when": "age >= 13 and year >= 1998",
 			"weight": 5,
 			"cooldown": 6,
 			"text": "I have a weird rash. The internet is open in front of me.",

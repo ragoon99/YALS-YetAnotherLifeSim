@@ -59,7 +59,7 @@
 		},
 		{
 			"id": "viral_post",
-			"when": "age >= 16 and age <= 70",
+			"when": "age >= 16 and age <= 70 and year >= 2006",
 			"weight": 6,
 			"text": "A joke I posted online is going viral. Strangers are explaining it to me.",
 			"choices": [
@@ -87,7 +87,7 @@
 			"weight": 7,
 			"text": "I'm exhausted. Everything feels gray, including my lunch, which was already gray.",
 			"choices": [
-				{"label": "Take a vacation", "text": "I went somewhere with no Wi-Fi. I came back a new person with 900 unread emails.", "effects": [{"money": -1200}, {"stat": "happiness", "add": 12}]},
+				{"label": "Take a vacation", "text": "I went somewhere with no phones. I came back a new person with a mountain of unread mail.", "effects": [{"money": -1200}, {"stat": "happiness", "add": 12}]},
 				{"label": "See a therapist", "text": "Turns out talking about feelings helps. Who knew? Therapists, apparently.", "effects": [{"money": -600}, {"stat": "happiness", "add": 8}, {"xp": "willpower", "amount": 3}]},
 				{"label": "Push through", "check": {"attr": "willpower", "dc": 50},
 					"success": {"text": "I powered through on spite and coffee, the two pillars of the modern economy.", "effects": [{"xp": "willpower", "amount": 3}]},
@@ -139,7 +139,7 @@
 			"when": "rents() and age >= 18 and age <= 35",
 			"cooldown": 6,
 			"weight": 6,
-			"text": "I need a roommate. Applicants include a drummer, a man with a ferret and someone who 'does crypto'.",
+			"text": "I need a roommate. Applicants include a drummer, a man with a ferret and someone who 'is between bands'.",
 			"choices": [
 				{"label": "Take the drummer", "text": "The drummer pays on time. My sleep schedule now has a backbeat.", "effects": [{"money": 900}, {"stat": "happiness", "add": -4}]},
 				{"label": "Take the ferret guy", "check": {"attr": "perception", "dc": 45},
@@ -150,7 +150,7 @@
 		},
 		{
 			"id": "adult_strange_mole",
-			"when": "age >= 25 and age <= 64",
+			"when": "age >= 25 and age <= 64 and year >= 1998",
 			"cooldown": 8,
 			"weight": 5,
 			"text": "A mole on my arm has changed shape. It now looks like a small, lesser-known country.",
@@ -190,7 +190,7 @@
 		},
 		{
 			"id": "adult_fitness_tracker",
-			"when": "age >= 18 and age <= 64",
+			"when": "age >= 18 and age <= 64 and year >= 2013",
 			"cooldown": 6,
 			"weight": 7,
 			"text": "I bought a fitness tracker. It vibrates every hour to express disappointment.",
@@ -389,7 +389,7 @@
 		},
 		{
 			"id": "adult_password_reset",
-			"when": "age >= 18 and age <= 64",
+			"when": "age >= 18 and age <= 64 and year >= 2000",
 			"cooldown": 5,
 			"weight": 8,
 			"text": "Every website wants a new password with a symbol, a number, a haiku and a drop of blood.",
@@ -418,7 +418,7 @@
 		},
 		{
 			"id": "adult_phone_update",
-			"when": "age >= 18 and age <= 64",
+			"when": "age >= 18 and age <= 64 and year >= 2008",
 			"cooldown": 5,
 			"weight": 8,
 			"text": "My phone updated overnight. Every button has moved, and the release notes call this 'delight'.",
@@ -457,7 +457,7 @@
 					"fail": {"text": "They offered me a branded toothbrush and a heartfelt shrug.", "effects": [{"stat": "happiness", "add": -4}]}},
 				{"label": "Buy new clothes", "text": "I bought a whole new wardrobe. My bag came back the next day, tanned.", "effects": [{"money": -500}, {"stat": "looks", "add": 1}]},
 				{"label": "Wear the same outfit all week", "check": {"attr": "willpower", "dc": 40},
-					"success": {"text": "I committed to the look. Locals assumed I was a minimalist influencer.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": 2}]},
+					"success": {"text": "I committed to the look. Locals assumed I was a monk on sabbatical.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": 2}]},
 					"fail": {"text": "By day four, the outfit was wearing me.", "effects": [{"stat": "happiness", "add": -4}, {"stat": "looks", "add": -1}]}}
 			]
 		},
@@ -471,7 +471,7 @@
 				{"label": "Book the $3,000 cruise", "chance": 0.8,
 					"success": {"text": "Seven days of buffets and towel animals. I've never felt so pampered or so beige.", "effects": [{"money": -3000}, {"stat": "happiness", "add": 10}]},
 					"fail": {"text": "A stomach bug swept the ship. I spent the cruise studying my cabin ceiling.", "effects": [{"money": -3000}, {"stat": "health", "add": -6}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Take a bath with a sea-noises app", "text": "Same experience, minus the buffet and the norovirus.", "effects": [{"stat": "happiness", "add": 2}]}
+				{"label": "Take a bath and pretend it's the sea", "text": "Same experience, minus the buffet and the norovirus.", "effects": [{"stat": "happiness", "add": 2}]}
 			]
 		},
 		{
@@ -522,7 +522,7 @@
 			"when": "(owns_home() or rents()) and age >= 22 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
-			"text": "I'm going to grow my own vegetables and save a fortune. The internet said so.",
+			"text": "I'm going to grow my own vegetables and save a fortune. A magazine said so.",
 			"choices": [
 				{"label": "Tend it daily", "check": {"attr": "willpower", "dc": 40},
 					"success": {"text": "I grew tomatoes, beans and a deep smugness about it.", "effects": [{"money": 100}, {"stat": "health", "add": 3}, {"xp": "willpower", "amount": 2}]},
@@ -687,7 +687,7 @@
 		},
 		{
 			"id": "adult_language_app",
-			"when": "age >= 18 and age <= 64",
+			"when": "age >= 18 and age <= 64 and year >= 2012",
 			"cooldown": 5,
 			"weight": 7,
 			"text": "A language app's cartoon owl has started sending me threatening reminders.",
@@ -700,7 +700,7 @@
 		},
 		{
 			"id": "adult_meditation",
-			"when": "age >= 18 and age <= 64",
+			"when": "age >= 18 and age <= 64 and year >= 2014",
 			"cooldown": 5,
 			"weight": 7,
 			"text": "I'm trying meditation. My mind is a browser with 80 tabs open and one is playing music.",
@@ -713,7 +713,7 @@
 		},
 		{
 			"id": "adult_lost_phone",
-			"when": "age >= 18 and age <= 64",
+			"when": "age >= 18 and age <= 64 and year >= 2008",
 			"cooldown": 6,
 			"weight": 6,
 			"text": "I left my phone in a taxi. My whole life is in there, including my grocery list and my identity.",

@@ -8,7 +8,7 @@
 			"text": "A stranger in the cereal aisle points at me and says 'Wait, aren't you...?'",
 			"choices": [
 				{
-					"label": "Take a selfie with them",
+					"label": "Pose for a photo with them",
 					"text": "They posted it immediately. I look like I just woke up, because I did.",
 					"effects": [
 						{
@@ -29,7 +29,7 @@
 		},
 		{
 			"id": "fame_troll_pileon",
-			"when": "on_social_media() and followers() >= 1000",
+			"when": "on_social_media() and followers() >= 1000 and year >= 2006",
 			"weight": 6,
 			"cooldown": 3,
 			"text": "Trolls have found my posts. My notifications look like a fire alarm.",
@@ -78,7 +78,7 @@
 		},
 		{
 			"id": "fame_diet_tea",
-			"when": "followers() >= 5000 and age >= 16",
+			"when": "followers() >= 5000 and age >= 16 and year >= 2010",
 			"weight": 5,
 			"cooldown": 4,
 			"text": "A company wants me to promote their 'detox tea'. The main ingredient is laxative.",
@@ -170,7 +170,7 @@
 					}
 				},
 				{
-					"label": "Post a screenshot of a notes app",
+					"label": "Read a statement to the press",
 					"text": "I wrote 'I'm sorry if anyone was offended.' Everyone was offended again.",
 					"effects": [
 						{
@@ -341,7 +341,7 @@
 		},
 		{
 			"id": "fame_reality_show",
-			"when": "age >= 18 and age <= 50 and fame() >= 15",
+			"when": "age >= 18 and age <= 50 and fame() >= 15 and year >= 2000",
 			"weight": 4,
 			"cooldown": 8,
 			"text": "A reality show wants me to live in a house with nine strangers and forty cameras.",
@@ -364,7 +364,7 @@
 						]
 					},
 					"fail": {
-						"text": "They edited me as the villain. I said 'whatever' once and it's a meme now.",
+						"text": "They edited me as the villain. I said 'whatever' once and it's a catchphrase now.",
 						"effects": [
 							{
 								"money": 20000
@@ -412,7 +412,7 @@
 		},
 		{
 			"id": "fame_kidfluencer",
-			"when": "on_social_media() and followers() >= 2000 and age >= 21",
+			"when": "on_social_media() and followers() >= 2000 and age >= 21 and year >= 2010",
 			"target": [
 				"child"
 			],
@@ -451,7 +451,7 @@
 		},
 		{
 			"id": "fame_doxxed",
-			"when": "followers() >= 50000",
+			"when": "followers() >= 50000 and year >= 2006",
 			"cooldown": 8,
 			"text": "Someone posted my home address online. My doorbell hasn't stopped.",
 			"choices": [
@@ -525,7 +525,7 @@
 			"text": "A famous actor is standing next to me at the airport gate, eating a sad sandwich.",
 			"choices": [
 				{
-					"label": "Ask for a selfie",
+					"label": "Ask for an autograph",
 					"text": "They said yes, then asked me to take it again. Their angle.",
 					"effects": [
 						{
@@ -548,7 +548,7 @@
 		},
 		{
 			"id": "fame_screen_time",
-			"when": "on_social_media() and stat('happiness') < 50",
+			"when": "on_social_media() and stat('happiness') < 50 and year >= 2008",
 			"weight": 5,
 			"cooldown": 4,
 			"text": "My phone says I spent nine hours a day on social media this week. The phone seems judgmental.",
@@ -639,7 +639,7 @@
 		},
 		{
 			"id": "fame_buy_followers",
-			"when": "age >= 13 and age <= 25 and on_social_media()",
+			"when": "age >= 13 and age <= 25 and on_social_media() and year >= 2006",
 			"weight": 4,
 			"cooldown": 5,
 			"text": "Everyone at school has more followers than me. A website sells 1,000 followers for $20.",

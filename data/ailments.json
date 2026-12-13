@@ -136,8 +136,8 @@
 				{"id": "surgery", "name": "Surgery", "cost": 35000, "success": 0.4, "result": "cure",
 					"success_text": "The surgeon got it all. I'd like to buy her a car.",
 					"fail_text": "The surgeon got most of it. 'Most' is a terrible word."},
-				{"id": "crystals", "name": "Healing crystals from a wellness influencer", "cost": 5000, "success": 0.02, "result": "cure",
-					"success_text": "The cancer went into remission. The influencer is taking full credit in a 40-minute video.",
+				{"id": "crystals", "name": "Healing crystals from a wellness guru", "cost": 5000, "success": 0.02, "result": "cure",
+					"success_text": "The cancer went into remission. The guru is taking full credit in a 40-minute speech.",
 					"fail_text": "The crystals were very pretty. The tumor did not care."}
 			]
 		},
@@ -251,8 +251,8 @@
 			"onset": "I'm burned out. I stared at my inbox for an hour and it stared back.",
 			"treatments": [
 				{"id": "vacation", "name": "A long vacation", "cost": 3000, "success": 0.8, "result": "cure",
-					"success_text": "Three weeks somewhere without Wi-Fi. I remember who I am now.",
-					"fail_text": "I checked my work email from the beach. The vacation never stood a chance."},
+					"success_text": "Three weeks somewhere without phones. I remember who I am now.",
+					"fail_text": "I called the office from the beach. The vacation never stood a chance."},
 				{"id": "therapy", "name": "Therapy", "cost": 2000, "success": 0.6, "result": "cure", "attr": "willpower",
 					"success_text": "My therapist taught me the word 'no'. I use it constantly now.",
 					"fail_text": "I rescheduled therapy four times because of work, which says it all."}

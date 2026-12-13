@@ -43,7 +43,7 @@ static func available(state: GameState) -> Array[Dictionary]:
 		out.append({"id": "pets", "label": TextFormat.line("Pets")})
 	if state.hobby_data != null and not state.hobby_data.defs.is_empty() and age >= 5:
 		out.append({"id": "hobbies", "label": TextFormat.line("Hobbies")})
-	if state.social_data != null and not state.social_data.platforms.is_empty() \
+	if state.social_data != null and state.social_data.has_any(state) \
 			and age >= Social.MIN_AGE:
 		out.append({"id": "social", "label": TextFormat.line("Social media")})
 	return out

@@ -107,13 +107,13 @@
 				"software_engineer"
 			],
 			"compete": "Enter a hackathon",
-			"win": "Our app won the hackathon and %s. It mostly works.",
+			"win": "Our program won the hackathon and %s. It mostly works.",
 			"lose": "Our demo crashed on stage. The judges were kind about the error message.",
 			"prize": [
 				500,
 				8000
 			],
-			"practice_text": "I built an app nobody asked for. It has dark mode, though."
+			"practice_text": "I built a program nobody asked for. It has dark mode, though."
 		},
 		{
 			"id": "chess",

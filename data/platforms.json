@@ -4,6 +4,7 @@
 			"id": "glimpse",
 			"name": "Glimpse",
 			"min_age": 13,
+			"from_year": 2010,
 			"growth": 1.0,
 			"risk": 0.8,
 			"blurb": "It's photos of breakfast, filtered until the breakfast looks sad."
@@ -12,6 +13,7 @@
 			"id": "clipclop",
 			"name": "ClipClop",
 			"min_age": 13,
+			"from_year": 2016,
 			"growth": 1.4,
 			"risk": 1.0,
 			"blurb": "Fifteen-second videos, an algorithm that knows me better than my mother."
@@ -20,6 +22,7 @@
 			"id": "yapper",
 			"name": "Yapper",
 			"min_age": 13,
+			"from_year": 2006,
 			"growth": 0.8,
 			"risk": 1.6,
 			"blurb": "Everyone here is angry, including the bots, especially the bots."
@@ -28,6 +31,7 @@
 			"id": "linkedout",
 			"name": "LinkedOut",
 			"min_age": 18,
+			"from_year": 2003,
 			"growth": 0.5,
 			"risk": 0.3,
 			"blurb": "I'm now 'humbled and excited' by things that are neither."

@@ -68,7 +68,7 @@
 			"when": "age >= 18",
 			"weight": 4,
 			"cooldown": 12,
-			"text": "I found suspicious texts on {target}'s phone. The contact is saved as 'Plumber'. We do not have a plumber.",
+			"text": "I found suspicious letters in {target}'s coat. They're signed 'the Plumber'. We do not have a plumber.",
 			"choices": [
 				{"label": "Confront them", "chance": 0.5,
 					"success": {"text": "It was a group chat planning my surprise party. I feel terrible.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": 3}]},
@@ -76,20 +76,20 @@
 				{"label": "Hire a private investigator ($500)", "check": {"attr": "perception", "dc": 30},
 					"success": {"text": "The investigator found nothing. {target} was buying me a gift. I am a monster.", "effects": [{"money": -500}, {"closeness": 2}]},
 					"fail": {"text": "The investigator's photos were very clear. {target} has been cheating.", "effects": [{"money": -500}, {"closeness": -30}, {"stat": "happiness", "add": -12}, {"flag": "was_cheated_on"}]}},
-				{"label": "File for divorce on the spot", "text": "I divorced {target} over some texts. Bold move.", "effects": [{"divorce": true}]}
+				{"label": "File for divorce on the spot", "text": "I divorced {target} over some letters. Bold move.", "effects": [{"divorce": true}]}
 			]
 		},
 		{
 			"id": "forgot_anniversary",
 			"target": ["spouse"],
 			"when": "age >= 18",
-			"text": "It's our anniversary and I completely forgot. My phone remembered my dentist appointment, though.",
+			"text": "It's our anniversary and I completely forgot. My calendar remembered my dentist appointment, though.",
 			"choices": [
 				{"label": "Improvise a gift", "check": {"attr": "creativity", "dc": 35},
 					"success": {"text": "I made a heartfelt card from a cereal box. {target} cried (the good kind).", "effects": [{"closeness": 8}]},
 					"fail": {"text": "I gave {target} a gas station rose. They were not fooled.", "effects": [{"closeness": -6}]}},
 				{"label": "Confess", "text": "I told the truth. {target} appreciated the honesty slightly more than they hated the forgetting.", "effects": [{"closeness": -4}]},
-				{"label": "Blame the calendar app", "text": "I blamed technology. {target} blamed me.", "effects": [{"closeness": -10}]}
+				{"label": "Blame the calendar", "text": "I blamed technology. {target} blamed me.", "effects": [{"closeness": -10}]}
 			]
 		},
 		{
@@ -130,7 +130,7 @@
 			"target": ["ex"],
 			"when": "age >= 16 and not has_relation('partner') and not has_relation('spouse')",
 			"weight": 5,
-			"text": "My ex {target} texted me 'u up?' at 2am.",
+			"text": "My ex {target} called me at 2am asking 'you up?'.",
 			"choices": [
 				{"label": "Reply", "chance": 0.5,
 					"success": {"text": "One thing led to another. {target} and I are back together. Nobody is surprised.", "effects": [{"set_kind": "partner"}, {"closeness": 15}, {"stat": "happiness", "add": 5}]},
@@ -223,7 +223,7 @@
 		{
 			"id": "people_friend_moving_day",
 			"target": ["friend"],
-			"when": "age >= 18 and age <= 55",
+			"when": "age >= 18 and age <= 55 and year >= 2008",
 			"cooldown": 5,
 			"text": "{target} asked me to help them move 'a few boxes'. It's a fourth-floor walk-up full of books.",
 			"choices": [
@@ -296,14 +296,14 @@
 				{"label": "Write something heartfelt", "check": {"attr": "creativity", "dc": 40},
 					"success": {"text": "There wasn't a dry eye in the room. Even the caterer hugged me.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "My speech included a story the new in-laws did not need to hear.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Use a template from the internet", "text": "I read a speech from the internet. Two other guests had used the same one.", "effects": [{"closeness": 1}, {"stat": "happiness", "add": -1}]}
+				{"label": "Use a template from a book", "text": "I read a speech from a book. Two other guests had used the same one.", "effects": [{"closeness": 1}, {"stat": "happiness", "add": -1}]}
 			]
 		},
 		{
 			"id": "people_parent_tech_support",
 			"target": ["mother", "father"],
 			"target_age": [50, 120],
-			"when": "age >= 18 and age <= 75",
+			"when": "age >= 18 and age <= 75 and year >= 1998",
 			"cooldown": 4,
 			"text": "My {target_title} called to say 'the internet is broken'. The internet is fine. The router is unplugged.",
 			"choices": [
@@ -369,7 +369,7 @@
 		{
 			"id": "people_grandparent_phone",
 			"target": ["grandmother", "grandfather"],
-			"when": "age >= 12 and age <= 45",
+			"when": "age >= 12 and age <= 45 and year >= 2010",
 			"cooldown": 6,
 			"text": "{target} got a smartphone. Every text is signed with their full name, like a letter to the king.",
 			"choices": [
@@ -479,7 +479,7 @@
 			"id": "people_teen_phone",
 			"target": ["child"],
 			"target_age": [12, 17],
-			"when": "age >= 26 and age <= 70",
+			"when": "age >= 26 and age <= 70 and year >= 2005",
 			"cooldown": 3,
 			"text": "{target} has not looked up from their phone in eleven days. I'm told this is normal now.",
 			"choices": [
@@ -508,7 +508,7 @@
 			"id": "people_grandkid_hints",
 			"target": ["child"],
 			"target_age": [25, 45],
-			"when": "age >= 50 and age <= 95",
+			"when": "age >= 50 and age <= 95 and year >= 2005",
 			"cooldown": 6,
 			"text": "{target} asked me to stop dropping hints about grandchildren. I said I've never dropped a hint. I drop boulders.",
 			"choices": [
