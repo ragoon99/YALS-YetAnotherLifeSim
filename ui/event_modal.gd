@@ -126,7 +126,8 @@ func show_event(text: String, labels: Array[String], important := false, age_tag
 ## A person's sheet: initials, name, "Mom · 56" and a closeness bar over the actions, then
 ## "Recent with <name>" (the history) under them and the last action pinned at the bottom.
 ## info: {"name", "first_name", "gender", "role", "closeness", "bar" (closeness bar
-## variation), "history": [{"age", "label", "delta"}], "recent": index into labels or -1}.
+## variation), "history": [{"age", "label", "delta"}], "recent": index into labels or -1,
+## "likes": what they like, once a gift revealed it ("" until then)}.
 func show_person(info: Dictionary, labels: Array[String]) -> void:
 	show_event("", labels)
 	_text.hide()
@@ -141,6 +142,9 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	row.add_child(bar)
 	row.add_child(UiKit.label(TextFormat.line("Closeness %d") % int(info["closeness"]), &"Small"))
 	text.add_child(row)
+	var likes := String(info.get("likes", ""))
+	if not likes.is_empty():
+		text.add_child(_likes_row(likes))
 	var history: Array = info.get("history", [])
 	if not history.is_empty():
 		_show_history(TextFormat.line("Recent with %s") % info.get("first_name", ""), history)
@@ -422,6 +426,25 @@ func _show_history(title: String, history: Array) -> void:
 	card.add_child(rows)
 	_history.add_child(card)
 	_history.show()
+
+
+# "Likes games" under the closeness bar: gift icon in the female tint, the like in bold.
+func _likes_row(likes: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", Palette.px(6))
+	var icon := TextureRect.new()
+	icon.texture = Icons.named("gift")
+	icon.modulate = Palette.tones["female"][1]
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2.ONE * Palette.px(14)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	row.add_child(UiKit.label(TextFormat.line("Likes"), &"Small"))
+	row.add_child(UiKit.label(likes, &"Strong"))
+	return row
 
 
 func _queue_fit() -> void:

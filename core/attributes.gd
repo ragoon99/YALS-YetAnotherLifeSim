@@ -5,6 +5,12 @@ extends RefCounted
 const PHYSICAL: Array[String] = ["strength", "agility", "endurance"]
 const MENTAL: Array[String] = ["logic", "creativity", "perception"]
 
+## Display names, written out so the string extractor finds them.
+const NAMES := {
+	"strength": "Strength", "agility": "Agility", "endurance": "Endurance",
+	"logic": "Logic", "creativity": "Creativity", "perception": "Perception",
+	"charisma": "Charisma", "willpower": "Willpower",
+}
 const POTENTIAL_MIN := 5
 const POTENTIAL_MAX := 100
 const ADULT_AGE := 18
@@ -15,6 +21,11 @@ const ADULT_SHARE := 0.6
 const CHILD_GROWTH_RATE := 0.15
 const MIN_UNMET_FIT_CAP := 25
 const PROGRESS_UNITS := 1000  # attr_progress is stored in thousandths of a point
+
+
+## Translated display name of an attribute ("Charisma").
+static func display_name(key: String) -> String:
+	return TextFormat.line(String(NAMES.get(key, key.capitalize())))
 
 
 static func random_potentials(rng: LifeRng) -> Dictionary:

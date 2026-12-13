@@ -1,8 +1,8 @@
 class_name WorkPage
 extends ScrollContainer
 ## The School/Work tab in two sections. While school leads (school age, or still studying),
-## Education comes first: the dark school card with its actions, then Career: a part-time
-## job's card and Find a job. Once out of school, Career leads with the job card and Find a
+## Education comes first: the dark school card with chips (club, title, teacher) and its
+## actions, then Career: a part-time job's card and Find a job. Once out of school, Career leads with the job card and Find a
 ## job, and Education holds university and grad school applications. Emits
 ## work_action_selected.
 
@@ -20,6 +20,7 @@ const FIND_JOB := "find_job"
 @onready var _figure_value: Label = %FigureValue
 @onready var _meter: VBoxContainer = %Meter
 @onready var _lines: Label = %Lines
+@onready var _chips: HFlowContainer = %Chips
 @onready var _list: GridContainer = %List
 @onready var _primary_rows: VBoxContainer = %PrimaryRows
 @onready var _job_section: Control = %JobSection
@@ -48,6 +49,8 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	var notes: Array = summary.get("notes", summary["lines"])
 	_lines.text = "\n".join(notes)
 	_lines.visible = not notes.is_empty()
+	var chips: Array = summary.get("chips", [])
+	_show_chips(chips)
 	var school := bool(summary.get("school", false))
 	var job_actions: Array[Dictionary] = []
 	var education: Array[Dictionary] = []
@@ -87,6 +90,23 @@ func _show_side_job(job: Dictionary, actions: Array[Dictionary]) -> void:
 	for a in actions:
 		_job_list.add_child(_action_button(a, &"ChoiceButton"))
 	_job_list.visible = not actions.is_empty()
+
+
+# School card chips (club, title, teacher): dark pills with a muted icon, not buttons.
+func _show_chips(chips: Array) -> void:
+	UiKit.clear(_chips)
+	for chip: Dictionary in chips:
+		var pill := Button.new()
+		pill.text = String(chip["text"])
+		pill.theme_type_variation = &"ChipDark"
+		pill.icon = Icons.named(String(chip["icon"]))
+		pill.add_theme_constant_override("icon_max_width", Palette.px(14))
+		pill.add_theme_color_override("icon_normal_color", Palette.DARK_MUTED)
+		pill.custom_minimum_size.y = Palette.px(28)
+		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pill.focus_mode = Control.FOCUS_NONE
+		_chips.add_child(pill)
+	_chips.visible = not chips.is_empty()
 
 
 func _fill_card(actions: Array[Dictionary]) -> void:

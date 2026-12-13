@@ -83,9 +83,9 @@ func test_round_trip_with_assets() -> void:
 
 
 func test_save_and_reload_with_money_plays_out_identically() -> void:
-	var straight := _session(generator.create(57, 2000))
+	var straight := _session(generator.create(58, 2000))
 	_advance(straight, 60)
-	var reloaded := _session(generator.create(57, 2000))
+	var reloaded := _session(generator.create(58, 2000))
 	_advance(reloaded, 35)
 	assert_eq(SaveIO.save(reloaded.state, PATH), OK)
 	reloaded = _session(SaveIO.load_state(PATH))

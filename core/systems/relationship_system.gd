@@ -7,6 +7,7 @@ extends LifeSystem
 const DECAY := {
 	"mother": 1, "father": 1, "grandmother": 1, "grandfather": 1, "sibling": 2, "child": 1,
 	"friend": 3, "partner": 3, "spouse": 2, "affair": 4, "ex": 0,
+	"classmate": 2, "teacher": 1, "rival": 0,
 }
 const SIBLING_BIRTH_CHANCE := 0.12
 const MAX_SIBLINGS := 4

@@ -59,10 +59,13 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	time.register(FameSystem.new())
 	time.register(CrimeSystem.new(crimes))
 	time.register(RelationshipSystem.new(people))
-	time.register(EducationSystem.new(careers))
+	time.register(GiftSystem.new())
+	time.register(EducationSystem.new(careers, people))
 	time.register(CareerSystem.new(careers))
 	time.register(AssetSystem.new(assets))
 	time.register(FinanceSystem.new(assets))
+	# Saves from before school people existed get their class now.
+	School.sync_people(state, people)
 	# Drop pending events removed from the data, or whose target is gone, since the save.
 	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
 
@@ -194,6 +197,7 @@ func do_work_option(option_id: String) -> String:
 	var text := Work.do_option(state, careers, option_id)
 	if not text.is_empty():
 		state.log_entry(text)
+	School.sync_people(state, people)
 	_drop_stale_pending()
 	return text
 

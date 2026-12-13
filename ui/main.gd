@@ -475,6 +475,7 @@ func _open_person(person_id: int) -> void:
 		"bar": PeoplePage.closeness_bar(r.closeness),
 		"history": history,
 		"recent": recent,
+		"likes": GameManager.likes_name(r) if r.likes_known else "",
 	}
 	_life.show_person(info, _labels_plus(TextFormat.line("Close")))
 

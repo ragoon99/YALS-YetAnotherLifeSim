@@ -1,0 +1,168 @@
+{
+	"events": [
+		{
+			"id": "club_drama_lead", "when": "in_school() and club() == 'drama'", "cooldown": 3,
+			"text": "Auditions for the school play. The lead role has a sword fight and a death scene.",
+			"choices": [
+				{"label": "Go for the lead", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "I got the lead. I died beautifully, twice, because of an encore.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "charisma", "amount": 3}]},
+					"fail": {"text": "I got cast as Tree #3. I was the best tree. Nobody noticed.", "effects": [{"stat": "happiness", "add": -2}, {"xp": "creativity", "amount": 1}]}},
+				{"label": "Work backstage", "text": "I ran the lights. Without me, the drama is just people in the dark.", "effects": [{"xp": "creativity", "amount": 2}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "club_sports_final", "when": "in_school() and club() == 'sports'", "cooldown": 3,
+			"text": "Championship game. Last minute. The ball is coming to me.",
+			"choices": [
+				{"label": "Take the shot", "check": {"attr": "agility", "dc": 45},
+					"success": {"text": "I scored the winning point. They carried me on their shoulders and nearly dropped me.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "strength", "amount": 2}]},
+					"fail": {"text": "I missed. By a lot. The ball is still traveling.", "effects": [{"stat": "happiness", "add": -4}, {"xp": "willpower", "amount": 2}]}},
+				{"label": "Pass it", "text": "I passed. We lost, but nobody can blame me specifically.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "club_band_gig", "when": "in_school() and club() == 'band'", "cooldown": 3,
+			"text": "The school band got a gig at the spring fair. I have a solo.",
+			"choices": [
+				{"label": "Rock the solo", "check": {"attr": "creativity", "dc": 40},
+					"success": {"text": "My solo got a standing ovation from at least four parents.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "creativity", "amount": 3}]},
+					"fail": {"text": "I played the solo in the wrong key. The band followed me. Bold choice, we agreed.", "effects": [{"stat": "happiness", "add": -2}, {"xp": "creativity", "amount": 1}]}},
+				{"label": "Fake a sore throat", "text": "I play the trumpet. Nobody questioned the sore throat.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "club_debate_final", "when": "in_school() and club() == 'debate'", "cooldown": 3,
+			"text": "Debate finals. The topic: 'Homework should be banned.' I'm arguing against it.",
+			"choices": [
+				{"label": "Argue like a lawyer", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I won the debate. My classmates will never forgive me.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 2}, {"xp": "logic", "amount": 2}]},
+					"fail": {"text": "I accidentally convinced myself homework should be banned. We lost.", "effects": [{"stat": "happiness", "add": -2}, {"xp": "logic", "amount": 1}]}}
+			]
+		},
+		{
+			"id": "club_chess_tournament", "when": "in_school() and club() == 'chess'", "cooldown": 3,
+			"text": "Regional chess tournament. My opponent is nine and has a coach.",
+			"choices": [
+				{"label": "Play carefully", "check": {"attr": "logic", "dc": 45},
+					"success": {"text": "I won in 40 moves. The nine-year-old shook my hand like a CEO.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "logic", "amount": 3}]},
+					"fail": {"text": "I lost in 11 moves. The nine-year-old said 'good game' with pity.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "logic", "amount": 1}]}},
+				{"label": "Play wildly", "chance": 0.3,
+					"success": {"text": "I sacrificed my queen on move two. It confused everyone, including me. I won.", "effects": [{"stat": "happiness", "add": 7}, {"xp": "creativity", "amount": 2}]},
+					"fail": {"text": "I sacrificed my queen on move two. It was exactly as bad as it sounds.", "effects": [{"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "club_greek_hazing", "when": "in_school() and club() == 'greek'", "once": true,
+			"text": "My fraternity or sorority wants me to do something 'traditional' involving a goat.",
+			"choices": [
+				{"label": "Go along with it", "chance": 0.6,
+					"success": {"text": "The goat and I bonded. I am now a full member. The goat is too.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "charisma", "amount": 2}]},
+					"fail": {"text": "The goat won. I have a mild concussion and a lifelong respect for goats.", "effects": [{"stat": "health", "add": -8}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Refuse", "text": "I refused. They respected it, eventually, after a long silence.", "effects": [{"xp": "willpower", "amount": 3}]}
+			]
+		},
+		{
+			"id": "club_lab_paper", "when": "in_school() and club() == 'lab'", "cooldown": 4,
+			"text": "My lab's experiment worked. Possibly by accident. The professor wants to publish.",
+			"choices": [
+				{"label": "Ask to be an author", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "My name is on a real paper. Fourth author, but my mom framed it.", "effects": [{"grades": 5}, {"stat": "happiness", "add": 5}, {"xp": "logic", "amount": 2}]},
+					"fail": {"text": "I got a thank-you in the footnotes. Next to the coffee machine.", "effects": [{"stat": "happiness", "add": -2}]}},
+				{"label": "Stay humble", "text": "I said nothing. The professor said I'd 'go far'. Then forgot my name.", "effects": [{"grades": 2}]}
+			]
+		},
+		{
+			"id": "classmate_party", "target": ["classmate"], "when": "in_school() and age >= 13", "cooldown": 3,
+			"text": "{target} invited me to a party. Their parents are 'out of town'.",
+			"choices": [
+				{"label": "Go", "chance": 0.75,
+					"success": {"text": "Best party ever. {target} and I are basically legends now.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "The parents came home early. I hid in a closet for two hours. With a coat rack.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Stay home and study", "text": "I studied. I heard it was the best party of the year. Great.", "effects": [{"grades": 2}, {"closeness": -3}]}
+			]
+		},
+		{
+			"id": "classmate_crush", "target": ["classmate"], "target_age": [13, 30], "when": "in_school() and age >= 13 and not has_relation('partner') and not has_relation('spouse')", "cooldown": 4,
+			"text": "{target} passed me a note. It says 'do you like me? yes / no / maybe'.",
+			"choices": [
+				{"label": "Check yes", "text": "I checked yes. {target} and I are dating. The note is now a historical document.", "effects": [{"set_kind": "partner"}, {"closeness": 15}, {"stat": "happiness", "add": 8}]},
+				{"label": "Check maybe", "text": "I checked maybe. {target} is still decoding it.", "effects": [{"closeness": 2}]},
+				{"label": "Check no, kindly", "text": "I checked no and drew a small heart so it wasn't so harsh. It was still harsh.", "effects": [{"closeness": -8}]}
+			]
+		},
+		{
+			"id": "classmate_group_project", "target": ["classmate"], "when": "in_school()", "cooldown": 3,
+			"text": "Group project with {target}. They have done nothing. The deadline is tomorrow.",
+			"choices": [
+				{"label": "Do it all myself", "text": "I did everything. {target} presented it. We got an A. I'm fine.", "effects": [{"grades": 3}, {"stat": "happiness", "add": -3}, {"closeness": 2}]},
+				{"label": "Tell the teacher", "text": "I told the teacher. {target} got a zero. They will remember this.", "effects": [{"grades": 2}, {"closeness": -15}]},
+				{"label": "Make them help", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "I got {target} working. Turns out they're great at glue.", "effects": [{"grades": 3}, {"closeness": 6}]},
+					"fail": {"text": "{target} 'helped'. We got a C. The glue is still drying.", "effects": [{"grades": -2}, {"closeness": -4}]}}
+			]
+		},
+		{
+			"id": "classmate_bully", "target": ["classmate"], "when": "in_school() and age <= 16", "cooldown": 4,
+			"text": "{target} keeps taking my lunch. Today it was my good sandwich.",
+			"choices": [
+				{"label": "Fight back", "check": {"attr": "strength", "dc": 40},
+					"success": {"text": "I got my sandwich back. {target} now gives me a wide berth.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "willpower", "amount": 2}]},
+					"fail": {"text": "I lost the sandwich and the fight. {target} is my nemesis now.", "effects": [{"set_kind": "rival"}, {"stat": "happiness", "add": -4}, {"stat": "health", "add": -3}]}},
+				{"label": "Tell a teacher", "text": "I told a teacher. {target} got detention and a grudge.", "effects": [{"set_kind": "rival"}, {"stat": "happiness", "add": 1}]},
+				{"label": "Pack a decoy lunch", "text": "I packed a decoy sandwich with extra mustard. A lot of extra mustard.", "effects": [{"stat": "happiness", "add": 3}, {"xp": "creativity", "amount": 2}, {"closeness": -5}]}
+			]
+		},
+		{
+			"id": "rival_showdown", "target": ["rival"], "when": "in_school()", "cooldown": 2,
+			"text": "{target} challenged me in front of the whole class. Everyone's watching.",
+			"choices": [
+				{"label": "Accept the challenge", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "I beat {target} fair and square. They nodded. Respect, maybe.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "{target} won. They will mention it at our reunion. I just know it.", "effects": [{"stat": "happiness", "add": -5}]}},
+				{"label": "Walk away", "text": "I walked away. It looked mature. It felt terrible.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "teacher_favorite", "target": ["teacher"], "when": "in_school() and grades() >= 60", "cooldown": 3,
+			"text": "{target} asked me to stay after class. 'You have real potential,' they said.",
+			"choices": [
+				{"label": "Ask for advice", "text": "{target} gave me a reading list and a speech. I'll read one of them.", "effects": [{"closeness": 8}, {"xp": "logic", "amount": 2}]},
+				{"label": "Ask for a recommendation", "check": {"closeness": true, "dc": 55},
+					"success": {"text": "{target} wrote me a glowing recommendation. It used the word 'luminous'.", "effects": [{"closeness": 5}, {"grades": 4}]},
+					"fail": {"text": "{target} said 'let's see how the year goes'. Ominous.", "effects": [{"closeness": -2}]}}
+			]
+		},
+		{
+			"id": "teacher_bad_day", "target": ["teacher"], "when": "in_school()", "cooldown": 4,
+			"text": "{target} is having a terrible day. They just cried a little at the whiteboard.",
+			"choices": [
+				{"label": "Bring them a coffee", "text": "I brought {target} a coffee. They looked at me like I'd saved their life.", "effects": [{"closeness": 12}, {"money": -5}]},
+				{"label": "Use the chaos", "chance": 0.5,
+					"success": {"text": "I swapped my test with a better one in the chaos. Sorry, {target}.", "effects": [{"grades": 4}]},
+					"fail": {"text": "{target} saw me. Their bad day just got a villain.", "effects": [{"closeness": -20}, {"grades": -3}]}}
+			]
+		},
+		{
+			"id": "school_prom", "when": "school_stage() == 'secondary' and age >= 16", "once": true,
+			"text": "Prom night. The gym has been transformed into 'Under the Sea'. It smells like gym.",
+			"choices": [
+				{"label": "Go with my date", "check": {"attr": "charisma", "dc": 30},
+					"success": {"text": "We danced all night. I was crowned prom royalty. The crown is plastic and I'll keep it forever.", "effects": [{"stat": "happiness", "add": 10}, {"flag": "prom_royalty"}]},
+					"fail": {"text": "My date and I danced to one song, then my date danced with everyone else.", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "Go with friends", "text": "We danced badly together and ate all the pretzels. Perfect night.", "effects": [{"stat": "happiness", "add": 7}]},
+				{"label": "Skip it", "text": "I stayed home and watched a movie about prom. Much cheaper.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "school_president_scandal", "when": "class_president()", "once": true,
+			"text": "As class president, I promised a pizza day. The budget covers one pizza.",
+			"choices": [
+				{"label": "Cut it into 400 slices", "text": "Everyone got a crumb. They called it the Crumb Day Massacre.", "effects": [{"stat": "happiness", "add": -2}, {"xp": "creativity", "amount": 2}]},
+				{"label": "Pay for it myself", "text": "I paid for pizza for the entire school. Democracy is expensive.", "effects": [{"money": -200}, {"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 2}]},
+				{"label": "Blame the vice president", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "The vice president took the fall. Politics is easy.", "effects": [{"stat": "happiness", "add": 3}]},
+					"fail": {"text": "Nobody believed me. My approval rating is now 'lunch-lady level'.", "effects": [{"stat": "happiness", "add": -4}]}}
+			]
+		}
+	]
+}

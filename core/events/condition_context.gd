@@ -51,6 +51,15 @@ func school_stage() -> String:
 	return _state.education.stage
 
 
+## The school club the player is in ("drama", "sports"...), "" if none.
+func club() -> String:
+	return _state.education.club
+
+
+func class_president() -> bool:
+	return _state.education.title == "class_president"
+
+
 func grades() -> int:
 	return _state.education.grades
 

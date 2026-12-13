@@ -61,9 +61,10 @@ func test_primary_school_actions() -> void:
 func test_secondary_school_actions_by_age() -> void:
 	state.education.stage = "secondary"
 	state.player.age = 15
-	assert_eq(_action_ids(), ["study", "skip_class", "find_job"])
+	assert_eq(_action_ids(), ["study", "skip_class", "cheat", "run_president", "find_job"])
 	state.player.age = 16
-	assert_eq(_action_ids(), ["study", "skip_class", "drop_out", "find_job"])
+	assert_eq(_action_ids(),
+			["study", "skip_class", "cheat", "run_president", "drop_out", "find_job"])
 
 
 func test_study_once_per_year() -> void:

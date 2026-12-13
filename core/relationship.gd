@@ -7,10 +7,12 @@ const ROMANTIC: Array[String] = ["partner", "spouse", "affair"]
 const HISTORY_SIZE := 5
 const NOT_DEAD := -1
 const UNKNOWN_DEATH := -2
+## player_gift_age before the player's first gift.
+const NEVER := -100
 
 var person: LifeCharacter
 # mother, father, grandmother, grandfather, sibling, child, friend, partner, spouse,
-# affair, ex
+# affair, ex, classmate, teacher, rival
 var kind: String = ""
 var closeness: int = 50
 var met_age: int = 0  # player's age when they met
@@ -20,6 +22,15 @@ var died_at: int = NOT_DEAD
 ## Newest first: [{"age": player age, "id": interaction id, "label": its untranslated label,
 ## "delta": closeness change}].
 var history: Array[Dictionary] = []
+## Gifts: what this person likes (gifts.json like id), whether the player found out,
+## the player's age at their last gift to this person, and the last item they gave the player
+## (untranslated; "" after a cash gift).
+var likes: String = ""
+var likes_known: bool = false
+var player_gift_age: int = NEVER
+var last_gift: String = ""
+## Set once the player's inheritance from this person (if any) was paid.
+var estate_settled: bool = false
 
 
 static func create(p: LifeCharacter, relation_kind: String, start_closeness: int,
@@ -74,6 +85,11 @@ func to_dict() -> Dictionary:
 		"interactions_this_year": interactions_this_year,
 		"died_at": died_at,
 		"history": history,
+		"likes": likes,
+		"likes_known": likes_known,
+		"player_gift_age": player_gift_age,
+		"last_gift": last_gift,
+		"estate_settled": estate_settled,
 	}
 
 
@@ -94,6 +110,13 @@ static func from_dict(d: Dictionary) -> Relationship:
 			"label": String(h.get("label", "")),
 			"delta": int(h.get("delta", 0)),
 		})
+	# Gift fields were added without a save version bump. People already dead in older
+	# saves count as settled, so loading doesn't pay old inheritances.
+	r.likes = String(d.get("likes", ""))
+	r.likes_known = bool(d.get("likes_known", false))
+	r.player_gift_age = int(d.get("player_gift_age", NEVER))
+	r.last_gift = String(d.get("last_gift", ""))
+	r.estate_settled = bool(d.get("estate_settled", not r.person.alive))
 	return r
 
 
@@ -120,4 +143,10 @@ func _title_source() -> String:
 			return "Secret lover"
 		"ex":
 			return "Ex"
+		"classmate":
+			return "Classmate"
+		"teacher":
+			return "Teacher"
+		"rival":
+			return "Rival"
 	return "Friend"

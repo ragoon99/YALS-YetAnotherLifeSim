@@ -57,6 +57,18 @@ func perform(state: GameState, people: People, r: Relationship,
 		var text := Family.try_for_baby(state, people, r)
 		state.log_entry(text)
 		result = {"text": text, "success": true, "rolled": false}
+	elif i.get("special", "") == "gift" and state.gift_data != null and state.gift_data.is_ready():
+		var text := state.gift_data.give(state, r, int(i.get("tier", 1)), closeness_scale(r))
+		result = {"text": text, "success": true, "rolled": false}
+	elif i.get("special", "") == "gift":
+		# No gift catalog (tests without data): pay and gain the tier's base closeness.
+		var tier := int(i.get("tier", 1))
+		state.player.money -= Gifts.cost(state, tier)
+		r.add_closeness(roundi(Gifts.GIVE_CLOSENESS[tier] * closeness_scale(r)))
+		r.player_gift_age = state.player.age
+		var text := TextFormat.format(state, "I gave {target} a gift.", r)
+		state.log_entry(text)
+		result = {"text": text, "success": true, "rolled": false}
 	else:
 		result = EventEngine.resolve_choice(state, i, r, closeness_scale(r))
 	state.remember_interaction(r, interaction_id, i["label"], r.closeness - before)

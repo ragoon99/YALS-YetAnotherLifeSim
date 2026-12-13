@@ -15,6 +15,7 @@ extends SceneTree
 ## Health: everyone treats what they know about and can afford, some work out (_health_turn).
 ## Leisure: some lives keep pets, most practice one or two hobbies (_leisure_turn).
 ## Fame: SOCIAL_SHARE of lives post on social media every year (_fame_turn).
+## Gifts: birthday gifts and inheritances run unless --no-gifts (for a baseline).
 
 const MAX_AGE := 130
 ## Lives after which the profile run reports the PP earned so far.
@@ -47,6 +48,10 @@ func _init() -> void:
 	pets.load_file("res://data/pets.json")
 	var hobbies := Hobbies.new()
 	hobbies.load_file("res://data/hobbies.json")
+	var school := School.new()
+	school.load_file("res://data/school.json")
+	var gifts := Gifts.new()
+	gifts.load_file("res://data/gifts.json")
 	var social := Social.new()
 	social.load_file("res://data/platforms.json")
 	var ribbons := Ribbons.new()
@@ -152,6 +157,8 @@ func _init() -> void:
 		else:
 			state = generator.create(base_seed + i, 2000, life_options)
 		var birth_country := state.country
+		state.gift_data = null if args.has("no-gifts") else gifts
+		state.school_data = school
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
 				assets, generator.countries, crimes, ailments, pets, hobbies,
 				social)
@@ -663,6 +670,14 @@ func _work_turn(session: LifeSession) -> void:
 	var actions := session.work_actions().map(func(a: Dictionary) -> String: return a["id"])
 	if "study" in actions and rng.chance(0.5):
 		session.do_work_option("study")
+	if "clubs" in actions and state.education.club.is_empty() and rng.chance(0.4):
+		var clubs := session.work_options("clubs")
+		if not clubs.is_empty():
+			session.do_work_option(rng.pick(clubs)["id"])
+	if "cheat" in actions and rng.chance(0.1):
+		session.do_work_option("cheat")
+	if "run_president" in actions and rng.chance(0.15):
+		session.do_work_option("run_president")
 	if "university" in actions and state.player.age < 30 and rng.chance(0.7):
 		var majors := session.work_options("university")
 		if not majors.is_empty():

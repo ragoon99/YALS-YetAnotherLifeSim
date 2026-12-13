@@ -1,0 +1,40 @@
+{
+	"events": [
+		{
+			"id": "gift_reaction_generous",
+			"manual": true,
+			"target": ["mother", "father", "grandmother", "grandfather", "spouse", "partner", "affair", "sibling", "child", "friend"],
+			"text": "{target} gave me {target_gift} for my birthday. It's a lot. They're watching my face.",
+			"choices": [
+				{"label": "Gush shamelessly", "text": "I hugged {target} and said it was the best gift I'd ever had. It might be true.",
+					"effects": [{"closeness": 8}, {"stat": "happiness", "add": 3}]},
+				{"label": "Say it's too much", "check": {"closeness": true, "dc": 50},
+					"success": {"text": "{target} said I was worth it. I pretended to have something in my eye.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "{target} looked hurt and asked if I wanted the receipt. I did not, but now it's weird.", "effects": [{"closeness": -4}]}},
+				{"label": "Quietly sell it", "chance": 0.7,
+					"success": {"text": "I sold it online. {target} will never know. Probably.", "effects": [{"money": [150, 500]}, {"stat": "happiness", "add": 1}]},
+					"fail": {"text": "{target} saw the listing. With my photo. In my kitchen.", "effects": [{"money": [150, 500]}, {"closeness": -20}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Regift it next year", "chance": 0.8,
+					"success": {"text": "I put it in the regift closet. It joins a candle and a fondue set.", "effects": [{"closeness": 2}]},
+					"fail": {"text": "I regifted it to {target}'s cousin. Families talk.", "effects": [{"closeness": -12}]}}
+			]
+		},
+		{
+			"id": "gift_reaction_snub",
+			"manual": true,
+			"target": ["mother", "father", "grandmother", "grandfather", "spouse", "partner", "affair", "sibling", "child", "friend"],
+			"text": "For my birthday, {target} gave me {target_gift}. I think it was a message.",
+			"choices": [
+				{"label": "Confront them", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "{target} and I finally talked it out. It was awful. Then it was better.", "effects": [{"closeness": 15}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "I asked {target} what the gift meant. They said 'nothing' in a way that meant everything.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Thank them sweetly", "text": "I sent {target} a warm thank-you card. Kill them with kindness, as they say.",
+					"effects": [{"closeness": 6}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Return the favor", "text": "Next birthday, {target} is getting a book called 'Why Gifts Hurt'.",
+					"effects": [{"closeness": -6}, {"stat": "happiness", "add": 3}]},
+				{"label": "Laugh it off", "text": "I put it on the mantel as a trophy. Visitors ask. I tell them.",
+					"effects": [{"stat": "happiness", "add": 2}]}
+			]
+		}
+	]
+}

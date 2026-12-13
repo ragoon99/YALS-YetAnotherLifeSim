@@ -26,6 +26,8 @@ var _social := Social.new()
 var _quiz := Quiz.new()
 var _dating := Dating.new()
 var _heist := Heist.new()
+var _gifts := Gifts.new()
+var _school := School.new()
 # The end-of-life milestone check runs once per life.
 var _final_check_done := false
 var _save_failing := false
@@ -46,6 +48,8 @@ func _ready() -> void:
 	_quiz.load_file("res://data/quiz.json")
 	_dating.load_file("res://data/dating.json")
 	_heist.load_file("res://data/heist.json")
+	_gifts.load_file("res://data/gifts.json")
+	_school.load_file("res://data/school.json")
 
 
 func has_save() -> bool:
@@ -73,6 +77,11 @@ func save_preview() -> Dictionary:
 
 func countries() -> Countries:
 	return _generator.countries
+
+
+## Translated name of what this person likes ("games").
+func likes_name(r: Relationship) -> String:
+	return _gifts.like_name(r.likes)
 
 
 ## Starts a new life. seed_value < 0 picks a random seed. options may hold "country" and
@@ -198,6 +207,8 @@ func _make_session(state: GameState) -> LifeSession:
 	state.quiz_data = _quiz
 	state.dating_data = _dating
 	state.heist_data = _heist
+	state.gift_data = _gifts
+	state.school_data = _school
 	return LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets,
 			_generator.countries, _crimes, _ailments,
 			_pets, _hobbies, _social)

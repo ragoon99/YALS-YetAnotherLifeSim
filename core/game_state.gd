@@ -74,6 +74,10 @@ var pet_data: Pets = null
 var hobby_data: Hobbies = null
 ## Social media platforms and post styles. Runtime only, not saved.
 var social_data: Social = null
+## School clubs. Runtime only, not saved.
+var school_data: School = null
+## Gift items, likes and givers. Runtime only, not saved.
+var gift_data: Gifts = null
 ## Exam quiz questions. Runtime only, not saved.
 var quiz_data: Quiz = null
 ## Dating chat personalities and lines. Runtime only, not saved.

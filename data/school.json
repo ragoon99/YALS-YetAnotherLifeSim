@@ -1,0 +1,18 @@
+{
+	"clubs": [
+		{"id": "drama", "name": "Drama club", "min_age": 8, "stages": ["primary", "secondary", "university"],
+			"attrs": {"creativity": 2, "charisma": 1}},
+		{"id": "sports", "name": "Sports team", "min_age": 8, "stages": ["primary", "secondary", "university"],
+			"attrs": {"strength": 2, "endurance": 1}},
+		{"id": "band", "name": "School band", "min_age": 8, "stages": ["primary", "secondary"],
+			"attrs": {"creativity": 2}},
+		{"id": "debate", "name": "Debate team", "min_age": 12, "stages": ["secondary", "university"],
+			"attrs": {"logic": 1, "charisma": 2}},
+		{"id": "chess", "name": "Chess club", "min_age": 8, "stages": ["primary", "secondary", "university"],
+			"attrs": {"logic": 2, "perception": 1}},
+		{"id": "greek", "name": "Fraternity or sorority", "min_age": 18, "stages": ["university"],
+			"attrs": {"charisma": 2}},
+		{"id": "lab", "name": "Research lab", "min_age": 18, "stages": ["university", "grad_school"],
+			"attrs": {"logic": 2, "perception": 1}}
+	]
+}

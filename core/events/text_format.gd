@@ -14,7 +14,8 @@ static var _amount_regex: RegEx = null
 
 
 ## Fills {first_name}, {name}, {age}, {year}, and with a target: {target}, {target_title},
-## {target_name}, {target_age}. With career data loaded: {job_title}, {career}, {major}
+## {target_name}, {target_age}, {target_gift} (their last gift to the player).
+## With career data loaded: {job_title}, {career}, {major}
 ## ("" when not applicable) and {top_careers} (the 3 best-fit careers).
 ## With asset data loaded: {home} (home name) and {car} (best car name), "" when none.
 ## Asset names start lowercase there, since event text uses them mid-sentence ("the {car}").
@@ -34,6 +35,7 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 		vars["target_title"] = target.title().to_lower()
 		vars["target_name"] = target.person.full_name()
 		vars["target_age"] = target.person.age
+		vars["target_gift"] = line(target.last_gift) if not target.last_gift.is_empty() else ""
 	_note(text)
 	var translated := TranslationServer.translate(text)
 	if state.careers != null:

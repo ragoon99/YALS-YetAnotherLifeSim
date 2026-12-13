@@ -15,6 +15,13 @@ var program: String = ""  # grad program id while in grad school
 var years_in_stage: int = 0
 var degrees: Array[String] = []
 var studied_this_year: bool = false
+## School life (see School): club id, school title won ("class_president"), once-a-year
+## actions, and the stage the current classmates and teacher belong to.
+var club: String = ""
+var title: String = ""
+var cheated_this_year: bool = false
+var ran_this_year: bool = false
+var people_stage: String = ""
 
 
 func in_school() -> bool:
@@ -39,6 +46,11 @@ func to_dict() -> Dictionary:
 		"years_in_stage": years_in_stage,
 		"degrees": degrees.duplicate(),
 		"studied_this_year": studied_this_year,
+		"club": club,
+		"title": title,
+		"cheated_this_year": cheated_this_year,
+		"ran_this_year": ran_this_year,
+		"people_stage": people_stage,
 	}
 
 
@@ -53,4 +65,10 @@ static func from_dict(d: Dictionary) -> Education:
 	for id: Variant in saved_degrees:
 		e.degrees.append(String(id))
 	e.studied_this_year = bool(d.get("studied_this_year", false))
+	# School life fields were added without a save version bump.
+	e.club = String(d.get("club", ""))
+	e.title = String(d.get("title", ""))
+	e.cheated_this_year = bool(d.get("cheated_this_year", false))
+	e.ran_this_year = bool(d.get("ran_this_year", false))
+	e.people_stage = String(d.get("people_stage", ""))
 	return e

@@ -48,7 +48,7 @@ const PRISON_KINDS: PackedStringArray = ["behavior", "prison_time", "gang"]
 const PET_KINDS: PackedStringArray = ["pet_bond", "pet_health", "lose_pet"]
 const RELATION_KINDS: PackedStringArray = [
 	"mother", "father", "grandmother", "grandfather", "sibling", "child",
-	"friend", "partner", "spouse", "affair", "ex",
+	"friend", "partner", "spouse", "affair", "ex", "classmate", "teacher", "rival",
 ]
 
 
@@ -105,7 +105,10 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 		"closeness":
 			target.add_closeness(roundi(int(effect["closeness"]) * closeness_scale))
 		"set_kind":
-			target.kind = effect["set_kind"]
+			if effect["set_kind"] == "rival":
+				School.make_rival(state, target)
+			else:
+				target.kind = effect["set_kind"]
 		"divorce":
 			Family.divorce(state, target)
 		"target_dies":

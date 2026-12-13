@@ -45,6 +45,7 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 		card["kicker"] = TextFormat.line("Year %d") % (e.years_in_stage + 1)
 		card["meter_label"] = TextFormat.line("Grades")
 		card["meter"] = e.grades
+		card["chips"] = _school_chips(state)
 	if job != null:
 		var job_title := TextFormat.line("%s at level %d") % [careers.title(job), job.level]
 		if title.is_empty():
@@ -123,6 +124,13 @@ static func actions(state: GameState, careers: Careers) -> Array[Dictionary]:
 		if not e.studied_this_year:
 			out.append({"id": "study", "label": TextFormat.line("Study harder")})
 		out.append({"id": "skip_class", "label": TextFormat.line("Skip class")})
+		var school := state.school_data
+		if school != null and (not school.open_clubs(state).is_empty() or not e.club.is_empty()):
+			out.append({"id": "clubs", "label": TextFormat.line("Clubs")})
+		if School.can_cheat(state):
+			out.append({"id": "cheat", "label": TextFormat.line("Cheat on a test")})
+		if School.can_run(state):
+			out.append({"id": "run_president", "label": TextFormat.line("Run for president")})
 		var can_drop_out := e.stage in ["university", "grad_school"] \
 				or (e.stage == "secondary" and age >= DROP_OUT_AGE)
 		if can_drop_out:
@@ -152,6 +160,20 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 					"label": TextFormat.line("Take a practice exam (play)")})
 		"skip_class":
 			out.append({"id": "skip_class", "label": TextFormat.line("Ditch class")})
+		"clubs":
+			var school := state.school_data
+			if school != null:
+				for club in school.open_clubs(state):
+					var id := String(club["id"])
+					out.append({"id": "club:" + id, "label": TextFormat.line("%s · trains %s")
+							% [school.club_name(id), school.trains(id)]})
+				if not state.education.club.is_empty():
+					out.append({"id": "leave_club", "label": TextFormat.line("Leave the %s")
+							% school.club_name(state.education.club).to_lower()})
+		"cheat":
+			out.append({"id": "cheat", "label": TextFormat.line("Write the answers on my arm")})
+		"run_president":
+			out.append({"id": "run_president", "label": TextFormat.line("Give a campaign speech")})
 		"drop_out":
 			out.append({"id": "drop_out", "label": TextFormat.line("Walk out for good")})
 		"university":
@@ -209,6 +231,18 @@ static func prompt(state: GameState, careers: Careers, action_id: String) -> Str
 			) % state.education.grades
 		"skip_class":
 			return TextFormat.line("The sun is out and the teacher is boring.")
+		"clubs":
+			var club := state.education.club
+			if club.is_empty() or state.school_data == null:
+				return TextFormat.line("Every club meets after school. Pick one and get a T-shirt.")
+			return TextFormat.line("I'm in the %s. Switching means a new T-shirt.") \
+					% state.school_data.club_name(club).to_lower()
+		"cheat":
+			return TextFormat.line("Big test tomorrow. My odds of not getting caught: about %d%%.") \
+					% roundi(100.0 * School.cheat_chance(state))
+		"run_president":
+			return TextFormat.line("The election is next week. My odds: about %d%%.") \
+					% roundi(100.0 * School.president_chance(state))
 		"drop_out":
 			return TextFormat.line(
 					"Leave school for good? Some billionaires did. " +
@@ -259,8 +293,11 @@ static func do_option(state: GameState, careers: Careers, option_id: String) -> 
 		return _apply_grad_school(state, careers, option_id.trim_prefix("grad:"))
 	if option_id.begins_with("job:"):
 		return _apply_job(state, careers, option_id.trim_prefix("job:"))
+	if option_id.begins_with("club:") and state.school_data != null and state.education.in_school():
+		return state.school_data.join(state, option_id.trim_prefix("club:"))
 	var needs_job := option_id in ["work_hard", "quit", "retire"]
-	var needs_school := option_id in ["study", "skip_class", "drop_out"]
+	var needs_school := option_id in ["study", "skip_class", "drop_out", "leave_club", "cheat",
+			"run_president"]
 	if (needs_job and state.job == null) or (needs_school and not state.education.in_school()):
 		push_error("Work: %s isn't available now" % option_id)
 		return ""
@@ -271,6 +308,12 @@ static func do_option(state: GameState, careers: Careers, option_id: String) -> 
 			return _skip_class(state)
 		"drop_out":
 			return _drop_out(state)
+		"leave_club":
+			return state.school_data.leave(state) if state.school_data != null else ""
+		"cheat":
+			return School.cheat(state)
+		"run_president":
+			return School.run_for_president(state)
 		"work_hard":
 			return _work_hard(state)
 		"quit":
@@ -450,3 +493,19 @@ static func _retire(state: GameState) -> String:
 			"I retired with a pension of %s a year. " +
 			"Time for golf, or at least for complaining about golf."
 	) % TextFormat.money(state.pension)
+
+
+# Chips on the school card: [{"icon", "text"}] for the club, a title and the teacher.
+static func _school_chips(state: GameState) -> Array[Dictionary]:
+	var e := state.education
+	var chips: Array[Dictionary] = []
+	if not e.club.is_empty() and state.school_data != null:
+		chips.append({"icon": "hobbies", "text": state.school_data.club_name(e.club)})
+	if not e.title.is_empty():
+		chips.append({"icon": "star", "text": School.title_name(e.title)})
+	var teacher := School.teacher_of(state)
+	if teacher != null:
+		var p := teacher.person
+		var name := TextFormat.line("Ms. %s") if p.gender == "female" else TextFormat.line("Mr. %s")
+		chips.append({"icon": "people", "text": "%s · %d" % [name % p.last_name, teacher.closeness]})
+	return chips

@@ -13,6 +13,7 @@ const SECTIONS := {
 	"Love life": ["spouse", "partner", "affair"],
 	"Family": ["mother", "father", "grandmother", "grandfather", "sibling"],
 	"Children": ["child"],
+	"School": ["teacher", "classmate", "rival"],
 	"Friends": ["friend"],
 	"Exes": ["ex"],
 }
@@ -104,7 +105,7 @@ func _add_section(title: String, people: Array[Relationship], recent := false) -
 	if title == MEMORY and not _memory_all:
 		shown = people.slice(0, MEMORY_SHOWN)
 	for r in shown:
-		_add_row(r, _recent_note(r) if recent else "")
+		_add_row(r, _recent_note(r) if recent else _rival_note(r))
 	if title == MEMORY and people.size() > MEMORY_SHOWN:
 		var more := Button.new()
 		more.text = TextFormat.line("Show fewer") if _memory_all \
@@ -167,6 +168,13 @@ func _recent_note(r: Relationship) -> String:
 			else TextFormat.line("last year") if years == 1 \
 			else TextFormat.line("%d years ago") % years
 	return "%s · %s" % [TextFormat.format(_state, String(last["label"])), when]
+
+
+# "Rival since age 14" under a rival.
+func _rival_note(r: Relationship) -> String:
+	if r.kind != "rival" or not r.person.flags.has("rival_since"):
+		return ""
+	return TextFormat.line("Rival since age %d") % int(r.person.flags["rival_since"])
 
 
 # One card button per person: gender-tinted initials tile, then name, gender icon and role

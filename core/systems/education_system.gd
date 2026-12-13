@@ -20,28 +20,37 @@ const GRADE_NOISE := 5
 const YEARLY_STUDY_XP := 2.0
 
 var careers: Careers
+## Makes classmates and teachers (see School). Null in tests that don't need them.
+var people: People
 
 
-func _init(career_data: Careers) -> void:
+func _init(career_data: Careers, people_factory: People = null) -> void:
 	careers = career_data
+	people = people_factory
 
 
 func on_year(state: GameState) -> void:
 	var e := state.education
+	if state.school_data != null:
+		state.school_data.on_year(state)
 	if e.in_school():
 		_finish_school_year(state)
 	elif state.player.age == PRIMARY_AGE and e.degrees.is_empty():
 		e.stage = "primary"
 		e.years_in_stage = 0
 		state.log_entry(TextFormat.line("I started primary school. Nap time is over."))
+	if people != null:
+		School.sync_people(state, people)
 
 
-## Where grades head this year: 0.6 * Smarts + 0.4 * Logic, plus a bonus for studying.
+## Where grades head this year: 0.6 * Smarts + 0.4 * Logic, plus bonuses for studying and
+## for a teacher who likes the player (or minus one who doesn't).
 static func grade_target(state: GameState) -> int:
 	var p := state.player
 	var target := 0.6 * p.get_stat("smarts") + 0.4 * p.get_attr("logic")
 	var bonus := Bonuses.whole(state.bonuses, "grades")
-	return roundi(target) + bonus + (STUDY_BONUS if state.education.studied_this_year else 0)
+	return roundi(target) + bonus + School.teacher_bonus(state) \
+			+ (STUDY_BONUS if state.education.studied_this_year else 0)
 
 
 static func next_grades(state: GameState) -> int:

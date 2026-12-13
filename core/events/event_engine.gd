@@ -13,6 +13,7 @@ extends RefCounted
 ##   or "chance": 0.3, and "success" / "fail" outcomes, each {"text"?, "effects"?}.
 ## Events without choices apply their effects at once and log their text.
 ## "prison": true events fire only in prison; the rest only outside it.
+## "manual": true events never roll; a system queues them (e.g. GiftSystem).
 
 const DEFAULT_WEIGHT := 10.0
 const DEFAULT_COOLDOWN := 4
@@ -44,6 +45,8 @@ func eligible(state: GameState) -> Array[Dictionary]:
 	var inputs := Conditions.inputs_for(state)
 	var in_prison := state.legal.in_prison()
 	for ev in events:
+		if ev.get("manual", false):
+			continue
 		if is_prison_event(ev) != in_prison:
 			continue
 		if ev.get("once", false) and state.seen_events.has(ev["id"]):

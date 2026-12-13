@@ -19,6 +19,11 @@ func load_names(path: String) -> void:
 	regions = names.get("regions", {})
 
 
+## False until names are loaded (tests that build sessions without name data).
+func is_ready() -> bool:
+	return not last_names.is_empty()
+
+
 func random_gender(rng: LifeRng) -> String:
 	return rng.pick(GENDERS)
 

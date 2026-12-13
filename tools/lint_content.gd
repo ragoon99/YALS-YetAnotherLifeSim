@@ -129,6 +129,10 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 	if ev.has("cooldown") and int(ev["cooldown"]) < 0:
 		_err(where, "negative cooldown")
 	var when := String(ev.get("when", ""))
+	if ev.has("manual") and typeof(ev["manual"]) != TYPE_BOOL:
+		_err(where, "manual must be true or false")
+	if "{target_gift}" in JSON.stringify(ev) and not ev.get("manual", false):
+		_err(where, "{target_gift} is only set for manual gift events")
 	if ev.has("prison") and typeof(ev["prison"]) != TYPE_BOOL:
 		_err(where, "prison must be true or false")
 	elif EventEngine.is_prison_event(ev):
@@ -169,12 +173,18 @@ func _lint_interactions() -> void:
 			if kind not in Effects.RELATION_KINDS:
 				_err(where, "unknown kind '%s'" % kind)
 		if i.has("special"):
-			if i["special"] != "try_for_baby":
+			if i["special"] not in ["try_for_baby", "gift"]:
 				_err(where, "unknown special '%s'" % i["special"])
+			if i["special"] == "gift" and int(i.get("tier", -1)) not in [0, 1, 2]:
+				_err(where, "gift needs a tier of 0, 1 or 2")
 			if String(i.get("label", "")).is_empty():
 				_err(where, "missing label")
 			continue
-		_lint_choice(where, i, true)
+		# School people exist only while in school, so their interactions may change grades.
+		var kinds := _array_or_empty(i.get("kinds", []))
+		var school_only := not kinds.is_empty() \
+				and kinds.all(func(k: Variant) -> bool: return k in School.SCHOOL_KINDS)
+		_lint_choice(where, i, true, "in_school()" if school_only else "")
 	print("lint_content: checked %d interactions" % ids.size())
 
 

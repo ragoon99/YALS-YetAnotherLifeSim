@@ -323,6 +323,15 @@
 			"description": "Win the public back after a scandal. Everyone loves a redemption arc."},
 		{"id": "famous_family", "name": "Famous Family", "tier": "gold", "reward": 10, "check": "year",
 			"when": "famous_generations() >= 3",
-			"description": "Three famous generations in a row. The family name is a brand."}
+			"description": "Three famous generations in a row. The family name is a brand."},
+		{"id": "class_president", "name": "Head of the Class", "tier": "bronze", "reward": 2, "check": "year",
+			"when": "has_flag('class_president')",
+			"description": "Get elected class president. Promise nothing you can't fund."},
+		{"id": "prom_royalty", "name": "Prom Royalty", "tier": "bronze", "reward": 2, "check": "year",
+			"when": "has_flag('prom_royalty')",
+			"description": "Be crowned at prom. The crown is plastic. The glory is real."},
+		{"id": "favorite_heir", "name": "The Favorite", "tier": "silver", "reward": 4, "check": "year",
+			"when": "has_flag('favorite_heir')",
+			"description": "Be the favorite in three wills. Somebody had to be."}
 	]
 }
