@@ -225,7 +225,7 @@
 			"when": "age >= 13 and age <= 16",
 			"weight": 6,
 			"once": true,
-			"text": "I could start a lawn-mowing business. My startup capital is my parents' mower.",
+			"text": "I could start a lawn-mowing business. My only capital is my parents' mower.",
 			"choices": [
 				{"label": "Go into business", "check": {"attr": "endurance", "dc": 25},
 					"success": {"text": "I mowed 12 lawns this summer. A capitalist with grass stains.", "effects": [{"money": 300}, {"xp": "endurance", "amount": 3}, {"xp": "strength", "amount": 1}]},

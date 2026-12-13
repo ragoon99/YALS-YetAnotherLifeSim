@@ -58,6 +58,19 @@ func test_headlines_fit_economy_country_and_year() -> void:
 	assert_false(Headlines.fits(state, {"id": "e", "text": "x", "max_year": 2001}))
 
 
+func test_1960_news_has_no_modern_tech() -> void:
+	state.year = 1960
+	for phase in World.PHASES:
+		state.world.set_phase(phase)
+		for h in headlines.headlines:
+			if Headlines.fits(state, h):
+				assert_false(String(h["text"]).to_lower().contains("app "), h["id"])
+				assert_false(String(h["text"]).to_lower().contains("influencer"), h["id"])
+	var shock_ids := headlines.eligible_shocks(state).map(
+			func(s: Dictionary) -> String: return s["id"])
+	assert_does_not_have(shock_ids, "shock_gold_rush")
+
+
 func test_system_logs_one_unseen_headline_a_year() -> void:
 	var system := WorldSystem.new()
 	for year in 30:

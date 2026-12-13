@@ -51,7 +51,8 @@ var _platform_ref := RegEx.create_from_string("on_platform\\('([a-z_]+)'\\)")
 var _hobby_ref := RegEx.create_from_string("(?:hobby_level|has_hobby)\\('([a-z_]+)'\\)")
 var _era_words := RegEx.create_from_string("(?i)\\b(smartphones?|texted|texting|social media|"
 		+ "e-?mails?|internet|online|viral|podcasts?|memes?|laptops?|crypto|bitcoin|wi-?fi|"
-		+ "selfies?|influencers?|apps?|hashtags?|emojis?|websites?|video calls?|followers)\\b")
+		+ "selfies?|influencers?|apps?|hashtags?|emojis?|websites?|video calls?|followers|"
+		+ "robots?|streaming|startups?)\\b")
 var _ailment_ref := RegEx.create_from_string("(?:has_ailment|had_ailment|cured)\\('([a-z_]+)'\\)")
 
 
@@ -329,6 +330,12 @@ func _lint_effects(where: String, effects: Variant, has_target: bool, when: Stri
 func _lint_headlines() -> void:
 	var data := DataLoader.load_dict(HEADLINES_PATH)
 	var where := "headlines.json"
+	for key: String in ["headlines", "shocks"]:
+		for item: Variant in _array_or_empty(data.get(key)):
+			var h: Dictionary = item
+			var found := _era_words.search(String(h.get("text", "")))
+			if found != null and not h.has("min_year"):
+				_err("%s:%s" % [where, h.get("id", "?")], "'%s' needs a min_year" % found.get_string(1))
 	var countries := {}
 	for c: Variant in _array_or_empty(DataLoader.load_dict(COUNTRIES_PATH).get("countries")):
 		countries[String((c as Dictionary).get("id", ""))] = true
