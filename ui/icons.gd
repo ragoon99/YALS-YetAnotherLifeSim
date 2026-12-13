@@ -21,6 +21,26 @@ const ACTIVITIES := {
 	"hobbies": ["hobbies", "fun"],
 	"social": ["social", "fame"],
 }
+## Money action id -> [icon, tint group]: homes sage, cars and the will blue, money moves
+## amber, lifestyle rose (tint groups shared with the activities).
+const MONEY := {
+	"rent_home": ["key", "fun"],
+	"buy_home": ["house", "fun"],
+	"sell_home": ["tag", "fun"],
+	"renovate": ["hammer", "fun"],
+	"stop_renting": ["door", "fun"],
+	"move_city": ["pin", "fun"],
+	"emigrate": ["globe", "fun"],
+	"buy_car": ["car", "fame"],
+	"sell_car": ["car", "fame"],
+	"invest": ["trend", "crime"],
+	"withdraw": ["banknote", "crime"],
+	"pay_debt": ["card", "crime"],
+	"buy_item": ["gem", "love"],
+	"sell_item": ["tag", "love"],
+	"vacation": ["plane", "love"],
+	"write_will": ["scroll", "fame"],
+}
 const GROUP_NAMES := {
 	"body": "Mind & body",
 	"love": "Love",

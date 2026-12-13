@@ -616,6 +616,23 @@ func test_money_tab_explains_age_limit_for_child() -> void:
 	assert_eq((children[0] as Label).text, "Money stuff starts at 18.")
 
 
+func test_every_money_action_has_an_icon() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.player.money = 2_000_000
+	var ids: Array[String] = []
+	for a in GameManager.session.money_actions():
+		ids.append(String(a["id"]))
+	assert_gt(ids.size(), 3)
+	for id in ids:
+		assert_true(Icons.MONEY.has(id), "no icon for money action %s" % id)
+	for id: String in Icons.MONEY:
+		var icon: String = Icons.MONEY[id][0]
+		assert_true(ResourceLoader.exists(Icons.DIR % icon), "missing icon file %s" % icon)
+
+
 func test_money_buy_home_logs_result() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
@@ -984,5 +1001,5 @@ func _refresh_money(life: LifeScreen) -> void:
 func _money_button_labels(life: LifeScreen) -> Array[String]:
 	var labels: Array[String] = []
 	for child in life.get_node("%MoneyPage").get_node("%List").get_children():
-		labels.append((child as Button).text)
+		labels.append(String((child as Button).accessibility_name))
 	return labels
