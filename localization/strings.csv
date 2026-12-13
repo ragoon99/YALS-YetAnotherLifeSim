@@ -3,11 +3,13 @@ keys,en
 "$400 later, the vet handed me back {pet} and a sock.","$400 later, the vet handed me back {pet} and a sock."
 "$70,000 more at 18 and +10% work XP. You summer. It's a verb now.","$70,000 more at 18 and +10% work XP. You summer. It's a verb now."
 %Reaction,%Reaction
+%d countries,%d countries
 %d generation,%d generation
 %d generations,%d generations
 %d hints left,%d hints left
 %d kids,%d kids
 %d left,%d left
+%d matches,%d matches
 "%d more cards arrived, with gifts inside.","%d more cards arrived, with gifts inside."
 %d of %d milestones earned,%d of %d milestones earned
 %d practices left this year,%d practices left this year
@@ -87,6 +89,7 @@ keys,en
 0 PP,0 PP
 1 hint left,1 hint left
 1 kid,1 kid
+1 match,1 match
 "1,000 new followers! They're all named things like 'user8273'.","1,000 new followers! They're all named things like 'user8273'."
 "1,000 pieces of ocean. Nine days. No seasickness.","1,000 pieces of ocean. Nine days. No seasickness."
 "12, for drama","12, for drama"
@@ -436,7 +439,6 @@ Antwerp,Antwerp
 Anxiety medication,Anxiety medication
 Any city,Any city
 Anywhere at all,Anywhere at all
-Anywhere at all. The stork decides.,Anywhere at all. The stork decides.
 Apia,Apia
 Apologize,Apologize
 Apologize one more time,Apologize one more time
@@ -976,6 +978,7 @@ Clean Getaway,Clean Getaway
 Clean Living,Clean Living
 Clean up the plot,Clean up the plot
 "Cleaning out the attic, I found an old family heirloom: a gaudy pocket watch engraved '{last_name}, est. a while ago'.","Cleaning out the attic, I found an old family heirloom: a gaudy pocket watch engraved '{last_name}, est. a while ago'."
+Clear search,Clear search
 Clementine,Clementine
 Cleveland,Cleveland
 Climb it,Climb it
@@ -4032,6 +4035,7 @@ Niš,Niš
 Nišava District,Nišava District
 "No army, lots of sloths and 'pura vida' as an answer to everything.","No army, lots of sloths and 'pura vida' as an answer to everything."
 No bank will lend to me with a bankruptcy on record (%d more years).,No bank will lend to me with a bankruptcy on record (%d more years).
+No country or city matches “%s”.,No country or city matches “%s”.
 "No country will have me right now. Visas want cash (%s for the move, plus savings), and some want a degree or a job.","No country will have me right now. Visas want cash (%s for the move, plus savings), and some want a degree or a job."
 "No more brand deals. My integrity is back, and my rent is late.","No more brand deals. My integrity is back, and my rent is late."
 No more rent. No more privacy either.,No more rent. No more privacy either.
@@ -4837,6 +4841,7 @@ Scream into my own forest,Scream into my own forest
 Scroll all night,Scroll all night
 Scrub it myself,Scrub it myself
 Search all night,Search all night
+Search countries and cities,Search countries and cities
 Search my symptoms,Search my symptoms
 Seasoned pros,Seasoned pros
 Second Act,Second Act
@@ -5665,6 +5670,7 @@ The state,The state
 The sticky note is on my monitor. Security through optimism.,The sticky note is on my monitor. Security through optimism.
 The store clerk insists I need a five-year extended warranty on my new spatula.,The store clerk insists I need a five-year extended warranty on my new spatula.
 The store put the candy at exactly toddler eye level. Someone with an MBA did this.,The store put the candy at exactly toddler eye level. Someone with an MBA did this.
+The stork decides.,The stork decides.
 The stratosphere,The stratosphere
 The sum,The sum
 The sun comes up. So does the alarm.,The sun comes up. So does the alarm.

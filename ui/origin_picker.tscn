@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://ui/origin_picker.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="2_back"]
+[ext_resource type="Texture2D" path="res://assets/icons/search.svg" id="3_search"]
+[ext_resource type="Texture2D" path="res://assets/icons/close.svg" id="4_close"]
 
 [node name="OriginPicker" type="PanelContainer"]
 anchors_preset = 15
@@ -50,7 +52,77 @@ size_flags_vertical = 4
 theme_type_variation = &"TintSmallButton"
 text = "Randomize"
 
+[node name="Top" type="MarginContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 37
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 37
+theme_override_constants/margin_bottom = 7
+
+[node name="TopBox" type="VBoxContainer" parent="VBox/Top"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="SearchField" type="PanelContainer" parent="VBox/Top/TopBox"]
+custom_minimum_size = Vector2(0, 81)
+layout_mode = 2
+theme_type_variation = &"SearchField"
+
+[node name="Row" type="HBoxContainer" parent="VBox/Top/TopBox/SearchField"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="SearchIcon" type="TextureRect" parent="VBox/Top/TopBox/SearchField/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(33, 33)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_search")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Search" type="LineEdit" parent="VBox/Top/TopBox/SearchField/Row"]
+accessibility_name = "Search countries and cities"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"SearchInput"
+placeholder_text = "Search countries and cities"
+virtual_keyboard_type = 0
+
+[node name="ClearButton" type="Button" parent="VBox/Top/TopBox/SearchField/Row"]
+accessibility_name = "Clear search"
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(66, 66)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Clear search"
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 30
+icon = ExtResource("4_close")
+icon_alignment = 1
+
+[node name="BornRow" type="HBoxContainer" parent="VBox/Top/TopBox"]
+layout_mode = 2
+
+[node name="BornLabel" type="Label" parent="VBox/Top/TopBox/BornRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionLabel"
+text = "Born in"
+uppercase = true
+
+[node name="CountLabel" type="Label" parent="VBox/Top/TopBox/BornRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Small"
+
 [node name="Scroll" type="ScrollContainer" parent="VBox"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
@@ -60,19 +132,13 @@ vertical_scroll_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 37
-theme_override_constants/margin_top = 30
+theme_override_constants/margin_top = 7
 theme_override_constants/margin_right = 37
 theme_override_constants/margin_bottom = 30
 
 [node name="Body" type="VBoxContainer" parent="VBox/Scroll/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 15
-
-[node name="BornLabel" type="Label" parent="VBox/Scroll/Margin/Body"]
-layout_mode = 2
-theme_type_variation = &"SectionLabel"
-text = "Born in"
-uppercase = true
 
 [node name="Countries" type="GridContainer" parent="VBox/Scroll/Margin/Body"]
 unique_name_in_owner = true
@@ -81,38 +147,66 @@ theme_override_constants/h_separation = 15
 theme_override_constants/v_separation = 15
 columns = 2
 
-[node name="Blurb" type="Label" parent="VBox/Scroll/Margin/Body"]
+[node name="EmptyLabel" type="Label" parent="VBox/Scroll/Margin/Body"]
 unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 133)
 layout_mode = 2
 theme_type_variation = &"Caption"
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
-
-[node name="CitySection" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 15
-
-[node name="Gap" type="Control" parent="VBox/Scroll/Margin/Body/CitySection"]
-custom_minimum_size = Vector2(0, 4)
-layout_mode = 2
-
-[node name="CityLabel" type="Label" parent="VBox/Scroll/Margin/Body/CitySection"]
-layout_mode = 2
-theme_type_variation = &"SectionLabel"
-text = "City"
-uppercase = true
-
-[node name="CityOption" type="OptionButton" parent="VBox/Scroll/Margin/Body/CitySection"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 81)
-layout_mode = 2
-theme_type_variation = &"FieldButton"
 
 [node name="BottomBar" type="PanelContainer" parent="VBox"]
 layout_mode = 2
 theme_type_variation = &"BottomBar"
 
-[node name="StartButton" type="Button" parent="VBox/BottomBar"]
+[node name="BarBox" type="VBoxContainer" parent="VBox/BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Summary" type="VBoxContainer" parent="VBox/BottomBar/BarBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="NameRow" type="HBoxContainer" parent="VBox/BottomBar/BarBox/Summary"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="PickedName" type="Label" parent="VBox/BottomBar/BarBox/Summary/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SmallHeading"
+text_overrun_behavior = 3
+
+[node name="Blurb" type="Label" parent="VBox/BottomBar/BarBox/Summary"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Caption"
+autowrap_mode = 3
+
+[node name="CitySection" type="HBoxContainer" parent="VBox/BottomBar/BarBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="CityLabel" type="Label" parent="VBox/BottomBar/BarBox/CitySection"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "City"
+uppercase = true
+
+[node name="CityOption" type="OptionButton" parent="VBox/BottomBar/BarBox/CitySection"]
+accessibility_name = "City"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 81)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"FieldButtonOnSurface"
+
+[node name="StartButton" type="Button" parent="VBox/BottomBar/BarBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 103)
 layout_mode = 2

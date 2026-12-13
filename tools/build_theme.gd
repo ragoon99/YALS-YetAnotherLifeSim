@@ -63,6 +63,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["Subheading", "heading", 20, Palette.ink],
 		["SubheadingOnDark", "heading", 20, Palette.ON_DARK],
 		["Money", "heading", 18, Palette.ink],
+		["SmallHeading", "heading", 16, Palette.ink],
 		["MoneyOnDark", "heading", 18, Palette.ON_DARK],
 		["Gold", "heading", 20, Palette.GOLD],
 		["AgeLabel", "heading", 14, Palette.primary],
@@ -268,6 +269,10 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 	# Selectable tile (birth country): sage tint when picked.
 	_button_variation(t, "SelectCard", Palette.surface, Palette.surface, Palette.primary_tint,
 			Palette.ink, 12, 12, 8)
+	for state: String in ["pressed", "hover_pressed"]:
+		var ring := t.get_stylebox(state, "SelectCard") as StyleBoxFlat
+		ring.set_border_width_all(Palette.px(2))
+		ring.border_color = Palette.primary
 	# Small sage-tinted action (Randomize).
 	_button_variation(t, "TintSmallButton", Palette.primary_tint, Palette.primary_tint,
 			Palette.track if Palette.dark else Palette.SAGE_LIGHT, Palette.primary, 10, 12, 0)
@@ -277,6 +282,11 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 			Palette.ink, 12, 12, 0)
 	t.set_type_variation("FieldButton", "OptionButton")
 	_font_for(t, "FieldButton", f["body"] as Font, 15)
+	# The same field on a white bar (new life city choice): page-coloured.
+	_button_variation(t, "FieldButtonOnSurface", Palette.bg, Palette.bg, Palette.surface_alt,
+			Palette.ink, 12, 10, 0)
+	t.set_type_variation("FieldButtonOnSurface", "OptionButton")
+	_font_for(t, "FieldButtonOnSurface", semi, 14)
 	_button_variation(t, "PadButton", Palette.DARK_SURFACE_ALT, Palette.DARK_SURFACE_ALT,
 			Palette.DARK_SURFACE, Palette.ON_DARK, 14, 14, 0)
 	_font_for(t, "PadButton", semi, 14)
@@ -492,6 +502,23 @@ static func _inputs(t: Theme) -> void:
 		t.set_color("font_placeholder_color", type, Palette.muted)
 		t.set_color("caret_color", type, Palette.primary)
 		t.set_color("selection_color", type, Palette.primary_tint)
+	# Search: a white field (SearchField panel) holding an icon, a bare input and a clear button.
+	var search := _box(Palette.surface, 12, 12, 0)
+	search.content_margin_right = Palette.px(4)
+	_panel_variation(t, "SearchField", search)
+	t.set_type_variation("SearchInput", "LineEdit")
+	for state: String in ["normal", "focus", "read_only"]:
+		t.set_stylebox(state, "SearchInput", StyleBoxEmpty.new())
+	t.set_font_size("font_size", "SearchInput", Palette.px(15))
+	# Flags: rounded clip with a faint outline; the globe stands in for "anywhere".
+	_panel_variation(t, "FlagClip", _box(Color.WHITE, 4, 0, 0))
+	var outline := _box(Color.TRANSPARENT, 4, 0, 0)
+	outline.draw_center = false
+	outline.set_border_width_all(1)
+	outline.border_color = Color(Palette.ink, 0.12)
+	t.set_type_variation("FlagOutline", "Panel")
+	t.set_stylebox("panel", "FlagOutline", outline)
+	_panel_variation(t, "GlobeBadge", _box(Palette.primary, 4, 0, 0))
 
 
 static func _misc(t: Theme) -> void:

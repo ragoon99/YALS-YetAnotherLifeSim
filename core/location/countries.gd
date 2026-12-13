@@ -97,6 +97,7 @@ func choices() -> Array[Dictionary]:
 		out.append({
 			"id": def["id"],
 			"name": name_of(def["id"]),
+			"short": short_name(def["id"]),
 			"blurb": TextFormat.line(String(def.get("blurb", ""))),
 			"cities": city_list,
 		})

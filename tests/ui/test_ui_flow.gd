@@ -809,6 +809,34 @@ func test_origins_picker_sets_birth_place() -> void:
 	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "Stockholm, Sweden")
 
 
+func test_origins_picker_search_filters_countries() -> void:
+	ProfileManager.profile.unlocked.assign(["origins_passport", "origins_hometown"])
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_press(_screen(main), "NewLifeButton")
+	var picker := _screen(main) as OriginPicker
+	var tiles := picker.get_node("%Countries")
+	var shown := func() -> Array[String]:
+		var names: Array[String] = []
+		for tile: Button in tiles.get_children():
+			if tile.visible:
+				names.append(tile.accessibility_name)
+		return names
+	assert_false((picker.get_node("%CitySection") as Control).visible, "no city for Surprise me")
+	picker.search("tokyo")
+	assert_eq(shown.call(), ["Japan"] as Array[String])
+	assert_eq((picker.get_node("%CountLabel") as Label).text, "1 match")
+	picker.search("sao paulo")
+	assert_eq(shown.call(), ["Brazil"] as Array[String], "accents fold")
+	picker.search("zzzz")
+	assert_true((picker.get_node("%EmptyLabel") as Control).visible)
+	picker.search("")
+	assert_eq((shown.call() as Array).size(), tiles.get_child_count(), "all tiles back")
+	assert_eq((picker.get_node("%CountLabel") as Label).text, "193 countries")
+	picker.select_country("jp")
+	assert_eq((picker.get_node("%PickedName") as Label).text, "Japan")
+	assert_eq((picker.get_node("%StartButton") as Button).text, "Be born in Japan")
+
+
 func test_no_picker_without_origins() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	_press(_screen(main), "NewLifeButton")
