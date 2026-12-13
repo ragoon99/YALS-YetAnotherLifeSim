@@ -249,6 +249,30 @@ func test_feed_keeps_a_bounded_number_of_lines() -> void:
 	assert_eq(last.text, "line %d" % (LifeScreen.MAX_FEED_NODES * 2 - 1), "newest kept")
 
 
+func test_feed_opens_on_recent_years_and_loads_earlier_ones() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	(main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
+	var state := GameManager.session.state
+	state.life_log.clear()
+	for i in 600:
+		state.life_log.append({"age": i / 4, "text": "line %d" % i})
+	# A fresh screen renders the whole life from scratch.
+	var life := (load("res://ui/life_screen.tscn") as PackedScene).instantiate() as LifeScreen
+	add_child_autofree(life)
+	life.show_state(state)
+	var feed := life.get_node("%FeedList")
+	var first := feed.get_child(0) as Label
+	var start := int(first.get_meta(&"entry"))
+	assert_gt(start, 0, "old years wait until scrolled to")
+	assert_eq(first.text, "Age %d" % (start / 4), "starts on a year header")
+	assert_lte(600 - start, LifeScreen.FIRST_FEED_ENTRIES + 3)
+	while int((feed.get_child(0) as Label).get_meta(&"entry")) > 0:
+		life.call("_load_earlier")
+	assert_eq((feed.get_child(0) as Label).text, "Age 0")
+	assert_eq((feed.get_child(1) as Label).text, "line 0")
+	assert_eq((feed.get_child(feed.get_child_count() - 1) as Label).text, "line 599")
+
+
 func _clear_pending(life: LifeScreen) -> void:
 	var modal := life.get_node("%EventModal") as EventModal
 	while modal.visible:

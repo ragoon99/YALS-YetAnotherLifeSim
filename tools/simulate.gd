@@ -159,6 +159,7 @@ func _init() -> void:
 			carry = null
 		else:
 			state = generator.create(base_seed + i, 2000, life_options)
+		state.log_limit = 0  # stats below read the whole life's log
 		var birth_country := state.country
 		state.gift_data = null if args.has("no-gifts") else gifts
 		state.school_data = school

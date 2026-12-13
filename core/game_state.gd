@@ -4,11 +4,17 @@ extends RefCounted
 
 const SAVE_VERSION := 12
 const RECENT_PEOPLE_SIZE := 3
+## Oldest log lines are dropped past this many, so saves and the feed stay small.
+const MAX_LOG_ENTRIES := 1500
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
 var rng: LifeRng = LifeRng.new()
 var life_log: Array[Dictionary] = []  # {"age": int, "text": String, "kind"?: "news"}
+## Lines dropped from the front of life_log so far: the feed counts lines across drops.
+var log_dropped: int = 0
+## Cap on life_log (0 = none, for the balance simulation, which reads whole lives).
+var log_limit: int = MAX_LOG_ENTRIES
 var seen_events: Dictionary = {}  # event id -> times seen
 var event_last_age: Dictionary = {}  # event id -> player age when last seen
 ## Choice events waiting for the player: {"id": String, "target": int (person id, 0 = none)}.
@@ -103,6 +109,10 @@ func log_entry(text: String, kind: String = "") -> void:
 	if not kind.is_empty():
 		entry["kind"] = kind
 	life_log.append(entry)
+	var extra := life_log.size() - log_limit
+	if log_limit > 0 and extra > 0:
+		life_log = life_log.slice(extra)
+		log_dropped += extra
 
 
 func take_person_id() -> int:
@@ -165,6 +175,7 @@ func to_dict() -> Dictionary:
 		"player": player.to_dict(),
 		"rng": rng.to_dict(),
 		"life_log": life_log.duplicate(true),
+		"log_dropped": log_dropped,
 		"seen_events": seen_events.duplicate(),
 		"event_last_age": event_last_age.duplicate(),
 		"pending_events": pending_events.duplicate(true),
@@ -211,6 +222,11 @@ static func from_dict(d: Dictionary) -> GameState:
 		if e.has("kind"):
 			entry["kind"] = String(e["kind"])
 		s.life_log.append(entry)
+	s.log_dropped = int(d.get("log_dropped", 0))
+	var extra := s.life_log.size() - MAX_LOG_ENTRIES
+	if extra > 0:  # saved before the cap
+		s.life_log = s.life_log.slice(extra)
+		s.log_dropped += extra
 	s.seen_events = DataLoader.int_values(d.get("seen_events", {}))
 	s.event_last_age = DataLoader.int_values(d.get("event_last_age", {}))
 	var saved_pending: Array = d.get("pending_events", [])

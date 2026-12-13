@@ -19,9 +19,14 @@ signal modal_outside_pressed
 signal hobby_option_selected(option_id: String)
 
 const TOAST_SECONDS := 2.5
-## Oldest feed lines are dropped past this many nodes, so long lives stay fast on phones
-## (the whole log is still saved).
+## Oldest feed years are dropped past this many nodes, so long lives stay fast on phones.
 const MAX_FEED_NODES := 300
+## Log lines shown when a life opens (back to the start of that year); scrolling near the top
+## loads earlier years in pages of about FEED_PAGE_ENTRIES lines.
+const FIRST_FEED_ENTRIES := 120
+const FEED_PAGE_ENTRIES := 80
+# Feed scrolled to within this (px) of the top loads earlier years.
+const LOAD_EARLIER_THRESHOLD := 200
 const PAGE_TITLES: Array[String] = ["", "People", "Work", "Money", "Activities"]
 const FEED_JOIN := {&"FeedSingle": &"FeedTop", &"FeedBottom": &"FeedMid"}
 const STAT_BAR_HEIGHT := 15
@@ -66,7 +71,12 @@ var _repeat_text := ""
 var _bars: Dictionary = {}  # stat key -> {"value": Label, "bar": ProgressBar}
 var _need_bars: Dictionary = {}  # time-slot need -> {"value": Label, "bar": ProgressBar}
 var _slots := ""  # "Spring · 2 of 3 slots left" in time-slot mode
-var _rendered_entries := 0
+var _log: Array[Dictionary] = []
+var _log_base := 0  # life_log lines dropped before _log[0]; feed indexes count them in
+var _rendered_start := 0  # index of the first line in the feed (always a year's first line)
+var _rendered_end := 0  # index after the last line in the feed
+var _anchor: Control  # kept in place on screen while earlier years are added above it
+var _anchor_offset := 0.0
 var _last_feed_age := -1
 var _last_line: Label  # newest feed line, joined into one card with its year's next line
 var _follow_feed := false  # scroll to the newest entry once the layout has grown
@@ -277,7 +287,7 @@ func show_state(state: GameState) -> void:
 			else TextFormat.line("Age Up")
 	for key: String in _bars:
 		_set_stat(_bars[key], Attributes.value_of(p, key))
-	_append_feed(state.life_log)
+	_append_feed(state.life_log, state.log_dropped)
 	_people.show_people(state)
 	_fit_name()
 	_activities.show_activities(Activities.available(state))
@@ -343,61 +353,100 @@ static func _legal_status(legal: Legal) -> String:
 	return ""
 
 
-func _append_feed(entries: Array[Dictionary]) -> void:
-	if _rendered_entries > entries.size():  # a different life was loaded
+func _append_feed(entries: Array[Dictionary], base: int) -> void:
+	_log = entries
+	_log_base = base
+	var total := base + entries.size()
+	if _rendered_end > total:  # a different life was loaded
 		for child in _feed.get_children():
 			child.queue_free()
-		_rendered_entries = 0
+		_rendered_end = 0
 		_last_feed_age = -1
 		_last_line = null
-	for i in range(_rendered_entries, entries.size()):
-		var entry := entries[i]
-		if entry["age"] != _last_feed_age:
-			_last_feed_age = entry["age"]
-			_last_line = null
-			var header := Label.new()
-			header.text = TextFormat.line("Age %d") % _last_feed_age
-			header.theme_type_variation = &"AgeLabel"
-			_feed.add_child(header)
-		if entry.get("kind", "") == "news":
-			# The year's headline sits between the header and the card, so the next line
-			# starts a new card.
-			_feed.add_child(_news_row(entry["text"]))
-			_last_line = null
-			continue
-		var line := Label.new()
-		line.text = entry["text"]
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if _last_line == null:
-			line.theme_type_variation = &"FeedSingle"
-		else:
-			# Same year: join the previous line's card and close it at the bottom.
-			_last_line.theme_type_variation = FEED_JOIN[_last_line.theme_type_variation]
-			line.theme_type_variation = &"FeedBottom"
-		_feed.add_child(line)
-		_last_line = line
-	_rendered_entries = entries.size()
-	var extra := _feed.get_child_count() - MAX_FEED_NODES
-	for i in maxi(extra, 0):
-		var old_node := _feed.get_child(0)
-		_feed.remove_child(old_node)
-		old_node.queue_free()
-	_reopen_first_card()
+	var from := clampi(_rendered_end - base, 0, entries.size())
+	if _rendered_end == 0:
+		from = _year_start(entries, maxi(0, entries.size() - FIRST_FEED_ENTRIES))
+		_rendered_start = base + from
+	for i in range(from, entries.size()):
+		_add_feed_entry(entries[i], base + i)
+	_rendered_end = total
+	_trim_feed()
 	_follow_feed = true
 
 
-# After trimming, the oldest card may start mid-year: give it a top edge again.
-func _reopen_first_card() -> void:
-	if _feed.get_child_count() == 0:
+# Adds one log line at the bottom: a year header when the age changes, then a news row or a
+# line joined into the year's card.
+func _add_feed_entry(entry: Dictionary, index: int) -> void:
+	if entry["age"] != _last_feed_age:
+		_last_feed_age = entry["age"]
+		_last_line = null
+		var header := Label.new()
+		header.text = TextFormat.line("Age %d") % _last_feed_age
+		header.theme_type_variation = &"AgeLabel"
+		header.set_meta(&"entry", index)  # marks a year's start for trimming and paging
+		_feed.add_child(header)
+	if entry.get("kind", "") == "news":
+		# The year's headline sits between the header and the card, so the next line
+		# starts a new card.
+		_feed.add_child(_news_row(entry["text"]))
+		_last_line = null
 		return
-	var first := _feed.get_child(0) as Label
-	if first == null:  # a news row
+	var line := Label.new()
+	line.text = entry["text"]
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if _last_line == null:
+		line.theme_type_variation = &"FeedSingle"
+	else:
+		# Same year: join the previous line's card and close it at the bottom.
+		_last_line.theme_type_variation = FEED_JOIN[_last_line.theme_type_variation]
+		line.theme_type_variation = &"FeedBottom"
+	_feed.add_child(line)
+	_last_line = line
+
+
+# Drops whole years from the top past MAX_FEED_NODES (the newest year always stays).
+func _trim_feed() -> void:
+	while _feed.get_child_count() > MAX_FEED_NODES:
+		var next := 1
+		while next < _feed.get_child_count() and not _feed.get_child(next).has_meta(&"entry"):
+			next += 1
+		if next >= _feed.get_child_count():
+			return
+		for i in next:
+			var old_node := _feed.get_child(0)
+			_feed.remove_child(old_node)
+			old_node.queue_free()
+		_rendered_start = int(_feed.get_child(0).get_meta(&"entry"))
+
+
+# Adds the years before the feed's first one on top, keeping what's on screen in place.
+func _load_earlier() -> void:
+	var end := _rendered_start - _log_base
+	if end <= 0 or _feed.get_child_count() == 0:
 		return
-	match first.theme_type_variation:
-		&"FeedMid":
-			first.theme_type_variation = &"FeedTop"
-		&"FeedBottom":
-			first.theme_type_variation = &"FeedSingle"
+	var start := _year_start(_log, maxi(0, end - FEED_PAGE_ENTRIES))
+	_anchor = _feed.get_child(0) as Control
+	_anchor_offset = _anchor.position.y - _scroll.scroll_vertical
+	# Build at the bottom with a fresh card state, then move the new nodes to the top.
+	var saved_age := _last_feed_age
+	var saved_line := _last_line
+	_last_feed_age = -1
+	_last_line = null
+	var before := _feed.get_child_count()
+	for i in range(start, end):
+		_add_feed_entry(_log[i], _log_base + i)
+	for k in _feed.get_child_count() - before:
+		_feed.move_child(_feed.get_child(before + k), k)
+	_last_feed_age = saved_age
+	_last_line = saved_line
+	_rendered_start = _log_base + start
+
+
+# Index of the first line of the year that holds entries[i].
+static func _year_start(entries: Array[Dictionary], i: int) -> int:
+	while i > 0 and entries[i - 1]["age"] == entries[i]["age"]:
+		i -= 1
+	return i
 
 
 # "Markets hit record highs…": newspaper icon and muted italic text, outside the year's card.
@@ -426,6 +475,9 @@ func _news_row(text: String) -> MarginContainer:
 
 # New labels only change the scroll range after layout, so scroll when the range updates.
 func _on_feed_range_changed() -> void:
+	if is_instance_valid(_anchor):
+		# Earlier years grew the feed above: keep the anchor where it was on screen.
+		_scroll.scroll_vertical = roundi(_anchor.position.y - _anchor_offset)
 	if _follow_feed:
 		_follow_feed = false
 		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
@@ -572,6 +624,13 @@ func _style_tab(index: int, open: bool) -> void:
 
 func _on_feed_scrolled() -> void:
 	_update_latest()
+	if _anchor != null:
+		return
+	if _scroll.scroll_vertical < LOAD_EARLIER_THRESHOLD and _rendered_start > _log_base:
+		_load_earlier()
+		# Layout settles over a few frames; then the anchor lets go.
+		await get_tree().create_timer(0.25).timeout
+		_anchor = null
 
 
 func _update_latest() -> void:

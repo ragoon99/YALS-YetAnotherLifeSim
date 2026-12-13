@@ -18,6 +18,31 @@ func test_save_and_load_round_trip() -> void:
 	assert_eq(loaded.rng.randf(), s.rng.randf(), "rng resumes at the same point")
 
 
+func test_life_log_keeps_the_newest_lines() -> void:
+	var s := GameState.new()
+	for i in GameState.MAX_LOG_ENTRIES + 10:
+		s.log_entry("line %d" % i)
+	assert_eq(s.life_log.size(), GameState.MAX_LOG_ENTRIES)
+	assert_eq(s.log_dropped, 10)
+	assert_eq(s.life_log[0]["text"], "line 10")
+	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	assert_eq(loaded.log_dropped, 10)
+	assert_eq(loaded.life_log.size(), GameState.MAX_LOG_ENTRIES)
+
+
+func test_old_long_log_is_trimmed_on_load() -> void:
+	var d := GameState.new().to_dict()
+	var lines: Array = []
+	for i in GameState.MAX_LOG_ENTRIES + 5:
+		lines.append({"age": 1, "text": "line %d" % i})
+	d["life_log"] = lines
+	d.erase("log_dropped")
+	var loaded := GameState.from_dict(d)
+	assert_eq(loaded.life_log.size(), GameState.MAX_LOG_ENTRIES)
+	assert_eq(loaded.log_dropped, 5)
+	assert_eq(loaded.life_log[0]["text"], "line 5")
+
+
 func test_missing_file_returns_null() -> void:
 	assert_null(SaveIO.load_state(DIR + "/nope.json"))
 
