@@ -177,6 +177,23 @@ func test_boom_raises_and_recession_freeze() -> void:
 	assert_eq(state.job.salary, raised, "pay is frozen")
 
 
+func test_recession_layoff_pays_severance() -> void:
+	_set_attrs(50)
+	state.world.set_phase(World.RECESSION)
+	# Layoffs are random: try until one happens.
+	for i in 500:
+		state.job = careers.hire(state, careers.get_career("clerk"))
+		state.job.performance = 60
+		var salary := state.job.salary
+		var money := state.player.money
+		CareerSystem.new(careers).on_year(state)
+		if state.job == null:
+			assert_eq(state.player.money - money, roundi(salary * CareerSystem.SEVERANCE_SHARE))
+			assert_string_contains(state.life_log[-1]["text"], "severance")
+			return
+	fail_test("no layoff in 500 recession years")
+
+
 func test_promotion_never_cuts_pay() -> void:
 	_set_attrs(80)
 	state.job = careers.hire(state, careers.get_career("clerk"))

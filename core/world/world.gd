@@ -24,7 +24,7 @@ const SHOCK_GAP := 12
 ## Per phase: job offer odds (player and NPCs), NPC firing odds, yearly player layoff chance,
 ## the player's yearly raise (boom only; a recession freezes pay), investment return and
 ## housing growth shifts.
-const HIRE := {NORMAL: 1.0, BOOM: 1.2, RECESSION: 0.7}
+const HIRE := {NORMAL: 1.0, BOOM: 1.2, RECESSION: 0.85}
 const FIRE := {NORMAL: 1.0, BOOM: 0.6, RECESSION: 2.0}
 const LAYOFF := {NORMAL: 0.0, BOOM: 0.0, RECESSION: 0.025}
 const RAISE := {NORMAL: 0.0, BOOM: 0.03, RECESSION: 0.0}

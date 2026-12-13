@@ -1,7 +1,7 @@
 class_name CareerSystem
 extends LifeSystem
 ## Yearly job changes: performance, work XP, promotion, firing, boom raises and recession
-## layoffs (see World).
+## layoffs with severance (see World).
 
 const PROMOTION_PERFORMANCE := 80
 const PERFORMANCE_AFTER_PROMOTION := 60
@@ -11,6 +11,8 @@ const HARD_WORK_BONUS := 8
 const PERFORMANCE_NOISE := 5
 ## Performance needed for a boom-year raise.
 const RAISE_PERFORMANCE := 50
+## Share of a year's salary paid out on a recession layoff.
+const SEVERANCE_SHARE := 0.5
 const WORK_XP := 1.0
 const HARD_WORK_XP := 1.0
 
@@ -55,6 +57,11 @@ func on_year(state: GameState) -> void:
 		state.player.add_stat("happiness", -8)
 		state.log_entry(TextFormat.line(
 				"The recession hit my company. I was 'restructured'. I was the structure."))
+		var severance := roundi(job.salary * SEVERANCE_SHARE)
+		state.player.money += severance
+		state.log_entry(TextFormat.line(
+				"They paid me %s in severance to leave quietly. It's working.") \
+				% TextFormat.money(severance))
 	else:
 		_pay_change(state, job)
 
