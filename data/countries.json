@@ -1,8 +1,1847 @@
 {
 	"default": "us",
 	"countries": [
+		{"id": "af", "name": "Afghanistan", "short": "Afghanistan", "symbol": "AFN ", "names": "persian",
+			"weight": 41, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.05, "tuition": 0.1,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Mountains, pomegranates and kites that fight in the sky.",
+			"cities": [
+				{"id": "kabul", "name": "Kabul", "state": "Kabul Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kandahar", "name": "Kandahar", "state": "Kandahar Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "herat", "name": "Herat", "state": "Herat Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "al", "name": "Republic of Albania", "short": "Albania", "symbol": "L ", "names": "balkan",
+			"weight": 3, "salary": 0.35, "cost": 0.39, "housing": 0.39, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Mountains, beaches and a nod that means no. Ask twice.",
+			"cities": [
+				{"id": "tirana", "name": "Tirana", "state": "Tirana County", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "durres", "name": "Durrës", "state": "Durrës County", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "vlore", "name": "Vlorë", "state": "Vlorë County", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "dz", "name": "People's Democratic Republic of Algeria", "short": "Algeria", "symbol": "DA ", "names": "arabic",
+			"weight": 45, "salary": 0.3, "cost": 0.34, "housing": 0.34, "tax": 0.15, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The biggest country in Africa, mostly Sahara, with couscous on Fridays.",
+			"cities": [
+				{"id": "algiers", "name": "Algiers", "state": "Algiers Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "oran", "name": "Oran", "state": "Oran Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "constantine", "name": "Constantine", "state": "Constantine Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ad", "name": "Principality of Andorra", "short": "Andorra", "symbol": "€", "names": "iberian",
+			"weight": 1, "salary": 0.77, "cost": 0.77, "housing": 0.77, "tax": 0.08, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "A country between two countries, mostly made of ski lifts and duty-free shops.",
+			"cities": [
+				{"id": "andorra_la_vella", "name": "Andorra la Vella", "state": "Andorra la Vella", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "escaldes_engordany", "name": "Escaldes-Engordany", "state": "Escaldes-Engordany", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "encamp", "name": "Encamp", "state": "Encamp", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ao", "name": "Republic of Angola", "short": "Angola", "symbol": "Kz ", "names": "southern_african",
+			"weight": 36, "salary": 0.2, "cost": 0.22, "housing": 0.22, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Kizomba dancing, long beaches and a waterfall as wide as a city block.",
+			"cities": [
+				{"id": "luanda", "name": "Luanda", "state": "Luanda Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "huambo", "name": "Huambo", "state": "Huambo Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "lobito", "name": "Lobito", "state": "Benguela Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ag", "name": "Antigua and Barbuda", "short": "Antigua and Barbuda", "symbol": "EC$", "names": "",
+			"weight": 1, "salary": 0.55, "cost": 0.62, "housing": 0.62, "tax": 0.0, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "A beach for every day of the year, which they will happily prove.",
+			"cities": [
+				{"id": "st_johns", "name": "St. John's", "state": "Saint John Parish", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "all_saints", "name": "All Saints", "state": "Saint George Parish", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "liberta", "name": "Liberta", "state": "Saint Paul Parish", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ar", "name": "Argentine Republic", "short": "Argentina", "symbol": "AR$", "names": "latin",
+			"weight": 46, "salary": 0.44, "cost": 0.49, "housing": 0.49, "tax": 0.2, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Steak for dinner at midnight, mate all day and football as a second religion.",
+			"cities": [
+				{"id": "buenos_aires", "name": "Buenos Aires", "state": "Buenos Aires", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "cordoba", "name": "Córdoba", "state": "Córdoba Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "rosario", "name": "Rosario", "state": "Santa Fe Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "am", "name": "Republic of Armenia", "short": "Armenia", "symbol": "AMD ", "names": "caucasus",
+			"weight": 3, "salary": 0.33, "cost": 0.37, "housing": 0.37, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Apricots, chess lessons at school and a mountain on every postcard.",
+			"cities": [
+				{"id": "yerevan", "name": "Yerevan", "state": "Yerevan", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "gyumri", "name": "Gyumri", "state": "Shirak Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "vanadzor", "name": "Vanadzor", "state": "Lori Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "au", "name": "Commonwealth of Australia", "short": "Australia", "symbol": "A$", "names": "",
+			"weight": 27, "salary": 1.0, "cost": 1.05, "housing": 1.3, "tax": 0.25, "tuition": 0.7,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.45, "min_money": 20000, "needs": "job"},
+			"blurb": "Sunny, relaxed, and home to eleven of the world's top ten deadliest spiders.",
+			"cities": [
+				{"id": "sydney", "name": "Sydney", "state": "New South Wales", "weight": 4, "housing": 1.5, "jobs": 1.1},
+				{"id": "melbourne", "name": "Melbourne", "state": "Victoria", "weight": 4, "housing": 1.2, "jobs": 1.05},
+				{"id": "alice_springs", "name": "Alice Springs", "state": "Northern Territory", "weight": 1, "housing": 0.5, "jobs": 0.8}
+			]},
+		{"id": "at", "name": "Republic of Austria", "short": "Austria", "symbol": "€", "names": "german",
+			"weight": 9, "salary": 0.85, "cost": 0.85, "housing": 0.85, "tax": 0.3, "tuition": 0.0,
+			"laws": {"drinking_age": 16, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Waltzes, cakes and mountains. No kangaroos. Please stop asking.",
+			"cities": [
+				{"id": "vienna", "name": "Vienna", "state": "Vienna", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "graz", "name": "Graz", "state": "Styria", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "linz", "name": "Linz", "state": "Upper Austria", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "az", "name": "Republic of Azerbaijan", "short": "Azerbaijan", "symbol": "AZN ", "names": "caucasus",
+			"weight": 10, "salary": 0.33, "cost": 0.37, "housing": 0.37, "tax": 0.14, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The land of fire. Some hills have been burning for centuries, on purpose.",
+			"cities": [
+				{"id": "baku", "name": "Baku", "state": "Baku", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "ganja", "name": "Ganja", "state": "Ganja", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "sumqayit", "name": "Sumqayit", "state": "Sumqayit", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bs", "name": "Commonwealth of The Bahamas", "short": "Bahamas", "symbol": "B$", "names": "",
+			"weight": 1, "salary": 0.69, "cost": 0.77, "housing": 0.77, "tax": 0.0, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Seven hundred islands and swimming pigs. Yes, pigs.",
+			"cities": [
+				{"id": "nassau", "name": "Nassau", "state": "New Providence", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "freeport", "name": "Freeport", "state": "Grand Bahama", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "west_end", "name": "West End", "state": "Grand Bahama", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bh", "name": "Kingdom of Bahrain", "short": "Bahrain", "symbol": "BD ", "names": "arabic",
+			"weight": 2, "salary": 0.63, "cost": 0.71, "housing": 0.71, "tax": 0.0, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "An island of pearls and skyscrapers, connected to the mainland by a very long bridge.",
+			"cities": [
+				{"id": "manama", "name": "Manama", "state": "Capital Governorate", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "riffa", "name": "Riffa", "state": "Southern Governorate", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "muharraq", "name": "Muharraq", "state": "Muharraq Governorate", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bd", "name": "People's Republic of Bangladesh", "short": "Bangladesh", "symbol": "Tk ", "names": "south_asian",
+			"weight": 172, "salary": 0.21, "cost": 0.24, "housing": 0.24, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Rivers everywhere, cricket on every street, and rickshaws painted like art galleries.",
+			"cities": [
+				{"id": "dhaka", "name": "Dhaka", "state": "Dhaka Division", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "chittagong", "name": "Chittagong", "state": "Chittagong Division", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "khulna", "name": "Khulna", "state": "Khulna Division", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bb", "name": "Barbados", "short": "Barbados", "symbol": "Bds$", "names": "",
+			"weight": 1, "salary": 0.56, "cost": 0.63, "housing": 0.63, "tax": 0.25, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Flying fish, cricket and rum shops on every corner.",
+			"cities": [
+				{"id": "bridgetown", "name": "Bridgetown", "state": "Saint Michael", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "speightstown", "name": "Speightstown", "state": "Saint Peter", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "oistins", "name": "Oistins", "state": "Christ Church", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "by", "name": "Republic of Belarus", "short": "Belarus", "symbol": "Br ", "names": "slavic",
+			"weight": 9, "salary": 0.34, "cost": 0.38, "housing": 0.38, "tax": 0.13, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Potatoes are served with potatoes, on a side of potatoes.",
+			"cities": [
+				{"id": "minsk", "name": "Minsk", "state": "Minsk", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "gomel", "name": "Gomel", "state": "Gomel Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "mogilev", "name": "Mogilev", "state": "Mogilev Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "be", "name": "Kingdom of Belgium", "short": "Belgium", "symbol": "€", "names": "dutch",
+			"weight": 12, "salary": 0.83, "cost": 0.83, "housing": 0.83, "tax": 0.35, "tuition": 0.1,
+			"laws": {"drinking_age": 16, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Three languages, one waffle. The fries are Belgian, actually.",
+			"cities": [
+				{"id": "brussels", "name": "Brussels", "state": "Brussels-Capital", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "antwerp", "name": "Antwerp", "state": "Flanders", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "ghent", "name": "Ghent", "state": "Flanders", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bz", "name": "Belize", "short": "Belize", "symbol": "BZ$", "names": "latin",
+			"weight": 1, "salary": 0.33, "cost": 0.37, "housing": 0.37, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Mayan temples in the jungle and a giant blue hole in the sea.",
+			"cities": [
+				{"id": "belize_city", "name": "Belize City", "state": "Belize District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "san_ignacio", "name": "San Ignacio", "state": "Cayo District", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "belmopan", "name": "Belmopan", "state": "Cayo District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bj", "name": "Republic of Benin", "short": "Benin", "symbol": "CFA ", "names": "west_african",
+			"weight": 13, "salary": 0.16, "cost": 0.18, "housing": 0.18, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Birthplace of vodun, home of a village built on a lake.",
+			"cities": [
+				{"id": "cotonou", "name": "Cotonou", "state": "Littoral", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "porto_novo", "name": "Porto-Novo", "state": "Ouémé", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "parakou", "name": "Parakou", "state": "Borgou", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bt", "name": "Kingdom of Bhutan", "short": "Bhutan", "symbol": "Nu ", "names": "south_asian",
+			"weight": 1, "salary": 0.25, "cost": 0.28, "housing": 0.28, "tax": 0.1, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Measures happiness instead of money. Archery contests come with dancing and insults.",
+			"cities": [
+				{"id": "thimphu", "name": "Thimphu", "state": "Thimphu District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "phuntsholing", "name": "Phuntsholing", "state": "Chukha District", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "paro", "name": "Paro", "state": "Paro District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bo", "name": "Plurinational State of Bolivia", "short": "Bolivia", "symbol": "Bs ", "names": "latin",
+			"weight": 12, "salary": 0.25, "cost": 0.28, "housing": 0.28, "tax": 0.13, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The world's biggest salt flat and a capital so high your breath stays home.",
+			"cities": [
+				{"id": "santa_cruz_de_la_sierra", "name": "Santa Cruz de la Sierra", "state": "Santa Cruz Department", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "la_paz", "name": "La Paz", "state": "La Paz Department", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "sucre", "name": "Sucre", "state": "Chuquisaca Department", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ba", "name": "Bosnia and Herzegovina", "short": "Bosnia and Herzegovina", "symbol": "KM ", "names": "balkan",
+			"weight": 3, "salary": 0.35, "cost": 0.39, "housing": 0.39, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Coffee is a two-hour activity. The bridge in Mostar is older than your problems.",
+			"cities": [
+				{"id": "sarajevo", "name": "Sarajevo", "state": "Federation of Bosnia and Herzegovina", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "banja_luka", "name": "Banja Luka", "state": "Republika Srpska", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "tuzla", "name": "Tuzla", "state": "Federation of Bosnia and Herzegovina", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bw", "name": "Republic of Botswana", "short": "Botswana", "symbol": "P ", "names": "southern_african",
+			"weight": 3, "salary": 0.35, "cost": 0.39, "housing": 0.39, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Diamonds, a delta in the desert and more elephants than anywhere else.",
+			"cities": [
+				{"id": "gaborone", "name": "Gaborone", "state": "South-East District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "francistown", "name": "Francistown", "state": "North-East District", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "maun", "name": "Maun", "state": "North-West District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "br", "name": "Federative Republic of Brazil", "short": "Brazil", "symbol": "R$", "names": "latin",
+			"weight": 216, "salary": 0.4, "cost": 0.5, "housing": 0.5, "tax": 0.25, "tuition": 0.2,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.7, "min_money": 5000, "needs": ""},
+			"blurb": "The party lasts five days a year. The traffic jam lasts the other 360.",
+			"cities": [
+				{"id": "rio_de_janeiro", "name": "Rio de Janeiro", "state": "Rio de Janeiro", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "sao_paulo", "name": "São Paulo", "state": "São Paulo", "weight": 4, "housing": 1.2, "jobs": 1.15},
+				{"id": "salvador", "name": "Salvador", "state": "Bahia", "weight": 2, "housing": 0.7, "jobs": 0.85}
+			]},
+		{"id": "bn", "name": "Nation of Brunei, the Abode of Peace", "short": "Brunei", "symbol": "B$", "names": "malay",
+			"weight": 1, "salary": 0.67, "cost": 0.75, "housing": 0.75, "tax": 0.0, "tuition": 0.0,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Oil-rich, quiet and home to a village built on stilts over the river.",
+			"cities": [
+				{"id": "bandar_seri_begawan", "name": "Bandar Seri Begawan", "state": "Brunei-Muara", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kuala_belait", "name": "Kuala Belait", "state": "Belait", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "tutong", "name": "Tutong", "state": "Tutong", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bg", "name": "Republic of Bulgaria", "short": "Bulgaria", "symbol": "лв ", "names": "balkan",
+			"weight": 6, "salary": 0.47, "cost": 0.53, "housing": 0.53, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Yogurt with ambition. Nodding means no here, too.",
+			"cities": [
+				{"id": "sofia", "name": "Sofia", "state": "Sofia City", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "plovdiv", "name": "Plovdiv", "state": "Plovdiv Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "varna", "name": "Varna", "state": "Varna Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bf", "name": "Burkina Faso", "short": "Burkina Faso", "symbol": "CFA ", "names": "west_african",
+			"weight": 23, "salary": 0.13, "cost": 0.15, "housing": 0.15, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The land of upright people, with Africa's biggest film festival.",
+			"cities": [
+				{"id": "ouagadougou", "name": "Ouagadougou", "state": "Centre Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "bobo_dioulasso", "name": "Bobo-Dioulasso", "state": "Hauts-Bassins", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "koudougou", "name": "Koudougou", "state": "Centre-Ouest", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "bi", "name": "Republic of Burundi", "short": "Burundi", "symbol": "FBu ", "names": "east_african",
+			"weight": 13, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Royal drummers, green hills and a lake older than most oceans.",
+			"cities": [
+				{"id": "bujumbura", "name": "Bujumbura", "state": "Bujumbura Mairie", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "gitega", "name": "Gitega", "state": "Gitega Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "ngozi", "name": "Ngozi", "state": "Ngozi Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "cv", "name": "Republic of Cabo Verde", "short": "Cabo Verde", "symbol": "Esc ", "names": "latin",
+			"weight": 1, "salary": 0.27, "cost": 0.3, "housing": 0.3, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Ten islands, endless music and a wind that never takes a day off.",
+			"cities": [
+				{"id": "praia", "name": "Praia", "state": "Santiago", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "mindelo", "name": "Mindelo", "state": "São Vicente", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "santa_maria", "name": "Santa Maria", "state": "Sal", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "kh", "name": "Kingdom of Cambodia", "short": "Cambodia", "symbol": "KHR ", "names": "sea",
+			"weight": 17, "salary": 0.19, "cost": 0.21, "housing": 0.21, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Temples older than most countries and a tuk-tuk for every one of them.",
+			"cities": [
+				{"id": "phnom_penh", "name": "Phnom Penh", "state": "Phnom Penh", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "siem_reap", "name": "Siem Reap", "state": "Siem Reap Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "battambang", "name": "Battambang", "state": "Battambang Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "cm", "name": "Republic of Cameroon", "short": "Cameroon", "symbol": "FCFA ", "names": "west_african",
+			"weight": 28, "salary": 0.18, "cost": 0.2, "housing": 0.2, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "All of Africa in one country, they say: desert, rainforest, mountains and football.",
+			"cities": [
+				{"id": "douala", "name": "Douala", "state": "Littoral Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "yaounde", "name": "Yaoundé", "state": "Centre Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "garoua", "name": "Garoua", "state": "North Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ca", "name": "Canada", "short": "Canada", "symbol": "C$", "names": "",
+			"weight": 40, "salary": 0.9, "cost": 0.95, "housing": 1.15, "tax": 0.26, "tuition": 0.5,
+			"laws": {"drinking_age": 19, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 15000, "needs": ""},
+			"blurb": "Polite to a fault. People apologize to the moose that hit their car.",
+			"cities": [
+				{"id": "toronto", "name": "Toronto", "state": "Ontario", "weight": 4, "housing": 1.5, "jobs": 1.1},
+				{"id": "montreal", "name": "Montreal", "state": "Quebec", "weight": 3, "housing": 0.9, "jobs": 0.95},
+				{"id": "moose_jaw", "name": "Moose Jaw", "state": "Saskatchewan", "weight": 2, "housing": 0.6, "jobs": 0.85}
+			]},
+		{"id": "cf", "name": "Central African Republic", "short": "Central African Republic", "symbol": "FCFA ", "names": "west_african",
+			"weight": 6, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Right in the middle of the continent, rich in rivers and rainforest.",
+			"cities": [
+				{"id": "bangui", "name": "Bangui", "state": "Bangui", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "bimbo", "name": "Bimbo", "state": "Ombella-M'Poko", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "berberati", "name": "Berbérati", "state": "Mambéré-Kadéï", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "td", "name": "Republic of Chad", "short": "Chad", "symbol": "FCFA ", "names": "west_african",
+			"weight": 18, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Named after a lake, home to the Sahara's most dramatic rock arches.",
+			"cities": [
+				{"id": "ndjamena", "name": "N'Djamena", "state": "N'Djamena", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "moundou", "name": "Moundou", "state": "Logone Occidental", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "abeche", "name": "Abéché", "state": "Ouaddaï", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "cl", "name": "Republic of Chile", "short": "Chile", "symbol": "CLP$", "names": "latin",
+			"weight": 20, "salary": 0.5, "cost": 0.56, "housing": 0.56, "tax": 0.15, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Four thousand kilometres long and barely wide enough to turn around in.",
+			"cities": [
+				{"id": "santiago", "name": "Santiago", "state": "Santiago Metropolitan Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "valparaiso", "name": "Valparaíso", "state": "Valparaíso Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "concepcion", "name": "Concepción", "state": "Biobío Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "cn", "name": "People's Republic of China", "short": "China", "symbol": "¥", "names": "chinese",
+			"weight": 1410, "salary": 0.44, "cost": 0.49, "housing": 0.49, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Fast trains, faster apps and a dumpling for every occasion.",
+			"cities": [
+				{"id": "shanghai", "name": "Shanghai", "state": "Shanghai", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "beijing", "name": "Beijing", "state": "Beijing", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "chongqing", "name": "Chongqing", "state": "Chongqing", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "co", "name": "Republic of Colombia", "short": "Colombia", "symbol": "COL$", "names": "latin",
+			"weight": 52, "salary": 0.33, "cost": 0.37, "housing": 0.37, "tax": 0.15, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Coffee, cumbia and more kinds of birds than anywhere else.",
+			"cities": [
+				{"id": "bogota", "name": "Bogotá", "state": "Bogotá", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "medellin", "name": "Medellín", "state": "Antioquia", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "cali", "name": "Cali", "state": "Valle del Cauca", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "km", "name": "Union of the Comoros", "short": "Comoros", "symbol": "CF ", "names": "east_african",
+			"weight": 1, "salary": 0.17, "cost": 0.19, "housing": 0.19, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The perfume islands, where ylang-ylang scents the breeze.",
+			"cities": [
+				{"id": "moroni", "name": "Moroni", "state": "Grande Comore", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "mutsamudu", "name": "Mutsamudu", "state": "Anjouan", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "fomboni", "name": "Fomboni", "state": "Mohéli", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "cg", "name": "Republic of the Congo", "short": "Congo", "symbol": "FCFA ", "names": "west_african",
+			"weight": 6, "salary": 0.21, "cost": 0.24, "housing": 0.24, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Rumba music, rainforest and a capital right across the river from another capital.",
+			"cities": [
+				{"id": "brazzaville", "name": "Brazzaville", "state": "Brazzaville", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "pointe_noire", "name": "Pointe-Noire", "state": "Pointe-Noire", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "dolisie", "name": "Dolisie", "state": "Niari", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "cr", "name": "Republic of Costa Rica", "short": "Costa Rica", "symbol": "₡", "names": "latin",
+			"weight": 5, "salary": 0.48, "cost": 0.54, "housing": 0.54, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "No army, lots of sloths and 'pura vida' as an answer to everything.",
+			"cities": [
+				{"id": "san_jose", "name": "San José", "state": "San José Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "alajuela", "name": "Alajuela", "state": "Alajuela Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "limon", "name": "Limón", "state": "Limón Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "hr", "name": "Republic of Croatia", "short": "Croatia", "symbol": "€", "names": "balkan",
+			"weight": 4, "salary": 0.55, "cost": 0.62, "housing": 0.62, "tax": 0.2, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "A thousand islands and the necktie. You're welcome, office workers.",
+			"cities": [
+				{"id": "zagreb", "name": "Zagreb", "state": "City of Zagreb", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "split", "name": "Split", "state": "Split-Dalmatia", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "rijeka", "name": "Rijeka", "state": "Primorje-Gorski Kotar", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "cu", "name": "Republic of Cuba", "short": "Cuba", "symbol": "CUP ", "names": "latin",
+			"weight": 11, "salary": 0.38, "cost": 0.43, "housing": 0.43, "tax": 0.1, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Classic cars, salsa on the street and cigars rolled by hand.",
+			"cities": [
+				{"id": "havana", "name": "Havana", "state": "Havana", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "santiago_de_cuba", "name": "Santiago de Cuba", "state": "Santiago de Cuba Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "camaguey", "name": "Camagüey", "state": "Camagüey Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "cy", "name": "Republic of Cyprus", "short": "Cyprus", "symbol": "€", "names": "greek",
+			"weight": 1, "salary": 0.68, "cost": 0.76, "housing": 0.76, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 17, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Sun 340 days a year. The other 25, people complain about the sun.",
+			"cities": [
+				{"id": "nicosia", "name": "Nicosia", "state": "Nicosia District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "limassol", "name": "Limassol", "state": "Limassol District", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "larnaca", "name": "Larnaca", "state": "Larnaca District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "cz", "name": "Czech Republic", "short": "Czechia", "symbol": "Kč ", "names": "slavic",
+			"weight": 11, "salary": 0.64, "cost": 0.72, "housing": 0.72, "tax": 0.15, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Beer is cheaper than water, and the castles outnumber the complaints.",
+			"cities": [
+				{"id": "prague", "name": "Prague", "state": "Prague", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "brno", "name": "Brno", "state": "South Moravian Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "ostrava", "name": "Ostrava", "state": "Moravian-Silesian Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ci", "name": "Republic of Côte d'Ivoire", "short": "Côte d'Ivoire", "symbol": "CFA ", "names": "west_african",
+			"weight": 28, "salary": 0.21, "cost": 0.24, "housing": 0.24, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The world's chocolate starts here. The basilica is bigger than the one in Rome.",
+			"cities": [
+				{"id": "abidjan", "name": "Abidjan", "state": "Abidjan", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "bouake", "name": "Bouaké", "state": "Vallée du Bandama", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "yamoussoukro", "name": "Yamoussoukro", "state": "Yamoussoukro", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "cd", "name": "Democratic Republic of the Congo", "short": "DR Congo", "symbol": "FC ", "names": "west_african",
+			"weight": 102, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "A river so mighty it has its own weather, and sapeurs dressed better than you.",
+			"cities": [
+				{"id": "kinshasa", "name": "Kinshasa", "state": "Kinshasa", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "lubumbashi", "name": "Lubumbashi", "state": "Haut-Katanga", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "mbuji_mayi", "name": "Mbuji-Mayi", "state": "Kasaï-Oriental", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "dk", "name": "Kingdom of Denmark", "short": "Denmark", "symbol": "kr ", "names": "nordic",
+			"weight": 6, "salary": 0.93, "cost": 0.93, "housing": 0.93, "tax": 0.4, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Bikes outnumber cars, and the word for cozy has its own industry.",
+			"cities": [
+				{"id": "copenhagen", "name": "Copenhagen", "state": "Capital Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "aarhus", "name": "Aarhus", "state": "Central Denmark", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "odense", "name": "Odense", "state": "Southern Denmark", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "dj", "name": "Republic of Djibouti", "short": "Djibouti", "symbol": "Fdj ", "names": "arabic",
+			"weight": 1, "salary": 0.25, "cost": 0.28, "housing": 0.28, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "A salt lake below sea level and a port the whole world sails past.",
+			"cities": [
+				{"id": "djibouti_city", "name": "Djibouti City", "state": "Djibouti", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "ali_sabieh", "name": "Ali Sabieh", "state": "Ali Sabieh Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "tadjourah", "name": "Tadjourah", "state": "Tadjourah Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "dm", "name": "Commonwealth of Dominica", "short": "Dominica", "symbol": "EC$", "names": "",
+			"weight": 1, "salary": 0.37, "cost": 0.41, "housing": 0.41, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The nature island: 365 rivers and a lake that boils.",
+			"cities": [
+				{"id": "roseau", "name": "Roseau", "state": "Saint George Parish", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "portsmouth", "name": "Portsmouth", "state": "Saint John Parish", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "marigot", "name": "Marigot", "state": "Saint Andrew Parish", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "do", "name": "Dominican Republic", "short": "Dominican Republic", "symbol": "RD$", "names": "latin",
+			"weight": 11, "salary": 0.41, "cost": 0.46, "housing": 0.46, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Merengue, bachata and baseball players by the dozen.",
+			"cities": [
+				{"id": "santo_domingo", "name": "Santo Domingo", "state": "Distrito Nacional", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "santiago_de_los_caballeros", "name": "Santiago de los Caballeros", "state": "Santiago Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "punta_cana", "name": "Punta Cana", "state": "La Altagracia Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ec", "name": "Republic of Ecuador", "short": "Ecuador", "symbol": "$", "names": "latin",
+			"weight": 18, "salary": 0.32, "cost": 0.36, "housing": 0.36, "tax": 0.15, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Stand with a foot in each hemisphere, then visit tortoises in the Galápagos.",
+			"cities": [
+				{"id": "guayaquil", "name": "Guayaquil", "state": "Guayas Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "quito", "name": "Quito", "state": "Pichincha Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "cuenca", "name": "Cuenca", "state": "Azuay Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "eg", "name": "Arab Republic of Egypt", "short": "Egypt", "symbol": "E£", "names": "arabic",
+			"weight": 112, "salary": 0.24, "cost": 0.27, "housing": 0.27, "tax": 0.15, "tuition": 0.0,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Pyramids older than history class, and traffic that's almost as ancient.",
+			"cities": [
+				{"id": "cairo", "name": "Cairo", "state": "Cairo Governorate", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "alexandria", "name": "Alexandria", "state": "Alexandria Governorate", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "giza", "name": "Giza", "state": "Giza Governorate", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sv", "name": "Republic of El Salvador", "short": "El Salvador", "symbol": "$", "names": "latin",
+			"weight": 6, "salary": 0.3, "cost": 0.34, "housing": 0.34, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Volcanoes, surf and pupusas stuffed with whatever you want.",
+			"cities": [
+				{"id": "san_salvador", "name": "San Salvador", "state": "San Salvador Department", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "santa_ana", "name": "Santa Ana", "state": "Santa Ana Department", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "san_miguel", "name": "San Miguel", "state": "San Miguel Department", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "gq", "name": "Republic of Equatorial Guinea", "short": "Equatorial Guinea", "symbol": "FCFA ", "names": "west_african",
+			"weight": 2, "salary": 0.33, "cost": 0.37, "housing": 0.37, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The only Spanish-speaking country in Africa, split between an island and the mainland.",
+			"cities": [
+				{"id": "bata", "name": "Bata", "state": "Litoral", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "malabo", "name": "Malabo", "state": "Bioko Norte", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "ebebiyin", "name": "Ebebiyín", "state": "Kié-Ntem", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "er", "name": "State of Eritrea", "short": "Eritrea", "symbol": "Nfk ", "names": "east_african",
+			"weight": 4, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Art deco streets, espresso bars and a bicycle race that stops the country.",
+			"cities": [
+				{"id": "asmara", "name": "Asmara", "state": "Maekel Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "keren", "name": "Keren", "state": "Anseba Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "massawa", "name": "Massawa", "state": "Northern Red Sea Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ee", "name": "Republic of Estonia", "short": "Estonia", "symbol": "€", "names": "baltic",
+			"weight": 1, "salary": 0.63, "cost": 0.71, "housing": 0.71, "tax": 0.2, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "You can start a company online before your coffee cools. The saunas are mandatory, emotionally.",
+			"cities": [
+				{"id": "tallinn", "name": "Tallinn", "state": "Harju County", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "tartu", "name": "Tartu", "state": "Tartu County", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "narva", "name": "Narva", "state": "Ida-Viru County", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sz", "name": "Kingdom of Eswatini", "short": "Eswatini", "symbol": "E ", "names": "southern_african",
+			"weight": 1, "salary": 0.25, "cost": 0.28, "housing": 0.28, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Small, mountainous and full of festivals with thousands of dancers.",
+			"cities": [
+				{"id": "manzini", "name": "Manzini", "state": "Manzini", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "mbabane", "name": "Mbabane", "state": "Hhohho", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "lobamba", "name": "Lobamba", "state": "Hhohho", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "et", "name": "Federal Democratic Republic of Ethiopia", "short": "Ethiopia", "symbol": "Br ", "names": "east_african",
+			"weight": 126, "salary": 0.16, "cost": 0.18, "housing": 0.18, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Where coffee was born. The calendar has thirteen months, so you're younger here.",
+			"cities": [
+				{"id": "addis_ababa", "name": "Addis Ababa", "state": "Addis Ababa", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "dire_dawa", "name": "Dire Dawa", "state": "Dire Dawa", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "bahir_dar", "name": "Bahir Dar", "state": "Amhara Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "fj", "name": "Republic of Fiji", "short": "Fiji", "symbol": "FJ$", "names": "pacific",
+			"weight": 1, "salary": 0.31, "cost": 0.35, "housing": 0.35, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Three hundred islands, rugby heroes and 'Bula!' from everyone you pass.",
+			"cities": [
+				{"id": "suva", "name": "Suva", "state": "Central Division", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "nadi", "name": "Nadi", "state": "Western Division", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "lautoka", "name": "Lautoka", "state": "Western Division", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "fi", "name": "Republic of Finland", "short": "Finland", "symbol": "€", "names": "nordic",
+			"weight": 6, "salary": 0.83, "cost": 0.83, "housing": 0.83, "tax": 0.4, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "More saunas than cars. Small talk is considered a minor crime.",
+			"cities": [
+				{"id": "helsinki", "name": "Helsinki", "state": "Uusimaa", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "tampere", "name": "Tampere", "state": "Pirkanmaa", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "turku", "name": "Turku", "state": "Southwest Finland", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "fr", "name": "French Republic", "short": "France", "symbol": "€", "names": "french",
+			"weight": 68, "salary": 0.85, "cost": 0.95, "housing": 1.1, "tax": 0.3, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 15000, "needs": ""},
+			"blurb": "Lunch takes three hours and the trains are on strike, but the bread is perfect.",
+			"cities": [
+				{"id": "paris", "name": "Paris", "state": "Île-de-France", "weight": 4, "housing": 1.5, "jobs": 1.1},
+				{"id": "marseille", "name": "Marseille", "state": "Provence-Alpes-Côte d'Azur", "weight": 3, "housing": 0.8, "jobs": 0.9},
+				{"id": "lille", "name": "Lille", "state": "Hauts-de-France", "weight": 2, "housing": 0.9, "jobs": 0.9}
+			]},
+		{"id": "ga", "name": "Gabonese Republic", "short": "Gabon", "symbol": "FCFA ", "names": "west_african",
+			"weight": 2, "salary": 0.36, "cost": 0.4, "housing": 0.4, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Rainforest covers almost everything, and the elephants go surfing. Really.",
+			"cities": [
+				{"id": "libreville", "name": "Libreville", "state": "Estuaire", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "port_gentil", "name": "Port-Gentil", "state": "Ogooué-Maritime", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "franceville", "name": "Franceville", "state": "Haut-Ogooué", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "gm", "name": "Republic of The Gambia", "short": "Gambia", "symbol": "D ", "names": "west_african",
+			"weight": 3, "salary": 0.13, "cost": 0.15, "housing": 0.15, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "A country shaped like a river, because it is one, mostly.",
+			"cities": [
+				{"id": "serekunda", "name": "Serekunda", "state": "Kanifing", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "brikama", "name": "Brikama", "state": "West Coast Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "banjul", "name": "Banjul", "state": "Banjul", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ge", "name": "Georgia", "short": "Georgia", "symbol": "GEL ", "names": "caucasus",
+			"weight": 4, "salary": 0.35, "cost": 0.39, "housing": 0.39, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Every dinner is a feast and every feast has a toastmaster. Pace yourself.",
+			"cities": [
+				{"id": "tbilisi", "name": "Tbilisi", "state": "Tbilisi", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "batumi", "name": "Batumi", "state": "Adjara", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "kutaisi", "name": "Kutaisi", "state": "Imereti", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "de", "name": "Federal Republic of Germany", "short": "Germany", "symbol": "€", "names": "german",
+			"weight": 84, "salary": 1.0, "cost": 0.95, "housing": 0.95, "tax": 0.32, "tuition": 0.05,
+			"laws": {"drinking_age": 16, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 20000, "needs": "job"},
+			"blurb": "Everything runs on time, including the paperwork about running on time.",
+			"cities": [
+				{"id": "berlin", "name": "Berlin", "state": "Berlin", "weight": 4, "housing": 1.1, "jobs": 1.05},
+				{"id": "leipzig", "name": "Leipzig", "state": "Saxony", "weight": 3, "housing": 0.8, "jobs": 0.95},
+				{"id": "stuttgart", "name": "Stuttgart", "state": "Baden-Württemberg", "weight": 3, "housing": 1.0, "jobs": 1.05}
+			]},
+		{"id": "gh", "name": "Republic of Ghana", "short": "Ghana", "symbol": "GH¢ ", "names": "west_african",
+			"weight": 34, "salary": 0.2, "cost": 0.22, "housing": 0.22, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Jollof rice debates, kente cloth and coffins shaped like fish.",
+			"cities": [
+				{"id": "accra", "name": "Accra", "state": "Greater Accra", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kumasi", "name": "Kumasi", "state": "Ashanti", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "tamale", "name": "Tamale", "state": "Northern Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "gr", "name": "Hellenic Republic", "short": "Greece", "symbol": "€", "names": "greek",
+			"weight": 10, "salary": 0.57, "cost": 0.64, "housing": 0.64, "tax": 0.22, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Ancient ruins next to modern ruins. Lunch starts at three.",
+			"cities": [
+				{"id": "athens", "name": "Athens", "state": "Attica", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "thessaloniki", "name": "Thessaloniki", "state": "Central Macedonia", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "patras", "name": "Patras", "state": "Western Greece", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "gd", "name": "Grenada", "short": "Grenada", "symbol": "EC$", "names": "",
+			"weight": 1, "salary": 0.41, "cost": 0.46, "housing": 0.46, "tax": 0.15, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The spice island: the air smells of nutmeg.",
+			"cities": [
+				{"id": "st_georges", "name": "St. George's", "state": "Saint George Parish", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "gouyave", "name": "Gouyave", "state": "Saint John Parish", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "grenville", "name": "Grenville", "state": "Saint Andrew Parish", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "gt", "name": "Republic of Guatemala", "short": "Guatemala", "symbol": "Q ", "names": "latin",
+			"weight": 18, "salary": 0.31, "cost": 0.35, "housing": 0.35, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Mayan pyramids, volcano views and markets in every colour.",
+			"cities": [
+				{"id": "guatemala_city", "name": "Guatemala City", "state": "Guatemala Department", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "quetzaltenango", "name": "Quetzaltenango", "state": "Quetzaltenango Department", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "antigua_guatemala", "name": "Antigua Guatemala", "state": "Sacatepéquez Department", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "gn", "name": "Republic of Guinea", "short": "Guinea", "symbol": "FG ", "names": "west_african",
+			"weight": 14, "salary": 0.17, "cost": 0.19, "housing": 0.19, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The water tower of West Africa, where great rivers begin.",
+			"cities": [
+				{"id": "conakry", "name": "Conakry", "state": "Conakry", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "nzerekore", "name": "Nzérékoré", "state": "Nzérékoré Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "kankan", "name": "Kankan", "state": "Kankan Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "gw", "name": "Republic of Guinea-Bissau", "short": "Guinea-Bissau", "symbol": "CFA ", "names": "west_african",
+			"weight": 2, "salary": 0.13, "cost": 0.15, "housing": 0.15, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Cashews, carnival and islands where hippos swim in the sea.",
+			"cities": [
+				{"id": "bissau", "name": "Bissau", "state": "Bissau", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "bafata", "name": "Bafatá", "state": "Bafatá Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "gabu", "name": "Gabú", "state": "Gabú Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "gy", "name": "Co-operative Republic of Guyana", "short": "Guyana", "symbol": "G$", "names": "",
+			"weight": 1, "salary": 0.56, "cost": 0.63, "housing": 0.63, "tax": 0.25, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Rainforest, a waterfall four times taller than Niagara and cricket on Sundays.",
+			"cities": [
+				{"id": "georgetown", "name": "Georgetown", "state": "Demerara-Mahaica", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "linden", "name": "Linden", "state": "Upper Demerara-Berbice", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "new_amsterdam", "name": "New Amsterdam", "state": "East Berbice-Corentyne", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ht", "name": "Republic of Haiti", "short": "Haiti", "symbol": "G ", "names": "french",
+			"weight": 12, "salary": 0.18, "cost": 0.2, "housing": 0.2, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The first free Black republic, with colourful buses and a mountain fortress.",
+			"cities": [
+				{"id": "port_au_prince", "name": "Port-au-Prince", "state": "Ouest", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "cap_haitien", "name": "Cap-Haïtien", "state": "Nord", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "gonaives", "name": "Gonaïves", "state": "Artibonite", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "hn", "name": "Republic of Honduras", "short": "Honduras", "symbol": "L ", "names": "latin",
+			"weight": 10, "salary": 0.23, "cost": 0.26, "housing": 0.26, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Coral reefs, Mayan ruins and baleadas for breakfast.",
+			"cities": [
+				{"id": "tegucigalpa", "name": "Tegucigalpa", "state": "Francisco Morazán Department", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "san_pedro_sula", "name": "San Pedro Sula", "state": "Cortés Department", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "la_ceiba", "name": "La Ceiba", "state": "Atlántida Department", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "hu", "name": "Hungary", "short": "Hungary", "symbol": "Ft ", "names": "hungarian",
+			"weight": 10, "salary": 0.56, "cost": 0.63, "housing": 0.63, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Thermal baths in winter, paprika in everything. The language has eighteen cases, and so does your headache.",
+			"cities": [
+				{"id": "budapest", "name": "Budapest", "state": "Budapest", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "debrecen", "name": "Debrecen", "state": "Hajdú-Bihar", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "szeged", "name": "Szeged", "state": "Csongrád-Csanád", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "is", "name": "Iceland", "short": "Iceland", "symbol": "kr ", "names": "nordic",
+			"weight": 1, "salary": 0.99, "cost": 0.99, "housing": 0.99, "tax": 0.35, "tuition": 0.0,
+			"laws": {"drinking_age": 20, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Volcanoes, glaciers and an app to check you're not dating your cousin.",
+			"cities": [
+				{"id": "reykjavik", "name": "Reykjavík", "state": "Capital Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kopavogur", "name": "Kópavogur", "state": "Capital Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "akureyri", "name": "Akureyri", "state": "Northeastern Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "in", "name": "Republic of India", "short": "India", "symbol": "₹", "names": "south_asian",
+			"weight": 1430, "salary": 0.21, "cost": 0.24, "housing": 0.24, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Twenty-two official languages, one opinion on cricket.",
+			"cities": [
+				{"id": "mumbai", "name": "Mumbai", "state": "Maharashtra", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "delhi", "name": "Delhi", "state": "Delhi", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "bengaluru", "name": "Bengaluru", "state": "Karnataka", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "id", "name": "Republic of Indonesia", "short": "Indonesia", "symbol": "Rp ", "names": "malay",
+			"weight": 278, "salary": 0.28, "cost": 0.31, "housing": 0.31, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Seventeen thousand islands. You'll still run into your aunt.",
+			"cities": [
+				{"id": "jakarta", "name": "Jakarta", "state": "Jakarta", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "surabaya", "name": "Surabaya", "state": "East Java", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "bandung", "name": "Bandung", "state": "West Java", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ir", "name": "Islamic Republic of Iran", "short": "Iran", "symbol": "IRR ", "names": "persian",
+			"weight": 89, "salary": 0.27, "cost": 0.3, "housing": 0.3, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Poetry is quoted in traffic jams, and every guest is offered tea three times.",
+			"cities": [
+				{"id": "tehran", "name": "Tehran", "state": "Tehran Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "mashhad", "name": "Mashhad", "state": "Razavi Khorasan Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "isfahan", "name": "Isfahan", "state": "Isfahan Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "iq", "name": "Republic of Iraq", "short": "Iraq", "symbol": "IQD ", "names": "arabic",
+			"weight": 45, "salary": 0.31, "cost": 0.35, "housing": 0.35, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Where writing was invented. The tea is strong enough to write with.",
+			"cities": [
+				{"id": "baghdad", "name": "Baghdad", "state": "Baghdad Governorate", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "basra", "name": "Basra", "state": "Basra Governorate", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "mosul", "name": "Mosul", "state": "Nineveh Governorate", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ie", "name": "Ireland", "short": "Ireland", "symbol": "€", "names": "irish",
+			"weight": 5, "salary": 1.11, "cost": 1.11, "housing": 1.11, "tax": 0.3, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Forty shades of green and at least that many kinds of rain.",
+			"cities": [
+				{"id": "dublin", "name": "Dublin", "state": "Leinster", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "cork", "name": "Cork", "state": "Munster", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "galway", "name": "Galway", "state": "Connacht", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "il", "name": "State of Israel", "short": "Israel", "symbol": "NIS ", "names": "hebrew",
+			"weight": 10, "salary": 0.83, "cost": 0.83, "housing": 0.83, "tax": 0.25, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Startups, hummus debates and a sea so salty you float like a pool toy.",
+			"cities": [
+				{"id": "jerusalem", "name": "Jerusalem", "state": "Jerusalem District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "tel_aviv", "name": "Tel Aviv", "state": "Tel Aviv District", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "haifa", "name": "Haifa", "state": "Haifa District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "it", "name": "Italian Republic", "short": "Italy", "symbol": "€", "names": "italian",
+			"weight": 59, "salary": 0.72, "cost": 0.81, "housing": 0.81, "tax": 0.3, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Pineapple on pizza is legal, technically. Socially, it's a life sentence.",
+			"cities": [
+				{"id": "rome", "name": "Rome", "state": "Lazio", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "milan", "name": "Milan", "state": "Lombardy", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "naples", "name": "Naples", "state": "Campania", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "jm", "name": "Jamaica", "short": "Jamaica", "symbol": "J$", "names": "",
+			"weight": 3, "salary": 0.33, "cost": 0.37, "housing": 0.37, "tax": 0.25, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Reggae, jerk chicken and sprinters who make cars nervous.",
+			"cities": [
+				{"id": "kingston", "name": "Kingston", "state": "Kingston Parish", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "montego_bay", "name": "Montego Bay", "state": "Saint James Parish", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "spanish_town", "name": "Spanish Town", "state": "Saint Catherine Parish", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "jp", "name": "Japan", "short": "Japan", "symbol": "¥", "names": "japanese",
+			"weight": 124, "salary": 0.95, "cost": 1.1, "housing": 1.4, "tax": 0.25, "tuition": 0.8,
+			"laws": {"drinking_age": 20, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.35, "min_money": 20000, "needs": "job"},
+			"blurb": "Trains leave to the second. Overtime leaves never.",
+			"cities": [
+				{"id": "tokyo", "name": "Tokyo", "state": "Tokyo", "weight": 4, "housing": 1.8, "jobs": 1.15},
+				{"id": "osaka", "name": "Osaka", "state": "Osaka", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "kagoshima", "name": "Kagoshima", "state": "Kagoshima", "weight": 2, "housing": 0.6, "jobs": 0.85}
+			]},
+		{"id": "jo", "name": "Hashemite Kingdom of Jordan", "short": "Jordan", "symbol": "JD ", "names": "arabic",
+			"weight": 11, "salary": 0.27, "cost": 0.3, "housing": 0.3, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "A city carved into pink rock and a sea where nobody sinks.",
+			"cities": [
+				{"id": "amman", "name": "Amman", "state": "Amman Governorate", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "zarqa", "name": "Zarqa", "state": "Zarqa Governorate", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "irbid", "name": "Irbid", "state": "Irbid Governorate", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "kz", "name": "Republic of Kazakhstan", "short": "Kazakhstan", "symbol": "₸", "names": "central_asian",
+			"weight": 20, "salary": 0.44, "cost": 0.49, "housing": 0.49, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The ninth-biggest country, mostly steppe, horses and a space launch site.",
+			"cities": [
+				{"id": "almaty", "name": "Almaty", "state": "Almaty", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "astana", "name": "Astana", "state": "Astana", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "shymkent", "name": "Shymkent", "state": "Shymkent", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ke", "name": "Republic of Kenya", "short": "Kenya", "symbol": "KSh ", "names": "east_african",
+			"weight": 55, "salary": 0.19, "cost": 0.21, "housing": 0.21, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Safaris, marathon champions and mobile money before it was cool.",
+			"cities": [
+				{"id": "nairobi", "name": "Nairobi", "state": "Nairobi County", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "mombasa", "name": "Mombasa", "state": "Mombasa County", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "kisumu", "name": "Kisumu", "state": "Kisumu County", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ki", "name": "Republic of Kiribati", "short": "Kiribati", "symbol": "A$", "names": "pacific",
+			"weight": 1, "salary": 0.19, "cost": 0.21, "housing": 0.21, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The first country to see each new day, spread over an ocean the size of a continent.",
+			"cities": [
+				{"id": "south_tarawa", "name": "South Tarawa", "state": "Gilbert Islands", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "betio", "name": "Betio", "state": "Gilbert Islands", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "kiritimati", "name": "Kiritimati", "state": "Line Islands", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "kw", "name": "State of Kuwait", "short": "Kuwait", "symbol": "KD ", "names": "arabic",
+			"weight": 4, "salary": 0.67, "cost": 0.75, "housing": 0.75, "tax": 0.0, "tuition": 0.0,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Hot enough to fry an egg on the car. People prefer the mall.",
+			"cities": [
+				{"id": "kuwait_city", "name": "Kuwait City", "state": "Capital Governorate", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "al_ahmadi", "name": "Al Ahmadi", "state": "Al Ahmadi Governorate", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "hawalli", "name": "Hawalli", "state": "Hawalli Governorate", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "kg", "name": "Kyrgyz Republic", "short": "Kyrgyzstan", "symbol": "som ", "names": "central_asian",
+			"weight": 7, "salary": 0.19, "cost": 0.21, "housing": 0.21, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Mountains, yurts and horse games that look like rugby on hooves.",
+			"cities": [
+				{"id": "bishkek", "name": "Bishkek", "state": "Bishkek", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "osh", "name": "Osh", "state": "Osh", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "jalal_abad", "name": "Jalal-Abad", "state": "Jalal-Abad Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "la", "name": "Lao People's Democratic Republic", "short": "Laos", "symbol": "LAK ", "names": "sea",
+			"weight": 8, "salary": 0.19, "cost": 0.21, "housing": 0.21, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Sticky rice at every meal and a river that sets the pace of life: slow.",
+			"cities": [
+				{"id": "vientiane", "name": "Vientiane", "state": "Vientiane Prefecture", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "savannakhet", "name": "Savannakhet", "state": "Savannakhet Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "pakse", "name": "Pakse", "state": "Champasak Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "lv", "name": "Republic of Latvia", "short": "Latvia", "symbol": "€", "names": "baltic",
+			"weight": 2, "salary": 0.56, "cost": 0.63, "housing": 0.63, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Forests cover half the country. The other half is choirs.",
+			"cities": [
+				{"id": "riga", "name": "Riga", "state": "Riga", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "daugavpils", "name": "Daugavpils", "state": "Latgale", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "liepaja", "name": "Liepāja", "state": "Courland", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "lb", "name": "Lebanese Republic", "short": "Lebanon", "symbol": "LL ", "names": "arabic",
+			"weight": 5, "salary": 0.26, "cost": 0.29, "housing": 0.29, "tax": 0.1, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Ski in the morning, beach in the afternoon, an argument about whose grandmother cooks best at night.",
+			"cities": [
+				{"id": "beirut", "name": "Beirut", "state": "Beirut Governorate", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "tripoli", "name": "Tripoli", "state": "North Governorate", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "sidon", "name": "Sidon", "state": "South Governorate", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ls", "name": "Kingdom of Lesotho", "short": "Lesotho", "symbol": "L ", "names": "southern_african",
+			"weight": 2, "salary": 0.13, "cost": 0.15, "housing": 0.15, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The whole country sits above 1,000 metres. Blankets are high fashion.",
+			"cities": [
+				{"id": "maseru", "name": "Maseru", "state": "Maseru District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "teyateyaneng", "name": "Teyateyaneng", "state": "Berea District", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "mafeteng", "name": "Mafeteng", "state": "Mafeteng District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "lr", "name": "Republic of Liberia", "short": "Liberia", "symbol": "L$", "names": "west_african",
+			"weight": 5, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Africa's oldest republic, with surf breaks and rainforest.",
+			"cities": [
+				{"id": "monrovia", "name": "Monrovia", "state": "Montserrado County", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "gbarnga", "name": "Gbarnga", "state": "Bong County", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "buchanan", "name": "Buchanan", "state": "Grand Bassa County", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ly", "name": "State of Libya", "short": "Libya", "symbol": "LD ", "names": "arabic",
+			"weight": 7, "salary": 0.32, "cost": 0.36, "housing": 0.36, "tax": 0.1, "tuition": 0.0,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Roman ruins by the sea and a desert that goes on until it doesn't.",
+			"cities": [
+				{"id": "tripoli", "name": "Tripoli", "state": "Tripoli District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "benghazi", "name": "Benghazi", "state": "Benghazi District", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "misrata", "name": "Misrata", "state": "Misrata District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "li", "name": "Principality of Liechtenstein", "short": "Liechtenstein", "symbol": "Fr ", "names": "german",
+			"weight": 1, "salary": 1.44, "cost": 1.44, "housing": 1.44, "tax": 0.1, "tuition": 0.3,
+			"laws": {"drinking_age": 16, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "You can rent the entire country for a party. Seriously.",
+			"cities": [
+				{"id": "vaduz", "name": "Vaduz", "state": "Oberland", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "schaan", "name": "Schaan", "state": "Oberland", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "balzers", "name": "Balzers", "state": "Oberland", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "lt", "name": "Republic of Lithuania", "short": "Lithuania", "symbol": "€", "names": "baltic",
+			"weight": 3, "salary": 0.61, "cost": 0.68, "housing": 0.68, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 20, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Basketball is a religion. Cold beet soup is pink and proud.",
+			"cities": [
+				{"id": "vilnius", "name": "Vilnius", "state": "Vilnius County", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kaunas", "name": "Kaunas", "state": "Kaunas County", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "klaipeda", "name": "Klaipėda", "state": "Klaipėda County", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "lu", "name": "Grand Duchy of Luxembourg", "short": "Luxembourg", "symbol": "€", "names": "french",
+			"weight": 1, "salary": 1.22, "cost": 1.22, "housing": 1.22, "tax": 0.3, "tuition": 0.1,
+			"laws": {"drinking_age": 16, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Rich, tiny and trilingual. Public transport is free, so is the attitude.",
+			"cities": [
+				{"id": "luxembourg_city", "name": "Luxembourg City", "state": "Luxembourg", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "esch_sur_alzette", "name": "Esch-sur-Alzette", "state": "Esch-sur-Alzette", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "differdange", "name": "Differdange", "state": "Esch-sur-Alzette", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mg", "name": "Republic of Madagascar", "short": "Madagascar", "symbol": "Ar ", "names": "east_african",
+			"weight": 30, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Lemurs, baobabs and wildlife that exists nowhere else. It's an island of originals.",
+			"cities": [
+				{"id": "antananarivo", "name": "Antananarivo", "state": "Analamanga", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "toamasina", "name": "Toamasina", "state": "Atsinanana", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "antsirabe", "name": "Antsirabe", "state": "Vakinankaratra", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mw", "name": "Republic of Malawi", "short": "Malawi", "symbol": "MK ", "names": "southern_african",
+			"weight": 20, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The warm heart of Africa, with a lake full of fish in every colour.",
+			"cities": [
+				{"id": "lilongwe", "name": "Lilongwe", "state": "Central Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "blantyre", "name": "Blantyre", "state": "Southern Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "mzuzu", "name": "Mzuzu", "state": "Northern Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "my", "name": "Malaysia", "short": "Malaysia", "symbol": "RM ", "names": "malay",
+			"weight": 34, "salary": 0.43, "cost": 0.48, "housing": 0.48, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": true, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Twin towers, night markets and a fruit so smelly it's banned on trains.",
+			"cities": [
+				{"id": "kuala_lumpur", "name": "Kuala Lumpur", "state": "Federal Territory of Kuala Lumpur", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "george_town", "name": "George Town", "state": "Penang", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "johor_bahru", "name": "Johor Bahru", "state": "Johor", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mv", "name": "Republic of Maldives", "short": "Maldives", "symbol": "Rf ", "names": "south_asian",
+			"weight": 1, "salary": 0.43, "cost": 0.48, "housing": 0.48, "tax": 0.08, "tuition": 0.1,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "A thousand islands, most of them smaller than a football pitch. Bring flip-flops.",
+			"cities": [
+				{"id": "male", "name": "Malé", "state": "Malé City", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "addu_city", "name": "Addu City", "state": "Addu City", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "fuvahmulah", "name": "Fuvahmulah", "state": "Fuvahmulah City", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ml", "name": "Republic of Mali", "short": "Mali", "symbol": "CFA ", "names": "west_african",
+			"weight": 23, "salary": 0.13, "cost": 0.15, "housing": 0.15, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The great mud mosque gets a new coat every year, and the whole town helps.",
+			"cities": [
+				{"id": "bamako", "name": "Bamako", "state": "Bamako", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "sikasso", "name": "Sikasso", "state": "Sikasso Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "segou", "name": "Ségou", "state": "Ségou Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mt", "name": "Republic of Malta", "short": "Malta", "symbol": "€", "names": "italian",
+			"weight": 1, "salary": 0.69, "cost": 0.77, "housing": 0.77, "tax": 0.25, "tuition": 0.0,
+			"laws": {"drinking_age": 17, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Three islands, 365 churches and one bus route that goes everywhere eventually.",
+			"cities": [
+				{"id": "valletta", "name": "Valletta", "state": "South Eastern Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "birkirkara", "name": "Birkirkara", "state": "Central Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "mosta", "name": "Mosta", "state": "Northern Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mh", "name": "Republic of the Marshall Islands", "short": "Marshall Islands", "symbol": "$", "names": "pacific",
+			"weight": 1, "salary": 0.32, "cost": 0.36, "housing": 0.36, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Atolls, lagoons and navigators who once mapped the sea with sticks.",
+			"cities": [
+				{"id": "majuro", "name": "Majuro", "state": "Majuro Atoll", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "ebeye", "name": "Ebeye", "state": "Kwajalein Atoll", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "jaluit", "name": "Jaluit", "state": "Jaluit Atoll", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mr", "name": "Islamic Republic of Mauritania", "short": "Mauritania", "symbol": "UM ", "names": "arabic",
+			"weight": 5, "salary": 0.19, "cost": 0.21, "housing": 0.21, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Desert libraries, sweet mint tea and a train two kilometres long.",
+			"cities": [
+				{"id": "nouakchott", "name": "Nouakchott", "state": "Nouakchott", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "nouadhibou", "name": "Nouadhibou", "state": "Dakhlet Nouadhibou", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "kiffa", "name": "Kiffa", "state": "Assaba", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mu", "name": "Republic of Mauritius", "short": "Mauritius", "symbol": "Rs ", "names": "south_asian",
+			"weight": 1, "salary": 0.41, "cost": 0.46, "housing": 0.46, "tax": 0.15, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Turquoise lagoons, sugar cane and the home of the long-gone dodo.",
+			"cities": [
+				{"id": "port_louis", "name": "Port Louis", "state": "Port Louis District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "vacoas_phoenix", "name": "Vacoas-Phoenix", "state": "Plaines Wilhems", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "curepipe", "name": "Curepipe", "state": "Plaines Wilhems", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mx", "name": "United Mexican States", "short": "Mexico", "symbol": "MX$", "names": "latin",
+			"weight": 129, "salary": 0.45, "cost": 0.5, "housing": 0.45, "tax": 0.15, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.75, "min_money": 5000, "needs": ""},
+			"blurb": "Tacos at every hour, mariachi at every party and a capital built on an old lake.",
+			"cities": [
+				{"id": "mexico_city", "name": "Mexico City", "state": "Mexico City", "weight": 4, "housing": 1.2, "jobs": 1.1},
+				{"id": "cancun", "name": "Cancún", "state": "Quintana Roo", "weight": 3, "housing": 0.9, "jobs": 0.95},
+				{"id": "oaxaca", "name": "Oaxaca", "state": "Oaxaca", "weight": 2, "housing": 0.6, "jobs": 0.8}
+			]},
+		{"id": "fm", "name": "Federated States of Micronesia", "short": "Micronesia", "symbol": "$", "names": "pacific",
+			"weight": 1, "salary": 0.26, "cost": 0.29, "housing": 0.29, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Six hundred islands, giant stone money and ruins built on the reef.",
+			"cities": [
+				{"id": "weno", "name": "Weno", "state": "Chuuk", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "palikir", "name": "Palikir", "state": "Pohnpei", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "kolonia", "name": "Kolonia", "state": "Pohnpei", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "md", "name": "Republic of Moldova", "short": "Moldova", "symbol": "L ", "names": "balkan",
+			"weight": 2, "salary": 0.32, "cost": 0.36, "housing": 0.36, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Home to the biggest wine cellar on Earth. The tour is by car.",
+			"cities": [
+				{"id": "chisinau", "name": "Chișinău", "state": "Chișinău", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "balti", "name": "Bălți", "state": "Bălți", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "cahul", "name": "Cahul", "state": "Cahul District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mc", "name": "Principality of Monaco", "short": "Monaco", "symbol": "€", "names": "french",
+			"weight": 1, "salary": 1.5, "cost": 1.5, "housing": 1.5, "tax": 0.0, "tuition": 0.7,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Smaller than a large park, with more yachts than parking spaces.",
+			"cities": [
+				{"id": "monte_carlo", "name": "Monte Carlo", "state": "Monte Carlo", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "la_condamine", "name": "La Condamine", "state": "La Condamine", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "fontvieille", "name": "Fontvieille", "state": "Fontvieille", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mn", "name": "Mongolia", "short": "Mongolia", "symbol": "MNT ", "names": "central_asian",
+			"weight": 3, "salary": 0.31, "cost": 0.35, "housing": 0.35, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "More horses than people, and the people are all better riders than you.",
+			"cities": [
+				{"id": "ulaanbaatar", "name": "Ulaanbaatar", "state": "Ulaanbaatar", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "erdenet", "name": "Erdenet", "state": "Orkhon Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "darkhan", "name": "Darkhan", "state": "Darkhan-Uul Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "me", "name": "Montenegro", "short": "Montenegro", "symbol": "€", "names": "balkan",
+			"weight": 1, "salary": 0.41, "cost": 0.46, "housing": 0.46, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Black mountains, blue sea and a strong belief that walking is optional.",
+			"cities": [
+				{"id": "podgorica", "name": "Podgorica", "state": "Podgorica", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "niksic", "name": "Nikšić", "state": "Nikšić", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "herceg_novi", "name": "Herceg Novi", "state": "Herceg Novi", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ma", "name": "Kingdom of Morocco", "short": "Morocco", "symbol": "DH ", "names": "arabic",
+			"weight": 37, "salary": 0.25, "cost": 0.28, "housing": 0.28, "tax": 0.2, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Mint tea poured from a great height and markets where bargaining is a sport.",
+			"cities": [
+				{"id": "casablanca", "name": "Casablanca", "state": "Casablanca-Settat", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "rabat", "name": "Rabat", "state": "Rabat-Salé-Kénitra", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "marrakesh", "name": "Marrakesh", "state": "Marrakesh-Safi", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mz", "name": "Republic of Mozambique", "short": "Mozambique", "symbol": "MT ", "names": "southern_african",
+			"weight": 33, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Two thousand kilometres of coast and the best peri-peri prawns around.",
+			"cities": [
+				{"id": "maputo", "name": "Maputo", "state": "Maputo City", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "matola", "name": "Matola", "state": "Maputo Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "beira", "name": "Beira", "state": "Sofala Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mm", "name": "Republic of the Union of Myanmar", "short": "Myanmar", "symbol": "K ", "names": "sea",
+			"weight": 54, "salary": 0.15, "cost": 0.17, "housing": 0.17, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Golden pagodas and tea shops where the whole street catches up on news.",
+			"cities": [
+				{"id": "yangon", "name": "Yangon", "state": "Yangon Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "mandalay", "name": "Mandalay", "state": "Mandalay Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "naypyidaw", "name": "Naypyidaw", "state": "Naypyidaw Union Territory", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "na", "name": "Republic of Namibia", "short": "Namibia", "symbol": "N$", "names": "southern_african",
+			"weight": 3, "salary": 0.28, "cost": 0.31, "housing": 0.31, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Red dunes, empty roads and a desert that meets the ocean.",
+			"cities": [
+				{"id": "windhoek", "name": "Windhoek", "state": "Khomas Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "walvis_bay", "name": "Walvis Bay", "state": "Erongo Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "swakopmund", "name": "Swakopmund", "state": "Erongo Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "nr", "name": "Republic of Nauru", "short": "Nauru", "symbol": "A$", "names": "pacific",
+			"weight": 1, "salary": 0.43, "cost": 0.48, "housing": 0.48, "tax": 0.0, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "You can drive around the whole country in twenty minutes. Twice, if traffic is light.",
+			"cities": [
+				{"id": "yaren", "name": "Yaren", "state": "Yaren District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "denigomodu", "name": "Denigomodu", "state": "Denigomodu District", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "aiwo", "name": "Aiwo", "state": "Aiwo District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "np", "name": "Federal Democratic Republic of Nepal", "short": "Nepal", "symbol": "Rs ", "names": "south_asian",
+			"weight": 30, "salary": 0.16, "cost": 0.18, "housing": 0.18, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Eight of the ten highest mountains. The stairs at home will never scare you again.",
+			"cities": [
+				{"id": "kathmandu", "name": "Kathmandu", "state": "Bagmati Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "pokhara", "name": "Pokhara", "state": "Gandaki Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "biratnagar", "name": "Biratnagar", "state": "Koshi Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "nl", "name": "Kingdom of the Netherlands", "short": "Netherlands", "symbol": "€", "names": "dutch",
+			"weight": 18, "salary": 0.89, "cost": 0.89, "housing": 0.89, "tax": 0.37, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Flat, wet and full of bikes. The tallest people on Earth, still below sea level.",
+			"cities": [
+				{"id": "amsterdam", "name": "Amsterdam", "state": "North Holland", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "rotterdam", "name": "Rotterdam", "state": "South Holland", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "the_hague", "name": "The Hague", "state": "South Holland", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "nz", "name": "New Zealand", "short": "New Zealand", "symbol": "NZ$", "names": "",
+			"weight": 5, "salary": 0.79, "cost": 0.79, "housing": 0.79, "tax": 0.25, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "More sheep than people and scenery that looks computer-generated.",
+			"cities": [
+				{"id": "auckland", "name": "Auckland", "state": "Auckland", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "wellington", "name": "Wellington", "state": "Wellington", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "christchurch", "name": "Christchurch", "state": "Canterbury", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ni", "name": "Republic of Nicaragua", "short": "Nicaragua", "symbol": "NIO ", "names": "latin",
+			"weight": 7, "salary": 0.21, "cost": 0.24, "housing": 0.24, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Lakes, volcanoes you can surf down and colonial towns in pastel colours.",
+			"cities": [
+				{"id": "managua", "name": "Managua", "state": "Managua Department", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "leon", "name": "León", "state": "León Department", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "granada", "name": "Granada", "state": "Granada Department", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ne", "name": "Republic of Niger", "short": "Niger", "symbol": "CFA ", "names": "west_african",
+			"weight": 27, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Sahara caravans, giraffes in the savannah and a camel festival.",
+			"cities": [
+				{"id": "niamey", "name": "Niamey", "state": "Niamey", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "zinder", "name": "Zinder", "state": "Zinder Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "maradi", "name": "Maradi", "state": "Maradi Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ng", "name": "Federal Republic of Nigeria", "short": "Nigeria", "symbol": "₦", "names": "west_african",
+			"weight": 224, "salary": 0.17, "cost": 0.19, "housing": 0.19, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Nollywood, Afrobeats and a jollof rice you will hear about whether you ask or not.",
+			"cities": [
+				{"id": "lagos", "name": "Lagos", "state": "Lagos State", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kano", "name": "Kano", "state": "Kano State", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "abuja", "name": "Abuja", "state": "Federal Capital Territory", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "kp", "name": "Democratic People's Republic of Korea", "short": "North Korea", "symbol": "₩", "names": "korean",
+			"weight": 26, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.0, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Mountains, cold noodles and very wide, very empty highways.",
+			"cities": [
+				{"id": "pyongyang", "name": "Pyongyang", "state": "Pyongyang", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "hamhung", "name": "Hamhung", "state": "South Hamgyong Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "chongjin", "name": "Chongjin", "state": "North Hamgyong Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "mk", "name": "Republic of North Macedonia", "short": "North Macedonia", "symbol": "ден ", "names": "balkan",
+			"weight": 2, "salary": 0.35, "cost": 0.39, "housing": 0.39, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The lake is older than most countries. So is the bakery recipe.",
+			"cities": [
+				{"id": "skopje", "name": "Skopje", "state": "Skopje Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "bitola", "name": "Bitola", "state": "Pelagonia Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "kumanovo", "name": "Kumanovo", "state": "Northeastern Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "no", "name": "Kingdom of Norway", "short": "Norway", "symbol": "kr ", "names": "nordic",
+			"weight": 6, "salary": 1.04, "cost": 1.04, "housing": 1.04, "tax": 0.35, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Fjords, oil money and cheese sliced with a special tool. Midnight sun, midday dark.",
+			"cities": [
+				{"id": "oslo", "name": "Oslo", "state": "Oslo", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "bergen", "name": "Bergen", "state": "Vestland", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "trondheim", "name": "Trondheim", "state": "Trøndelag", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "om", "name": "Sultanate of Oman", "short": "Oman", "symbol": "OMR ", "names": "arabic",
+			"weight": 5, "salary": 0.54, "cost": 0.6, "housing": 0.6, "tax": 0.0, "tuition": 0.0,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Frankincense, forts and wadis to swim in after a desert drive.",
+			"cities": [
+				{"id": "muscat", "name": "Muscat", "state": "Muscat Governorate", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "seeb", "name": "Seeb", "state": "Muscat Governorate", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "salalah", "name": "Salalah", "state": "Dhofar Governorate", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "pk", "name": "Islamic Republic of Pakistan", "short": "Pakistan", "symbol": "Rs ", "names": "south_asian",
+			"weight": 240, "salary": 0.17, "cost": 0.19, "housing": 0.19, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Mountains taller than your excuses, trucks painted like festivals, and cricket above all.",
+			"cities": [
+				{"id": "karachi", "name": "Karachi", "state": "Sindh", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "lahore", "name": "Lahore", "state": "Punjab", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "islamabad", "name": "Islamabad", "state": "Islamabad Capital Territory", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "pw", "name": "Republic of Palau", "short": "Palau", "symbol": "$", "names": "pacific",
+			"weight": 1, "salary": 0.46, "cost": 0.52, "housing": 0.52, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "A lake full of jellyfish that don't sting, and a passport stamp that's an eco-promise.",
+			"cities": [
+				{"id": "koror", "name": "Koror", "state": "Koror", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "airai", "name": "Airai", "state": "Airai", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "ngerulmud", "name": "Ngerulmud", "state": "Melekeok", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "pa", "name": "Republic of Panama", "short": "Panama", "symbol": "B/. ", "names": "latin",
+			"weight": 4, "salary": 0.51, "cost": 0.57, "housing": 0.57, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "A canal joining two oceans and hats that are actually from Ecuador.",
+			"cities": [
+				{"id": "panama_city", "name": "Panama City", "state": "Panamá Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "san_miguelito", "name": "San Miguelito", "state": "Panamá Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "david", "name": "David", "state": "Chiriquí Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "pg", "name": "Independent State of Papua New Guinea", "short": "Papua New Guinea", "symbol": "K ", "names": "pacific",
+			"weight": 10, "salary": 0.23, "cost": 0.26, "housing": 0.26, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "More than eight hundred languages, so somebody always disagrees in a new way.",
+			"cities": [
+				{"id": "port_moresby", "name": "Port Moresby", "state": "National Capital District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "lae", "name": "Lae", "state": "Morobe Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "mount_hagen", "name": "Mount Hagen", "state": "Western Highlands Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "py", "name": "Republic of Paraguay", "short": "Paraguay", "symbol": "₲", "names": "latin",
+			"weight": 7, "salary": 0.32, "cost": 0.36, "housing": 0.36, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 20, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Two official languages, ice-cold tereré and harps in every band.",
+			"cities": [
+				{"id": "asuncion", "name": "Asunción", "state": "Asunción", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "ciudad_del_este", "name": "Ciudad del Este", "state": "Alto Paraná Department", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "encarnacion", "name": "Encarnación", "state": "Itapúa Department", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "pe", "name": "Republic of Peru", "short": "Peru", "symbol": "S/ ", "names": "latin",
+			"weight": 34, "salary": 0.35, "cost": 0.39, "housing": 0.39, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Machu Picchu, ceviche and three thousand kinds of potatoes.",
+			"cities": [
+				{"id": "lima", "name": "Lima", "state": "Lima", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "arequipa", "name": "Arequipa", "state": "Arequipa Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "cusco", "name": "Cusco", "state": "Cusco Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ph", "name": "Republic of the Philippines", "short": "Philippines", "symbol": "₱", "names": "filipino",
+			"weight": 117, "salary": 0.26, "cost": 0.29, "housing": 0.29, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Seven thousand islands, karaoke in every home and Christmas from September.",
+			"cities": [
+				{"id": "quezon_city", "name": "Quezon City", "state": "Metro Manila", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "manila", "name": "Manila", "state": "Metro Manila", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "davao_city", "name": "Davao City", "state": "Davao Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "pl", "name": "Republic of Poland", "short": "Poland", "symbol": "zł ", "names": "slavic",
+			"weight": 38, "salary": 0.56, "cost": 0.63, "housing": 0.63, "tax": 0.17, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Pierogi for every mood. Name days are a second birthday.",
+			"cities": [
+				{"id": "warsaw", "name": "Warsaw", "state": "Masovian Voivodeship", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "krakow", "name": "Kraków", "state": "Lesser Poland Voivodeship", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "wroclaw", "name": "Wrocław", "state": "Lower Silesian Voivodeship", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "pt", "name": "Portuguese Republic", "short": "Portugal", "symbol": "€", "names": "iberian",
+			"weight": 10, "salary": 0.61, "cost": 0.68, "housing": 0.68, "tax": 0.25, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Custard tarts, tiled walls and hills that turn every walk into leg day.",
+			"cities": [
+				{"id": "lisbon", "name": "Lisbon", "state": "Lisbon District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "porto", "name": "Porto", "state": "Porto District", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "braga", "name": "Braga", "state": "Braga District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "qa", "name": "State of Qatar", "short": "Qatar", "symbol": "QR ", "names": "arabic",
+			"weight": 3, "salary": 1.01, "cost": 1.01, "housing": 1.01, "tax": 0.0, "tuition": 0.0,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Tiny, rich and air-conditioned, outdoors included.",
+			"cities": [
+				{"id": "doha", "name": "Doha", "state": "Doha", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "al_rayyan", "name": "Al Rayyan", "state": "Al Rayyan", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "al_wakrah", "name": "Al Wakrah", "state": "Al Wakrah", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ro", "name": "Romania", "short": "Romania", "symbol": "lei ", "names": "balkan",
+			"weight": 19, "salary": 0.51, "cost": 0.57, "housing": 0.57, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Castles, cabbage rolls and very fast internet. The vampire thing is tourism.",
+			"cities": [
+				{"id": "bucharest", "name": "Bucharest", "state": "Bucharest", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "cluj_napoca", "name": "Cluj-Napoca", "state": "Cluj County", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "iasi", "name": "Iași", "state": "Iași County", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ru", "name": "Russian Federation", "short": "Russia", "symbol": "₽", "names": "slavic",
+			"weight": 144, "salary": 0.35, "cost": 0.45, "housing": 0.45, "tax": 0.13, "tuition": 0.2,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 3000, "needs": ""},
+			"blurb": "Winters are long, soup is red and the potholes have their own postal codes.",
+			"cities": [
+				{"id": "moscow", "name": "Moscow", "state": "Moscow", "weight": 4, "housing": 1.2, "jobs": 1.05},
+				{"id": "yekaterinburg", "name": "Yekaterinburg", "state": "Sverdlovsk Oblast", "weight": 3, "housing": 0.8, "jobs": 0.9},
+				{"id": "omsk", "name": "Omsk", "state": "Omsk Oblast", "weight": 2, "housing": 0.5, "jobs": 0.8}
+			]},
+		{"id": "rw", "name": "Republic of Rwanda", "short": "Rwanda", "symbol": "FRw ", "names": "east_african",
+			"weight": 14, "salary": 0.14, "cost": 0.16, "housing": 0.16, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "A thousand hills, mountain gorillas and very clean streets: plastic bags are banned.",
+			"cities": [
+				{"id": "kigali", "name": "Kigali", "state": "Kigali", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "musanze", "name": "Musanze", "state": "Northern Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "huye", "name": "Huye", "state": "Southern Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "kn", "name": "Federation of Saint Kitts and Nevis", "short": "Saint Kitts and Nevis", "symbol": "EC$", "names": "",
+			"weight": 1, "salary": 0.56, "cost": 0.63, "housing": 0.63, "tax": 0.0, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Two islands, more monkeys than people and a scenic railway around them.",
+			"cities": [
+				{"id": "basseterre", "name": "Basseterre", "state": "Saint George Basseterre Parish", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "charlestown", "name": "Charlestown", "state": "Saint Paul Charlestown Parish", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "sandy_point_town", "name": "Sandy Point Town", "state": "Saint Anne Sandy Point Parish", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "lc", "name": "Saint Lucia", "short": "Saint Lucia", "symbol": "EC$", "names": "",
+			"weight": 1, "salary": 0.44, "cost": 0.49, "housing": 0.49, "tax": 0.15, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Two volcanic peaks, a drive-in volcano and a Friday street party.",
+			"cities": [
+				{"id": "castries", "name": "Castries", "state": "Castries Quarter", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "vieux_fort", "name": "Vieux Fort", "state": "Vieux Fort Quarter", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "soufriere", "name": "Soufrière", "state": "Soufrière Quarter", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "vc", "name": "Saint Vincent and the Grenadines", "short": "Saint Vincent and the Grenadines", "symbol": "EC$", "names": "",
+			"weight": 1, "salary": 0.39, "cost": 0.44, "housing": 0.44, "tax": 0.15, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Thirty-two islands for sailing between. Pirates once agreed.",
+			"cities": [
+				{"id": "kingstown", "name": "Kingstown", "state": "Saint George Parish", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "georgetown", "name": "Georgetown", "state": "Charlotte Parish", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "barrouallie", "name": "Barrouallie", "state": "Saint Patrick Parish", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ws", "name": "Independent State of Samoa", "short": "Samoa", "symbol": "WS$", "names": "pacific",
+			"weight": 1, "salary": 0.27, "cost": 0.3, "housing": 0.3, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Once skipped a whole day by moving the date line. Nobody missed it.",
+			"cities": [
+				{"id": "apia", "name": "Apia", "state": "Tuamasaga", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "vaitele", "name": "Vaitele", "state": "Tuamasaga", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "salelologa", "name": "Salelologa", "state": "Fa'asaleleaga", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sm", "name": "Republic of San Marino", "short": "San Marino", "symbol": "€", "names": "italian",
+			"weight": 1, "salary": 0.82, "cost": 0.82, "housing": 0.82, "tax": 0.2, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "One of the oldest republics, perched on a mountain to avoid visitors.",
+			"cities": [
+				{"id": "serravalle", "name": "Serravalle", "state": "Serravalle", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "borgo_maggiore", "name": "Borgo Maggiore", "state": "Borgo Maggiore", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "city_of_san_marino", "name": "City of San Marino", "state": "City of San Marino", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sa", "name": "Kingdom of Saudi Arabia", "short": "Saudi Arabia", "symbol": "SR ", "names": "arabic",
+			"weight": 37, "salary": 0.65, "cost": 0.73, "housing": 0.73, "tax": 0.0, "tuition": 0.0,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Desert, dates and road trips where the next town is three hours away.",
+			"cities": [
+				{"id": "riyadh", "name": "Riyadh", "state": "Riyadh Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "jeddah", "name": "Jeddah", "state": "Makkah Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "dammam", "name": "Dammam", "state": "Eastern Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sn", "name": "Republic of Senegal", "short": "Senegal", "symbol": "CFA ", "names": "west_african",
+			"weight": 18, "salary": 0.18, "cost": 0.2, "housing": 0.2, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Teranga means hospitality, and lunch is a giant shared platter of fish and rice.",
+			"cities": [
+				{"id": "dakar", "name": "Dakar", "state": "Dakar Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "touba", "name": "Touba", "state": "Diourbel Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "thies", "name": "Thiès", "state": "Thiès Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "rs", "name": "Republic of Serbia", "short": "Serbia", "symbol": "дин ", "names": "balkan",
+			"weight": 7, "salary": 0.41, "cost": 0.46, "housing": 0.46, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Grilled meat is a food group. Nights out end at breakfast.",
+			"cities": [
+				{"id": "belgrade", "name": "Belgrade", "state": "City of Belgrade", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "novi_sad", "name": "Novi Sad", "state": "Vojvodina", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "nis", "name": "Niš", "state": "Nišava District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sc", "name": "Republic of Seychelles", "short": "Seychelles", "symbol": "SR ", "names": "east_african",
+			"weight": 1, "salary": 0.51, "cost": 0.57, "housing": 0.57, "tax": 0.15, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Granite islands, giant tortoises and the biggest seed in the world.",
+			"cities": [
+				{"id": "victoria", "name": "Victoria", "state": "Mahé", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "anse_boileau", "name": "Anse Boileau", "state": "Mahé", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "baie_sainte_anne", "name": "Baie Sainte Anne", "state": "Praslin", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sl", "name": "Republic of Sierra Leone", "short": "Sierra Leone", "symbol": "Le ", "names": "west_african",
+			"weight": 9, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Lion Mountains, white beaches and a cotton tree older than the capital.",
+			"cities": [
+				{"id": "freetown", "name": "Freetown", "state": "Western Area", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "bo", "name": "Bo", "state": "Southern Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "kenema", "name": "Kenema", "state": "Eastern Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sg", "name": "Republic of Singapore", "short": "Singapore", "symbol": "S$", "names": "sea",
+			"weight": 6, "salary": 1.15, "cost": 1.3, "housing": 1.9, "tax": 0.15, "tuition": 0.9,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.3, "min_money": 50000, "needs": "degree"},
+			"blurb": "Spotless streets, fines for everything, and the best food court on the planet.",
+			"cities": [
+				{"id": "marina_bay", "name": "Marina Bay", "weight": 3, "housing": 1.2, "jobs": 1.1},
+				{"id": "tampines", "name": "Tampines", "weight": 4, "housing": 0.85, "jobs": 1.0}
+			]},
+		{"id": "sk", "name": "Slovak Republic", "short": "Slovakia", "symbol": "€", "names": "slavic",
+			"weight": 5, "salary": 0.59, "cost": 0.66, "housing": 0.66, "tax": 0.19, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "More castles per person than almost anywhere. The dumplings come with sheep cheese.",
+			"cities": [
+				{"id": "bratislava", "name": "Bratislava", "state": "Bratislava Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kosice", "name": "Košice", "state": "Košice Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "presov", "name": "Prešov", "state": "Prešov Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "si", "name": "Republic of Slovenia", "short": "Slovenia", "symbol": "€", "names": "slavic",
+			"weight": 2, "salary": 0.66, "cost": 0.74, "housing": 0.74, "tax": 0.3, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Alps, sea and caves in a country you can drive across before lunch.",
+			"cities": [
+				{"id": "ljubljana", "name": "Ljubljana", "state": "Central Slovenia", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "maribor", "name": "Maribor", "state": "Drava", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "celje", "name": "Celje", "state": "Savinja", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sb", "name": "Solomon Islands", "short": "Solomon Islands", "symbol": "SI$", "names": "pacific",
+			"weight": 1, "salary": 0.2, "cost": 0.22, "housing": 0.22, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Nearly a thousand islands, shell money and very relaxed clocks.",
+			"cities": [
+				{"id": "honiara", "name": "Honiara", "state": "Honiara", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "auki", "name": "Auki", "state": "Malaita Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "gizo", "name": "Gizo", "state": "Western Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "so", "name": "Federal Republic of Somalia", "short": "Somalia", "symbol": "Sh ", "names": "arabic",
+			"weight": 18, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.05, "tuition": 0.1,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The longest coastline in mainland Africa and a nation of poets.",
+			"cities": [
+				{"id": "mogadishu", "name": "Mogadishu", "state": "Banaadir", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kismayo", "name": "Kismayo", "state": "Lower Juba", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "baidoa", "name": "Baidoa", "state": "Bay", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "za", "name": "Republic of South Africa", "short": "South Africa", "symbol": "R ", "names": "southern_african",
+			"weight": 60, "salary": 0.31, "cost": 0.35, "housing": 0.35, "tax": 0.25, "tuition": 0.3,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Eleven official languages, three capitals and a braai every weekend.",
+			"cities": [
+				{"id": "johannesburg", "name": "Johannesburg", "state": "Gauteng", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "cape_town", "name": "Cape Town", "state": "Western Cape", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "durban", "name": "Durban", "state": "KwaZulu-Natal", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "kr", "name": "Republic of Korea", "short": "South Korea", "symbol": "₩", "names": "korean",
+			"weight": 52, "salary": 0.67, "cost": 0.75, "housing": 0.75, "tax": 0.2, "tuition": 0.3,
+			"laws": {"drinking_age": 19, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Fast internet, faster delivery and a skincare routine with twelve steps.",
+			"cities": [
+				{"id": "seoul", "name": "Seoul", "state": "Seoul", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "busan", "name": "Busan", "state": "Busan", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "incheon", "name": "Incheon", "state": "Incheon", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ss", "name": "Republic of South Sudan", "short": "South Sudan", "symbol": "SSP ", "names": "east_african",
+			"weight": 11, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The world's youngest country, with one of Africa's great wildlife migrations.",
+			"cities": [
+				{"id": "juba", "name": "Juba", "state": "Central Equatoria", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "wau", "name": "Wau", "state": "Western Bahr el Ghazal", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "malakal", "name": "Malakal", "state": "Upper Nile", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "es", "name": "Kingdom of Spain", "short": "Spain", "symbol": "€", "names": "iberian",
+			"weight": 48, "salary": 0.67, "cost": 0.75, "housing": 0.75, "tax": 0.25, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Dinner at ten, siesta at three, and an argument about paella at all hours.",
+			"cities": [
+				{"id": "madrid", "name": "Madrid", "state": "Community of Madrid", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "barcelona", "name": "Barcelona", "state": "Catalonia", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "valencia", "name": "Valencia", "state": "Valencian Community", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "lk", "name": "Democratic Socialist Republic of Sri Lanka", "short": "Sri Lanka", "symbol": "Rs ", "names": "south_asian",
+			"weight": 22, "salary": 0.25, "cost": 0.28, "housing": 0.28, "tax": 0.1, "tuition": 0.0,
+			"laws": {"drinking_age": 21, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Tea hills, elephants and a curry for breakfast, lunch and dinner.",
+			"cities": [
+				{"id": "colombo", "name": "Colombo", "state": "Western Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kandy", "name": "Kandy", "state": "Central Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "galle", "name": "Galle", "state": "Southern Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sd", "name": "Republic of the Sudan", "short": "Sudan", "symbol": "SDG ", "names": "arabic",
+			"weight": 48, "salary": 0.13, "cost": 0.15, "housing": 0.15, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "More pyramids than Egypt. Fewer tourists to share them with.",
+			"cities": [
+				{"id": "omdurman", "name": "Omdurman", "state": "Khartoum State", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "khartoum", "name": "Khartoum", "state": "Khartoum State", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "port_sudan", "name": "Port Sudan", "state": "Red Sea State", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sr", "name": "Republic of Suriname", "short": "Suriname", "symbol": "SRD ", "names": "dutch",
+			"weight": 1, "salary": 0.32, "cost": 0.36, "housing": 0.36, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The greenest country on Earth, where a mosque and a synagogue share a wall.",
+			"cities": [
+				{"id": "paramaribo", "name": "Paramaribo", "state": "Paramaribo District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "lelydorp", "name": "Lelydorp", "state": "Wanica District", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "nieuw_nickerie", "name": "Nieuw Nickerie", "state": "Nickerie District", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "se", "name": "Kingdom of Sweden", "short": "Sweden", "symbol": "kr ", "names": "nordic",
+			"weight": 10, "salary": 1.1, "cost": 1.25, "housing": 1.2, "tax": 0.4, "tuition": 0.0,
+			"laws": {"drinking_age": 20, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 30000, "needs": "degree"},
+			"blurb": "Free university, cozy candles and a sun that clocks out in October.",
+			"cities": [
+				{"id": "stockholm", "name": "Stockholm", "state": "Stockholm County", "weight": 4, "housing": 1.3, "jobs": 1.05},
+				{"id": "gothenburg", "name": "Gothenburg", "state": "Västra Götaland", "weight": 3, "housing": 0.9, "jobs": 0.95},
+				{"id": "umea", "name": "Umeå", "state": "Västerbotten", "weight": 2, "housing": 0.7, "jobs": 0.9}
+			]},
+		{"id": "ch", "name": "Swiss Confederation", "short": "Switzerland", "symbol": "Fr ", "names": "german",
+			"weight": 9, "salary": 1.11, "cost": 1.11, "housing": 1.11, "tax": 0.22, "tuition": 0.1,
+			"laws": {"drinking_age": 16, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Chocolate, cheese and trains that leave on the second. Everything costs a fortune, beautifully.",
+			"cities": [
+				{"id": "zurich", "name": "Zurich", "state": "Canton of Zurich", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "geneva", "name": "Geneva", "state": "Canton of Geneva", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "bern", "name": "Bern", "state": "Canton of Bern", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "sy", "name": "Syrian Arab Republic", "short": "Syria", "symbol": "LS ", "names": "arabic",
+			"weight": 23, "salary": 0.14, "cost": 0.16, "housing": 0.16, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "One of the oldest cities on Earth and soap made of olive oil and patience.",
+			"cities": [
+				{"id": "damascus", "name": "Damascus", "state": "Damascus Governorate", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "aleppo", "name": "Aleppo", "state": "Aleppo Governorate", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "homs", "name": "Homs", "state": "Homs Governorate", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "st", "name": "Democratic Republic of São Tomé and Príncipe", "short": "São Tomé and Príncipe", "symbol": "Db ", "names": "latin",
+			"weight": 1, "salary": 0.21, "cost": 0.24, "housing": 0.24, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Two islands of cocoa on the equator, where life runs 'leve-leve': easy-easy.",
+			"cities": [
+				{"id": "sao_tome", "name": "São Tomé", "state": "Água Grande", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "santo_amaro", "name": "Santo Amaro", "state": "Lobata", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "santo_antonio", "name": "Santo António", "state": "Príncipe", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "tj", "name": "Republic of Tajikistan", "short": "Tajikistan", "symbol": "SM ", "names": "central_asian",
+			"weight": 10, "salary": 0.15, "cost": 0.17, "housing": 0.17, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Ninety percent mountains. The other ten percent is also slightly uphill.",
+			"cities": [
+				{"id": "dushanbe", "name": "Dushanbe", "state": "Dushanbe", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "khujand", "name": "Khujand", "state": "Sughd Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "bokhtar", "name": "Bokhtar", "state": "Khatlon Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "tz", "name": "United Republic of Tanzania", "short": "Tanzania", "symbol": "TSh ", "names": "east_african",
+			"weight": 67, "salary": 0.15, "cost": 0.17, "housing": 0.17, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Kilimanjaro, Zanzibar spices and the Serengeti's great migration.",
+			"cities": [
+				{"id": "dar_es_salaam", "name": "Dar es Salaam", "state": "Dar es Salaam Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "dodoma", "name": "Dodoma", "state": "Dodoma Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "arusha", "name": "Arusha", "state": "Arusha Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "th", "name": "Kingdom of Thailand", "short": "Thailand", "symbol": "THB ", "names": "thai",
+			"weight": 72, "salary": 0.34, "cost": 0.38, "housing": 0.38, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 20, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Street food at every hour and a smile that can mean nine different things.",
+			"cities": [
+				{"id": "bangkok", "name": "Bangkok", "state": "Bangkok", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "chiang_mai", "name": "Chiang Mai", "state": "Chiang Mai Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "phuket", "name": "Phuket", "state": "Phuket Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "tl", "name": "Democratic Republic of Timor-Leste", "short": "Timor-Leste", "symbol": "$", "names": "sea",
+			"weight": 1, "salary": 0.17, "cost": 0.19, "housing": 0.19, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Coffee, coral reefs and one of the youngest countries on Earth.",
+			"cities": [
+				{"id": "dili", "name": "Dili", "state": "Dili Municipality", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "baucau", "name": "Baucau", "state": "Baucau Municipality", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "maliana", "name": "Maliana", "state": "Bobonaro Municipality", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "tg", "name": "Togolese Republic", "short": "Togo", "symbol": "CFA ", "names": "west_african",
+			"weight": 9, "salary": 0.14, "cost": 0.16, "housing": 0.16, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Thin as a ribbon on the map, with markets that sell absolutely everything.",
+			"cities": [
+				{"id": "lome", "name": "Lomé", "state": "Maritime Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "sokode", "name": "Sokodé", "state": "Centrale Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "kara", "name": "Kara", "state": "Kara Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "to", "name": "Kingdom of Tonga", "short": "Tonga", "symbol": "T$", "names": "pacific",
+			"weight": 1, "salary": 0.29, "cost": 0.32, "housing": 0.32, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "A Pacific kingdom where Sunday is so restful even flights stay home.",
+			"cities": [
+				{"id": "nukualofa", "name": "Nukuʻalofa", "state": "Tongatapu", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "neiafu", "name": "Neiafu", "state": "Vavaʻu", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "haveluloto", "name": "Haveluloto", "state": "Tongatapu", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "tt", "name": "Republic of Trinidad and Tobago", "short": "Trinidad and Tobago", "symbol": "TT$", "names": "",
+			"weight": 2, "salary": 0.51, "cost": 0.57, "housing": 0.57, "tax": 0.25, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Carnival, steelpan music and doubles for breakfast.",
+			"cities": [
+				{"id": "chaguanas", "name": "Chaguanas", "state": "Chaguanas", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "san_fernando", "name": "San Fernando", "state": "San Fernando", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "port_of_spain", "name": "Port of Spain", "state": "Port of Spain", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "tn", "name": "Republic of Tunisia", "short": "Tunisia", "symbol": "DT ", "names": "arabic",
+			"weight": 12, "salary": 0.26, "cost": 0.29, "housing": 0.29, "tax": 0.2, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Blue-and-white villages, Roman amphitheatres and a desert town from the movies.",
+			"cities": [
+				{"id": "tunis", "name": "Tunis", "state": "Tunis Governorate", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "sfax", "name": "Sfax", "state": "Sfax Governorate", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "sousse", "name": "Sousse", "state": "Sousse Governorate", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "tm", "name": "Turkmenistan", "short": "Turkmenistan", "symbol": "m ", "names": "central_asian",
+			"weight": 6, "salary": 0.35, "cost": 0.39, "housing": 0.39, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "A white marble capital and a desert crater that has been burning for fifty years.",
+			"cities": [
+				{"id": "ashgabat", "name": "Ashgabat", "state": "Ashgabat", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "turkmenabat", "name": "Türkmenabat", "state": "Lebap Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "dasoguz", "name": "Daşoguz", "state": "Daşoguz Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "tv", "name": "Tuvalu", "short": "Tuvalu", "symbol": "A$", "names": "pacific",
+			"weight": 1, "salary": 0.3, "cost": 0.34, "housing": 0.34, "tax": 0.1, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The airport runway doubles as the football pitch, and the domain name pays the bills.",
+			"cities": [
+				{"id": "funafuti", "name": "Funafuti", "state": "Funafuti", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "vaitupu", "name": "Vaitupu", "state": "Vaitupu", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "nukufetau", "name": "Nukufetau", "state": "Nukufetau", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "tr", "name": "Republic of Türkiye", "short": "Türkiye", "symbol": "₺", "names": "turkish",
+			"weight": 85, "salary": 0.44, "cost": 0.49, "housing": 0.49, "tax": 0.2, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Two continents, one city, and tea served in glasses that never run empty.",
+			"cities": [
+				{"id": "istanbul", "name": "Istanbul", "state": "Istanbul Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "ankara", "name": "Ankara", "state": "Ankara Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "izmir", "name": "İzmir", "state": "İzmir Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ug", "name": "Republic of Uganda", "short": "Uganda", "symbol": "USh ", "names": "east_african",
+			"weight": 48, "salary": 0.14, "cost": 0.16, "housing": 0.16, "tax": 0.15, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The source of the Nile, mountain gorillas and a rolex you eat for breakfast.",
+			"cities": [
+				{"id": "kampala", "name": "Kampala", "state": "Central Region", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "gulu", "name": "Gulu", "state": "Northern Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "mbarara", "name": "Mbarara", "state": "Western Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ua", "name": "Ukraine", "short": "Ukraine", "symbol": "₴ ", "names": "slavic",
+			"weight": 37, "salary": 0.3, "cost": 0.34, "housing": 0.34, "tax": 0.19, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Borscht is a matter of national pride, and sunflowers stretch to the horizon.",
+			"cities": [
+				{"id": "kyiv", "name": "Kyiv", "state": "Kyiv", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kharkiv", "name": "Kharkiv", "state": "Kharkiv Oblast", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "odesa", "name": "Odesa", "state": "Odesa Oblast", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "ae", "name": "United Arab Emirates", "short": "United Arab Emirates", "symbol": "AED ", "names": "arabic",
+			"weight": 10, "salary": 0.82, "cost": 0.82, "housing": 0.82, "tax": 0.0, "tuition": 0.0,
+			"laws": {"drinking_age": 21, "gambling": false, "death_penalty": true, "free_healthcare": true},
+			"visa": {"chance": 0.4, "min_money": 20000, "needs": "job"},
+			"blurb": "Indoor ski slopes in the desert, because why not.",
+			"cities": [
+				{"id": "dubai", "name": "Dubai", "state": "Dubai", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "abu_dhabi", "name": "Abu Dhabi", "state": "Abu Dhabi", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "sharjah", "name": "Sharjah", "state": "Sharjah", "weight": 2, "housing": 0.8, "jobs": 0.9}
+			]},
+		{"id": "gb", "name": "United Kingdom of Great Britain and Northern Ireland", "short": "United Kingdom", "symbol": "£", "names": "",
+			"weight": 68, "salary": 0.9, "cost": 1.0, "housing": 1.3, "tax": 0.25, "tuition": 0.7,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
+			"visa": {"chance": 0.5, "min_money": 15000, "needs": "job"},
+			"blurb": "It rains, then it drizzles, then everyone apologizes for the weather.",
+			"cities": [
+				{"id": "london", "name": "London", "state": "England", "weight": 4, "housing": 1.7, "jobs": 1.15},
+				{"id": "manchester", "name": "Manchester", "state": "England", "weight": 3, "housing": 0.8, "jobs": 0.95},
+				{"id": "glasgow", "name": "Glasgow", "state": "Scotland", "weight": 2, "housing": 0.7, "jobs": 0.85}
+			]},
 		{"id": "us", "name": "United States of America", "short": "United States", "symbol": "$", "names": "",
-			"weight": 30, "salary": 1.0, "cost": 1.0, "housing": 1.0, "tax": 0.2, "tuition": 1.0,
+			"weight": 335, "salary": 1.0, "cost": 1.0, "housing": 1.0, "tax": 0.2, "tuition": 1.0,
 			"laws": {"drinking_age": 21, "gambling": true, "death_penalty": true, "free_healthcare": false},
 			"visa": {"chance": 0.35, "min_money": 20000, "needs": "degree"},
 			"blurb": "Land of the free refill. Tuition costs a kidney; the kidney costs extra.",
@@ -12,114 +1851,85 @@
 				{"id": "cleveland", "name": "Cleveland", "state": "Ohio", "weight": 3, "housing": 0.7, "jobs": 0.85},
 				{"id": "phoenix", "name": "Phoenix", "state": "Arizona", "weight": 2, "housing": 0.9, "jobs": 0.95}
 			]},
-		{"id": "gb", "name": "United Kingdom of Great Britain and Northern Ireland", "short": "United Kingdom", "symbol": "£", "names": "",
-			"weight": 8, "salary": 0.9, "cost": 1.0, "housing": 1.3, "tax": 0.25, "tuition": 0.7,
+		{"id": "uy", "name": "Oriental Republic of Uruguay", "short": "Uruguay", "symbol": "$U ", "names": "latin",
+			"weight": 3, "salary": 0.56, "cost": 0.63, "housing": 0.63, "tax": 0.2, "tuition": 0.0,
 			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
-			"visa": {"chance": 0.5, "min_money": 15000, "needs": "job"},
-			"blurb": "It rains, then it drizzles, then everyone apologizes for the weather.",
+			"visa": {"chance": 0.55, "min_money": 10000, "needs": "degree"},
+			"blurb": "Calm beaches, long barbecues and more cows than people.",
 			"cities": [
-				{"id": "london", "name": "London", "state": "England", "weight": 4, "housing": 1.7, "jobs": 1.15},
-				{"id": "manchester", "name": "Manchester", "state": "England", "weight": 3, "housing": 0.8, "jobs": 0.95},
-				{"id": "glasgow", "name": "Glasgow", "state": "Scotland", "weight": 2, "housing": 0.7, "jobs": 0.85}
+				{"id": "montevideo", "name": "Montevideo", "state": "Montevideo Department", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "salto", "name": "Salto", "state": "Salto Department", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "punta_del_este", "name": "Punta del Este", "state": "Maldonado Department", "weight": 2, "housing": 0.8, "jobs": 0.9}
 			]},
-		{"id": "fr", "name": "French Republic", "short": "France", "symbol": "€", "names": "french",
-			"weight": 6, "salary": 0.85, "cost": 0.95, "housing": 1.1, "tax": 0.3, "tuition": 0.1,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
-			"visa": {"chance": 0.55, "min_money": 15000, "needs": ""},
-			"blurb": "Lunch takes three hours and the trains are on strike, but the bread is perfect.",
+		{"id": "uz", "name": "Republic of Uzbekistan", "short": "Uzbekistan", "symbol": "soʻm ", "names": "central_asian",
+			"weight": 36, "salary": 0.21, "cost": 0.24, "housing": 0.24, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 20, "gambling": false, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Turquoise domes on the Silk Road and plov cooked for a hundred at once.",
 			"cities": [
-				{"id": "paris", "name": "Paris", "state": "Île-de-France", "weight": 4, "housing": 1.5, "jobs": 1.1},
-				{"id": "marseille", "name": "Marseille", "state": "Provence-Alpes-Côte d'Azur", "weight": 3, "housing": 0.8, "jobs": 0.9},
-				{"id": "lille", "name": "Lille", "state": "Hauts-de-France", "weight": 2, "housing": 0.9, "jobs": 0.9}
+				{"id": "tashkent", "name": "Tashkent", "state": "Tashkent", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "samarkand", "name": "Samarkand", "state": "Samarqand Region", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "namangan", "name": "Namangan", "state": "Namangan Region", "weight": 2, "housing": 0.8, "jobs": 0.9}
 			]},
-		{"id": "de", "name": "Federal Republic of Germany", "short": "Germany", "symbol": "€", "names": "german",
-			"weight": 6, "salary": 1.0, "cost": 0.95, "housing": 0.95, "tax": 0.32, "tuition": 0.05,
-			"laws": {"drinking_age": 16, "gambling": true, "death_penalty": false, "free_healthcare": true},
-			"visa": {"chance": 0.55, "min_money": 20000, "needs": "job"},
-			"blurb": "Everything runs on time, including the paperwork about running on time.",
+		{"id": "vu", "name": "Republic of Vanuatu", "short": "Vanuatu", "symbol": "VT ", "names": "pacific",
+			"weight": 1, "salary": 0.24, "cost": 0.27, "housing": 0.27, "tax": 0.0, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Volcanoes you can peer into and the original bungee jumpers.",
 			"cities": [
-				{"id": "berlin", "name": "Berlin", "state": "Berlin", "weight": 4, "housing": 1.1, "jobs": 1.05},
-				{"id": "leipzig", "name": "Leipzig", "state": "Saxony", "weight": 3, "housing": 0.8, "jobs": 0.95},
-				{"id": "stuttgart", "name": "Stuttgart", "state": "Baden-Württemberg", "weight": 3, "housing": 1.0, "jobs": 1.05}
+				{"id": "port_vila", "name": "Port Vila", "state": "Shefa Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "luganville", "name": "Luganville", "state": "Sanma Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "lenakel", "name": "Lenakel", "state": "Tafea Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
 			]},
-		{"id": "se", "name": "Kingdom of Sweden", "short": "Sweden", "symbol": "kr ", "names": "nordic",
-			"weight": 4, "salary": 1.1, "cost": 1.25, "housing": 1.2, "tax": 0.4, "tuition": 0.0,
-			"laws": {"drinking_age": 20, "gambling": true, "death_penalty": false, "free_healthcare": true},
-			"visa": {"chance": 0.4, "min_money": 30000, "needs": "degree"},
-			"blurb": "Free university, cozy candles and a sun that clocks out in October.",
+		{"id": "ve", "name": "Bolivarian Republic of Venezuela", "short": "Venezuela", "symbol": "Bs.S ", "names": "latin",
+			"weight": 28, "salary": 0.24, "cost": 0.27, "housing": 0.27, "tax": 0.15, "tuition": 0.0,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "The highest waterfall on Earth, arepas at every meal and beauty queens by the dozen.",
 			"cities": [
-				{"id": "stockholm", "name": "Stockholm", "state": "Stockholm County", "weight": 4, "housing": 1.3, "jobs": 1.05},
-				{"id": "gothenburg", "name": "Gothenburg", "state": "Västra Götaland", "weight": 3, "housing": 0.9, "jobs": 0.95},
-				{"id": "umea", "name": "Umeå", "state": "Västerbotten", "weight": 2, "housing": 0.7, "jobs": 0.9}
+				{"id": "caracas", "name": "Caracas", "state": "Capital District", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "maracaibo", "name": "Maracaibo", "state": "Zulia", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "valencia", "name": "Valencia", "state": "Carabobo", "weight": 2, "housing": 0.8, "jobs": 0.9}
 			]},
-		{"id": "mx", "name": "United Mexican States", "short": "Mexico", "symbol": "₱", "names": "latin",
-			"weight": 6, "salary": 0.45, "cost": 0.5, "housing": 0.45, "tax": 0.15, "tuition": 0.3,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
-			"visa": {"chance": 0.75, "min_money": 5000, "needs": ""},
-			"blurb": "Beaches, hammocks and a national motto that translates to \"tomorrow, probably\".",
+		{"id": "vn", "name": "Socialist Republic of Vietnam", "short": "Vietnam", "symbol": "₫", "names": "vietnamese",
+			"weight": 99, "salary": 0.27, "cost": 0.3, "housing": 0.3, "tax": 0.12, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Motorbikes carry anything, including a fridge and a family. Coffee comes with egg.",
 			"cities": [
-				{"id": "mexico_city", "name": "Mexico City", "state": "Mexico City", "weight": 4, "housing": 1.2, "jobs": 1.1},
-				{"id": "cancun", "name": "Cancún", "state": "Quintana Roo", "weight": 3, "housing": 0.9, "jobs": 0.95},
-				{"id": "oaxaca", "name": "Oaxaca", "state": "Oaxaca", "weight": 2, "housing": 0.6, "jobs": 0.8}
+				{"id": "ho_chi_minh_city", "name": "Ho Chi Minh City", "state": "Ho Chi Minh City", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "hanoi", "name": "Hanoi", "state": "Hanoi", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "da_nang", "name": "Da Nang", "state": "Da Nang", "weight": 2, "housing": 0.8, "jobs": 0.9}
 			]},
-		{"id": "br", "name": "Federative Republic of Brazil", "short": "Brazil", "symbol": "R$", "names": "latin",
-			"weight": 6, "salary": 0.4, "cost": 0.5, "housing": 0.5, "tax": 0.25, "tuition": 0.2,
-			"laws": {"drinking_age": 18, "gambling": false, "death_penalty": false, "free_healthcare": false},
-			"visa": {"chance": 0.7, "min_money": 5000, "needs": ""},
-			"blurb": "The party lasts five days a year. The traffic jam lasts the other 360.",
+		{"id": "ye", "name": "Republic of Yemen", "short": "Yemen", "symbol": "YR ", "names": "arabic",
+			"weight": 34, "salary": 0.12, "cost": 0.13, "housing": 0.13, "tax": 0.05, "tuition": 0.1,
+			"laws": {"drinking_age": 99, "gambling": false, "death_penalty": true, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Mud-brick skyscrapers centuries old and honey prized across the world.",
 			"cities": [
-				{"id": "rio_de_janeiro", "name": "Rio de Janeiro", "state": "Rio de Janeiro", "weight": 4, "housing": 1.3, "jobs": 1.1},
-				{"id": "sao_paulo", "name": "São Paulo", "state": "São Paulo", "weight": 4, "housing": 1.2, "jobs": 1.15},
-				{"id": "salvador", "name": "Salvador", "state": "Bahia", "weight": 2, "housing": 0.7, "jobs": 0.85}
+				{"id": "sanaa", "name": "Sanaa", "state": "Amanat Al Asimah", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "aden", "name": "Aden", "state": "Aden Governorate", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "taiz", "name": "Taiz", "state": "Taiz Governorate", "weight": 2, "housing": 0.8, "jobs": 0.9}
 			]},
-		{"id": "jp", "name": "Japan", "short": "Japan", "symbol": "¥", "names": "japanese",
-			"weight": 6, "salary": 0.95, "cost": 1.1, "housing": 1.4, "tax": 0.25, "tuition": 0.8,
-			"laws": {"drinking_age": 20, "gambling": false, "death_penalty": true, "free_healthcare": true},
-			"visa": {"chance": 0.35, "min_money": 20000, "needs": "job"},
-			"blurb": "Trains leave to the second. Overtime leaves never.",
+		{"id": "zm", "name": "Republic of Zambia", "short": "Zambia", "symbol": "K ", "names": "southern_african",
+			"weight": 20, "salary": 0.16, "cost": 0.18, "housing": 0.18, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Victoria Falls, the smoke that thunders. Bring a raincoat and a sense of awe.",
 			"cities": [
-				{"id": "tokyo", "name": "Tokyo", "state": "Tokyo", "weight": 4, "housing": 1.8, "jobs": 1.15},
-				{"id": "osaka", "name": "Osaka", "state": "Osaka", "weight": 3, "housing": 1.0, "jobs": 1.0},
-				{"id": "kagoshima", "name": "Kagoshima", "state": "Kagoshima", "weight": 2, "housing": 0.6, "jobs": 0.85}
+				{"id": "lusaka", "name": "Lusaka", "state": "Lusaka Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "kitwe", "name": "Kitwe", "state": "Copperbelt Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "ndola", "name": "Ndola", "state": "Copperbelt Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
 			]},
-		{"id": "sg", "name": "Republic of Singapore", "short": "Singapore", "symbol": "T$", "names": "sea",
-			"weight": 3, "salary": 1.15, "cost": 1.3, "housing": 1.9, "tax": 0.15, "tuition": 0.9,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": true, "free_healthcare": false},
-			"visa": {"chance": 0.3, "min_money": 50000, "needs": "degree"},
-			"blurb": "Spotless streets, fines for everything, and the best food court on the planet.",
+		{"id": "zw", "name": "Republic of Zimbabwe", "short": "Zimbabwe", "symbol": "$", "names": "southern_african",
+			"weight": 16, "salary": 0.19, "cost": 0.21, "housing": 0.21, "tax": 0.2, "tuition": 0.1,
+			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": false},
+			"visa": {"chance": 0.8, "min_money": 2000, "needs": ""},
+			"blurb": "Stone cities older than castles and the other side of Victoria Falls.",
 			"cities": [
-				{"id": "marina_bay", "name": "Marina Bay", "weight": 3, "housing": 1.2, "jobs": 1.1},
-				{"id": "tampines", "name": "Tampines", "weight": 4, "housing": 0.85, "jobs": 1.0}
-			]},
-		{"id": "au", "name": "Commonwealth of Australia", "short": "Australia", "symbol": "K$", "names": "",
-			"weight": 4, "salary": 1.0, "cost": 1.05, "housing": 1.3, "tax": 0.25, "tuition": 0.7,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
-			"visa": {"chance": 0.45, "min_money": 20000, "needs": "job"},
-			"blurb": "Sunny, relaxed, and home to eleven of the world's top ten deadliest spiders.",
-			"cities": [
-				{"id": "sydney", "name": "Sydney", "state": "New South Wales", "weight": 4, "housing": 1.5, "jobs": 1.1},
-				{"id": "melbourne", "name": "Melbourne", "state": "Victoria", "weight": 4, "housing": 1.2, "jobs": 1.05},
-				{"id": "alice_springs", "name": "Alice Springs", "state": "Northern Territory", "weight": 1, "housing": 0.5, "jobs": 0.8}
-			]},
-		{"id": "ca", "name": "Canada", "short": "Canada", "symbol": "M$", "names": "",
-			"weight": 5, "salary": 0.9, "cost": 0.95, "housing": 1.15, "tax": 0.26, "tuition": 0.5,
-			"laws": {"drinking_age": 19, "gambling": true, "death_penalty": false, "free_healthcare": true},
-			"visa": {"chance": 0.55, "min_money": 15000, "needs": ""},
-			"blurb": "Polite to a fault. People apologize to the moose that hit their car.",
-			"cities": [
-				{"id": "toronto", "name": "Toronto", "state": "Ontario", "weight": 4, "housing": 1.5, "jobs": 1.1},
-				{"id": "montreal", "name": "Montreal", "state": "Quebec", "weight": 3, "housing": 0.9, "jobs": 0.95},
-				{"id": "moose_jaw", "name": "Moose Jaw", "state": "Saskatchewan", "weight": 2, "housing": 0.6, "jobs": 0.85}
-			]},
-		{"id": "ru", "name": "Russian Federation", "short": "Russia", "symbol": "₽", "names": "slavic",
-			"weight": 6, "salary": 0.35, "cost": 0.45, "housing": 0.45, "tax": 0.13, "tuition": 0.2,
-			"laws": {"drinking_age": 18, "gambling": true, "death_penalty": false, "free_healthcare": true},
-			"visa": {"chance": 0.8, "min_money": 3000, "needs": ""},
-			"blurb": "Winters are long, soup is red and the potholes have their own postal codes.",
-			"cities": [
-				{"id": "moscow", "name": "Moscow", "state": "Moscow", "weight": 4, "housing": 1.2, "jobs": 1.05},
-				{"id": "yekaterinburg", "name": "Yekaterinburg", "state": "Sverdlovsk Oblast", "weight": 3, "housing": 0.8, "jobs": 0.9},
-				{"id": "omsk", "name": "Omsk", "state": "Omsk Oblast", "weight": 2, "housing": 0.5, "jobs": 0.8}
+				{"id": "harare", "name": "Harare", "state": "Harare Province", "weight": 4, "housing": 1.3, "jobs": 1.1},
+				{"id": "bulawayo", "name": "Bulawayo", "state": "Bulawayo Province", "weight": 3, "housing": 1.0, "jobs": 1.0},
+				{"id": "mutare", "name": "Mutare", "state": "Manicaland Province", "weight": 2, "housing": 0.8, "jobs": 0.9}
 			]}
 	]
 }

@@ -81,7 +81,7 @@
 			"when": "country() == 'se' and age >= 10",
 			"cooldown": 5,
 			"weight": 4,
-			"text": "It's December in Nordheim. The sun rose at 10:40 and left at 2:15 without saying goodbye.",
+			"text": "It's December in northern Sweden. The sun rose at 10:40 and left at 2:15 without saying goodbye.",
 			"choices": [
 				{"label": "Buy a sunlight lamp", "text": "I sat in front of a very bright lamp every morning. It's not the sun, but it tries.", "effects": [{"money": -150}, {"stat": "happiness", "add": 4}]},
 				{"label": "Embrace the cozy", "text": "Candles, blankets, cinnamon buns. I've hibernated before, but never this stylishly.", "effects": [{"stat": "happiness", "add": 2}, {"stat": "health", "add": -1}]}
@@ -114,7 +114,7 @@
 			"when": "country() == 'sg' and age >= 12",
 			"cooldown": 6,
 			"weight": 4,
-			"text": "A police officer saw me drop a gum wrapper. In Tiger Bay, that's basically a heist.",
+			"text": "A police officer saw me drop a gum wrapper. In Singapore, that's basically a heist.",
 			"choices": [
 				{"label": "Apologize sincerely", "check": {"attr": "charisma", "dc": 45},
 					"success": {"text": "The officer accepted my apology and gave me a pamphlet about wrappers. I'll frame it.", "effects": [{"xp": "charisma", "amount": 2}]},
@@ -192,7 +192,7 @@
 			"choices": [
 				{"label": "Book an appointment", "check": {"attr": "willpower", "dc": 45},
 					"success": {"text": "The next slot was in eleven weeks. I took it. I am now officially somewhere.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": 3}]},
-					"fail": {"text": "I missed the slot by two minutes. In Teutonia, that's a different decade.", "effects": [{"money": -60}, {"stat": "happiness", "add": -5}]}},
+					"fail": {"text": "I missed the slot by two minutes. In Germany, that's a different decade.", "effects": [{"money": -60}, {"stat": "happiness", "add": -5}]}},
 				{"label": "Bring the clerk a cake", "check": {"attr": "charisma", "dc": 50},
 					"success": {"text": "The clerk ate a slice, stamped everything and almost smiled. Almost.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "The clerk explained that gifts to officials require Form 12B, which requires an address.", "effects": [{"money": -25}, {"stat": "happiness", "add": -2}]}}
@@ -203,7 +203,7 @@
 			"when": "country() == 'mx' and has_job()",
 			"cooldown": 5,
 			"weight": 6,
-			"text": "My boss says the deadline is 'mañana'. In Costa Siesta, mañana is a mood, not a date.",
+			"text": "My boss says the deadline is 'ahorita'. In Mexico, ahorita can mean now, later or never.",
 			"choices": [
 				{"label": "Finish it today anyway", "text": "I finished early. My coworkers looked at me like I'd insulted their grandmother.", "effects": [{"performance": 5}, {"stat": "happiness", "add": -2}]},
 				{"label": "Embrace mañana", "chance": 0.6,
@@ -268,7 +268,7 @@
 			"when": "country() == 'sg' and age >= 10",
 			"cooldown": 4,
 			"weight": 5,
-			"text": "The queue for the best chicken rice in Tiger Bay is ninety minutes. The stall next door has no queue, which is suspicious.",
+			"text": "The queue for the best chicken rice in Singapore is ninety minutes. The stall next door has no queue, which is suspicious.",
 			"choices": [
 				{"label": "Join the long queue", "text": "Ninety minutes, worth every one. I've started planning my next visit in line.", "effects": [{"stat": "happiness", "add": 6}]},
 				{"label": "Try the empty stall", "chance": 0.5,

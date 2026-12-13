@@ -5,6 +5,69 @@
 	},
 	"last": ["Hart", "Okafor", "Lindqvist", "Moreno", "Patel", "Brennan", "Castillo", "Nakamura", "Whitlock", "Duarte", "Kowalski", "Ferris", "Achebe", "Sato", "Holloway", "Reyes", "Quinn", "Varga", "Mbeki", "Larkin"],
 	"regions": {
+		"arabic": {
+			"first": {
+				"female": ["Fatima", "Aisha", "Mariam", "Layla", "Noor", "Huda", "Salma", "Yasmin", "Rania", "Hana", "Amira", "Dalia", "Lina", "Sara", "Zainab", "Reem"],
+				"male": ["Mohammed", "Ahmed", "Ali", "Omar", "Yousef", "Khalid", "Hassan", "Ibrahim", "Mahmoud", "Tariq", "Karim", "Samir", "Faisal", "Hamza", "Nabil", "Rami"]
+			},
+			"last": ["Al-Sayed", "Haddad", "Mansour", "Khalil", "Nasser", "Saleh", "Hamdan", "Farouk", "Aziz", "Barakat", "Darwish", "Qasim", "Rahman", "Sabbagh", "Youssef", "Abdallah", "Najjar", "Hussein", "Ibrahim", "Masri"]
+		},
+		"balkan": {
+			"first": {
+				"female": ["Ana", "Milica", "Jelena", "Ivana", "Elena", "Maria", "Teodora", "Mila", "Sara", "Katarina", "Nina", "Lejla", "Amra", "Elira", "Ioana", "Andreea"],
+				"male": ["Luka", "Marko", "Nikola", "Stefan", "Ivan", "Petar", "Aleksandar", "Filip", "Andrei", "Mihai", "Amir", "Emir", "Arben", "Dritan", "Bojan", "Georgi"]
+			},
+			"last": ["Petrović", "Jovanović", "Horvat", "Kovačević", "Popescu", "Ionescu", "Hoxha", "Krasniqi", "Dimitrov", "Georgiev", "Hodžić", "Begić", "Nikolić", "Marković", "Stoica", "Radu", "Popa", "Babić", "Ilić", "Todorov"]
+		},
+		"baltic": {
+			"first": {
+				"female": ["Anna", "Laura", "Elena", "Liisa", "Kristiina", "Ieva", "Rūta", "Gabija", "Līga", "Ilze", "Marta", "Kadri", "Agnė", "Elīna", "Triin", "Greta"],
+				"male": ["Jānis", "Andris", "Mārtiņš", "Tomas", "Lukas", "Mantas", "Jonas", "Kristjan", "Martin", "Rasmus", "Markus", "Edgars", "Darius", "Mindaugas", "Kārlis", "Andres"]
+			},
+			"last": ["Tamm", "Saar", "Sepp", "Mägi", "Kask", "Bērziņš", "Kalniņš", "Ozoliņš", "Jansons", "Liepa", "Kazlauskas", "Petrauskas", "Jankauskas", "Stankevičius", "Vasiliauskas", "Rebane", "Kukk", "Ilves", "Lācis", "Žukauskas"]
+		},
+		"caucasus": {
+			"first": {
+				"female": ["Nino", "Mariam", "Ana", "Tamar", "Anahit", "Lusine", "Gayane", "Aygun", "Leyla", "Nigar", "Elene", "Salome", "Narine", "Sevinj", "Mane", "Ani"],
+				"male": ["Giorgi", "Levan", "Davit", "Irakli", "Armen", "Aram", "Tigran", "Hayk", "Elnur", "Rashad", "Farid", "Orkhan", "Nika", "Luka", "Vahe", "Tural"]
+			},
+			"last": ["Beridze", "Kapanadze", "Gelashvili", "Maisuradze", "Lomidze", "Harutyunyan", "Sargsyan", "Hovhannisyan", "Grigoryan", "Petrosyan", "Mammadov", "Aliyev", "Huseynov", "Hasanov", "Guliyev", "Tsiklauri", "Abashidze", "Avetisyan", "Karapetyan", "Ismayilov"]
+		},
+		"central_asian": {
+			"first": {
+				"female": ["Aigerim", "Dana", "Madina", "Aruzhan", "Gulnara", "Dilnoza", "Zarina", "Malika", "Saule", "Nargiza", "Aizhan", "Kamila", "Sevara", "Bolormaa", "Oyunaa", "Ainura"],
+				"male": ["Nurlan", "Daniyar", "Arman", "Askar", "Timur", "Bakhtiyor", "Rustam", "Jasur", "Azamat", "Bekzat", "Sanjar", "Farrukh", "Bat-Erdene", "Ganbold", "Erlan", "Murat"]
+			},
+			"last": ["Nurlanov", "Akhmetov", "Suleimenov", "Karimov", "Rakhimov", "Yusupov", "Tursunov", "Abdullaev", "Ismoilov", "Jumaev", "Toktogulov", "Sadykov", "Bekov", "Ermekov", "Baatar", "Ganbaatar", "Rahmonov", "Saparov", "Nazarov", "Omarov"]
+		},
+		"chinese": {
+			"first": {
+				"female": ["Wang Fang", "Li Na", "Zhang Min", "Liu Yang", "Chen Jing", "Xiu Ying", "Mei Lin", "Yan", "Hui", "Ling", "Xin Yi", "Yu Tong", "Zi Han", "Si Yu", "Jia Hui", "Lan"],
+				"male": ["Wei", "Jun", "Hao", "Lei", "Ming", "Jian", "Tao", "Bo", "Yi Chen", "Hao Ran", "Zi Xuan", "Yu Hang", "Jun Jie", "Zhi Hao", "Chen", "Long"]
+			},
+			"last": ["Wang", "Li", "Zhang", "Liu", "Chen", "Yang", "Huang", "Zhao", "Wu", "Zhou", "Xu", "Sun", "Ma", "Zhu", "Hu", "Guo", "He", "Lin", "Gao", "Luo"]
+		},
+		"dutch": {
+			"first": {
+				"female": ["Emma", "Julia", "Sophie", "Lotte", "Fleur", "Sanne", "Anouk", "Lisa", "Femke", "Eva", "Noor", "Tess", "Mila", "Lieke", "Marloes", "Ilse"],
+				"male": ["Daan", "Sem", "Lucas", "Bram", "Thijs", "Jesse", "Ruben", "Lars", "Stijn", "Niels", "Joost", "Pieter", "Wouter", "Bas", "Koen", "Milan"]
+			},
+			"last": ["de Jong", "Jansen", "de Vries", "van den Berg", "van Dijk", "Bakker", "Janssens", "Visser", "Smit", "Meijer", "de Boer", "Mulder", "de Groot", "Bos", "Vos", "Peeters", "Hendriks", "van Leeuwen", "Dekker", "Maes"]
+		},
+		"east_african": {
+			"first": {
+				"female": ["Amina", "Wanjiru", "Akinyi", "Grace", "Faith", "Neema", "Rehema", "Aster", "Selam", "Hiwot", "Mercy", "Zawadi", "Nasra", "Imani", "Tigist", "Achieng"],
+				"male": ["Juma", "Baraka", "Otieno", "Kamau", "Mwangi", "Hassan", "Abebe", "Dawit", "Yonas", "Tekle", "Joseph", "Emmanuel", "Daudi", "Musa", "Kipchoge", "Omondi"]
+			},
+			"last": ["Ochieng", "Kamau", "Mwangi", "Otieno", "Wanjiku", "Njoroge", "Kiprop", "Mutua", "Abebe", "Tesfaye", "Bekele", "Haile", "Mbeki", "Nyerere", "Kimaro", "Mushi", "Okello", "Mugisha", "Habimana", "Rakoto"]
+		},
+		"filipino": {
+			"first": {
+				"female": ["Maria", "Angel", "Princess", "Andrea", "Jasmine", "Kristine", "Mary Grace", "Joy", "Rose Ann", "Camille", "Patricia", "Bea", "Nicole", "Ella", "Lea", "Pia"],
+				"male": ["Jose", "Juan", "Mark", "John Paul", "Christian", "Angelo", "Carlo", "Miguel", "Paolo", "Rafael", "Jericho", "Renz", "Joshua", "Ramon", "Nonoy", "Jun"]
+			},
+			"last": ["Santos", "Reyes", "Cruz", "Bautista", "Garcia", "Mendoza", "Del Rosario", "Ramos", "Aquino", "Villanueva", "Dela Cruz", "Castillo", "Fernandez", "Navarro", "Torres", "Lopez", "Macaraeg", "Manalo", "Pascual", "Tolentino"]
+		},
 		"french": {
 			"first": {
 				"female": ["Camille", "Léa", "Chloé", "Manon", "Inès", "Juliette", "Zoé", "Margaux", "Élodie", "Amélie", "Sophie", "Claire", "Océane", "Anaïs", "Lucie", "Mathilde"],
@@ -19,12 +82,61 @@
 			},
 			"last": ["Müller", "Schmidt", "Schneider", "Fischer", "Weber", "Meyer", "Wagner", "Becker", "Schulz", "Hoffmann", "Koch", "Richter", "Klein", "Wolf", "Schröder", "Neumann", "Schwarz", "Zimmermann", "Braun", "Krüger"]
 		},
-		"nordic": {
+		"greek": {
 			"first": {
-				"female": ["Astrid", "Ingrid", "Freya", "Sigrid", "Elin", "Maja", "Saga", "Linnea", "Ebba", "Nora", "Sofie", "Ida", "Liv", "Tuva", "Signe", "Karin"],
-				"male": ["Erik", "Lars", "Magnus", "Olaf", "Bjørn", "Anders", "Nils", "Sven", "Henrik", "Axel", "Emil", "Oskar", "Leif", "Gustav", "Viggo", "Torsten"]
+				"female": ["Maria", "Eleni", "Katerina", "Dimitra", "Sofia", "Georgia", "Ioanna", "Vasiliki", "Anna", "Christina", "Despina", "Athina", "Eirini", "Nikoleta", "Panagiota", "Zoe"],
+				"male": ["Giorgos", "Dimitris", "Kostas", "Nikos", "Giannis", "Panagiotis", "Christos", "Vasilis", "Thanos", "Stavros", "Michalis", "Alexandros", "Spyros", "Andreas", "Petros", "Manolis"]
 			},
-			"last": ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsen", "Hansen", "Jensen", "Nielsen", "Lindqvist", "Berg", "Dahl", "Holm", "Lund", "Strand", "Bakke", "Haugen", "Svensson", "Lindgren"]
+			"last": ["Papadopoulos", "Papadakis", "Georgiou", "Nikolaidis", "Vlachos", "Pappas", "Karagiannis", "Oikonomou", "Antoniou", "Ioannou", "Christodoulou", "Konstantinou", "Dimitriou", "Makris", "Alexiou", "Angelopoulos", "Stavrou", "Kyriakou", "Michailidis", "Theodorou"]
+		},
+		"hebrew": {
+			"first": {
+				"female": ["Noa", "Tamar", "Maya", "Yael", "Shira", "Avigail", "Michal", "Talia", "Hila", "Rivka", "Adi", "Neta", "Liora", "Dana", "Noga", "Shani"],
+				"male": ["David", "Noam", "Ariel", "Yosef", "Itai", "Eitan", "Omer", "Daniel", "Uri", "Avi", "Moshe", "Yonatan", "Amit", "Gil", "Lior", "Tomer"]
+			},
+			"last": ["Cohen", "Levi", "Mizrahi", "Peretz", "Biton", "Dahan", "Avraham", "Friedman", "Azulay", "Katz", "Malka", "Shapira", "Ben-David", "Amar", "Golan", "Rosen", "Segal", "Ohana", "Gabay", "Hadad"]
+		},
+		"hungarian": {
+			"first": {
+				"female": ["Anna", "Zsófia", "Eszter", "Katalin", "Réka", "Hanna", "Boglárka", "Lili", "Dóra", "Viktória", "Petra", "Nóra", "Judit", "Orsolya", "Krisztina", "Fanni"],
+				"male": ["Bence", "Máté", "Levente", "Dávid", "Ádám", "Balázs", "Gergő", "Zoltán", "László", "Péter", "Tamás", "Attila", "Gábor", "Márton", "Dániel", "Áron"]
+			},
+			"last": ["Nagy", "Kovács", "Tóth", "Szabó", "Horváth", "Varga", "Kiss", "Molnár", "Németh", "Farkas", "Balogh", "Papp", "Takács", "Juhász", "Lakatos", "Mészáros", "Oláh", "Simon", "Rácz", "Fekete"]
+		},
+		"iberian": {
+			"first": {
+				"female": ["Lucía", "Sofía", "María", "Carmen", "Laura", "Paula", "Marta", "Inês", "Beatriz", "Mariana", "Leonor", "Alba", "Nuria", "Montserrat", "Rita", "Joana"],
+				"male": ["Hugo", "Pablo", "Alejandro", "Javier", "Sergio", "Jordi", "Pau", "João", "Tiago", "Rodrigo", "Duarte", "Diego", "Álvaro", "Iker", "Gonçalo", "Rui"]
+			},
+			"last": ["García", "Fernández", "González", "Rodríguez", "López", "Martínez", "Sánchez", "Pérez", "Silva", "Santos", "Ferreira", "Pereira", "Oliveira", "Costa", "Puig", "Ruiz", "Navarro", "Moreno", "Sousa", "Carvalho"]
+		},
+		"irish": {
+			"first": {
+				"female": ["Aoife", "Siobhán", "Niamh", "Saoirse", "Ciara", "Róisín", "Orla", "Gráinne", "Emma", "Sarah", "Caoimhe", "Clodagh", "Éabha", "Méabh", "Aisling", "Fiadh"],
+				"male": ["Seán", "Conor", "Cian", "Oisín", "Darragh", "Liam", "Patrick", "Ciarán", "Eoin", "Fionn", "Pádraig", "Tadhg", "Rory", "Declan", "Ronan", "Colm"]
+			},
+			"last": ["Murphy", "Kelly", "O'Sullivan", "Walsh", "Smith", "O'Brien", "Byrne", "Ryan", "O'Connor", "O'Neill", "O'Reilly", "Doyle", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn", "Moore"]
+		},
+		"italian": {
+			"first": {
+				"female": ["Giulia", "Sofia", "Aurora", "Alice", "Ginevra", "Emma", "Giorgia", "Francesca", "Chiara", "Martina", "Elena", "Valentina", "Federica", "Beatrice", "Bianca", "Gabriella"],
+				"male": ["Leonardo", "Francesco", "Alessandro", "Lorenzo", "Mattia", "Andrea", "Gabriele", "Riccardo", "Tommaso", "Matteo", "Giuseppe", "Marco", "Luca", "Davide", "Simone", "Salvatore"]
+			},
+			"last": ["Rossi", "Russo", "Ferrari", "Esposito", "Bianchi", "Romano", "Colombo", "Ricci", "Marino", "Greco", "Bruno", "Gallo", "Conti", "De Luca", "Mancini", "Costa", "Giordano", "Rizzo", "Lombardi", "Moretti"]
+		},
+		"japanese": {
+			"first": {
+				"female": ["Yui", "Hina", "Aoi", "Sakura", "Yuna", "Mio", "Rin", "Haruka", "Aiko", "Emi", "Natsuki", "Kaori", "Misaki", "Saki", "Yuki", "Nanami"],
+				"male": ["Haruto", "Sota", "Yuto", "Ren", "Riku", "Daiki", "Kaito", "Takumi", "Hiroshi", "Kenji", "Shota", "Ryo", "Takeshi", "Kazuki", "Yusuke", "Sho"]
+			},
+			"last": ["Sato", "Suzuki", "Takahashi", "Tanaka", "Watanabe", "Ito", "Yamamoto", "Nakamura", "Kobayashi", "Kato", "Yoshida", "Yamada", "Sasaki", "Yamaguchi", "Matsumoto", "Inoue", "Kimura", "Hayashi", "Shimizu", "Mori"]
+		},
+		"korean": {
+			"first": {
+				"female": ["Ji-woo", "Seo-yeon", "Min-ji", "Ha-eun", "Soo-ah", "Ji-min", "Yu-na", "Da-eun", "Eun-ji", "Hye-jin", "Su-bin", "Ye-jin", "Seo-hyun", "Na-yeon", "Bo-ra", "Hye-won"],
+				"male": ["Min-jun", "Seo-jun", "Do-yun", "Ji-ho", "Ha-joon", "Jun-seo", "Hyun-woo", "Ji-hoon", "Sung-min", "Tae-yang", "Dong-hyun", "Jae-won", "Woo-jin", "Sang-hoon", "Kyung-soo", "Joon-young"]
+			},
+			"last": ["Kim", "Lee", "Park", "Choi", "Jung", "Kang", "Cho", "Yoon", "Jang", "Lim", "Han", "Oh", "Seo", "Shin", "Kwon", "Hwang", "Ahn", "Song", "Yoo", "Hong"]
 		},
 		"latin": {
 			"first": {
@@ -33,12 +145,33 @@
 			},
 			"last": ["García", "Rodríguez", "Martínez", "López", "González", "Hernández", "Pérez", "Sánchez", "Ramírez", "Torres", "Silva", "Santos", "Oliveira", "Souza", "Costa", "Pereira", "Flores", "Rivera", "Gómez", "Díaz"]
 		},
-		"japanese": {
+		"malay": {
 			"first": {
-				"female": ["Yui", "Hina", "Aoi", "Sakura", "Yuna", "Mio", "Rin", "Haruka", "Aiko", "Emi", "Natsuki", "Kaori", "Misaki", "Saki", "Yuki", "Nanami"],
-				"male": ["Haruto", "Sota", "Yuto", "Ren", "Riku", "Daiki", "Kaito", "Takumi", "Hiroshi", "Kenji", "Shota", "Ryo", "Takeshi", "Kazuki", "Yusuke", "Sho"]
+				"female": ["Nur Aisyah", "Siti", "Nurul", "Dewi", "Putri", "Ayu", "Sri", "Intan", "Aishah", "Farah", "Wulan", "Rina", "Indah", "Ratna", "Sarah", "Lestari"],
+				"male": ["Muhammad", "Ahmad", "Budi", "Agus", "Hafiz", "Faiz", "Rizky", "Adi", "Iskandar", "Hakim", "Bayu", "Dimas", "Arif", "Irfan", "Danial", "Eko"]
 			},
-			"last": ["Sato", "Suzuki", "Takahashi", "Tanaka", "Watanabe", "Ito", "Yamamoto", "Nakamura", "Kobayashi", "Kato", "Yoshida", "Yamada", "Sasaki", "Yamaguchi", "Matsumoto", "Inoue", "Kimura", "Hayashi", "Shimizu", "Mori"]
+			"last": ["Abdullah", "Rahman", "Ismail", "Hassan", "Ibrahim", "Yusof", "Hamid", "Salleh", "Santoso", "Wijaya", "Susanto", "Hidayat", "Saputra", "Kusuma", "Nugroho", "Pratama", "Setiawan", "Halim", "Osman", "Ramli"]
+		},
+		"nordic": {
+			"first": {
+				"female": ["Astrid", "Ingrid", "Freya", "Sigrid", "Elin", "Maja", "Saga", "Linnea", "Ebba", "Nora", "Sofie", "Ida", "Liv", "Tuva", "Signe", "Karin"],
+				"male": ["Erik", "Lars", "Magnus", "Olaf", "Bjørn", "Anders", "Nils", "Sven", "Henrik", "Axel", "Emil", "Oskar", "Leif", "Gustav", "Viggo", "Torsten"]
+			},
+			"last": ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsen", "Hansen", "Jensen", "Nielsen", "Lindqvist", "Berg", "Dahl", "Holm", "Lund", "Strand", "Bakke", "Haugen", "Svensson", "Lindgren"]
+		},
+		"pacific": {
+			"first": {
+				"female": ["Mele", "Losana", "Salote", "Ana", "Seini", "Litia", "Siosaia", "Malia", "Talia", "Leilani", "Vika", "Sela", "Ofa", "Grace", "Tupou", "Asena"],
+				"male": ["Sione", "Viliami", "Tevita", "Semisi", "Joeli", "Ratu", "Tomasi", "Mosese", "Iosefa", "Lui", "Peni", "John", "Paulo", "Sefo", "Malakai", "Kalo"]
+			},
+			"last": ["Tupou", "Fifita", "Taufa", "Naivalu", "Waqa", "Vunipola", "Tuilagi", "Fonua", "Latu", "Mahe", "Kaufusi", "Tonga", "Ratuva", "Seru", "Moala", "Faleafa", "Lealaiauloto", "Kabua", "Teariki", "Wale"]
+		},
+		"persian": {
+			"first": {
+				"female": ["Zahra", "Fatemeh", "Maryam", "Narges", "Sara", "Parisa", "Shirin", "Leila", "Roya", "Mahsa", "Niloufar", "Yasaman", "Hasti", "Golnar", "Farah", "Ladan"],
+				"male": ["Reza", "Ali", "Mohammad", "Hossein", "Amir", "Mehdi", "Arash", "Kian", "Dariush", "Babak", "Farhad", "Kamran", "Navid", "Omid", "Pouya", "Saeed"]
+			},
+			"last": ["Hosseini", "Ahmadi", "Mohammadi", "Rezaei", "Moradi", "Karimi", "Jafari", "Rahimi", "Hashemi", "Ghorbani", "Sadeghi", "Kazemi", "Azizi", "Tehrani", "Rostami", "Amini", "Nazari", "Popal", "Durrani", "Wardak"]
 		},
 		"sea": {
 			"first": {
@@ -53,6 +186,48 @@
 				"male": ["Ivan", "Dmitri", "Alexei", "Sergei", "Nikolai", "Mikhail", "Yuri", "Boris", "Pavel", "Andrei", "Oleg", "Viktor", "Igor", "Artem", "Kirill", "Maxim"]
 			},
 			"last": ["Ivanov", "Smirnov", "Kuznetsov", "Popov", "Vasiliev", "Petrov", "Sokolov", "Mikhailov", "Novikov", "Fedorov", "Morozov", "Volkov", "Alekseev", "Lebedev", "Semenov", "Egorov", "Pavlov", "Kozlov", "Stepanov", "Orlov"]
+		},
+		"south_asian": {
+			"first": {
+				"female": ["Priya", "Ananya", "Aisha", "Fatima", "Sana", "Kavya", "Divya", "Nisha", "Riya", "Meera", "Lakshmi", "Anjali", "Pooja", "Ayesha", "Nadia", "Sita"],
+				"male": ["Rahul", "Arjun", "Vikram", "Aarav", "Rohan", "Amit", "Sanjay", "Imran", "Ali", "Hassan", "Raj", "Karan", "Anil", "Ravi", "Tenzin", "Suresh"]
+			},
+			"last": ["Sharma", "Patel", "Singh", "Kumar", "Gupta", "Khan", "Ahmed", "Rahman", "Hossain", "Reddy", "Rao", "Iyer", "Nair", "Perera", "Fernando", "Shrestha", "Thapa", "Malik", "Chaudhry", "Das"]
+		},
+		"southern_african": {
+			"first": {
+				"female": ["Thandiwe", "Nomvula", "Lerato", "Palesa", "Naledi", "Chipo", "Tendai", "Nandi", "Zanele", "Busisiwe", "Precious", "Mpho", "Kefilwe", "Neo", "Ruvimbo", "Thandeka"],
+				"male": ["Sipho", "Thabo", "Themba", "Bongani", "Tendai", "Tafadzwa", "Kagiso", "Lungile", "Mandla", "Musa", "Tshepo", "Mpho", "Farai", "Kudakwashe", "João", "António"]
+			},
+			"last": ["Dlamini", "Nkosi", "Ndlovu", "Khumalo", "Mokoena", "Mthembu", "Sithole", "Moyo", "Ncube", "Banda", "Phiri", "Mbeki", "Zulu", "Mahlangu", "Chikwanha", "Mutasa", "Botha", "Van der Merwe", "Fernandes", "Mabunda"]
+		},
+		"thai": {
+			"first": {
+				"female": ["Ploy", "Nong", "Fah", "Ying", "Mai", "Pim", "Kanya", "Siriporn", "Malee", "Nok", "Ratana", "Suda", "Achara", "Kannika", "Pranee", "Wanida"],
+				"male": ["Somchai", "Somsak", "Anan", "Krit", "Nattapong", "Prasert", "Chai", "Kiet", "Boon", "Thanakorn", "Arthit", "Pichai", "Sakda", "Tawan", "Wichai", "Narong"]
+			},
+			"last": ["Saetang", "Srisuk", "Chaiyaporn", "Wongsawat", "Rattanakorn", "Sukprasert", "Boonmee", "Thongdee", "Kaewkla", "Phongphit", "Jaidee", "Chanthavong", "Sombat", "Inthasone", "Keomany", "Rattana", "Sriwong", "Phommachanh", "Charoenrat", "Siriwat"]
+		},
+		"turkish": {
+			"first": {
+				"female": ["Zeynep", "Elif", "Ayşe", "Fatma", "Emine", "Merve", "Esra", "Defne", "Ecrin", "Elif Naz", "Büşra", "Selin", "Melis", "Ceren", "Derya", "Gül"],
+				"male": ["Mehmet", "Mustafa", "Ahmet", "Ali", "Hüseyin", "Hasan", "Emre", "Murat", "Burak", "Can", "Yusuf", "Eren", "Kerem", "Oğuz", "Serkan", "Deniz"]
+			},
+			"last": ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız", "Yıldırım", "Öztürk", "Aydın", "Özdemir", "Arslan", "Doğan", "Kılıç", "Aslan", "Çetin", "Kara", "Koç", "Kurt", "Özkan", "Şimşek"]
+		},
+		"vietnamese": {
+			"first": {
+				"female": ["Linh", "Lan", "Hoa", "Mai", "Ngọc", "Thảo", "Trang", "Hương", "Anh", "Hà", "Thu", "Phương", "Vy", "Nhung", "Yến", "Quỳnh"],
+				"male": ["Minh", "Huy", "Tuấn", "Nam", "Dũng", "Hùng", "Long", "Quang", "Bảo", "Khoa", "Đức", "Phúc", "Thành", "Hải", "Trung", "Việt"]
+			},
+			"last": ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Đào", "Đinh", "Lâm", "Trương"]
+		},
+		"west_african": {
+			"first": {
+				"female": ["Aminata", "Fatou", "Aïcha", "Chioma", "Ngozi", "Adaeze", "Abena", "Akosua", "Mariama", "Awa", "Kadiatou", "Yewande", "Folake", "Esi", "Grâce", "Josiane"],
+				"male": ["Mamadou", "Ibrahim", "Moussa", "Oumar", "Chinedu", "Emeka", "Kwame", "Kofi", "Yaw", "Tunde", "Seydou", "Abdoulaye", "Babajide", "Olu", "Jean-Paul", "Didier"]
+			},
+			"last": ["Diallo", "Traoré", "Koné", "Coulibaly", "Diop", "Ndiaye", "Sow", "Okafor", "Adeyemi", "Okonkwo", "Mensah", "Asante", "Boateng", "Owusu", "Bello", "Sanogo", "Ouattara", "Lukaku", "Mbemba", "Tshibanda"]
 		}
 	}
 }

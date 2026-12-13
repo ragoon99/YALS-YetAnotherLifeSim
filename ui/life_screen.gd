@@ -329,7 +329,7 @@ func hide_modal() -> void:
 	_modal.hide()
 
 
-# "Age 30 · Spring · 2 of 3 slots left · Port Hustle, Amerigo" (prison status replaces the place).
+# "Age 30 · Spring · 2 of 3 slots left · New York City, United States" (prison status replaces the place).
 func _update_info() -> void:
 	if _player == null:
 		return
