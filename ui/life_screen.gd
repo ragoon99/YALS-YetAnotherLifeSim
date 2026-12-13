@@ -52,6 +52,7 @@ const TAB_ICONS: Array[Texture2D] = [
 ]
 const TAB_NAMES: Array[String] = ["Life", "People", "Work", "Assets", "Activities"]
 const SCHOOL_ICON := preload("res://assets/icons/school.svg")
+const NEWS_ICON := preload("res://assets/icons/news.svg")
 # Swipe back: a drag this far (design px) to the right, mostly sideways, starts it; letting
 # go past this share of the width goes back to Life.
 const SWIPE_START := 16
@@ -351,15 +352,23 @@ func _append_feed(entries: Array[Dictionary]) -> void:
 		_last_line = null
 	for i in range(_rendered_entries, entries.size()):
 		var entry := entries[i]
-		var line := Label.new()
-		line.text = entry["text"]
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if entry["age"] != _last_feed_age or _last_line == null:
+		if entry["age"] != _last_feed_age:
 			_last_feed_age = entry["age"]
+			_last_line = null
 			var header := Label.new()
 			header.text = TextFormat.line("Age %d") % _last_feed_age
 			header.theme_type_variation = &"AgeLabel"
 			_feed.add_child(header)
+		if entry.get("kind", "") == "news":
+			# The year's headline sits between the header and the card, so the next line
+			# starts a new card.
+			_feed.add_child(_news_row(entry["text"]))
+			_last_line = null
+			continue
+		var line := Label.new()
+		line.text = entry["text"]
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if _last_line == null:
 			line.theme_type_variation = &"FeedSingle"
 		else:
 			# Same year: join the previous line's card and close it at the bottom.
@@ -382,11 +391,37 @@ func _reopen_first_card() -> void:
 	if _feed.get_child_count() == 0:
 		return
 	var first := _feed.get_child(0) as Label
+	if first == null:  # a news row
+		return
 	match first.theme_type_variation:
 		&"FeedMid":
 			first.theme_type_variation = &"FeedTop"
 		&"FeedBottom":
 			first.theme_type_variation = &"FeedSingle"
+
+
+# "Markets hit record highs…": newspaper icon and muted italic text, outside the year's card.
+func _news_row(text: String) -> MarginContainer:
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", Palette.px(4))
+	margin.add_theme_constant_override("margin_right", Palette.px(4))
+	margin.add_theme_constant_override("margin_bottom", Palette.px(8))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", Palette.px(8))
+	var icon := TextureRect.new()
+	icon.texture = NEWS_ICON
+	icon.modulate = Palette.muted
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2.ONE * Palette.px(16)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	icon.accessibility_name = TextFormat.line("News")
+	row.add_child(icon)
+	var label := UiKit.label(text, &"NewsText", true)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	margin.add_child(row)
+	return margin
 
 
 # New labels only change the scroll range after layout, so scroll when the range updates.

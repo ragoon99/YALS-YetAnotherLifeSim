@@ -1,0 +1,114 @@
+extends GutTest
+## World: the economic cycle, its factors, shocks, headlines and saving.
+
+var headlines: Headlines
+var state: GameState
+
+
+func before_each() -> void:
+	headlines = Headlines.new()
+	headlines.load_file("res://data/headlines.json")
+	state = GameState.new_life(5, 2010)
+	state.player.age = 30
+	state.country = "amerigo"
+	state.headline_data = headlines
+
+
+func test_catalog_loads() -> void:
+	assert_true(headlines.is_ready())
+	assert_false(headlines.shocks.is_empty())
+	for phase in World.PHASES:
+		assert_ne(headlines.phase_line(state.rng, phase), "", phase)
+
+
+func test_cycle_visits_every_phase_and_recessions_end() -> void:
+	var seen := {}
+	var longest_recession := 0
+	for year in 400:
+		state.world.advance(state.rng)
+		seen[state.world.economy] = true
+		if state.world.economy == World.RECESSION:
+			longest_recession = maxi(longest_recession, state.world.phase_years)
+	assert_eq(seen.size(), 3)
+	assert_lt(longest_recession, 15)
+
+
+func test_factors_follow_the_economy() -> void:
+	assert_eq(World.hire_factor(state), 1.0)
+	assert_eq(World.layoff_chance(state), 0.0)
+	state.world.set_phase(World.RECESSION)
+	assert_lt(World.hire_factor(state), 1.0)
+	assert_gt(World.fire_factor(state), 1.0)
+	assert_gt(World.layoff_chance(state), 0.0)
+	assert_lt(World.investment_shift(state), 0.0)
+	state.world.set_phase(World.BOOM)
+	assert_gt(World.hire_factor(state), 1.0)
+	assert_gt(World.investment_shift(state), 0.0)
+	assert_false(state.world.set_phase("party"), "unknown phases are ignored")
+
+
+func test_headlines_fit_economy_country_and_year() -> void:
+	var boom_only := {"id": "a", "text": "x", "economy": ["boom"]}
+	assert_false(Headlines.fits(state, boom_only))
+	state.world.set_phase(World.BOOM)
+	assert_true(Headlines.fits(state, boom_only))
+	assert_false(Headlines.fits(state, {"id": "b", "text": "x", "countries": ["nordheim"]}))
+	assert_true(Headlines.fits(state, {"id": "c", "text": "x", "countries": ["amerigo"]}))
+	assert_false(Headlines.fits(state, {"id": "d", "text": "x", "min_year": 2040}))
+	assert_false(Headlines.fits(state, {"id": "e", "text": "x", "max_year": 2001}))
+
+
+func test_system_logs_one_unseen_headline_a_year() -> void:
+	var system := WorldSystem.new()
+	for year in 30:
+		var before := state.life_log.size()
+		system.on_year(state)
+		state.year += 1
+		var added := state.life_log.size() - before
+		assert_lte(added, 1)
+		if added == 1:
+			assert_eq(state.life_log[-1].get("kind"), "news")
+	var unique := {}
+	for id in state.world.seen:
+		unique[id] = true
+	assert_eq(unique.size(), state.world.seen.size(), "no repeats")
+	assert_gt(state.world.seen.size(), 15)
+
+
+func test_economy_runs_without_headline_data() -> void:
+	state.headline_data = null
+	var system := WorldSystem.new()
+	for year in 50:
+		system.on_year(state)
+	assert_eq(state.life_log.size(), 0)
+	assert_gt(state.world.phase_years, 0)
+
+
+func test_shock_effects() -> void:
+	state.finances.investments["stocks"] = 1000
+	var index := state.finances.housing_index()
+	var health := state.player.get_stat("health")
+	WorldSystem.apply_shock(state, {"id": "s", "text": "x", "economy": "recession",
+			"investments": -0.3, "housing": -0.2, "stats": {"health": -4}})
+	assert_eq(state.world.economy, World.RECESSION)
+	assert_eq(int(state.finances.investments["stocks"]), 700)
+	assert_eq(state.finances.housing_index(), roundi(index * 0.8))
+	assert_eq(state.player.get_stat("health"), health - 4)
+	assert_eq(state.world.last_shock_year, 2010)
+	assert_false(state.world.can_shock(2015))
+	assert_true(state.world.can_shock(2010 + World.SHOCK_GAP))
+
+
+func test_round_trip_and_news_log_kind() -> void:
+	state.world.set_phase(World.BOOM)
+	state.world.seen.append("news_cat_mayor")
+	state.world.last_shock_year = 2005
+	state.log_entry("Headline", "news")
+	state.log_entry("My line")
+	var back := GameState.from_dict(state.to_dict())
+	assert_eq(back.world.to_dict(), state.world.to_dict())
+	assert_eq(back.life_log[-2].get("kind"), "news")
+	assert_false(back.life_log[-1].has("kind"))
+	var old := state.to_dict()
+	old.erase("world")
+	assert_eq(GameState.from_dict(old).world.economy, World.NORMAL)

@@ -154,6 +154,40 @@ func test_can_promote_rules() -> void:
 	assert_false(CareerSystem.can_promote(job, 75, 3), "already top level")
 
 
+func test_boom_raises_and_recession_freeze() -> void:
+	_set_attrs(50)
+	state.job = careers.hire(state, careers.get_career("clerk"))
+	state.job.performance = 60
+	var base := state.job.salary
+	state.world.set_phase(World.BOOM)
+	CareerSystem.new(careers).on_year(state)
+	assert_eq(state.job.salary, roundi(base * 1.03))
+	assert_string_contains(state.life_log[-1]["text"], "raise")
+	var raised := state.job.salary
+	state.world.set_phase(World.RECESSION)
+	state.job.performance = 60
+	# Layoffs are random: try until the job survives the year.
+	for i in 50:
+		if state.job == null:
+			state.job = careers.hire(state, careers.get_career("clerk"))
+			state.job.salary = raised
+		CareerSystem.new(careers).on_year(state)
+		if state.job != null:
+			break
+	assert_eq(state.job.salary, raised, "pay is frozen")
+
+
+func test_promotion_never_cuts_pay() -> void:
+	_set_attrs(80)
+	state.job = careers.hire(state, careers.get_career("clerk"))
+	state.job.performance = 95
+	state.job.years_in_level = 1
+	state.job.salary = 10_000_000
+	CareerSystem.new(careers).on_year(state)
+	assert_eq(state.job.level, 2)
+	assert_eq(state.job.salary, 10_000_000)
+
+
 func test_yearly_promotion() -> void:
 	_set_attrs(80)
 	state.job = careers.hire(state, careers.get_career("clerk"))

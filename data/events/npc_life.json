@@ -1,0 +1,405 @@
+{
+	"events": [
+		{
+			"id": "npc_wedding_invite",
+			"manual": true,
+			"target": ["sibling", "child", "grandchild", "friend", "ex", "classmate", "rival"],
+			"text": "{target} is marrying {target_partner} and I'm invited. The RSVP card has a QR code, a hashtag and a dress code called 'garden formal'.",
+			"choices": [
+				{"label": "Go, with a gift ($150)", "text": "I danced, cried during the vows and gave {target} a toaster I couldn't afford. They loved it.",
+					"effects": [{"money": -150}, {"closeness": 10}, {"stat": "happiness", "add": 4}]},
+				{"label": "Go, empty-handed", "chance": 0.6,
+					"success": {"text": "Nobody noticed I didn't bring a gift. The open bar noticed me plenty.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "{target} opened the cards at the table. Mine said 'Congrats!' and nothing else.", "effects": [{"closeness": -4}, {"stat": "happiness", "add": 1}]}},
+				{"label": "Make up an excuse", "text": "I said my cousin's goldfish was having surgery. {target} said that was fine, in a voice that meant it wasn't.",
+					"effects": [{"closeness": -8}]}
+			]
+		},
+		{
+			"id": "npc_new_baby",
+			"manual": true,
+			"target": ["sibling", "friend", "grandchild", "classmate"],
+			"text": "{target} had a baby! I'm invited to meet it. Everyone says it looks like {target}. It looks like a potato.",
+			"choices": [
+				{"label": "Visit with a gift ($60)", "text": "I held the baby. It grabbed my finger. I would now die for this potato.",
+					"effects": [{"money": -60}, {"closeness": 8}, {"stat": "happiness", "add": 4}]},
+				{"label": "Offer to babysit", "chance": 0.7,
+					"success": {"text": "I babysat for an evening. Everyone survived. {target} slept for the first time in weeks.", "effects": [{"closeness": 12}, {"xp": "willpower", "amount": 1}]},
+					"fail": {"text": "I babysat. There was a diaper situation. I won't talk about it.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Send a card", "text": "I sent a card with a stork on it. Storks are apparently not how any of this works.",
+					"effects": [{"closeness": 2}]}
+			]
+		},
+		{
+			"id": "npc_grandchild_born",
+			"manual": true,
+			"target": ["child"],
+			"text": "{target} just had a baby. I'm a grandparent. I don't feel old enough. My knees disagree.",
+			"choices": [
+				{"label": "Rush to the hospital", "text": "I held my grandchild and cried in front of a nurse. She's seen worse.",
+					"effects": [{"closeness": 12}, {"stat": "happiness", "add": 8}]},
+				{"label": "Start a college fund ($2,000)", "text": "I put $2,000 into a college fund. Tuition will be $9 million by then, but it's a start.",
+					"effects": [{"money": -2000}, {"closeness": 15}, {"stat": "happiness", "add": 5}]},
+				{"label": "Give parenting advice", "check": {"closeness": true, "dc": 60},
+					"success": {"text": "{target} actually listened. I'll remember this day forever.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "{target} said 'things are different now' and I was asked to leave the nursery.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": 2}]}}
+			]
+		},
+		{
+			"id": "npc_fired_help",
+			"manual": true,
+			"target": ["mother", "father", "sibling", "child", "friend", "spouse", "partner"],
+			"text": "{target} got fired. They're taking it well, by which I mean they've started a podcast.",
+			"choices": [
+				{"label": "Lend them $1,000", "chance": 0.6,
+					"success": {"text": "{target} found a new job and paid me back with interest. I didn't ask for interest. I'll take it.", "effects": [{"money": 200}, {"closeness": 10}]},
+					"fail": {"text": "{target} spent the $1,000 on podcast equipment. The podcast has three listeners. I'm one of them.", "effects": [{"money": -1000}, {"closeness": 6}]}},
+				{"label": "Help with their resume", "check": {"attr": "logic", "dc": 40},
+					"success": {"text": "I rewrote {target}'s resume. 'Took long lunches' is now 'time management'.", "effects": [{"closeness": 8}, {"xp": "logic", "amount": 1}]},
+					"fail": {"text": "My resume edits included three typos and the word 'synergy' four times.", "effects": [{"closeness": 2}]}},
+				{"label": "Tell them it happens", "text": "I said everyone gets fired eventually. {target} asked if I'd been fired. I changed the subject.",
+					"effects": [{"closeness": 2}]}
+			]
+		},
+		{
+			"id": "npc_promotion_party",
+			"manual": true,
+			"target": ["mother", "father", "sibling", "child", "friend", "spouse", "partner", "rival"],
+			"text": "{target} got promoted to {target_job} and is throwing a party about it. There is a cake with their face on it.",
+			"choices": [
+				{"label": "Celebrate with them", "text": "I ate a slice of {target}'s face. It was vanilla. They were thrilled I came.",
+					"effects": [{"closeness": 6}, {"stat": "happiness", "add": 3}]},
+				{"label": "Ask for a job", "check": {"closeness": true, "dc": 55},
+					"success": {"text": "{target} promised to put in a good word. Being close pays off, literally.", "effects": [{"closeness": 2}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "{target} said HR 'handles that'. HR is a man named Gary. Gary doesn't like me.", "effects": [{"closeness": -3}]}},
+				{"label": "Stay home, quietly jealous", "text": "I stayed home and updated my own resume aggressively.",
+					"effects": [{"closeness": -3}, {"stat": "happiness", "add": -2}, {"xp": "willpower", "amount": 1}]}
+			]
+		},
+		{
+			"id": "npc_retirement_party",
+			"manual": true,
+			"target": ["mother", "father", "grandmother", "grandfather", "sibling", "friend", "spouse", "teacher"],
+			"text": "{target} retired. Their coworkers gave them a card signed by people who clearly didn't know who they were.",
+			"choices": [
+				{"label": "Plan them a trip ($400)", "text": "I booked {target} a weekend away. They sent me 61 photos of a lake.",
+					"effects": [{"money": -400}, {"closeness": 10}, {"stat": "happiness", "add": 3}]},
+				{"label": "Teach them a hobby", "check": {"attr": "charisma", "dc": 35},
+					"success": {"text": "I got {target} into pottery. Every mug they make is for me. I have nine mugs.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "{target} now calls me daily with nothing to do. Today it was about clouds.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Send congratulations", "text": "I texted 'Congrats on doing nothing forever!' {target} replied with a thumbs up.",
+					"effects": [{"closeness": 1}]}
+			]
+		},
+		{
+			"id": "npc_moving_away",
+			"manual": true,
+			"target": ["sibling", "child", "friend", "grandchild"],
+			"text": "{target} is moving far away. They say we'll talk all the time. Everybody always says that.",
+			"choices": [
+				{"label": "Help them pack", "text": "I wrapped every mug in newspaper and carried a couch down four floors. We laughed the whole time.",
+					"effects": [{"closeness": 10}, {"stat": "health", "add": -2}, {"stat": "happiness", "add": 2}]},
+				{"label": "Throw a goodbye party ($100)", "text": "The goodbye party had a banner, a cake and one person who thought it was a birthday.",
+					"effects": [{"money": -100}, {"closeness": 8}, {"stat": "happiness", "add": 3}]},
+				{"label": "Beg them to stay", "check": {"closeness": true, "dc": 80},
+					"success": {"text": "{target} cancelled the move. They said I'm the reason. I feel powerful and a little guilty.", "effects": [{"closeness": 6}, {"set_life": "away", "value": false}]},
+					"fail": {"text": "{target} moved anyway. The last thing I heard was 'it's only a flight away'.", "effects": [{"closeness": -2}, {"stat": "happiness", "add": -3}]}}
+			]
+		},
+		{
+			"id": "npc_moved_back",
+			"manual": true,
+			"target": ["sibling", "child", "friend", "grandchild"],
+			"text": "{target} moved back to town! They say the city was 'a lot'. They have a new accent and it isn't real.",
+			"choices": [
+				{"label": "Welcome dinner", "text": "We had dinner and picked up exactly where we left off. It felt like they never left.",
+					"effects": [{"closeness": 10}, {"stat": "happiness", "add": 4}]},
+				{"label": "Mock the accent", "check": {"closeness": true, "dc": 50},
+					"success": {"text": "I mocked {target}'s new accent. They laughed so hard they lost it for good.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "{target} said the accent is 'just how I talk now'. It went quiet.", "effects": [{"closeness": -4}]}}
+			]
+		},
+		{
+			"id": "npc_divorce_comfort",
+			"manual": true,
+			"target": ["mother", "father", "sibling", "child", "friend", "grandchild"],
+			"text": "{target} is getting divorced. They called me at midnight to talk about who gets the blender.",
+			"choices": [
+				{"label": "Be there for them", "text": "I listened for three hours. I'm now firmly on the side of {target} and the blender.",
+					"effects": [{"closeness": 10}, {"stat": "happiness", "add": -1}]},
+				{"label": "Take them out ($80)", "text": "I took {target} out. They sang karaoke about their ex. It was cathartic for one of us.",
+					"effects": [{"money": -80}, {"closeness": 8}, {"stat": "happiness", "add": 3}]},
+				{"label": "Say 'I always knew'", "check": {"closeness": true, "dc": 65},
+					"success": {"text": "{target} laughed and said they knew too. We toasted to knowing.", "effects": [{"closeness": 4}]},
+					"fail": {"text": "{target} asked why I didn't say anything for ten years. Good question.", "effects": [{"closeness": -10}]}}
+			]
+		},
+		{
+			"id": "npc_illness_visit",
+			"manual": true,
+			"target": ["mother", "father", "grandmother", "grandfather", "sibling", "child", "friend", "spouse", "partner", "grandchild"],
+			"text": "{target} is seriously ill and in the hospital. Visiting hours end at 8. The vending machine has been broken since 1997.",
+			"choices": [
+				{"label": "Visit every week", "text": "I visited every week and brought crosswords. {target} cheated. I let them.",
+					"effects": [{"closeness": 12}, {"stat": "happiness", "add": -2}]},
+				{"label": "Send flowers ($50)", "text": "I sent flowers. {target} is allergic. The nurse put them in the hallway with love.",
+					"effects": [{"money": -50}, {"closeness": 3}]},
+				{"label": "Too busy right now", "text": "I said I'd visit when things calm down. Things haven't calmed down.",
+					"effects": [{"closeness": -10}, {"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "npc_grandkid_visit",
+			"target": ["grandchild"],
+			"target_age": [4, 14],
+			"when": "age >= 40",
+			"weight": 8,
+			"cooldown": 3,
+			"text": "{target} is staying with me for the weekend. Their parents left a list of rules. I've already broken four.",
+			"choices": [
+				{"label": "Ice cream for dinner", "text": "We had ice cream for dinner and watched a movie past bedtime. I'm the favorite now.",
+					"effects": [{"closeness": 10}, {"stat": "happiness", "add": 5}]},
+				{"label": "Teach them something", "check": {"attr": "logic", "dc": 35},
+					"success": {"text": "I taught {target} to play chess. They beat me by Sunday. I'm proud and a little angry.", "effects": [{"closeness": 8}, {"xp": "logic", "amount": 1}]},
+					"fail": {"text": "I tried to teach {target} to fish. They taught me how to use my phone.", "effects": [{"closeness": 6}]}},
+				{"label": "Follow the rules", "text": "I followed the list. {target} said I'm 'just like Mom'. It wasn't a compliment.",
+					"effects": [{"closeness": 2}]}
+			]
+		},
+		{
+			"id": "npc_grandkid_asks_money",
+			"target": ["grandchild"],
+			"target_age": [16, 30],
+			"when": "age >= 50",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "{target} visited out of nowhere, laughed at all my jokes and then mentioned they need $500 for 'books'.",
+			"choices": [
+				{"label": "Give them $500", "text": "I gave {target} the money. Something told me the books were concert tickets. I didn't mind.",
+					"effects": [{"money": -500}, {"closeness": 10}, {"stat": "happiness", "add": 2}]},
+				{"label": "Ask which books", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "{target} cracked and admitted it was for a festival. We laughed. I gave them $100.", "effects": [{"money": -100}, {"closeness": 6}]},
+					"fail": {"text": "{target} named three books that don't exist. I gave them nothing and a look.", "effects": [{"closeness": -4}]}}
+			]
+		},
+		{
+			"id": "npc_sibling_couch",
+			"target": ["sibling"],
+			"target_life": ["unemployed"],
+			"target_age": [20, 60],
+			"when": "age >= 20 and (owns_home() or rents())",
+			"weight": 6,
+			"cooldown": 6,
+			"text": "{target} is between jobs and asks to sleep on my couch 'for a week or two'. They brought a fern.",
+			"choices": [
+				{"label": "Let them stay", "chance": 0.6,
+					"success": {"text": "{target} cooked every night and found a job in a month. The fern stayed.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 2}]},
+					"fail": {"text": "Three months later {target} still lives on my couch and has opinions about my thermostat.", "effects": [{"closeness": 2}, {"money": -600}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Say no", "text": "I said no. {target} said they understood. Our parents called me within the hour.",
+					"effects": [{"closeness": -8}]}
+			]
+		},
+		{
+			"id": "npc_friend_kid_party",
+			"target": ["friend"],
+			"target_life": ["parent"],
+			"when": "age >= 25 and age <= 60",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "{target} invited me to their kid's birthday party. There's a bouncy castle. Adults are 'not encouraged' to use it.",
+			"choices": [
+				{"label": "Use the bouncy castle", "chance": 0.5,
+					"success": {"text": "I bounced. The kids cheered. I'm a legend at Little Oaks Elementary now.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 5}]},
+					"fail": {"text": "I bounced once and my back filed a complaint. A six-year-old helped me out.", "effects": [{"stat": "health", "add": -3}, {"closeness": 2}, {"stat": "happiness", "add": 1}]}},
+				{"label": "Bring a great gift ($40)", "text": "I brought a drum kit. The kid loves me. {target} will never forgive me.",
+					"effects": [{"money": -40}, {"closeness": 3}, {"stat": "happiness", "add": 2}]},
+				{"label": "Skip it", "text": "I skipped the party. I'll be 'that friend who never comes' for a while.",
+					"effects": [{"closeness": -4}]}
+			]
+		},
+		{
+			"id": "npc_double_date",
+			"target": ["friend", "sibling"],
+			"target_life": ["married"],
+			"when": "age >= 20 and (has_relation('spouse') or has_relation('partner'))",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "{target} and {target_partner} want to go on a double date with us. They've been 'doing a lot of couples yoga'.",
+			"choices": [
+				{"label": "Go along", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "The double date was great. We're planning a trip as a foursome. Normal friends do that.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "{target_partner} explained crypto for two hours. My date kicked me under the table.", "effects": [{"closeness": 2}, {"stat": "happiness", "add": -2}]}},
+				{"label": "Make an excuse", "text": "I said we had plans. Our plans were the couch.",
+					"effects": [{"closeness": -3}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "npc_video_call_abroad",
+			"target": ["friend", "sibling", "child", "grandchild"],
+			"target_life": ["away"],
+			"when": "age >= 14",
+			"weight": 6,
+			"cooldown": 3,
+			"text": "{target} video-called from far away. The connection freezes every time they say something important.",
+			"choices": [
+				{"label": "Talk for hours", "text": "We talked until their battery died. It almost felt like they were here.",
+					"effects": [{"closeness": 8}, {"stat": "happiness", "add": 3}]},
+				{"label": "Plan a visit ($600)", "text": "I flew out to see {target}. They showed me every coffee shop in the city.",
+					"effects": [{"money": -600}, {"closeness": 15}, {"stat": "happiness", "add": 6}]},
+				{"label": "Pretend the call dropped", "text": "I froze my face and hung up. I've done this before. I'm good at it.",
+					"effects": [{"closeness": -5}]}
+			]
+		},
+		{
+			"id": "npc_parent_retired_bored",
+			"target": ["mother", "father"],
+			"target_life": ["retired"],
+			"when": "age >= 18",
+			"weight": 6,
+			"cooldown": 6,
+			"text": "My {target_title} is retired and bored. They've reorganized my childhood room into a 'hobby studio'. The hobby is unclear.",
+			"choices": [
+				{"label": "Visit more often", "text": "I visit {target} every Sunday now. The hobby is birdhouses. I have a birdhouse.",
+					"effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]},
+				{"label": "Sign them up for a class", "text": "I signed {target} up for salsa class. They're better than me now. They tell everyone.",
+					"effects": [{"money": -100}, {"closeness": 6}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "npc_spouse_work_stress",
+			"target": ["spouse", "partner"],
+			"target_life": ["employed"],
+			"when": "age >= 20",
+			"weight": 6,
+			"cooldown": 4,
+			"text": "{target} came home from another day as {target_job} and lay face-down on the floor. They say this is 'decompressing'.",
+			"choices": [
+				{"label": "Lie down next to them", "text": "I lay down next to {target}. We talked to the ceiling for an hour. It helped.",
+					"effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]},
+				{"label": "Cook their favorite dinner", "check": {"attr": "creativity", "dc": 35},
+					"success": {"text": "Dinner was perfect. {target} got up off the floor for it. That's love.", "effects": [{"closeness": 10}]},
+					"fail": {"text": "I burned the rice. {target} said it's the thought that counts, then ordered pizza.", "effects": [{"closeness": 4}, {"money": -30}]}},
+				{"label": "Tell them to quit", "text": "I said 'just quit'. {target} looked at our rent and then at me.",
+					"effects": [{"closeness": -4}]}
+			]
+		},
+		{
+			"id": "npc_spouse_unemployed",
+			"target": ["spouse", "partner"],
+			"target_life": ["unemployed"],
+			"target_age": [22, 60],
+			"when": "age >= 20",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "{target} has been out of work for a while and is starting to talk to the houseplants.",
+			"choices": [
+				{"label": "Be patient", "text": "I told {target} there's no rush. The houseplants and I are both rooting for them.",
+					"effects": [{"closeness": 8}, {"stat": "happiness", "add": -1}]},
+				{"label": "Push them to apply", "check": {"closeness": true, "dc": 55},
+					"success": {"text": "{target} sent out twenty applications and thanked me for the push.", "effects": [{"closeness": 4}, {"set_life": "job"}]},
+					"fail": {"text": "{target} said I was 'sounding like my mother'. We didn't speak until dinner.", "effects": [{"closeness": -6}]}}
+			]
+		},
+		{
+			"id": "npc_child_partner_meet",
+			"target": ["child"],
+			"target_life": ["dating"],
+			"target_age": [18, 40],
+			"when": "age >= 36",
+			"weight": 6,
+			"cooldown": 6,
+			"text": "{target} is bringing {target_partner} home to meet me. {target} has asked me to 'be normal'.",
+			"choices": [
+				{"label": "Be normal", "text": "I was perfectly normal. {target_partner} seems lovely. {target} texted me a heart afterwards.",
+					"effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]},
+				{"label": "Bring out baby photos", "chance": 0.5,
+					"success": {"text": "{target_partner} loved the baby photos. {target} pretended to hate it.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "The bath photo was a step too far. {target} left early.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": 1}]}},
+				{"label": "Interrogate them", "check": {"attr": "charisma", "dc": 50},
+					"success": {"text": "I questioned {target_partner} warmly but firmly. They passed. I approve.", "effects": [{"closeness": 2}]},
+					"fail": {"text": "I asked {target_partner} about their 'intentions'. {target} put their head in their hands.", "effects": [{"closeness": -6}]}}
+			]
+		},
+		{
+			"id": "npc_sibling_kids_babysit",
+			"target": ["sibling"],
+			"target_life": ["parent"],
+			"when": "age >= 16 and age <= 60",
+			"weight": 5,
+			"cooldown": 5,
+			"text": "{target} needs a babysitter for their kids tonight. They said 'they're angels'. They were lying.",
+			"choices": [
+				{"label": "Babysit", "chance": 0.6,
+					"success": {"text": "We built a fort and I'm now the coolest relative. {target} owes me.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "The kids put my phone in the dishwasher. On a full cycle.", "effects": [{"closeness": 6}, {"money": -200}, {"stat": "happiness", "add": -3}]}},
+				{"label": "Say I'm busy", "text": "I said I was busy. {target} posted 'it's fine, I'll figure it out' online.",
+					"effects": [{"closeness": -4}]}
+			]
+		},
+		{
+			"id": "npc_friend_promotion_envy",
+			"target": ["friend", "sibling", "rival"],
+			"target_life": ["employed"],
+			"when": "age >= 22 and age <= 65 and has_job()",
+			"weight": 5,
+			"cooldown": 6,
+			"text": "{target} keeps mentioning their new title, {target_job}. Every story now starts with 'Well, as {target_job}…'",
+			"choices": [
+				{"label": "Be happy for them", "text": "I said I was proud of {target}. They stopped bragging. I think they just wanted someone to say it.",
+					"effects": [{"closeness": 6}, {"stat": "happiness", "add": 1}]},
+				{"label": "Mention my own salary", "check": {"closeness": true, "dc": 50},
+					"success": {"text": "We compared salaries and both felt underpaid. Unity at last.", "effects": [{"closeness": 4}]},
+					"fail": {"text": "It turned into a contest. Nobody won. The waiter lost.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": -2}]}}
+			]
+		},
+		{
+			"id": "npc_ill_checkin",
+			"target": ["mother", "father", "grandmother", "grandfather", "sibling", "friend", "spouse", "partner", "child"],
+			"target_life": ["ill"],
+			"when": "age >= 8",
+			"weight": 10,
+			"cooldown": 2,
+			"text": "{target} is still sick. They say they're fine, then cough for a full minute.",
+			"choices": [
+				{"label": "Bring soup", "text": "I brought {target} soup. They said it was the best soup ever. It was from a can.",
+					"effects": [{"closeness": 8}]},
+				{"label": "Pay for a specialist ($1,500)", "chance": 0.7,
+					"success": {"text": "The specialist found the right treatment. {target} is already getting better.", "effects": [{"money": -1500}, {"closeness": 12}, {"set_life": "ill", "value": false}]},
+					"fail": {"text": "The specialist charged me $1,500 to say 'rest and fluids'.", "effects": [{"money": -1500}, {"closeness": 6}]}},
+				{"label": "Send a text", "text": "I texted 'get well soon' with a sad emoji. It's something.",
+					"effects": [{"closeness": 1}]}
+			]
+		},
+		{
+			"id": "npc_ex_new_partner",
+			"target": ["ex"],
+			"target_life": ["dating"],
+			"when": "age >= 16",
+			"weight": 4,
+			"cooldown": 6,
+			"text": "My ex {target} posted a photo with their new partner, {target_partner}. They're on a beach. I'm eating cereal for dinner.",
+			"choices": [
+				{"label": "Like the photo", "text": "I liked it. Mature. Growth. I also looked at it for twenty minutes.",
+					"effects": [{"stat": "happiness", "add": 1}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Investigate {target_partner}", "text": "I found {target_partner}'s profile from 2011. I feel better and worse.",
+					"effects": [{"stat": "happiness", "add": -2}]}
+			]
+		},
+		{
+			"id": "npc_classmate_reunion_news",
+			"target": ["classmate", "rival"],
+			"target_life": ["married", "parent"],
+			"when": "age >= 26 and age <= 50",
+			"weight": 4,
+			"cooldown": 8,
+			"text": "I ran into {target} from school. They're married with kids and showed me 300 photos. I showed them my lunch.",
+			"choices": [
+				{"label": "Catch up properly", "text": "We got coffee and talked for hours. It's like no time passed, except all of it did.",
+					"effects": [{"closeness": 10}, {"stat": "happiness", "add": 3}]},
+				{"label": "Exaggerate my life", "chance": 0.5,
+					"success": {"text": "I said I 'consult'. {target} was impressed. I don't know what I consult on.", "effects": [{"stat": "happiness", "add": 3}]},
+					"fail": {"text": "{target} asked what I consult on. I said 'things'. They nodded slowly.", "effects": [{"closeness": -2}, {"stat": "happiness", "add": -2}]}}
+			]
+		}
+	]
+}

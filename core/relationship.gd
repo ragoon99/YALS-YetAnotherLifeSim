@@ -2,7 +2,9 @@ class_name Relationship
 extends RefCounted
 ## The player's link to another person, with the person embedded.
 
-const FAMILY: Array[String] = ["mother", "father", "grandmother", "grandfather", "sibling", "child"]
+const FAMILY: Array[String] = [
+	"mother", "father", "grandmother", "grandfather", "sibling", "child", "grandchild",
+]
 const ROMANTIC: Array[String] = ["partner", "spouse", "affair"]
 const HISTORY_SIZE := 5
 const NOT_DEAD := -1
@@ -12,7 +14,7 @@ const NEVER := -100
 
 var person: LifeCharacter
 # mother, father, grandmother, grandfather, sibling, child, friend, partner, spouse,
-# affair, ex, classmate, teacher, rival
+# affair, ex, classmate, teacher, rival, grandchild
 var kind: String = ""
 var closeness: int = 50
 var met_age: int = 0  # player's age when they met
@@ -31,6 +33,18 @@ var player_gift_age: int = NEVER
 var last_gift: String = ""
 ## Set once the player's inheritance from this person (if any) was paid.
 var estate_settled: bool = false
+## Their own life (see NpcLife): career id ("" = none) and 1-based level, retired, partner's
+## first name ("" = single), married, number of kids, living far away, seriously ill.
+## life_seeded is false until NpcLife fills these in for the person's age.
+var career: String = ""
+var career_level: int = 0
+var retired: bool = false
+var partner_name: String = ""
+var married: bool = false
+var kids: int = 0
+var away: bool = false
+var ill: bool = false
+var life_seeded: bool = false
 
 
 static func create(p: LifeCharacter, relation_kind: String, start_closeness: int,
@@ -90,6 +104,15 @@ func to_dict() -> Dictionary:
 		"player_gift_age": player_gift_age,
 		"last_gift": last_gift,
 		"estate_settled": estate_settled,
+		"career": career,
+		"career_level": career_level,
+		"retired": retired,
+		"partner_name": partner_name,
+		"married": married,
+		"kids": kids,
+		"away": away,
+		"ill": ill,
+		"life_seeded": life_seeded,
 	}
 
 
@@ -117,7 +140,41 @@ static func from_dict(d: Dictionary) -> Relationship:
 	r.player_gift_age = int(d.get("player_gift_age", NEVER))
 	r.last_gift = String(d.get("last_gift", ""))
 	r.estate_settled = bool(d.get("estate_settled", not r.person.alive))
+	# NPC life fields, also without a bump: unseeded people get a life on the next Age Up.
+	r.career = String(d.get("career", ""))
+	r.career_level = int(d.get("career_level", 0))
+	r.retired = bool(d.get("retired", false))
+	r.partner_name = String(d.get("partner_name", ""))
+	r.married = bool(d.get("married", false))
+	r.kids = int(d.get("kids", 0))
+	r.away = bool(d.get("away", false))
+	r.ill = bool(d.get("ill", false))
+	r.life_seeded = bool(d.get("life_seeded", false))
 	return r
+
+
+## Tags describing their life, for an event's "target_life" filter (see NpcLife.TAGS).
+func life_tags() -> Array[String]:
+	var tags: Array[String] = []
+	if retired:
+		tags.append("retired")
+	elif not career.is_empty():
+		tags.append("employed")
+	elif person.age >= 18:
+		tags.append("unemployed")
+	if married:
+		tags.append("married")
+	elif not partner_name.is_empty():
+		tags.append("dating")
+	else:
+		tags.append("single")
+	if kids > 0:
+		tags.append("parent")
+	if away:
+		tags.append("away")
+	if ill:
+		tags.append("ill")
+	return tags
 
 
 func _title_source() -> String:
@@ -135,6 +192,8 @@ func _title_source() -> String:
 			return "Sister" if g == "female" else "Brother"
 		"child":
 			return "Daughter" if g == "female" else "Son"
+		"grandchild":
+			return "Granddaughter" if g == "female" else "Grandson"
 		"spouse":
 			return "Wife" if g == "female" else "Husband"
 		"partner":

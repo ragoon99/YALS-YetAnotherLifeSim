@@ -127,7 +127,8 @@ func show_event(text: String, labels: Array[String], important := false, age_tag
 ## "Recent with <name>" (the history) under them and the last action pinned at the bottom.
 ## info: {"name", "first_name", "gender", "role", "closeness", "bar" (closeness bar
 ## variation), "history": [{"age", "label", "delta"}], "recent": index into labels or -1,
-## "likes": what they like, once a gift revealed it ("" until then)}.
+## "likes": what they like, once a gift revealed it ("" until then),
+## "life": [{"icon", "chip"}] from NpcLife.facts}.
 func show_person(info: Dictionary, labels: Array[String]) -> void:
 	show_event("", labels)
 	_text.hide()
@@ -145,6 +146,9 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	var likes := String(info.get("likes", ""))
 	if not likes.is_empty():
 		text.add_child(_likes_row(likes))
+	var life: Array = info.get("life", [])
+	if not life.is_empty():
+		text.add_child(_life_chips(life, gender))
 	var history: Array = info.get("history", [])
 	if not history.is_empty():
 		_show_history(TextFormat.line("Recent with %s") % info.get("first_name", ""), history)
@@ -445,6 +449,39 @@ func _likes_row(likes: String) -> HBoxContainer:
 	row.add_child(UiKit.label(TextFormat.line("Likes"), &"Small"))
 	row.add_child(UiKit.label(likes, &"Strong"))
 	return row
+
+
+# "Head Chef", "Married to Tom", "2 kids", "Lives far away": muted icon and text in pills,
+# wrapping onto more rows when needed.
+func _life_chips(life: Array, gender: String) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flow.add_theme_constant_override("h_separation", Palette.px(6))
+	flow.add_theme_constant_override("v_separation", Palette.px(6))
+	flow.accessibility_name = TextFormat.line("Her life") if gender == "female" \
+			else TextFormat.line("His life") if gender == "male" \
+			else TextFormat.line("Their life")
+	for fact: Dictionary in life:
+		var chip := PanelContainer.new()
+		chip.theme_type_variation = &"LifeChip"
+		chip.custom_minimum_size.y = Palette.px(26)
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", Palette.px(5))
+		var icon := TextureRect.new()
+		icon.texture = Icons.named(String(fact["icon"]))
+		icon.modulate = Palette.muted
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2.ONE * Palette.px(14)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(icon)
+		var label := UiKit.label(String(fact["chip"]), &"LifeChipText")
+		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(label)
+		chip.add_child(row)
+		flow.add_child(chip)
+	return flow
 
 
 func _queue_fit() -> void:

@@ -22,6 +22,7 @@ const RIBBONS_PATH := "res://data/ribbons.json"
 const QUIZ_PATH := "res://data/quiz.json"
 const DATING_PATH := "res://data/dating.json"
 const HEIST_PATH := "res://data/heist.json"
+const HEADLINES_PATH := "res://data/headlines.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
 const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
@@ -65,6 +66,7 @@ func _init() -> void:
 	_lint_names()
 	_lint_countries()
 	_lint_crimes()
+	_lint_headlines()
 	if _errors.is_empty():
 		print("lint_content: OK")
 	else:
@@ -98,6 +100,11 @@ func _lint_events() -> void:
 			else:
 				ids[id] = path.get_file()
 			_lint_event(where, ev)
+	var reactions: Array = NpcLifeSystem.REACTIONS.values()
+	reactions.append(NpcLifeSystem.GRANDCHILD_REACTION)
+	for id: Variant in reactions:
+		if not ids.has(id):
+			_err("NpcLifeSystem", "reaction event '%s' not found" % id)
 	print("lint_content: checked %d events" % count)
 
 
@@ -117,6 +124,12 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 			_err(where, "target_age without target")
 		elif _array_or_empty(ev["target_age"]).size() != 2:
 			_err(where, "target_age must be [min, max]")
+	if ev.has("target_life"):
+		if not has_target:
+			_err(where, "target_life without target")
+		for tag: Variant in _array_or_empty(ev["target_life"]):
+			if tag not in NpcLife.TAGS:
+				_err(where, "unknown target_life tag '%s'" % tag)
 	var cond_error := Conditions.validate(String(ev.get("when", "")))
 	_check_ailment_refs(where, String(ev.get("when", "")))
 	var pet_text := "{pet" in JSON.stringify(ev)
@@ -133,6 +146,13 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 		_err(where, "manual must be true or false")
 	if "{target_gift}" in JSON.stringify(ev) and not ev.get("manual", false):
 		_err(where, "{target_gift} is only set for manual gift events")
+	var life := _array_or_empty(ev.get("target_life"))
+	var manual := bool(ev.get("manual", false))
+	if "{target_partner}" in JSON.stringify(ev) and not manual \
+			and "married" not in life and "dating" not in life:
+		_err(where, "{target_partner} needs \"target_life\" with married or dating")
+	if "{target_job}" in JSON.stringify(ev) and not manual and "employed" not in life:
+		_err(where, "{target_job} needs \"target_life\" with employed")
 	if ev.has("prison") and typeof(ev["prison"]) != TYPE_BOOL:
 		_err(where, "prison must be true or false")
 	elif EventEngine.is_prison_event(ev):
@@ -262,6 +282,51 @@ func _lint_effects(where: String, effects: Variant, has_target: bool, when: Stri
 					"%s needs a 'when' that requires investments (e.g. has_investments())" % effect)
 		elif Effects.needs_prison(effect) and not _mentions_any(when, PRISON_CONDITIONS):
 			_err(where, "%s only works in a prison event (\"prison\": true)" % effect)
+
+
+func _lint_headlines() -> void:
+	var data := DataLoader.load_dict(HEADLINES_PATH)
+	var where := "headlines.json"
+	var countries := {}
+	for c: Variant in _array_or_empty(DataLoader.load_dict(COUNTRIES_PATH).get("countries")):
+		countries[String((c as Dictionary).get("id", ""))] = true
+	var phase_lines: Dictionary = data.get("phase_lines", {})
+	for phase in World.PHASES:
+		if _array_or_empty(phase_lines.get(phase)).is_empty():
+			_err(where, "phase_lines.%s is missing or empty" % phase)
+	var ids := {}
+	var shocks := _array_or_empty(data.get("shocks"))
+	for item: Variant in shocks:
+		var s: Dictionary = item
+		var at := "%s:%s" % [where, s.get("id", "?")]
+		_check_id(at, s, ids)
+		if String(s.get("text", "")).is_empty():
+			_err(at, "missing text")
+		if s.has("economy") and String(s["economy"]) not in World.PHASES:
+			_err(at, "unknown economy '%s'" % s["economy"])
+		for key: String in ["investments", "housing"]:
+			if s.has(key) and typeof(s[key]) not in [TYPE_INT, TYPE_FLOAT]:
+				_err(at, "%s must be a number" % key)
+		var stats: Dictionary = s.get("stats", {})
+		for stat: String in stats:
+			if stat not in LifeConst.BASIC_STATS:
+				_err(at, "unknown stat '%s'" % stat)
+	var headlines := _array_or_empty(data.get("headlines"))
+	if headlines.is_empty():
+		_err(where, "missing or empty 'headlines'")
+	for item: Variant in headlines:
+		var h: Dictionary = item
+		var at := "%s:%s" % [where, h.get("id", "?")]
+		_check_id(at, h, ids)
+		if String(h.get("text", "")).is_empty():
+			_err(at, "missing text")
+		for phase: Variant in _array_or_empty(h.get("economy")):
+			if String(phase) not in World.PHASES:
+				_err(at, "unknown economy '%s'" % phase)
+		for c: Variant in _array_or_empty(h.get("countries")):
+			if not countries.has(String(c)):
+				_err(at, "unknown country '%s'" % c)
+	print("lint_content: checked %d headlines, %d shocks" % [headlines.size(), shocks.size()])
 
 
 ## Returns the set of valid major ids.

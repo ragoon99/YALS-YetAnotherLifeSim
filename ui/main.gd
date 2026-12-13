@@ -476,6 +476,7 @@ func _open_person(person_id: int) -> void:
 		"history": history,
 		"recent": recent,
 		"likes": GameManager.likes_name(r) if r.likes_known else "",
+		"life": NpcLife.facts(state, r),
 	}
 	_life.show_person(info, _labels_plus(TextFormat.line("Close")))
 
@@ -607,15 +608,26 @@ func _repeat_options() -> Array[Dictionary]:
 			return session.person_actions(_last_action["person"])
 		PopupMode.ACTIVITY:
 			return session.activity_options(source)
+		# Once-a-year actions hide themselves from the tab when used; drop their options too.
 		PopupMode.WORK:
+			if not _has_id(session.work_actions(), source):
+				return []
 			return session.work_options(source)
 		PopupMode.MONEY:
+			if not _has_id(session.money_actions(), source):
+				return []
 			return session.money_options(source)
 	return []
 
 
+func _has_id(items: Array[Dictionary], id: String) -> bool:
+	return items.any(func(item: Dictionary) -> bool: return item["id"] == id)
+
+
 # The last picked option if it can be picked again right now, else {}.
 func _repeat_option() -> Dictionary:
+	if _last_action.get("mode") == PopupMode.WORK and not Work.is_repeatable(_last_action["id"]):
+		return {}
 	for o in _repeat_options():
 		if o["id"] == _last_action["id"]:
 			return o
@@ -637,7 +649,7 @@ func _on_repeat() -> void:
 	for i in options.size():
 		if options[i]["id"] == _last_action["id"]:
 			index = i
-	if index < 0 or _life.is_modal_open():
+	if index < 0 or _repeat_option().is_empty() or _life.is_modal_open():
 		_refresh()
 		return
 	_mode = _last_action["mode"]

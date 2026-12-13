@@ -134,6 +134,7 @@ func test_work_hard_once_per_year_and_quit() -> void:
 	Work.do_option(state, careers, "work_hard")
 	assert_true(state.job.worked_hard_this_year)
 	assert_false(_action_ids().has("work_hard"))
+	assert_eq(Work.options(state, careers, "work_hard").size(), 0, "no Repeat either")
 	assert_string_contains(Work.do_option(state, careers, "quit"), "Junior Clerk")
 	assert_null(state.job)
 
@@ -172,6 +173,13 @@ func test_drop_out_of_university_clears_major() -> void:
 	assert_eq(state.education.major, "")
 
 
+func test_applications_are_not_repeatable() -> void:
+	for id: String in ["job:cashier", "uni:cs", "grad:law", "minigame:quiz:entrance"]:
+		assert_false(Work.is_repeatable(id), id)
+	for id: String in ["study", "minigame:quiz:study", "work_hard", "club:chess"]:
+		assert_true(Work.is_repeatable(id), id)
+
+
 func test_unavailable_option_is_rejected() -> void:
 	assert_eq(Work.do_option(state, careers, "quit"), "")
 	assert_push_error("isn't available")
@@ -191,6 +199,7 @@ func test_session_wrappers_log_results() -> void:
 	assert_eq(state.life_log.size(), log_size + 1)
 	assert_eq(state.life_log[-1]["text"], text)
 	assert_eq(session.work_summary()["title"], "Primary school")
+	assert_eq(session.work_options("study").size(), 0, "studying is once a year")
 
 
 func test_stale_work_events_are_dropped_after_actions() -> void:

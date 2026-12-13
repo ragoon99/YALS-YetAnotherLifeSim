@@ -28,6 +28,7 @@ var _dating := Dating.new()
 var _heist := Heist.new()
 var _gifts := Gifts.new()
 var _school := School.new()
+var _headlines := Headlines.new()
 # The end-of-life milestone check runs once per life.
 var _final_check_done := false
 var _save_failing := false
@@ -50,6 +51,7 @@ func _ready() -> void:
 	_heist.load_file("res://data/heist.json")
 	_gifts.load_file("res://data/gifts.json")
 	_school.load_file("res://data/school.json")
+	_headlines.load_file("res://data/headlines.json")
 
 
 func has_save() -> bool:
@@ -209,6 +211,7 @@ func _make_session(state: GameState) -> LifeSession:
 	state.heist_data = _heist
 	state.gift_data = _gifts
 	state.school_data = _school
+	state.headline_data = _headlines
 	return LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets,
 			_generator.countries, _crimes, _ailments,
 			_pets, _hobbies, _social)

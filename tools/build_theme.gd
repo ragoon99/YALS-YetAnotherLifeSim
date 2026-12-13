@@ -37,6 +37,7 @@ static func build() -> Theme:
 		"display": _font(HEADING_FONT, 800),
 		"over": _font(BODY_FONT, 700, 2),
 		"kicker": _font(BODY_FONT, 600, 3),
+		"italic": _font(BODY_FONT, 400, 0, true),
 	}
 	t.default_font = f["body"]
 	t.default_font_size = Palette.px(14)
@@ -91,6 +92,8 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["Caption", "body", 13, Palette.muted],
 		["CaptionOnDark", "body", 14, Palette.DARK_MUTED],
 		["Small", "body", 12, Palette.muted],
+		["NewsText", "italic", 13, Palette.muted],
+		["LifeChipText", "body", 13, Palette.ink],
 		["SmallOnDark", "body", 12, Palette.DARK_MUTED],
 		["Tiny", "body", 11, Palette.muted],
 		["TinyOnDark", "body", 11, Palette.DARK_MUTED],
@@ -125,6 +128,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 	t.set_constant("line_spacing", "EventText", Palette.px(4))
 	t.set_constant("line_spacing", "BodyOnDark", Palette.px(3))
 	t.set_constant("line_spacing", "Caption", Palette.px(1))
+	t.set_constant("line_spacing", "NewsText", Palette.px(2))
 	# Year header above a feed card: the 14 px gap between years sits on top of it.
 	var age_gap := StyleBoxEmpty.new()
 	age_gap.content_margin_top = Palette.px(14)
@@ -380,6 +384,7 @@ static func _panels(t: Theme) -> void:
 		["ListCard", Palette.surface, 14, 0, 0],
 		["Pill", Palette.primary_tint, PILL, 10, 4],
 		["PillMuted", Palette.bg, PILL, 10, 6],
+		["LifeChip", Palette.bg, PILL, 10, 0],
 		["PillOnDark", Palette.DARK_SURFACE, PILL, 10, 5],
 		["PillDark", Palette.DARK_SURFACE_ALT, PILL, 12, 0],
 		["StatTile", Palette.DARK_SURFACE, 14, 10, 12],
@@ -590,11 +595,14 @@ static func _minigame_buttons(t: Theme, f: Dictionary) -> void:
 			box.content_margin_right = Palette.px(8)
 
 
-static func _font(path: String, weight: int, spacing := 0) -> FontVariation:
+# italic: a synthetic slant (the fonts have no italic files).
+static func _font(path: String, weight: int, spacing := 0, italic := false) -> FontVariation:
 	var f := FontVariation.new()
 	f.base_font = load(path) as FontFile
 	f.variation_opentype = {WGHT: weight}
 	f.spacing_glyph = spacing
+	if italic:
+		f.variation_transform = Transform2D(Vector2(1.0, 0.2), Vector2(0.0, 1.0), Vector2.ZERO)
 	return f
 
 

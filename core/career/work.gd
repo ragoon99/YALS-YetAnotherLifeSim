@@ -155,9 +155,11 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 	var out: Array[Dictionary] = []
 	match action_id:
 		"study":
-			out.append({"id": "study", "label": TextFormat.line("Hit the books")})
-			out.append({"id": "minigame:quiz:study",
-					"label": TextFormat.line("Take a practice exam (play)")})
+			# Once a year: hiding these also stops Repeat from replaying them.
+			if not state.education.studied_this_year:
+				out.append({"id": "study", "label": TextFormat.line("Hit the books")})
+				out.append({"id": "minigame:quiz:study",
+						"label": TextFormat.line("Take a practice exam (play)")})
 		"skip_class":
 			out.append({"id": "skip_class", "label": TextFormat.line("Ditch class")})
 		"clubs":
@@ -171,9 +173,12 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 					out.append({"id": "leave_club", "label": TextFormat.line("Leave the %s")
 							% school.club_name(state.education.club).to_lower()})
 		"cheat":
-			out.append({"id": "cheat", "label": TextFormat.line("Write the answers on my arm")})
+			if School.can_cheat(state):
+				out.append({"id": "cheat", "label": TextFormat.line("Write the answers on my arm")})
 		"run_president":
-			out.append({"id": "run_president", "label": TextFormat.line("Give a campaign speech")})
+			if School.can_run(state):
+				out.append({"id": "run_president",
+						"label": TextFormat.line("Give a campaign speech")})
 		"drop_out":
 			out.append({"id": "drop_out", "label": TextFormat.line("Walk out for good")})
 		"university":
@@ -210,7 +215,9 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 				]
 				out.append({"id": "job:" + String(career["id"]), "label": label})
 		"work_hard":
-			out.append({"id": "work_hard", "label": TextFormat.line("Put in the extra hours")})
+			if state.job != null and not state.job.worked_hard_this_year:
+				out.append({"id": "work_hard",
+						"label": TextFormat.line("Put in the extra hours")})
 		"quit":
 			out.append({"id": "quit", "label": TextFormat.line("Hand in my notice")})
 		"retire":
@@ -220,6 +227,14 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 				"label": TextFormat.line("Retire with a pension of %s a year") % pension,
 			})
 	return out
+
+
+## False for applications (jobs, degrees, entrance exam): the Repeat pill skips them.
+static func is_repeatable(option_id: String) -> bool:
+	for prefix: String in ["job:", "uni:", "grad:", "minigame:quiz:entrance"]:
+		if option_id.begins_with(prefix):
+			return false
+	return true
 
 
 ## Short description shown above the options.
@@ -459,7 +474,7 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 	var fit := Careers.player_fit(state, career)
 	var chance := Careers.hire_chance(fit) * Countries.jobs_factor(state) \
 			* Court.hire_factor(state) * state.dynasty.hire_factor() \
-			* Social.hire_factor(state, career_id)
+			* Social.hire_factor(state, career_id) * World.hire_factor(state)
 	if not state.rng.chance(minf(chance, 1.0)):
 		return TextFormat.line("The %s job went to the manager's nephew.") \
 				% careers.career_name(career_id)

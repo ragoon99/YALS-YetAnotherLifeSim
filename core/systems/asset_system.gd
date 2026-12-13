@@ -37,7 +37,8 @@ func on_year(state: GameState) -> void:
 ## Housing index × (1 + gauss(3%, 8%)), the factor clamped to 0.5–1.5.
 static func move_market(state: GameState) -> void:
 	var f := state.finances
-	var factor := clampf(1.0 + state.rng.gauss(HOUSING_GROWTH_MEAN, HOUSING_GROWTH_DEVIATION),
+	var mean := HOUSING_GROWTH_MEAN + World.housing_shift(state)
+	var factor := clampf(1.0 + state.rng.gauss(mean, HOUSING_GROWTH_DEVIATION),
 			MARKET_MIN_FACTOR, MARKET_MAX_FACTOR)
 	f.market["housing"] = maxi(1, roundi(f.housing_index() * factor))
 
@@ -49,7 +50,8 @@ static func grow_investments(state: GameState, asset_data: Assets) -> void:
 		var def := asset_data.investment(id)
 		if def.is_empty():
 			continue  # removed from the data since the save; left as is
-		var mean := float(def.get("mean", 0.0)) + Bonuses.number(state.bonuses, "investment_return")
+		var mean := float(def.get("mean", 0.0)) + Bonuses.number(state.bonuses, "investment_return") \
+				+ World.investment_shift(state)
 		var growth := state.rng.gauss(mean, float(def.get("stdev", 0.0)))
 		var value := maxi(0, roundi(int(f.investments[id]) * (1.0 + growth)))
 		if value > 0:

@@ -91,7 +91,7 @@ func test_practice_exam_moves_grades() -> void:
 	assert_true(state.education.studied_this_year)
 	Minigames.finish(state, careers, "minigame:quiz:study", {}, {"score": 0})
 	assert_eq(state.education.grades, 53)
-	assert_false(Work.options(state, careers, "study").is_empty())
+	assert_true(Work.options(state, careers, "study").is_empty(), "one exam per year")
 
 
 func test_entrance_exam_changes_university_odds() -> void:

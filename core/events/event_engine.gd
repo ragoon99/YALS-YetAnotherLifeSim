@@ -7,7 +7,9 @@ extends RefCounted
 ## "cooldown" is the number of years before a repeatable event can fire again.
 ## "target" is a list of relation kinds (e.g. ["mother", "father"]); the event then needs a
 ## living person of one of those kinds, picked at random, for {target} text and target effects.
-## "target_age": [min, max] further limits which people can be the target.
+## "target_age": [min, max] further limits which people can be the target, and
+## "target_life": ["married", "parent"…] to people whose life has all those tags
+## (see Relationship.life_tags and NpcLife.TAGS).
 ## Choice: {"label", "text"?, "effects"?}, or a roll with
 ##   "check": {"attr": "agility", "dc": 55} or {"closeness": true, "dc": 60} (target's closeness),
 ##   or "chance": 0.3, and "success" / "fail" outcomes, each {"text"?, "effects"?}.
@@ -99,6 +101,11 @@ static func targets(state: GameState, ev: Dictionary) -> Array[Relationship]:
 		var hi := int(ev["target_age"][1])
 		out = out.filter(
 				func(r: Relationship) -> bool: return r.person.age >= lo and r.person.age <= hi)
+	if ev.has("target_life"):
+		var wanted: Array = ev["target_life"]
+		out = out.filter(func(r: Relationship) -> bool:
+			var tags := r.life_tags()
+			return wanted.all(func(t: Variant) -> bool: return String(t) in tags))
 	return out
 
 

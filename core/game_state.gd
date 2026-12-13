@@ -8,7 +8,7 @@ const RECENT_PEOPLE_SIZE := 3
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
 var rng: LifeRng = LifeRng.new()
-var life_log: Array[Dictionary] = []  # {"age": int, "text": String}
+var life_log: Array[Dictionary] = []  # {"age": int, "text": String, "kind"?: "news"}
 var seen_events: Dictionary = {}  # event id -> times seen
 var event_last_age: Dictionary = {}  # event id -> player age when last seen
 ## Choice events waiting for the player: {"id": String, "target": int (person id, 0 = none)}.
@@ -52,6 +52,8 @@ var fame: Fame = Fame.new()
 var slots: Slots = Slots.new()
 ## The family line: ancestors, generation and reputation.
 var dynasty: Dynasty = Dynasty.new()
+## The economy, shocks and headlines shown.
+var world: World = World.new()
 ## Career of the latest job held (kept after quitting or retiring), for the family tree.
 var last_career: String = ""
 ## Jobs ever started, and countries moved to (besides the birth country), for ribbons.
@@ -84,6 +86,8 @@ var quiz_data: Quiz = null
 var dating_data: Dating = null
 ## Heist planner steps. Runtime only, not saved.
 var heist_data: Heist = null
+## World headlines and shocks. Runtime only, not saved.
+var headline_data: Headlines = null
 
 
 static func new_life(seed_value: int, birth_year: int) -> GameState:
@@ -93,8 +97,12 @@ static func new_life(seed_value: int, birth_year: int) -> GameState:
 	return s
 
 
-func log_entry(text: String) -> void:
-	life_log.append({"age": player.age, "text": text})
+## kind "" is a line about my life; "news" is a world headline (styled apart in the feed).
+func log_entry(text: String, kind: String = "") -> void:
+	var entry := {"age": player.age, "text": text}
+	if not kind.is_empty():
+		entry["kind"] = kind
+	life_log.append(entry)
 
 
 func take_person_id() -> int:
@@ -184,6 +192,7 @@ func to_dict() -> Dictionary:
 		"fame": fame.to_dict(),
 		"slots": slots.to_dict(),
 		"dynasty": dynasty.to_dict(),
+		"world": world.to_dict(),
 		"last_career": last_career,
 		"jobs_held": jobs_held,
 		"countries_lived": countries_lived.duplicate(),
@@ -198,7 +207,10 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.rng = LifeRng.from_dict(d.get("rng", {}))
 	var saved_log: Array = d.get("life_log", [])
 	for e: Dictionary in saved_log:
-		s.life_log.append({"age": int(e.get("age", 0)), "text": String(e.get("text", ""))})
+		var entry := {"age": int(e.get("age", 0)), "text": String(e.get("text", ""))}
+		if e.has("kind"):
+			entry["kind"] = String(e["kind"])
+		s.life_log.append(entry)
 	s.seen_events = DataLoader.int_values(d.get("seen_events", {}))
 	s.event_last_age = DataLoader.int_values(d.get("event_last_age", {}))
 	var saved_pending: Array = d.get("pending_events", [])
@@ -247,6 +259,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.fame = Fame.from_dict(d.get("fame", {}))
 	s.slots = Slots.from_dict(d.get("slots", {}))
 	s.dynasty = Dynasty.from_dict(d.get("dynasty", {}))
+	s.world = World.from_dict(d.get("world", {}))
 	s.last_career = String(d.get("last_career", ""))
 	# Added without a save version bump: older saves simply start these at zero.
 	s.jobs_held = int(d.get("jobs_held", 0))

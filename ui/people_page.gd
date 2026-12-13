@@ -12,7 +12,7 @@ signal family_tree_requested
 const SECTIONS := {
 	"Love life": ["spouse", "partner", "affair"],
 	"Family": ["mother", "father", "grandmother", "grandfather", "sibling"],
-	"Children": ["child"],
+	"Children": ["child", "grandchild"],
 	"School": ["teacher", "classmate", "rival"],
 	"Friends": ["friend"],
 	"Exes": ["ex"],
@@ -105,7 +105,7 @@ func _add_section(title: String, people: Array[Relationship], recent := false) -
 	if title == MEMORY and not _memory_all:
 		shown = people.slice(0, MEMORY_SHOWN)
 	for r in shown:
-		_add_row(r, _recent_note(r) if recent else _rival_note(r))
+		_add_row(r, _note(r, recent))
 	if title == MEMORY and people.size() > MEMORY_SHOWN:
 		var more := Button.new()
 		more.text = TextFormat.line("Show fewer") if _memory_all \
@@ -158,6 +158,17 @@ func _header(title: String, count: int, folded: bool) -> Button:
 	return button
 
 
+# Recent: the last thing done together. Otherwise a rival's start, the age of the player when
+# someone died, or the person's life ("Head Chef · married · 2 kids").
+func _note(r: Relationship, recent: bool) -> String:
+	if recent:
+		return _recent_note(r)
+	if not r.is_alive():
+		return TextFormat.line("Died when I was %d") % r.died_at if r.died_at >= 0 else ""
+	var rival := _rival_note(r)
+	return rival if not rival.is_empty() else NpcLife.note(_state, r)
+
+
 # "Spend time together · last year" for the Recent section.
 func _recent_note(r: Relationship) -> String:
 	if r.history.is_empty():
@@ -178,13 +189,14 @@ func _rival_note(r: Relationship) -> String:
 
 
 # One card button per person: gender-tinted initials tile, then name, gender icon and role
-# over a closeness bar (and a note line for Recent).
+# over a closeness bar, then a note line when there is one.
 func _add_row(r: Relationship, note: String) -> void:
 	var alive := r.is_alive()
 	var row := HBoxContainer.new()
 	var button := Button.new()
 	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
 	var content := UiKit.card_button(button, &"CardButton", 64)
+	UiKit.fit_height(button, content, 64)  # a note line makes the card taller
 	var name_text := r.person.full_name()
 	var role_text := "%s · %d" % [r.title(), r.person.age] if alive \
 			else TextFormat.line("%s · died at %d") % [r.title(), r.person.age]

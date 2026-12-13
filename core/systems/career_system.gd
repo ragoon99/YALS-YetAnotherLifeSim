@@ -1,6 +1,7 @@
 class_name CareerSystem
 extends LifeSystem
-## Yearly job changes: performance, work XP, promotion and firing.
+## Yearly job changes: performance, work XP, promotion, firing, boom raises and recession
+## layoffs (see World).
 
 const PROMOTION_PERFORMANCE := 80
 const PERFORMANCE_AFTER_PROMOTION := 60
@@ -8,6 +9,8 @@ const FIRING_PERFORMANCE := 20
 const FIRING_CHANCE := 0.5
 const HARD_WORK_BONUS := 8
 const PERFORMANCE_NOISE := 5
+## Performance needed for a boom-year raise.
+const RAISE_PERFORMANCE := 50
 const WORK_XP := 1.0
 const HARD_WORK_XP := 1.0
 
@@ -47,6 +50,13 @@ func on_year(state: GameState) -> void:
 		state.job = null
 		state.player.add_stat("happiness", -10)
 		state.log_entry(TextFormat.line("I got fired. Security walked me out holding my stapler."))
+	elif state.rng.chance(World.layoff_chance(state)):
+		state.job = null
+		state.player.add_stat("happiness", -8)
+		state.log_entry(TextFormat.line(
+				"The recession hit my company. I was 'restructured'. I was the structure."))
+	else:
+		_pay_change(state, job)
 
 
 ## Years at a level needed before a promotion; better fit climbs faster.
@@ -78,12 +88,26 @@ static func top_attributes(career: Dictionary, count: int) -> Array[String]:
 	return attrs
 
 
+# Boom: a raise each year for solid work. Recession: a pay freeze, said once when it starts.
+func _pay_change(state: GameState, job: Job) -> void:
+	var share := World.raise_share(state)
+	if share > 0.0 and job.performance >= RAISE_PERFORMANCE:
+		job.salary = roundi(job.salary * (1.0 + share))
+		if state.world.phase_years == 1:  # later raises in the same boom go unsaid
+			state.log_entry(TextFormat.line(
+					"Business is booming, so I got a raise. I'll spend it before it's in my account."))
+	elif state.world.economy == World.RECESSION and state.world.phase_years == 1:
+		state.log_entry(TextFormat.line(
+				"My company froze all raises 'until things improve'. The CEO's yacht did not freeze."))
+
+
 func _promote(state: GameState, career: Dictionary, fit: int) -> void:
 	var job := state.job
 	job.level += 1
 	job.years_in_level = 0
 	job.performance = PERFORMANCE_AFTER_PROMOTION
-	job.salary = Careers.local_salary(state, career, job.level, fit)
+	# Never a pay cut: boom raises can lift a salary past the next level's base.
+	job.salary = maxi(job.salary, Careers.local_salary(state, career, job.level, fit))
 	if job.level >= careers.level_count(job.career_id):
 		state.player.flags["reached_top"] = true
 	state.player.add_stat("happiness", 5)

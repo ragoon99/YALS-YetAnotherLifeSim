@@ -16,6 +16,7 @@ extends SceneTree
 ## Leisure: some lives keep pets, most practice one or two hobbies (_leisure_turn).
 ## Fame: SOCIAL_SHARE of lives post on social media every year (_fame_turn).
 ## Gifts: birthday gifts and inheritances run unless --no-gifts (for a baseline).
+## World: the economic cycle, shocks and headlines run unless --no-world (for a baseline).
 
 const MAX_AGE := 130
 ## Lives after which the profile run reports the PP earned so far.
@@ -52,6 +53,8 @@ func _init() -> void:
 	school.load_file("res://data/school.json")
 	var gifts := Gifts.new()
 	gifts.load_file("res://data/gifts.json")
+	var headlines := Headlines.new()
+	headlines.load_file("res://data/headlines.json")
 	var social := Social.new()
 	social.load_file("res://data/platforms.json")
 	var ribbons := Ribbons.new()
@@ -159,9 +162,13 @@ func _init() -> void:
 		var birth_country := state.country
 		state.gift_data = null if args.has("no-gifts") else gifts
 		state.school_data = school
+		state.headline_data = headlines
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
 				assets, generator.countries, crimes, ailments, pets, hobbies,
 				social)
+		if args.has("no-world"):
+			session.time.systems = session.time.systems.filter(
+					func(s: LifeSystem) -> bool: return not s is WorldSystem)
 		var criminal := state.rng.chance(CRIMINAL_SHARE)
 		var poster := state.rng.chance(SOCIAL_SHARE)
 		var favorites: Array[String] = []  # hobbies this life sticks with
@@ -171,6 +178,7 @@ func _init() -> void:
 		var years_by_career := {}
 		var stints: Array[Dictionary] = []  # {"job": Job, "stars": int, "max_level": int}
 		var went_bankrupt := false
+		var manual_seen := {}  # manual events (reactions) resolved this life; the engine only counts rolls
 		while not session.is_over() and session.state.player.age < MAX_AGE:
 			var before := _money_situation(session.state)
 			session.age_up()
@@ -191,7 +199,10 @@ func _init() -> void:
 			elif season in [-1, 1]:
 				_social_turn(session)
 			while session.has_pending() and not session.is_over():
-				var choices: Array = session.current_event()["choices"]
+				var current := session.current_event()
+				if current.get("manual", false):
+					manual_seen[current["id"]] = true
+				var choices: Array = current["choices"]
 				session.choose(session.state.rng.randi_range(0, choices.size() - 1))
 				_court_turn(session)
 			if session.is_over():
@@ -299,6 +310,8 @@ func _init() -> void:
 		for id: String in session.state.seen_events:
 			fired[id] = int(fired.get(id, 0)) + 1
 			events_seen += int(session.state.seen_events[id])
+		for id: String in manual_seen:
+			fired[id] = int(fired.get(id, 0)) + 1
 		for attr: String in LifeConst.ATTRIBUTES:
 			attr_totals[attr] += p.get_attr(attr)
 		var edu := session.state.education

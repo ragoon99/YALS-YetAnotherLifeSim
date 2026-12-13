@@ -102,6 +102,13 @@ func test_president_title_and_chip() -> void:
 	assert_eq(state.education.title, "class_president")
 	assert_true(state.player.has_flag("class_president"))
 	assert_false(School.can_run(state), "already president")
+	assert_eq(Work.options(state, careers, "run_president").size(), 0, "no Repeat after running")
+
+
+func test_cheat_option_once_a_year() -> void:
+	assert_eq(Work.options(state, careers, "cheat").size(), 1)
+	Work.do_option(state, careers, "cheat")
+	assert_eq(Work.options(state, careers, "cheat").size(), 0, "no Repeat after cheating")
 
 
 func test_teacher_closeness_moves_grade_target() -> void:

@@ -53,12 +53,14 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	state.hobby_data = hobby_data
 	social_data = social if social != null else Social.new()
 	state.social_data = social_data
+	time.register(WorldSystem.new())
 	time.register(AgingSystem.new())
 	time.register(HealthSystem.new(ailments))
 	time.register(LeisureSystem.new(pet_data, hobby_data))
 	time.register(FameSystem.new())
 	time.register(CrimeSystem.new(crimes))
 	time.register(RelationshipSystem.new(people))
+	time.register(NpcLifeSystem.new(people, events))
 	time.register(GiftSystem.new())
 	time.register(EducationSystem.new(careers, people))
 	time.register(CareerSystem.new(careers))
@@ -268,6 +270,8 @@ func _advance() -> Array[String]:
 		if not state.player.alive or not year_over:
 			return auto_texts
 	time.advance(state)
+	# Systems may queue events whose target a later system removed (e.g. a classmate's news).
+	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
 	state.peak_net_worth = maxi(state.peak_net_worth, net_worth())
 	if is_over():
 		return auto_texts

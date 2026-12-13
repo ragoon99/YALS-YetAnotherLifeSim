@@ -198,5 +198,6 @@ func _routine() -> void:
 			_game.call("do_work_option", "job:" + String(listing["career"]["id"]))
 			if state.job != null:
 				break
-	if "work_hard" in actions:
+	# Starting a degree above can end the job, so check it again.
+	if "work_hard" in actions and state.job != null:
 		_game.call("do_work_option", "work_hard")

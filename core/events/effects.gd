@@ -10,6 +10,8 @@ extends RefCounted
 ##   {"die": "a vending machine accident"}
 ## Effects on the event's target person (ignored without a target):
 ##   {"closeness": 8}   {"set_kind": "spouse"}   {"divorce": true}   {"target_dies": "a bear"}
+##   {"set_life": "away" | "ill", "value": false} (their own life, see NpcLife)
+##   {"set_life": "job"} (they find a job, if they have none)
 ## School and job effects (ignored when not in school / without a job):
 ##   {"grades": -5}   {"performance": 10}   {"fired": true}
 ## Student debt: {"debt": 2000} (never drops below 0)
@@ -31,14 +33,16 @@ extends RefCounted
 
 const KINDS: PackedStringArray = [
 	"stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die",
-	"closeness", "set_kind", "divorce", "target_dies",
+	"closeness", "set_kind", "divorce", "target_dies", "set_life",
 	"grades", "performance", "fired", "debt",
 	"home_condition", "car_condition", "investments", "credit", "lose_car",
 	"heat", "arrest", "behavior", "prison_time", "gang", "ailment", "cure",
 	"pet", "pet_bond", "pet_health", "lose_pet", "hobby", "hobby_xp",
 	"fame", "followers", "scandal",
 ]
-const TARGET_KINDS: PackedStringArray = ["closeness", "set_kind", "divorce", "target_dies"]
+const TARGET_KINDS: PackedStringArray = [
+	"closeness", "set_kind", "divorce", "target_dies", "set_life",
+]
 const SCHOOL_KINDS: PackedStringArray = ["grades"]
 const JOB_KINDS: PackedStringArray = ["performance", "fired"]
 const HOME_KINDS: PackedStringArray = ["home_condition"]
@@ -48,7 +52,7 @@ const PRISON_KINDS: PackedStringArray = ["behavior", "prison_time", "gang"]
 const PET_KINDS: PackedStringArray = ["pet_bond", "pet_health", "lose_pet"]
 const RELATION_KINDS: PackedStringArray = [
 	"mother", "father", "grandmother", "grandfather", "sibling", "child",
-	"friend", "partner", "spouse", "affair", "ex", "classmate", "teacher", "rival",
+	"friend", "partner", "spouse", "affair", "ex", "classmate", "teacher", "rival", "grandchild",
 ]
 
 
@@ -111,6 +115,8 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 				target.kind = effect["set_kind"]
 		"divorce":
 			Family.divorce(state, target)
+		"set_life":
+			NpcLife.set_life(state, target, effect["set_life"], bool(effect.get("value", true)))
 		"target_dies":
 			target.person.alive = false
 			target.person.flags["death_cause"] = effect["target_dies"]
@@ -253,6 +259,11 @@ static func validate(effect: Dictionary) -> String:
 		"set_kind":
 			if effect["set_kind"] not in RELATION_KINDS:
 				return "unknown relation kind '%s'" % effect["set_kind"]
+		"set_life":
+			if effect["set_life"] not in NpcLife.SETTABLE:
+				return "set_life must be one of %s" % ", ".join(NpcLife.SETTABLE)
+			if effect["set_life"] != "job" and typeof(effect.get("value")) != TYPE_BOOL:
+				return "set_life '%s' needs a true/false 'value'" % effect["set_life"]
 	return ""
 
 

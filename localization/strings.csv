@@ -6,6 +6,7 @@ keys,en
 %d generation,%d generation
 %d generations,%d generations
 %d hints left,%d hints left
+%d kids,%d kids
 %d left,%d left
 "%d more cards arrived, with gifts inside.","%d more cards arrived, with gifts inside."
 %d of %d milestones earned,%d of %d milestones earned
@@ -16,6 +17,7 @@ keys,en
 %d%% of my estate is assigned. The rest goes to my family by default.,%d%% of my estate is assigned. The rest goes to my family by default.
 %s (rent),%s (rent)
 %s a year,%s a year
+%s and %s got divorced.,%s and %s got divorced.
 %s and I are rivals now. It's official. We glare.,%s and I are rivals now. It's official. We glare.
 %s and I drifted apart.,%s and I drifted apart.
 %s and I welcomed a %s named %s!,%s and I welcomed a %s named %s!
@@ -26,15 +28,27 @@ keys,en
 %s filed for divorce and took half of everything.,%s filed for divorce and took half of everything.
 %s filed for divorce.,%s filed for divorce.
 %s found out about my affair with %s.,%s found out about my affair with %s.
+%s got better.,%s got better.
+%s got fired.,%s got fired.
+%s got hired as %s.,%s got hired as %s.
+%s had a baby.,%s had a baby.
+%s had a baby. My %s %s was born.,%s had a baby. My %s %s was born.
 %s has seen a lot of you this year. Each visit counts for less until your next birthday.,%s has seen a lot of you this year. Each visit counts for less until your next birthday.
+"%s is seeing someone new, %s.","%s is seeing someone new, %s."
+%s is seriously ill.,%s is seriously ill.
 %s is sick and moping around the house.,%s is sick and moping around the house.
 %s loan,%s loan
+%s married %s.,%s married %s.
 %s mortgage,%s mortgage
+%s moved back to town.,%s moved back to town.
+%s moved far away.,%s moved far away.
 %s rejected my visa. The form said 'no reason given' in four languages.,%s rejected my visa. The form said 'no reason given' in four languages.
+%s retired.,%s retired.
 %s said it was nice meeting me. It was not nice meeting me.,%s said it was nice meeting me. It was not nice meeting me.
 %s stopped taking my calls.,%s stopped taking my calls.
 "%s the %s (%d, bond %d)","%s the %s (%d, bond %d)"
 %s time this year,%s time this year
+%s was promoted to %s.,%s was promoted to %s.
 %s · %d of %d slots left,%s · %d of %d slots left
 %s · %s a year,%s · %s a year
 %s · %s cash,%s · %s cash
@@ -72,6 +86,7 @@ keys,en
 +5 Willpower potential and +5 starting Happiness.,+5 Willpower potential and +5 starting Happiness.
 0 PP,0 PP
 1 hint left,1 hint left
+1 kid,1 kid
 "1,000 new followers! They're all named things like 'user8273'.","1,000 new followers! They're all named things like 'user8273'."
 "1,000 pieces of ocean. Nine days. No seasickness.","1,000 pieces of ocean. Nine days. No seasickness."
 "12, for drama","12, for drama"
@@ -83,12 +98,14 @@ keys,en
 A 16-hour shift at the hospital. A patient swallowed a TV remote and wants to know if it still works.,A 16-hour shift at the hospital. A patient swallowed a TV remote and wants to know if it still works.
 A Life Well Lived,A Life Well Lived
 A babushka on the bus tells me I'm dressed too lightly and will die. It's twelve below. She has a point.,A babushka on the bus tells me I'm dressed too lightly and will die. It's twelve below. She has a point.
+A bakery in Baguettia is fined for a baguette that was 2 cm too short. The nation is divided.,A bakery in Baguettia is fined for a baguette that was 2 cm too short. The nation is divided.
 A ball hit me so hard my ancestors felt it.,A ball hit me so hard my ancestors felt it.
 A bank I've never heard of wants to 'refinance my journey'. Their logo is a smiling key.,A bank I've never heard of wants to 'refinance my journey'. Their logo is a smiling key.
 A bigger kid demanded my lunch money.,A bigger kid demanded my lunch money.
 A bigger scandal broke the next day. Nobody remembers my hat.,A bigger scandal broke the next day. Nobody remembers my hat.
 A book report is due tomorrow. The book is 300 pages. I have read the cover.,A book report is due tomorrow. The book is 300 pages. I have read the cover.
 A box of fan mail arrived. One letter is in crayon and says I'm their hero.,A box of fan mail arrived. One letter is in crayon and says I'm their hero.
+A café in the Neon Isles is now run entirely by robots. They still bow.,A café in the Neon Isles is now run entirely by robots. They still bow.
 A calf,A calf
 "A caller claims to be my grandson, stuck abroad, needing $3,000 in gift cards. He sounds like a man named Steve.","A caller claims to be my grandson, stuck abroad, needing $3,000 in gift cards. He sounds like a man named Steve."
 A caller says he's a police officer and my grandchild is in jail. Bail is payable only in gift cards.,A caller says he's a police officer and my grandchild is in jail. Bail is payable only in gift cards.
@@ -100,6 +117,7 @@ A classmate is selling the answers to the final exam.,A classmate is selling the
 A client 'tried to fix it himself first'. There is now an outlet on the ceiling.,A client 'tried to fix it himself first'. There is now an outlet on the ceiling.
 "A client wants the logo bigger. Also smaller. Also 'more pop', but 'not too poppy'.","A client wants the logo bigger. Also smaller. Also 'more pop', but 'not too poppy'."
 A clown showed up at my birthday party. Nobody will admit to booking the clown.,A clown showed up at my birthday party. Nobody will admit to booking the clown.
+A cold snap freezes {city}. A local man's mustache is declared a historical monument.,A cold snap freezes {city}. A local man's mustache is declared a historical monument.
 A collector bought my painting for %s. She says it's 'raw'. I say it's a cat.,A collector bought my painting for %s. She says it's 'raw'. I say it's a cat.
 A committee,A committee
 A company wants me to promote their 'detox tea'. The main ingredient is laxative.,A company wants me to promote their 'detox tea'. The main ingredient is laxative.
@@ -136,6 +154,7 @@ A friend signed us both up for a marathon. They mentioned it after the deposit c
 A gang leader with a teardrop tattoo says I'd 'fit right in'. It doesn't sound like a compliment.,A gang leader with a teardrop tattoo says I'd 'fit right in'. It doesn't sound like a compliment.
 A gas station clerk insists today is my lucky day and offers me a lottery ticket.,A gas station clerk insists today is my lucky day and offers me a lottery ticket.
 A genealogy website revealed something shocking: a great-grandparent of mine had a whole second family.,A genealogy website revealed something shocking: a great-grandparent of mine had a whole second family.
+A goat that screams like a person is the most-watched video of the year.,A goat that screams like a person is the most-watched video of the year.
 "A government letter says I owe less than the stamp it came with, and must respond in person within 10 days.","A government letter says I owe less than the stamp it came with, and must respond in person within 10 days."
 A great-aunt I met once at a wedding left me money in her will. The will also mentions her eleven cats.,A great-aunt I met once at a wedding left me money in her will. The will also mentions her eleven cats.
 "A group for ex-offenders meets on Tuesdays in a church basement. There's coffee, and it's terrible.","A group for ex-offenders meets on Tuesdays in a church basement. There's coffee, and it's terrible."
@@ -169,6 +188,7 @@ A magazine wants to print one of my photos and pay me for it.,A magazine wants t
 A man in a rented sports car invited me to a free seminar on 'generational wealth'. Free seminars are never free.,A man in a rented sports car invited me to a free seminar on 'generational wealth'. Free seminars are never free.
 A man in a ski mask demands my wallet. It's July.,A man in a ski mask demands my wallet. It's July.
 "A man in theater 4 is loudly explaining the plot to his date, including parts that haven't happened yet.","A man in theater 4 is loudly explaining the plot to his date, including parts that haven't happened yet."
+A man in {country} breaks the world record for most consecutive hours spent on hold.,A man in {country} breaks the world record for most consecutive hours spent on hold.
 "A man named Knuckles says I owe his employer money. He seems to know where I live, because he's in my kitchen.","A man named Knuckles says I owe his employer money. He seems to know where I live, because he's in my kitchen."
 A martial art,A martial art
 A microphone I thought was off was not off. The whole country heard what I think of the farm lobby.,A microphone I thought was off was not off. The whole country heard what I think of the farm lobby.
@@ -177,6 +197,9 @@ A mixed fraction,A mixed fraction
 A moose is standing in the middle of the road. It isn't moving. I think it's waiting for an apology.,A moose is standing in the middle of the road. It isn't moving. I think it's waiting for an apology.
 "A neighbor needs a babysitter for their three kids, whom they describe as 'spirited'.","A neighbor needs a babysitter for their three kids, whom they describe as 'spirited'."
 A new car loses value the moment it leaves the lot.,A new car loses value the moment it leaves the lot.
+A new moon mission launches. The astronauts' first request is better snacks.,A new moon mission launches. The astronauts' first request is better snacks.
+A new survey finds most workers are 'quietly quitting'. Managers respond by quietly noticing.,A new survey finds most workers are 'quietly quitting'. Managers respond by quietly noticing.
+"A new tax reform makes the tax code simpler. It is now only 9,000 pages long.","A new tax reform makes the tax code simpler. It is now only 9,000 pages long."
 A nice employee found me and gave me a sticker. Crying is a strategy.,A nice employee found me and gave me a sticker. Crying is a strategy.
 A noun is a word for…,A noun is a word for…
 A pack,A pack
@@ -190,7 +213,10 @@ A pimple the size of a small moon appeared on picture day. It got better lightin
 A pipe burst in the {home} at 3 a.m. I now own an indoor water feature.,A pipe burst in the {home} at 3 a.m. I now own an indoor water feature.
 A pocket roommate,A pocket roommate
 "A police officer saw me drop a gum wrapper. In Tiger Bay, that's basically a heist.","A police officer saw me drop a gum wrapper. In Tiger Bay, that's basically a heist."
+A politician keeps a campaign promise. Historians are checking whether it has happened before.,A politician keeps a campaign promise. Historians are checking whether it has happened before.
 "A pop-up says my computer has 47 viruses and lists a number to call. It's flashing red, which seems official.","A pop-up says my computer has 47 viruses and lists a number to call. It's flashing red, which seems official."
+A pothole in {city} gets its own social media account. It has more followers than the mayor.,A pothole in {city} gets its own social media account. It has more followers than the mayor.
+A presidential debate in Amerigo lasts four hours. Both candidates claim they won. Neither said anything.,A presidential debate in Amerigo lasts four hours. Both candidates claim they won. Neither said anything.
 A pride,A pride
 A problem,A problem
 A professional driver who asks no questions.,A professional driver who asks no questions.
@@ -207,10 +233,13 @@ A quarter of a lot,A quarter of a lot
 A radio ad promised to 'erase bad credit forever' using 'a legal loophole the banks hate'.,A radio ad promised to 'erase bad credit forever' using 'a legal loophole the banks hate'.
 A reality show wants me to live in a house with nine strangers and forty cameras.,A reality show wants me to live in a house with nine strangers and forty cameras.
 A rebellious fraction,A rebellious fraction
+A record hot summer. Ice cream trucks are given police escorts.,A record hot summer. Ice cream trucks are given police escorts.
 A renovation would cost %s. I can't afford it.,A renovation would cost %s. I can't afford it.
 A reporter found a photo of me from college wearing a hat that is now considered 'a whole thing'.,A reporter found a photo of me from college wearing a hat that is now considered 'a whole thing'.
 A riot broke out over the cafeteria's new 'meatloaf'. Mattresses are on fire.,A riot broke out over the cafeteria's new 'meatloaf'. Mattresses are on fire.
 A rival,A rival
+"A robot vacuum escapes its home and is found three streets away, 'looking happier'.","A robot vacuum escapes its home and is found three streets away, 'looking happier'."
+A royal wedding costs as much as a small country. The small country was not invited.,A royal wedding costs as much as a small country. The small country was not invited.
 "A scruffy cat has been sitting on my doorstep for three days, judging me.","A scruffy cat has been sitting on my doorstep for three days, judging me."
 A security camera caught me. I paid it back plus 'emotional damages'.,A security camera caught me. I paid it back plus 'emotional damages'.
 "A senior cruise offers bridge tournaments, early dinners and 'gentle excitement'.","A senior cruise offers bridge tournaments, early dinners and 'gentle excitement'."
@@ -219,18 +248,24 @@ A shop owner hears my last name and moves the expensive stuff behind the counter
 A short three-line poem,A short three-line poem
 A shrug,A shrug
 A smiling person at a folding table offered me a credit card and a free frisbee.,A smiling person at a folding table offered me a credit card and a free frisbee.
+A snake was found in a Kangarian parliament building. Locals ask which one.,A snake was found in a Kangarian parliament building. Locals ask which one.
 "A sneaker company wants to name a shoe after me. It's ugly, but it's mine.","A sneaker company wants to name a shoe after me. It's ugly, but it's mine."
 A sneeze in Japanese,A sneeze in Japanese
 A soothing voice told me to let go. I let go of $70.,A soothing voice told me to let go. I let go of $70.
 A square,A square
+A startup that delivers ice cubes raises $40 million. It has never made money and never will.,A startup that delivers ice cubes raises $40 million. It has never made money and never will.
 A stomach bug swept the ship. I spent the cruise studying my cabin ceiling.,A stomach bug swept the ship. I spent the cruise studying my cabin ceiling.
 "A storefront offers 'cash today, no questions'. The interest rate has a percent sign the size of a door.","A storefront offers 'cash today, no questions'. The interest rate has a percent sign the size of a door."
 "A stranger at table 9 said no first. Then {target} said yes. Everybody clapped, including table 9.","A stranger at table 9 said no first. Then {target} said yes. Everybody clapped, including table 9."
 "A stranger in the cereal aisle points at me and says 'Wait, aren't you...?'","A stranger in the cereal aisle points at me and says 'Wait, aren't you...?'"
 "A stranger wrote me a letter. She's 'fascinated by men and women in uniform, even orange ones'.","A stranger wrote me a letter. She's 'fascinated by men and women in uniform, even orange ones'."
 A stray kitten followed me home and stared at me like it paid rent.,A stray kitten followed me home and stared at me like it paid rent.
+A study finds a four-day work week makes people happier. Bosses commission a second study.,A study finds a four-day work week makes people happier. Bosses commission a second study.
 A synonym,A synonym
+A tech billionaire launches himself into space to escape his comments section.,A tech billionaire launches himself into space to escape his comments section.
 A tiny filing cabinet,A tiny filing cabinet
+A town elects a cat as mayor. Approval ratings are the highest in its history.,A town elects a cat as mayor. Approval ratings are the highest in its history.
+A train in Teutonia was one minute late. Investigation ongoing.,A train in Teutonia was one minute late. Investigation ongoing.
 A triangle's angles add up to…,A triangle's angles add up to…
 "A trust fund I didn't know about paid out %s. Thanks, ancestors.","A trust fund I didn't know about paid out %s. Thanks, ancestors."
 A tuna,A tuna
@@ -288,6 +323,7 @@ Age Up,Age Up
 Ageless,Ageless
 Agility,Agility
 Aim for a top university,Aim for a top university
+Alex,Alex
 All my passwords are safe now. I just need to remember one more password.,All my passwords are safe now. I just need to remember one more password.
 All three were asleep by 8. The parents tipped me and looked at me like a war hero.,All three were asleep by 8. The parents tipped me and looked at me like a war hero.
 All-Star,All-Star
@@ -296,6 +332,7 @@ Already applied this year.,Already applied this year.
 Already unlocked.,Already unlocked.
 Ambitious,Ambitious
 Amerigo,Amerigo
+An AI wins a poetry prize. The poem is about being a toaster. Critics call it 'deeply human'.,An AI wins a poetry prize. The poem is about being a toaster. Critics call it 'deeply human'.
 An action,An action
 "An agent handled it for $800. He knew the clerk's name, birthday and favorite pastry.","An agent handled it for $800. He knew the clerk's name, birthday and favorite pastry."
 An alarm went off. The guard called me 'buddy' in a very scary way.,An alarm went off. The guard called me 'buddy' in a very scary way.
@@ -305,6 +342,7 @@ An antonym,An antonym
 An email from a 'barrister' says a relative I've never heard of left me $9.4 million. I just need to wire a small processing fee.,An email from a 'barrister' says a relative I've never heard of left me $9.4 million. I just need to wire a small processing fee.
 An hour of silence. I've never been so productive at doing nothing.,An hour of silence. I've never been so productive at doing nothing.
 An improper fraction,An improper fraction
+An influencer posts a tearful apology video. It is sponsored.,An influencer posts a tearful apology video. It is sponsored.
 An inspector noticed. The fine was larger than the shed.,An inspector noticed. The fine was larger than the shed.
 An inspector tapped a wall of the {home} and it went 'crunch'. Termites have been living here rent-free for years.,An inspector tapped a wall of the {home} and it went 'crunch'. Termites have been living here rent-free for years.
 "An obsessed fan keeps showing up wherever I go, including my dentist.","An obsessed fan keeps showing up wherever I go, including my dentist."
@@ -355,6 +393,7 @@ Ask about astronaut,Ask about astronaut
 Ask about their wild youth,Ask about their wild youth
 Ask follow-up questions,Ask follow-up questions
 Ask for 'just a trim',Ask for 'just a trim'
+Ask for a job,Ask for a job
 Ask for a real raise,Ask for a real raise
 Ask for a recommendation,Ask for a recommendation
 Ask for a review,Ask for a review
@@ -372,12 +411,14 @@ Ask the internet,Ask the internet
 Ask them to dance,Ask them to dance
 Ask them to smuggle snacks,Ask them to smuggle snacks
 Ask to be an author,Ask to be an author
+Ask which books,Ask which books
 Ask with big eyes,Ask with big eyes
 Assembling a wardrobe with only three leftover screws.,Assembling a wardrobe with only three leftover screws.
 Assets,Assets
 Assistant Manager,Assistant Manager
 Associate,Associate
 Associate Consultant,Associate Consultant
+Astronomers detect a strange signal from space. It turns out to be a microwave in the break room.,Astronomers detect a strange signal from space. It turns out to be a microwave in the break room.
 At 4 a.m. I read the same sentence for the 30th time. It still made no sense.,At 4 a.m. I read the same sentence for the 30th time. It still made no sense.
 "At 65 or older, have three children who adore you (95+ closeness).","At 65 or older, have three children who adore you (95+ closeness)."
 "At 70 or older, have four children who adore you (95+ closeness).","At 70 or older, have four children who adore you (95+ closeness)."
@@ -399,7 +440,13 @@ Automatic,Automatic
 Autumn,Autumn
 Available · %s,Available · %s
 BINGO! I won $100 and the eternal hatred of table four.,BINGO! I won $100 and the eternal hatred of table four.
+BREAKING: A breakthrough in battery tech sends markets soaring. My phone still dies at 40%.,BREAKING: A breakthrough in battery tech sends markets soaring. My phone still dies at 40%.
+"BREAKING: A new virus sweeps the globe. Everyone learns to bake bread, then forgets.","BREAKING: A new virus sweeps the globe. Everyone learns to bake bread, then forgets."
+BREAKING: The hottest summer on record. Again. The record is getting tired of being broken.,BREAKING: The hottest summer on record. Again. The record is getting tired of being broken.
+BREAKING: The housing bubble has popped. Homes in {city} are suddenly worth what they look like.,BREAKING: The housing bubble has popped. Homes in {city} are suddenly worth what they look like.
+BREAKING: The stock market lost a third of its value in a week. Experts who predicted it are insufferable.,BREAKING: The stock market lost a third of its value in a week. Experts who predicted it are insufferable.
 Babushkovo,Babushkovo
+Babysit,Babysit
 Bachelor's degree,Bachelor's degree
 Back,Back
 Back to menu,Back to menu
@@ -412,6 +459,7 @@ Bake properly,Bake properly
 Bandit,Bandit
 Bank,Bank
 Banker's Golf Buddy,Banker's Golf Buddy
+"Bankers get record bonuses. Nobody can explain what they did, including the bankers.","Bankers get record bonuses. Nobody can explain what they did, including the bankers."
 Bankruptcy on record for %d more years,Bankruptcy on record for %d more years
 Banner,Banner
 Basement Dweller,Basement Dweller
@@ -420,10 +468,14 @@ Be born anywhere,Be born anywhere
 Be born in %s,Be born in %s
 Be born. Make choices. Regret some of them. Pass it all on.,Be born. Make choices. Regret some of them. Pass it all on.
 Be crowned at prom. The crown is plastic. The glory is real.,Be crowned at prom. The crown is plastic. The glory is real.
+Be happy for them,Be happy for them
 Be home by nine,Be home by nine
 Be honest,Be honest
 Be married with a $2M net worth before 45. Matching vests optional.,Be married with a $2M net worth before 45. Matching vests optional.
+Be normal,Be normal
+Be patient,Be patient
 Be the favorite in three wills. Somebody had to be.,Be the favorite in three wills. Somebody had to be.
+Be there for them,Be there for them
 Beach weekend,Beach weekend
 "Beaches, hammocks and a national motto that translates to ""tomorrow, probably"".","Beaches, hammocks and a national motto that translates to ""tomorrow, probably""."
 Bean,Bean
@@ -440,6 +492,7 @@ Befriend,Befriend
 Befriend the other inmates,Befriend the other inmates
 Beg for another chance,Beg for another chance
 Beg my parents with a slideshow,Beg my parents with a slideshow
+Beg them to stay,Beg them to stay
 Beginner,Beginner
 Beige condo,Beige condo
 "Beige, somehow","Beige, somehow"
@@ -451,8 +504,10 @@ Best in Show! The judges called my dog 'spirited'. I won $500.,Best in Show! The
 Best known for %s.,Best known for %s.
 Best party ever. {target} and I are basically legends now.,Best party ever. {target} and I are basically legends now.
 Bet big on red,Bet big on red
+Between jobs,Between jobs
 Bicycles,Bicycles
 Big Brain,Big Brain
+Big companies announce layoffs and call them 'a family decision'. Family members are being let go.,Big companies announce layoffs and call them 'a family decision'. Family members are being let go.
 Big test tomorrow. My odds of not getting caught: about %d%%.,Big test tomorrow. My odds of not getting caught: about %d%%.
 Bingo night at the community hall. The stakes are low and the trash talk is lethal.,Bingo night at the community hall. The stakes are low and the trash talk is lethal.
 Biology,Biology
@@ -476,6 +531,7 @@ Bookworm,Bookworm
 Boring index fund,Boring index fund
 Born in,Born in
 Borschtovia,Borschtovia
+Borschtovia declares it 'not cold' at -30 degrees. Visitors disagree from under four blankets.,Borschtovia declares it 'not cold' at -30 degrees. Visitors disagree from under four blankets.
 "Both sides now hate me. The thermostat is now at 30, out of spite.","Both sides now hate me. The thermostat is now at 30, out of spite."
 Both. Plus a horse. Go big.,Both. Plus a horse. Go big.
 Box Mover,Box Mover
@@ -491,6 +547,9 @@ Bribe an insider,Bribe an insider
 Bribe them with candy,Bribe them with candy
 Bring a blanket and a fan,Bring a blanket and a fan
 Bring a dish and leave early,Bring a dish and leave early
+Bring a great gift ($40),Bring a great gift ($40)
+Bring out baby photos,Bring out baby photos
+Bring soup,Bring soup
 Bring the clerk a cake,Bring the clerk a cake
 Bring them a coffee,Bring them a coffee
 Broker a peace treaty,Broker a peace treaty
@@ -509,6 +568,7 @@ Bureaucracy,Bureaucracy
 Burgle a house,Burgle a house
 Bury it again,Bury it again
 Business Administration,Business Administration
+"Business is booming, so I got a raise. I'll spend it before it's in my account.","Business is booming, so I got a raise. I'll spend it before it's in my account."
 Busker,Busker
 Butterflies or moths,Butterflies or moths
 Buy a %s,Buy a %s
@@ -567,6 +627,7 @@ Carbon dioxide,Carbon dioxide
 Career,Career
 Career: %s,Career: %s
 Carnavalia,Carnavalia
+Carnavalia's samba schools prepare for carnival. Sleep is postponed until March.,Carnavalia's samba schools prepare for carnival. Sleep is postponed until March.
 "Carnival is here. The whole city is dancing, and my upstairs neighbor has been practicing drums since 6 AM.","Carnival is here. The whole city is dancing, and my upstairs neighbor has been practicing drums since 6 AM."
 Carpenter,Carpenter
 Carry the boxes,Carry the boxes
@@ -575,11 +636,13 @@ Cash out investments,Cash out investments
 Cash out? The market will surely skyrocket the day after.,Cash out? The market will surely skyrocket the day after.
 Cash: %s,Cash: %s
 Cat Person,Cat Person
+Catch up properly,Catch up properly
 Cats or dogs? Choose carefully.,Cats or dogs? Choose carefully.
 "Caught it early. My doctor high-fived me, which felt unprofessional.","Caught it early. My doctor high-fived me, which felt unprofessional."
 Cause a public scandal. The internet never forgets.,Cause a public scandal. The internet never forgets.
 Caused three or more scandals.,Caused three or more scandals.
 Celebrate properly,Celebrate properly
+Celebrate with them,Celebrate with them
 Cell search. The phone is gone and so is my good behavior.,Cell search. The phone is gone and so is my good behavior.
 Centenarian,Centenarian
 Century,Century
@@ -650,6 +713,7 @@ Coal,Coal
 Code a side project,Code a side project
 Code on my phone in secret,Code on my phone in secret
 Coffee,Coffee
+Coffee prices double. Productivity halves. Economists say the two are 'unrelated'.,Coffee prices double. Productivity halves. Economists say the two are 'unrelated'.
 Collect 20+ years of prison sentences. The library is named after you.,Collect 20+ years of prison sentences. The library is named after you.
 Comeback Kid,Comeback Kid
 Commercial Actor,Commercial Actor
@@ -657,6 +721,8 @@ Commit fraud,Commit fraud
 Commit to the role,Commit to the role
 Commonwealth of Kangaria,Commonwealth of Kangaria
 Communications,Communications
+Companies are so desperate to hire that one offered a signing bonus of a pony.,Companies are so desperate to hire that one offered a signing bonus of a pony.
+Companies move offices into virtual reality. Workers report the virtual coffee is still bad.,Companies move offices into virtual reality. Workers report the virtual coffee is still bad.
 Company Lifer,Company Lifer
 Compete,Compete
 Compete at %d,Compete at %d
@@ -683,12 +749,14 @@ Convicted three or more times.,Convicted three or more times.
 Cook it myself,Cook it myself
 Cook something ambitious,Cook something ambitious
 Cook something fancy,Cook something fancy
+Cook their favorite dinner,Cook their favorite dinner
 Copy homework,Copy homework
 Copy last week's report,Copy last week's report
 Corner Office,Corner Office
 Correct!,Correct!
 Cosmetic surgery,Cosmetic surgery
 Costa Siesta,Costa Siesta
+Costa Siesta's government postpones its meeting on punctuality.,Costa Siesta's government postpones its meeting on punctuality.
 Couch Potato,Couch Potato
 Couch surfing,Couch surfing
 Couldn't save your progress. Free up some storage space.,Couldn't save your progress. Free up some storage space.
@@ -721,6 +789,7 @@ Darkmonth,Darkmonth
 Date a man,Date a man
 Date a woman,Date a woman
 "Date with %s, %d","Date with %s, %d"
+Dating %s,Dating %s
 Daughter,Daughter
 Day 365. I can order bread and apologize in a new language.,Day 365. I can order bread and apologize in a new language.
 Debate finals. The topic: 'Homework should be banned.' I'm arguing against it.,Debate finals. The topic: 'Homework should be banned.' I'm arguing against it.
@@ -739,6 +808,7 @@ Delete the app,Delete the app
 Delete the apps for a month,Delete the apps for a month
 "Deleted. My parcel arrived the next day, held by nobody.","Deleted. My parcel arrived the next day, held by nobody."
 Delivery Driver,Delivery Driver
+Delivery robots in {city} go on strike for better charging breaks. Talks are ongoing.,Delivery robots in {city} go on strike for better charging breaks. Talks are ongoing.
 Demand actual money,Demand actual money
 Demand compensation,Demand compensation
 Demand it back,Demand it back
@@ -771,6 +841,7 @@ Died at %d from %s.,Died at %d from %s.
 "Died at 40+ with no friends and no spouse. Peace and quiet, forever.","Died at 40+ with no friends and no spouse. Peace and quiet, forever."
 Died at 80+ with happiness maxed out.,Died at 80+ with happiness maxed out.
 Died before 30.,Died before 30.
+Died when I was %d,Died when I was %d
 Died with happiness at 10 or less.,Died with happiness at 10 or less.
 Died with looks at 95 or more.,Died with looks at 95 or more.
 "Died with nothing, or less than nothing.","Died with nothing, or less than nothing."
@@ -780,6 +851,7 @@ Died with three pets.,Died with three pets.
 Died worth $10 million or more.,Died worth $10 million or more.
 Digesting food,Digesting food
 "Dinner at 5, home by 7. {target} called it the wildest night in a decade.","Dinner at 5, home by 7. {target} called it the wildest night in a decade."
+Dinner was perfect. {target} got up off the floor for it. That's love.,Dinner was perfect. {target} got up off the floor for it. That's love.
 Director of Nursing,Director of Nursing
 Dispatch Coordinator,Dispatch Coordinator
 Dispute it,Dispute it
@@ -852,12 +924,14 @@ Eat it,Eat it
 Eat ramen for a year,Eat ramen for a year
 Eat well,Eat well
 "Eco-friendly crime. Slow, though.","Eco-friendly crime. Slow, though."
+Economists declare a boom. Everyone buys a boat they can't park.,Economists declare a boom. Everyone buys a boat they can't park.
 Editor-in-Chief,Editor-in-Chief
 Education,Education
 Education: %s,Education: %s
 "Eight hours of road safety videos from 1987. I passed, mostly on vibes.","Eight hours of road safety videos from 1987. I passed, mostly on vibes."
 Eight hours of sleep and a solid result. Sleep: the original study drug.,Eight hours of sleep and a solid result. Sleep: the original study drug.
 "Eighty-one, but sad","Eighty-one, but sad"
+Election season begins in {country}. Every candidate promises change. Nobody specifies which kind.,Election season begins in {country}. Every candidate promises change. Nobody specifies which kind.
 Electrical Contractor,Electrical Contractor
 Electrician,Electrician
 Eleven people came. Nine were related to the drummer.,Eleven people came. Nine were related to the drummer.
@@ -914,6 +988,7 @@ Everything stays. My children will deal with it. That's what children are for.,E
 Everywhere. One year at a time.,Everywhere. One year at a time.
 Evict it,Evict it
 Ex,Ex
+Exaggerate my life,Exaggerate my life
 Exams are coming. A classmate is selling energy drinks with a lightning bolt and a lawsuit on the can.,Exams are coming. A classmate is selling energy drinks with a lightning bolt and a lawsuit on the can.
 Exchanging oxygen and carbon dioxide,Exchanging oxygen and carbon dioxide
 Excuses,Excuses
@@ -993,10 +1068,12 @@ Flat Broke,Flat Broke
 Flat tire. On the highway. In the rain. During my one good mood this month.,Flat tire. On the highway. In the rain. During my one good mood this month.
 Float away,Float away
 Floor Supervisor,Floor Supervisor
+Flying cars finally go on sale. The first traffic jam in the sky lasts six hours.,Flying cars finally go on sale. The first traffic jam in the sky lasts six hours.
 Focus on my real job,Focus on my real job
 Focus on school,Focus on school
 Focus on the breath,Focus on the breath
 Follow the instructions,Follow the instructions
+Follow the rules,Follow the rules
 Followers: %s. Fame: %s (%d/100).,Followers: %s. Fame: %s (%d/100).
 "For my birthday, %s gave me %s.","For my birthday, %s gave me %s."
 "For my birthday, %s gave me %s. Message received.","For my birthday, %s gave me %s. Message received."
@@ -1044,6 +1121,7 @@ Full meltdown,Full meltdown
 "Gambling is illegal here, so my uncle runs a 'card appreciation society' in his garage. Membership is cash only.","Gambling is illegal here, so my uncle runs a 'card appreciation society' in his garage. Membership is cash only."
 Gambling rehab,Gambling rehab
 Gaming rig with too many lights,Gaming rig with too many lights
+Garbage collectors in {city} go on strike. The city smells like a strong argument for their demands.,Garbage collectors in {city} go on strike. The city smells like a strong argument for their demands.
 Gas station sushi,Gas station sushi
 "Gas stations, giant statues of fruit and a sunset I'll talk about forever.","Gas stations, giant statues of fruit and a sunset I'll talk about forever."
 Gather a big following on social media. Your thumbs are tired.,Gather a big following on social media. Your thumbs are tired.
@@ -1078,7 +1156,9 @@ Give a campaign speech,Give a campaign speech
 Give a speech,Give a speech
 Give him the bench,Give him the bench
 Give it everything,Give it everything
+Give parenting advice,Give parenting advice
 Give the grand tour,Give the grand tour
+Give them $500,Give them $500
 Give them space,Give them space
 Give up my rental,Give up my rental
 Glass,Glass
@@ -1088,6 +1168,7 @@ Globetrotter,Globetrotter
 Go,Go
 Go all in,Go all in
 Go all out,Go all out
+Go along,Go along
 Go along with it,Go along with it
 Go and be gracious,Go and be gracious
 Go and donate generously,Go and donate generously
@@ -1118,6 +1199,8 @@ Go to the ER,Go to the ER
 Go with friends,Go with friends
 Go with my date,Go with my date
 "Go, and stick to soda","Go, and stick to soda"
+"Go, empty-handed","Go, empty-handed"
+"Go, with a gift ($150)","Go, with a gift ($150)"
 Gold,Gold
 Golden Years,Golden Years
 Gone Too Soon,Gone Too Soon
@@ -1134,9 +1217,11 @@ Grades,Grades
 Grades: %d/100,Grades: %d/100
 Grand city tour abroad,Grand city tour abroad
 Grand piano (decorative),Grand piano (decorative)
+Granddaughter,Granddaughter
 Grandma,Grandma
 Grandmaster,Grandmaster
 Grandpa,Grandpa
+Grandson,Grandson
 Granite,Granite
 Graphic Designer,Graphic Designer
 Gravity,Gravity
@@ -1160,6 +1245,7 @@ Gush shamelessly,Gush shamelessly
 Gym Rat,Gym Rat
 Gym and diet,Gym and diet
 Gym class is playing dodgeball. The teacher calls it 'character building'.,Gym class is playing dodgeball. The teacher calls it 'character building'.
+Gym memberships spike in January. Gym attendance does not.,Gym memberships spike in January. Gym attendance does not.
 "HR nodded, then started cc'ing a lawyer on every email about me.","HR nodded, then started cc'ing a lawyer on every email about me."
 HR ran a 'routine' background check after my promotion. HR only says 'routine' right before something isn't.,HR ran a 'routine' background check after my promotion. HR only says 'routine' right before something isn't.
 Hack the keycards,Hack the keycards
@@ -1222,6 +1308,9 @@ Helium,Helium
 Help in the garden,Help in the garden
 Help my family first. Then a long trip with someone special.,Help my family first. Then a long trip with someone special.
 Help out,Help out
+Help them pack,Help them pack
+Help with their resume,Help with their resume
+Her life,Her life
 Hermit,Hermit
 Hide at home,Hide at home
 Hide behind the cereal,Hide behind the cereal
@@ -1245,6 +1334,7 @@ Hire an exterminator,Hire an exterminator
 Hire movers,Hire movers
 Hire security,Hire security
 "His legit business was a van full of 'found' laptops. I left fast, but not fast enough.","His legit business was a van full of 'found' laptops. I left fast, but not fast enough."
+His life,His life
 History,History
 "Hit 10,000 steps a day","Hit 10,000 steps a day"
 Hit the books,Hit the books
@@ -1278,6 +1368,7 @@ Hothead,Hothead
 Houdini,Houdini
 Houdini Blood,Houdini Blood
 Hour ten. I now know a lot about a stranger's kitchen renovation.,Hour ten. I now know a lot about a stranger's kitchen renovation.
+House prices in {city} up 20% this year. A garden shed sells for the price of a castle.,House prices in {city} up 20% this year. A garden shed sells for the price of a castle.
 Household Name,Household Name
 How many bones are in an adult human body?,How many bones are in an adult human body?
 How many continents are there?,How many continents are there?
@@ -1322,6 +1413,7 @@ I asked around about Brenda. Brenda was standing behind me.,I asked around about
 I asked my dog's name. 'Grandson' said 'Rex'. My dog is a cat named Pamela.,I asked my dog's name. 'Grandson' said 'Rex'. My dog is a cat named Pamela.
 I asked my grandchild's name. He guessed 'Grandchild'. I hung up.,I asked my grandchild's name. He guessed 'Grandchild'. I hung up.
 I asked what color my car is. They hung up. Victory.,I asked what color my car is. They hung up. Victory.
+I asked {target_partner} about their 'intentions'. {target} put their head in their hands.,I asked {target_partner} about their 'intentions'. {target} put their head in their hands.
 I asked {target} out and they said yes! I've been smiling for three hours.,I asked {target} out and they said yes! I've been smiling for three hours.
 I asked {target} out. They laughed. Then they told everyone.,I asked {target} out. They laughed. Then they told everyone.
 I asked {target} to be friends. They said 'maybe' and walked off quickly.,I asked {target} to be friends. They said 'maybe' and walked off quickly.
@@ -1329,11 +1421,14 @@ I asked {target} to sneak in some chocolate. They looked at me like I was twelve
 I asked {target} what the gift meant. They said 'nothing' in a way that meant everything.,I asked {target} what the gift meant. They said 'nothing' in a way that meant everything.
 I ate a hot dog and booed the poodle quietly.,I ate a hot dog and booed the poodle quietly.
 I ate a sandwich at her. Nobody won.,I ate a sandwich at her. Nobody won.
+I ate a slice of {target}'s face. It was vanilla. They were thrilled I came.,I ate a slice of {target}'s face. It was vanilla. They were thrilled I came.
 I ate eleven mini pizzas. No regrets. Some heartburn.,I ate eleven mini pizzas. No regrets. Some heartburn.
 I ate my body weight in shrimp. That's the only way to beat the house.,I ate my body weight in shrimp. That's the only way to beat the house.
 "I ate ramen for a year. My blood is mostly sodium now, but I saved some cash.","I ate ramen for a year. My blood is mostly sodium now, but I saved some cash."
 I ate the armrest. Retirement is going great so far.,I ate the armrest. Retirement is going great so far.
 I ate three croissants and said 'no' for four hours. Undefeated.,I ate three croissants and said 'no' for four hours. Undefeated.
+I babysat for an evening. Everyone survived. {target} slept for the first time in weeks.,I babysat for an evening. Everyone survived. {target} slept for the first time in weeks.
+I babysat. There was a diaper situation. I won't talk about it.,I babysat. There was a diaper situation. I won't talk about it.
 I beat the game in four days. My posture did not survive.,I beat the game in four days. My posture did not survive.
 I beat the grandmaster. She shook my hand and asked my rating. I lied.,I beat the grandmaster. She shook my hand and asked my rating. I lied.
 "I beat {target} fair and square. They nodded. Respect, maybe.","I beat {target} fair and square. They nodded. Respect, maybe."
@@ -1343,6 +1438,7 @@ I bet another patient I'd finish rehab. I lost.,I bet another patient I'd finish
 I billed a client for the time I spent crying in the elevator. They noticed.,I billed a client for the time I spent crying in the elevator. They noticed.
 I blamed technology. {target} blamed me.,I blamed technology. {target} blamed me.
 "I blocked {target}. Then I posted about personal growth, which is also personal growth.","I blocked {target}. Then I posted about personal growth, which is also personal growth."
+I booked {target} a weekend away. They sent me 61 photos of a lake.,I booked {target} a weekend away. They sent me 61 photos of a lake.
 I bought a %s for %s in cash. No bank owns a piece of me.,I bought a %s for %s in cash. No bank owns a piece of me.
 I bought a %s for %s with a mortgage. The bank and I are roommates for 30 years.,I bought a %s for %s with a mortgage. The bank and I are roommates for 30 years.
 "I bought a %s. I feel richer already, despite being poorer.","I bought a %s. I feel richer already, despite being poorer."
@@ -1363,12 +1459,16 @@ I bought the cheapest thing on the registry for $40. Growth comes in stages.,I b
 I bought the dip. The dip went back up. I am now insufferable at parties.,I bought the dip. The dip went back up. I am now insufferable at parties.
 I bought the dip. Then the dip dipped. There's always a lower dip.,I bought the dip. Then the dip dipped. There's always a lower dip.
 "I bought the gift cards. My grandchild was at home, fine, and very confused.","I bought the gift cards. My grandchild was at home, fine, and very confused."
+I bounced once and my back filed a complaint. A six-year-old helped me out.,I bounced once and my back filed a complaint. A six-year-old helped me out.
+I bounced. The kids cheered. I'm a legend at Little Oaks Elementary now.,I bounced. The kids cheered. I'm a legend at Little Oaks Elementary now.
 "I broke a bone. The X-ray tech said 'ooh', which is not a medical term.","I broke a bone. The X-ray tech said 'ooh', which is not a medical term."
 I broke my streak. The owl's silence is somehow worse.,I broke my streak. The owl's silence is somehow worse.
 I broke up with {target}. We agreed to stay friends (we won't).,I broke up with {target}. We agreed to stay friends (we won't).
 "I broke {target}'s favorite vase playing ball in the house, which was specifically forbidden.","I broke {target}'s favorite vase playing ball in the house, which was specifically forbidden."
+I brought a drum kit. The kid loves me. {target} will never forgive me.,I brought a drum kit. The kid loves me. {target} will never forgive me.
 I brought {target} a coffee. They looked at me like I'd saved their life.,I brought {target} a coffee. They looked at me like I'd saved their life.
 I brought {target} an apple. They're allergic to apples.,I brought {target} an apple. They're allergic to apples.
+I brought {target} soup. They said it was the best soup ever. It was from a can.,I brought {target} soup. They said it was the best soup ever. It was from a can.
 I built a birdhouse with no door. It's modern art now.,I built a birdhouse with no door. It's modern art now.
 I built a birdhouse. Birds have reviewed it favorably.,I built a birdhouse. Birds have reviewed it favorably.
 I built a birdhouse. It collapsed. A bird watched the whole thing and judged me.,I built a birdhouse. It collapsed. A bird watched the whole thing and judged me.
@@ -1376,6 +1476,7 @@ I built a birdhouse. The birds moved in and immediately complained.,I built a bi
 I built a working solar oven at 3 a.m. The teacher knew. Everyone knew.,I built a working solar oven at 3 a.m. The teacher knew. Everyone knew.
 "I built an app nobody asked for. It has dark mode, though.","I built an app nobody asked for. It has dark mode, though."
 I burned out halfway through. We presented a title slide and a dream.,I burned out halfway through. We presented a title slide and a dream.
+"I burned the rice. {target} said it's the thought that counts, then ordered pizza.","I burned the rice. {target} said it's the thought that counts, then ordered pizza."
 I call my grandmother every Sunday. She rates my week out of ten.,I call my grandmother every Sunday. She rates my week out of ten.
 I called home at 11 p.m. to be picked up. The story reached school before I did.,I called home at 11 p.m. to be picked up. The story reached school before I did.
 "I called home. Mom asked if I'm eating, then spent forty minutes on a neighbor's divorce.","I called home. Mom asked if I'm eating, then spent forty minutes on a neighbor's divorce."
@@ -1464,6 +1565,7 @@ I danced at their bus stop. We're bonded by trauma now.,I danced at their bus st
 I danced down the avenue in feathers. Nobody has ever looked this good while sweating this much.,I danced down the avenue in feathers. Nobody has ever looked this good while sweating this much.
 I danced on a table and made seven new friends. I remember four of them.,I danced on a table and made seven new friends. I remember four of them.
 I danced until sunrise and still made it to brunch. My liver sent a strongly worded memo.,I danced until sunrise and still made it to brunch. My liver sent a strongly worded memo.
+"I danced, cried during the vows and gave {target} a toaster I couldn't afford. They loved it.","I danced, cried during the vows and gave {target} a toaster I couldn't afford. They loved it."
 I decided my brain is full. Management apologizes for the inconvenience.,I decided my brain is full. Management apologizes for the inconvenience.
 "I declared bankruptcy. My debts are gone, and so is my dignity.","I declared bankruptcy. My debts are gone, and so is my dignity."
 I declined so warmly we're still friends. A rare feat.,I declined so warmly we're still friends. A rare feat.
@@ -1550,7 +1652,9 @@ I fixed a real bug on my phone during the standup. That's the real standup.,I fi
 I fixed it by 7 PM. Nobody will ever know. Except my therapist.,I fixed it by 7 PM. Nobody will ever know. Except my therapist.
 I fixed it with a spoon and a prayer. Corporate sent a memo telling me to stop.,I fixed it with a spoon and a prayer. Corporate sent a memo telling me to stop.
 "I flew abroad for a vacation. My luggage took a different vacation, somewhere warmer.","I flew abroad for a vacation. My luggage took a different vacation, somewhere warmer."
+I flew out to see {target}. They showed me every coffee shop in the city.,I flew out to see {target}. They showed me every coffee shop in the city.
 I flung the shoe into the yard with one move. The spider has taken the shoe. I let it.,I flung the shoe into the yard with one move. The spider has taken the shoe. I let it.
+I followed the list. {target} said I'm 'just like Mom'. It wasn't a compliment.,I followed the list. {target} said I'm 'just like Mom'. It wasn't a compliment.
 I followed the sound of parental panic. Navigation skill unlocked.,I followed the sound of parental panic. Navigation skill unlocked.
 I forgot I was a tree and waved at my family. The illusion was ruined.,I forgot I was a tree and waved at my family. The illusion was ruined.
 I forgot the words and hummed for three minutes. Someone threw a shoe.,I forgot the words and hummed for three minutes. Someone threw a shoe.
@@ -1570,7 +1674,9 @@ I found the culprit: a raccoon with a delivery-hours schedule. I got everything 
 I found them a deduction they didn't know existed. They cried. I billed by the hour.,I found them a deduction they didn't know existed. They cried. I billed by the hour.
 I found them through a tagged photo at a brunch place. They paid me back out of shame.,I found them through a tagged photo at a brunch place. They paid me back out of shame.
 "I found {pet} at a neighbor's barbecue, living their best life. We're closer now.","I found {pet} at a neighbor's barbecue, living their best life. We're closer now."
+I found {target_partner}'s profile from 2011. I feel better and worse.,I found {target_partner}'s profile from 2011. I feel better and worse.
 "I froze and conceded that the sky is blue. Technically, it isn't.","I froze and conceded that the sky is blue. Technically, it isn't."
+I froze my face and hung up. I've done this before. I'm good at it.,I froze my face and hung up. I've done this before. I'm good at it.
 I froze my face mid-chew and stayed that way for 40 minutes. Method acting.,I froze my face mid-chew and stayed that way for 40 minutes. Method acting.
 I froze on a geometry problem and drew a sad face in the margin.,I froze on a geometry problem and drew a sad face in the margin.
 "I gained 10,000 followers. Most are bots, but they're my bots.","I gained 10,000 followers. Most are bots, but they're my bots."
@@ -1587,6 +1693,7 @@ I gave up my place. My friends' couches are now my home.,I gave up my place. My 
 "I gave up sugar, white bread and joy. My numbers are perfect.","I gave up sugar, white bread and joy. My numbers are perfect."
 I gave {target} a gas station rose. They were not fooled.,I gave {target} a gas station rose. They were not fooled.
 I gave {target} a gift.,I gave {target} a gift.
+I gave {target} the money. Something told me the books were concert tickets. I didn't mind.,I gave {target} the money. Something told me the books were concert tickets. I didn't mind.
 "I get migraines now. Light, sound and opinions all hurt.","I get migraines now. Light, sound and opinions all hurt."
 "I got $400 and a voucher for a free sandwich, which expired immediately.","I got $400 and a voucher for a free sandwich, which expired immediately."
 "I got $5. Somewhere, a fairy is running a completely unregulated tooth market.","I got $5. Somewhere, a fairy is running a completely unregulated tooth market."
@@ -1624,6 +1731,7 @@ I got the lead. For three nights I was a star in a gym full of folding chairs.,I
 "I got the lead. I died beautifully, twice, because of an encore.","I got the lead. I died beautifully, twice, because of an encore."
 "I got the part and %s. My name is on a poster, spelled almost right.","I got the part and %s. My name is on a poster, spelled almost right."
 "I got winded by the fountain. A 90-year-old passed me, waving.","I got winded by the fountain. A 90-year-old passed me, waving."
+I got {target} into pottery. Every mug they make is for me. I have nine mugs.,I got {target} into pottery. Every mug they make is for me. I have nine mugs.
 I got {target} working. Turns out they're great at glue.,I got {target} working. Turns out they're great at glue.
 I grabbed the wrong wrist. That was a very confused grandmother.,I grabbed the wrong wrist. That was a very confused grandmother.
 I graduated from secondary school. Mom cried. I think from relief.,I graduated from secondary school. Mom cried. I think from relief.
@@ -1654,6 +1762,8 @@ I held all six leashes. The squirrel lives. My shoulders do not.,I held all six 
 I held firm. My manager called me 'a rock'. I think it was a compliment.,I held firm. My manager called me 'a rock'. I think it was a compliment.
 I held firm. {target} respects me now (they will never admit it).,I held firm. {target} respects me now (they will never admit it).
 I held it. It stopped ticking. I don't want to know. The gang owes me now.,I held it. It stopped ticking. I don't want to know. The gang owes me now.
+I held my grandchild and cried in front of a nurse. She's seen worse.,I held my grandchild and cried in front of a nurse. She's seen worse.
+I held the baby. It grabbed my finger. I would now die for this potato.,I held the baby. It grabbed my finger. I would now die for this potato.
 I held the sandwich. It was a good sandwich. It survived too.,I held the sandwich. It was a good sandwich. It survived too.
 I held up a rock and said 'rock'. Then I sat down. Nobody clapped.,I held up a rock and said 'rock'. Then I sat down. Nobody clapped.
 I held up a sign that said 'Run like there's free pizza'. Morale improved.,I held up a sign that said 'Run like there's free pizza'. Morale improved.
@@ -1707,6 +1817,7 @@ I lapped the food court twice. The club has made me vice-captain.,I lapped the f
 I lasted four days. A birthday cake ended the experiment.,I lasted four days. A birthday cake ended the experiment.
 I lasted three days and then called doctor number four anyway.,I lasted three days and then called doctor number four anyway.
 "I laughed, made a sandwich, and decided that was why I came in.","I laughed, made a sandwich, and decided that was why I came in."
+I lay down next to {target}. We talked to the ceiling for an hour. It helped.,I lay down next to {target}. We talked to the ceiling for an hour. It helped.
 I lay down on the floor too. {target} was so confused they stopped.,I lay down on the floor too. {target} was so confused they stopped.
 I learned her secret: she talks to it. I talk to mine now too.,I learned her secret: she talks to it. I talk to mine now too.
 I learned to paddle a canoe and live on marshmallows. A complete education.,I learned to paddle a canoe and live on marshmallows. A complete education.
@@ -1727,6 +1838,8 @@ I let them 'fix' my computer remotely. They fixed my savings account too.,I let 
 I lifted a wallet on the subway. %s richer and one more stranger poorer.,I lifted a wallet on the subway. %s richer and one more stranger poorer.
 "I lifted heavy things and put them back down, all year long.","I lifted heavy things and put them back down, all year long."
 I liked 400 beach photos. My thumb has never been so tanned.,I liked 400 beach photos. My thumb has never been so tanned.
+I liked it. Mature. Growth. I also looked at it for twenty minutes.,I liked it. Mature. Growth. I also looked at it for twenty minutes.
+I listened for three hours. I'm now firmly on the side of {target} and the blender.,I listened for three hours. I'm now firmly on the side of {target} and the blender.
 I lived out of a box for a year as a protest. Nobody noticed.,I lived out of a box for a year as a protest. Nobody noticed.
 "I located the remote, removed it, and saved the patient. The remote also survived.","I located the remote, removed it, and saved the patient. The remote also survived."
 I locked my bike outside. The lock is still here. The bike has moved on with its life.,I locked my bike outside. The lock is still here. The bike has moved on with its life.
@@ -1783,6 +1896,7 @@ I met every step personally. I got a bump and a lot of attention.,I met every st
 I missed. By a lot. The ball is still traveling.,I missed. By a lot. The ball is still traveling.
 I misspelled my own parent's name. The school called within the hour.,I misspelled my own parent's name. The school called within the hour.
 I mixed up two charts and nearly gave a man a pregnancy test. He passed.,I mixed up two charts and nearly gave a man a pregnancy test. He passed.
+I mocked {target}'s new accent. They laughed so hard they lost it for good.,I mocked {target}'s new accent. They laughed so hard they lost it for good.
 "I mostly learned to swallow pool water. A transferable skill, somehow.","I mostly learned to swallow pool water. A transferable skill, somehow."
 "I moved back home to %s, %s. It smells exactly the same.","I moved back home to %s, %s. It smells exactly the same."
 I moved back in with my parents. My old room still has the posters.,I moved back in with my parents. My old room still has the posters.
@@ -1897,6 +2011,7 @@ I proposed to {target}. They said 'let's talk about this later'. Ouch.,I propose
 I pulled something lifting a box of yoga mats. The irony was noted.,I pulled something lifting a box of yoga mats. The irony was noted.
 I pushed a typo to production from my phone. It's now its own agenda item.,I pushed a typo to production from my phone. It's now its own agenda item.
 I pushed through. My boss loves me; I no longer love anything.,I pushed through. My boss loves me; I no longer love anything.
+"I put $2,000 into a college fund. Tuition will be $9 million by then, but it's a start.","I put $2,000 into a college fund. Tuition will be $9 million by then, but it's a start."
 "I put %s into %s. To the moon, or at least not to zero.","I put %s into %s. To the moon, or at least not to zero."
 I put it in the regift closet. It joins a candle and a fondue set.,I put it in the regift closet. It joins a candle and a fondue set.
 I put it on the mantel as a trophy. Visitors ask. I tell them.,I put it on the mantel as a trophy. Visitors ask. I tell them.
@@ -1904,6 +2019,7 @@ I put my energy into my job as {job_title}. It did not go viral.,I put my energy
 I put my phone in a drawer. I read a book. The book had no likes.,I put my phone in a drawer. I read a book. The book had no likes.
 I put on a deeper voice and a lanyard. The customer left satisfied.,I put on a deeper voice and a lanyard. The customer left satisfied.
 "I put up a sign: 'No autographs, no pranks, no exceptions.' It was a prank magnet.","I put up a sign: 'No autographs, no pranks, no exceptions.' It was a prank magnet."
+I questioned {target_partner} warmly but firmly. They passed. I approve.,I questioned {target_partner} warmly but firmly. They passed. I approve.
 I quietly ended the friendship. I'm told I'm the topic of a third chat now.,I quietly ended the friendship. I'm told I'm the topic of a third chat now.
 I quietly helped him run the team. He calls me 'the GOAT'. Is that good? It sounds good.,I quietly helped him run the team. He calls me 'the GOAT'. Is that good? It sounds good.
 I quit cold turkey for six hours. Personal best.,I quit cold turkey for six hours. Personal best.
@@ -1918,6 +2034,7 @@ I rambled for 25 minutes. The cake melted. The rocking chair sagged.,I rambled f
 I ran 2 kilometers and lay on the ground for 20 minutes. I'll be back.,I ran 2 kilometers and lay on the ground for 20 minutes. I'll be back.
 "I ran in the rain, the heat and once, regrettably, through a wedding.","I ran in the rain, the heat and once, regrettably, through a wedding."
 I ran into my ex {target} at the grocery store. I was holding nothing but ice cream and a single candle.,I ran into my ex {target} at the grocery store. I was holding nothing but ice cream and a single candle.
+I ran into {target} from school. They're married with kids and showed me 300 photos. I showed them my lunch.,I ran into {target} from school. They're married with kids and showed me 300 photos. I showed them my lunch.
 I ran most mornings. My knees have filed a complaint.,I ran most mornings. My knees have filed a complaint.
 "I ran the lights. Without me, the drama is just people in the dark.","I ran the lights. Without me, the drama is just people in the dark."
 I ran through three backyards and a children's birthday party. I'm still free.,I ran through three backyards and a children's birthday party. I'm still free.
@@ -1950,6 +2067,7 @@ I returned it untouched. The owner gave me a hug and a pamphlet about his podcas
 I returned the car before anyone noticed. The odometer is a problem for future me.,I returned the car before anyone noticed. The odometer is a problem for future me.
 I rewired the room and billed for 'archaeology'. He paid without arguing.,I rewired the room and billed for 'archaeology'. He paid without arguing.
 I rewrote it three times and ended up back at the first version.,I rewrote it three times and ended up back at the first version.
+I rewrote {target}'s resume. 'Took long lunches' is now 'time management'.,I rewrote {target}'s resume. 'Took long lunches' is now 'time management'.
 I rode a whole block before realizing I was alone. Freedom!,I rode a whole block before realizing I was alone. Freedom!
 I rode straight into a hedge. The hedge is fine.,I rode straight into a hedge. The hedge is fine.
 "I rode {name} through the fields. For one hour, I was in a perfume commercial.","I rode {name} through the fields. For one hour, I was in a perfume commercial."
@@ -1961,6 +2079,7 @@ I said 'I don't care' so loudly the whole cafeteria knew I cared.,I said 'I don'
 "I said 'great point, Linda' mid-spoon. The boss called it 'authentic leadership'.","I said 'great point, Linda' mid-spoon. The boss called it 'authentic leadership'."
 I said 'hi' and 'bye' in the same breath and walked into a door.,I said 'hi' and 'bye' in the same breath and walked into a door.
 I said 'it was a different time' about last year. Not great.,I said 'it was a different time' about last year. Not great.
+I said 'just quit'. {target} looked at our rent and then at me.,I said 'just quit'. {target} looked at our rent and then at me.
 "I said 'lawyer' and nothing else. That one word cost me $2,000, but he left.","I said 'lawyer' and nothing else. That one word cost me $2,000, but he left."
 I said 'maybe'. They asked someone else. The community center is ruthless.,I said 'maybe'. They asked someone else. The community center is ruthless.
 I said 'nice face tattoo'. He didn't speak to me for a month.,I said 'nice face tattoo'. He didn't speak to me for a month.
@@ -1968,17 +2087,23 @@ I said 'okay boomer'. The customer was 26.,I said 'okay boomer'. The customer wa
 I said 'please' and blinked twice. The candy was mine.,I said 'please' and blinked twice. The candy was mine.
 I said 'the sky is blue because of the economy'. Nobody corrected me.,I said 'the sky is blue because of the economy'. Nobody corrected me.
 I said 'what crime?' before he mentioned a crime. He smiled and took out handcuffs.,I said 'what crime?' before he mentioned a crime. He smiled and took out handcuffs.
+I said I 'consult'. {target} was impressed. I don't know what I consult on.,I said I 'consult'. {target} was impressed. I don't know what I consult on.
 I said I don't play cards. The guard sighed and wrote something down.,I said I don't play cards. The guard sighed and wrote something down.
 I said I had plans. My plans were a nap. A glorious nap.,I said I had plans. My plans were a nap. A glorious nap.
 I said I needed time. {target} heard 'never' in a very clear voice.,I said I needed time. {target} heard 'never' in a very clear voice.
+"I said I was busy. {target} posted 'it's fine, I'll figure it out' online.","I said I was busy. {target} posted 'it's fine, I'll figure it out' online."
 I said I was fine. We talked about the weather for forty minutes.,I said I was fine. We talked about the weather for forty minutes.
+I said I was proud of {target}. They stopped bragging. I think they just wanted someone to say it.,I said I was proud of {target}. They stopped bragging. I think they just wanted someone to say it.
 I said I'd find myself. The counselor wrote 'lost' in my file.,I said I'd find myself. The counselor wrote 'lost' in my file.
+I said I'd visit when things calm down. Things haven't calmed down.,I said I'd visit when things calm down. Things haven't calmed down.
 I said I'm 'just a regular person'. They found that even more charming.,I said I'm 'just a regular person'. They found that even more charming.
 "I said I'm 'more of a solo artist'. He respected it, somehow.","I said I'm 'more of a solo artist'. He respected it, somehow."
 I said I'm 'not hungry'. They called me a chicken for a week. Worth it.,I said I'm 'not hungry'. They called me a chicken for a week. Worth it.
 I said I'm my own person. Then I did it exactly like my parent would have.,I said I'm my own person. Then I did it exactly like my parent would have.
+I said everyone gets fired eventually. {target} asked if I'd been fired. I changed the subject.,I said everyone gets fired eventually. {target} asked if I'd been fired. I changed the subject.
 I said hi. They said hi back. I replayed it for three weeks.,I said hi. They said hi back. I replayed it for three weeks.
 "I said it 300 times today. I now say it in my sleep, and to my family.","I said it 300 times today. I now say it in my sleep, and to my family."
+"I said my cousin's goldfish was having surgery. {target} said that was fine, in a voice that meant it wasn't.","I said my cousin's goldfish was having surgery. {target} said that was fine, in a voice that meant it wasn't."
 I said no three times. The clerk respected me and called a manager anyway.,I said no three times. The clerk respected me and called a manager anyway.
 "I said no, then somehow left with two warranties.","I said no, then somehow left with two warranties."
 "I said no. My future self, who has to pass background checks, sends thanks.","I said no. My future self, who has to pass background checks, sends thanks."
@@ -1987,9 +2112,11 @@ I said no. They called me a nerd. Nerds live longer.,I said no. They called me a
 I said no. Two weeks later I saw my friend on the evening news.,I said no. Two weeks later I saw my friend on the evening news.
 I said no. {target} called me 'a hater of innovation' at the next holiday dinner.,I said no. {target} called me 'a hater of innovation' at the next holiday dinner.
 I said no. {target} said 'no worries' in a tone that was entirely worries.,I said no. {target} said 'no worries' in a tone that was entirely worries.
+I said no. {target} said they understood. Our parents called me within the hour.,I said no. {target} said they understood. Our parents called me within the hour.
 "I said nothing and updated my résumé, then my journal, then my résumé again.","I said nothing and updated my résumé, then my journal, then my résumé again."
 I said nothing. The professor said I'd 'go far'. Then forgot my name.,I said nothing. The professor said I'd 'go far'. Then forgot my name.
 I said the sky is a giant's swimming pool. {target} is enchanted.,I said the sky is a giant's swimming pool. {target} is enchanted.
+I said we had plans. Our plans were the couch.,I said we had plans. Our plans were the couch.
 I sang a ballad about my cellmate's mother. There wasn't a dry eye in the cell block.,I sang a ballad about my cellmate's mother. There wasn't a dry eye in the cell block.
 I sang my audition in a key that hasn't been invented yet.,I sang my audition in a key that hasn't been invented yet.
 "I sat in front of a very bright lamp every morning. It's not the sun, but it tries.","I sat in front of a very bright lamp every morning. It's not the sun, but it tries."
@@ -2011,6 +2138,8 @@ I scrubbed my history in one evening. Teenage me never existed.,I scrubbed my hi
 I searched for days. {pet} never came home.,I searched for days. {pet} never came home.
 I searched for hours. I found a different sock. The car is gone.,I searched for hours. I found a different sock. The car is gone.
 "I sent $3,000. My real grandson called later, confused, and not in prison.","I sent $3,000. My real grandson called later, confused, and not in prison."
+I sent a card with a stork on it. Storks are apparently not how any of this works.,I sent a card with a stork on it. Storks are apparently not how any of this works.
+I sent flowers. {target} is allergic. The nurse put them in the hallway with love.,I sent flowers. {target} is allergic. The nurse put them in the hallway with love.
 "I sent flowers. {target} said they were lovely, in a tone.","I sent flowers. {target} said they were lovely, in a tone."
 I sent proof of cancellation. He sent a single word: 'fine'. My credit report breathed again.,I sent proof of cancellation. He sent a single word: 'fine'. My credit report breathed again.
 "I sent version 1 again, renamed 'final_v14'. They loved it.","I sent version 1 again, renamed 'final_v14'. They loved it."
@@ -2023,11 +2152,13 @@ I shook it while watching TV. The tracker says I ran a marathon on the couch.,I 
 "I showered, shaved and found a shirt without stains.","I showered, shaved and found a shirt without stains."
 "I shredded it. Three more arrived, each more disappointed in me than the last.","I shredded it. Three more arrived, each more disappointed in me than the last."
 I signed a lease on a %s. The landlord seems... present.,I signed a lease on a %s. The landlord seems... present.
+I signed {target} up for salsa class. They're better than me now. They tell everyone.,I signed {target} up for salsa class. They're better than me now. They tell everyone.
 "I skipped a whole page. Nobody noticed except me, the teacher and every parent there.","I skipped a whole page. Nobody noticed except me, the teacher and every parent there."
 "I skipped class. Best day ever, until report cards.","I skipped class. Best day ever, until report cards."
 I skipped it and the flu found me within a week.,I skipped it and the flu found me within a week.
 "I skipped it and was fine. I'm invincible, scientifically.","I skipped it and was fine. I'm invincible, scientifically."
 I skipped the exercises. My hip files formal complaints every morning.,I skipped the exercises. My hip files formal complaints every morning.
+I skipped the party. I'll be 'that friend who never comes' for a while.,I skipped the party. I'll be 'that friend who never comes' for a while.
 "I slammed my door so hard the house shook. A powerful statement, made by hinges.","I slammed my door so hard the house shook. A powerful statement, made by hinges."
 I sleep like a baby. A baby with foam in its ears.,I sleep like a baby. A baby with foam in its ears.
 I slept. My brain thanked me on exam day.,I slept. My brain thanked me on exam day.
@@ -2088,6 +2219,7 @@ I stayed calm. A stranger gave me a nod of respect. I'll treasure it.,I stayed c
 I stayed calm. Other parents nodded at me like veterans.,I stayed calm. Other parents nodded at me like veterans.
 "I stayed home and ate cereal. Same cereal as before, but now it's 'a lifestyle choice'.","I stayed home and ate cereal. Same cereal as before, but now it's 'a lifestyle choice'."
 I stayed home and called my sponsor. We talked about birds for an hour.,I stayed home and called my sponsor. We talked about birds for an hour.
+I stayed home and updated my own resume aggressively.,I stayed home and updated my own resume aggressively.
 I stayed home and watched a movie about prom. Much cheaper.,I stayed home and watched a movie about prom. Much cheaper.
 "I stayed home, paid cash and grew a beard. The van left eventually.","I stayed home, paid cash and grew a beard. The van left eventually."
 I stayed home. My uncle says I lack an appreciation for culture.,I stayed home. My uncle says I lack an appreciation for culture.
@@ -2122,6 +2254,9 @@ I talked. Everybody found out. The poker players have long memories and short te
 I talked. The guard kept his word. Nobody found out. Yet.,I talked. The guard kept his word. Nobody found out. Yet.
 "I tapped the glass and {name} swam over. We have a connection, or {name} thought I was food.","I tapped the glass and {name} swam over. We have a connection, or {name} thought I was food."
 "I taught {name} a new word. {name} prefers the old words, which are mostly swear words.","I taught {name} a new word. {name} prefers the old words, which are mostly swear words."
+I taught {target} to play chess. They beat me by Sunday. I'm proud and a little angry.,I taught {target} to play chess. They beat me by Sunday. I'm proud and a little angry.
+I texted 'Congrats on doing nothing forever!' {target} replied with a thumbs up.,I texted 'Congrats on doing nothing forever!' {target} replied with a thumbs up.
+I texted 'get well soon' with a sad emoji. It's something.,I texted 'get well soon' with a sad emoji. It's something.
 I thought about it. The cigarette won the argument.,I thought about it. The cigarette won the argument.
 I threw a housewarming party at the {home}. Being a homeowner means people bring me plants now.,I threw a housewarming party at the {home}. Being a homeowner means people bring me plants now.
 "I threw a tray, yelled about civil rights and blended back in. Nobody saw a thing.","I threw a tray, yelled about civil rights and blended back in. Nobody saw a thing."
@@ -2150,6 +2285,7 @@ I told them I was busy. I was busy. With a hammock.,I told them I was busy. I wa
 I told them everything. They listened. I'd forgotten that was an option.,I told them everything. They listened. I'd forgotten that was an option.
 I told {target} everything. They held my hand and said the past is the past.,I told {target} everything. They held my hand and said the past is the past.
 I told {target} their class changed my life. They pretended not to be moved.,I told {target} their class changed my life. They pretended not to be moved.
+I told {target} there's no rush. The houseplants and I are both rooting for them.,I told {target} there's no rush. The houseplants and I are both rooting for them.
 I told {target} they looked great. They beamed.,I told {target} they looked great. They beamed.
 "I took 10,000 photos this year. Three of them are good.","I took 10,000 photos this year. Three of them are good."
 I took a morning off to settle a debt smaller than a gumball. Democracy.,I took a morning off to settle a debt smaller than a gumball. Democracy.
@@ -2160,6 +2296,7 @@ I took the bus. {target} waved at it from the driveway anyway.,I took the bus. {
 I took up %s. Everyone I know has been told.,I took up %s. Everyone I know has been told.
 "I took {name} to the park. {name} greeted every single person there, personally.","I took {name} to the park. {name} greeted every single person there, personally."
 I took {target} out for a romantic dinner. Candles were involved.,I took {target} out for a romantic dinner. Candles were involved.
+I took {target} out. They sang karaoke about their ex. It was cathartic for one of us.,I took {target} out. They sang karaoke about their ex. It was cathartic for one of us.
 I topped out. My forearms are now load-bearing.,I topped out. My forearms are now load-bearing.
 I touched a 70-million-year-old toe and nobody saw. I am a legend in my own mind.,I touched a 70-million-year-old toe and nobody saw. I am a legend in my own mind.
 I touched grass. It had no comment section. Unsettling.,I touched grass. It had no comment section. Unsettling.
@@ -2172,6 +2309,7 @@ I traded my cooperation for extra bubbles. A born diplomat.,I traded my cooperat
 I tried to make a friend. They pretended to get a phone call.,I tried to make a friend. They pretended to get a phone call.
 I tried to make friends by roaring. It did not land.,I tried to make friends by roaring. It did not land.
 I tried to negotiate with a toddler and lost on every point.,I tried to negotiate with a toddler and lost on every point.
+I tried to teach {target} to fish. They taught me how to use my phone.,I tried to teach {target} to fish. They taught me how to use my phone.
 I tripped over a garden gnome. He took a good look at my face.,I tripped over a garden gnome. He took a good look at my face.
 I tripped over my own feathers on live TV. I'm a meme now. A happy meme.,I tripped over my own feathers on live TV. I'm a meme now. A happy meme.
 I trusted a forum. The forum was wrong. Surgery was not.,I trusted a forum. The forum was wrong. Surgery was not.
@@ -2185,6 +2323,8 @@ I typed loudly for a month. The layoffs passed over me like a plague.,I typed lo
 I used it for groceries and paid it off every month. The bank is quietly furious.,I used it for groceries and paid it off every month. The bank is quietly furious.
 I used it for the calculator and calling home. My friends staged an intervention.,I used it for the calculator and calling home. My friends staged an intervention.
 "I used the ancient parental spell. It worked, and I felt my own parents smile.","I used the ancient parental spell. It worked, and I felt my own parents smile."
+I visit {target} every Sunday now. The hobby is birdhouses. I have a birdhouse.,I visit {target} every Sunday now. The hobby is birdhouses. I have a birdhouse.
+I visited every week and brought crosswords. {target} cheated. I let them.,I visited every week and brought crosswords. {target} cheated. I let them.
 I visited the family grave. The headstones go back further than I expected.,I visited the family grave. The headstones go back further than I expected.
 I visited {target} every day. The nurses know my coffee order now.,I visited {target} every day. The nurses know my coffee order now.
 I volunteer at the library now. I shush people professionally.,I volunteer at the library now. I shush people professionally.
@@ -2222,6 +2362,7 @@ I was fine. She looked personally betrayed.,I was fine. She looked personally be
 I was fourth in line. The clerk stamped my papers with the weariness of a poet.,I was fourth in line. The clerk stamped my papers with the weariness of a poet.
 "I was never caught. Legally, I am still not 'it'.","I was never caught. Legally, I am still not 'it'."
 "I was outvoted, 7 to 1. We discussed Margaret's divorce instead.","I was outvoted, 7 to 1. We discussed Margaret's divorce instead."
+I was perfectly normal. {target_partner} seems lovely. {target} texted me a heart afterwards.,I was perfectly normal. {target_partner} seems lovely. {target} texted me a heart afterwards.
 "I was promoted to %s. New title, same chair.","I was promoted to %s. New title, same chair."
 I was released after %d years. The air smells different.,I was released after %d years. The air smells different.
 I was released after 1 year. The air smells different.,I was released after 1 year. The air smells different.
@@ -2288,6 +2429,7 @@ I wore {target}'s old sweater with pride. It still had their name on the tag.,I 
 I worked late every night. My boss noticed. My plants died.,I worked late every night. My boss noticed. My plants died.
 I worked like a person. The scanner flagged me as 'disengaged'.,I worked like a person. The scanner flagged me as 'disengaged'.
 I wrangled carts all weekend. I am one with the parking lot now.,I wrangled carts all weekend. I am one with the parking lot now.
+I wrapped every mug in newspaper and carried a couch down four floors. We laughed the whole time.,I wrapped every mug in newspaper and carried a couch down four floors. We laughed the whole time.
 I wrote %s out of my will.,I wrote %s out of my will.
 "I wrote 'Hello World' and the world did not reply. Still, progress.","I wrote 'Hello World' and the world did not reply. Still, progress."
 I wrote 'I'm sorry if anyone was offended.' Everyone was offended again.,I wrote 'I'm sorry if anyone was offended.' Everyone was offended again.
@@ -2379,6 +2521,7 @@ IT pulled the logs. IT always pulls the logs.,IT pulled the logs. IT always pull
 IV,IV
 Ice,Ice
 "Ice cream for breakfast, bedtime abolished. {target} has opinions. I'm a hero.","Ice cream for breakfast, bedtime abolished. {target} has opinions. I'm a hero."
+Ice cream for dinner,Ice cream for dinner
 "If they catch me, I get %d more years. If they shoot me, I get none.","If they catch me, I get %d more years. If they shoot me, I get none."
 "If you could live anywhere, where would it be?","If you could live anywhere, where would it be?"
 Ignore it,Ignore it
@@ -2401,14 +2544,17 @@ Inherits nothing but the name,Inherits nothing but the name
 Insist I'm fine,Insist I'm fine
 Insist on a discussion,Insist on a discussion
 Insist we discuss the book,Insist we discuss the book
+Instant noodle sales hit a record high. Economists call it 'the ramen index'.,Instant noodle sales hit a record high. Economists call it 'the ramen index'.
 Insulin,Insulin
 Insult,Insult
 Interest,Interest
+Interrogate them,Interrogate them
 Introduce myself,Introduce myself
 Invest,Invest
 Invest in the dream,Invest in the dream
 Investigate,Investigate
 Investigate Brenda,Investigate Brenda
+Investigate {target_partner},Investigate {target_partner}
 Investment,Investment
 "Investment: %s, %s","Investment: %s, %s"
 Investments,Investments
@@ -2427,6 +2573,7 @@ It looks incredible. My parents say it looks like a highlighter. Same thing.,It 
 "It rains, then it drizzles, then everyone apologizes for the weather.","It rains, then it drizzles, then everyone apologizes for the weather."
 It summarized my resignation draft and sent it to my boss. Awkward.,It summarized my resignation draft and sent it to my boss. Awkward.
 It tasted like a tiny sad tree. I grew stronger out of spite.,It tasted like a tiny sad tree. I grew stronger out of spite.
+It turned into a contest. Nobody won. The waiter lost.,It turned into a contest. Nobody won. The waiter lost.
 It turned into the best dinner party I've ever thrown.,It turned into the best dinner party I've ever thrown.
 It was a good sandwich. Nobody needs to know.,It was a good sandwich. Nobody needs to know.
 It was a group chat planning my surprise party. I feel terrible.,It was a group chat planning my surprise party. I feel terrible.
@@ -2455,6 +2602,7 @@ It's a regular fridge now. It hums a little sadly.,It's a regular fridge now. It
 It's been a rough year. {pet} curled up next to me and refused to leave.,It's been a rough year. {pet} curled up next to me and refused to leave.
 "It's my turn to take the class hamster, Mr. Nibbles, home for the weekend.","It's my turn to take the class hamster, Mr. Nibbles, home for the weekend."
 It's not a shelf anymore. It's a 'statement'. Guests love it.,It's not a shelf anymore. It's a 'statement'. Guests love it.
+"It's official: the economy is in a recession. Economists blame consumers, consumers blame economists.","It's official: the economy is in a recession. Economists blame consumers, consumers blame economists."
 "It's our anniversary and I completely forgot. My phone remembered my dentist appointment, though.","It's our anniversary and I completely forgot. My phone remembered my dentist appointment, though."
 "It's photos of breakfast, filtered until the breakfast looks sad.","It's photos of breakfast, filtered until the breakfast looks sad."
 "It's round, actually","It's round, actually"
@@ -2532,6 +2680,7 @@ Kingdom of Great Drizzlain,Kingdom of Great Drizzlain
 Kingdom of Nordheim,Kingdom of Nordheim
 Knock on every door,Knock on every door
 Known,Known
+"Lab-grown steak hits stores. It tastes exactly like steak, which some people find upsetting.","Lab-grown steak hits stores. It tastes exactly like steak, which some people find upsetting."
 Label everything,Label everything
 Laborer,Laborer
 Lake Casserole,Lake Casserole
@@ -2546,6 +2695,7 @@ Laugh it off,Laugh it off
 Lavish gift ($300),Lavish gift ($300)
 Law School,Law School
 Law degree,Law degree
+Lawmakers vote to end daylight saving time. Then forget to change the clocks.,Lawmakers vote to end daylight saving time. Then forget to change the clocks.
 Lawyer,Lawyer
 Lawyers cost half. There's always a cousin who passed the bar.,Lawyers cost half. There's always a cousin who passed the bar.
 Lay low for a while,Lay low for a while
@@ -2577,6 +2727,7 @@ Left %s of debt.,Left %s of debt.
 Legendary,Legendary
 Leisure,Leisure
 Lend it,Lend it
+"Lend them $1,000","Lend them $1,000"
 Let go and run after them,Let go and run after them
 Let him explore the house,Let him explore the house
 Let him go,Let him go
@@ -2589,6 +2740,8 @@ Let the moment pass,Let the moment pass
 Let the work speak for itself,Let the work speak for itself
 Let them face the consequences,Let them face the consequences
 Let them learn a lesson,Let them learn a lesson
+Let them stay,Let them stay
+Lie down next to them,Lie down next to them
 Lieutenant,Lieutenant
 Life,Life
 Life score,Life score
@@ -2602,6 +2755,7 @@ Light travels fastest through…,Light travels fastest through…
 Light up and think about it,Light up and think about it
 Lightning struck twice. I am briefly internet-famous.,Lightning struck twice. I am briefly internet-famous.
 Lights out,Lights out
+Like the photo,Like the photo
 Likes,Likes
 Line Cook,Line Cook
 Line%d,Line%d
@@ -2617,6 +2771,7 @@ Live to 90. Your doctor is younger than your shoes.,Live to 90. Your doctor is y
 "Live with your parents at 29, unemployed.","Live with your parents at 29, unemployed."
 Lived in three or more countries.,Lived in three or more countries.
 Lived to 100.,Lived to 100.
+Lives far away,Lives far away
 Living with my parents,Living with my parents
 Loan on my %s,Loan on my %s
 "Loans cost 0.5% less a year, and another 1% off taxes.","Loans cost 0.5% less a year, and another 1% off taxes."
@@ -2635,6 +2790,7 @@ Losing the people I love. The rest I can handle.,Losing the people I love. The r
 Love,Love
 Luna,Luna
 "Lunch takes three hours and the trains are on strike, but the bread is perfect.","Lunch takes three hours and the trains are on strike, but the bread is perfect."
+Luxury hotels for dogs now cost more than hotels for people. The dogs are not tipping.,Luxury hotels for dogs now cost more than hotels for people. The dogs are not tipping.
 MBA,MBA
 MBA Program,MBA Program
 Maestro,Maestro
@@ -2644,11 +2800,13 @@ Mainly the Moon's gravity,Mainly the Moon's gravity
 Make a friend,Make a friend
 Make a run for it,Make a run for it
 Make a run for the porch,Make a run for the porch
+Make an excuse,Make an excuse
 Make my reliable lasagna,Make my reliable lasagna
 Make new friends fast,Make new friends fast
 Make peace,Make peace
 Make small talk,Make small talk
 Make them help,Make them help
+Make up an excuse,Make up an excuse
 Make up my own ending,Make up my own ending
 Make up something magical,Make up something magical
 Make {target} a kidfluencer,Make {target} a kidfluencer
@@ -2665,6 +2823,9 @@ Marina Glitter,Marina Glitter
 Mark as spam,Mark as spam
 Mark it 'recipient unavailable',Mark it 'recipient unavailable'
 Market Instincts,Market Instincts
+Markets crash for the third day running. Traders are seen staring at screens and whispering 'why'.,Markets crash for the third day running. Traders are seen staring at screens and whispering 'why'.
+Markets hit record highs. A man in {city} has started calling his savings account 'my portfolio'.,Markets hit record highs. A man in {city} has started calling his savings account 'my portfolio'.
+Married to %s,Married to %s
 Mars,Mars
 Master Electrician,Master Electrician
 Mathematics,Mathematics
@@ -2681,6 +2842,7 @@ Meet new people,Meet new people
 Meet them,Meet them
 Melbrew,Melbrew
 Memory medication,Memory medication
+Mention my own salary,Mention my own salary
 Mice,Mice
 Milestone: %s (+%d %s),Milestone: %s (+%d %s)
 Milestones,Milestones
@@ -2695,6 +2857,7 @@ Minor touch-up,Minor touch-up
 "Mirror, mirror, on the operating table.","Mirror, mirror, on the operating table."
 Miserable,Miserable
 Mochi,Mochi
+Mock the accent,Mock the accent
 Modern,Modern
 Mogul,Mogul
 Mom,Mom
@@ -2735,6 +2898,7 @@ Muddleford,Muddleford
 Muffin,Muffin
 Musician,Musician
 Mute it for a year,Mute it for a year
+My %s %s,My %s %s
 My %s %s died at %d. The house is too quiet now.,My %s %s died at %d. The house is too quiet now.
 My %s %s died of %s at %d.,My %s %s died of %s at %d.
 "My %s %s left me %s in the will, and a note that made me cry.","My %s %s left me %s in the will, and a note that made me cry."
@@ -2770,6 +2934,7 @@ My cane has a carved duck handle. I've never looked more distinguished.,My cane 
 My cereal had no hidden fees. Refreshing.,My cereal had no hidden fees. Refreshing.
 My chart says: %s.,My chart says: %s.
 My chest hurts. It's either my heart or the four-cheese burrito. Possibly both.,My chest hurts. It's either my heart or the four-cheese burrito. Possibly both.
+My company froze all raises 'until things improve'. The CEO's yacht did not freeze.,My company froze all raises 'until things improve'. The CEO's yacht did not freeze.
 My couch and I have never been closer. It's basically common-law at this point.,My couch and I have never been closer. It's basically common-law at this point.
 My cough turned into pneumonia. Breathing is now a part-time job.,My cough turned into pneumonia. Breathing is now a part-time job.
 My cousins,My cousins
@@ -2786,6 +2951,7 @@ My doctor wants to run 'a few tests'. Doctors never want just a few.,My doctor w
 My doodle of the projector became a detailed portrait. Personal growth.,My doodle of the projector became a detailed portrait. Personal growth.
 My edgy joke landed like a dropped tray in a quiet cafeteria.,My edgy joke landed like a dropped tray in a quiet cafeteria.
 My ex {target} invited me to their wedding. Their fiancé looks like an upgraded version of me.,My ex {target} invited me to their wedding. Their fiancé looks like an upgraded version of me.
+"My ex {target} posted a photo with their new partner, {target_partner}. They're on a beach. I'm eating cereal for dinner.","My ex {target} posted a photo with their new partner, {target_partner}. They're on a beach. I'm eating cereal for dinner."
 My ex {target} texted me 'u up?' at 2am.,My ex {target} texted me 'u up?' at 2am.
 My family has heard the fishing story 41 times now. The fish gets bigger every time.,My family has heard the fishing story 41 times now. The fish gets bigger every time.
 My finger slipped to 30%. The cashier saw. We both pretended it was intentional.,My finger slipped to 30%. The cashier saw. We both pretended it was intentional.
@@ -2898,6 +3064,7 @@ My reply was so polite the parent apologized. The principal framed it.,My reply 
 My report card came home. It is not a document anyone will be framing.,My report card came home. It is not a document anyone will be framing.
 My report card came home. My {target_title} is holding it the way you'd hold a dead fish.,My report card came home. My {target_title} is holding it the way you'd hold a dead fish.
 My residence permit needs renewing. The immigration office opens at 9. The line opens at 5.,My residence permit needs renewing. The immigration office opens at 9. The line opens at 5.
+My resume edits included three typos and the word 'synergy' four times.,My resume edits included three typos and the word 'synergy' four times.
 My retirement party has a cake shaped like a rocking chair. Subtle.,My retirement party has a cake shaped like a rocking chair. Subtle.
 "My rhythm moved the VP to tears. A promotion was hinted at, rhythmically.","My rhythm moved the VP to tears. A promotion was hinted at, rhythmically."
 "My rock, Gerald, has survived three wars. The class was riveted. The teacher had questions.","My rock, Gerald, has survived three wars. The class was riveted. The teacher had questions."
@@ -2936,6 +3103,7 @@ My {target_title} called to say 'the internet is broken'. The internet is fine. 
 "My {target_title} gave me unsolicited advice about my career, my hair and my posture, in that order.","My {target_title} gave me unsolicited advice about my career, my hair and my posture, in that order."
 "My {target_title} is in the hospital, mostly to complain about the jello.","My {target_title} is in the hospital, mostly to complain about the jello."
 My {target_title} is reading me the same bedtime story for the fourth time tonight.,My {target_title} is reading me the same bedtime story for the fourth time tonight.
+My {target_title} is retired and bored. They've reorganized my childhood room into a 'hobby studio'. The hobby is unclear.,My {target_title} is retired and bored. They've reorganized my childhood room into a 'hobby studio'. The hobby is unclear.
 My {target_title} is teaching me to drive. Their hand hasn't left the dashboard in an hour.,My {target_title} is teaching me to drive. Their hand hasn't left the dashboard in an hour.
 My {target_title} offered to drive me and my friends. They have prepared a playlist.,My {target_title} offered to drive me and my friends. They have prepared a playlist.
 "My {target_title} shouldn't live alone anymore, though they insist the kitchen fire 'was mostly contained'.","My {target_title} shouldn't live alone anymore, though they insist the kitchen fire 'was mostly contained'."
@@ -2973,7 +3141,9 @@ New friends within a week. Turns out kids everywhere just want snacks.,New frien
 "New house, new street, same paranoia.","New house, new street, same paranoia."
 New life,New life
 "New phone. Same photos of my lunch, restored from the cloud.","New phone. Same photos of my lunch, restored from the cloud."
+New phones are so thin they bend in your pocket. Manufacturers call it 'flexible design'.,New phones are so thin they bend in your pocket. Manufacturers call it 'flexible design'.
 "New roof, dry house, empty wallet. The roofer said 'see you in twenty years' like a threat.","New roof, dry house, empty wallet. The roofer said 'see you in twenty years' like a threat."
+News,News
 Next,Next
 "Next birthday, {target} is getting a book called 'Why Gifts Hurt'.","Next birthday, {target} is getting a book called 'Why Gifts Hurt'."
 Next question,Next question
@@ -2994,6 +3164,7 @@ Nobody,Nobody
 Nobody believed me. My approval rating is now 'lunch-lady level'.,Nobody believed me. My approval rating is now 'lunch-lady level'.
 Nobody bought anything. One man stood in front of my work for a while; he was waiting for the bathroom.,Nobody bought anything. One man stood in front of my work for a while; he was waiting for the bathroom.
 Nobody else finished either. We all agreed it was a team decision.,Nobody else finished either. We all agreed it was a team decision.
+Nobody noticed I didn't bring a gift. The open bar noticed me plenty.,Nobody noticed I didn't bring a gift. The open bar noticed me plenty.
 Nobody noticed. My shed is an outlaw and I respect it.,Nobody noticed. My shed is an outlaw and I respect it.
 Nobody noticed. Nobody ever reads them. That's the real crime here.,Nobody noticed. Nobody ever reads them. That's the real crime here.
 Nobody read the report. Turns out HR is understaffed.,Nobody read the report. Turns out HR is understaffed.
@@ -3005,6 +3176,7 @@ Nobody yet. Go meet people!,Nobody yet. Go meet people!
 Nod and doodle,Nod and doodle
 Noodle,Noodle
 Nordheim,Nordheim
+"Nordheim is named the happiest country again. The citizens nod, without smiling.","Nordheim is named the happiest country again. The citizens nod, without smiling."
 Not for me,Not for me
 Not guilty! I walked out of court with my chin up.,Not guilty! I walked out of court with my chin up.
 Not this summer,Not this summer
@@ -3022,6 +3194,7 @@ OK,OK
 Observant,Observant
 "Octopuses. I think about octopuses a lot. Like, a concerning amount.","Octopuses. I think about octopuses a lot. Like, a concerning amount."
 Offer a bigger deposit,Offer a bigger deposit
+Offer to babysit,Offer to babysit
 Oil,Oil
 Old,Old
 Old Faithful,Old Faithful
@@ -3046,6 +3219,7 @@ One more round,One more round
 One more year of training wheels. Safety is not a crime.,One more year of training wheels. Safety is not a crime.
 One thing led to another. {target} and I are back together. Nobody is surprised.,One thing led to another. {target} and I are back together. Nobody is surprised.
 "One train, one circle. Round and round. Very soothing.","One train, one circle. Round and round. Very soothing."
+"Online forum users push a failing shoe store's stock up 4,000%. The shoes are still bad.","Online forum users push a failing shoe store's stock up 4,000%. The shoes are still bad."
 Only part-time work fits around school.,Only part-time work fits around school.
 Only with houseplants. And one very handsome lamp.,Only with houseplants. And one very handsome lamp.
 Orange,Orange
@@ -3103,6 +3277,7 @@ Pay 2% less tax. Perfectly legal. Probably.,Pay 2% less tax. Perfectly legal. Pr
 Pay an instructor,Pay an instructor
 Pay down debt,Pay down debt
 Pay for a premium app,Pay for a premium app
+"Pay for a specialist ($1,500)","Pay for a specialist ($1,500)"
 Pay for driving school ($400),Pay for driving school ($400)
 Pay for it,Pay for it
 Pay for it myself,Pay for it myself
@@ -3133,6 +3308,7 @@ Pension,Pension
 Pension: %s a year,Pension: %s a year
 People,People
 People believed me. Some even forgave me. My sweater choice helped.,People believed me. Some even forgave me. My sweater choice helped.
+"People can't afford houses, so they're buying lipstick. Economists say this means something.","People can't afford houses, so they're buying lipstick. Economists say this means something."
 People have started standing a little farther away from me.,People have started standing a little farther away from me.
 People loved my 'honesty'. My poll numbers went up. Politics is weird.,People loved my 'honesty'. My poll numbers went up. Politics is weird.
 People paid $9 per ice cube. I don't understand it either.,People paid $9 per ice cube. I don't understand it either.
@@ -3157,8 +3333,10 @@ Pivot!,Pivot!
 Plan a gap year to find myself,Plan a gap year to find myself
 Plan a heist,Plan a heist
 Plan a surprise date,Plan a surprise date
+Plan a visit ($600),Plan a visit ($600)
 Plan an escape,Plan an escape
 Plan the heist,Plan the heist
+Plan them a trip ($400),Plan them a trip ($400)
 Planet Sunburn,Planet Sunburn
 Plant a tree,Plant a tree
 Platelets,Platelets
@@ -3233,6 +3411,7 @@ Press 'No tip',Press 'No tip'
 Prestige Points,Prestige Points
 Pretend I didn't notice,Pretend I didn't notice
 Pretend I'm not home,Pretend I'm not home
+Pretend the call dropped,Pretend the call dropped
 Previously loved sedan,Previously loved sedan
 Primary school,Primary school
 Princess,Princess
@@ -3263,6 +3442,7 @@ Pure Life (no skill tree bonuses),Pure Life (no skill tree bonuses)
 Purple,Purple
 Push back,Push back
 Push back on the feedback,Push back on the feedback
+Push them to apply,Push them to apply
 Push through,Push through
 Push through it,Push through it
 Put Down Roots,Put Down Roots
@@ -3341,7 +3521,9 @@ Rebellion postponed indefinitely.,Rebellion postponed indefinitely.
 Recent,Recent
 Recent with %s,Recent with %s
 "Recess. A game of tag is forming, and the rules change every thirty seconds.","Recess. A game of tag is forming, and the rules change every thirty seconds."
+Recession declared. The government urges calm and asks everyone to keep spending money they don't have.,Recession declared. The government urges calm and asks everyone to keep spending money they don't have.
 Record a sincere video,Record a sincere video
+Record rainfall in {city}. Residents report seeing a duck look 'fed up'.,Record rainfall in {city}. Residents report seeing a duck look 'fed up'.
 Red blood cells,Red blood cells
 Red! I walked out with a fistful of chips and a new superstition.,Red! I walked out with a fistful of chips and a new superstition.
 Reduce motion,Reduce motion
@@ -3438,6 +3620,7 @@ Run the lights backstage,Run the lights backstage
 Running out of time to read everything. The math is not on my side.,Running out of time to read everything. The math is not on my side.
 "Running the place. Any place, really.","Running the place. Any place, really."
 Rush to the emergency vet,Rush to the emergency vet
+Rush to the hospital,Rush to the hospital
 Rusty hatchback,Rusty hatchback
 Saint,Saint
 Salary,Salary
@@ -3447,8 +3630,10 @@ Sales Associate,Sales Associate
 "Same experience, minus the buffet and the norovirus.","Same experience, minus the buffet and the norovirus."
 Same routine as always,Same routine as always
 Save it,Save it
+Say 'I always knew',Say 'I always knew'
 Say 'ask your other parent',Say 'ask your other parent'
 Say I need more time,Say I need more time
+Say I'm busy,Say I'm busy
 Say hi for real,Say hi for real
 Say it's too much,Say it's too much
 Say no,Say no
@@ -3463,6 +3648,8 @@ School,School
 School band,School band
 School is for people without vision.,School is for people without vision.
 School requires community service hours. The animal shelter needs volunteers.,School requires community service hours. The animal shelter needs volunteers.
+"Scientists confirm that sleep is good for you. More at eleven, if you're still awake.","Scientists confirm that sleep is good for you. More at eleven, if you're still awake."
+"Scientists discover a new dinosaur. It was small and anxious, much like the scientists.","Scientists discover a new dinosaur. It was small and anxious, much like the scientists."
 Scold {pet},Scold {pet}
 Scoot down on my butt,Scoot down on my butt
 Score %d/%d,Score %d/%d
@@ -3493,7 +3680,10 @@ Sell my %s for %s,Sell my %s for %s
 Sell my crafts online,Sell my crafts online
 Sell my home,Sell my home
 Sell my stuff,Sell my stuff
+Send a card,Send a card
 Send a gift instead ($40),Send a gift instead ($40)
+Send a text,Send a text
+Send congratulations,Send congratulations
 Send flowers ($50),Send flowers ($50)
 Send flowers instead,Send flowers instead
 Send it somewhere sunny,Send it somewhere sunny
@@ -3509,6 +3699,7 @@ Senior Physician,Senior Physician
 Sensible compact,Sensible compact
 Sergeant,Sergeant
 Serial Monogamist,Serial Monogamist
+Seriously ill,Seriously ill
 Session Musician,Session Musician
 Set up a password manager,Set up a password manager
 Settings,Settings
@@ -3533,6 +3724,7 @@ Show my scab,Show my scab
 Shred it,Shred it
 Shush him,Shush him
 Sign the deal,Sign the deal
+Sign them up for a class,Sign them up for a class
 Sign up,Sign up
 Sign up and actually go,Sign up and actually go
 Sign up for the frisbee,Sign up for the frisbee
@@ -3603,6 +3795,7 @@ Someone called about my car's extended warranty. I didn't know my car had a warr
 Someone charming at the community center has asked me to the Thursday tea dance.,Someone charming at the community center has asked me to the Thursday tea dance.
 Someone dented my {car} in a parking lot and left a note that just says 'sorry'.,Someone dented my {car} in a parking lot and left a note that just says 'sorry'.
 Someone found an old post of mine from years ago. Wholesome was not the word.,Someone found an old post of mine from years ago. Wholesome was not the word.
+Someone in {city} won the lottery with numbers they saw in a dream. Everyone in {city} is now napping.,Someone in {city} won the lottery with numbers they saw in a dream. Everyone in {city} is now napping.
 Someone is digging through my old posts. Teenage me was not a careful person.,Someone is digging through my old posts. Teenage me was not a careful person.
 Someone keeps stealing my lunch from the office fridge. Today they took the one labeled 'CONTAINS SADNESS'.,Someone keeps stealing my lunch from the office fridge. Today they took the one labeled 'CONTAINS SADNESS'.
 Someone noticed my followers are bots. The screenshots spread fast.,Someone noticed my followers are bots. The screenshots spread fast.
@@ -3657,6 +3850,7 @@ Star,Star
 Stare at the ceiling,Stare at the ceiling
 Stars show how well each job suits me.,Stars show how well each job suits me.
 Start a brand new life,Start a brand new life
+"Start a college fund ($2,000)","Start a college fund ($2,000)"
 Start a fan account,Start a fan account
 Start a new life,Start a new life
 Start over? %s's life will be gone for good.,Start over? %s's life will be gone for good.
@@ -3678,6 +3872,7 @@ Stay calm in the passenger seat,Stay calm in the passenger seat
 Stay home,Stay home
 Stay home and study,Stay home and study
 Stay home with a jigsaw of a ship,Stay home with a jigsaw of a ship
+"Stay home, quietly jealous","Stay home, quietly jealous"
 Stay humble,Stay humble
 Stay in and study,Stay in and study
 Stay in the lodge,Stay in the lodge
@@ -3695,6 +3890,7 @@ Stay sharp,Stay sharp
 Stay sober for 10 years after beating an addiction.,Stay sober for 10 years after beating an addiction.
 Stay solo,Stay solo
 Stay up watching old movies,Stay up watching old movies
+Staycations are in. Tourism in {city}'s living rooms is up 400%.,Staycations are in. Tourism in {city}'s living rooms is up 400%.
 Steal a car,Steal a car
 Steam,Steam
 Steel,Steel
@@ -3793,10 +3989,12 @@ Take the paid day off,Take the paid day off
 Take the shifts,Take the shifts
 Take the shot,Take the shot
 Take the vitamins,Take the vitamins
+Take them out ($80),Take them out ($80)
 Take up painting,Take up painting
 Take up photography,Take up photography
 Take up woodworking,Take up woodworking
 Talk,Talk
+Talk for hours,Talk for hours
 Talk it out,Talk it out
 Talk my way out,Talk my way out
 Talk them through it,Talk them through it
@@ -3807,9 +4005,12 @@ Target · %s,Target · %s
 Tax Exile,Tax Exile
 "Tax season. A client brought receipts in a shoebox, a second shoebox, and a lunchbox that still had lunch in it.","Tax season. A client brought receipts in a shoebox, a second shoebox, and a lunchbox that still had lunch in it."
 "Taxes are due tomorrow. My documents live in a shoebox, a drawer and one email I starred in February.","Taxes are due tomorrow. My documents live in a shoebox, a drawer and one email I starred in February."
+Tea prices in Drizzlain rise 5%. Parliament holds an emergency session. Biscuits are served.,Tea prices in Drizzlain rise 5%. Parliament holds an emergency session. Biscuits are served.
+Teach them a hobby,Teach them a hobby
 Teach them cards,Teach them cards
 Teach them emoji,Teach them emoji
 Teach them myself,Teach them myself
+Teach them something,Teach them something
 Teacher,Teacher
 Tell a teacher,Tell a teacher
 Tell customers it's broken,Tell customers it's broken
@@ -3823,6 +4024,8 @@ Tell the truth,Tell the truth
 Tell the whole story,Tell the whole story
 Tell them I'm changing,Tell them I'm changing
 Tell them about my life,Tell them about my life
+Tell them it happens,Tell them it happens
+Tell them to quit,Tell them to quit
 Temperature,Temperature
 "Ten minutes in, I was apologizing for something I did at age seven.","Ten minutes in, I was apologizing for something I did at age seven."
 Tend it daily,Tend it daily
@@ -3843,6 +4046,7 @@ The Atlantic,The Atlantic
 The CEO asked what slide 74 meant. Nobody knew. Not even slide 74.,The CEO asked what slide 74 meant. Nobody knew. Not even slide 74.
 The Favorite,The Favorite
 The Indian,The Indian
+"The Olympics end. {country} wins one medal, in a sport nobody had heard of the week before.","The Olympics end. {country} wins one medal, in a sport nobody had heard of the week before."
 The Pacific,The Pacific
 The Sun,The Sun
 The T. rex,The T. rex
@@ -3860,8 +4064,10 @@ The bank flagged my fake invoices. I shredded everything and pretended I'd never
 "The bank foreclosed on my %s. All that equity, gone.","The bank foreclosed on my %s. All that equity, gone."
 The bank repossessed my %s while I watched from the window.,The bank repossessed my %s while I watched from the window.
 The basil died within a week. It was told it was loved.,The basil died within a week. It was told it was loved.
+The bath photo was a step too far. {target} left early.,The bath photo was a step too far. {target} left early.
 The best tree the school has ever seen. A parent cried. Possibly about something else.,The best tree the school has ever seen. A parent cried. Possibly about something else.
 The big standardized test is Saturday. Colleges care about it far more than they admit.,The big standardized test is Saturday. Colleges care about it far more than they admit.
+The birth rate hits a record low. Experts blame rent. Rent blames experts.,The birth rate hits a record low. Experts blame rent. Rent blames experts.
 The blue whale,The blue whale
 The board gave me a standing ovation and a 12-week extension.,The board gave me a standing ovation and a 12-week extension.
 The body shop removed the dent and also my savings.,The body shop removed the dent and also my savings.
@@ -3898,6 +4104,7 @@ The coffee photo is everywhere. So is the assault complaint.,The coffee photo is
 The comments decided I'm the villain. I've never met any of them.,The comments decided I'm the villain. I've never met any of them.
 "The community college offers night classes, taught by people who also have day jobs and regrets.","The community college offers night classes, taught by people who also have day jobs and regrets."
 The company turned out to sell subscription umbrellas. It did not go well.,The company turned out to sell subscription umbrellas. It did not go well.
+The computers did not explode at midnight. Experts who stockpiled canned beans are very quiet.,The computers did not explode at midnight. Experts who stockpiled canned beans are very quiet.
 The couch is wedged in the stairwell. It is a wall now.,The couch is wedged in the stairwell. It is a wall now.
 The couch made it. My back did not.,The couch made it. My back did not.
 The counselor sighed and said 'there's always community theater'.,The counselor sighed and said 'there's always community theater'.
@@ -3912,6 +4119,7 @@ The deal was real. I saved a chunk and briefly understood what a 'basis point' i
 "The debate club needs members. They argue for fun, on purpose, in blazers.","The debate club needs members. They argue for fun, on purpose, in blazers."
 The detention crew and I are now a tight-knit gang of sighers.,The detention crew and I are now a tight-knit gang of sighers.
 "The detox was hell, but I came out the other side clean.","The detox was hell, but I came out the other side clean."
+The dictionary adds 400 new words. 390 of them are abbreviations.,The dictionary adds 400 new words. 390 of them are abbreviations.
 The doctor added a pill for my 'argumentativeness'.,The doctor added a pill for my 'argumentativeness'.
 The doctor found nothing wrong. She seemed almost disappointed.,The doctor found nothing wrong. She seemed almost disappointed.
 "The doctor poked my arm 40 times. I'm allergic to dust, pollen and, I suspect, the doctor.","The doctor poked my arm 40 times. I'm allergic to dust, pollen and, I suspect, the doctor."
@@ -3921,7 +4129,9 @@ The doctor sat down before telling me. It's cancer.,The doctor sat down before t
 The dog ate it,The dog ate it
 "The dog does 40,000 steps a day. He's insufferable about it.","The dog does 40,000 steps a day. He's insufferable about it."
 The dog was friendly. Friendly enough to knock me into a hedge.,The dog was friendly. Friendly enough to knock me into a hedge.
+The double date was great. We're planning a trip as a foursome. Normal friends do that.,The double date was great. We're planning a trip as a foursome. Normal friends do that.
 The drummer pays on time. My sleep schedule now has a backbeat.,The drummer pays on time. My sleep schedule now has a backbeat.
+"The economy is 'fine'. Nobody is excited about it, which economists say is the point.","The economy is 'fine'. Nobody is excited about it, which economists say is the point."
 The election is next week. My odds: about %d%%.,The election is next week. My odds: about %d%%.
 The elephant,The elephant
 The expat club was three guys arguing about tax forms. I left early.,The expat club was three guys arguing about tax forms. I left early.
@@ -3932,6 +4142,7 @@ The femur,The femur
 The fine print had fine print. I paid fees for the privilege of being confused.,The fine print had fine print. I paid fees for the privilege of being confused.
 The fine print looked convincing. My $500 is now on an adventure.,The fine print looked convincing. My $500 is now on an adventure.
 "The firm wants 2,400 billable hours from me this year. I asked if sleep counts. It does not.","The firm wants 2,400 billable hours from me this year. I asked if sleep counts. It does not."
+"The first hotel on Mars opens. Reviews mention 'great views, no air, two stars'.","The first hotel on Mars opens. Reviews mention 'great views, no air, two stars'."
 The first pill didn't work. Neither did the second. The doctor has a list.,The first pill didn't work. Neither did the second. The doctor has a list.
 The flowers had a nice card. The gala barely noticed.,The flowers had a nice card. The gala barely noticed.
 The flute,The flute
@@ -3948,6 +4159,8 @@ The gate was open and {pet} is gone. We haven't been close lately.,The gate was 
 The getaway driver never showed up. We scattered and I hid in a dumpster until dawn.,The getaway driver never showed up. We scattered and I hid in a dumpster until dawn.
 The goat and I bonded. I am now a full member. The goat is too.,The goat and I bonded. I am now a full member. The goat is too.
 The goat won. I have a mild concussion and a lifelong respect for goats.,The goat won. I have a mild concussion and a lifelong respect for goats.
+"The goodbye party had a banner, a cake and one person who thought it was a birthday.","The goodbye party had a banner, a cake and one person who thought it was a birthday."
+The government bails out the banks again. The banks say thank you by raising fees.,The government bails out the banks again. The banks say thank you by raising fees.
 The government floated a wealth tax. My advisor wants to discuss moving my money 'somewhere sunnier'.,The government floated a wealth tax. My advisor wants to discuss moving my money 'somewhere sunnier'.
 The grass was nice. The trolls got bored.,The grass was nice. The trolls got bored.
 The grocery store needs someone to collect carts in the rain for minimum wage.,The grocery store needs someone to collect carts in the rain for minimum wage.
@@ -3982,6 +4195,7 @@ The judges said my photo was 'a little blurry'. It was a lot blurry.,The judges 
 The juice thing actually worked. {target} paid me back double. I'm as shocked as you.,The juice thing actually worked. {target} paid me back double. I'm as shocked as you.
 The kiddie pool at the gym,The kiddie pool at the gym
 The kids called me a chicken. I am at peace with my choices.,The kids called me a chicken. I am at peace with my choices.
+The kids put my phone in the dishwasher. On a full cycle.,The kids put my phone in the dishwasher. On a full cycle.
 The lamp lives in the closet now. Love is compromise.,The lamp lives in the closet now. Love is compromise.
 The lamp stays. I have been informed it has a name and a birthday.,The lamp stays. I have been informed it has a name and a birthday.
 The lamps did not go to the moon. My savings went somewhere darker.,The lamps did not go to the moon. My savings went somewhere darker.
@@ -4025,6 +4239,7 @@ The neighborhood pickup game needs one more player and nobody is checking skill 
 "The neighbors invited me to their barbecue. Attendance is optional, but they'll remember.","The neighbors invited me to their barbecue. Attendance is optional, but they'll remember."
 The neurologist found my trigger: cheese. I've lost a friend but gained my life.,The neurologist found my trigger: cheese. I've lost a friend but gained my life.
 "The neurologist scanned my brain and found nothing. Rude, but expensive.","The neurologist scanned my brain and found nothing. Rude, but expensive."
+The new diet trend: eating only foods that are beige. Doctors are 'concerned but not surprised'.,The new diet trend: eating only foods that are beige. Doctors are 'concerned but not surprised'.
 The new draft earned a 'Hmm!' with an exclamation mark. Huge progress.,The new draft earned a 'Hmm!' with an exclamation mark. Huge progress.
 The next note was laminated and framed. This is war now.,The next note was laminated and framed. This is war now.
 The next package goes to a house guarded by a dog the size of a small car. The sign says 'Friendly!',The next package goes to a house guarded by a dog the size of a small car. The sign says 'Friendly!'
@@ -4076,6 +4291,8 @@ The product,The product
 The professor talked about their divorce for 45 minutes. I nodded a lot.,The professor talked about their divorce for 45 minutes. I nodded a lot.
 "The queue for the best chicken rice in Tiger Bay is ninety minutes. The stall next door has no queue, which is suspicious.","The queue for the best chicken rice in Tiger Bay is ninety minutes. The stall next door has no queue, which is suspicious."
 The quotient,The quotient
+The recession hit my company. I was 'restructured'. I was the structure.,The recession hit my company. I was 'restructured'. I was the structure.
+"The recession is over, say economists, who will tell us about the next one after it starts.","The recession is over, say economists, who will tell us about the next one after it starts."
 The recipient was available. The dog was too available.,The recipient was available. The dog was too available.
 The rejection letter was so polite I almost framed it.,The rejection letter was so polite I almost framed it.
 "The report described the wrong suspect, the wrong street and a duck.","The report described the wrong suspect, the wrong street and a duck."
@@ -4106,6 +4323,8 @@ The skull,The skull
 The society was raided mid-hand. I told police I was there for the snacks.,The society was raided mid-hand. I told police I was there for the snacks.
 The souffle collapsed and so did my confidence. We ordered pizza.,The souffle collapsed and so did my confidence. We ordered pizza.
 "The source had real documents. My story made the front page, which people still scroll past.","The source had real documents. My story made the front page, which people still scroll past."
+"The specialist charged me $1,500 to say 'rest and fluids'.","The specialist charged me $1,500 to say 'rest and fluids'."
+The specialist found the right treatment. {target} is already getting better.,The specialist found the right treatment. {target} is already getting better.
 The spider ran up my arm. I screamed so loud the neighbors called to check on me.,The spider ran up my arm. I screamed so loud the neighbors called to check on me.
 The spine,The spine
 The spreadsheet made me cry. I closed it without saving.,The spreadsheet made me cry. I closed it without saving.
@@ -4159,8 +4378,11 @@ The volcano erupted in the car. Everything smells like vinegar forever.,The volc
 The warehouse had cameras. My friend is 'out of town' and the police want a word.,The warehouse had cameras. My friend is 'out of town' and the police want a word.
 The wind,The wind
 "The work spoke, but softly. Nobody heard it over the chewing.","The work spoke, but softly. Nobody heard it over the chewing."
+The world's most popular app went down for six hours. Millions of people looked up and met their families.,The world's most popular app went down for six hours. Millions of people looked up and met their families.
+The worst team in the league wins the championship. Fans who left in the first half refuse to discuss it.,The worst team in the league wins the championship. Fans who left in the first half refuse to discuss it.
 "The {car} made a noise like a goose with a secret, then stopped on the highway.","The {car} made a noise like a goose with a secret, then stopped on the highway."
 Their eyes light up. They lean in.,Their eyes light up. They lean in.
+Their life,Their life
 Their parents loved me. Their dad showed me his lawnmower. That's basically adoption.,Their parents loved me. Their dad showed me his lawnmower. That's basically adoption.
 Their secret is safe with me. Forever. Even though it's really good.,Their secret is safe with me. Forever. Even though it's really good.
 Their smile freezes. Something died in their eyes.,Their smile freezes. Something died in their eyes.
@@ -4169,6 +4391,7 @@ Therapy,Therapy
 Therapy hasn't clicked yet. My therapist says that's normal. Everything is 'normal' to her.,Therapy hasn't clicked yet. My therapist says that's normal. Everything is 'normal' to her.
 Therapy taught me to breathe. I didn't know I'd been doing it wrong.,Therapy taught me to breathe. I didn't know I'd been doing it wrong.
 There are kids out there who need a home.,There are kids out there who need a home.
+There are now more streaming services than things to watch.,There are now more streaming services than things to watch.
 There are rumors of layoffs. The evidence: the CEO bought a yacht and the office coffee got worse.,There are rumors of layoffs. The evidence: the CEO bought a yacht and the office coffee got worse.
 There is broccoli on my plate. I've been told I can't leave the table until it's gone.,There is broccoli on my plate. I've been told I can't leave the table until it's gone.
 "There was a pizza party in my honor. Two slices per person. I took three, as compensation.","There was a pizza party in my honor. Two slices per person. I took three, as compensation."
@@ -4244,6 +4467,7 @@ They thanked me for my honesty and never called back.,They thanked me for my hon
 They told me to stop talking. They were also in detention for talking.,They told me to stop talking. They were also in detention for talking.
 They want nothing to do with 'the other {last_name}s'. Fair enough.,They want nothing to do with 'the other {last_name}s'. Fair enough.
 They've done this before. They want a big cut.,They've done this before. They want a big cut.
+Thieves steal a fortune in maple syrup in Maplestan. Police follow a sticky trail.,Thieves steal a fortune in maple syrup in Maplestan. Police follow a sticky trail.
 "Things I don't need, at prices I can't justify.","Things I don't need, at prices I can't justify."
 Thoughtful gift ($50),Thoughtful gift ($50)
 "Three days of soup and daytime TV. I'm cured, and I know too much about antiques.","Three days of soup and daytime TV. I'm cured, and I know too much about antiques."
@@ -4252,16 +4476,19 @@ Three famous generations in a row. The family name is a brand.,Three famous gene
 "Three holes, one shelf, zero studs. It holds one book, if you're gentle.","Three holes, one shelf, zero studs. It holds one book, if you're gentle."
 Three hours of stories. Apparently our family once ran a small goat empire.,Three hours of stories. Apparently our family once ran a small goat empire.
 "Three months and two pens later, a chunk of my debt was forgiven. I cried at the mailbox.","Three months and two pens later, a chunk of my debt was forgiven. I cried at the mailbox."
+Three months later {target} still lives on my couch and has opinions about my thermostat.,Three months later {target} still lives on my couch and has opinions about my thermostat.
 Three more photos surfaced. Same hat. Different angles.,Three more photos surfaced. Same hat. Different angles.
 Three sketchbooks this year. My parents call it a phase. The phase has a portfolio.,Three sketchbooks this year. My parents call it a phase. The phase has a portfolio.
 Three votes. One was mine. Two were ballots with drawings on them.,Three votes. One was mine. Two were ballots with drawings on them.
 Three weeks somewhere without Wi-Fi. I remember who I am now.,Three weeks somewhere without Wi-Fi. I remember who I am now.
 Through the air vents,Through the air vents
 Throw a coffee at the tree guy,Throw a coffee at the tree guy
+Throw a goodbye party ($100),Throw a goodbye party ($100)
 Throw it away,Throw it away
 Throw myself into it,Throw myself into it
 Throw out the rug,Throw out the rug
 Tiger Bay,Tiger Bay
+Tiger Bay celebrates 30 years without chewing gum. A man is arrested for remembering it fondly.,Tiger Bay celebrates 30 years without chewing gum. A man is arrested for remembering it fondly.
 Tile%d_%d,Tile%d_%d
 Till Death Do Us Part,Till Death Do Us Part
 Time Served,Time Served
@@ -4270,10 +4497,12 @@ Time to put myself out there.,Time to put myself out there.
 Time to trade the office for a garden and strong opinions.,Time to trade the office for a garden and strong opinions.
 Tiny furniture,Tiny furniture
 Tiny house (wheels removed),Tiny house (wheels removed)
+"Tiny houses are the new trend. They are tiny, and they cost the same as houses.","Tiny houses are the new trend. They are tiny, and they cost the same as houses."
 Tip anyway,Tip anyway
 "To register my address I need a form. To get the form, I need a registered address.","To register my address I need a form. To get the form, I need a registered address."
 Today is my driving test. The examiner has the face of someone who has seen things.,Today is my driving test. The examiner has the face of someone who has seen things.
 Too busy,Too busy
+Too busy right now,Too busy right now
 Too many in math class,Too many in math class
 Too young for school,Too young for school
 Tools,Tools
@@ -4334,6 +4563,7 @@ Two weeks on the couch. My leg forgave me.,Two weeks on the couch. My leg forgav
 Undermine him,Undermine him
 Undetected. I abandoned the ice cream. A worthy sacrifice.,Undetected. I abandoned the ice cream. A worthy sacrifice.
 Unemployed,Unemployed
+Unemployment hits a record low. Companies now hire anyone who can hold a pen. Holding it correctly is a bonus.,Unemployment hits a record low. Companies now hire anyone who can hold a pen. Holding it correctly is a bonus.
 United States of Amerigo,United States of Amerigo
 University,University
 University · %s,University · %s
@@ -4348,6 +4578,7 @@ Use a template from the internet,Use a template from the internet
 Use hint,Use hint
 Use it as a coaster,Use it as a coaster
 Use it like a tool,Use it like a tool
+Use the bouncy castle,Use the bouncy castle
 Use the chaos,Use the chaos
 Used car buyers can smell desperation.,Used car buyers can smell desperation.
 Used executive sedan,Used executive sedan
@@ -4362,6 +4593,9 @@ Villa Abroad,Villa Abroad
 Virtuoso,Virtuoso
 Visit,Visit
 Visit every day,Visit every day
+Visit every week,Visit every week
+Visit more often,Visit more often
+Visit with a gift ($60),Visit with a gift ($60)
 Volunteer at the shelter,Volunteer at the shelter
 Volunteer somewhere,Volunteer somewhere
 Waffles,Waffles
@@ -4404,9 +4638,11 @@ We apologized for eleven minutes. A manager came by and apologized for the delay
 We barely said a word. It was one of the best nights of my life.,We barely said a word. It was one of the best nights of my life.
 We bonded over hating the other neighbor. Peace in our time.,We bonded over hating the other neighbor. Peace in our time.
 "We both said 'you look great' at once, then fled in opposite directions.","We both said 'you look great' at once, then fled in opposite directions."
+We built a fort and I'm now the coolest relative. {target} owes me.,We built a fort and I'm now the coolest relative. {target} owes me.
 "We bumped noses so hard my eyes watered. Romantic, in theory.","We bumped noses so hard my eyes watered. Romantic, in theory."
 We clipped a mailbox. The mailbox forgave us. The neighbor did not.,We clipped a mailbox. The mailbox forgave us. The neighbor did not.
 We closed the bar like it was a decade ago. My body filed a complaint.,We closed the bar like it was a decade ago. My body filed a complaint.
+We compared salaries and both felt underpaid. Unity at last.,We compared salaries and both felt underpaid. Unity at last.
 We cut two pills. I feel better and rattle less.,We cut two pills. I feel better and rattle less.
 We danced all night. I was crowned prom royalty. The crown is plastic and I'll keep it forever.,We danced all night. I was crowned prom royalty. The crown is plastic and I'll keep it forever.
 We danced badly but together. Best night of my life (so far).,We danced badly but together. Best night of my life (so far).
@@ -4420,10 +4656,13 @@ We fixed it together. {target} only sighed eleven times.,We fixed it together. {
 We found three of my old drawings and a raccoon. The raccoon stayed.,We found three of my old drawings and a raccoon. The raccoon stayed.
 We got a D together. Solidarity has never tasted so mediocre.,We got a D together. Solidarity has never tasted so mediocre.
 "We got a new fridge. The fridge is fine. The box became a spaceship, a castle and, briefly, my legal address.","We got a new fridge. The fridge is fine. The box became a spaceship, a castle and, briefly, my legal address."
+"We got coffee and talked for hours. It's like no time passed, except all of it did.","We got coffee and talked for hours. It's like no time passed, except all of it did."
 We got the couch up three flights. I've earned this pizza and a nap.,We got the couch up three flights. I've earned this pizza and a nap.
 We had a calm adult talk. I didn't know we could do that.,We had a calm adult talk. I didn't know we could do that.
 "We had a genuinely nice chat. Closure is real, and it's in aisle 7.","We had a genuinely nice chat. Closure is real, and it's in aisle 7."
 We had a great adventure and I never lost sight of him once.,We had a great adventure and I never lost sight of him once.
+We had dinner and picked up exactly where we left off. It felt like they never left.,We had dinner and picked up exactly where we left off. It felt like they never left.
+We had ice cream for dinner and watched a movie past bedtime. I'm the favorite now.,We had ice cream for dinner and watched a movie past bedtime. I'm the favorite now.
 "We hit the armored truck on a Tuesday. My cut came to %s. Nobody was hurt, unless you count the bank's feelings.","We hit the armored truck on a Tuesday. My cut came to %s. Nobody was hurt, unless you count the bank's feelings."
 We killed it. A real promoter was in the crowd and offered a real paid show.,We killed it. A real promoter was in the crowd and offered a real paid show.
 "We laughed until we cried, which fit the theme of the tapes.","We laughed until we cried, which fit the theme of the tapes."
@@ -4440,6 +4679,7 @@ We signed a TV-sharing treaty. It held for almost a whole afternoon.,We signed a
 "We talked for hours. I feel lighter, which is a strange thing to feel in here.","We talked for hours. I feel lighter, which is a strange thing to feel in here."
 We talked for two hours. I got a recommendation letter and a sourdough starter.,We talked for two hours. I got a recommendation letter and a sourdough starter.
 We talked until 4am and remembered exactly why we broke up.,We talked until 4am and remembered exactly why we broke up.
+We talked until their battery died. It almost felt like they were here.,We talked until their battery died. It almost felt like they were here.
 "We tried for a baby. No luck this time, but nobody's complaining.","We tried for a baby. No luck this time, but nobody's complaining."
 We watched black-and-white movies until 1 a.m. I understood none of it and loved all of it.,We watched black-and-white movies until 1 a.m. I understood none of it and loved all of it.
 We were both home by nine and thrilled about it. Adulthood is beautiful and sad.,We were both home by nine and thrilled about it. Adulthood is beautiful and sad.
@@ -4451,6 +4691,7 @@ Wear the same outfit all week,Wear the same outfit all week
 Week-old bread,Week-old bread
 "Weeks later, my mom found eleven florets in my sock drawer. Charges were filed.","Weeks later, my mom found eleven florets in my sock drawer. Charges were filed."
 Weight,Weight
+Welcome dinner,Welcome dinner
 Welcome the dog ($300),Welcome the dog ($300)
 Welcome them back,Welcome them back
 "Well rested, poorly informed.","Well rested, poorly informed."
@@ -4563,6 +4804,7 @@ Write the memoir,Write the memoir
 Wrong. It was %s.,Wrong. It was %s.
 YALS,YALS
 Yacht,Yacht
+Yacht sales are up 300%. The harbor of {city} now has a waiting list for parking.,Yacht sales are up 300%. The harbor of {city} now has a waiting list for parking.
 Yapper,Yapper
 Year %d,Year %d
 Yell back,Yell back
@@ -4663,6 +4905,7 @@ coding,coding
 complications of diabetes,complications of diabetes
 concert tickets,concert tickets
 cooking,cooking
+dating %s,dating %s
 daughter,daughter
 dementia,dementia
 depression,depression
@@ -4670,6 +4913,7 @@ diabetes,diabetes
 dinner at a restaurant with a two-year waiting list,dinner at a restaurant with a two-year waiting list
 dog,dog
 drug dealing,drug dealing
+far away,far away
 fashion,fashion
 food,food
 fraud,fraud
@@ -4686,6 +4930,7 @@ horse,horse
 juvenile detention,juvenile detention
 last year,last year
 liver failure,liver failure
+married,married
 migraines,migraines
 murder,murder
 music,music
@@ -4706,6 +4951,7 @@ ran away,ran away
 rescue raccoon,rescue raccoon
 running,running
 running shoes,running shoes
+seriously ill,seriously ill
 shoplifting,shoplifting
 skill %d,skill %d
 snake,snake
@@ -4720,6 +4966,8 @@ unknown causes,unknown causes
 visa odds %d%%,visa odds %d%%
 wireless earbuds,wireless earbuds
 writing,writing
+{city}'s new bridge opens ten years late and three times over budget. Ribbon-cutting ceremony also delayed.,{city}'s new bridge opens ten years late and three times over budget. Ribbon-cutting ceremony also delayed.
+"{country} gets knocked out of the World Cup. National mourning period declared, unofficially.","{country} gets knocked out of the World Cup. National mourning period declared, unofficially."
 {name} did a happy little jump in the air. Rabbits call it a binky. I call it joy.,{name} did a happy little jump in the air. Rabbits call it a binky. I call it joy.
 {name} opened the fridge again. I'm not mad; I'm impressed.,{name} opened the fridge again. I'm not mad; I'm impressed.
 {name} ran 9 kilometers on the wheel last night. {name} has a better cardio routine than me.,{name} ran 9 kilometers on the wheel last night. {name} has a better cardio routine than me.
@@ -4730,7 +4978,10 @@ writing,writing
 {pet} has more followers than I do. A brand sent us free snacks.,{pet} has more followers than I do. A brand sent us free snacks.
 "{pet} looked ashamed for four seconds, then fell asleep in the stuffing.","{pet} looked ashamed for four seconds, then fell asleep in the stuffing."
 {pet} was fine. {pet} is always fine. I aged a year.,{pet} was fine. {pet} is always fine. I aged a year.
+{target_partner} explained crypto for two hours. My date kicked me under the table.,{target_partner} explained crypto for two hours. My date kicked me under the table.
+{target_partner} loved the baby photos. {target} pretended to hate it.,{target_partner} loved the baby photos. {target} pretended to hate it.
 {target} 'helped'. We got a C. The glue is still drying.,{target} 'helped'. We got a C. The glue is still drying.
+{target} actually listened. I'll remember this day forever.,{target} actually listened. I'll remember this day forever.
 "{target} admitted I had a point, then moved straight on to my shoes.","{target} admitted I had a point, then moved straight on to my shoes."
 {target} admitted they're jealous of me too. We bonded over our parents.,{target} admitted they're jealous of me too. We bonded over our parents.
 "{target} agreed to pay rent. Mostly in compliments, occasionally in money.","{target} agreed to pay rent. Mostly in compliments, occasionally in money."
@@ -4743,6 +4994,7 @@ writing,writing
 "{target} and I found our old home videos. In every one, someone is crying, and it's usually me.","{target} and I found our old home videos. In every one, someone is crying, and it's usually me."
 {target} and I have been together so long we finish each other's complaints.,{target} and I have been together so long we finish each other's complaints.
 {target} and I studied together. Mostly studied. Some snacks.,{target} and I studied together. Mostly studied. Some snacks.
+{target} and {target_partner} want to go on a double date with us. They've been 'doing a lot of couples yoga'.,{target} and {target_partner} want to go on a double date with us. They've been 'doing a lot of couples yoga'.
 {target} apologized and added me to the chat. It was worse in there.,{target} apologized and added me to the chat. It was worse in there.
 {target} appreciated the honesty and confiscated the ball anyway.,{target} appreciated the honesty and confiscated the ball anyway.
 {target} asked me to give a speech at their wedding. I have years of stories and none of them are usable.,{target} asked me to give a speech at their wedding. I have years of stories and none of them are usable.
@@ -4751,28 +5003,38 @@ writing,writing
 {target} asked me to stop dropping hints about grandchildren. I said I've never dropped a hint. I drop boulders.,{target} asked me to stop dropping hints about grandchildren. I said I've never dropped a hint. I drop boulders.
 {target} asked me why the sky is blue. Then why. Then why. Then why.,{target} asked me why the sky is blue. Then why. Then why. Then why.
 {target} asked to borrow $500 'until Friday'. They did not say which Friday.,{target} asked to borrow $500 'until Friday'. They did not say which Friday.
+{target} asked what I consult on. I said 'things'. They nodded slowly.,{target} asked what I consult on. I said 'things'. They nodded slowly.
+{target} asked why I didn't say anything for ten years. Good question.,{target} asked why I didn't say anything for ten years. Good question.
 {target} brought me soup. The guilt was worse than any illness.,{target} brought me soup. The guilt was worse than any illness.
 {target} called me 'a landlord' like it was the worst word they knew.,{target} called me 'a landlord' like it was the worst word they knew.
 {target} called the teacher. The teacher had receipts. So many receipts.,{target} called the teacher. The teacher had receipts. So many receipts.
+{target} came home from another day as {target_job} and lay face-down on the floor. They say this is 'decompressing'.,{target} came home from another day as {target_job} and lay face-down on the floor. They say this is 'decompressing'.
 {target} came out three hours later for snacks. We're fine.,{target} came out three hours later for snacks. We're fine.
 {target} came to visit. We talked through the glass with those phones that smell like regret.,{target} came to visit. We talked through the glass with those phones that smell like regret.
+{target} cancelled the move. They said I'm the reason. I feel powerful and a little guilty.,{target} cancelled the move. They said I'm the reason. I feel powerful and a little guilty.
 {target} challenged me in front of the whole class. Everyone's watching.,{target} challenged me in front of the whole class. Everyone's watching.
 {target} closed the book with the finality of a judge.,{target} closed the book with the finality of a judge.
 {target} confessed to an affair. I need to sit down.,{target} confessed to an affair. I need to sit down.
+{target} cooked every night and found a job in a month. The fern stayed.,{target} cooked every night and found a job in a month. The fern stayed.
+{target} cracked and admitted it was for a festival. We laughed. I gave them $100.,{target} cracked and admitted it was for a festival. We laughed. I gave them $100.
 "{target} denied it, then removed me from a second chat I didn't know existed.","{target} denied it, then removed me from a second chat I didn't know existed."
 {target} dozed off mid-sentence. The secret is lost to history.,{target} dozed off mid-sentence. The secret is lost to history.
 {target} drew a picture of a dog and wrote 'MY DREAM' on it. Brutal.,{target} drew a picture of a dog and wrote 'MY DREAM' on it. Brutal.
 {target} drew a picture of our family. I'm the one with the enormous head.,{target} drew a picture of our family. I'm the one with the enormous head.
 {target} dropped the grandkids off 'for a couple of hours'. That was Tuesday.,{target} dropped the grandkids off 'for a couple of hours'. That was Tuesday.
 "{target} fact-checked me live, with sources. The table went quiet.","{target} fact-checked me live, with sources. The table went quiet."
+{target} found a new job and paid me back with interest. I didn't ask for interest. I'll take it.,{target} found a new job and paid me back with interest. I didn't ask for interest. I'll take it.
 {target} found me crouched behind the granola. 'Hi.' 'Hi.',{target} found me crouched behind the granola. 'Hi.' 'Hi.'
 {target} found out about my criminal record. I hadn't exactly mentioned it.,{target} found out about my criminal record. I hadn't exactly mentioned it.
 "{target} found the pieces in my closet. I'm under house arrest, which is my house.","{target} found the pieces in my closet. I'm under house arrest, which is my house."
 {target} gave me a reading list and a speech. I'll read one of them.,{target} gave me a reading list and a speech. I'll read one of them.
 {target} gave me {target_gift} for my birthday. It's a lot. They're watching my face.,{target} gave me {target_gift} for my birthday. It's a lot. They're watching my face.
 "{target} got a smartphone. Every text is signed with their full name, like a letter to the king.","{target} got a smartphone. Every text is signed with their full name, like a letter to the king."
+"{target} got fired. They're taking it well, by which I mean they've started a podcast.","{target} got fired. They're taking it well, by which I mean they've started a podcast."
 {target} got grounded. I got a reputation as a snitch.,{target} got grounded. I got a reputation as a snitch.
 {target} got praised at dinner for the fourth time this week. I'm keeping count.,{target} got praised at dinner for the fourth time this week. I'm keeping count.
+{target} got promoted to {target_job} and is throwing a party about it. There is a cake with their face on it.,{target} got promoted to {target_job} and is throwing a party about it. There is a cake with their face on it.
+{target} had a baby! I'm invited to meet it. Everyone says it looks like {target}. It looks like a potato.,{target} had a baby! I'm invited to meet it. Everyone says it looks like {target}. It looks like a potato.
 {target} had a backup phone. Of course they had a backup phone.,{target} had a backup phone. Of course they had a backup phone.
 {target} had a wild youth. I'm sworn to secrecy. My parents must never know.,{target} had a wild youth. I'm sworn to secrecy. My parents must never know.
 {target} had already made copies. For the family group chat.,{target} had already made copies. For the family group chat.
@@ -4780,50 +5042,79 @@ writing,writing
 {target} has a science project due tomorrow. I learned this at 9 p.m.,{target} has a science project due tomorrow. I learned this at 9 p.m.
 {target} has answered 'fine' to every question for four months.,{target} has answered 'fine' to every question for four months.
 "{target} has been begging for a pet every day for a month, with tears.","{target} has been begging for a pet every day for a month, with tears."
+{target} has been out of work for a while and is starting to talk to the houseplants.,{target} has been out of work for a while and is starting to talk to the houseplants.
 {target} has not looked up from their phone in eleven days. I'm told this is normal now.,{target} has not looked up from their phone in eleven days. I'm told this is normal now.
 {target} invited me to a party. Their parents are 'out of town'.,{target} invited me to a party. Their parents are 'out of town'.
+{target} invited me to their kid's birthday party. There's a bouncy castle. Adults are 'not encouraged' to use it.,{target} invited me to their kid's birthday party. There's a bouncy castle. Adults are 'not encouraged' to use it.
+{target} is between jobs and asks to sleep on my couch 'for a week or two'. They brought a fern.,{target} is between jobs and asks to sleep on my couch 'for a week or two'. They brought a fern.
+{target} is bringing {target_partner} home to meet me. {target} has asked me to 'be normal'.,{target} is bringing {target_partner} home to meet me. {target} has asked me to 'be normal'.
 {target} is famous now. {target} also hates me a little.,{target} is famous now. {target} also hates me a little.
+{target} is getting divorced. They called me at midnight to talk about who gets the blender.,{target} is getting divorced. They called me at midnight to talk about who gets the blender.
 {target} is having a full meltdown in the grocery store because their banana broke in half.,{target} is having a full meltdown in the grocery store because their banana broke in half.
 {target} is having a full tantrum in the supermarket because the bananas are 'too yellow'.,{target} is having a full tantrum in the supermarket because the bananas are 'too yellow'.
 {target} is having a terrible day. They just cried a little at the whiteboard.,{target} is having a terrible day. They just cried a little at the whiteboard.
+"{target} is marrying {target_partner} and I'm invited. The RSVP card has a QR code, a hashtag and a dress code called 'garden formal'.","{target} is marrying {target_partner} and I'm invited. The RSVP card has a QR code, a hashtag and a dress code called 'garden formal'."
 {target} is moving back home 'temporarily'. They brought enough luggage for a lease.,{target} is moving back home 'temporarily'. They brought enough luggage for a lease.
+{target} is moving far away. They say we'll talk all the time. Everybody always says that.,{target} is moving far away. They say we'll talk all the time. Everybody always says that.
 {target} is performing at the school talent show: an interpretive dance about tax season.,{target} is performing at the school talent show: an interpretive dance about tax season.
+{target} is seriously ill and in the hospital. Visiting hours end at 8. The vending machine has been broken since 1997.,{target} is seriously ill and in the hospital. Visiting hours end at 8. The vending machine has been broken since 1997.
+{target} is staying with me for the weekend. Their parents left a list of rules. I've already broken four.,{target} is staying with me for the weekend. Their parents left a list of rules. I've already broken four.
+"{target} is still sick. They say they're fine, then cough for a full minute.","{target} is still sick. They say they're fine, then cough for a full minute."
+{target} just had a baby. I'm a grandparent. I don't feel old enough. My knees disagree.,{target} just had a baby. I'm a grandparent. I don't feel old enough. My knees disagree.
+"{target} keeps mentioning their new title, {target_job}. Every story now starts with 'Well, as {target_job}…'","{target} keeps mentioning their new title, {target_job}. Every story now starts with 'Well, as {target_job}…'"
 {target} keeps taking my lunch. Today it was my good sandwich.,{target} keeps taking my lunch. Today it was my good sandwich.
+{target} laughed and said they knew too. We toasted to knowing.,{target} laughed and said they knew too. We toasted to knowing.
 {target} laughed and split it. Romance is alive and fiscally responsible.,{target} laughed and split it. Romance is alive and fiscally responsible.
 "{target} laughed for a full minute, then said no.","{target} laughed for a full minute, then said no."
 {target} learned about deadlines. I learned how loud a door can slam.,{target} learned about deadlines. I learned how loud a door can slam.
 "{target} looked hurt and asked if I wanted the receipt. I did not, but now it's weird.","{target} looked hurt and asked if I wanted the receipt. I did not, but now it's weird."
+{target} moved anyway. The last thing I heard was 'it's only a flight away'.,{target} moved anyway. The last thing I heard was 'it's only a flight away'.
+{target} moved back to town! They say the city was 'a lot'. They have a new accent and it isn't real.,{target} moved back to town! They say the city was 'a lot'. They have a new accent and it isn't real.
 {target} moved in and immediately reorganized my kitchen. It's better now. I hate that.,{target} moved in and immediately reorganized my kitchen. It's better now. I hate that.
 {target} named the hamster after a cartoon villain. {target} has never been happier.,{target} named the hamster after a cartoon villain. {target} has never been happier.
+{target} named three books that don't exist. I gave them nothing and a look.,{target} named three books that don't exist. I gave them nothing and a look.
 {target} needs 'some time to think'. That's never good.,{target} needs 'some time to think'. That's never good.
+{target} needs a babysitter for their kids tonight. They said 'they're angels'. They were lying.,{target} needs a babysitter for their kids tonight. They said 'they're angels'. They were lying.
 {target} now answers everything with the crying face. It means happy. Allegedly.,{target} now answers everything with the crying face. It means happy. Allegedly.
+{target} now calls me daily with nothing to do. Today it was about clouds.,{target} now calls me daily with nothing to do. Today it was about clouds.
+{target} opened the cards at the table. Mine said 'Congrats!' and nothing else.,{target} opened the cards at the table. Mine said 'Congrats!' and nothing else.
 {target} paid in total silence. The silence had a 20% tip included.,{target} paid in total silence. The silence had a 20% tip included.
 "{target} paid me back on time, plus a pizza. I didn't know that was legal.","{target} paid me back on time, plus a pizza. I didn't know that was legal."
 {target} passed me a note. It says 'do you like me? yes / no / maybe'.,{target} passed me a note. It says 'do you like me? yes / no / maybe'.
+"{target} promised to put in a good word. Being close pays off, literally.","{target} promised to put in a good word. Being close pays off, literally."
 {target} pulled me aside to share some life advice.,{target} pulled me aside to share some life advice.
 {target} pulled me aside to share the secret of a long life. I leaned in.,{target} pulled me aside to share the secret of a long life. I leaned in.
 {target} ran out of answers at question 12 and started confidently making things up.,{target} ran out of answers at question 12 and started confidently making things up.
 {target} replied 'k'. It's the warmest message I've had all year.,{target} replied 'k'. It's the warmest message I've had all year.
+{target} retired. Their coworkers gave them a card signed by people who clearly didn't know who they were.,{target} retired. Their coworkers gave them a card signed by people who clearly didn't know who they were.
 {target} returned everything and even apologized. Shocking.,{target} returned everything and even apologized. Shocking.
 "{target} said 'can we talk about this at home', which is restaurant for no.","{target} said 'can we talk about this at home', which is restaurant for no."
 {target} said 'fine' and closed the door. The door also said 'fine'.,{target} said 'fine' and closed the door. The door also said 'fine'.
 {target} said 'just give it to me at Christmas'. It's March.,{target} said 'just give it to me at Christmas'. It's March.
 {target} said 'let's see how the year goes'. Ominous.,{target} said 'let's see how the year goes'. Ominous.
+{target} said 'things are different now' and I was asked to leave the nursery.,{target} said 'things are different now' and I was asked to leave the nursery.
+{target} said HR 'handles that'. HR is a man named Gary. Gary doesn't like me.,{target} said HR 'handles that'. HR is a man named Gary. Gary doesn't like me.
+{target} said I was 'sounding like my mother'. We didn't speak until dinner.,{target} said I was 'sounding like my mother'. We didn't speak until dinner.
 {target} said I was worth it. I pretended to have something in my eye.,{target} said I was worth it. I pretended to have something in my eye.
 "{target} said no, then explained why for an hour.","{target} said no, then explained why for an hour."
+{target} said the accent is 'just how I talk now'. It went quiet.,{target} said the accent is 'just how I talk now'. It went quiet.
 {target} sang. Loudly. With choreography at red lights.,{target} sang. Loudly. With choreography at red lights.
 {target} sat on me until I agreed to watch their show.,{target} sat on me until I agreed to watch their show.
 {target} saw me. Their bad day just got a villain.,{target} saw me. Their bad day just got a villain.
 {target} saw the listing. With my photo. In my kitchen.,{target} saw the listing. With my photo. In my kitchen.
 {target} saw through it immediately. Parents always do.,{target} saw through it immediately. Parents always do.
+{target} sent out twenty applications and thanked me for the push.,{target} sent out twenty applications and thanked me for the push.
 {target} slipped me $20 'for candy'. Inflation has not reached grandparents.,{target} slipped me $20 'for candy'. Inflation has not reached grandparents.
 {target} slipped me some cash and told me not to tell anyone.,{target} slipped me some cash and told me not to tell anyone.
+"{target} spent the $1,000 on podcast equipment. The podcast has three listeners. I'm one of them.","{target} spent the $1,000 on podcast equipment. The podcast has three listeners. I'm one of them."
 {target} stayed after class to help me. Things make more sense now. Some things.,{target} stayed after class to help me. Things make more sense now. Some things.
 "{target} taught me to pull weeds. Unpaid labor, but with lemonade.","{target} taught me to pull weeds. Unpaid labor, but with lemonade."
 {target} told me I'm 'literally the worst' and slammed their door.,{target} told me I'm 'literally the worst' and slammed their door.
 {target} told me the old-days story for the 12th time. The walk to school is now uphill both ways and on fire.,{target} told me the old-days story for the 12th time. The walk to school is now uphill both ways and on fire.
 {target} turned in a brown paper cone and a speech about failure. They got a B.,{target} turned in a brown paper cone and a speech about failure. They got a B.
 "{target} unplugged the phone instead. Problem solved, permanently.","{target} unplugged the phone instead. Problem solved, permanently."
+{target} video-called from far away. The connection freezes every time they say something important.,{target} video-called from far away. The connection freezes every time they say something important.
+"{target} visited out of nowhere, laughed at all my jokes and then mentioned they need $500 for 'books'.","{target} visited out of nowhere, laughed at all my jokes and then mentioned they need $500 for 'books'."
 {target} wants me to meet their parents this weekend.,{target} wants me to meet their parents this weekend.
 {target} wants me to teach them to drive. In my {car}. My only {car}.,{target} wants me to teach them to drive. In my {car}. My only {car}.
 {target} wants to get a dog. I said we should discuss it. The dog is already in the car.,{target} wants to get a dog. I said we should discuss it. The dog is already in the car.
