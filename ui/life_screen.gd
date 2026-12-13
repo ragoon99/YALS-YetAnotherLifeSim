@@ -74,6 +74,7 @@ var _place := ""  # "City, Country", or "" without country data
 var _status := ""  # "In prison (3 years left)", "On death row" or ""
 var _work_name := "Work"  # the Work tab's name for the player's stage (School, Studies...)
 var _tab_parts: Array[Dictionary] = []  # per tab: {"pill", "icon", "label"}
+var _gender_icon: TextureRect
 var _tap_start := Vector2.INF  # press on the name or initials, to tell a tap from a drag
 var _swipe_start := Vector2.INF
 var _swiping := false
@@ -257,6 +258,7 @@ func show_state(state: GameState) -> void:
 	_player = p
 	_name.text = p.full_name()
 	_avatar.text = _initials(p.full_name())
+	_show_gender(p.gender)
 	_place = ""
 	if state.countries != null and not state.country.is_empty():
 		_place = "%s, %s" % [
@@ -465,12 +467,30 @@ func _fit_repeat() -> void:
 
 
 # The name hugs its text so the chevron sits right after it; long names end in "…".
+# Gender-tinted initials tile, and the ♂/♀ icon between the name and the chevron.
+func _show_gender(gender: String) -> void:
+	var look := PeoplePage.avatar_look(gender, &"Avatar")
+	(%Avatar as Control).theme_type_variation = look[0]
+	_avatar.theme_type_variation = look[1]
+	if _gender_icon != null:
+		_gender_icon.queue_free()
+	_gender_icon = PeoplePage.gender_icon(gender)
+	if _gender_icon != null:
+		_gender_icon.custom_minimum_size = Vector2.ONE * Palette.px(18)
+		_name_row.add_child(_gender_icon)
+		_name_row.move_child(_gender_icon, _name.get_index() + 1)
+	_fit_name()
+
+
 func _fit_name() -> void:
 	var font := _name.get_theme_font("font")
 	var width := font.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			_name.get_theme_font_size("font_size")).x
 	var room := _name_row.size.x - Palette.px(18) \
 			- float(_name_row.get_theme_constant("separation"))
+	if is_instance_valid(_gender_icon) and not _gender_icon.is_queued_for_deletion():
+		room -= _gender_icon.custom_minimum_size.x \
+				+ float(_name_row.get_theme_constant("separation"))
 	_name.custom_minimum_size.x = minf(ceilf(width), maxf(room, 0.0))
 
 

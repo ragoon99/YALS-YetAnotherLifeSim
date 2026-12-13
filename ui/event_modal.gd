@@ -155,12 +155,14 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 
 
 ## The player's sheet from tapping their name: header, then facts, stats and attributes.
-## info: {"name", "caption", "facts": [[label, value]], "stats": [[label, value, bar variation]],
+## info: {"name", "gender", "caption", "facts": [[label, value]], "stats": [[label, value, bar variation]],
 ## "attributes": [[label, value]]}. Closed by a tap outside or back; no buttons.
 func show_character(info: Dictionary) -> void:
 	show_event("", [])
 	_text.hide()
-	_header(info["name"], info["caption"], &"Avatar", &"AvatarLabel", 60)
+	var gender := String(info.get("gender", ""))
+	var avatar := PeoplePage.avatar_look(gender, &"Avatar")
+	_header(info["name"], info["caption"], avatar[0], avatar[1], 60, gender)
 	UiKit.clear(_details)
 	var facts := UiKit.vbox(0)
 	for fact: Array in info["facts"]:

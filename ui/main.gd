@@ -427,6 +427,7 @@ func _open_character() -> void:
 		attributes.append([TextFormat.line(key.capitalize()), Attributes.value_of(p, key)])
 	_life.show_character({
 		"name": p.full_name(),
+		"gender": p.gender,
 		"caption": TextFormat.line("Age %d · Generation %d") % [p.age, state.dynasty.generation],
 		"facts": facts,
 		"stats": stats,

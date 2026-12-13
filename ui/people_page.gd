@@ -71,6 +71,14 @@ static func tile_look(gender: String) -> Array[StringName]:
 	return [&"Tile", &"TileLabel"]
 
 
+## Avatar panel and label variations for the player's gender. base: &"Avatar" or &"AvatarMenu".
+static func avatar_look(gender: String, base: StringName) -> Array[StringName]:
+	if gender in ["male", "female"]:
+		var suffix := gender.capitalize()
+		return [StringName(base + suffix), StringName("AvatarLabel" + suffix)]
+	return [base, &"AvatarLabel"]
+
+
 ## Small ♂/♀ icon in the gender's colour (grey for the dead), or null for other genders.
 static func gender_icon(gender: String, muted := false) -> TextureRect:
 	if gender not in ["male", "female"]:

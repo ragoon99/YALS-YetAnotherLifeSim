@@ -239,6 +239,7 @@ mouse_filter = 2
 theme_override_constants/separation = 22
 
 [node name="Avatar" type="PanelContainer" parent="VBox/Actions/ContinueButton/Margin/Row"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(81, 81)
 layout_mode = 2
 size_flags_vertical = 4
@@ -260,7 +261,13 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="ContinueName" type="Label" parent="VBox/Actions/ContinueButton/Margin/Row/Text"]
+[node name="NameRow" type="HBoxContainer" parent="VBox/Actions/ContinueButton/Margin/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 11
+
+[node name="ContinueName" type="Label" parent="VBox/Actions/ContinueButton/Margin/Row/Text/NameRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Strong"

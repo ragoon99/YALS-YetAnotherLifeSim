@@ -21,6 +21,7 @@ signal appearance_changed(index: int)
 const TAGLINE_WIDTH := 280
 
 var _continue_name := ""
+var _continue_icon: TextureRect
 # Locale code per item of the language picker ("" = Automatic).
 var _language_codes: Array[String] = []
 
@@ -88,6 +89,7 @@ func _ready() -> void:
 		segment.toggled.connect(_on_appearance_toggled.bind(i))
 		_appearance.add_child(segment)
 	get_viewport().size_changed.connect(_fit_widths)
+	(%NameRow as Control).resized.connect(_fit_continue_name)
 	_fit_widths()
 
 
@@ -101,6 +103,7 @@ func set_continue(preview: Dictionary) -> void:
 	_continue_name = full_name
 	(%ContinueInitials as Label).text = UiKit.initials(full_name)
 	(%ContinueName as Label).text = TextFormat.line("Continue: %s") % full_name
+	_show_continue_gender(String(preview.get("gender", "")))
 	var parts := PackedStringArray([
 		TextFormat.line("Age %d") % int(preview["age"]),
 		TextFormat.line("Generation %d") % int(preview["generation"]),
@@ -165,5 +168,33 @@ func _on_settings_toggled(on: bool) -> void:
 
 
 # The tagline keeps the design's measure unless the screen is narrower.
+# Gender-tinted initials tile, and the ♂/♀ icon right after "Continue: name".
+func _show_continue_gender(gender: String) -> void:
+	var look := PeoplePage.avatar_look(gender, &"AvatarMenu")
+	(%Avatar as Control).theme_type_variation = look[0]
+	(%ContinueInitials as Control).theme_type_variation = look[1]
+	if _continue_icon != null:
+		_continue_icon.queue_free()
+	_continue_icon = PeoplePage.gender_icon(gender)
+	if _continue_icon != null:
+		(%NameRow as Control).add_child(_continue_icon)
+	_fit_continue_name()
+
+
+# The name keeps its natural width so the icon sits right after it, and gives way (with an
+# ellipsis) only when the row is too narrow.
+func _fit_continue_name() -> void:
+	var row := %NameRow as HBoxContainer
+	var name_label := %ContinueName as Label
+	var font := name_label.get_theme_font("font")
+	var natural := font.get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			name_label.get_theme_font_size("font_size")).x
+	var room := row.size.x
+	if is_instance_valid(_continue_icon) and not _continue_icon.is_queued_for_deletion():
+		room -= _continue_icon.custom_minimum_size.x \
+				+ float(row.get_theme_constant("separation"))
+	name_label.custom_minimum_size.x = clampf(room, 0.0, ceilf(natural))
+
+
 func _fit_widths() -> void:
 	UiKit.fit_width([%Tagline as Control] as Array[Control], self, TAGLINE_WIDTH)

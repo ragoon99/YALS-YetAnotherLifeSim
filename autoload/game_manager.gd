@@ -52,7 +52,7 @@ func has_save() -> bool:
 	return SaveIO.exists(save_path)
 
 
-## For the menu's Continue card: {"name", "age", "generation", "city"}, or {} without a save.
+## For the menu's Continue card: {"name", "gender", "age", "generation", "city"}, or {} without a save.
 func save_preview() -> Dictionary:
 	if not has_save():
 		return {}
@@ -64,6 +64,7 @@ func save_preview() -> Dictionary:
 		city = countries().city_name(state.country, state.city)
 	return {
 		"name": state.player.full_name(),
+		"gender": state.player.gender,
 		"age": state.player.age,
 		"generation": state.dynasty.generation,
 		"city": city,
