@@ -66,6 +66,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	show_main_menu()
+	if OS.is_debug_build():
+		_log_startup_time.call_deferred()
 
 
 func _notification(what: int) -> void:
@@ -171,6 +173,12 @@ func _on_milestones_earned(earned: Array[Dictionary]) -> void:
 		])
 	_life.show_toast("\n".join(lines))
 	Haptics.milestone()
+
+
+# Debug builds: how long the engine took to show the first menu frame (for low-end checks).
+func _log_startup_time() -> void:
+	await RenderingServer.frame_post_draw
+	print("startup: first menu frame at %d ms" % Time.get_ticks_msec())
 
 
 func _on_save_failed() -> void:
