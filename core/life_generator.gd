@@ -43,7 +43,9 @@ func load_countries(path: String) -> void:
 ## options may override "first_name", "last_name" and "gender" (custom life); a blank name or
 ## an unknown gender is picked at random. "country" and "city" are used only with the
 ## "choose_country" / "choose_city" bonuses (Origins skills); otherwise, or when unknown, they
-## are picked at random.
+## are picked at random. "stork_place" [country, city] is a random pick made earlier (see
+## pick_birthplace) so a custom life's rolled name fits where it is born; used when the
+## player can't choose the country.
 func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameState:
 	var state := GameState.new_life(seed_value, birth_year)
 	var rng := state.rng
@@ -53,6 +55,10 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	var country_id := String(options.get("country", "")) \
 			if Bonuses.flag(bonuses, "choose_country") else ""
 	var city_id := String(options.get("city", "")) if Bonuses.flag(bonuses, "choose_city") else ""
+	var stork: Array = options.get("stork_place", [])
+	if country_id.is_empty() and stork.size() == 2:
+		country_id = String(stork[0])
+		city_id = String(stork[1])
 	_place_birth(state, country_id, city_id)
 	var region := Countries.region(state, state.country)
 	var gender := String(options.get("gender", ""))
@@ -156,8 +162,8 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 	return s
 
 
-## A random {"first", "last"} name from the country's name pool (default pool for "" or an
-## unknown country). An unknown gender gets a random one.
+## A random {"first", "last", "gender"} name from the country's name pool (default pool for ""
+## or an unknown country). An unknown gender gets a random one, returned in "gender".
 func random_name(rng: LifeRng, country_id: String, gender: String) -> Dictionary:
 	var region := ""
 	if countries != null:
@@ -167,6 +173,7 @@ func random_name(rng: LifeRng, country_id: String, gender: String) -> Dictionary
 	return {
 		"first": people.random_first_name(rng, gender, region),
 		"last": people.random_last_name(rng, region),
+		"gender": gender,
 	}
 
 
@@ -179,6 +186,14 @@ static func clean_name(text: String) -> String:
 ## A custom birth year kept between MIN_BIRTH_YEAR and current_year.
 static func clamp_birth_year(year: int, current_year: int) -> int:
 	return clampi(year, MIN_BIRTH_YEAR, current_year)
+
+
+## A random [country, city] the way a life with no chosen place gets one, or [] without
+## country data.
+func pick_birthplace(rng: LifeRng) -> Array:
+	if countries == null or countries.defs.is_empty():
+		return []
+	return countries.pick_birth(rng)
 
 
 func _place_birth(state: GameState, country_id: String, city_id: String) -> void:

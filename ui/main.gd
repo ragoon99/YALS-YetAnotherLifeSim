@@ -219,12 +219,22 @@ func _show_custom_life(country_id: String, city_id: String) -> void:
 			place = "%s, %s" % [countries.city_name(country_id, city_id), place]
 	form.setup({"country": country_id, "name": place}, can_choose,
 			LifeGenerator.MIN_BIRTH_YEAR, GameManager.current_year())
+	# Without a chosen place the stork picks now (still unseen), so rolled names fit it.
+	var stork: Array = GameManager.stork_place() if country_id.is_empty() else []
+	var name_country: String = String(stork[0]) if not stork.is_empty() else country_id
+	# With gender left on Random, a rolled first name keeps the gender it was rolled for.
+	var rolled := {}
 	form.name_roll_requested.connect(func(gender: String) -> void:
-		var rolled := GameManager.random_name(country_id, gender)
+		rolled.assign(GameManager.random_name(name_country, gender))  # in place: lambdas copy locals
 		form.fill_name(String(rolled["first"]), String(rolled["last"])))
 	form.start_requested.connect(func(options: Dictionary) -> void:
 		options["country"] = country_id
 		options["city"] = city_id
+		if not stork.is_empty():
+			options["stork_place"] = stork
+		if String(options.get("gender", "")).is_empty() and not rolled.is_empty() \
+				and String(options.get("first_name", "")) == String(rolled["first"]):
+			options["gender"] = rolled["gender"]
 		_begin_life(options))
 	if can_choose:
 		form.back_requested.connect(_show_origin_picker.bind(true, country_id))

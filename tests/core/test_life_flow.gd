@@ -33,6 +33,20 @@ func test_generator_options_override() -> void:
 	assert_eq(s.player.gender, "male")
 
 
+func test_stork_place_is_kept_without_origins() -> void:
+	var g := LifeGenerator.new()
+	g.load_data("res://data/names.json", "res://data/traits.json")
+	g.load_countries("res://data/countries.json")
+	var place := g.pick_birthplace(LifeRng.new(5))
+	assert_eq(place.size(), 2)
+	var s := g.create(3, 1990, {"stork_place": ["jp", ""]})
+	assert_eq(s.country, "jp", "a stork pick made before the form is kept")
+	assert_ne(s.city, "", "an unknown city is picked inside the country")
+	var named := g.random_name(LifeRng.new(1), "jp", "female")
+	var jp_last: Array = DataLoader.load_dict("res://data/names.json")["regions"]["japanese"]["last"]
+	assert_has(jp_last, named["last"], "rolled names come from the stork's country")
+
+
 func test_custom_life_options_are_cleaned() -> void:
 	var s := generator.create(2, 1990, {
 		"first_name": "  Ada   May ", "last_name": "Lovelace", "gender": "female",

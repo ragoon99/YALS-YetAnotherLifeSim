@@ -845,6 +845,27 @@ func test_custom_life_rolls_a_name_and_goes_back_to_menu() -> void:
 	assert_is(_screen(main), MainMenu)
 
 
+func test_rolled_name_fits_the_storks_country() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_press(_screen(main), "CustomLifeButton")
+	var form := _screen(main) as CustomLife
+	_press(form, "RollButton")
+	var first := (form.get_node("%FirstName") as LineEdit).text
+	var last := (form.get_node("%LastName") as LineEdit).text
+	_press(form, "StartButton")
+	var state := GameManager.session.state
+	var region_names: Dictionary = DataLoader.load_dict("res://data/names.json")["regions"]
+	var reg := Countries.region(state, state.country)
+	if region_names.has(reg):
+		var firsts: Array = ((region_names[reg] as Dictionary)["first"] as Dictionary)[state.player.gender]
+		assert_has(firsts, first, "gender Random keeps the rolled name's gender")
+	var region := Countries.region(state, state.country)
+	var names := DataLoader.load_dict("res://data/names.json")
+	var regions: Dictionary = names["regions"]
+	var pool: Array = (regions[region] as Dictionary)["last"] if regions.has(region) else names["last"]
+	assert_has(pool, last, "%s born in %s" % [last, state.country])
+
+
 func test_custom_life_with_origins_picks_place_first() -> void:
 	ProfileManager.profile.unlocked.assign(["origins_passport", "origins_hometown"])
 	var main: Control = add_child_autofree(MAIN.instantiate())

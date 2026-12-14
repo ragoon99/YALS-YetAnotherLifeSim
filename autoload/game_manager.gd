@@ -86,6 +86,11 @@ func current_year() -> int:
 	return Time.get_date_dict_from_system()["year"] as int
 
 
+## The stork's random [country, city] for a custom life, picked before the name is rolled.
+func stork_place() -> Array:
+	return _generator.pick_birthplace(LifeRng.new(randi()))
+
+
 ## A random {"first", "last"} name for a custom life born in country_id ("" = any).
 func random_name(country_id: String, gender: String) -> Dictionary:
 	return _generator.random_name(LifeRng.new(randi()), country_id, gender)
