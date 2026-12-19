@@ -533,6 +533,8 @@ func _visitor_svg(person: LifeCharacter, upset := false) -> String:
 	var svg := '<ellipse cx="243" cy="113" rx="17" ry="3" fill="#000000" opacity="0.1"/><path d="M227 112c0-17 7-25 16-25s16 8 16 25z" fill="%s"/>' % look["coat"]
 	if look["style"] == "long":
 		svg += '<path d="M232 76c0-10 5-15 11-15s11 5 11 15v10c-2 1-4 0-5-1h-12c-1 1-3 2-5 1z" fill="%s"/>' % look["hair"]
+	elif look["style"] == "pigtails":
+		svg += '<path d="M234 72c-6 1-8 6-7 11 4-1 6-4 7-8z M252 72c6 1 8 6 7 11-4-1-6-4-7-8z" fill="%s"/>' % look["hair"]
 	elif look["style"] == "bun":
 		svg += '<circle cx="243" cy="61" r="4" fill="%s"/>' % look["hair"]
 	svg += '<rect x="239" y="80" width="8" height="9" rx="3" fill="#D9A27F"/><ellipse cx="243" cy="74" rx="8.5" ry="9.5" fill="#E2AE8A"/><path d="M234 72c1-8 6-11 10-11s8 3 8 9c-4-3-11-3-18 2z" fill="%s"/>' % look["hair"]
