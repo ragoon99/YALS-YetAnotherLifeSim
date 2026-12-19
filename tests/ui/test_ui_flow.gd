@@ -255,10 +255,42 @@ func test_people_page_lists_family() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	var rows := 0
+	life.show_tab(1, false)
 	for child in life.get_node("%PeoplePage").get_node("%List").get_children():
 		if child is HBoxContainer:
 			rows += 1
 	assert_eq(rows, GameManager.session.state.relations.size())
+
+
+func test_menu_icons_survive_a_look_change_in_settings() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	main.call("show_main_menu")
+	var menu := _screen(main) as MainMenu
+	menu.show_settings()
+	await wait_process_frames(3)
+	menu.hide_settings()
+	await wait_process_frames(3)
+	for path: String in ["%NewLifeButton", "%CustomLifeButton"]:
+		var icon := menu.get_node(path).get_node_or_null("LeadIcon") as TextureRect
+		assert_true(icon != null and icon.visible, path)
+
+
+func test_hidden_tabs_fill_when_opened_and_stay_current() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	var list := life.get_node("%PeoplePage").get_node("%List")
+	life.show_tab(1, false)
+	assert_false(_texts(list).contains("Zed"))
+	life.show_tab(0, false)
+	state.living(["mother"])[0].person.first_name = "Zed"
+	life.show_state(state)
+	assert_false(_texts(list).contains("Zed"), "a hidden page isn't rebuilt")
+	life.show_tab(1, false)
+	assert_string_contains(_texts(list), "Zed")
+	state.living(["mother"])[0].person.first_name = "Yan"
+	life.show_state(state)
+	assert_string_contains(_texts(list), "Yan", "the open page is")
 
 
 func test_people_page_folds_sections_and_sorts_memory() -> void:
@@ -274,6 +306,7 @@ func test_people_page_folds_sections_and_sorts_memory() -> void:
 		r.died_at = died_at
 		r.person.first_name = "Dead%d" % died_at
 	life.show_state(state)
+	life.show_tab(1, false)
 	var page := life.get_node("%PeoplePage") as PeoplePage
 	var memory := _people_section(page, "In memory")
 	assert_eq(memory.size(), 6, "five people and Show 2 more")
@@ -405,6 +438,12 @@ func test_page_turns_only_with_motion() -> void:
 	Settings.reduce_motion = false
 	life.show_turned(6, [] as Array[Dictionary])
 	assert_eq(turns.call(), 1)
+	life.show_turned(7, [] as Array[Dictionary])
+	await wait_process_frames(1)
+	assert_eq(turns.call(), 1, "a faster year replaces the page still turning")
+	var turn := life.get_children().filter(func(n: Node) -> bool: return n is PageTurn)[0] as Node
+	assert_lt(turn.get_index(), (life.get_node("%EventModal") as Node).get_index(),
+			"an outcome opened meanwhile stays on top")
 	Settings.reduce_motion = calm
 
 
@@ -579,6 +618,7 @@ func test_work_find_job_logs_result() -> void:
 	state.player.age = 25
 	state.education.stage = ""
 	_refresh_work(life)
+	life.show_tab(2, false)
 	assert_has(_work_button_labels(life), "Find a job")
 	var log_size := state.life_log.size()
 	life.work_action_selected.emit("find_job")
@@ -768,6 +808,7 @@ func test_money_buy_home_logs_result() -> void:
 	state.player.age = 30
 	state.player.money = 2_000_000
 	_refresh_money(life)
+	life.show_tab(3, false)
 	var labels := _money_button_labels(life)
 	assert_has(labels, "Rent a place")
 	assert_has(labels, "Buy a home")
@@ -814,6 +855,23 @@ func test_obituary_shows_net_worth_and_heirs() -> void:
 	var text := _texts(obituary)
 	assert_string_contains(text, TextFormat.money_short(250_000) + "\nNet worth")
 	assert_string_contains(text, "Heirs")
+
+
+func test_obituary_never_cuts_the_net_worth() -> void:
+	GameManager.new_life(13)
+	var summary := GameManager.summary()
+	summary["net_worth"] = -14_773
+	var symbol := TextFormat.currency_symbol
+	TextFormat.currency_symbol = "COL$"
+	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
+	obituary.show_summary(summary)
+	TextFormat.currency_symbol = symbol
+	await wait_process_frames(2)
+	var stats := obituary.get_node("%Stats") as Control
+	for label: Label in stats.find_children("*", "Label", true, false):
+		assert_gte(label.size.x, label.get_theme_font("font").get_string_size(label.text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x, label.text)
+	assert_lte(stats.get_global_rect().end.x, obituary.get_viewport_rect().end.x)
 
 
 func test_obituary_phrases_negative_bank_as_debt() -> void:
@@ -1096,6 +1154,7 @@ func test_court_case_then_prison_actions() -> void:
 	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "In prison")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # Continue
 	assert_false(_modal(life).visible)
+	life.show_tab(4, false)
 	var activities: Array[String] = []
 	for child in life.get_node("%ActivitiesPage").get_node("%List").find_children("*", "Button",
 			true, false):

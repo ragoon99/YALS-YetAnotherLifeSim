@@ -146,6 +146,7 @@ func show_settings() -> void:
 func hide_settings() -> void:
 	_settings.hide()
 	_cover.show()
+	_fit_new_life_row.call_deferred()
 
 
 ## Closes the question on screen; false when there is none.
@@ -172,8 +173,8 @@ func _on_new_life(custom: bool) -> void:
 
 # Larger text can make Random life and Custom life too wide to share a row: drop their icons.
 func _fit_new_life_row() -> void:
-	if not is_inside_tree():
-		return  # replaced before the deferred call ran
+	if not is_inside_tree() or not _cover.visible:
+		return  # replaced before the deferred call ran, or no width behind Settings
 	var buttons: Array[Button] = [_new_life, %CustomLifeButton as Button]
 	var icons: Array[Texture2D] = [DICE_ICON, PENCIL_ICON]
 	for i in buttons.size():

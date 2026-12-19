@@ -90,6 +90,8 @@ var _swipe_start := Vector2.INF
 var _swiping := false
 var _swipe_tween: Tween
 var _nudge: Tween
+var _page_turn: PageTurn
+var _unfilled: Dictionary[Control, Callable] = {}  # hidden pages and what fills them
 
 @onready var _name: Label = %NameLabel
 @onready var _age: Label = %AgeLabel
@@ -219,6 +221,10 @@ func show_toast(text: String) -> void:
 
 
 func show_tab(index: int, animate := true) -> void:
+	var fill: Callable = _unfilled.get(_pages[index], Callable())
+	_unfilled.erase(_pages[index])
+	if fill.is_valid():
+		fill.call()
 	if animate and index != _tab and is_inside_tree() and not Settings.reduce_motion:
 		_slide_in(_pages[index], 1 if index > _tab else -1)
 	_tab = index
@@ -316,9 +322,10 @@ func show_state(state: GameState) -> void:
 	_show_log_rows()
 	_show_room(_tab)
 	_card.decorate({"child": "tape", "midlife": "ribbon"}.get(Palette.skin, ""))
-	_people.show_people(state)
+	_fill_page(_people, _people.show_people.bind(state))
 	_fit_name()
-	_activities.show_activities(Activities.available(state))
+	_fill_page(_activities, func() -> void:
+		_activities.show_activities(Activities.available(state)))
 
 
 ## "Senior Developer · Married to Pavel · 1 cat" under the name.
@@ -394,12 +401,12 @@ func close_recap() -> void:
 
 ## Work data comes from the session (it needs the careers catalog), so main.gd passes it down.
 func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
-	_work.show_work(summary, actions)
+	_fill_page(_work, _work.show_work.bind(summary, actions))
 
 
 ## Money data also comes from the session (it needs the assets catalog).
 func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
-	_money.show_money(summary, actions)
+	_fill_page(_money, _money.show_money.bind(summary, actions))
 
 
 ## A prompt with options in the popup. hints: see EventModal.show_event.
@@ -455,8 +462,21 @@ func _move_arrow(at: float) -> void:
 func _turn_page(age: int) -> void:
 	var mine := get_global_transform().affine_inverse()
 	var button := _age_up.get_global_rect()
-	add_child(PageTurn.new(age, mine * _page_area.get_global_rect(),
-			mine * Vector2(button.get_center().x, button.position.y)))
+	if is_instance_valid(_page_turn):
+		_page_turn.queue_free()  # the next year came before the last page landed
+	_page_turn = PageTurn.new(age, mine * _page_area.get_global_rect(),
+			mine * Vector2(button.get_center().x, button.position.y))
+	add_child(_page_turn)
+	move_child(_page_turn, _toast.get_index())  # under the toast and the popup
+
+
+# Hidden pages wait until they're opened: rebuilding all of them made every year stutter.
+func _fill_page(page: Control, fill: Callable) -> void:
+	if page.visible:
+		_unfilled.erase(page)
+		fill.call()
+	else:
+		_unfilled[page] = fill
 
 
 # The place, or the prison status or season in its stead.

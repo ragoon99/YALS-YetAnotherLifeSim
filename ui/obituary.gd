@@ -118,7 +118,6 @@ func _add_stat(value: String, caption: String, color := Palette.ink) -> void:
 	var number := UiKit.label(value, &"StatValue")
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	number.add_theme_color_override("font_color", color)
-	number.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	box.add_child(number)
 	var label := UiKit.label(caption, &"Tiny")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
