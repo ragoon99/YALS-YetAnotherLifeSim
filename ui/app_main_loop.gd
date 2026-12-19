@@ -26,3 +26,4 @@ func _configure(options: Object) -> void:
 	options.set("release", "yals@{app_version}")
 	options.set("traces_sample_rate", DEBUG_TRACES if OS.is_debug_build() else RELEASE_TRACES)
 	options.set("attach_scene_tree", true)
+	options.set("attach_log", false)  # file logging is off, so there is none

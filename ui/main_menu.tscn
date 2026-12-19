@@ -293,6 +293,7 @@ layout_mode = 2
 size_flags_vertical = 4
 accessibility_name = "Language"
 theme_type_variation = &"FieldButton"
+alignment = 2
 
 [node name="LanguageRule" type="HSeparator" parent="Settings/SettingsVBox/Scroll/List/Rows"]
 layout_mode = 2
