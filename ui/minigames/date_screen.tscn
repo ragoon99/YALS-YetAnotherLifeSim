@@ -8,7 +8,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"WhiteScreen"
+theme_type_variation = &"Screen"
 script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
@@ -27,21 +27,9 @@ layout_mode = 2
 theme_override_constants/separation = 18
 
 [node name="Who" type="HBoxContainer" parent="VBox/Header/HeaderVBox"]
-layout_mode = 2
-theme_override_constants/separation = 15
-
-[node name="Avatar" type="PanelContainer" parent="VBox/Header/HeaderVBox/Who"]
-custom_minimum_size = Vector2(74, 74)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"AvatarLove"
-
-[node name="Initials" type="Label" parent="VBox/Header/HeaderVBox/Who/Avatar"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TileLabelLove"
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_constants/separation = 15
 
 [node name="Names" type="VBoxContainer" parent="VBox/Header/HeaderVBox/Who"]
 layout_mode = 2
@@ -85,8 +73,11 @@ show_percentage = false
 unique_name_in_owner = true
 custom_minimum_size = Vector2(63, 0)
 layout_mode = 2
-theme_type_variation = &"StatLabelLove"
+theme_type_variation = &"StatLabel"
 horizontal_alignment = 2
+
+[node name="Rule" type="HSeparator" parent="VBox"]
+layout_mode = 2
 
 [node name="ChatScroll" type="ScrollContainer" parent="VBox"]
 unique_name_in_owner = true

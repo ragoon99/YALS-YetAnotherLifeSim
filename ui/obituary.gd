@@ -52,7 +52,7 @@ func show_summary(summary: Dictionary) -> void:
 	_sub.text = " · ".join(sub)
 	_details.text = _paragraph(summary)
 	UiKit.clear(_stats)
-	_add_stat(str(summary["score"]), TextFormat.line("Life score"), Palette.GOLD)
+	_add_stat(str(summary["score"]), TextFormat.line("Life score"), Palette.gold_text)
 	_add_stat(TextFormat.money_short(summary["net_worth"]), TextFormat.line("Net worth"))
 	_add_stat(str(summary.get("happiness", 0)), TextFormat.line("Happiness"))
 	_show_milestones(summary)
@@ -101,25 +101,25 @@ func _show_milestones(summary: Dictionary) -> void:
 		var tier := String(m.get("tier", "bronze"))
 		row.add_child(PrestigeScreen.tier_badge(TextFormat.line(String(
 				PrestigeView.TIER_NAMES.get(tier, tier.capitalize())))))
-		var name := UiKit.label(m["name"], &"LabelOnDark", true)
+		var name := UiKit.label(m["name"], &"RowTitle", true)
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name)
-		row.add_child(UiKit.label("+%d" % int(m["reward"]), &"SmallOnDark"))
+		row.add_child(UiKit.label("+%d" % int(m["reward"]), &"GoldChip"))
+		_milestone_rows.add_child(HSeparator.new())
 		_milestone_rows.add_child(row)
 
 
-func _add_stat(value: String, caption: String, color := Palette.ON_DARK) -> void:
+func _add_stat(value: String, caption: String, color := Palette.ink) -> void:
 	var tile := PanelContainer.new()
 	tile.mouse_filter = Control.MOUSE_FILTER_PASS  # let drags reach the scroll
-	tile.theme_type_variation = &"StatTile"
+	tile.theme_type_variation = &"Screen"
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var box := UiKit.vbox(0)
-	var number := UiKit.label(value, &"StatValueOnDark")
+	var number := UiKit.label(value, &"StatValue")
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	number.add_theme_color_override("font_color", color)
-	number.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	box.add_child(number)
-	var label := UiKit.label(caption, &"TinyOnDark")
+	var label := UiKit.label(caption, &"Tiny")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(label)
 	tile.add_child(box)
@@ -129,8 +129,8 @@ func _add_stat(value: String, caption: String, color := Palette.ON_DARK) -> void
 static func _chip(text: String) -> PanelContainer:
 	var chip := PanelContainer.new()
 	chip.mouse_filter = Control.MOUSE_FILTER_PASS  # let drags reach the scroll
-	chip.theme_type_variation = &"PillOnDark"
-	chip.add_child(UiKit.label(text, &"ChipLabelOnDark"))
+	chip.theme_type_variation = &"Pill"
+	chip.add_child(UiKit.label(text, &"ChipLabel"))
 	return chip
 
 
@@ -140,41 +140,31 @@ static func _estate_row(heir: Dictionary) -> HBoxContainer:
 	var kind: String = heir["kind"]
 	var who: String = heir["name"] if kind == "state" else TextFormat.line("%s (%s)") % [
 		heir["name"], TextFormat.line(kind.capitalize())]
-	var name := UiKit.label(who, &"LabelOnDark", true)
+	var name := UiKit.label(who, &"Body", true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name)
-	row.add_child(UiKit.label(TextFormat.money(heir["amount"]), &"SmallOnDark"))
+	row.add_child(UiKit.label(TextFormat.money(heir["amount"]), &"Small"))
 	return row
 
 
-# White card: initials, "Play as Robin, 30" and what they inherit, then a chevron.
+# Accent button: portrait, "Play as Robin, 30" and what they inherit, then a chevron.
 func _heir_card(heir: Dictionary) -> Button:
 	var button := Button.new()
 	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
 	var title := TextFormat.line("Play as %s, %d") % [heir["name"], heir["age"]]
 	button.accessibility_name = title
 	button.pressed.connect(heir_chosen.emit.bind(heir["id"]))
-	var content := UiKit.card_button(button, &"ContinueCard", 64, 14, 12)
-	content.add_child(UiKit.tile(UiKit.initials(String(heir.get("full_name", heir["name"]))), 40,
-			&"AvatarSmall", &"AvatarLabel"))
+	var content := UiKit.card_button(button, &"HeirButton", 60, 14, 8)
+	content.add_child(Portrait.rect(heir["person"] as LifeCharacter, 38))
 	var text := UiKit.vbox(2)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var name := UiKit.label(title, &"Strong")
-	name.add_theme_font_size_override("font_size", Palette.px(15))
-	text.add_child(name)
+	text.add_child(UiKit.label(title, &"HeirName"))
 	var inherits := int(heir.get("inherits", 0))
 	text.add_child(UiKit.label(TextFormat.line("Inherits %s") % TextFormat.money(inherits)
-			if inherits > 0 else TextFormat.line("Inherits nothing but the name"), &"Small"))
+			if inherits > 0 else TextFormat.line("Inherits nothing but the name"), &"OnAccent"))
 	content.add_child(text)
-	var chevron := TextureRect.new()
-	chevron.texture = Icons.named("chevron")
-	chevron.modulate = Palette.primary
-	chevron.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	chevron.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	chevron.custom_minimum_size = Vector2.ONE * Palette.px(18)
-	chevron.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(chevron)
+	content.add_child(Icons.line_rect("chevron", 18, Palette.on_accent))
 	return button
 
 

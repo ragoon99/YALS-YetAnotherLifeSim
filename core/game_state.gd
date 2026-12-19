@@ -4,15 +4,19 @@ extends RefCounted
 
 const SAVE_VERSION := 13
 const RECENT_PEOPLE_SIZE := 3
+const UNKNOWN_YEAR := -1
 ## Oldest log lines are dropped past this many, so saves and the feed stay small.
 const MAX_LOG_ENTRIES := 1500
 
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
 var rng: LifeRng = LifeRng.new()
-var life_log: Array[Dictionary] = []  # {"age": int, "text": String, "kind"?: "news"}
+var life_log: Array[Dictionary] = []  # {"age": int, "text": String, "kind"?: "news"|"milestone"}
 ## Lines dropped from the front of life_log so far: the feed counts lines across drops.
 var log_dropped: int = 0
+## Sum of the basic stats at the start of each year (index = age), UNKNOWN_YEAR for years lived
+## before this was kept. The difference between two years tells a good year from a hard one.
+var year_marks: Array[int] = []
 ## Cap on life_log (0 = none, for the balance simulation, which reads whole lives).
 var log_limit: int = MAX_LOG_ENTRIES
 var seen_events: Dictionary = {}  # event id -> times seen
@@ -109,7 +113,24 @@ func launched(def: Dictionary) -> bool:
 	return year >= int(def.get("from_year", 0))
 
 
-## kind "" is a line about my life; "news" is a world headline (styled apart in the feed).
+## Remembers the stats the current year starts with (once per year).
+func mark_year() -> void:
+	while year_marks.size() < player.age:
+		year_marks.append(UNKNOWN_YEAR)
+	if year_marks.size() == player.age:
+		year_marks.append(_stat_sum())
+
+
+## How much the basic stats changed during the year lived at age; 0 when not known.
+func year_score(age: int) -> int:
+	if age < 0 or age >= year_marks.size() or year_marks[age] == UNKNOWN_YEAR:
+		return 0
+	var end := year_marks[age + 1] if age + 1 < year_marks.size() else _stat_sum()
+	return end - year_marks[age]
+
+
+## kind "" is a line about my life; "news" is a world headline and "milestone" an award (both
+## styled apart in the log).
 func log_entry(text: String, kind: String = "") -> void:
 	var entry := {"age": player.age, "text": text}
 	if not kind.is_empty():
@@ -182,6 +203,7 @@ func to_dict() -> Dictionary:
 		"rng": rng.to_dict(),
 		"life_log": life_log.duplicate(true),
 		"log_dropped": log_dropped,
+		"year_marks": year_marks.duplicate(),
 		"seen_events": seen_events.duplicate(),
 		"event_last_age": event_last_age.duplicate(),
 		"pending_events": pending_events.duplicate(true),
@@ -229,6 +251,10 @@ static func from_dict(d: Dictionary) -> GameState:
 			entry["kind"] = String(e["kind"])
 		s.life_log.append(entry)
 	s.log_dropped = int(d.get("log_dropped", 0))
+	# Added without a save version bump: older saves start at the current year.
+	var saved_marks: Array = d.get("year_marks", [])
+	for mark: Variant in saved_marks:
+		s.year_marks.append(int(mark))
 	var extra := s.life_log.size() - MAX_LOG_ENTRIES
 	if extra > 0:  # saved before the cap
 		s.life_log = s.life_log.slice(extra)
@@ -292,3 +318,10 @@ static func from_dict(d: Dictionary) -> GameState:
 	for r: Variant in saved_ribbons:
 		s.ribbons.append(String(r))
 	return s
+
+
+func _stat_sum() -> int:
+	var sum := 0
+	for key in LifeConst.BASIC_STATS:
+		sum += Attributes.value_of(player, key)
+	return sum

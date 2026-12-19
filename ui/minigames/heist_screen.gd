@@ -2,14 +2,14 @@ class_name HeistScreen
 extends PanelContainer
 ## Plans a heist from Minigames.setup() (kind "heist"): one option per numbered step, with
 ## the odds card updating as you pick. Emits finished({"picks": {step: option}}) or
-## finished({"cancel": true}) from the back chevron.
+## finished({"cancel": true}) from the close button.
 
 signal finished(result: Dictionary)
 
-const OPTION_MIN_HEIGHT := 56
+const OPTION_MIN_HEIGHT := 46
+const RADIO := 20
 const ODDS_GOOD := 0.6
 const ODDS_FAIR := 0.4
-const ODDS_COLORS := [Color("#93BBA0"), Color("#E8CB98"), Color("#C98470")]
 
 var _plan: Dictionary = {}
 var _picks: Dictionary = {}
@@ -34,6 +34,7 @@ func _ready() -> void:
 func setup(data: Dictionary) -> void:
 	_plan = data
 	_picks.clear()
+	_title.uppercase = true
 	_title.text = TextFormat.line("Target · %s") % data.get("title", "")
 	UiKit.clear(_steps)
 	var steps: Array = data["steps"]
@@ -50,7 +51,7 @@ func choose(step_id: String, option_id: String) -> void:
 
 func _step_section(number: int, s: Dictionary) -> VBoxContainer:
 	var section := UiKit.vbox(8)
-	section.add_child(UiKit.section("%d · %s" % [number, s["name"]], true))
+	section.add_child(UiKit.section("%d · %s" % [number, s["name"]]))
 	var group := ButtonGroup.new()
 	var options: Array = s["options"]
 	for o: Dictionary in options:
@@ -58,7 +59,7 @@ func _step_section(number: int, s: Dictionary) -> VBoxContainer:
 	return section
 
 
-# Row button: name (and price) over the option's line; sage when picked.
+# Open row: a radio mark, name over the option's line, price.
 func _option(s: Dictionary, o: Dictionary, group: ButtonGroup) -> Button:
 	var button := Button.new()
 	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
@@ -66,21 +67,23 @@ func _option(s: Dictionary, o: Dictionary, group: ButtonGroup) -> Button:
 	button.toggle_mode = true
 	button.button_group = group
 	button.accessibility_name = String(o["name"])
-	var content := UiKit.card_button(button, &"OptionDark", OPTION_MIN_HEIGHT, 12, 8)
-	var text := UiKit.vbox(2)
+	var content := UiKit.card_button(button, &"OptionRow", OPTION_MIN_HEIGHT, 0, 5)
+	content.add_theme_constant_override("separation", Palette.px(12))
+	content.add_child(RadioMark.new(button))
+	var text := UiKit.vbox(1)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	text.add_child(UiKit.label(o["name"], &"RowTitleOnDark", true))
+	text.add_child(UiKit.label(o["name"], &"RowTitle", true))
 	if not String(o["text"]).is_empty():
-		text.add_child(UiKit.label(o["text"], &"SmallOnDark", true))
+		text.add_child(UiKit.label(o["text"], &"Small", true))
 	content.add_child(text)
 	var cost := int(o["cost"])
 	if cost > 0:
-		var price := UiKit.label(TextFormat.money(cost), &"StatLabelOnDark")
-		price.add_theme_color_override("font_color", Palette.DARK_MUTED)
+		var price := UiKit.label(TextFormat.money(cost), &"StatLabel")
+		price.add_theme_color_override("font_color", Palette.muted)
 		price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		content.add_child(price)
-	UiKit.fit_height(button, content, OPTION_MIN_HEIGHT, 8)
+	UiKit.fit_height(button, content, OPTION_MIN_HEIGHT, 5)
 	button.accessibility_name = o["name"]
 	button.pressed.connect(choose.bind(String(s["id"]), String(o["id"])))
 	return button
@@ -92,8 +95,8 @@ func _update() -> void:
 	_take.text = "%s–%s" % [TextFormat.money(payout[0]), TextFormat.money(payout[1])]
 	var success := float(s["success"])
 	_odds.text = "%d%%" % roundi(success * 100)
-	var color: Color = ODDS_COLORS[0] if success >= ODDS_GOOD \
-			else ODDS_COLORS[1] if success >= ODDS_FAIR else ODDS_COLORS[2]
+	var color: Color = Palette.positive if success >= ODDS_GOOD \
+			else Palette.warning if success >= ODDS_FAIR else Palette.negative
 	_odds.add_theme_color_override("font_color", color)
 	_odds_bar.value = success * 100
 	var fill := StyleBoxFlat.new()
@@ -112,3 +115,24 @@ func _update() -> void:
 	_pull.text = TextFormat.line("Pull it off") if not _pull.disabled \
 			else TextFormat.line("Pick every step first") if not s["complete"] \
 			else TextFormat.line("Can't afford this plan")
+
+
+class RadioMark:
+	extends Control
+
+	var _button: Button
+
+
+	func _init(button: Button) -> void:
+		_button = button
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2.ONE * Palette.px(RADIO)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.toggled.connect(queue_redraw.unbind(1))
+
+
+	func _draw() -> void:
+		var on := _button.button_pressed
+		var width := float(Palette.px(6 if on else 2))
+		draw_arc(size / 2.0, (size.x - width) / 2.0, 0.0, TAU, 40,
+				Palette.primary if on else Palette.muted, width, true)

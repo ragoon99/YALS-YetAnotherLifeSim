@@ -1,178 +1,147 @@
 class_name Palette
 extends RefCounted
-## "Calm hearth" colours from the design canvas, in a light and a dark set. use() picks one;
-## tools/build_theme.gd turns each into a theme (ui/theme.tres, ui/theme_dark.tres) and
-## scripts read the current set for the few colours a theme can't express (stat bars, feed).
-## The DARK_* constants belong to screens that are dark in both modes (prison, obituary, heist).
+## Journal colours from the design canvas. use() picks a paper skin (ui/skins.gd) in light or
+## dark; ui/journal_theme.gd turns the current colours into a theme, and scripts read them for
+## the few things a theme can't express (stat bars, room scene, icons).
 
 ## The design is drawn on a 390 px wide phone; the game viewport is 720 px wide.
 const SCALE := 720.0 / 390.0
 
 const LIGHT := {
-	"bg": "#F2EEE7",
-	"surface": "#FBF9F5",
-	"surface_alt": "#F7F1E8",
-	"button": "#EAE3D8",
-	"button_hover": "#E3DACD",
-	"track": "#EDE4D8",
-	"ink": "#3A3430",
-	"muted": "#75685E",
-	"body": "#524944",
-	"faint": "#A8998C",
-	"primary": "#52786A",
-	"primary_pressed": "#41625A",
-	"primary_tint": "#E4EDE7",
-	"menu_bg": "#52786A",
-	"accent": "#A2604A",
-	"accent_pressed": "#8C513E",
-	"gold_tint": "#E8CB98",
+	"on_accent": "#FFFFFF",
+	"gold": "#E2A33B",
+	"gold_tint": "#F6ECD9",
 	"gold_text": "#8A5A00",
-	"honey_tint": "#F6ECD9",
-	"honey_pressed": "#EDDDBE",
-	"honey_text": "#8A6528",
-	"danger": "#B06A58",
-	"danger_tint": "#F6D9CF",
-	"success_tint": "#DCEBDD",
-	"negative": "#A9473A",
-	"positive": "#4E7A5E",
-	"notch": "#DCCFC0",
-	"dim": "#3A34308C",
-	"dim_focus": "#2A2521B8",
-	"highlight": "#FBEBCB",
-	"health": "#79A88A",
-	"happiness": "#D2A962",
-	"smarts": "#7C9CBF",
-	"looks": "#C98E9E",
-	"attribute": "#B3A698",
-	"interest_track": "#F1E1E4",
-	"body_tint": "#E3EFE4",
-	"body_icon": "#4E7A5E",
-	"love_tint": "#F6E3E6",
-	"love_icon": "#94606C",
-	"crime_tint": "#F8E6D6",
-	"crime_icon": "#8A5A3E",
-	"fun_tint": "#E4EDE7",
-	"fun_icon": "#52786A",
-	"fame_tint": "#E3EAF2",
-	"fame_icon": "#50708F",
-	"male_tint": "#E3EAF2",
-	"male_icon": "#46647F",
-	"female_tint": "#F6E3E6",
-	"female_icon": "#8A5663",
+	"danger": "#C24A4A",
+	"danger_tint": "#F7E0E0",
+	"success_tint": "#E2F0E5",
+	"neutral_tint": "#EDEBE6",
+	"neutral_text": "#45423C",
+	"relation_tint": "#F3E6F8",
+	"relation_text": "#5B3F8F",
+	"negative": "#9A2F2F",
+	"positive": "#2C6B3C",
+	"warning": "#8A5208",
+	"stamp": "#B4493A",
+	"tone_good": "#5FA36F",
+	"tone_quiet": "#C8C2B6",
+	"tone_hard": "#D0705F",
+	"health": "#4E9A5F",
+	"health_track": "#E3EDE4",
+	"happiness": "#D88A22",
+	"happiness_track": "#F6EAD5",
+	"smarts": "#3F68C8",
+	"smarts_track": "#E2E8F5",
+	"looks": "#C9506A",
+	"looks_track": "#F5E2E6",
+	"male_tint": "#DCE4F6",
+	"male_icon": "#2D4F9E",
+	"female_tint": "#F6DDE3",
+	"female_icon": "#9C3450",
 }
 ## Every LIGHT key, for dark mode.
 const DARK := {
-	"bg": "#1C1916",
-	"surface": "#2A2521",
-	"surface_alt": "#332D28",
-	"button": "#3A332D",
-	"button_hover": "#443C35",
-	"track": "#3B342E",
-	"ink": "#F2EBE3",
-	"muted": "#B5A79A",
-	"body": "#DDD3C8",
-	"faint": "#85786D",
-	"primary": "#8DB8A6",
-	"primary_pressed": "#A6CCBC",
-	"primary_tint": "#2E3C36",
-	"menu_bg": "#22302A",
-	"accent": "#C27556",
-	"accent_pressed": "#D08A6C",
-	"gold_tint": "#4A3D22",
-	"gold_text": "#E8CB98",
-	"honey_tint": "#42372A",
-	"honey_pressed": "#4D4031",
-	"honey_text": "#E0B871",
-	"danger": "#D58C78",
-	"danger_tint": "#4A2C25",
-	"success_tint": "#2C3D31",
-	"negative": "#EE9A8A",
-	"positive": "#93C4A2",
-	"notch": "#5A5048",
-	"dim": "#0000009E",
-	"dim_focus": "#0000009E",
-	"highlight": "#4A3D22",
-	"health": "#86B897",
-	"happiness": "#DDB673",
-	"smarts": "#8FAED0",
-	"looks": "#D69FAE",
-	"attribute": "#8A7E73",
-	"interest_track": "#43303A",
-	"body_tint": "#2C3D31",
-	"body_icon": "#93C4A2",
-	"love_tint": "#43303A",
-	"love_icon": "#E0A3B2",
-	"crime_tint": "#42372A",
-	"crime_icon": "#E0B871",
-	"fun_tint": "#2E3C36",
-	"fun_icon": "#8DB8A6",
-	"fame_tint": "#2D3744",
-	"fame_icon": "#9DB8D6",
-	"male_tint": "#2D3744",
-	"male_icon": "#9DB8D6",
-	"female_tint": "#43303A",
-	"female_icon": "#E0A3B2",
+	"on_accent": "#FFFFFF",
+	"gold": "#E2A33B",
+	"gold_tint": "#3A2E1C",
+	"gold_text": "#F0C46A",
+	"danger": "#D9665F",
+	"danger_tint": "#432423",
+	"success_tint": "#1F3A27",
+	"neutral_tint": "#34312C",
+	"neutral_text": "#D9D3C8",
+	"relation_tint": "#352A48",
+	"relation_text": "#D7C4F4",
+	"negative": "#F29A92",
+	"positive": "#86CF96",
+	"warning": "#F0B866",
+	"stamp": "#F29A80",
+	"tone_good": "#5FA36F",
+	"tone_quiet": "#5A564F",
+	"tone_hard": "#C8665A",
+	"health": "#4E9A5F",
+	"health_track": "#22352A",
+	"happiness": "#D88A22",
+	"happiness_track": "#3A2E1C",
+	"smarts": "#3F68C8",
+	"smarts_track": "#212C45",
+	"looks": "#C9506A",
+	"looks_track": "#3A2229",
+	"male_tint": "#26324E",
+	"male_icon": "#9DB7F2",
+	"female_tint": "#44252E",
+	"female_icon": "#F0A0B8",
 }
-const GROUPS: Array[String] = ["body", "love", "crime", "fun", "fame", "male", "female"]
 
-const DARK_BG := Color("#3A3430")
-const DARK_SURFACE := Color("#47403B")
-const DARK_SURFACE_ALT := Color("#524944")
-const DARK_MUTED := Color("#CDBFB2")
-const DARK_FAINT := Color("#A8998C")
-## Text on dark screens and on the menu's sage, the same in both modes.
-const ON_DARK := Color("#FBF9F5")
-const GOLD := Color("#E8CB98")
-const SAGE_LIGHT := Color("#CFE3D6")
-const SAGE_PALE := Color("#E4EFE8")
-const SAGE_SOFT := Color("#A9C9B8")
-## The light mode sage and ink, for pieces on dark screens that keep them in both modes.
-const SAGE := Color("#52786A")
-const LIGHT_INK := Color("#3A3430")
 
 static var dark := false
+static var skin := Skins.DEFAULT
+## Paper pattern name (assets/paper).
+static var paper := ""
+## Paper.
 static var bg: Color
+## Cards, sheets and the tab bar.
 static var surface: Color
+## Choice buttons and fields.
 static var surface_alt: Color
+## Outline of choice buttons and fields.
+static var border: Color
+## Rules between rows and card outlines.
+static var line: Color
+## Soft fill behind small buttons (the accent's tint).
 static var button: Color
-static var button_hover: Color
-static var track: Color
 static var ink: Color
 static var muted: Color
-## Running text on sheets: softer than ink, stronger than muted.
-static var body: Color
-static var faint: Color
+## Button fill; text on it is on_accent.
 static var primary: Color
-static var primary_pressed: Color
+## Titles, links and controls on paper.
+static var accent_text: Color
 static var primary_tint: Color
-static var menu_bg: Color
-static var accent: Color
-static var accent_pressed: Color
+## Room scene walls, floor and window frame.
+static var wall: Color
+static var floor: Color
+static var frame: Color
+## Pressed accent button.
+static var primary_pressed: Color
+## Pressed or hovered soft fill.
+static var button_hover: Color
+## Softer than muted: hints, disabled text, locked items.
+static var faint: Color
+## Empty part of a plain bar.
+static var track: Color
+static var on_accent: Color
+static var gold: Color
 static var gold_tint: Color
 static var gold_text: Color
-static var honey_tint: Color
-static var honey_pressed: Color
-static var honey_text: Color
 static var danger: Color
 static var danger_tint: Color
 static var success_tint: Color
+static var neutral_tint: Color
+static var neutral_text: Color
+static var relation_tint: Color
+static var relation_text: Color
 static var negative: Color
 static var positive: Color
-static var notch: Color
-static var dim: Color
-## Darker dim behind events, so the feed does not compete with them.
-static var dim_focus: Color
-static var highlight: Color
+static var warning: Color
+static var stamp: Color
+static var tone_good: Color
+static var tone_quiet: Color
+static var tone_hard: Color
 static var health: Color
+static var health_track: Color
 static var happiness: Color
+static var happiness_track: Color
 static var smarts: Color
+static var smarts_track: Color
 static var looks: Color
-static var attribute: Color
-static var interest_track: Color
+static var looks_track: Color
+## Behind sheets.
+static var dim := Color("#0F111680")
 ## Fill colour per basic stat / need key. The theme has a "StatBar_<key>" ProgressBar
-## variation for each; anything else uses the plain ProgressBar (attribute).
+## variation for each; anything else uses the plain ProgressBar.
 static var stat_colors: Dictionary = {}
-## Activity group tints: group -> [background, icon colour].
+static var stat_tracks: Dictionary = {}
+## Gender tints: key -> [background, icon colour].
 static var tones: Dictionary = {}
 
 
@@ -180,47 +149,58 @@ static func _static_init() -> void:
 	use(false)
 
 
-## Switches every colour to the light or dark set.
-static func use(dark_mode: bool) -> void:
+## Switches every colour to a paper skin in light or dark.
+static func use(dark_mode: bool, skin_name := Skins.DEFAULT) -> void:
 	dark = dark_mode
+	skin = skin_name
+	var page: Dictionary = (Skins.DATA[skin_name] as Dictionary)["dark" if dark_mode else "light"]
+	paper = page["paper"]
+	bg = Color(String(page["bg"]))
+	surface = Color(String(page["card"]))
+	surface_alt = Color(String(page["choice"]))
+	border = Color(String(page["choice_line"]))
+	line = Color(String(page["line"]))
+	button = Color(String(page["tint"]))
+	ink = Color(String(page["text"]))
+	muted = Color(String(page["muted"]))
+	primary = Color(String(page["accent"]))
+	accent_text = Color(String(page["accent_text"]))
+	primary_tint = Color(String(page["tint"]))
+	wall = Color(String(page["wall"]))
+	floor = Color(String(page["floor"]))
+	frame = Color(String(page["frame"]))
+	primary_pressed = primary.darkened(0.16)
+	button_hover = button.lerp(border, 0.5)
+	faint = muted.lerp(bg, 0.28)
+	track = line
 	var colors: Dictionary = DARK if dark_mode else LIGHT
 	var c := func(key: String) -> Color: return Color(String(colors[key]))
-	bg = c.call("bg")
-	surface = c.call("surface")
-	surface_alt = c.call("surface_alt")
-	button = c.call("button")
-	button_hover = c.call("button_hover")
-	track = c.call("track")
-	ink = c.call("ink")
-	muted = c.call("muted")
-	body = c.call("body")
-	faint = c.call("faint")
-	primary = c.call("primary")
-	primary_pressed = c.call("primary_pressed")
-	primary_tint = c.call("primary_tint")
-	menu_bg = c.call("menu_bg")
-	accent = c.call("accent")
-	accent_pressed = c.call("accent_pressed")
+	on_accent = c.call("on_accent")
+	gold = c.call("gold")
 	gold_tint = c.call("gold_tint")
 	gold_text = c.call("gold_text")
-	honey_tint = c.call("honey_tint")
-	honey_pressed = c.call("honey_pressed")
-	honey_text = c.call("honey_text")
 	danger = c.call("danger")
 	danger_tint = c.call("danger_tint")
 	success_tint = c.call("success_tint")
+	neutral_tint = c.call("neutral_tint")
+	neutral_text = c.call("neutral_text")
+	relation_tint = c.call("relation_tint")
+	relation_text = c.call("relation_text")
 	negative = c.call("negative")
 	positive = c.call("positive")
-	notch = c.call("notch")
-	dim = c.call("dim")
-	dim_focus = c.call("dim_focus")
-	highlight = c.call("highlight")
+	warning = c.call("warning")
+	stamp = c.call("stamp")
+	tone_good = c.call("tone_good")
+	tone_quiet = c.call("tone_quiet")
+	tone_hard = c.call("tone_hard")
 	health = c.call("health")
+	health_track = c.call("health_track")
 	happiness = c.call("happiness")
+	happiness_track = c.call("happiness_track")
 	smarts = c.call("smarts")
+	smarts_track = c.call("smarts_track")
 	looks = c.call("looks")
-	attribute = c.call("attribute")
-	interest_track = c.call("interest_track")
+	looks_track = c.call("looks_track")
 	stat_colors = {
 		"health": health,
 		"happiness": happiness,
@@ -230,9 +210,18 @@ static func use(dark_mode: bool) -> void:
 		"hunger": danger,
 		"hygiene": smarts,
 	}
+	stat_tracks = {
+		"health": health_track,
+		"happiness": happiness_track,
+		"smarts": smarts_track,
+		"looks": looks_track,
+		"energy": happiness_track,
+		"hunger": looks_track,
+		"hygiene": smarts_track,
+	}
 	tones = {}
-	for group in GROUPS:
-		tones[group] = [c.call(group + "_tint"), c.call(group + "_icon")]
+	for gender: String in ["male", "female"]:
+		tones[gender] = [c.call(gender + "_tint"), c.call(gender + "_icon")]
 
 
 ## Design px to viewport px.

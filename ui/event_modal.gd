@@ -1,9 +1,8 @@
 class_name EventModal
 extends Control
-## Overlay sheet: an event with its choices then the outcome (with chips for what changed), a
-## person's actions, the hobbies sheet or the player's character sheet.
-## Sheets that may be closed show a notch and can be dragged down; important ones (events that
-## need an answer) have no notch and stay put.
+## Bottom sheet over the Life screen: a list of options, the outcome of a choice (with chips for
+## what changed), a person's actions, the hobbies sheet, the character sheet or the whole life
+## log. All of them can be dragged down, or closed by a tap outside.
 
 signal choice_selected(index: int)
 ## An action on the hobbies sheet, by option id ("hobby:practice:guitar").
@@ -12,16 +11,18 @@ signal dismissed
 ## A tap on the dim area around the sheet, or the sheet dragged down; main.gd closes it.
 signal outside_pressed
 
-const SLIDE_SECONDS := 0.2
-const CHIP_STYLES := {
-	"positive": [&"ChipPositive", &"ChipPositiveText"],
-	"negative": [&"ChipNegative", &"ChipNegativeText"],
-	"neutral": [&"ChipNeutral", &"ChipNeutralText"],
-}
-const HIGH_ATTRIBUTE := 75
+const SLIDE_SECONDS := 0.3
+const BAR_SECONDS := 0.7
+## The roll's stamp lands from this size.
+const STAMP_FROM := 1.8
+const STAMP_SECONDS := 0.45
+const HIGH_ATTRIBUTE := 70
 # The character sheet scrolls past this share of the screen height.
 const DETAILS_MAX_SHARE := 0.62
 const HOBBIES_MAX_SHARE := 0.74
+const LOG_SHARE := 0.68
+# Scrolled to within this (px) of the end, the life log adds older years.
+const LOG_MORE_THRESHOLD := 600
 ## The whole sheet stays under this share of the screen; its choices scroll past it.
 const SHEET_MAX_SHARE := 0.75
 ## Design px of choices that always show, however tall the rest of the sheet is.
@@ -33,17 +34,14 @@ const CLOSE_DRAG := 140
 const DIM_FADE_DRAG := 400
 
 var _result := false
-var _important := false
 var _tween: Tween
 var _drag_from := Vector2.INF
 var _dragging := false
+var _log: LifeLog  # the life log being shown, or null
 
-@onready var _tag: Label = %Tag
-@onready var _event_tag: PanelContainer = %EventTag
-@onready var _event_tag_label: Label = %EventTagLabel
+@onready var _chosen: HBoxContainer = %Chosen
 @onready var _text: Label = %Text
-@onready var _choices_header: VBoxContainer = %ChoicesHeader
-@onready var _choices: VBoxContainer = %Choices
+@onready var _choices: GridContainer = %Choices
 @onready var _choices_scroll: ScrollContainer = %ChoicesScroll
 @onready var _choices_box: VBoxContainer = %ChoicesBox
 @onready var _history: VBoxContainer = %History
@@ -51,25 +49,30 @@ var _dragging := false
 @onready var _person: HBoxContainer = %Person
 @onready var _chips: HFlowContainer = %Chips
 @onready var _note: Label = %Note
+@onready var _bond: VBoxContainer = %Bond
+@onready var _saved: HBoxContainer = %Saved
 @onready var _details_scroll: ScrollContainer = %DetailsScroll
 @onready var _details: VBoxContainer = %Details
 @onready var _layout: Control = %Layout
 @onready var _dim: ColorRect = %Dim
 @onready var _handle: ColorRect = %Handle
-@onready var _panel: Control = %Panel
+@onready var _panel: PanelContainer = %Panel
+
 
 
 func _ready() -> void:
 	_dim.gui_input.connect(_on_dim_input)
 	_dim.color = Palette.dim
-	_handle.color = Palette.notch
+	SafeArea.fill(_dim)
+	SafeArea.extend_down(_panel)
+	_details_scroll.get_v_scroll_bar().value_changed.connect(_on_details_scrolled.unbind(1))
 	get_viewport().size_changed.connect(_queue_fit)
 
 
 # Drag down to close: follows a vertical drag that starts on the sheet, unless the drag is
 # scrolling a list that isn't at its top.
 func _input(event: InputEvent) -> void:
-	if not visible or _important:
+	if not visible:
 		return
 	var press := event as InputEventMouseButton
 	if press != null and press.button_index == MOUSE_BUTTON_LEFT:
@@ -100,88 +103,94 @@ func _input(event: InputEvent) -> void:
 		_drag_to(maxf(moved.y - Palette.px(DRAG_START), 0.0))
 
 
-## important: an event that must be answered (no notch, no drag, no tap outside), shown in
-## focus: a darker dim, the age tag over the story and "What do you do?" over the choices.
-func show_event(text: String, labels: Array[String], important := false, age_tag := "") -> void:
+## A prompt over a list of options. hints: one EventEngine.choice_hint per label, or [].
+func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = []) -> void:
 	_text.text = text
 	_text.theme_type_variation = &"EventText"
 	_text.show()
 	_person.hide()
-	_tag.hide()
 	_hide_extras()
-	_event_tag_label.text = age_tag
-	_event_tag.visible = important and not age_tag.is_empty()
-	_choices_header.visible = important and not labels.is_empty()
-	_dim.color = Palette.dim_focus if important else Palette.dim
-	_set_important(important)
 	_result = false
 	_clear_choices()
+	_choices.columns = 1
 	for i in labels.size():
-		_add_button(labels[i], choice_selected.emit.bind(i), &"ChoiceButton")
+		var hint := hints[i] if i < hints.size() else {}
+		var button := UiKit.choice(labels[i], hint, null, &"ChoiceButton", 48)
+		button.pressed.connect(choice_selected.emit.bind(i))
+		_choices.add_child(button)
 	_choices.visible = not labels.is_empty()  # the character sheet has no buttons
 	_open()
 	_queue_fit()
 
 
-## A person's sheet: initials, name, "Mom · 56" and a closeness bar over the actions, then
-## "Recent with <name>" (the history) under them and the last action pinned at the bottom.
-## info: {"name", "first_name", "gender", "role", "closeness", "bar" (closeness bar
-## variation), "history": [{"age", "label", "delta"}], "recent": index into labels or -1,
+## A person's sheet: portrait, name, "Mom · 56" and closeness over their actions (two to a row),
+## then "Recent with <name>" (the history) and the last action pinned at the bottom.
+## info: {"person": LifeCharacter, "role", "closeness", "bar" (closeness bar variation),
+## "history": [{"age", "label", "delta"}], "recent": index into labels or -1,
 ## "likes": what they like, once a gift revealed it ("" until then),
-## "life": [{"icon", "chip"}] from NpcLife.facts}.
+## "life": [{"icon", "chip"}] from NpcLife.facts, "hints": one per action,
+## "icons": one illustrated icon per action, "danger": [indexes of unkind actions]}.
 func show_person(info: Dictionary, labels: Array[String]) -> void:
-	show_event("", labels)
+	show_event("", [])
 	_text.hide()
-	var gender := String(info.get("gender", ""))
-	var look := PeoplePage.tile_look(gender)
-	var text := _header(info["name"], info["role"], look[0], &"Subheading", 56, gender)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", Palette.px(10))
-	var bar := UiKit.bar(float(info["closeness"]), info["bar"], 6)
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(bar)
-	row.add_child(UiKit.label(TextFormat.line("Closeness %d") % int(info["closeness"]), &"Small"))
-	text.add_child(row)
+	var person := info["person"] as LifeCharacter
+	_header(person, info["role"], 56)
+	var column := UiKit.vbox(6)
+	column.add_child(UiKit.meter(TextFormat.line("Closeness"), int(info["closeness"]),
+			info["bar"], 6))
 	var likes := String(info.get("likes", ""))
 	if not likes.is_empty():
-		text.add_child(_likes_row(likes))
+		column.add_child(_likes_row(likes))
+	_bond.add_child(column)
 	var life: Array = info.get("life", [])
 	if not life.is_empty():
-		text.add_child(_life_chips(life, gender))
+		_bond.add_child(_life_chips(life, person.gender))
+	_bond.show()
+	var hints: Array = info.get("hints", [])
+	var icons: Array = info.get("icons", [])
+	var danger: Array = info.get("danger", [])
+	_choices.columns = 2
+	for i in labels.size():
+		var last := i >= icons.size()  # "Close"
+		var lead := Icons.line_rect("close", 18, Palette.accent_text) if last \
+				else Icons.art_rect(String(icons[i]), 24)
+		lead.custom_minimum_size.x = Palette.px(28)
+		var hint: Dictionary = hints[i] if i < hints.size() else {}
+		var button := UiKit.choice(labels[i], hint, lead, &"RowButton", 48, i in danger)
+		button.pressed.connect(choice_selected.emit.bind(i))
+		_choices.add_child(button)
+	_choices.show()
 	var history: Array = info.get("history", [])
 	if not history.is_empty():
-		_show_history(TextFormat.line("Recent with %s") % info.get("first_name", ""), history)
+		_show_history(TextFormat.line("Recent with %s") % person.first_name, history)
 	var recent := int(info.get("recent", -1))
 	if recent >= 0 and recent < labels.size():
 		_pinned.add_child(UiKit.section(TextFormat.line("Recent")))
-		var button := _make_button(labels[recent], choice_selected.emit.bind(recent),
-				&"RecentChoiceButton")
-		button.icon = Icons.named("repeat")
+		var button := UiKit.choice(labels[recent], {}, Icons.line_rect("repeat", 16,
+				Palette.accent_text), &"RecentChoiceButton", 44)
+		button.pressed.connect(choice_selected.emit.bind(recent))
 		_pinned.add_child(button)
 		_pinned.show()
 
 
 ## The player's sheet from tapping their name: header, then facts, stats and attributes.
-## info: {"name", "gender", "caption", "facts": [[label, value]], "stats": [[label, value, bar variation]],
+## info: {"person": LifeCharacter, "caption", "facts": [[label, value]], "stats": [[label, value, bar variation, icon]],
 ## "attributes": [[label, value]]}. Closed by a tap outside or back; no buttons.
 func show_character(info: Dictionary) -> void:
 	show_event("", [])
 	_text.hide()
-	var gender := String(info.get("gender", ""))
-	var avatar := PeoplePage.avatar_look(gender, &"Avatar")
-	_header(info["name"], info["caption"], avatar[0], avatar[1], 60, gender)
+	_header(info["person"] as LifeCharacter, info["caption"], 60)
 	UiKit.clear(_details)
 	var facts := UiKit.vbox(0)
 	for fact: Array in info["facts"]:
 		var line := ColorRect.new()
-		line.color = Palette.track
-		line.custom_minimum_size.y = 1
+		line.color = Palette.line
+		line.custom_minimum_size.y = 2
 		facts.add_child(line)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", Palette.px(12))
 		var key := UiKit.label(String(fact[0]), &"Caption")
-		key.custom_minimum_size = Vector2(Palette.px(64), Palette.px(36))
+		key.custom_minimum_size = Vector2(Palette.px(64), Palette.px(38))
 		key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		var value := UiKit.label(String(fact[1]), &"Strong", true)
 		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -192,12 +201,16 @@ func show_character(info: Dictionary) -> void:
 	_details.add_child(facts)
 	var stats := _section_grid(TextFormat.line("Stats"))
 	for stat: Array in info["stats"]:
-		stats.add_child(UiKit.meter(String(stat[0]), int(stat[1]), stat[2], 8, "%"))
+		var cell := UiKit.hbox(10)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_child(Icons.art_rect(String(stat[3]), 24))
+		cell.add_child(UiKit.meter(String(stat[0]), int(stat[1]), stat[2], 5, "%"))
+		stats.add_child(cell)
 	var attributes := _section_grid(TextFormat.line("Attributes"))
 	for attribute: Array in info["attributes"]:
 		var amount := int(attribute[1])
 		var look := &"StatBar_high" if amount >= HIGH_ATTRIBUTE else &"ProgressBar"
-		attributes.add_child(UiKit.meter(String(attribute[0]), amount, look, 6))
+		attributes.add_child(UiKit.meter(String(attribute[0]), amount, look, 5))
 	_details_scroll.show()
 	_fit_details.call_deferred(DETAILS_MAX_SHARE)
 
@@ -217,60 +230,144 @@ func show_hobbies(info: Dictionary, banner: String) -> void:
 	_fit_details.call_deferred(HOBBIES_MAX_SHARE)
 
 
-## tag: "" for plain choices, otherwise e.g. "Success!" / "Failed". chips: [{"text", "kind"}]
-## with kind "positive", "negative" or "neutral"; note: a line under them ("" for none).
-func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note := "") -> void:
+## The whole life log, newest year first.
+func show_log(state: GameState) -> void:
+	show_event("", [])
+	_text.hide()
+	UiKit.clear(_person)
+	var title := UiKit.label(TextFormat.line("Life log"), &"StatValue")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_person.add_child(title)
+	var done := Button.new()
+	done.theme_type_variation = &"TextButton"
+	done.text = TextFormat.line("Done")
+	done.custom_minimum_size = Vector2(Palette.px(44), Palette.px(44))
+	done.pressed.connect(outside_pressed.emit)
+	_person.add_child(done)
+	_person.show()
+	var shape := UiKit.vbox(8)
+	shape.add_child(LifeLog.chart(state))
+	shape.add_child(LifeLog.legend())
+	_bond.add_child(shape)
+	_bond.show()
+	UiKit.clear(_details)
+	_log = LifeLog.new()
+	_details.add_child(_log)
+	_log.show_log(state)
+	_details_scroll.scroll_vertical = 0
+	_details_scroll.show()
+	_details_scroll.custom_minimum_size.y = get_viewport_rect().size.y * LOG_SHARE
+
+
+## An outcome. tag: "" for plain choices, "Success!" or "Failed" for rolls. chips: see
+## UiKit.chips; note: a line under them ("" for none). more: {"choice": what I picked ("" hides
+## the title), "good": the roll worked, "person": LifeCharacter or null with "before" and
+## "after" (closeness), "age"}.
+func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note := "",
+		more: Dictionary = {}) -> void:
 	_text.text = text
 	_text.theme_type_variation = &"SheetText"
-	_text.show()  # a person sheet hides the text and shows its header instead
+	_text.visible = not text.is_empty()
 	_person.hide()
 	_hide_extras()
-	_tag.text = tag
-	_tag.visible = not tag.is_empty()
-	for chip in chips:
-		var style: Array = CHIP_STYLES[chip["kind"]]
-		var box := PanelContainer.new()
-		box.theme_type_variation = style[0]
-		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(UiKit.label(chip["text"], style[1]))
-		_chips.add_child(box)
-	_chips.visible = not chips.is_empty()
+	_show_chosen(String(more.get("choice", "")), tag, bool(more.get("good", true)))
+	UiKit.chips(_chips, chips)
 	_note.text = note
 	_note.visible = not note.is_empty()
-	_set_important(false)
+	var person := more.get("person") as LifeCharacter
+	if person != null:
+		_bond.add_child(_bond_card(person, int(more["before"]), int(more["after"])))
+		_bond.show()
+	if more.has("age"):
+		(_saved.get_node("SavedAge") as Label).text = \
+				"· " + TextFormat.line("age %d") % int(more["age"])
+		_saved.show()
 	_result = true
 	_clear_choices()
-	_add_button("OK", dismissed.emit, &"PrimaryButton")
+	_choices.columns = 1
+	var button := Button.new()
+	button.theme_type_variation = &"PrimaryButton"
+	button.text = TextFormat.line("Continue")
+	button.custom_minimum_size.y = Palette.px(52)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(dismissed.emit)
+	_choices.add_child(button)
 	_choices.show()
 	_open()
 	_queue_fit()
 
 
-## True while showing an outcome (one OK button) rather than choices.
+## True while showing an outcome (one Continue button) rather than choices.
 func is_result() -> bool:
 	return _result
 
 
-func _add_button(label: String, on_pressed: Callable, variation: StringName) -> void:
-	_choices.add_child(_make_button(label, on_pressed, variation))
+# "YOU CHOSE" over the choice, with the roll's stamp beside it.
+func _show_chosen(choice: String, tag: String, good: bool) -> void:
+	if choice.is_empty() and tag.is_empty():
+		return
+	var column := UiKit.vbox(4)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not choice.is_empty():
+		column.add_child(UiKit.section(TextFormat.line("You chose")))
+		column.add_child(UiKit.label(choice, &"ChosenTitle", true))
+	_chosen.add_child(column)
+	if not tag.is_empty():
+		var look := &"BigStampGood" if good else &"BigStamp"
+		var box := PanelContainer.new()
+		box.theme_type_variation = look
+		var label := UiKit.label(tag, &"BigStampTextGood" if good else &"BigStampText")
+		label.uppercase = true
+		box.add_child(label)
+		var stamp := LifeLog.tilted(box, -8.0)
+		_chosen.add_child(stamp)
+		if not Settings.reduce_motion:
+			_stamp_down(box)
+	_chosen.show()
 
 
-func _make_button(label: String, on_pressed: Callable, variation: StringName) -> Button:
-	var button := Button.new()
-	button.theme_type_variation = variation
-	button.text = label
-	# Choices: 14 px padding around 15 px text; the OK button is 52 px tall.
-	button.custom_minimum_size.y = Palette.px(52)
-	if variation != &"PrimaryButton":
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the choices
-	button.pressed.connect(on_pressed)
-	return button
+func _stamp_down(box: Control) -> void:
+	box.modulate.a = 0.0
+	box.scale = Vector2.ONE * STAMP_FROM
+	var tween := box.create_tween().set_parallel().set_ease(Tween.EASE_OUT) \
+			.set_trans(Tween.TRANS_BACK)
+	tween.tween_property(box, "scale", Vector2.ONE, STAMP_SECONDS).set_delay(SLIDE_SECONDS)
+	tween.tween_property(box, "modulate:a", 1.0, STAMP_SECONDS * 0.4).set_delay(SLIDE_SECONDS)
+
+
+# "Lena · closeness   72 → 82" over a bar, beside their portrait.
+func _bond_card(person: LifeCharacter, before: int, after: int) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Card"
+	var row := UiKit.hbox(12)
+	row.add_child(Portrait.rect(person, 36))
+	var column := UiKit.vbox(5)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var line := UiKit.hbox(8)
+	var who := UiKit.label(TextFormat.line("%s · closeness") % person.first_name, &"CardPerson")
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(who)
+	line.add_child(UiKit.label("%d → %d" % [before, after],
+			&"ChipNegativeText" if after < before else &"ChipPositiveText"))
+	column.add_child(line)
+	var bar := UiKit.bar(before, PeoplePage.closeness_bar(after), 5)
+	column.add_child(bar)
+	row.add_child(column)
+	card.add_child(row)
+	if Settings.reduce_motion:
+		bar.value = after
+	else:
+		bar.ready.connect(func() -> void:
+			bar.create_tween().tween_property(bar, "value", float(after), BAR_SECONDS) \
+					.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC).set_delay(SLIDE_SECONDS))
+	return card
 
 
 # Slides the sheet up and fades the dim in, unless it is already open (event -> result).
 func _open() -> void:
+	_handle.color = Palette.line  # the stage may have changed
 	if visible:
 		return
 	show()
@@ -292,9 +389,12 @@ func _open() -> void:
 	_tween.tween_property(_dim, "modulate:a", 1.0, SLIDE_SECONDS)
 
 
-func _set_important(important: bool) -> void:
-	_important = important
-	_handle.visible = not important
+func _on_details_scrolled() -> void:
+	if _log == null or not _log.has_more():
+		return
+	var bar := _details_scroll.get_v_scroll_bar()
+	if bar.max_value - bar.page - _details_scroll.scroll_vertical < LOG_MORE_THRESHOLD:
+		_log.load_more()
 
 
 func _scrolled_under(point: Vector2) -> bool:
@@ -342,35 +442,19 @@ func _closed_by_drag() -> void:
 	outside_pressed.emit()
 
 
-# Initials tile, name (with a gender icon when given) and a caption under it; returns the
-# text column for more rows.
-func _header(full_name: String, caption: String, tile: StringName, initials: StringName,
-		design_size: int, gender := "") -> VBoxContainer:
+# Portrait, name and a caption under it.
+func _header(person: LifeCharacter, caption: String, design_size: int) -> void:
 	UiKit.clear(_person)
-	var tile_color := Color.TRANSPARENT
-	if gender in ["male", "female"]:
-		tile_color = Palette.tones[gender][1]
-	_person.add_child(UiKit.tile(UiKit.initials(full_name), design_size, tile, initials,
-			tile_color))
-	var text := UiKit.vbox(4)
+	_person.add_child(Portrait.rect(person, design_size))
+	var text := UiKit.vbox(2)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var name_label := UiKit.label(full_name, &"Heading")
+	var name_label := UiKit.label(person.full_name(), &"StatValue", true)
 	name_label.name = "PersonName"
-	var icon := PeoplePage.gender_icon(gender)
-	if icon == null:
-		text.add_child(name_label)
-	else:
-		var name_row := HBoxContainer.new()
-		name_row.add_theme_constant_override("separation", Palette.px(6))
-		icon.custom_minimum_size = Vector2.ONE * Palette.px(16)
-		name_row.add_child(name_label)
-		name_row.add_child(icon)
-		text.add_child(name_row)
+	text.add_child(name_label)
 	text.add_child(UiKit.label(caption, &"Caption"))
 	_person.add_child(text)
 	_person.show()
-	return text
 
 
 func _section_grid(title: String) -> GridContainer:
@@ -392,8 +476,12 @@ func _fit_details(share: float) -> void:
 
 
 func _hide_extras() -> void:
-	_event_tag.hide()
-	_choices_header.hide()
+	_log = null
+	UiKit.clear(_chosen)
+	_chosen.hide()
+	UiKit.clear(_bond)
+	_bond.hide()
+	_saved.hide()
 	UiKit.clear(_chips)
 	_chips.hide()
 	_note.hide()
@@ -408,9 +496,6 @@ func _hide_extras() -> void:
 # "RECENT WITH DANIEL" over rows of "Age 33   Spend time together   +5".
 func _show_history(title: String, history: Array) -> void:
 	_history.add_child(UiKit.section(title))
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"SoftCard"
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rows := UiKit.vbox(8)
 	for entry: Dictionary in history:
 		var row := HBoxContainer.new()
@@ -427,22 +512,20 @@ func _show_history(title: String, history: Array) -> void:
 			row.add_child(UiKit.label("%+d" % delta,
 					&"ChipPositiveText" if delta > 0 else &"ChipNegativeText"))
 		rows.add_child(row)
-	card.add_child(rows)
-	_history.add_child(card)
+	_history.add_child(rows)
 	_history.show()
 
 
-# "Likes games" under the closeness bar: gift icon in the female tint, the like in bold.
+# "Likes games" under the closeness bar, the like in bold.
 func _likes_row(likes: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", Palette.px(6))
 	var icon := TextureRect.new()
-	icon.texture = Icons.named("gift")
-	icon.modulate = Palette.tones["female"][1]
+	icon.texture = Icons.art("gift")
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2.ONE * Palette.px(14)
+	icon.custom_minimum_size = Vector2.ONE * Palette.px(19)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(icon)
@@ -451,7 +534,7 @@ func _likes_row(likes: String) -> HBoxContainer:
 	return row
 
 
-# "Head Chef", "Married to Tom", "2 kids", "Lives far away": muted icon and text in pills,
+# "Head Chef", "Married to Tom", "2 kids", "Lives far away": icon and text in pills,
 # wrapping onto more rows when needed.
 func _life_chips(life: Array, gender: String) -> HFlowContainer:
 	var flow := HFlowContainer.new()
@@ -463,20 +546,19 @@ func _life_chips(life: Array, gender: String) -> HFlowContainer:
 			else TextFormat.line("Their life")
 	for fact: Dictionary in life:
 		var chip := PanelContainer.new()
-		chip.theme_type_variation = &"LifeChip"
+		chip.theme_type_variation = &"Pill"
 		chip.custom_minimum_size.y = Palette.px(26)
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", Palette.px(5))
 		var icon := TextureRect.new()
-		icon.texture = Icons.named(String(fact["icon"]))
-		icon.modulate = Palette.muted
+		icon.texture = Icons.art(String(Icons.LIFE_FACTS.get(fact["icon"], "star")))
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2.ONE * Palette.px(14)
+		icon.custom_minimum_size = Vector2.ONE * Palette.px(17)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
-		var label := UiKit.label(String(fact["chip"]), &"LifeChipText")
+		var label := UiKit.label(String(fact["chip"]), &"ChipLabel")
 		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(label)
 		chip.add_child(row)

@@ -40,7 +40,7 @@ theme_type_variation = &"Sheet"
 
 [node name="VBox" type="VBoxContainer" parent="Layout/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 26
 
 [node name="Handle" type="ColorRect" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
@@ -50,31 +50,17 @@ size_flags_horizontal = 4
 mouse_filter = 2
 color = Color(0.8627451, 0.8117647, 0.7529412, 1)
 
-[node name="Tag" type="Label" parent="Layout/Panel/VBox"]
+[node name="Chosen" type="HBoxContainer" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_type_variation = &"Title"
-autowrap_mode = 3
+theme_override_constants/separation = 22
 
 [node name="Person" type="HBoxContainer" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 26
-
-[node name="EventTag" type="PanelContainer" parent="Layout/Panel/VBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-theme_type_variation = &"Pill"
-
-[node name="EventTagLabel" type="Label" parent="Layout/Panel/VBox/EventTag"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"EventTag"
 
 [node name="Text" type="Label" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
@@ -97,6 +83,27 @@ layout_mode = 2
 theme_type_variation = &"Caption"
 autowrap_mode = 3
 
+[node name="Bond" type="VBoxContainer" parent="Layout/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Saved" type="HBoxContainer" parent="Layout/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SavedLabel" type="Label" parent="Layout/Panel/VBox/Saved"]
+layout_mode = 2
+theme_type_variation = &"Handwriting"
+text = "Saved to your life log"
+
+[node name="SavedAge" type="Label" parent="Layout/Panel/VBox/Saved"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+
 [node name="DetailsScroll" type="ScrollContainer" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
 visible = false
@@ -110,23 +117,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 30
 
-[node name="ChoicesHeader" type="VBoxContainer" parent="Layout/Panel/VBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 30
-
-[node name="Rule" type="HSeparator" parent="Layout/Panel/VBox/ChoicesHeader"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="ChoicesLabel" type="Label" parent="Layout/Panel/VBox/ChoicesHeader"]
-layout_mode = 2
-theme_type_variation = &"SectionLabel"
-text = "What do you do?"
-uppercase = true
-
 [node name="ChoicesScroll" type="ScrollContainer" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -139,10 +129,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 30
 
-[node name="Choices" type="VBoxContainer" parent="Layout/Panel/VBox/ChoicesScroll/ChoicesBox"]
+[node name="Choices" type="GridContainer" parent="Layout/Panel/VBox/ChoicesScroll/ChoicesBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/h_separation = 33
+theme_override_constants/v_separation = 11
 
 [node name="History" type="VBoxContainer" parent="Layout/Panel/VBox/ChoicesScroll/ChoicesBox"]
 unique_name_in_owner = true

@@ -1,11 +1,21 @@
 class_name LifeScreen
 extends Control
-## Main play screen. A tab bar switches between Life (header, yearly feed, floating Age Up) and
-## the People, Work, Money and Activities pages; a right swipe on a page goes back to Life.
-## Tapping the name opens the character sheet. Also owns the popup and toasts.
+## Main play screen. The Life page shows my room, how I'm doing, the latest lines of the life
+## log and this year's event card; the bar below opens Work, Assets, People and Activities, with
+## Age Up (or the way back to Life) in its middle. A right swipe on a page also goes back.
+## Tapping the name opens the character sheet. Also owns the popup, toasts and birthday screen.
 
 signal age_up_requested
+## Years went by while Age Up was held; from_age is the age it started at.
+signal hold_ended(from_age: int)
+signal menu_requested
+## An option picked in the popup.
 signal choice_made(index: int)
+## An answer to this year's event.
+signal answer_made(index: int)
+signal notice_acknowledged
+signal outcome_requested
+signal next_event_requested
 signal result_closed
 signal person_selected(person_id: int)
 signal activity_selected(activity_id: String)
@@ -14,54 +24,48 @@ signal money_action_selected(action_id: String)
 signal family_tree_requested
 signal repeat_requested
 signal character_requested
+signal log_requested
 signal modal_outside_pressed
 ## An action on the hobbies sheet, by option id.
 signal hobby_option_selected(option_id: String)
 
 const TOAST_SECONDS := 2.5
-## Oldest feed years are dropped past this many nodes, so long lives stay fast on phones.
-const MAX_FEED_NODES := 300
-## Log lines shown when a life opens (back to the start of that year); scrolling near the top
-## loads earlier years in pages of about FEED_PAGE_ENTRIES lines.
-const FIRST_FEED_ENTRIES := 120
-const FEED_PAGE_ENTRIES := 80
-# Feed scrolled to within this (px) of the top loads earlier years.
-const LOAD_EARLIER_THRESHOLD := 200
-const PAGE_TITLES: Array[String] = ["", "People", "Work", "Money", "Activities"]
-const FEED_JOIN := {&"FeedSingle": &"FeedTop", &"FeedBottom": &"FeedMid"}
-const STAT_BAR_HEIGHT := 15
+const PAGE_TITLES: Array[String] = ["", "People", "Work", "Assets", "Activities"]
+const STAT_ICONS := {"health": "heart", "happiness": "happy", "smarts": "spark", "looks": "looks"}
+# Latest log lines on the page; one fewer while an event needs room.
+const LOG_ROWS := 3
+const LOG_AGE_WIDTH := 58
+# Money from here on is shortened ("$2.4M").
+const SHORT_MONEY := 1_000_000
+const LOW_NEED := 35
 # Holding Age Up: first extra year after HOLD_DELAY, then one every HOLD_REPEAT seconds.
 const HOLD_DELAY := 0.45
 const HOLD_REPEAT := 0.3
-# Room under the newest feed card for the floating Age Up row.
-const FEED_BOTTOM := 190
 # Motion: stat change badges, page slides, toast fades.
 const DELTA_SECONDS := 2.5
-const BAR_SECONDS := 0.4
+const BAR_SECONDS := 0.7
 const PAGE_SLIDE_SECONDS := 0.18
 const TOAST_FADE_SECONDS := 0.2
-# Feed scrolled up by more than this (px) shows the "Latest" button.
-const LATEST_THRESHOLD := 300
-# Floating row on Life: Repeat on the left, Age Up on the right, 20/12 design px from the edges.
-const FLOAT_SIDE := 20
-const FLOAT_GAP := 12
-# Tab bar: a tinted pill behind the open tab's icon.
-const TAB_ICON := 21
-const TAB_PILL := Vector2i(52, 30)
-const TAB_ICONS: Array[Texture2D] = [
-	preload("res://assets/icons/heart.svg"),
-	preload("res://assets/icons/people.svg"),
-	preload("res://assets/icons/work.svg"),
-	preload("res://assets/icons/home.svg"),
-	preload("res://assets/icons/activities.svg"),
-]
+const ROLL_SECONDS := 0.45
+# The Age Up arrow hops when the year is done: [share of the loop, design px, ...].
+const NUDGE_SECONDS := 3.6
+const NUDGE: Array[float] = [0, 0, 0.12, -4, 0.22, 1, 0.3, 0]
+const TAB_ICON := 20
+const TAB_ICON_OPEN := 25
+const TAB_FADE := 0.72
+# By page index; the first is the book button.
+const TAB_ICONS: Array[String] = ["book", "people", "work", "assets", "act"]
 const TAB_NAMES: Array[String] = ["Life", "People", "Work", "Assets", "Activities"]
-const SCHOOL_ICON := preload("res://assets/icons/school.svg")
-const NEWS_ICON := preload("res://assets/icons/news.svg")
 # Swipe back: a drag this far (design px) to the right, mostly sideways, starts it; letting
 # go past this share of the width goes back to Life.
 const SWIPE_START := 16
 const SWIPE_BACK_SHARE := 0.33
+# Space under the page for the floating Repeat button.
+const REPEAT_ROOM := 60
+const PAGE_BOTTOM := 12
+
+## Folded to one line by the player; kept while the app runs.
+static var log_folded := false
 
 var _toast_tween: Tween
 var _tab := 0
@@ -71,44 +75,50 @@ var _repeat_text := ""
 var _bars: Dictionary = {}  # stat key -> {"value": Label, "bar": ProgressBar}
 var _need_bars: Dictionary = {}  # time-slot need -> {"value": Label, "bar": ProgressBar}
 var _slots := ""  # "Spring · 2 of 3 slots left" in time-slot mode
-var _log: Array[Dictionary] = []
-var _log_base := 0  # life_log lines dropped before _log[0]; feed indexes count them in
-var _rendered_start := 0  # index of the first line in the feed (always a year's first line)
-var _rendered_end := 0  # index after the last line in the feed
-var _anchor: Control  # kept in place on screen while earlier years are added above it
-var _anchor_offset := 0.0
-var _last_feed_age := -1
-var _last_line: Label  # newest feed line, joined into one card with its year's next line
-var _follow_feed := false  # scroll to the newest entry once the layout has grown
 var _player: LifeCharacter
+var _state: GameState
 var _place := ""  # "City, Country", or "" without country data
 var _status := ""  # "In prison (3 years left)", "On death row" or ""
 var _work_name := "Work"  # the Work tab's name for the player's stage (School, Studies...)
-var _tab_parts: Array[Dictionary] = []  # per tab: {"pill", "icon", "label"}
-var _gender_icon: TextureRect
+var _tab_parts: Array[Dictionary] = []  # per tab: {"icon", "label"}; {} for Life
+var _hold_from := -1  # age when the current hold started ageing, or -1
+var _turned := -1  # age the log's "Age N begins" line shows, or -1
+var _recap: RecapScreen
+var _log_parts: Dictionary = {}  # the fold button's {"count", "latest", "arrow"}
 var _tap_start := Vector2.INF  # press on the name or initials, to tell a tap from a drag
 var _swipe_start := Vector2.INF
 var _swiping := false
 var _swipe_tween: Tween
+var _nudge: Tween
+var _page_turn: PageTurn
+var _unfilled: Dictionary[Control, Callable] = {}  # hidden pages and what fills them
 
-@onready var _avatar: Label = %AvatarLabel
 @onready var _name: Label = %NameLabel
+@onready var _age: Label = %AgeLabel
+@onready var _age_clip: Control = %AgeClip
+@onready var _who: Label = %WhoLabel
 @onready var _info: Label = %InfoLabel
+@onready var _bank_box: Control = %Bank
+@onready var _bank_caption: Label = %BankCaption
 @onready var _bank: Label = %BankLabel
-@onready var _header: Control = %Header
-@onready var _page_header: Control = %PageHeader
+@onready var _menu: Button = %MenuButton
 @onready var _page_title: Label = %PageTitle
+@onready var _stage_pill: Control = %StagePill
+@onready var _stage: Label = %StageLabel
 @onready var _name_row: Control = %NameRow
 @onready var _swipe_arrow: Control = %SwipeArrow
 @onready var _family_link: Button = %FamilyTreeLink
-@onready var _nav: Control = %NavArea
-@onready var _scroll: ScrollContainer = %FeedScroll
+@onready var _page_area: Control = %Pages
+@onready var _scroll: ScrollContainer = %LifePage
+@onready var _room: RoomScene = %Room
 @onready var _feed: VBoxContainer = %FeedList
+@onready var _log_toggle: Button = %LogToggle
 @onready var _stats: GridContainer = %StatsGrid
 @onready var _needs: GridContainer = %NeedsGrid
+@onready var _card: EventCard = %EventCard
 @onready var _age_up: Button = %AgeUpButton
+@onready var _badge: Control = %AgeUpBadge
 @onready var _repeat: Button = %RepeatButton
-@onready var _latest: Button = %LatestButton
 @onready var _modal: EventModal = %EventModal
 @onready var _toast: Control = %Toast
 @onready var _toast_label: Label = %ToastLabel
@@ -117,33 +127,35 @@ var _swipe_tween: Tween
 @onready var _money: MoneyPage = %MoneyPage
 @onready var _activities: ActivitiesPage = %ActivitiesPage
 @onready var _pages: Array[Control] = [%LifePage, _people, _work, _money, _activities]
-# Tab bar buttons by page index (the bar's order is Life, Work, Assets, People, Activities).
+# Tab bar buttons by page index (the bar's order is Work, Assets, Life, People, Activities).
 @onready var _tabs: Array[Button] = [%LifeTab, %PeopleTab, %WorkTab, %MoneyTab, %ActivitiesTab]
 
 
 func _ready() -> void:
-	_build_bars(_stats, LifeConst.BASIC_STATS, _bars)
-	_build_bars(_needs, Slots.NEEDS, _need_bars)
+	for key in LifeConst.BASIC_STATS:
+		_build_stat(key)
+	for key in Slots.NEEDS:
+		_build_need(key)
+	_build_log_toggle()
 	_hold_timer = Timer.new()
 	_hold_timer.one_shot = true
 	_hold_timer.timeout.connect(_on_hold_tick)
 	add_child(_hold_timer)
 	_age_up.pressed.connect(_on_age_up_pressed)
 	_age_up.button_down.connect(_on_age_up_down)
-	_age_up.button_up.connect(_hold_timer.stop)
+	_age_up.button_up.connect(_on_age_up_released)
 	_repeat.pressed.connect(repeat_requested.emit)
-	_latest.pressed.connect(_scroll_to_latest)
-	_scroll.get_v_scroll_bar().value_changed.connect(_on_feed_scrolled.unbind(1))
-	for control: Control in [%Avatar, %NameBox]:
-		control.gui_input.connect(_on_identity_input)
+	_menu.pressed.connect(menu_requested.emit)
+	(%NameBox as Control).gui_input.connect(_on_identity_input)
 	_name_row.resized.connect(_fit_name)
-	# Icons are white strokes: tint them for the current palette (light or dark).
-	(_name_row.get_node("NameChevron") as CanvasItem).self_modulate = Palette.faint
-	(_age_up.get_node("AgeUpIcon") as CanvasItem).modulate = Palette.surface
-	(%LifePage as MarginContainer).add_theme_constant_override("margin_bottom", FEED_BOTTOM)
-	(_age_up.get_parent() as Control).resized.connect(_fit_repeat)
+	_log_toggle.pressed.connect(_on_log_toggled)
+	(%LogAll as Button).pressed.connect(log_requested.emit)
+	_card.choice_pressed.connect(answer_made.emit)
+	_card.notice_acknowledged.connect(notice_acknowledged.emit)
+	_card.outcome_pressed.connect(outcome_requested.emit)
+	_card.next_pressed.connect(next_event_requested.emit)
 	_family_link.pressed.connect(family_tree_requested.emit)
-	_scroll.get_v_scroll_bar().changed.connect(_on_feed_range_changed)
+	SafeArea.extend_down(%NavArea as PanelContainer)
 	_modal.choice_selected.connect(choice_made.emit)
 	_modal.dismissed.connect(result_closed.emit)
 	_modal.outside_pressed.connect(modal_outside_pressed.emit)
@@ -154,7 +166,7 @@ func _ready() -> void:
 	_money.money_action_selected.connect(money_action_selected.emit)
 	_activities.activity_selected.connect(activity_selected.emit)
 	for i in _tabs.size():
-		_tab_parts.append(_build_tab(_tabs[i], TAB_ICONS[i], TAB_NAMES[i]))
+		_tab_parts.append({} if i == 0 else _build_tab(_tabs[i], TAB_ICONS[i], TAB_NAMES[i]))
 		_tabs[i].pressed.connect(show_tab.bind(i))
 	show_tab(0)
 	_modal.hide()
@@ -163,15 +175,14 @@ func _ready() -> void:
 # Swipe back: on a section page, a sideways drag to the right moves the page with the finger
 # over Life; letting go far enough goes to Life. Vertical drags stay with the page's scroll.
 func _input(event: InputEvent) -> void:
-	if _tab == 0 or is_modal_open() or not is_visible_in_tree():
+	if _tab == 0 or is_modal_open() or is_recap_open() or not is_visible_in_tree():
 		return
 	var press := event as InputEventMouseButton
 	if press != null and press.button_index == MOUSE_BUTTON_LEFT:
 		if press.pressed:
-			var pages := _age_up.get_parent() as Control
 			_swiping = false
 			_swipe_start = press.position \
-					if pages.get_global_rect().has_point(press.position) else Vector2.INF
+					if _page_area.get_global_rect().has_point(press.position) else Vector2.INF
 		elif _swipe_start != Vector2.INF:
 			if _swiping:
 				get_viewport().set_input_as_handled()
@@ -194,7 +205,7 @@ func _input(event: InputEvent) -> void:
 		_drag_swipe(maxf(moved.x, 0.0))
 
 
-## Brief non-blocking message at the top (e.g. milestones earned).
+## Brief non-blocking message above the tab bar (e.g. milestones earned).
 func show_toast(text: String) -> void:
 	_toast_label.text = text
 	_toast.show()
@@ -210,21 +221,28 @@ func show_toast(text: String) -> void:
 
 
 func show_tab(index: int, animate := true) -> void:
+	var fill: Callable = _unfilled.get(_pages[index], Callable())
+	_unfilled.erase(_pages[index])
+	if fill.is_valid():
+		fill.call()
 	if animate and index != _tab and is_inside_tree() and not Settings.reduce_motion:
 		_slide_in(_pages[index], 1 if index > _tab else -1)
 	_tab = index
 	for i in _pages.size():
 		_pages[i].visible = i == index
 	var home := index == 0
-	_header.visible = home
-	_age_up.visible = home
-	_page_header.visible = not home
+	_menu.visible = home
+	_page_title.visible = not home
 	_page_title.text = _page_name(index) if not home else ""
-	for i in _tab_parts.size():
-		_style_tab(i, i == index)
 	_family_link.visible = index == 1
+	_stage_pill.visible = index != 1
+	_age_up.visible = home
+	_tabs[0].visible = not home
+	for i in range(1, _tab_parts.size()):
+		_style_tab(i, i == index)
 	_update_repeat()
-	_update_latest()
+	_fit_info()
+	_show_room(index)
 
 
 ## Text for the floating repeat pill ("" hides it). Shown on the Life tab only.
@@ -238,8 +256,7 @@ func set_work_tab(tab_name: String) -> void:
 	_work_name = tab_name
 	var parts := _tab_parts[2]
 	(parts["label"] as Label).text = tab_name
-	(parts["icon"] as TextureRect).texture = SCHOOL_ICON \
-			if tab_name in [TextFormat.line("School"), TextFormat.line("Studies")] else TAB_ICONS[2]
+	(parts["icon"] as TabIcon).icon = Icons.work_tab(tab_name)
 	_tabs[2].accessibility_name = tab_name
 	if _tab == 2:
 		_page_title.text = tab_name
@@ -259,17 +276,27 @@ func is_modal_open() -> bool:
 	return _modal.visible
 
 
-## True when the popup shows an outcome with just "OK".
+func is_recap_open() -> bool:
+	return _recap != null
+
+
+## True while this year's event needs an answer before the next year.
+func needs_answer() -> bool:
+	return _card.needs_answer()
+
+
+## True when the popup shows an outcome with just "Continue".
 func is_showing_result() -> bool:
 	return _modal.visible and _modal.is_result()
 
 
 func show_state(state: GameState) -> void:
 	var p := state.player
+	_state = state
 	_player = p
 	_name.text = p.full_name()
-	_avatar.text = _initials(p.full_name())
-	_show_gender(p.gender)
+	_show_age(p.age)
+	_stage.text = Skins.stage_name(Skins.for_state(state))
 	_place = ""
 	if state.countries != null and not state.country.is_empty():
 		_place = "%s, %s" % [
@@ -279,42 +306,126 @@ func show_state(state: GameState) -> void:
 	_status = _legal_status(state.legal)
 	_slots = Slots.status(state)
 	_update_info()
-	_bank.text = TextFormat.money(p.money)
+	_show_bank(p)
+	# Again for every state: the stage may have changed the buttons' colours.
+	UiKit.lead_icon(_age_up, Icons.named("ageup"), 18)
+	UiKit.lead_icon(_tabs[0], Icons.art("book"), 22, false)
 	_needs.visible = state.slots.enabled
 	for key: String in _need_bars:
-		_set_bar(_need_bars[key], roundi(state.slots.needs[key]))
+		_set_need(_need_bars[key], roundi(state.slots.needs[key]))
 	_age_up.text = TextFormat.line("Next season") if state.slots.enabled \
-			else TextFormat.line("Age Up")
+			else TextFormat.line("Age %d") % (p.age + 1)
+	_age_up.accessibility_name = TextFormat.line("Go to the next season") \
+			if state.slots.enabled else TextFormat.line("Age up one year")
 	for key: String in _bars:
 		_set_stat(_bars[key], Attributes.value_of(p, key))
-	_append_feed(state.life_log, state.log_dropped)
-	_people.show_people(state)
+	_show_log_rows()
+	_show_room(_tab)
+	_card.decorate({"child": "tape", "midlife": "ribbon"}.get(Palette.skin, ""))
+	_fill_page(_people, _people.show_people.bind(state))
 	_fit_name()
-	_activities.show_activities(Activities.available(state))
+	_fill_page(_activities, func() -> void:
+		_activities.show_activities(Activities.available(state)))
+
+
+## "Senior Developer · Married to Pavel · 1 cat" under the name.
+func show_who(text: String) -> void:
+	_who.text = text
+
+
+## This year's card: kind "event", "notice", "done" or "quiet" with the matching arguments of
+## EventCard's methods in info. left: events still to answer, for the badge on Age Up.
+func show_card(kind: String, info: Dictionary, left := 0) -> void:
+	match kind:
+		"event":
+			_card.show_event(info["event"])
+		"notice":
+			_card.show_notice(info["event"])
+		"done":
+			_card.show_done(info["event"], info["choice"], info["next"], info["ready"])
+		"quiet":
+			_card.show_quiet(info["title"], info["note"])
+	_badge.visible = left > 1
+	_nudge_arrow(not _card.needs_answer())
+	(%AgeUpCount as Label).text = str(left)
+	var event: Dictionary = info.get("event", {})
+	var person := event.get("person") as LifeCharacter
+	if person == null:
+		_room.clear_visitor()
+	elif kind == "done":
+		_room.show_reaction(person, int(event["closeness"]), int(info["bond_change"]))
+	else:
+		_room.show_visitor(person, int(event["closeness"]))
+	_show_log_rows()
+
+
+## Brings the event that needs an answer into view.
+func scroll_to_card() -> void:
+	show_tab(0)
+	_scroll.ensure_control_visible(_card)
+
+
+## A birthday: the "Turned N" tag on the room, the age rolling up and a new year in the log.
+func show_turned(age: int, chips: Array[Dictionary]) -> void:
+	_turned = age
+	_scroll.scroll_vertical = 0
+	_room.show_turned(age, chips)
+	_show_log_rows()
+	if Settings.reduce_motion or not is_inside_tree():
+		return
+	if not is_fast_forward():
+		_turn_page(age)
+	_age.position.y = _age_clip.size.y
+	create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK) \
+			.tween_property(_age, "position:y", 0.0, ROLL_SECONDS)
+
+
+func clear_turned() -> void:
+	_turned = -1
+	_room.clear_turned()
+	_show_log_rows()
+
+
+## The full-screen birthday (see RecapScreen); it closes itself.
+func show_recap(info: Dictionary) -> void:
+	_close_recap()
+	_recap = RecapScreen.new()
+	_recap.show_recap(info)
+	_recap.closed.connect(_close_recap)
+	add_child(_recap)
+
+
+func close_recap() -> void:
+	_close_recap()
 
 
 ## Work data comes from the session (it needs the careers catalog), so main.gd passes it down.
 func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
-	_work.show_work(summary, actions)
+	_fill_page(_work, _work.show_work.bind(summary, actions))
 
 
 ## Money data also comes from the session (it needs the assets catalog).
 func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
-	_money.show_money(summary, actions)
+	_fill_page(_money, _money.show_money.bind(summary, actions))
 
 
-## important: an event that must be answered (no notch, no drag down, no tap outside).
-func show_event(text: String, labels: Array[String], important := false) -> void:
-	_modal.show_event(text, labels, important, TextFormat.line("Age %d") % _player.age)
+## A prompt with options in the popup. hints: see EventModal.show_event.
+func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = []) -> void:
+	_modal.show_event(text, labels, hints)
 
 
 func show_person(info: Dictionary, labels: Array[String]) -> void:
 	_modal.show_person(info, labels)
 
 
-## chips: [{"text", "kind"}] ("positive", "negative", "neutral") for what changed.
-func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note := "") -> void:
-	_modal.show_result(text, tag, chips, note)
+## See EventModal.show_result.
+func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note := "",
+		more: Dictionary = {}) -> void:
+	_modal.show_result(text, tag, chips, note, more)
+
+
+func show_log(state: GameState) -> void:
+	_modal.show_log(state)
 
 
 func show_hobbies(info: Dictionary, banner: String) -> void:
@@ -329,18 +440,110 @@ func hide_modal() -> void:
 	_modal.hide()
 
 
-# "Age 30 · Spring · 2 of 3 slots left · New York City, United States" (prison status replaces the place).
-func _update_info() -> void:
-	if _player == null:
+func _nudge_arrow(on: bool) -> void:
+	if _nudge != null:
+		_nudge.kill()
+		_nudge = null
+	_age_up.queue_redraw()  # puts the arrow back in its place
+	if not on or Settings.reduce_motion or not is_inside_tree():
 		return
-	var parts := PackedStringArray([TextFormat.line("Age %d") % _player.age])
-	if not _slots.is_empty():
-		parts.append(_slots)
+	_nudge = create_tween().set_loops()
+	_nudge.tween_method(_move_arrow, 0.0, 1.0, NUDGE_SECONDS)
+
+
+func _move_arrow(at: float) -> void:
+	var arrow := _age_up.get_node_or_null("LeadIcon") as Control
+	if arrow != null:
+		arrow.position.y = (_age_up.size.y - arrow.size.y) / 2.0 \
+				+ TabIcon.sample(NUDGE, at) * Palette.SCALE
+
+
+# Covers the pages, not the header and tab bar; the sparks fly off Age Up.
+func _turn_page(age: int) -> void:
+	var mine := get_global_transform().affine_inverse()
+	var button := _age_up.get_global_rect()
+	if is_instance_valid(_page_turn):
+		_page_turn.queue_free()  # the next year came before the last page landed
+	_page_turn = PageTurn.new(age, mine * _page_area.get_global_rect(),
+			mine * Vector2(button.get_center().x, button.position.y))
+	add_child(_page_turn)
+	move_child(_page_turn, _toast.get_index())  # under the toast and the popup
+
+
+# Hidden pages wait until they're opened: rebuilding all of them made every year stutter.
+func _fill_page(page: Control, fill: Callable) -> void:
+	if page.visible:
+		_unfilled.erase(page)
+		fill.call()
+	else:
+		_unfilled[page] = fill
+
+
+# The place, or the prison status or season in its stead.
+func _update_info() -> void:
+	_info.text = _place
 	if not _status.is_empty():
-		parts.append(_status)
-	elif not _place.is_empty():
-		parts.append(_place)
-	_info.text = " · ".join(parts)
+		_info.text = _status
+	elif not _slots.is_empty():
+		_info.text = "%s · %s" % [_slots, _place] if _place.is_empty() else _slots
+	_info.theme_type_variation = &"PlaceLocked" if not _status.is_empty() else &"Place"
+	_fit_info()
+
+
+# The place takes what the title and stage leave, ending in "…".
+func _fit_info() -> void:
+	var font := _info.get_theme_font("font")
+	var width := ceilf(font.get_string_size(_info.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			_info.get_theme_font_size("font_size")).x)
+	var row := _info.get_parent() as HBoxContainer
+	var room := get_viewport_rect().size.x - Palette.px(40)
+	for child in row.get_children():
+		var control := child as Control
+		if control != _info and control.visible:
+			room -= control.get_combined_minimum_size().x + row.get_theme_constant("separation")
+	_info.custom_minimum_size.x = clampf(width, 0.0, maxf(room, 0.0))
+
+
+func _show_age(age: int) -> void:
+	_age.text = str(age)
+	_age_clip.custom_minimum_size = _age.get_combined_minimum_size()
+
+
+# Children have a piggy bank, babies nothing.
+func _show_bank(p: LifeCharacter) -> void:
+	var stage := Skins.for_age(p.age)
+	_bank_box.visible = stage != "baby"
+	_bank_caption.text = TextFormat.line({"child": "Piggy bank", "teen": "Savings",
+			"elder": "Savings"}.get(stage, "Bank"))
+	_bank.text = TextFormat.money(p.money) if absi(p.money) < SHORT_MONEY \
+			else TextFormat.money_short(p.money)
+	_bank.add_theme_color_override("font_color",
+			Palette.negative if p.money < 0 else Palette.positive)
+
+
+# The same things stand in every page's room; only the open page's is drawn.
+func _show_room(tab: int) -> void:
+	var state := _state
+	if state == null:
+		return
+	var info := RoomScene.describe(state)
+	match tab:
+		0:
+			_room.show_room("life", info)
+		1:
+			_page_room(_people).show_room("people", info)
+		2:
+			var icon := Icons.work_tab(Work.tab_label(state))
+			_page_room(_work).show_room(
+					{"school": "school", "retired": "life"}.get(icon, "work"), info)
+		3:
+			_page_room(_money).show_room("assets", info)
+		4:
+			_page_room(_activities).show_room("activities", info)
+
+
+static func _page_room(page: Control) -> RoomScene:
+	return page.get_node("%Room") as RoomScene
 
 
 static func _legal_status(legal: Legal) -> String:
@@ -353,231 +556,184 @@ static func _legal_status(legal: Legal) -> String:
 	return ""
 
 
-func _append_feed(entries: Array[Dictionary], base: int) -> void:
-	_log = entries
-	_log_base = base
-	var total := base + entries.size()
-	if _rendered_end > total:  # a different life was loaded
-		for child in _feed.get_children():
-			child.queue_free()
-		_rendered_end = 0
-		_last_feed_age = -1
-		_last_line = null
-	var from := clampi(_rendered_end - base, 0, entries.size())
-	if _rendered_end == 0:
-		from = _year_start(entries, maxi(0, entries.size() - FIRST_FEED_ENTRIES))
-		_rendered_start = base + from
-	for i in range(from, entries.size()):
-		_add_feed_entry(entries[i], base + i)
-	_rendered_end = total
-	_trim_feed()
-	_follow_feed = true
+func _build_log_toggle() -> void:
+	var row := UiKit.hbox(10)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var book := Icons.art_rect("book", 24)
+	book.custom_minimum_size.x = Palette.px(28)
+	row.add_child(book)
+	var column := UiKit.vbox(0)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var title := UiKit.hbox(4)
+	title.add_child(UiKit.label(TextFormat.line("Life log"), &"LogTitle"))
+	var count := UiKit.label("", &"LogCount")
+	title.add_child(count)
+	column.add_child(title)
+	var latest := UiKit.label("", &"Small")
+	latest.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	column.add_child(latest)
+	row.add_child(column)
+	var arrow := Icons.line_rect("chevron_down", 20, Palette.accent_text)
+	row.add_child(arrow)
+	_log_toggle.add_child(row)
+	_log_parts = {"count": count, "latest": latest, "arrow": arrow}
 
 
-# Adds one log line at the bottom: a year header when the age changes, then a news row or a
-# line joined into the year's card.
-func _add_feed_entry(entry: Dictionary, index: int) -> void:
-	if entry["age"] != _last_feed_age:
-		_last_feed_age = entry["age"]
-		_last_line = null
-		var header := Label.new()
-		header.text = TextFormat.line("Age %d") % _last_feed_age
-		header.theme_type_variation = &"AgeLabel"
-		header.set_meta(&"entry", index)  # marks a year's start for trimming and paging
-		_feed.add_child(header)
-	if entry.get("kind", "") == "news":
-		# The year's headline sits between the header and the card, so the next line
-		# starts a new card.
-		_feed.add_child(_news_row(entry["text"]))
-		_last_line = null
+# The latest lines, newest first; the world's headlines are only in the whole log.
+func _show_log_rows() -> void:
+	if _state == null:
 		return
-	var line := Label.new()
-	line.text = entry["text"]
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if _last_line == null:
-		line.theme_type_variation = &"FeedSingle"
-	else:
-		# Same year: join the previous line's card and close it at the bottom.
-		_last_line.theme_type_variation = FEED_JOIN[_last_line.theme_type_variation]
-		line.theme_type_variation = &"FeedBottom"
-	_feed.add_child(line)
-	_last_line = line
+	var rows := LOG_ROWS - 1 if _card.needs_answer() else LOG_ROWS
+	var latest: Array[Dictionary] = []
+	for i in range(_state.life_log.size() - 1, -1, -1):
+		if latest.size() >= rows:
+			break
+		if _state.life_log[i].get("kind", "") != "news":
+			latest.append(_state.life_log[i])
+	(_log_parts["count"] as Label).text = "· " + _entries(_state.log_dropped
+			+ _state.life_log.size())
+	var line := _log_parts["latest"] as Label
+	line.visible = log_folded
+	line.text = TextFormat.line("Nothing yet.") if latest.is_empty() else "%s · %s" % [
+			TextFormat.line("Age %d") % int(latest[0]["age"]), LifeLog.text_of(latest[0])]
+	var arrow := _log_parts["arrow"] as TextureRect
+	arrow.flip_v = not log_folded
+	arrow.modulate = Palette.accent_text
+	_log_toggle.accessibility_name = TextFormat.line("Show the life log") if log_folded \
+			else TextFormat.line("Fold the life log")
+	_feed.visible = not log_folded
+	UiKit.clear(_feed)
+	if _turned >= 0:
+		_feed.add_child(_new_year_row(_turned))
+	for entry in latest:
+		_feed.add_child(_log_row(entry))
 
 
-# Drops whole years from the top past MAX_FEED_NODES (the newest year always stays).
-func _trim_feed() -> void:
-	while _feed.get_child_count() > MAX_FEED_NODES:
-		var next := 1
-		while next < _feed.get_child_count() and not _feed.get_child(next).has_meta(&"entry"):
-			next += 1
-		if next >= _feed.get_child_count():
-			return
-		for i in next:
-			var old_node := _feed.get_child(0)
-			_feed.remove_child(old_node)
-			old_node.queue_free()
-		_rendered_start = int(_feed.get_child(0).get_meta(&"entry"))
+# "•Age 34   I won the remote." with the year's tone; this year's lines stand out.
+func _log_row(entry: Dictionary) -> HBoxContainer:
+	var age := int(entry["age"])
+	var now := age == _player.age
+	var row := UiKit.hbox(6)
+	var left := UiKit.hbox(6)
+	left.custom_minimum_size.x = Palette.px(LOG_AGE_WIDTH)
+	left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	left.add_child(UiKit.dot(LifeLog.tone(_state.year_score(age)), 7))
+	left.add_child(UiKit.label(TextFormat.line("Age %d") % age,
+			&"LogAgeNow" if now else &"LogAge"))
+	row.add_child(left)
+	var text := UiKit.label(LifeLog.text_of(entry), &"LogTextNow" if now else &"LogText",
+			not _card.needs_answer())
+	if _card.needs_answer():  # one line each, so the event fits
+		text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(text)
+	var stamp := LifeLog.stamp(entry)
+	if stamp != null:
+		row.add_child(stamp)
+	return row
 
 
-# Adds the years before the feed's first one on top, keeping what's on screen in place.
-func _load_earlier() -> void:
-	var end := _rendered_start - _log_base
-	if end <= 0 or _feed.get_child_count() == 0:
-		return
-	var start := _year_start(_log, maxi(0, end - FEED_PAGE_ENTRIES))
-	_anchor = _feed.get_child(0) as Control
-	_anchor_offset = _anchor.position.y - _scroll.scroll_vertical
-	# Build at the bottom with a fresh card state, then move the new nodes to the top.
-	var saved_age := _last_feed_age
-	var saved_line := _last_line
-	_last_feed_age = -1
-	_last_line = null
-	var before := _feed.get_child_count()
-	for i in range(start, end):
-		_add_feed_entry(_log[i], _log_base + i)
-	for k in _feed.get_child_count() - before:
-		_feed.move_child(_feed.get_child(before + k), k)
-	_last_feed_age = saved_age
-	_last_line = saved_line
-	_rendered_start = _log_base + start
-
-
-# Index of the first line of the year that holds entries[i].
-static func _year_start(entries: Array[Dictionary], i: int) -> int:
-	while i > 0 and entries[i - 1]["age"] == entries[i]["age"]:
-		i -= 1
-	return i
-
-
-# "Markets hit record highs…": newspaper icon and muted italic text, outside the year's card.
-func _news_row(text: String) -> MarginContainer:
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", Palette.px(4))
-	margin.add_theme_constant_override("margin_right", Palette.px(4))
-	margin.add_theme_constant_override("margin_bottom", Palette.px(8))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", Palette.px(8))
-	var icon := TextureRect.new()
-	icon.texture = NEWS_ICON
-	icon.modulate = Palette.muted
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2.ONE * Palette.px(16)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	icon.accessibility_name = TextFormat.line("News")
-	row.add_child(icon)
-	var label := UiKit.label(text, &"NewsText", true)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+func _new_year_row(age: int) -> HBoxContainer:
+	var row := UiKit.hbox(8)
+	for side in 2:
+		var rule := HSeparator.new()
+		rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(rule)
+	var label := UiKit.section(TextFormat.line("Age %d begins") % age)
 	row.add_child(label)
-	margin.add_child(row)
-	return margin
+	row.move_child(label, 1)
+	row.add_child(UiKit.dot(LifeLog.tone(_state.year_score(age - 1)), 7))
+	row.move_child(row.get_child(3), 2)
+	return row
 
 
-# New labels only change the scroll range after layout, so scroll when the range updates.
-func _on_feed_range_changed() -> void:
-	if is_instance_valid(_anchor):
-		# Earlier years grew the feed above: keep the anchor where it was on screen.
-		_scroll.scroll_vertical = roundi(_anchor.position.y - _anchor_offset)
-	if _follow_feed:
-		_follow_feed = false
-		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
-	_update_latest()
+static func _entries(count: int) -> String:
+	return TextFormat.line("1 entry") if count == 1 else TextFormat.line("%d entries") % count
 
 
-# Each cell: "Health" and "82%" on one row over a thin bar in the stat's colour.
-func _build_bars(grid: GridContainer, keys: Array[String], into: Dictionary) -> void:
-	for key in keys:
-		var cell := VBoxContainer.new()
-		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.add_theme_constant_override("separation", Palette.px(4))
-		var row := HBoxContainer.new()
-		var label := Label.new()
-		label.theme_type_variation = &"StatLabel"
-		label.text = TextFormat.line(key.capitalize())
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var value := Label.new()
-		value.theme_type_variation = &"StatLabel"
-		value.add_theme_color_override("font_color", Palette.muted)
-		var delta := Label.new()
-		delta.theme_type_variation = &"StatLabel"
-		delta.modulate.a = 0.0
-		row.add_child(label)
-		row.add_child(delta)
-		row.add_child(value)
-		row.add_theme_constant_override("separation", Palette.px(6))
-		var bar := ProgressBar.new()
-		bar.max_value = LifeConst.STAT_MAX
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, STAT_BAR_HEIGHT)
-		if Palette.stat_colors.has(key):
-			bar.theme_type_variation = StringName("StatBar_" + key)
-		cell.add_child(row)
-		cell.add_child(bar)
-		grid.add_child(cell)
-		into[key] = {"value": value, "bar": bar, "delta": delta, "shown": -1}
+func _on_log_toggled() -> void:
+	log_folded = not log_folded
+	_show_log_rows()
 
 
-static func _set_bar(cell: Dictionary, value: int) -> void:
+# An illustrated icon beside "Health  +3  82" over a thin bar in the stat's colour.
+func _build_stat(key: String) -> void:
+	var cell := UiKit.hbox(10)
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cell.add_child(Icons.art_rect(String(STAT_ICONS[key]), 24))
+	var column := UiKit.vbox(5)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var row := UiKit.hbox(5)
+	var label := UiKit.label(TextFormat.line(key.capitalize()), &"LifeStat")
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var delta := UiKit.label("", &"StatDelta")
+	delta.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	delta.modulate.a = 0.0
+	var value := UiKit.label("", &"LifeStat")
+	for part: Control in [label, delta, value]:
+		row.add_child(part)
+	column.add_child(row)
+	var bar := UiKit.bar(0, StringName("StatBar_" + key), 5)
+	column.add_child(bar)
+	cell.add_child(column)
+	_stats.add_child(cell)
+	_bars[key] = {"value": value, "bar": bar, "delta": delta, "shown": -1}
+
+
+func _build_need(key: String) -> void:
+	var column := UiKit.vbox(4)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var row := UiKit.hbox(4)
+	var label := UiKit.label(TextFormat.line(key.capitalize()), &"NeedLabel")
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var value := UiKit.label("", &"NeedLabel")
+	row.add_child(label)
+	row.add_child(value)
+	column.add_child(row)
+	var bar := UiKit.bar(0, StringName("StatBar_" + key), 4)
+	column.add_child(bar)
+	_needs.add_child(column)
+	_need_bars[key] = {"value": value, "bar": bar}
+
+
+static func _set_need(cell: Dictionary, value: int) -> void:
 	(cell["bar"] as ProgressBar).value = value
-	(cell["value"] as Label).text = "%d%%" % value
-
-
-static func _initials(full_name: String) -> String:
-	var letters := ""
-	for word in full_name.split(" ", false):
-		letters += word.left(1).to_upper()
-	return letters.left(2)
+	var label := cell["value"] as Label
+	label.text = str(value)
+	label.add_theme_color_override("font_color",
+			Palette.negative if value < LOW_NEED else Palette.ink)
 
 
 func _update_repeat() -> void:
 	_repeat.text = _repeat_text
 	_repeat.visible = _tab == 0 and not _repeat_text.is_empty()
 	_fit_repeat()
-	_update_latest()
+	(%Margin as MarginContainer).add_theme_constant_override("margin_bottom",
+			Palette.px(REPEAT_ROOM if _repeat.visible else PAGE_BOTTOM))
 
 
-# The Repeat pill hugs its text but stops short of Age Up, shortening the text with "…".
+# The Repeat pill hugs its text, shortened with "…" when the screen is too narrow.
 func _fit_repeat() -> void:
-	var age_up_size := _age_up.get_combined_minimum_size()
-	var room := (_age_up.get_parent() as Control).size.x - age_up_size.x \
-			- Palette.px(FLOAT_SIDE * 2 + FLOAT_GAP)
+	var room := get_viewport_rect().size.x - Palette.px(40)
 	_repeat.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	var natural := _repeat.get_combined_minimum_size().x
-	if natural > room:
+	var wide := _repeat.get_combined_minimum_size().x > room
+	if wide:
 		_repeat.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_repeat.offset_right = _repeat.offset_left + minf(natural, maxf(room, 0.0))
-	# The pill's middle lines up with Age Up's.
-	var height := _repeat.get_combined_minimum_size().y
-	var middle := _age_up.offset_bottom - age_up_size.y / 2.0
-	_repeat.offset_bottom = middle + height / 2.0
-	_repeat.offset_top = _repeat.offset_bottom - height
+	_repeat.custom_minimum_size.x = room if wide else 0.0
+	_repeat.reset_size()
+	_repeat.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM,
+			Control.PRESET_MODE_MINSIZE, Palette.px(8))
 
 
-# The name hugs its text so the chevron sits right after it; long names end in "…".
-# Gender-tinted initials tile, and the ♂/♀ icon between the name and the chevron.
-func _show_gender(gender: String) -> void:
-	var look := PeoplePage.avatar_look(gender, &"Avatar")
-	(%Avatar as Control).theme_type_variation = look[0]
-	_avatar.theme_type_variation = look[1]
-	if _gender_icon != null:
-		_gender_icon.queue_free()
-	_gender_icon = PeoplePage.gender_icon(gender)
-	if _gender_icon != null:
-		_gender_icon.custom_minimum_size = Vector2.ONE * Palette.px(18)
-		_name_row.add_child(_gender_icon)
-		_name_row.move_child(_gender_icon, _name.get_index() + 1)
-	_fit_name()
-
-
+# The name hugs its text so the age follows it; long names end in "…", the age never does.
 func _fit_name() -> void:
 	var font := _name.get_theme_font("font")
 	var width := font.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			_name.get_theme_font_size("font_size")).x
-	var room := _name_row.size.x - Palette.px(18) \
-			- float(_name_row.get_theme_constant("separation"))
-	if is_instance_valid(_gender_icon) and not _gender_icon.is_queued_for_deletion():
-		room -= _gender_icon.custom_minimum_size.x \
-				+ float(_name_row.get_theme_constant("separation"))
+	var room := _name_row.size.x - _age_clip.custom_minimum_size.x \
+			- (_name_row.get_node("Comma") as Control).get_combined_minimum_size().x
 	_name.custom_minimum_size.x = minf(ceilf(width), maxf(room, 0.0))
 
 
@@ -585,67 +741,31 @@ func _page_name(index: int) -> String:
 	return _work_name if index == 2 else TextFormat.line(PAGE_TITLES[index])
 
 
-# Tab content: icon over its label, with a pill behind the icon when the tab is open.
-func _build_tab(button: Button, icon: Texture2D, tab_name: String) -> Dictionary:
-	var column := UiKit.vbox(3)
+# Tab content: an illustrated icon over its label.
+func _build_tab(button: Button, icon: String, tab_name: String) -> Dictionary:
+	var column := UiKit.vbox(4)
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	var pill := PanelContainer.new()
-	pill.theme_type_variation = &"NavPill"
-	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pill.custom_minimum_size = Vector2(Palette.px(TAB_PILL.x), Palette.px(TAB_PILL.y))
-	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	pill.self_modulate.a = 0.0
-	var image := TextureRect.new()
-	image.texture = icon
-	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	image.custom_minimum_size = Vector2(Palette.px(TAB_ICON), Palette.px(TAB_ICON))
+	var image := TabIcon.new()
+	image.icon = icon
 	image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pill.add_child(image)
 	var label := UiKit.label(TextFormat.line(tab_name), &"NavTab")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(pill)
+	column.add_child(image)
 	column.add_child(label)
 	button.add_child(column)
-	return {"pill": pill, "icon": image, "label": label}
+	return {"icon": image, "label": label}
 
 
 func _style_tab(index: int, open: bool) -> void:
 	var parts := _tab_parts[index]
-	(parts["pill"] as Control).self_modulate.a = 1.0 if open else 0.0
-	(parts["icon"] as Control).modulate = Palette.primary_pressed if open else Palette.muted
-	var label := parts["label"] as Label
-	label.theme_type_variation = &"NavTabActive" if open else &"NavTab"
-
-
-func _on_feed_scrolled() -> void:
-	_update_latest()
-	if _anchor != null:
-		return
-	if _scroll.scroll_vertical < LOAD_EARLIER_THRESHOLD and _rendered_start > _log_base:
-		_load_earlier()
-		# Layout settles over a few frames; then the anchor lets go.
-		await get_tree().create_timer(0.25).timeout
-		_anchor = null
-
-
-func _update_latest() -> void:
-	var bar := _scroll.get_v_scroll_bar()
-	var behind := bar.max_value - bar.page - _scroll.scroll_vertical
-	_latest.visible = _tab == 0 and behind > LATEST_THRESHOLD
-
-
-func _scroll_to_latest() -> void:
-	var target := int(_scroll.get_v_scroll_bar().max_value)
-	if Settings.reduce_motion:
-		_scroll.scroll_vertical = target
-		return
-	create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC) \
-			.tween_property(_scroll, "scroll_vertical", target, PAGE_SLIDE_SECONDS * 2)
+	var icon := parts["icon"] as TabIcon
+	icon.active = open
+	icon.custom_minimum_size = Vector2(Palette.px(TAB_ICON_OPEN),
+			Palette.px(TAB_ICON_OPEN if open else TAB_ICON))
+	icon.modulate.a = 1.0 if open else TAB_FADE
+	(parts["label"] as Label).theme_type_variation = &"NavTabActive" if open else &"NavTab"
 
 
 # The new page slides in from the right (deeper) or left (back to Life) and fades in.
@@ -668,7 +788,7 @@ func _set_stat(cell: Dictionary, value: int) -> void:
 	var old: int = cell["shown"]
 	cell["shown"] = value
 	var bar := cell["bar"] as ProgressBar
-	(cell["value"] as Label).text = "%d%%" % value
+	(cell["value"] as Label).text = str(value)
 	if old < 0 or old == value or not is_inside_tree():
 		bar.value = value
 		return
@@ -688,7 +808,7 @@ func _set_stat(cell: Dictionary, value: int) -> void:
 	cell["tween"] = tween
 
 
-# A tap (not a drag) on the initials or the name opens the character sheet.
+# A tap (not a drag) on the name opens the character sheet.
 func _on_identity_input(event: InputEvent) -> void:
 	var press := event as InputEventMouseButton
 	if press == null or press.button_index != MOUSE_BUTTON_LEFT:
@@ -753,7 +873,16 @@ func _finish_swipe(page: Control, back: bool) -> void:
 
 func _on_age_up_down() -> void:
 	_hold_fired = false
+	_hold_from = -1
 	_hold_timer.start(HOLD_DELAY)
+
+
+func _on_age_up_released() -> void:
+	_hold_timer.stop()
+	var from := _hold_from
+	_hold_from = -1
+	if from >= 0 and _player.age > from:
+		hold_ended.emit(from)
 
 
 func _on_age_up_pressed() -> void:
@@ -763,11 +892,28 @@ func _on_age_up_pressed() -> void:
 	age_up_requested.emit()
 
 
-# Keeps ageing while held; stops as soon as a popup (event, court, result) opens.
+# Keeps ageing while held; stops as soon as a popup or an event that needs an answer opens.
 func _on_hold_tick() -> void:
-	if not _age_up.is_pressed() or is_modal_open() or not _age_up.is_visible_in_tree():
+	if not _age_up.is_pressed() or not _can_hold() or not _age_up.is_visible_in_tree():
 		return
 	_hold_fired = true
+	if _hold_from < 0:
+		_hold_from = _player.age
 	age_up_requested.emit()
-	if is_inside_tree() and not is_modal_open():
+	if is_inside_tree() and _can_hold():
 		_hold_timer.start(HOLD_REPEAT)
+
+
+## True while a held Age Up has already aged a year: birthdays wait for the release.
+func is_fast_forward() -> bool:
+	return _hold_from >= 0
+
+
+func _can_hold() -> bool:
+	return not is_modal_open() and not is_recap_open() and not needs_answer()
+
+
+func _close_recap() -> void:
+	if _recap != null:
+		_recap.queue_free()
+		_recap = null

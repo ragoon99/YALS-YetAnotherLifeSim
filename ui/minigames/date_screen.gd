@@ -6,6 +6,7 @@ extends PanelContainer
 
 signal finished(result: Dictionary)
 
+const PORTRAIT := 40
 const REPLY_MIN_HEIGHT := 48
 ## Bubbles stop at 78% of the chat width, like the design.
 const BUBBLE_WIDTH := 0.78
@@ -17,7 +18,7 @@ var _success := 0
 var _index := 0
 var _answered := false
 @onready var _title: Label = %Title
-@onready var _initials: Label = %Initials
+@onready var _who: HBoxContainer = %Who
 @onready var _tell: Label = %Tell
 @onready var _interest_row: Control = %InterestRow
 @onready var _meter: ProgressBar = %Interest
@@ -38,11 +39,12 @@ func _ready() -> void:
 func setup(data: Dictionary) -> void:
 	var person: LifeCharacter = data.get("person")
 	if person != null:
-		_title.text = "%s, %d" % [person.full_name(), person.age]
-		_initials.text = UiKit.initials(person.full_name())
+		_title.text = TextFormat.line("Date with %s, %d") % [person.first_name, person.age]
+		var face := Portrait.rect(person, PORTRAIT)
+		_who.add_child(face)
+		_who.move_child(face, 0)
 	else:
 		_title.text = data.get("title", "")
-		_initials.text = UiKit.initials(_title.text)
 	var tell := String(data.get("tell", ""))
 	_tell.text = TextFormat.line("I notice: %s") % tell if not tell.is_empty() else ""
 	_tell.visible = not tell.is_empty()
@@ -84,20 +86,16 @@ func _show_round() -> void:
 	UiKit.clear(_lines)
 	var options: Array = _rounds[_index]["lines"]
 	for i in options.size():
-		var button := Button.new()
+		var button := UiKit.choice(String(options[i]["text"]), {}, null, &"ReplyButton",
+				REPLY_MIN_HEIGHT)
 		button.name = "Line%d" % i
-		button.text = options[i]["text"]
-		button.theme_type_variation = &"ReplyButton"
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size.y = Palette.px(REPLY_MIN_HEIGHT)
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.pressed.connect(pick.bind(i))
 		_lines.add_child(button)
 	_pick_label.visible = true
 	_next.visible = false
 
 
-# Mine: right-aligned on sage. Theirs: left-aligned on white.
+# Mine: on the right in the accent. Theirs: on the left on white.
 func _add_bubble(text: String, mine: bool) -> Label:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE

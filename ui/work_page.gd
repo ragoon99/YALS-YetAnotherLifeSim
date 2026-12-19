@@ -1,18 +1,19 @@
 class_name WorkPage
 extends ScrollContainer
-## The School/Work tab in two sections. While school leads (school age, or still studying),
-## Education comes first: the dark school card with chips (club, title, teacher) and its
-## actions, then Career: a part-time job's card and Find a job. Once out of school, Career leads with the job card and Find a
-## job, and Education holds university and grad school applications. Emits
-## work_action_selected.
+## The School/Work tab: a card for what leads right now (school, job, retirement or prison)
+## over open rows of everything to do about it. A part-time job held while in school gets its
+## own section under them. Emits work_action_selected.
 
 signal work_action_selected(action_id: String)
 
-## Actions that belong to the job (on the job card).
+## Actions that belong to the job.
 const JOB_ACTIONS: Array[String] = ["work_hard", "quit", "retire"]
 const FIND_JOB := "find_job"
+## Actions shown in red: they end something.
+const ENDINGS: Array[String] = ["quit", "drop_out"]
+const ICON := 28
 
-@onready var _primary_label: Label = %PrimaryLabel
+@onready var _icon: TextureRect = %Icon
 @onready var _kicker: Label = %Kicker
 @onready var _title: Label = %Title
 @onready var _figure: Control = %Figure
@@ -21,21 +22,18 @@ const FIND_JOB := "find_job"
 @onready var _meter: VBoxContainer = %Meter
 @onready var _lines: Label = %Lines
 @onready var _chips: HFlowContainer = %Chips
-@onready var _list: GridContainer = %List
-@onready var _primary_rows: VBoxContainer = %PrimaryRows
+@onready var _rows: VBoxContainer = %Rows
 @onready var _job_section: Control = %JobSection
-@onready var _secondary_label: Label = %SecondaryLabel
-@onready var _job_card: Control = %JobCard
 @onready var _job_title: Label = %JobTitle
 @onready var _job_pay: Label = %JobPay
 @onready var _job_meter: VBoxContainer = %JobMeter
-@onready var _job_list: GridContainer = %JobList
-@onready var _secondary_rows: VBoxContainer = %SecondaryRows
+@onready var _job_rows: VBoxContainer = %JobRows
 
 
 ## summary: from Work.summary(); actions: [{"id", "label"}], both from LifeSession.
 func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_title.text = summary["title"]
+	_icon.texture = Icons.art(Icons.work_tab(String(summary.get("tab", ""))))
 	_kicker.text = summary.get("kicker", "")
 	_kicker.visible = not _kicker.text.is_empty()
 	_figure_label.text = summary.get("figure_label", "")
@@ -44,125 +42,71 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	UiKit.clear(_meter)
 	var meter := int(summary.get("meter", -1))
 	if meter >= 0:
-		_meter.add_child(UiKit.meter(summary["meter_label"], meter, &"DarkBar", 8, "%", true))
+		_meter.add_child(UiKit.meter(summary["meter_label"], meter, &"ProgressBar", 5, "%"))
 	_meter.visible = meter >= 0
 	var notes: Array = summary.get("notes", summary["lines"])
 	_lines.text = "\n".join(notes)
 	_lines.visible = not notes.is_empty()
 	var chips: Array = summary.get("chips", [])
 	_show_chips(chips)
-	var school := bool(summary.get("school", false))
-	var job_actions: Array[Dictionary] = []
-	var education: Array[Dictionary] = []
+	var side_job: Dictionary = summary.get("side_job", {})
+	_show_side_job(side_job)
+	UiKit.clear(_rows)
+	UiKit.clear(_job_rows)
+	for a in _in_order(actions, bool(summary.get("school", false))):
+		var id := String(a["id"])
+		var about_job := id == FIND_JOB or id in JOB_ACTIONS
+		var rows := _job_rows if about_job and not side_job.is_empty() else _rows
+		rows.add_child(_row(a))
+
+
+# School actions lead while school does; otherwise Find a job and the job's actions do.
+func _in_order(actions: Array[Dictionary], school: bool) -> Array[Dictionary]:
 	var find_job: Array[Dictionary] = []
+	var job: Array[Dictionary] = []
+	var education: Array[Dictionary] = []
 	for a in actions:
 		var id := String(a["id"])
 		if id == FIND_JOB:
 			find_job.append(a)
 		elif id in JOB_ACTIONS:
-			job_actions.append(a)
+			job.append(a)
 		else:
 			education.append(a)
-	_primary_label.text = TextFormat.line("Education") if school else TextFormat.line("Career")
-	_secondary_label.text = TextFormat.line("Career") if school else TextFormat.line("Education")
-	_fill_card(education if school else job_actions)
-	var none: Array[Dictionary] = []
-	_fill_rows(_primary_rows, none if school else find_job, &"")
-	var side_job: Dictionary = summary.get("side_job", {}) if school else {}
-	_show_side_job(side_job, job_actions)
-	if school:
-		_fill_rows(_secondary_rows, find_job, &"")
-	else:
-		_fill_rows(_secondary_rows, education, &"ChoiceButton")
-	_job_section.visible = _job_card.visible or _secondary_rows.visible
+	return education + job + find_job if school else find_job + job + education
 
 
-func _show_side_job(job: Dictionary, actions: Array[Dictionary]) -> void:
-	_job_card.visible = not job.is_empty()
+func _show_side_job(job: Dictionary) -> void:
+	_job_section.visible = not job.is_empty()
 	if job.is_empty():
 		return
 	_job_title.text = job["title"]
 	_job_pay.text = job["pay"]
 	UiKit.clear(_job_meter)
 	_job_meter.add_child(UiKit.meter(TextFormat.line("Performance"), int(job["performance"]),
-			&"ProgressBar", 7, "%"))
-	UiKit.clear(_job_list)
-	for a in actions:
-		_job_list.add_child(_action_button(a, &"ChoiceButton"))
-	_job_list.visible = not actions.is_empty()
+			&"ProgressBar", 5, "%"))
 
 
-# School card chips (club, title, teacher): dark pills with a muted icon, not buttons.
+# School card chips: club and teacher tinted, a title in gold.
 func _show_chips(chips: Array) -> void:
 	UiKit.clear(_chips)
 	for chip: Dictionary in chips:
-		var pill := Button.new()
-		pill.text = String(chip["text"])
-		pill.theme_type_variation = &"ChipDark"
-		pill.icon = Icons.named(String(chip["icon"]))
-		pill.add_theme_constant_override("icon_max_width", Palette.px(14))
-		pill.add_theme_color_override("icon_normal_color", Palette.DARK_MUTED)
-		pill.custom_minimum_size.y = Palette.px(28)
+		var gold := String(chip["icon"]) == "star"
+		var pill := PanelContainer.new()
+		pill.theme_type_variation = &"GoldPill" if gold else &"Pill"
 		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pill.focus_mode = Control.FOCUS_NONE
+		pill.add_child(UiKit.label(String(chip["text"]), &"GoldChip" if gold else &"ChipLabel"))
 		_chips.add_child(pill)
 	_chips.visible = not chips.is_empty()
 
 
-func _fill_card(actions: Array[Dictionary]) -> void:
-	UiKit.clear(_list)
-	for i in actions.size():
-		var variation := &"LightSmallButton" if i == 0 else &"DarkSmallButton"
-		_list.add_child(_action_button(actions[i], variation))
-	_list.visible = not actions.is_empty()
-
-
-# Full-width rows under a section: Find a job (icon and chevron) or plain choice buttons.
-func _fill_rows(rows: VBoxContainer, actions: Array[Dictionary], variation: StringName) -> void:
-	UiKit.clear(rows)
-	for a in actions:
-		if variation.is_empty():
-			rows.add_child(_find_job_row(a))
-		else:
-			var button := _action_button(a, variation)
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.custom_minimum_size.y = Palette.px(52)
-			rows.add_child(button)
-	rows.visible = not actions.is_empty()
-
-
-func _find_job_row(action: Dictionary) -> Button:
-	var button := _action_button(action, &"CardButton")
-	button.custom_minimum_size.y = Palette.px(52)
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.icon = Icons.named("work")
-	button.add_theme_constant_override("icon_max_width", Palette.px(20))
-	for key: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color",
-			"icon_hover_pressed_color", "icon_focus_color"]:
-		button.add_theme_color_override(key, Palette.primary_pressed)
-	var chevron := TextureRect.new()
-	chevron.texture = Icons.named("chevron")
-	chevron.modulate = Palette.muted
-	chevron.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	chevron.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	chevron.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chevron.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	var side := Palette.px(18)
-	chevron.offset_left = -side - Palette.px(16)
-	chevron.offset_right = -Palette.px(16)
-	chevron.offset_top = -side / 2.0
-	chevron.offset_bottom = side / 2.0
-	button.add_child(chevron)
-	return button
-
-
-func _action_button(action: Dictionary, variation: StringName) -> Button:
+func _row(action: Dictionary) -> Button:
+	var id := String(action["id"])
 	var button := Button.new()
-	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
-	button.text = action["label"]
-	button.theme_type_variation = variation
-	button.custom_minimum_size.y = Palette.px(44)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.pressed.connect(work_action_selected.emit.bind(action["id"]))
+	button.accessibility_name = action["label"]  # the visible name is a child label
+	var parts := UiKit.list_row(button, Icons.art_rect(Icons.WORK.get(id, Icons.ART_FALLBACK),
+			ICON), action["label"], "", Icons.line_rect("chevron", 16, Palette.accent_text))
+	if id in ENDINGS:
+		(parts["title"] as Label).theme_type_variation = &"RowTitleDanger"
+	button.pressed.connect(work_action_selected.emit.bind(id))
 	return button

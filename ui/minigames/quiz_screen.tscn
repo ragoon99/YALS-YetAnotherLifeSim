@@ -17,7 +17,7 @@ theme_override_constants/separation = 0
 
 [node name="Header" type="PanelContainer" parent="VBox"]
 layout_mode = 2
-theme_type_variation = &"QuizHeader"
+theme_type_variation = &"HeaderBar"
 
 [node name="HeaderVBox" type="VBoxContainer" parent="VBox/Header"]
 layout_mode = 2
@@ -30,7 +30,8 @@ theme_override_constants/separation = 0
 [node name="Title" type="Label" parent="VBox/Header/HeaderVBox/Titles"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"StatLabelMuted"
+theme_type_variation = &"SectionLabel"
+uppercase = true
 
 [node name="Progress" type="Label" parent="VBox/Header/HeaderVBox/Titles"]
 unique_name_in_owner = true
@@ -67,16 +68,16 @@ theme_override_constants/separation = 15
 
 [node name="HintChip" type="PanelContainer" parent="VBox/Scroll/Margin/Main/Chips"]
 layout_mode = 2
-theme_type_variation = &"ChipBlue"
+theme_type_variation = &"Pill"
 
 [node name="HintsLeft" type="Label" parent="VBox/Scroll/Margin/Main/Chips/HintChip"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"ChipLabelBlue"
+theme_type_variation = &"ChipLabel"
 
 [node name="ScoreChip" type="PanelContainer" parent="VBox/Scroll/Margin/Main/Chips"]
 layout_mode = 2
-theme_type_variation = &"ChipLight"
+theme_type_variation = &"Pill"
 
 [node name="Score" type="Label" parent="VBox/Scroll/Margin/Main/Chips/ScoreChip"]
 unique_name_in_owner = true
@@ -113,7 +114,7 @@ theme_override_constants/separation = 18
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
-theme_type_variation = &"HintButton"
+theme_type_variation = &""
 text = "Use hint"
 
 [node name="NextButton" type="Button" parent="VBox/BottomBar/Buttons"]

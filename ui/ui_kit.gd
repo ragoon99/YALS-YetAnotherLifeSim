@@ -11,11 +11,11 @@ static func clear(container: Node) -> void:
 
 
 ## Uppercase, letter-spaced section title ("ASSETS").
-static func section(text: String, on_dark := false) -> Label:
+static func section(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.uppercase = true
-	label.theme_type_variation = &"SectionLabelOnDark" if on_dark else &"SectionLabel"
+	label.theme_type_variation = &"SectionLabel"
 	return label
 
 
@@ -59,14 +59,14 @@ static func bar(value: float, variation: StringName, design_height: int) -> Prog
 
 ## "Label ......... value" over a thin bar (stats, attributes, closeness).
 static func meter(name: String, value: int, variation: StringName, design_height: int,
-		suffix := "", on_dark := false) -> VBoxContainer:
+		suffix := "") -> VBoxContainer:
 	var cell := VBoxContainer.new()
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cell.add_theme_constant_override("separation", Palette.px(4))
 	var row := HBoxContainer.new()
-	var title := label(name, &"StatLabelOnDark" if on_dark else &"StatLabel")
+	var title := label(name, &"StatLabel")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var amount := label("%d%s" % [value, suffix], &"SmallOnDark" if on_dark else &"Small")
+	var amount := label("%d%s" % [value, suffix], &"StatLabel")
 	row.add_child(title)
 	row.add_child(amount)
 	cell.add_child(row)
@@ -94,6 +94,31 @@ static func card_button(button: Button, variation: StringName, design_min_height
 	content.add_theme_constant_override("separation", Palette.px(12))
 	margin.add_child(content)
 	return content
+
+
+## An open list row with a rule above it: a lead (icon or portrait), a title over a small
+## line, and an optional trailing control. Returns {"title", "sub"} labels (sub may be null).
+static func list_row(button: Button, lead: Control, title: String, sub := "",
+		trailing: Control = null, design_height := 50) -> Dictionary:
+	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
+	var content := card_button(button, &"RowButton", design_height, 0, 4)
+	content.add_theme_constant_override("separation", Palette.px(10))
+	fit_height(button, content, design_height, 4)
+	content.add_child(lead)
+	var text := vbox(1)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var title_label := label(title, &"RowTitle", true)
+	text.add_child(title_label)
+	var sub_label: Label = null
+	if not sub.is_empty():
+		sub_label = label(sub, &"Small", true)
+		text.add_child(sub_label)
+	content.add_child(text)
+	if trailing != null:
+		trailing.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		content.add_child(trailing)
+	return {"title": title_label, "sub": sub_label}
 
 
 static func vbox(design_gap: int) -> VBoxContainer:
@@ -126,13 +151,115 @@ static func fit_width(controls: Array[Control], screen: Control, design_width: i
 		control.custom_minimum_size.x = maxf(0.0, full - ceilf(extra / per_row))
 
 
-## Dialog buttons in the theme's look: sage OK, soft Cancel, both full height.
-static func style_dialog(dialog: ConfirmationDialog) -> void:
-	for pair: Array in [[dialog.get_ok_button(), &"PrimaryButton"],
-			[dialog.get_cancel_button(), &"HintButton"]]:
-		var button := pair[0] as Button
-		button.theme_type_variation = pair[1]
-		button.custom_minimum_size = Vector2(Palette.px(110), Palette.px(48))
+## A filled circle (year tones, "wants a word").
+static func dot(color: Color, design_size: int) -> Panel:
+	var mark := Panel.new()
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.set_corner_radius_all(JournalTheme.PILL)
+	mark.add_theme_stylebox_override("panel", box)
+	mark.custom_minimum_size = Vector2.ONE * Palette.px(design_size)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return mark
+
+
+static func hbox(design_gap: int) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", Palette.px(design_gap))
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return box
+
+
+## Pills for what changed: chips [{"text", "kind"}], kind "positive", "negative", "neutral" or
+## "relation".
+static func chips(flow: HFlowContainer, list: Array[Dictionary]) -> void:
+	clear(flow)
+	for chip in list:
+		var look := "Chip" + String(chip["kind"]).capitalize()
+		var box := PanelContainer.new()
+		box.theme_type_variation = StringName(look)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(label(chip["text"], StringName(look + "Text")))
+		flow.add_child(box)
+	flow.visible = not list.is_empty()
+
+
+## An answer or action button: an optional lead (number or icon), the label over a small hint,
+## and a chevron. hint: see EventEngine.choice_hint ({} for none).
+static func choice(text: String, hint: Dictionary, lead: Control, variation: StringName,
+		design_height: int, danger := false) -> Button:
+	var button := Button.new()
+	button.accessibility_name = text
+	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the choices
+	# "Small gift ($40)": the price goes on the line below.
+	var price_at := text.rfind(" (")
+	if hint.is_empty() and price_at > 0 and text.ends_with(")") \
+			and text.substr(price_at).contains(TextFormat.currency_symbol):
+		hint = {"text": text.substr(price_at + 2).trim_suffix(")"), "mood": "plain"}
+		text = text.left(price_at)
+	var pad_x := 0 if variation == &"RowButton" else 10
+	var content := card_button(button, variation, design_height, pad_x, 6)
+	content.add_theme_constant_override("separation", Palette.px(9))
+	fit_height(button, content, design_height, 6)
+	if lead != null:
+		lead.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		content.add_child(lead)
+	var column := vbox(1)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	column.add_child(label(text, &"ChoiceTextDanger" if danger else &"ChoiceText", true))
+	if not hint.is_empty():
+		var look := "Hint" + String(hint["mood"]).capitalize()
+		column.add_child(label(hint["text"], StringName(look), true))
+	content.add_child(column)
+	content.add_child(Icons.line_rect("chevron", 16, Palette.accent_text))
+	return button
+
+
+## Puts an icon right before a button's centred text (Button's own icon sticks to the edge).
+## texture null takes it away again.
+static func lead_icon(button: Button, texture: Texture2D, design_size: int, tinted := true) -> void:
+	for state in JournalTheme.STATES:
+		button.remove_theme_stylebox_override(state)
+	var image := button.get_node_or_null("LeadIcon") as TextureRect
+	if texture == null:
+		if image != null:
+			image.hide()
+		return
+	var side := float(Palette.px(design_size))
+	var gap := float(Palette.px(6))
+	for state in JournalTheme.STATES:
+		var box := button.get_theme_stylebox(state).duplicate() as StyleBox
+		box.content_margin_left += side + gap
+		button.add_theme_stylebox_override(state, box)
+	if image == null:
+		image = TextureRect.new()
+		image.name = "LeadIcon"
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(image)
+		button.draw.connect(_place_lead_icon.bind(button, image, side, gap))
+	image.texture = texture
+	image.modulate = button.get_theme_color("font_color") if tinted else Color.WHITE
+	image.show()
+	button.queue_redraw()
+
+
+static func _place_lead_icon(button: Button, image: TextureRect, side: float, gap: float) -> void:
+	var text := button.get_theme_font("font").get_string_size(button.atr(button.text),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size")).x
+	var left := maxf((button.size.x - text - side - gap) / 2.0,
+			button.get_theme_stylebox("normal").content_margin_left - side - gap)
+	image.size = Vector2(side, side)
+	image.position = Vector2(left, (button.size.y - side) / 2.0)
+
+
+## Keeps an illustrated icon's own colours on a button whose style tints icons.
+static func keep_icon_colors(button: Button) -> void:
+	for key in JournalTheme.ICON_COLORS:
+		button.add_theme_color_override(key, Color.WHITE)
 
 
 static func initials(full_name: String) -> String:

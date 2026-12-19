@@ -22,6 +22,9 @@ var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 ## Chance per year of one extra event drawn only from once-in-a-lifetime events ("once": true,
 ## e.g. the first day of school or a driving test), which the full pool would otherwise drown out.
 var milestone_event_chance := 0.6
+## Events of the year just started that needed no answer, for the Life page (runtime only):
+## [{"text", "target": person id or 0, "before", "after": see snapshot()}].
+var notices: Array[Dictionary] = []
 # The minigame being played: its option id and Minigames.setup() data (runtime only).
 var _minigame_id := ""
 var _minigame: Dictionary = {}
@@ -70,6 +73,8 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	School.sync_people(state, people)
 	# Drop pending events removed from the data, or whose target is gone, since the save.
 	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
+	if not is_over():
+		state.mark_year()
 
 
 func is_over() -> bool:
@@ -78,6 +83,18 @@ func is_over() -> bool:
 
 func has_pending() -> bool:
 	return not state.pending_events.is_empty()
+
+
+## Stats, money and (with r) closeness right now, to tell later what something changed.
+func snapshot(r: Relationship = null) -> Dictionary:
+	var stats := {}
+	for key in LifeConst.BASIC_STATS:
+		stats[key] = Attributes.value_of(state.player, key)
+	return {
+		"stats": stats,
+		"money": state.player.money,
+		"closeness": r.closeness if r != null else -1,
+	}
 
 
 ## Advances a year, applies automatic events and queues choice events.
@@ -145,7 +162,7 @@ func interact(person_id: int, interaction_id: String) -> Dictionary:
 		return {"text": Slots.out_of_time(), "rolled": false, "success": false}
 	Slots.spend(state)
 	var result := interactions.perform(state, people, state.find_relation(person_id), interaction_id)
-	state.stamp_deaths()
+	_drop_stale_pending()
 	return result
 
 
@@ -263,6 +280,7 @@ func net_worth() -> int:
 func _advance() -> Array[String]:
 	assert(not has_pending() and not in_court(), "resolve pending events before aging up")
 	var auto_texts: Array[String] = []
+	notices.clear()
 	if state.slots.enabled:
 		var year_over := Slots.end_season(state, auto_texts)
 		for text in auto_texts:
@@ -275,6 +293,7 @@ func _advance() -> Array[String]:
 	state.peak_net_worth = maxi(state.peak_net_worth, net_worth())
 	if is_over():
 		return auto_texts
+	state.mark_year()
 	var count := maxi(state.rng.weighted_index(events_per_year_weights), 0)
 	var picks: Array[Dictionary] = []
 	if state.rng.chance(milestone_event_chance):
@@ -289,7 +308,14 @@ func _advance() -> Array[String]:
 				"target": target.person.id if target else 0,
 			})
 		else:
+			var before := snapshot(target)
 			auto_texts.append(events.apply_auto(state, ev, target))
+			notices.append({
+				"text": auto_texts[-1],
+				"target": target.person.id if target else 0,
+				"before": before,
+				"after": snapshot(target),
+			})
 			if is_over():
 				break
 	return auto_texts

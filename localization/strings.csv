@@ -4,6 +4,8 @@ keys,en
 "$70,000 more at 18 and +10% work XP. You summer. It's a verb now.","$70,000 more at 18 and +10% work XP. You summer. It's a verb now."
 %Reaction,%Reaction
 %d countries,%d countries
+%d entries,%d entries
+%d events need an answer first.,%d events need an answer first.
 %d generation,%d generation
 %d generations,%d generations
 %d hints left,%d hints left
@@ -11,11 +13,13 @@ keys,en
 %d left,%d left
 %d matches,%d matches
 "%d more cards arrived, with gifts inside.","%d more cards arrived, with gifts inside."
+%d of %d,%d of %d
 %d of %d milestones earned,%d of %d milestones earned
+%d pets,%d pets
 %d practices left this year,%d practices left this year
 %d years ago,%d years ago
+%d years passed · ages %d–%d,%d years passed · ages %d–%d
 %d · Odds,%d · Odds
-%d – · you,%d – · you
 %d%% of my estate is assigned. The rest goes to my family by default.,%d%% of my estate is assigned. The rest goes to my family by default.
 %s (rent),%s (rent)
 %s a year,%s a year
@@ -26,6 +30,7 @@ keys,en
 %s at level %d,%s at level %d
 "%s at the peak, with %s followers.","%s at the peak, with %s followers."
 %s broke up with me.,%s broke up with me.
+%s check,%s check
 %s dumped me.,%s dumped me.
 %s filed for divorce and took half of everything.,%s filed for divorce and took half of everything.
 %s filed for divorce.,%s filed for divorce.
@@ -36,9 +41,11 @@ keys,en
 %s had a baby.,%s had a baby.
 %s had a baby. My %s %s was born.,%s had a baby. My %s %s was born.
 %s has seen a lot of you this year. Each visit counts for less until your next birthday.,%s has seen a lot of you this year. Each visit counts for less until your next birthday.
+%s is let down · −%d,%s is let down · −%d
 "%s is seeing someone new, %s.","%s is seeing someone new, %s."
 %s is seriously ill.,%s is seriously ill.
 %s is sick and moping around the house.,%s is sick and moping around the house.
+%s liked that · +%d,%s liked that · +%d
 %s loan,%s loan
 %s married %s.,%s married %s.
 %s mortgage,%s mortgage
@@ -50,6 +57,7 @@ keys,en
 %s stopped taking my calls.,%s stopped taking my calls.
 "%s the %s (%d, bond %d)","%s the %s (%d, bond %d)"
 %s time this year,%s time this year
+%s wants a word,%s wants a word
 %s was promoted to %s.,%s was promoted to %s.
 %s · %d of %d slots left,%s · %d of %d slots left
 %s · %s a year,%s · %s a year
@@ -57,11 +65,13 @@ keys,en
 "%s · %s down, then %s a year","%s · %s down, then %s a year"
 %s · %s/yr,%s · %s/yr
 %s · all my cash (%s),%s · all my cash (%s)
+%s · closeness,%s · closeness
 %s · died at %d,%s · died at %d
 %s · everything (%s),%s · everything (%s)
 %s · helps: %s,%s · helps: %s
 %s · moving costs %s,%s · moving costs %s
 %s · pay it all off (%s),%s · pay it all off (%s)
+%s · see what happened,%s · see what happened
 %s · trains %s,%s · trains %s
 "%s, step by step (play)","%s, step by step (play)"
 %s/yr,%s/yr
@@ -87,9 +97,12 @@ keys,en
 "+5 Strength, Agility and Endurance potential. Gym teachers weep with joy.","+5 Strength, Agility and Endurance potential. Gym teachers weep with joy."
 +5 Willpower potential and +5 starting Happiness.,+5 Willpower potential and +5 starting Happiness.
 0 PP,0 PP
+1 entry,1 entry
+1 event needs an answer first.,1 event needs an answer first.
 1 hint left,1 hint left
 1 kid,1 kid
 1 match,1 match
+1 pet,1 pet
 "1,000 new followers! They're all named things like 'user8273'.","1,000 new followers! They're all named things like 'user8273'."
 "1,000 pieces of ocean. Nine days. No seasickness.","1,000 pieces of ocean. Nine days. No seasickness."
 "12, for drama","12, for drama"
@@ -241,6 +254,8 @@ A pun so bad it went all the way around to good.,A pun so bad it went all the wa
 "A puzzle a day. My brain is a well-oiled, slightly squeaky machine.","A puzzle a day. My brain is a well-oiled, slightly squeaky machine."
 A quarter of a lot,A quarter of a lot
 "A queue has formed outside a shop. Nobody knows what it's for, but leaving it now would be rude.","A queue has formed outside a shop. Nobody knows what it's for, but leaving it now would be rude."
+A quiet stretch. Nothing new in the log.,A quiet stretch. Nothing new in the log.
+A quiet year,A quiet year
 A radio ad promised to 'erase bad credit forever' using 'a legal loophole the banks hate'.,A radio ad promised to 'erase bad credit forever' using 'a legal loophole the banks hate'.
 A random name,A random name
 A reality show wants me to live in a house with nine strangers and forty cameras.,A reality show wants me to live in a house with nine strangers and forty cameras.
@@ -330,6 +345,7 @@ Add a 2x2 matrix,Add a 2x2 matrix
 Add a secret ingredient,Add a secret ingredient
 Add more coverage,Add more coverage
 Add to cart,Add to cart
+Added to your life log,Added to your life log
 Addis Ababa,Addis Ababa
 Addu City,Addu City
 Aden,Aden
@@ -340,6 +356,7 @@ Admit it,Admit it
 Adopt a child (%s),Adopt a child (%s)
 Adopt from the shelter,Adopt from the shelter
 Adoption costs %s. I can't afford it yet.,Adoption costs %s. I can't afford it yet.
+Adulthood,Adulthood
 Afghanistan,Afghanistan
 "Africa's oldest republic, with surf breaks and rainforest.","Africa's oldest republic, with surf breaks and rainforest."
 "After a wonderful lunch, my favorite chair is calling. The sun is warm and the cat approves.","After a wonderful lunch, my favorite chair is calling. The sun is warm and the cat approves."
@@ -349,8 +366,11 @@ Afghanistan,Afghanistan
 "After two days of silence, {target} actually talked to me. About the phone, but still.","After two days of silence, {target} actually talked to me. About the phone, but still."
 "Against all odds, it worked. I've been looking at my reflection in every window.","Against all odds, it worked. I've been looking at my reflection in every window."
 Age %d,Age %d
+Age %d begins,Age %d begins
 Age %d · Generation %d,Age %d · Generation %d
 Age Up,Age Up
+Age up one year,Age up one year
+Age up when you're ready.,Age up when you're ready.
 Ageless,Ageless
 Agility,Agility
 Aim for a top university,Aim for a top university
@@ -377,6 +397,7 @@ Ali Sabieh,Ali Sabieh
 Ali Sabieh Region,Ali Sabieh Region
 Alice Springs,Alice Springs
 All Saints,All Saints
+All caught up,All caught up
 All my passwords are safe now. I just need to remember one more password.,All my passwords are safe now. I just need to remember one more password.
 "All of Africa in one country, they say: desert, rainforest, mountains and football.","All of Africa in one country, they say: desert, rainforest, mountains and football."
 All three were asleep by 8. The parents tipped me and looked at me like a war hero.,All three were asleep by 8. The parents tipped me and looked at me like a war hero.
@@ -414,6 +435,7 @@ An old coworker of my parent recognized me at work. 'You do things exactly like 
 "An old friend has a 'business opportunity'. It involves a truck, a warehouse and not asking questions.","An old friend has a 'business opportunity'. It involves a truck, a warehouse and not asking questions."
 An old man in the park challenges me to speed chess for $50. He has the eyes of a shark.,An old man in the park challenges me to speed chess for $50. He has the eyes of a shark.
 An online gaming tournament has a $500 prize. My reflexes are finally a marketable skill.,An online gaming tournament has a $500 prize. My reflexes are finally a marketable skill.
+An ordinary year. I'll take it.,An ordinary year. I'll take it.
 An oval,An oval
 Analamanga,Analamanga
 Ancient ruins next to modern ruins. Lunch starts at three.,Ancient ruins next to modern ruins. Lunch starts at three.
@@ -426,8 +448,10 @@ Ankara Province,Ankara Province
 "Another 25% slower physical decline, 15% lower chance of dying of old age, +5 starting Health.","Another 25% slower physical decline, 15% lower chance of dying of old age, +5 starting Health."
 Another day inside.,Another day inside.
 Another season with the team. My legs have filed a complaint.,Another season with the team. My legs have filed a complaint.
+Another year inside,Another year inside
 Anse Boileau,Anse Boileau
 Anseba Region,Anseba Region
+Answer,Answer
 Answer%d,Answer%d
 Antananarivo,Antananarivo
 Antibiotics,Antibiotics
@@ -543,6 +567,7 @@ Austria,Austria
 Automatic,Automatic
 Autumn,Autumn
 Available · %s,Available · %s
+Avatar,Avatar
 Azerbaijan,Azerbaijan
 Azuay Province,Azuay Province
 BINGO! I won $100 and the eternal hatred of table four.,BINGO! I won $100 and the eternal hatred of table four.
@@ -787,6 +812,7 @@ Business Administration,Business Administration
 "Business is booming, so I got a raise. I'll spend it before it's in my account.","Business is booming, so I got a raise. I'll spend it before it's in my account."
 Busker,Busker
 Butterflies or moths,Butterflies or moths
+Button,Button
 Buy a %s,Buy a %s
 Buy a car,Buy a car
 Buy a coconut,Buy a coconut
@@ -860,11 +886,13 @@ Capital Governorate,Capital Governorate
 Capital Region,Capital Region
 Captain,Captain
 "Captain Pickles and I ran a pretend airline for two years. Zero crashes, zero passengers.","Captain Pickles and I ran a pretend airline for two years. Zero crashes, zero passengers."
+Caption,Caption
 Car loan: %s,Car loan: %s
 "Car: %s, worth %s, condition %d/100","Car: %s, worth %s, condition %d/100"
 Carabobo,Carabobo
 Caracas,Caracas
 Carbon dioxide,Carbon dioxide
+Card,Card
 Career,Career
 Career: %s,Career: %s
 "Carnival is here. The whole city is dancing, and my upstairs neighbor has been practicing drums since 6 AM.","Carnival is here. The whole city is dancing, and my upstairs neighbor has been practicing drums since 6 AM."
@@ -911,6 +939,7 @@ Chaguanas,Chaguanas
 Champasak Province,Champasak Province
 Champion,Champion
 Championship game. Last minute. The ball is coming to me.,Championship game. Last minute. The ball is coming to me.
+Chance,Chance
 Change,Change
 Change it myself,Change it myself
 Change it to a B,Change it to a B
@@ -948,8 +977,10 @@ Chicago,Chicago
 Chicken out,Chicken out
 Chief Financial Officer,Chief Financial Officer
 Chief of Medicine,Chief of Medicine
+Childhood,Childhood
 Chile,Chile
 China,China
+Chip,Chip
 Chip in $20,Chip in $20
 Chiriquí Province,Chiriquí Province
 Chittagong,Chittagong
@@ -996,7 +1027,6 @@ Close,Close
 Close enough. The teacher praised my 'unique interpretation'.,Close enough. The teacher praised my 'unique interpretation'.
 Close the app,Close the app
 Closeness,Closeness
-Closeness %d,Closeness %d
 Clubs,Clubs
 Cluj County,Cluj County
 Cluj-Napoca,Cluj-Napoca
@@ -1047,6 +1077,7 @@ Construction Worker,Construction Worker
 Content,Content
 Content Creator,Content Creator
 Continue,Continue
+Continue at %d,Continue at %d
 Continue the family,Continue the family
 Continue: %s,Continue: %s
 Controller,Controller
@@ -1067,6 +1098,7 @@ Correct!,Correct!
 Cortés Department,Cortés Department
 Cosmetic surgery,Cosmetic surgery
 Costa Rica,Costa Rica
+Costs %s,Costs %s
 Cotonou,Cotonou
 Couch Potato,Couch Potato
 Couch surfing,Couch surfing
@@ -1118,6 +1150,7 @@ Damascus,Damascus
 Damascus Governorate,Damascus Governorate
 Dammam,Dammam
 Dance with abandon,Dance with abandon
+Danger,Danger
 Dar es Salaam,Dar es Salaam
 Dar es Salaam Region,Dar es Salaam Region
 Dark,Dark
@@ -1220,7 +1253,9 @@ Diourbel Region,Diourbel Region
 Dire Dawa,Dire Dawa
 Director of Nursing,Director of Nursing
 Dispatch Coordinator,Dispatch Coordinator
+Display,Display
 Dispute it,Dispute it
+Distant,Distant
 Distrito Nacional,Distrito Nacional
 Ditch class,Ditch class
 Diversified,Diversified
@@ -1294,6 +1329,7 @@ Dynasty,Dynasty
 EXIT,EXIT
 Earlier year,Earlier year
 Early Bird,Early Bird
+Early years,Early years
 Earn a graduate degree before 27. Your student loans send their regards.,Earn a graduate degree before 27. Your student loans send their regards.
 "Earned a law, medical or MBA degree.","Earned a law, medical or MBA degree."
 East Berbice-Corentyne,East Berbice-Corentyne
@@ -1388,8 +1424,10 @@ Everyone was fine. The real police said this happens daily. They seemed tired.,E
 Everyone who showed up,Everyone who showed up
 Everything I own used to belong to {target}. My clothes have more history than I do.,Everything I own used to belong to {target}. My clothes have more history than I do.
 Everything I've built. And I'm just getting started.,Everything I've built. And I'm just getting started.
+Everything aches today.,Everything aches today.
 Everything feels gray and heavy. A doctor called it depression.,Everything feels gray and heavy. A doctor called it depression.
 "Everything has a sticky note now, including the cat, who's furious.","Everything has a sticky note now, including the cat, who's furious."
+Everything is new.,Everything is new.
 "Everything runs on time, including the paperwork about running on time.","Everything runs on time, including the paperwork about running on time."
 Everything stays. My children will deal with it. That's what children are for.,Everything stays. My children will deal with it. That's what children are for.
 Everywhere. One year at a time.,Everywhere. One year at a time.
@@ -1443,6 +1481,7 @@ Federation of Saint Kitts and Nevis,Federation of Saint Kitts and Nevis
 Federative Republic of Brazil,Federative Republic of Brazil
 Feed it every day,Feed it every day
 Feed it when I remember,Feed it when I remember
+Feedback,Feedback
 Female,Female
 "Field trip to the natural history museum. The dinosaur skeleton is roped off, which feels like a challenge.","Field trip to the natural history museum. The dinosaur skeleton is roped off, which feels like a challenge."
 "Fifteen-second videos, an algorithm that knows me better than my mother.","Fifteen-second videos, an algorithm that knows me better than my mother."
@@ -1497,6 +1536,7 @@ Flying cars finally go on sale. The first traffic jam in the sky lasts six hours
 Focus on my real job,Focus on my real job
 Focus on school,Focus on school
 Focus on the breath,Focus on the breath
+Fold the life log,Fold the life log
 Follow the instructions,Follow the instructions
 Follow the rules,Follow the rules
 Followers: %s. Fame: %s (%d/100).,Followers: %s. Fame: %s (%d/100).
@@ -1545,9 +1585,11 @@ Fresh Start,Fresh Start
 Freshen up,Freshen up
 Friction,Friction
 Friend,Friend
+Friendly,Friendly
 Friends in High Places,Friends in High Places
 "Friends invite me on a ski trip. I've skied once, if a toboggan counts.","Friends invite me on a ski trip. I've skied once, if a toboggan counts."
 From Cell to Sell,From Cell to Sell
+From your life log,From your life log
 "Front door, masks on","Front door, masks on"
 Fry Cook,Fry Cook
 Full Ark,Full Ark
@@ -1663,6 +1705,7 @@ Go running,Go running
 Go shooting,Go shooting
 Go to class,Go to class
 Go to the ER,Go to the ER
+Go to the next season,Go to the next season
 Go with friends,Go with friends
 Go with my date,Go with my date
 "Go, and stick to soda","Go, and stick to soda"
@@ -1677,6 +1720,7 @@ Gonaïves,Gonaïves
 Gone Too Soon,Gone Too Soon
 Good Knees,Good Knees
 Good Name,Good Name
+Good year,Good year
 Gossip,Gossip
 "Gossip is a currency, and I am now rich. {target} is not speaking to me.","Gossip is a currency, and I am now rich. {target} is not speaking to me."
 "Goth on Monday, sporty by Thursday. My closet is an identity archive.","Goth on Monday, sporty by Thursday. My closet is an identity archive."
@@ -1742,6 +1786,9 @@ Gym memberships spike in January. Gym attendance does not.,Gym memberships spike
 Gyumri,Gyumri
 "HR nodded, then started copying a lawyer on every memo about me.","HR nodded, then started copying a lawyer on every memo about me."
 HR ran a 'routine' background check after my promotion. HR only says 'routine' right before something isn't.,HR ran a 'routine' background check after my promotion. HR only says 'routine' right before something isn't.
+HScrollBar,HScrollBar
+HSeparator,HSeparator
+HSlider,HSlider
 Hack the keycards,Hack the keycards
 Had eight or more kinds of ailment.,Had eight or more kinds of ailment.
 Had five or more children.,Had five or more children.
@@ -1763,12 +1810,14 @@ Hand it over,Hand it over
 Hand out water,Hand out water
 Hand-picked stocks,Hand-picked stocks
 Handle it myself,Handle it myself
+Handwriting,Handwriting
 Hang up,Hang up
 Hang up and call the family,Hang up and call the family
 Hanoi,Hanoi
 Happiness,Happiness
 Harare,Harare
 Harare Province,Harare Province
+Hard,Hard
 Hard pass,Hard pass
 Harju County,Harju County
 Hashemite Kingdom of Jordan,Hashemite Kingdom of Jordan
@@ -1806,6 +1855,7 @@ He was reassigned to 'special projects'. I'm acting manager now.,He was reassign
 He's called Big Lou. He said I can have the top bunk 'as a treat'. I think we're friends.,He's called Big Lou. He said I can have the top bunk 'as a treat'. I think we're friends.
 Head Chef,Head Chef
 Head of the Class,Head of the Class
+Heading,Heading
 Heads. Knuckles shook my hand and left. I've never felt more alive or more stupid.,Heads. Knuckles shook my hand and left. I've never felt more alive or more stupid.
 Healing crystals from a wellness guru,Healing crystals from a wellness guru
 Hear them out,Hear them out
@@ -1839,6 +1889,7 @@ Hide the evidence,Hide the evidence
 Hide under the bed during lessons,Hide under the bed during lessons
 Hide under the table,Hide under the table
 High school diploma,High school diploma
+Hint,Hint
 Hire a handyman,Hire a handyman
 "Hire a helper ($1,200)","Hire a helper ($1,200)"
 Hire a landscaper,Hire a landscaper
@@ -1871,6 +1922,7 @@ Hold out for more,Hold out for more
 Hold policy,Hold policy
 Hold the chalk bag,Hold the chalk bag
 Hold the line,Hold the line
+Holding stops early when an event needs an answer.,Holding stops early when an event needs an answer.
 Home,Home
 Home to the biggest wine cellar on Earth. The tour is by car.,Home to the biggest wine cellar on Earth. The tour is by car.
 "Home: %s, worth %s, condition %d/100","Home: %s, worth %s, condition %d/100"
@@ -3064,6 +3116,7 @@ Improvise a story about a rock,Improvise a story about a rock
 "In %s, that can mean the death penalty.","In %s, that can mean the death penalty."
 "In a lighthouse, talking exclusively to the seagulls.","In a lighthouse, talking exclusively to the seagulls."
 "In a story, who is the protagonist?","In a story, who is the protagonist?"
+In court,In court
 In memory,In memory
 In memory of,In memory of
 In my version the wolf opens a bakery. {target} called it an improvement.,In my version the wolf opens a bakery. {target} called it an improvement.
@@ -3257,6 +3310,7 @@ Keep my natural color,Keep my natural color
 Keep my own name,Keep my own name
 Keep my secrets,Keep my secrets
 Keep my stuff in a pile,Keep my stuff in a pile
+Keep playing,Keep playing
 Keep polishing it,Keep polishing it
 Keep saying 'What?',Keep saying 'What?'
 Keep scrolling,Keep scrolling
@@ -3341,6 +3395,7 @@ La Condamine,La Condamine
 La Paz,La Paz
 La Paz Department,La Paz Department
 "Lab-grown steak hits stores. It tastes exactly like steak, which some people find upsetting.","Lab-grown steak hits stores. It tastes exactly like steak, which some people find upsetting."
+Label,Label
 Label everything,Label everything
 Laborer,Laborer
 Lae,Lae
@@ -3348,6 +3403,7 @@ Lagos,Lagos
 Lagos State,Lagos State
 Lahore,Lahore
 "Lakes, volcanoes you can surf down and colonial towns in pastel colours.","Lakes, volcanoes you can surf down and colonial towns in pastel colours."
+Lamp,Lamp
 Land of the free refill. Tuition costs a kidney; the kidney costs extra.,Land of the free refill. Tuition costs a kidney; the kidney costs extra.
 Language,Language
 Lao People's Democratic Republic,Lao People's Democratic Republic
@@ -3360,7 +3416,6 @@ Last name,Last name
 "Last one standing. Nobody could touch me, socially or physically.","Last one standing. Nobody could touch me, socially or physically."
 Late Bloomer,Late Bloomer
 Later year,Later year
-Latest,Latest
 Latgale,Latgale
 Latvia,Latvia
 Laugh it off,Laugh it off
@@ -3436,6 +3491,7 @@ Liechtenstein,Liechtenstein
 Liepāja,Liepāja
 Lieutenant,Lieutenant
 Life,Life
+Life log,Life log
 Life score,Life score
 Lifelong Lifter,Lifelong Lifter
 Lifer,Lifer
@@ -3481,6 +3537,7 @@ Live to 90. Your doctor is younger than your shoes.,Live to 90. Your doctor is y
 Lived in three or more countries.,Lived in three or more countries.
 Lived to 100.,Lived to 100.
 Lives far away,Lives far away
+Lives with %s,Lives with %s
 Living with my parents,Living with my parents
 Ljubljana,Ljubljana
 Loan on my %s,Loan on my %s
@@ -3639,7 +3696,9 @@ Mexico City,Mexico City
 "Mexico City traffic sets a new record. Commuters start packing lunch, dinner and a pillow.","Mexico City traffic sets a new record. Commuters start packing lunch, dinner and a pillow."
 Mice,Mice
 Micronesia,Micronesia
+Midlife,Midlife
 Milan,Milan
+Milestone,Milestone
 Milestone: %s (+%d %s),Milestone: %s (+%d %s)
 Milestones,Milestones
 Milestones earned,Milestones earned
@@ -3648,6 +3707,7 @@ Mind,Mind
 Mind & body,Mind & body
 Mind my business,Mind my business
 Mindelo,Mindelo
+Mini,Mini
 Minivan Era,Minivan Era
 "Minor crash. Major paperwork. The form asked how the accident made me feel, then ignored the answer.","Minor crash. Major paperwork. The form asked how the accident made me feel, then ignored the answer."
 Minor touch-up,Minor touch-up
@@ -3716,6 +3776,7 @@ Move back in with my parents,Move back in with my parents
 Move down,Move down
 Move into a drawer,Move into a drawer
 Move left,Move left
+Move on when you're ready.,Move on when you're ready.
 Move out and sleep on friends' couches,Move out and sleep on friends' couches
 Move right,Move right
 Move somewhere new,Move somewhere new
@@ -4011,6 +4072,7 @@ New South Wales,New South Wales
 New York,New York
 New York City,New York City
 New Zealand,New Zealand
+"New chapter · happy birthday, %s","New chapter · happy birthday, %s"
 "New city, same job. My home stays behind: I'd sell it or end the lease.","New city, same job. My home stays behind: I'd sell it or end the lease."
 New couch. Same pet. I know how this ends.,New couch. Same pet. I know how this ends.
 New friends and partners start 10 points closer.,New friends and partners start 10 points closer.
@@ -4025,6 +4087,7 @@ Next,Next
 "Next birthday, {target} is getting a book called 'Why Gifts Hurt'.","Next birthday, {target} is getting a book called 'Why Gifts Hurt'."
 Next question,Next question
 Next season,Next season
+Next: %s,Next: %s
 Ngerulmud,Ngerulmud
 Ngozi,Ngozi
 Ngozi Province,Ngozi Province
@@ -4089,16 +4152,21 @@ Northern Territory,Northern Territory
 Norway,Norway
 Not for me,Not for me
 Not guilty! I walked out of court with my chin up.,Not guilty! I walked out of court with my chin up.
+Not my best year.,Not my best year.
 Not this summer,Not this summer
 Nothing bad happened that year. Insurance is a bet I'm glad to lose.,Nothing bad happened that year. Insurance is a bet I'm glad to lose.
+Nothing happened. Activities has things to do in here.,Nothing happened. Activities has things to do in here.
 "Nothing happened. The government has bigger fish, or smaller fish, or no fish.","Nothing happened. The government has bigger fish, or smaller fish, or no fish."
+Nothing happened. Try People or Activities.,Nothing happened. Try People or Activities.
 Nothing out there fits my budget. Landlords want proof of income.,Nothing out there fits my budget. Landlords want proof of income.
+Nothing yet.,Nothing yet.
 Nouadhibou,Nouadhibou
 Nouakchott,Nouakchott
 Novi Sad,Novi Sad
 Now it's sorted by date of purchase. Some of these predate the moon landing.,Now it's sorted by date of purchase. Some of these predate the moon landing.
 "Now that I'm a millionaire, I got invited to a party where everyone discusses 'tax strategy' as foreplay.","Now that I'm a millionaire, I got invited to a party where everyone discusses 'tax strategy' as foreplay."
 Now there are two people slamming doors in this house.,Now there are two people slamming doors in this house.
+Now: %s,Now: %s
 Nugget,Nugget
 Nukufetau,Nukufetau
 Nukuʻalofa,Nukuʻalofa
@@ -4126,6 +4194,7 @@ Old,Old
 Old Faithful,Old Faithful
 Old Friends,Old Friends
 Old Money,Old Money
+Old age,Old age
 Olive,Olive
 Oman,Oman
 Ombella-M'Poko,Ombella-M'Poko
@@ -4215,6 +4284,7 @@ Panama,Panama
 Panama City,Panama City
 Panamá Province,Panamá Province
 Pancake,Pancake
+Panel,Panel
 Panic and offer a handshake,Panic and offer a handshake
 Papua New Guinea,Papua New Guinea
 Paraguay,Paraguay
@@ -4286,6 +4356,7 @@ Performance,Performance
 Performance: %d/100,Performance: %d/100
 Peru,Peru
 Pet,Pet
+Pet the cat,Pet the cat
 Pets,Pets
 Philippines,Philippines
 Phnom Penh,Phnom Penh
@@ -4305,10 +4376,13 @@ Pick every step first,Pick every step first
 "Pick your name, gender and birth year.","Pick your name, gender and birth year."
 Pickles,Pickles
 Pierogi for every mood. Name days are a second birthday.,Pierogi for every mood. Name days are a second birthday.
+Piggy bank,Piggy bank
+Pill,Pill
 Pillar of the Community,Pillar of the Community
 "Pineapple on pizza is legal, technically. Socially, it's a life sentence.","Pineapple on pizza is legal, technically. Socially, it's a life sentence."
 Pirkanmaa,Pirkanmaa
 Pivot!,Pivot!
+Place,Place
 Plaines Wilhems,Plaines Wilhems
 Plan a gap year to find myself,Plan a gap year to find myself
 Plan a heist,Plan a heist
@@ -4359,6 +4433,7 @@ Pointe-Noire,Pointe-Noire
 Pokhara,Pokhara
 Poland,Poland
 Polaris,Polaris
+Polaroid,Polaroid
 Police Chief,Police Chief
 Police Officer,Police Officer
 Polite to a fault. People apologize to the moose that hit their car.,Polite to a fault. People apologize to the moose that hit their car.
@@ -4424,6 +4499,7 @@ Principal,Principal
 Principality of Andorra,Principality of Andorra
 Principality of Liechtenstein,Principality of Liechtenstein
 Principality of Monaco,Principality of Monaco
+Prison,Prison
 Prison infirmary,Prison infirmary
 Prison sentences are 25% shorter. Judges find you oddly forgettable.,Prison sentences are 25% shorter. Judges find you oddly forgettable.
 Private island rental,Private island rental
@@ -4451,6 +4527,7 @@ Punta Cana,Punta Cana
 Punta del Este,Punta del Este
 Pure Life (no skill tree bonuses),Pure Life (no skill tree bonuses)
 Purple,Purple
+Purr,Purr
 Push back,Push back
 Push back on the feedback,Push back on the feedback
 Push them to apply,Push them to apply
@@ -4465,6 +4542,7 @@ Pyongyang,Pyongyang
 "Pyramids older than history class, and traffic that's almost as ancient.","Pyramids older than history class, and traffic that's almost as ancient."
 Qatar,Qatar
 Quebec,Quebec
+Question,Question
 Question %d of %d,Question %d of %d
 Question one was about something we apparently covered while I was blinking.,Question one was about something we apparently covered while I was blinking.
 Quetzaltenango,Quetzaltenango
@@ -4472,6 +4550,7 @@ Quetzaltenango Department,Quetzaltenango Department
 Queue at dawn,Queue at dawn
 Quezon City,Quezon City
 Quickly,Quickly
+Quiet,Quiet
 "Quiet, if I'm nimble.","Quiet, if I'm nimble."
 Quietly sell it,Quietly sell it
 Quintana Roo,Quintana Roo
@@ -4689,6 +4768,7 @@ Resale buyers pay a fraction of the price.,Resale buyers pay a fraction of the p
 Research it first,Research it first
 Research lab,Research lab
 Reset the whole tree? Every point is refunded.,Reset the whole tree? Every point is refunded.
+Reset tree,Reset tree
 Reset tree (full refund),Reset tree (full refund)
 Resident,Resident
 Rest and eat soup,Rest and eat soup
@@ -4759,6 +4839,7 @@ Russia,Russia
 Russian Federation,Russian Federation
 Rusty hatchback,Rusty hatchback
 Rwanda,Rwanda
+SDK_INT,SDK_INT
 Sacatepéquez Department,Sacatepéquez Department
 "Safaris, marathon champions and mobile money before it was cool.","Safaris, marathon champions and mobile money before it was cool."
 "Sahara caravans, giraffes in the savannah and a camel festival.","Sahara caravans, giraffes in the savannah and a camel festival."
@@ -4828,6 +4909,8 @@ Saudi Arabia,Saudi Arabia
 Savannakhet,Savannakhet
 Savannakhet Province,Savannakhet Province
 Save it,Save it
+Saved to your life log,Saved to your life log
+Savings,Savings
 Savinja,Savinja
 Saxony,Saxony
 Say 'I always knew',Say 'I always knew'
@@ -4856,6 +4939,7 @@ Scoot down on my butt,Scoot down on my butt
 Score %d/%d,Score %d/%d
 Scotland,Scotland
 Scream into my own forest,Scream into my own forest
+Screen,Screen
 Scroll all night,Scroll all night
 Scrub it myself,Scrub it myself
 Search all night,Search all night
@@ -4872,7 +4956,9 @@ See a mechanic,See a mechanic
 See a neurologist,See a neurologist
 See a real doctor,See a real doctor
 See a therapist,See a therapist
+See all,See all
 See my score,See my score
+See what happened,See what happened
 Seeb,Seeb
 Self care,Self care
 Sell a car,Sell a car
@@ -4928,6 +5014,7 @@ Share it,Share it
 Sharjah,Sharjah
 She beat me in 19 moves while eating a croissant.,She beat me in 19 moves while eating a croissant.
 She wrapped me in a scarf that smelled of soup and authority. I've never been warmer.,She wrapped me in a scarf that smelled of soup and authority. I've never been warmer.
+Sheet,Sheet
 Shefa Province,Shefa Province
 Shift Lead,Shift Lead
 Ship to the office,Ship to the office
@@ -4939,6 +5026,7 @@ Show at a gallery,Show at a gallery
 Show fewer,Show fewer
 Show my parents,Show my parents
 Show my scab,Show my scab
+Show the life log,Show the life log
 Shred it,Shred it
 Shush him,Shush him
 Shymkent,Shymkent
@@ -4996,6 +5084,7 @@ Slovakia,Slovakia
 Slovenia,Slovenia
 Slow and real. My 200 followers are all people I've actually met.,Slow and real. My 200 followers are all people I've actually met.
 "Slow, safe and undignified. The way of the wise.","Slow, safe and undignified. The way of the wise."
+Small,Small
 Small gift ($20),Small gift ($20)
 "Small, mountainous and full of festivals with thousands of dancers.","Small, mountainous and full of festivals with thousands of dancers."
 "Smaller than a large park, with more yachts than parking spaces.","Smaller than a large park, with more yachts than parking spaces."
@@ -5092,7 +5181,6 @@ Spanish Town,Spanish Town
 Speak up,Speak up
 Specialist,Specialist
 Speightstown,Speightstown
-Spend,Spend
 Spend it,Spend it
 Spend time together,Spend time together
 Splash with gusto,Splash with gusto
@@ -5116,6 +5204,7 @@ Staff Accountant,Staff Accountant
 Staff Engineer,Staff Engineer
 Staff Nurse,Staff Nurse
 Staff Writer,Staff Writer
+Stamp,Stamp
 Stand my ground,Stand my ground
 Stand up to them,Stand up to them
 "Stand with a foot in each hemisphere, then visit tortoises in the Galápagos.","Stand with a foot in each hemisphere, then visit tortoises in the Galápagos."
@@ -5125,6 +5214,8 @@ Stars show how well each job suits me.,Stars show how well each job suits me.
 Start a brand new life,Start a brand new life
 "Start a college fund ($2,000)","Start a college fund ($2,000)"
 Start a fan account,Start a fan account
+Start age %d,Start age %d
+Start over,Start over
 Start over? %s's life will be gone for good.,Start over? %s's life will be gone for good.
 Start running,Start running
 Start the adoption,Start the adoption
@@ -5189,6 +5280,7 @@ Street food at every hour and a smile that can mean nine different things.,Stree
 Strength,Strength
 Strike up a conversation,Strike up a conversation
 Stroll and window-shop,Stroll and window-shop
+Strong,Strong
 Strong painkillers,Strong painkillers
 Stubborn Streak,Stubborn Streak
 Student debt,Student debt
@@ -5207,6 +5299,7 @@ Sturdy Genes,Sturdy Genes
 "Sturdy paper, at least. Scammers spare no expense on stationery.","Sturdy paper, at least. Scammers spare no expense on stationery."
 Stuttgart,Stuttgart
 Styria,Styria
+Subheading,Subheading
 Submit to a writing contest,Submit to a writing contest
 Substitute Teacher,Substitute Teacher
 Suburban house with a demanding lawn,Suburban house with a demanding lawn
@@ -5263,6 +5356,7 @@ Taco,Taco
 Tadjourah,Tadjourah
 Tadjourah Region,Tadjourah Region
 Tafea Province,Tafea Province
+Tagline,Tagline
 Tails. Knuckles took my car keys and my dignity.,Tails. Knuckles took my car keys and my dignity.
 Taiz,Taiz
 Taiz Governorate,Taiz Governorate
@@ -5336,6 +5430,7 @@ Teach them emoji,Teach them emoji
 Teach them myself,Teach them myself
 Teach them something,Teach them something
 Teacher,Teacher
+Teen years,Teen years
 Tegucigalpa,Tegucigalpa
 Tehran,Tehran
 Tehran Province,Tehran Province
@@ -5361,6 +5456,7 @@ Temples older than most countries and a tuk-tuk for every one of them.,Temples o
 "Ten minutes in, I was apologizing for something I did at age seven.","Ten minutes in, I was apologizing for something I did at age seven."
 Tend it daily,Tend it daily
 "Teranga means hospitality, and lunch is a giant shared platter of fish and rice.","Teranga means hospitality, and lunch is a giant shared platter of fish and rice."
+Text,Text
 Text size,Text size
 Text them from the next room,Text them from the next room
 Teyateyaneng,Teyateyaneng
@@ -5446,6 +5542,7 @@ The couch made it. My back did not.,The couch made it. My back did not.
 The counselor sighed and said 'there's always community theater'.,The counselor sighed and said 'there's always community theater'.
 "The counselor wrote 'ambitious' in my file, in a tone I didn't love.","The counselor wrote 'ambitious' in my file, in a tone I didn't love."
 The county fair's giant vegetable contest is coming up. Last year's winner is still gloating.,The county fair's giant vegetable contest is coming up. Last year's winner is still gloating.
+The court case comes first.,The court case comes first.
 "The critic mentioned the dessert, by name, warmly. The fish was not mentioned.","The critic mentioned the dessert, by name, warmly. The fish was not mentioned."
 The critic wrote 'desperate' and underlined it.,The critic wrote 'desperate' and underlined it.
 The crystals were very pretty. The tumor did not care.,The crystals were very pretty. The tumor did not care.
@@ -5834,6 +5931,8 @@ Thimphu District,Thimphu District
 "Thin as a ribbon on the map, with markets that sell absolutely everything.","Thin as a ribbon on the map, with markets that sell absolutely everything."
 "Things I don't need, at prices I can't justify.","Things I don't need, at prices I can't justify."
 Thirty-two islands for sailing between. Pirates once agreed.,Thirty-two islands for sailing between. Pirates once agreed.
+This is a good year.,This is a good year.
+This year,This year
 Thiès,Thiès
 Thiès Region,Thiès Region
 Thoughtful gift ($50),Thoughtful gift ($50)
@@ -5857,6 +5956,7 @@ Throw a goodbye party ($100),Throw a goodbye party ($100)
 Throw it away,Throw it away
 Throw myself into it,Throw myself into it
 Throw out the rug,Throw out the rug
+Tile,Tile
 Tile%d_%d,Tile%d_%d
 Till Death Do Us Part,Till Death Do Us Part
 Time Served,Time Served
@@ -5864,6 +5964,7 @@ Time Served,Time Served
 Time to put myself out there.,Time to put myself out there.
 Time to trade the office for a garden and strong opinions.,Time to trade the office for a garden and strong opinions.
 Timor-Leste,Timor-Leste
+Tiny,Tiny
 Tiny furniture,Tiny furniture
 Tiny house (wheels removed),Tiny house (wheels removed)
 "Tiny houses are the new trend. They are tiny, and they cost the same as houses.","Tiny houses are the new trend. They are tiny, and they cost the same as houses."
@@ -5871,8 +5972,10 @@ Tiny house (wheels removed),Tiny house (wheels removed)
 Tip anyway,Tip anyway
 Tirana,Tirana
 Tirana County,Tirana County
+Title,Title
 "To register my address I need a form. To get the form, I need a registered address.","To register my address I need a form. To get the form, I need a registered address."
 Toamasina,Toamasina
+Toast,Toast
 Today is my driving test. The examiner has the face of someone who has seen things.,Today is my driving test. The examiner has the face of someone who has seen things.
 Togo,Togo
 Togolese Republic,Togolese Republic
@@ -5907,6 +6010,7 @@ Tripoli District,Tripoli District
 Trolls have found my posts. My notifications look like a fire alarm.,Trolls have found my posts. My notifications look like a fire alarm.
 Trondheim,Trondheim
 Trust the process,Trust the process
+"Try People or Activities, or move on.","Try People or Activities, or move on."
 Try a new style every week,Try a new style every week
 Try a turn at speed in the empty lot,Try a turn at speed in the empty lot
 Try again,Try again
@@ -5937,6 +6041,7 @@ Turn it off and on,Turn it off and on
 Turn off my phone,Turn off my phone
 Turn off the report,Turn off the report
 Turn up the radio,Turn up the radio
+Turned %d,Turned %d
 Turns out I actually understood things. Who knew sleep was a study technique?,Turns out I actually understood things. Who knew sleep was a study technique?
 "Turns out birds exist. Also, my family has been talking about me.","Turns out birds exist. Also, my family has been talking about me."
 "Turns out talking about feelings helps. Who knew? Therapists, apparently.","Turns out talking about feelings helps. Who knew? Therapists, apparently."
@@ -5985,6 +6090,7 @@ University,University
 University · %s,University · %s
 Unknown country.,Unknown country.
 Unknown skill.,Unknown skill.
+Unlock,Unlock
 Unlock %s for %s?,Unlock %s for %s?
 Unlock Stork Navigation to choose.,Unlock Stork Navigation to choose.
 Unplug its brain,Unplug its brain
@@ -6007,6 +6113,7 @@ Used midlife-crisis roadster,Used midlife-crisis roadster
 Usher,Usher
 Uusimaa,Uusimaa
 Uzbekistan,Uzbekistan
+VScrollBar,VScrollBar
 "Vacation: %s, in %s. I needed that.","Vacation: %s, in %s. I needed that."
 Vacation: %s. I needed that.,Vacation: %s. I needed that.
 Vacoas-Phoenix,Vacoas-Phoenix
@@ -6077,6 +6184,7 @@ Walvis Bay,Walvis Bay
 Wanica District,Wanica District
 Warehouse Manager,Warehouse Manager
 Warehouse Worker,Warehouse Worker
+Warning,Warning
 Warsaw,Warsaw
 Wash them myself,Wash them myself
 Watch and learn,Watch and learn
@@ -6176,14 +6284,15 @@ Western Province,Western Province
 Western Region,Western Region
 Whales,Whales
 What I don't measure can't hurt me.,What I don't measure can't hurt me.
+What am I thinking?,What am I thinking?
 What are you most proud of?,What are you most proud of?
 What causes tides on Earth?,What causes tides on Earth?
 What color do you get by mixing blue and yellow?,What color do you get by mixing blue and yellow?
+What do I tell %s?,What do I tell %s?
 What do bees make?,What do bees make?
 What do caterpillars turn into?,What do caterpillars turn into?
 What do you call a word that means the opposite of another?,What do you call a word that means the opposite of another?
 What do you call the answer to a multiplication?,What do you call the answer to a multiplication?
-What do you do?,What do you do?
 What does DNA stand for?,What does DNA stand for?
 What does a thermometer measure?,What does a thermometer measure?
 What force keeps us on the ground?,What force keeps us on the ground?
@@ -6295,6 +6404,7 @@ Yapper,Yapper
 Yaren,Yaren
 Yaren District,Yaren District
 Year %d,Year %d
+Year%d,Year%d
 Yekaterinburg,Yekaterinburg
 Yell back,Yell back
 Yemen,Yemen
@@ -6305,14 +6415,18 @@ You,You
 "You can drive around the whole country in twenty minutes. Twice, if traffic is light.","You can drive around the whole country in twenty minutes. Twice, if traffic is light."
 You can rent the entire country for a party. Seriously.,You can rent the entire country for a party. Seriously.
 "You can start a company online before your coffee cools. The saunas are mandatory, emotionally.","You can start a company online before your coffee cools. The saunas are mandatory, emotionally."
+You chose,You chose
 You got %d out of %d.,You got %d out of %d.
+You let go at,You let go at
 You matched,You matched
 Young Love,Young Love
 "Your bedroom door, apparently","Your bedroom door, apparently"
 Your hobbies,Your hobbies
+"Your life so far, one bar per year, coloured good, quiet or hard","Your life so far, one bar per year, coloured good, quiet or hard"
 Your mother's patience,Your mother's patience
 "Your parents pay all your tuition. No student debt, just guilt.","Your parents pay all your tuition. No student debt, just guilt."
 "Your teacher, they think","Your teacher, they think"
+Your year at %d,Your year at %d
 Zagreb,Zagreb
 Zambia,Zambia
 Zarqa,Zarqa
@@ -6355,8 +6469,10 @@ a game console,a game console
 a gaming chair that looks like a cockpit,a gaming chair that looks like a cockpit
 a gift,a gift
 a gift card with nothing left on it,a gift card with nothing left on it
+a good year,a good year
 "a gym membership, pointedly","a gym membership, pointedly"
 a handbag with a waiting list,a handbag with a waiting list
+a hard year,a hard year
 a heart attack,a heart attack
 "a hot-air balloon ride at sunrise, smiling","a hot-air balloon ride at sunrise, smiling"
 a jacket in exactly the right size,a jacket in exactly the right size
@@ -6365,6 +6481,7 @@ a jersey from their favorite team,a jersey from their favorite team
 a jigsaw puzzle of a slightly different puzzle,a jigsaw puzzle of a slightly different puzzle
 a keychain flashlight,a keychain flashlight
 a leather wallet,a leather wallet
+a long shot,a long shot
 a macaroni necklace,a macaroni necklace
 a mixtape,a mixtape
 a new video game,a new video game
@@ -6374,6 +6491,7 @@ a place the stork picks,a place the stork picks
 a pocket radio with a leather case,a pocket radio with a leather case
 a pottery class voucher,a pottery class voucher
 a professional knife set,a professional knife set
+a quiet year,a quiet year
 a road bike,a road bike
 a rock they painted themselves,a rock they painted themselves
 a scarf in a bold color,a scarf in a bold color
@@ -6392,11 +6510,14 @@ a water bottle,a water bottle
 a weekend art retreat,a weekend art retreat
 a year of gym membership,a year of gym membership
 acting,acting
+age %d,age %d
 aged %d,aged %d
 an accident,an accident
 an e-reader loaded with 400 books,an e-reader loaded with 400 books
 an original painting,an original painting
 an overdose,an overdose
+and,and
+android.os.Build$VERSION,android.os.Build$VERSION
 anxiety,anxiety
 armed robbery,armed robbery
 art,art
@@ -6409,10 +6530,13 @@ cancer,cancer
 car theft,car theft
 cat,cat
 chess,chess
+closeness %d,closeness %d
 coding,coding
 complications of diabetes,complications of diabetes
 concert tickets,concert tickets
 cooking,cooking
+could go either way,could go either way
+createRunnableFromGodotCallable,createRunnableFromGodotCallable
 dating %s,dating %s
 daughter,daughter
 dementia,dementia
@@ -6429,6 +6553,9 @@ free,free
 front-row tickets and a backstage pass,front-row tickets and a backstage pass
 gadgets,gadgets
 games,games
+getActivity,getActivity
+getInsetsController,getInsetsController
+getWindow,getWindow
 girl,girl
 goldfish,goldfish
 guitar,guitar
@@ -6457,23 +6584,34 @@ prison,prison
 rabbit,rabbit
 ran away,ran away
 rescue raccoon,rescue raccoon
+rotate(-14 120 80),rotate(-14 120 80)
+rotate(-4 52 38),rotate(-4 52 38)
+rotate(3 44 44),rotate(3 44 44)
+runOnUiThread,runOnUiThread
 running,running
 running shoes,running shoes
 seriously ill,seriously ill
+setSystemBarsAppearance,setSystemBarsAppearance
 shoplifting,shoplifting
 skill %d,skill %d
 snake,snake
 soccer,soccer
+something else happened,something else happened
 son,son
 sports,sports
 the flu,the flu
 this country,this country
 this year,this year
 tortoise,tortoise
+translate(%d %d),translate(%d %d)
 unknown causes,unknown causes
+url(#c),url(#c)
+url(#r),url(#r)
 visa odds %d%%,visa odds %d%%
 wireless earbuds,wireless earbuds
+work,work
 writing,writing
+you're strong here,you're strong here
 {city}'s new bridge opens ten years late and three times over budget. Ribbon-cutting ceremony also delayed.,{city}'s new bridge opens ten years late and three times over budget. Ribbon-cutting ceremony also delayed.
 "{country} gets knocked out of the World Cup. National mourning period declared, unofficially.","{country} gets knocked out of the World Cup. National mourning period declared, unofficially."
 {name} did a happy little jump in the air. Rabbits call it a binky. I call it joy.,{name} did a happy little jump in the air. Rabbits call it a binky. I call it joy.

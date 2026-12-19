@@ -48,7 +48,6 @@ func _initialize() -> void:
 	await _play_until(SHOWCASE_AGE)
 	await _show_event_card()
 	await _shot("01_life_event")
-	await _resolve_modals()
 	var life := _screen() as LifeScreen
 	life.show_tab(2, false)
 	await _shot("02_work")
@@ -98,6 +97,10 @@ func _modal() -> EventModal:
 	return _screen().get_node("%EventModal") as EventModal
 
 
+func _card() -> EventCard:
+	return _screen().get_node("%EventCard") as EventCard
+
+
 func _settle() -> void:
 	for i in SETTLE_FRAMES:
 		await process_frame
@@ -127,8 +130,8 @@ func _show_event_card() -> void:
 	var steps := 0
 	while _screen() is LifeScreen and steps < MAX_STEPS:
 		steps += 1
-		var modal := _modal()
-		if modal.visible and modal.get_node("%Choices").get_child_count() > 1:
+		var open := _modal().visible or (_screen() as LifeScreen).is_recap_open()
+		if not open and _card().needs_answer():
 			return
 		_step()
 		await process_frame
@@ -140,7 +143,7 @@ func _shoot_date(life: LifeScreen) -> void:
 	await process_frame
 	var play: Button = null
 	for child in _modal().get_node("%Choices").get_children():
-		if (child as Button).text.ends_with("(play)"):
+		if (child as Button).accessibility_name.ends_with("(play)"):
 			play = child as Button
 	if play == null:
 		print("screenshots: no date minigame for this life, skipped 04_minigame")
@@ -170,10 +173,16 @@ func _play_to_the_end() -> void:
 		await process_frame
 
 
-# Answers the open event with a random choice, else does the year's routine and ages up.
+# Answers the year's event with a random choice, else does the year's routine and ages up.
 func _step() -> void:
+	var life := _screen() as LifeScreen
 	var modal := _modal()
-	if modal.visible:
+	if life.is_recap_open():
+		life.close_recap()
+	elif not modal.visible and _card().needs_answer():
+		var answers := _card().choices()
+		answers[_rng.randi() % answers.size()].pressed.emit()
+	elif modal.visible:
 		var choices := modal.get_node("%Choices")
 		(choices.get_child(_rng.randi() % choices.get_child_count()) as Button).pressed.emit()
 	else:

@@ -1,5 +1,5 @@
 extends GutTest
-## Phone behavior: safe-area insets, device settings, the Android back button and the feed cap.
+## Phone behavior: safe-area insets, device settings, the Android back button and the life log.
 
 const MAIN := preload("res://ui/main.tscn")
 const TEST_SAVE := "user://test_saves/mobile.json"
@@ -71,12 +71,12 @@ func test_display_settings_round_trip() -> void:
 func test_menu_text_size_scales_the_ui() -> void:
 	Settings.load_settings()
 	var main: Control = add_child_autofree(MAIN.instantiate())
-	var option := main.get_child(0).get_node("%TextSizeOption") as OptionButton
-	assert_eq(option.item_count, Settings.TEXT_SCALES.size())
-	option.item_selected.emit(1)
+	var option := main.get_child(0).get_node("%TextSizeSegments") as Control
+	assert_eq(option.get_child_count(), Settings.TEXT_SCALES.size())
+	(option.get_child(1) as Button).button_pressed = true
 	assert_eq(Settings.text_size, 1)
 	assert_almost_eq(get_tree().root.content_scale_factor, Settings.TEXT_SCALES[1], 0.001)
-	option.item_selected.emit(0)
+	(option.get_child(0) as Button).button_pressed = true
 	assert_almost_eq(get_tree().root.content_scale_factor, 1.0, 0.001)
 
 
@@ -123,13 +123,13 @@ func test_menu_language_picker_saves_and_keeps_settings_open() -> void:
 func test_palette_switches_between_light_and_dark() -> void:
 	Palette.use(true)
 	assert_true(Palette.dark)
-	assert_eq(Palette.bg, Color(String(Palette.DARK["bg"])))
-	assert_eq(Palette.tones["fun"][0], Color(String(Palette.DARK["fun_tint"])))
+	var pages: Dictionary = Skins.DATA[Skins.DEFAULT]
+	assert_eq(Palette.bg, Color(String((pages["dark"] as Dictionary)["bg"])))
 	assert_eq(Palette.DARK.keys().size(), Palette.LIGHT.keys().size(), "every colour has both")
 	for key: String in Palette.LIGHT:
 		assert_true(Palette.DARK.has(key), key)
 	Palette.use(false)
-	assert_eq(Palette.bg, Color(String(Palette.LIGHT["bg"])))
+	assert_eq(Palette.bg, Color(String((pages["light"] as Dictionary)["bg"])))
 
 
 func test_menu_appearance_switches_the_theme() -> void:
@@ -141,14 +141,14 @@ func test_menu_appearance_switches_the_theme() -> void:
 	(segments.get_child(Settings.APPEARANCE_DARK) as Button).button_pressed = true
 	assert_eq(Settings.appearance, Settings.APPEARANCE_DARK)
 	assert_true(Palette.dark)
-	assert_eq(get_tree().root.theme.resource_path, "res://ui/theme_dark.tres")
+	var dark_theme := get_tree().root.theme
 	var menu := main.get_child(0) as MainMenu
 	assert_true((menu.get_node("%Settings") as Control).visible, "settings stay open")
 	segments = menu.get_node("%AppearanceSegments") as Control
 	assert_true((segments.get_child(Settings.APPEARANCE_DARK) as Button).button_pressed)
 	(segments.get_child(Settings.APPEARANCE_LIGHT) as Button).button_pressed = true
 	assert_false(Palette.dark)
-	assert_eq(get_tree().root.theme.resource_path, "res://ui/theme.tres")
+	assert_ne(get_tree().root.theme, dark_theme)
 
 
 func test_menu_vibration_toggle_saves() -> void:
@@ -170,9 +170,7 @@ func test_time_slots_toggle_starts_season_lives() -> void:
 	assert_true(Settings.time_slots)
 	(main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
 	var life := main.get_child(0) as LifeScreen
-	var modal := life.get_node("%EventModal") as EventModal
-	while modal.visible:
-		(modal.get_node("%Choices").get_child(0) as Button).pressed.emit()
+	_clear_pending(life)
 	assert_true(GameManager.session.state.slots.enabled)
 	var age_up := life.get_node("%AgeUpButton") as Button
 	assert_eq(age_up.text, "Next season")
@@ -215,16 +213,46 @@ func test_double_back_request_goes_back_one_step() -> void:
 	assert_eq(life.current_tab(), 0, "one step back, not two")
 
 
-func test_back_ignores_events_that_need_a_choice() -> void:
+func test_back_leaves_an_open_case_for_later() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	(main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
 	var life := main.get_child(0) as LifeScreen
 	_clear_pending(life)
 	GameManager.session.state.legal.case = {"crime": "shoplift"}
 	life.result_closed.emit()
-	assert_true(life.is_modal_open(), "court is open")
+	assert_true(life.needs_answer(), "court is open")
 	assert_true(main.call("handle_back"))
-	assert_true(life.is_modal_open(), "court can't be dismissed")
+	assert_true(main.get_child(0) is MainMenu)
+	assert_true(GameManager.session.in_court(), "the case waits")
+
+
+func test_tab_bar_reaches_under_the_system_bar_once() -> void:
+	var before := SafeArea.current
+	SafeArea.current = {"left": 0.0, "top": 40.0, "right": 0.0, "bottom": 30.0}
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"NavBar"
+	add_child_autofree(panel)
+	var changes := [0]
+	panel.theme_changed.connect(func() -> void:
+		changes[0] = int(changes[0]) + 1
+		if int(changes[0]) > 20:  # an endless loop would hang the whole run
+			for link: Dictionary in panel.theme_changed.get_connections():
+				panel.theme_changed.disconnect(link["callable"] as Callable))
+	SafeArea.extend_down(panel)
+	await wait_process_frames(2)
+	assert_lt(int(changes[0]), 5, "settles at once")
+	var box := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	assert_almost_eq(box.expand_margin_bottom, 30.0, 0.01)
+	SafeArea.current = before
+
+
+func test_back_leaves_settings_first() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var menu := main.get_child(0) as MainMenu
+	menu.show_settings()
+	assert_true(main.call("handle_back"))
+	assert_false(menu.is_settings_open())
+	assert_false(main.call("handle_back"), "then the app quits")
 
 
 func test_back_from_prestige_returns_to_menu() -> void:
@@ -235,45 +263,27 @@ func test_back_from_prestige_returns_to_menu() -> void:
 	assert_true(main.get_child(0) is MainMenu)
 
 
-func test_feed_keeps_a_bounded_number_of_lines() -> void:
-	var main: Control = add_child_autofree(MAIN.instantiate())
-	(main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
-	var life := main.get_child(0) as LifeScreen
-	var state := GameManager.session.state
-	for i in LifeScreen.MAX_FEED_NODES * 2:
-		state.life_log.append({"age": i / 4, "text": "line %d" % i})
-	life.show_state(state)
-	var feed := life.get_node("%FeedList")
-	assert_lte(feed.get_child_count(), LifeScreen.MAX_FEED_NODES)
-	var last := feed.get_child(feed.get_child_count() - 1) as Label
-	assert_eq(last.text, "line %d" % (LifeScreen.MAX_FEED_NODES * 2 - 1), "newest kept")
-
-
-func test_feed_opens_on_recent_years_and_loads_earlier_ones() -> void:
-	var main: Control = add_child_autofree(MAIN.instantiate())
-	(main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
-	var state := GameManager.session.state
-	state.life_log.clear()
+func test_life_log_loads_older_years_as_it_scrolls() -> void:
+	var state := GameState.new()
+	state.player = LifeCharacter.new()
+	state.player.age = 150
 	for i in 600:
 		state.life_log.append({"age": i / 4, "text": "line %d" % i})
-	# A fresh screen renders the whole life from scratch.
-	var life := (load("res://ui/life_screen.tscn") as PackedScene).instantiate() as LifeScreen
-	add_child_autofree(life)
-	life.show_state(state)
-	var feed := life.get_node("%FeedList")
-	var first := feed.get_child(0) as Label
-	var start := int(first.get_meta(&"entry"))
-	assert_gt(start, 0, "old years wait until scrolled to")
-	assert_eq(first.text, "Age %d" % (start / 4), "starts on a year header")
-	assert_lte(600 - start, LifeScreen.FIRST_FEED_ENTRIES + 3)
-	while int((feed.get_child(0) as Label).get_meta(&"entry")) > 0:
-		life.call("_load_earlier")
-	assert_eq((feed.get_child(0) as Label).text, "Age 0")
-	assert_eq((feed.get_child(1) as Label).text, "line 0")
-	assert_eq((feed.get_child(feed.get_child_count() - 1) as Label).text, "line 599")
+	var log := LifeLog.new()
+	add_child_autofree(log)
+	log.show_log(state)
+	assert_lte(log.get_child_count(), LifeLog.PAGE_LINES / 4 + 1, "old years wait")
+	assert_eq(String(log.get_child(0).name), "Year149", "newest year first")
+	while log.has_more():
+		log.load_more()
+	assert_eq(log.get_child_count(), 150)
+	assert_eq(String(log.get_child(149).name), "Year0")
 
 
 func _clear_pending(life: LifeScreen) -> void:
 	var modal := life.get_node("%EventModal") as EventModal
-	while modal.visible:
-		(modal.get_node("%Choices").get_child(0) as Button).pressed.emit()
+	while modal.visible or life.needs_answer():
+		if modal.visible:
+			(modal.get_node("%Choices").get_child(0) as Button).pressed.emit()
+		else:
+			(life.get_node("%EventCard") as EventCard).choices()[0].pressed.emit()

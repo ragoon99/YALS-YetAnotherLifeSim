@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/work_page.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/room_scene.gd" id="2_room"]
 
 [node name="WorkPage" type="ScrollContainer"]
 anchors_preset = 15
@@ -16,146 +17,134 @@ vertical_scroll_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 37
-theme_override_constants/margin_top = 30
+theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 37
-theme_override_constants/margin_bottom = 44
+theme_override_constants/margin_bottom = 22
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 22
 
-[node name="PrimaryLabel" type="Label" parent="Margin/VBox"]
+[node name="Room" type="Control" parent="Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SectionLabel"
-uppercase = true
+script = ExtResource("2_room")
 
 [node name="Card" type="PanelContainer" parent="Margin/VBox"]
 layout_mode = 2
 mouse_filter = 1
-theme_type_variation = &"DarkCard"
+theme_type_variation = &"FocalCard"
 
 [node name="CardVBox" type="VBoxContainer" parent="Margin/VBox/Card"]
 layout_mode = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 18
 
 [node name="Top" type="HBoxContainer" parent="Margin/VBox/Card/CardVBox"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 22
+
+[node name="Icon" type="TextureRect" parent="Margin/VBox/Card/CardVBox/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(74, 74)
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="TitleBox" type="VBoxContainer" parent="Margin/VBox/Card/CardVBox/Top"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_constants/separation = 4
 
 [node name="Kicker" type="Label" parent="Margin/VBox/Card/CardVBox/Top/TitleBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SmallOnDark"
+theme_type_variation = &"SectionLabel"
 autowrap_mode = 3
+uppercase = true
 
 [node name="Title" type="Label" parent="Margin/VBox/Card/CardVBox/Top/TitleBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"HeadingOnDark"
+theme_type_variation = &"CardTitle"
 autowrap_mode = 3
 
 [node name="Figure" type="VBoxContainer" parent="Margin/VBox/Card/CardVBox/Top"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 theme_override_constants/separation = 0
 
 [node name="FigureLabel" type="Label" parent="Margin/VBox/Card/CardVBox/Top/Figure"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SmallOnDark"
+theme_type_variation = &"SectionLabel"
 horizontal_alignment = 2
+uppercase = true
 
 [node name="FigureValue" type="Label" parent="Margin/VBox/Card/CardVBox/Top/Figure"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"MoneyOnDark"
+theme_type_variation = &"Money"
 horizontal_alignment = 2
 
 [node name="Meter" type="VBoxContainer" parent="Margin/VBox/Card/CardVBox"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
 
 [node name="Lines" type="Label" parent="Margin/VBox/Card/CardVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SmallOnDark"
+theme_type_variation = &"Small"
 autowrap_mode = 3
 
 [node name="Chips" type="HFlowContainer" parent="Margin/VBox/Card/CardVBox"]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
-theme_override_constants/h_separation = 9
-theme_override_constants/v_separation = 9
+theme_override_constants/h_separation = 11
+theme_override_constants/v_separation = 11
 
-[node name="List" type="GridContainer" parent="Margin/VBox/Card/CardVBox"]
+[node name="Rows" type="VBoxContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 15
-theme_override_constants/v_separation = 15
-columns = 3
-
-[node name="PrimaryRows" type="VBoxContainer" parent="Margin/VBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 0
 
 [node name="JobSection" type="VBoxContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 11
 
-[node name="SecondaryLabel" type="Label" parent="Margin/VBox/JobSection"]
-unique_name_in_owner = true
+[node name="JobLabel" type="Label" parent="Margin/VBox/JobSection"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
+text = "Career"
 uppercase = true
 
-[node name="JobCard" type="PanelContainer" parent="Margin/VBox/JobSection"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 1
-
-[node name="JobVBox" type="VBoxContainer" parent="Margin/VBox/JobSection/JobCard"]
+[node name="JobTop" type="HBoxContainer" parent="Margin/VBox/JobSection"]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="JobTop" type="HBoxContainer" parent="Margin/VBox/JobSection/JobCard/JobVBox"]
-layout_mode = 2
-
-[node name="JobTitle" type="Label" parent="Margin/VBox/JobSection/JobCard/JobVBox/JobTop"]
+[node name="JobTitle" type="Label" parent="Margin/VBox/JobSection/JobTop"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Strong"
 autowrap_mode = 3
 
-[node name="JobPay" type="Label" parent="Margin/VBox/JobSection/JobCard/JobVBox/JobTop"]
+[node name="JobPay" type="Label" parent="Margin/VBox/JobSection/JobTop"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Caption"
 
-[node name="JobMeter" type="VBoxContainer" parent="Margin/VBox/JobSection/JobCard/JobVBox"]
+[node name="JobMeter" type="VBoxContainer" parent="Margin/VBox/JobSection"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
 
-[node name="JobList" type="GridContainer" parent="Margin/VBox/JobSection/JobCard/JobVBox"]
+[node name="JobRows" type="VBoxContainer" parent="Margin/VBox/JobSection"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 15
-theme_override_constants/v_separation = 15
-columns = 2
-
-[node name="SecondaryRows" type="VBoxContainer" parent="Margin/VBox/JobSection"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 0

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/custom_life.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="2_back"]
-[ext_resource type="Texture2D" path="res://assets/icons/dice.svg" id="3_dice"]
+[ext_resource type="Texture2D" path="res://assets/icons/art/dice.svg" id="3_dice"]
 [ext_resource type="Texture2D" path="res://assets/icons/lock.svg" id="4_lock"]
 [ext_resource type="Texture2D" path="res://assets/icons/minus.svg" id="5_minus"]
 [ext_resource type="Texture2D" path="res://assets/icons/plus.svg" id="6_plus"]
@@ -13,7 +13,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"PageScreen"
+theme_type_variation = &"Screen"
 script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
@@ -75,8 +75,9 @@ text = "Born in"
 uppercase = true
 
 [node name="BornCard" type="PanelContainer" parent="VBox/Scroll/Margin/Body/BornSection"]
-custom_minimum_size = Vector2(0, 103)
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
+theme_type_variation = &"FieldCard"
 
 [node name="Row" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/BornSection/BornCard"]
 unique_name_in_owner = true
@@ -124,53 +125,45 @@ stretch_mode = 5
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="NameRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/NameSection"]
+[node name="NameLabel" type="Label" parent="VBox/Scroll/Margin/Body/NameSection"]
 layout_mode = 2
-
-[node name="NameLabel" type="Label" parent="VBox/Scroll/Margin/Body/NameSection/NameRow"]
-layout_mode = 2
-size_flags_horizontal = 3
 theme_type_variation = &"SectionLabel"
 text = "Name"
 uppercase = true
 
-[node name="RollButton" type="Button" parent="VBox/Scroll/Margin/Body/NameSection/NameRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 81)
+[node name="Fields" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/NameSection"]
 layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"TintSmallButton"
-theme_override_constants/icon_max_width = 30
-text = "Roll a name"
-icon = ExtResource("3_dice")
+theme_override_constants/separation = 15
 
-[node name="FirstLabel" type="Label" parent="VBox/Scroll/Margin/Body/NameSection"]
-layout_mode = 2
-theme_type_variation = &"FieldLabel"
-text = "First name"
-
-[node name="FirstName" type="LineEdit" parent="VBox/Scroll/Margin/Body/NameSection"]
+[node name="FirstName" type="LineEdit" parent="VBox/Scroll/Margin/Body/NameSection/Fields"]
 accessibility_name = "First name"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 89)
 layout_mode = 2
-placeholder_text = "Random"
+size_flags_horizontal = 3
+placeholder_text = "First name"
 max_length = 24
 virtual_keyboard_type = 0
 
-[node name="LastLabel" type="Label" parent="VBox/Scroll/Margin/Body/NameSection"]
-layout_mode = 2
-theme_type_variation = &"FieldLabel"
-text = "Last name"
-
-[node name="LastName" type="LineEdit" parent="VBox/Scroll/Margin/Body/NameSection"]
+[node name="LastName" type="LineEdit" parent="VBox/Scroll/Margin/Body/NameSection/Fields"]
 accessibility_name = "Last name"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 89)
 layout_mode = 2
-placeholder_text = "Random"
+size_flags_horizontal = 3
+placeholder_text = "Last name"
 max_length = 24
 virtual_keyboard_type = 0
+
+[node name="RollButton" type="Button" parent="VBox/Scroll/Margin/Body/NameSection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 81)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 33
+text = "Roll a name"
+icon = ExtResource("3_dice")
 
 [node name="GenderSection" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
 layout_mode = 2
@@ -185,7 +178,7 @@ uppercase = true
 [node name="GenderTrack" type="PanelContainer" parent="VBox/Scroll/Margin/Body/GenderSection"]
 layout_mode = 2
 accessibility_name = "Gender"
-theme_type_variation = &"SegmentTrack"
+theme_type_variation = &"SegmentBar"
 
 [node name="Genders" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/GenderSection/GenderTrack"]
 unique_name_in_owner = true
@@ -226,60 +219,45 @@ theme_type_variation = &"SectionLabel"
 text = "Birth year"
 uppercase = true
 
-[node name="YearCard" type="PanelContainer" parent="VBox/Scroll/Margin/Body/YearSection"]
-layout_mode = 2
-theme_type_variation = &"SegmentTrack"
-
-[node name="YearMargin" type="MarginContainer" parent="VBox/Scroll/Margin/Body/YearSection/YearCard"]
-layout_mode = 2
-theme_override_constants/margin_left = 7
-theme_override_constants/margin_top = 7
-theme_override_constants/margin_right = 7
-theme_override_constants/margin_bottom = 15
-
-[node name="YearBox" type="VBoxContainer" parent="VBox/Scroll/Margin/Body/YearSection/YearCard/YearMargin"]
-layout_mode = 2
-theme_override_constants/separation = 11
-
-[node name="Stepper" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/YearSection/YearCard/YearMargin/YearBox"]
+[node name="Stepper" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/YearSection"]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="MinusButton" type="Button" parent="VBox/Scroll/Margin/Body/YearSection/YearCard/YearMargin/YearBox/Stepper"]
+[node name="MinusButton" type="Button" parent="VBox/Scroll/Margin/Body/YearSection/Stepper"]
 accessibility_name = "Earlier year"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(81, 81)
 layout_mode = 2
 tooltip_text = "Earlier year"
-theme_type_variation = &"SoftButton"
+theme_type_variation = &"StepButton"
 theme_override_constants/icon_max_width = 33
 icon = ExtResource("5_minus")
 icon_alignment = 1
 
-[node name="Year" type="Label" parent="VBox/Scroll/Margin/Body/YearSection/YearCard/YearMargin/YearBox/Stepper"]
+[node name="Year" type="Label" parent="VBox/Scroll/Margin/Body/YearSection/Stepper"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Title"
 horizontal_alignment = 1
 
-[node name="PlusButton" type="Button" parent="VBox/Scroll/Margin/Body/YearSection/YearCard/YearMargin/YearBox/Stepper"]
+[node name="PlusButton" type="Button" parent="VBox/Scroll/Margin/Body/YearSection/Stepper"]
 accessibility_name = "Later year"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(81, 81)
 layout_mode = 2
 tooltip_text = "Later year"
-theme_type_variation = &"SoftButton"
+theme_type_variation = &"StepButton"
 theme_override_constants/icon_max_width = 33
 icon = ExtResource("6_plus")
 icon_alignment = 1
 
-[node name="SliderMargin" type="MarginContainer" parent="VBox/Scroll/Margin/Body/YearSection/YearCard/YearMargin/YearBox"]
+[node name="SliderMargin" type="MarginContainer" parent="VBox/Scroll/Margin/Body/YearSection"]
 layout_mode = 2
 theme_override_constants/margin_left = 11
 theme_override_constants/margin_right = 11
 
-[node name="YearSlider" type="HSlider" parent="VBox/Scroll/Margin/Body/YearSection/YearCard/YearMargin/YearBox/SliderMargin"]
+[node name="YearSlider" type="HSlider" parent="VBox/Scroll/Margin/Body/YearSection/SliderMargin"]
 accessibility_name = "Birth year"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 59)
@@ -287,16 +265,16 @@ layout_mode = 2
 mouse_filter = 1
 rounded = true
 
-[node name="Range" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/YearSection/YearCard/YearMargin/YearBox"]
+[node name="Range" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/YearSection"]
 layout_mode = 2
 
-[node name="MinYear" type="Label" parent="VBox/Scroll/Margin/Body/YearSection/YearCard/YearMargin/YearBox/Range"]
+[node name="MinYear" type="Label" parent="VBox/Scroll/Margin/Body/YearSection/Range"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Small"
 
-[node name="MaxYear" type="Label" parent="VBox/Scroll/Margin/Body/YearSection/YearCard/YearMargin/YearBox/Range"]
+[node name="MaxYear" type="Label" parent="VBox/Scroll/Margin/Body/YearSection/Range"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Small"
@@ -309,25 +287,16 @@ theme_type_variation = &"BottomBar"
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="Summary" type="VBoxContainer" parent="VBox/BottomBar/BarBox"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Who" type="Label" parent="VBox/BottomBar/BarBox/Summary"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SmallHeading"
-text_overrun_behavior = 3
-
-[node name="Where" type="Label" parent="VBox/BottomBar/BarBox/Summary"]
+[node name="Where" type="Label" parent="VBox/BottomBar/BarBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Caption"
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="StartButton" type="Button" parent="VBox/BottomBar/BarBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 103)
 layout_mode = 2
-theme_type_variation = &"AccentButton"
+theme_type_variation = &"PrimaryButton"
 text = "Be born"
