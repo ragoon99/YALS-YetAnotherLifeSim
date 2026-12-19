@@ -26,6 +26,11 @@ var _over := false
 
 
 func _ready() -> void:
+	_moves_left.add_theme_color_override("font_color", Palette.negative)
+	var looks: Array[StringName] = [&"TileYou", &"TileGuard", &"TileSeen", &"TileExit"]
+	for i in looks.size():
+		var tile := get_theme_stylebox("normal", looks[i]) as StyleBoxFlat
+		((%Legend as Control).get_child(i).get_child(0) as ColorRect).color = tile.bg_color
 	_wait.pressed.connect(move.bind(Vector2i.ZERO))
 	(%UpButton as Button).pressed.connect(move.bind(Vector2i.UP))
 	(%DownButton as Button).pressed.connect(move.bind(Vector2i.DOWN))

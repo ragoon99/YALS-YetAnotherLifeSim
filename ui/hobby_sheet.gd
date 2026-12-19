@@ -1,27 +1,13 @@
 class_name HobbySheet
 extends RefCounted
 ## Builds the hobbies sheet's content from Hobbies.sheet(): your hobbies as cards (level,
-## skill bar with the compete mark, rust warning, Practice and Compete) and a grid of new
+## skill bar with the compete mark, rust warning, Practice and Compete) and rows of new
 ## hobbies to start. Buttons call on_option with the option id.
 
-## Hobby id -> Palette.tones group for its icon square.
-const TONES := {
-	"guitar": "crime",
-	"piano": "love",
-	"painting": "love",
-	"writing": "fame",
-	"coding": "fun",
-	"chess": "fame",
-	"soccer": "body",
-	"running": "body",
-	"photography": "fame",
-	"cooking": "crime",
-	"acting": "love",
-}
 const LEVEL_STYLES := {
-	"Beginner": [&"LevelBeginner", &"LevelBeginnerText"],
-	"Skilled": [&"LevelSkilled", &"LevelSkilledText"],
-	"Expert": [&"LevelExpert", &"LevelExpertText"],
+	"Beginner": [&"ChipNeutral", &"ChipNeutralText"],
+	"Skilled": [&"ChipPositive", &"ChipPositiveText"],
+	"Expert": [&"GoldPill", &"GoldChip"],
 }
 
 
@@ -49,9 +35,9 @@ static func build(info: Dictionary, banner: String, on_option: Callable) -> VBox
 	if not banner.is_empty():
 		var card := PanelContainer.new()
 		card.name = "Banner"
-		card.theme_type_variation = &"DarkCard"
+		card.theme_type_variation = &"Card"
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(UiKit.label(banner, &"LabelOnDark", true))
+		card.add_child(UiKit.label(banner, &"Body", true))
 		body.add_child(card)
 	var owned: Array = info["owned"]
 	if not owned.is_empty():
@@ -61,13 +47,10 @@ static func build(info: Dictionary, banner: String, on_option: Callable) -> VBox
 	var fresh: Array = info["new"]
 	if not fresh.is_empty():
 		body.add_child(UiKit.section(TextFormat.line("Try something new")))
-		var grid := GridContainer.new()
-		grid.columns = 2
-		grid.add_theme_constant_override("h_separation", Palette.px(10))
-		grid.add_theme_constant_override("v_separation", Palette.px(10))
+		var rows := UiKit.vbox(0)
 		for hobby: Dictionary in fresh:
-			grid.add_child(_new_tile(hobby, on_option))
-		body.add_child(grid)
+			rows.add_child(_new_row(hobby, on_option))
+		body.add_child(rows)
 		if int(info["left"]) <= 0:
 			body.add_child(UiKit.label(TextFormat.line(
 					"Starting a hobby uses a practice too. Come back next year."), &"Small", true))
@@ -98,13 +81,13 @@ static func _left_pill(left: int) -> PanelContainer:
 
 static func _hobby_card(hobby: Dictionary, on_option: Callable) -> PanelContainer:
 	var card := PanelContainer.new()
-	card.theme_type_variation = &"HobbyCard"
+	card.theme_type_variation = &"Card"
 	card.mouse_filter = Control.MOUSE_FILTER_PASS  # drags still scroll the sheet
 	var box := UiKit.vbox(12)
 	card.add_child(box)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", Palette.px(12))
-	top.add_child(_icon(String(hobby["id"]), 44, 22))
+	top.add_child(Icons.hobby_rect(String(hobby["id"]), 40))
 	var text := UiKit.vbox(2)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -135,13 +118,13 @@ static func _hobby_card(hobby: Dictionary, on_option: Callable) -> PanelContaine
 	return card
 
 
-# Skill bar with a tick at the compete mark; sage once past it.
+# Skill bar with a tick at the compete mark; green once past it.
 static func _skill_meter(skill: int) -> VBoxContainer:
 	var look := &"StatBar_high" if skill >= Hobbies.COMPETE_SKILL else &"ProgressBar"
 	var meter := UiKit.meter(TextFormat.line("Skill"), skill, look, 8, "/100")
 	var bar := meter.get_child(1) as Control
 	var tick := ColorRect.new()
-	tick.color = Palette.DARK_MUTED
+	tick.color = Palette.muted
 	tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tick.anchor_left = Hobbies.COMPETE_SKILL / 100.0
 	tick.anchor_right = tick.anchor_left
@@ -166,42 +149,13 @@ static func _action(spec: Dictionary, variation: StringName, on_option: Callable
 	return button
 
 
-static func _new_tile(hobby: Dictionary, on_option: Callable) -> Button:
+static func _new_row(hobby: Dictionary, on_option: Callable) -> Button:
 	var button := Button.new()
-	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	var content := UiKit.card_button(button, &"ChoiceButton", 60, 10, 10)
-	content.add_theme_constant_override("separation", Palette.px(10))
-	content.add_child(_icon(String(hobby["hobby"]), 36, 18))
-	var text := UiKit.vbox(1)
-	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	text.add_child(UiKit.label(hobby["name"], &"Strong"))
-	text.add_child(UiKit.label(hobby["price"], &"Small"))
-	content.add_child(text)
+	UiKit.list_row(button, Icons.hobby_rect(String(hobby["hobby"]), 28), hobby["name"], "",
+			UiKit.label(hobby["price"], &"Small"))
 	button.accessibility_name = "%s, %s" % [hobby["name"], hobby["price"]]
 	button.disabled = not bool(hobby["enabled"])
 	if button.disabled:
 		button.modulate.a = 0.5
 	button.pressed.connect(on_option.bind(String(hobby["id"])))
 	return button
-
-
-static func _icon(hobby_id: String, design_size: int, design_icon: int) -> PanelContainer:
-	var tone: Array = Palette.tones[TONES.get(hobby_id, "fun")]
-	var square := PanelContainer.new()
-	square.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	square.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var box := StyleBoxFlat.new()
-	box.bg_color = tone[0]
-	box.set_corner_radius_all(Palette.px(design_size * 0.32))
-	square.add_theme_stylebox_override("panel", box)
-	square.custom_minimum_size = Vector2.ONE * Palette.px(design_size)
-	var image := TextureRect.new()
-	image.texture = Icons.named("hobbies/" + hobby_id)
-	image.modulate = tone[1]
-	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	image.custom_minimum_size = Vector2.ONE * Palette.px(design_icon)
-	image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	square.add_child(image)
-	return square

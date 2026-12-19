@@ -1,12 +1,13 @@
 class_name OriginPicker
 extends PanelContainer
 ## Birth country (and city) choice for the Origins skills. "" means random.
-## A search field filters the countries by name or city; the bottom bar shows the pick.
+## A search field filters the countries by name or city; the bottom bar tells about the pick
+## and offers its cities.
 
 signal start_requested(country_id: String, city_id: String)
 signal back_requested
 
-const SURPRISE := 0  # first tile; country tiles follow at index + 1
+const SURPRISE := 0  # first row; country rows follow at index + 1
 ## Accented letters folded to ASCII so "sao paulo" finds São Paulo.
 const FOLD := {
 	"á": "a", "à": "a", "â": "a", "ä": "a", "ã": "a", "å": "a", "ā": "a", "ą": "a", "æ": "ae",
@@ -25,21 +26,20 @@ var _search_text: Array[String] = []  # folded names and cities, one per choice
 var _selected := SURPRISE
 var _group := ButtonGroup.new()
 var _allow_city := false
-var _flag: Control
+var _city := 0
+var _rows: Array[Dictionary] = []  # {"title": Label, "check": TextureRect} per row
 # The custom life form comes next, so the start button says Next.
 var _next_step := false
 
-@onready var _countries: GridContainer = %Countries
+@onready var _countries: VBoxContainer = %Countries
 @onready var _search: LineEdit = %Search
 @onready var _clear: Button = %ClearButton
 @onready var _count: Label = %CountLabel
 @onready var _empty: Label = %EmptyLabel
 @onready var _scroll: ScrollContainer = %Scroll
-@onready var _name_row: HBoxContainer = %NameRow
-@onready var _picked_name: Label = %PickedName
 @onready var _blurb: Label = %Blurb
 @onready var _city_section: Control = %CitySection
-@onready var _city: OptionButton = %CityOption
+@onready var _cities: HFlowContainer = %Cities
 @onready var _start: Button = %StartButton
 
 
@@ -47,6 +47,7 @@ func _ready() -> void:
 	_start.pressed.connect(_on_start)
 	(%BackButton as Button).pressed.connect(back_requested.emit)
 	(%RandomButton as Button).pressed.connect(_pick_random)
+	UiKit.keep_icon_colors(%RandomButton as Button)
 	(%SearchIcon as CanvasItem).modulate = Palette.muted
 	for key: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color",
 			"icon_hover_pressed_color", "icon_focus_color"]:
@@ -62,13 +63,11 @@ func setup(choices: Array[Dictionary], allow_city: bool) -> void:
 	_choices = choices
 	_search_text.clear()
 	UiKit.clear(_countries)
-	_add_tile("", TextFormat.line("Surprise me"), TextFormat.line("Anywhere at all"))
+	_rows.clear()
+	_add_row("", TextFormat.line("Surprise me"))
 	for c in choices:
 		var cities: Array[Dictionary] = c["cities"]
-		var names := PackedStringArray()
-		for city: Dictionary in cities.slice(0, 2):
-			names.append(city["name"])
-		_add_tile(c["id"], c["short"], " · ".join(names))
+		_add_row(c["id"], c["short"])
 		var words := PackedStringArray([c["name"], c["short"]])
 		for city in cities:
 			words.append(city["name"])
@@ -91,39 +90,44 @@ func select_country(country_id: String) -> void:
 			_scroll.ensure_control_visible.call_deferred(_countries.get_child(i + 1) as Control)
 
 
+## index: 0 = any city, then the country's cities in order.
 func select_city(index: int) -> void:
-	_city.select(index)
+	_city = index
+	(_cities.get_child(index) as Button).set_pressed_no_signal(true)
 
 
-## Shows only the tiles whose country or city names contain the query.
+## Shows only the rows whose country or city names contain the query.
 func search(query: String) -> void:
 	_search.text = query
 	_filter(query)
 
 
-func _add_tile(country_id: String, title: String, sub: String) -> void:
+func _add_row(country_id: String, title: String) -> void:
 	var button := Button.new()
-	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
 	button.toggle_mode = true
 	button.button_group = _group
 	button.accessibility_name = title
-	var content := UiKit.card_button(button, &"SelectCard", 56, 12, 8)
-	content.add_theme_constant_override("separation", Palette.px(10))
-	content.add_child(Flags.icon(country_id, 32, 24))
-	var text := UiKit.vbox(2)
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var name_label := UiKit.label(title, &"Strong")
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	text.add_child(name_label)
-	var line := UiKit.label(sub, &"Tiny")
-	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	text.add_child(line)
-	content.add_child(text)
-	UiKit.fit_height(button, content, 56, 8)
-	button.size_flags_vertical = Control.SIZE_FILL
+	var check := TextureRect.new()
+	check.texture = Icons.named("check")
+	check.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	check.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	check.custom_minimum_size = Vector2.ONE * Palette.px(18)
+	check.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	check.modulate = Palette.accent_text
+	check.hide()
+	var labels := UiKit.list_row(button, Flags.icon(country_id, 32, 24), title, "", check, 52)
+	button.theme_type_variation = &"PickRow"
+	_rows.append({"title": labels["title"], "check": check})
 	button.pressed.connect(_select.bind(_countries.get_child_count()))
 	_countries.add_child(button)
+
+
+func _mark(index: int, picked: bool) -> void:
+	# set_pressed_no_signal() doesn't release the group's other button, so each is set here.
+	(_countries.get_child(index) as Button).set_pressed_no_signal(picked)
+	var title := _rows[index]["title"] as Label
+	title.theme_type_variation = &"RowTitlePicked" if picked else &"RowTitle"
+	(_rows[index]["check"] as Control).visible = picked
 
 
 func _filter(query: String) -> void:
@@ -150,40 +154,44 @@ func _pick_random() -> void:
 	if not _search.text.is_empty():
 		search("")
 	_select(randi_range(1, _choices.size()))
-	var tile := _countries.get_child(_selected) as Control
-	_scroll.ensure_control_visible.call_deferred(tile)
+	_scroll.ensure_control_visible.call_deferred(_countries.get_child(_selected) as Control)
 
 
 func _select(index: int) -> void:
-	# set_pressed_no_signal() doesn't release the group's other button, so do it here.
-	(_countries.get_child(_selected) as Button).set_pressed_no_signal(false)
+	_mark(_selected, false)
 	_selected = index
-	(_countries.get_child(index) as Button).set_pressed_no_signal(true)
-	if _flag != null:
-		_flag.queue_free()
-		_flag = null
-	_city.clear()
-	_city.add_item(TextFormat.line("Any city"))
+	_mark(index, true)
+	var cities: Array[Dictionary] = []
 	if index == SURPRISE:
-		_picked_name.text = TextFormat.line("Anywhere at all")
 		_blurb.text = TextFormat.line("The stork decides.")
-		_city_section.visible = false
-		_start.text = TextFormat.line("Next") if _next_step \
-				else TextFormat.line("Be born anywhere")
-		return
-	var choice: Dictionary = _choices[index - 1]
-	_flag = Flags.icon(choice["id"], 24, 18)
-	_name_row.add_child(_flag)
-	_name_row.move_child(_flag, 0)
-	_picked_name.text = choice["short"]
-	_blurb.text = choice["blurb"]
-	var cities: Array[Dictionary] = choice["cities"]
-	for c in cities:
-		_city.add_item(c["name"])
-	_city.select(0)
-	_city_section.visible = _allow_city
-	_start.text = TextFormat.line("Next") if _next_step \
-			else TextFormat.line("Be born in %s") % choice["short"]
+		_start.text = TextFormat.line("Be born anywhere")
+	else:
+		var choice: Dictionary = _choices[index - 1]
+		cities = choice["cities"]
+		_blurb.text = choice["blurb"]
+		_start.text = TextFormat.line("Be born in %s") % choice["short"]
+	if _next_step:
+		_start.text = TextFormat.line("Next")
+	_show_cities(cities)
+
+
+func _show_cities(cities: Array[Dictionary]) -> void:
+	UiKit.clear(_cities)
+	_city_section.visible = _allow_city and not cities.is_empty()
+	var names: Array[String] = [TextFormat.line("Any city")]
+	for city in cities:
+		names.append(city["name"])
+	var group := ButtonGroup.new()
+	for city_name in names:
+		var chip := Button.new()
+		chip.theme_type_variation = &"Chip"
+		chip.text = city_name
+		chip.toggle_mode = true
+		chip.button_group = group
+		chip.custom_minimum_size.y = Palette.px(44)
+		chip.pressed.connect(select_city.bind(_cities.get_child_count()))
+		_cities.add_child(chip)
+	select_city(0)
 
 
 func _on_start() -> void:
@@ -193,8 +201,8 @@ func _on_start() -> void:
 	var choice: Dictionary = _choices[_selected - 1]
 	var city_id := ""
 	var cities: Array[Dictionary] = choice["cities"]
-	if _city_section.visible and _city.selected > 0:
-		city_id = cities[_city.selected - 1]["id"]
+	if _allow_city and _city > 0:
+		city_id = cities[_city - 1]["id"]
 	start_requested.emit(String(choice["id"]), city_id)
 
 

@@ -19,6 +19,7 @@ static func heirs(state: GameState) -> Array[Dictionary]:
 	for r in kids:
 		out.append({
 			"id": r.person.id,
+			"person": r.person,
 			"name": r.person.first_name,
 			"full_name": r.person.full_name(),
 			"age": r.person.age,

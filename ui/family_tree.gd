@@ -26,42 +26,26 @@ func show_tree(view: Dictionary) -> void:
 	UiKit.clear(_entries)
 	var entries: Array = view["entries"]
 	for i in entries.size():
-		if i > 0:
-			var line := ColorRect.new()
-			line.color = Palette.DARK_MUTED
-			line.custom_minimum_size = Vector2(Palette.px(2), Palette.px(24))
-			line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			_entries.add_child(line)
-		_entries.add_child(_generation_card(i + 1, entries[i]))
+		_entries.add_child(_generation(i + 1, entries[i], i == entries.size() - 1))
 
 
-func _generation_card(generation: int, e: Dictionary) -> PanelContainer:
-	var card := PanelContainer.new()
-	card.mouse_filter = Control.MOUSE_FILTER_PASS  # let drags reach the scroll
-	card.theme_type_variation = &"GenerationCard"
-	var box := UiKit.vbox(8)
-	card.add_child(box)
-	box.add_child(UiKit.section(TextFormat.line("Generation %d") % generation))
-	box.add_child(_person_tile(e))
-	return card
+## The family's photos on the wall.
+func show_room(info: Dictionary) -> void:
+	(%Room as RoomScene).show_room("people", info)
 
 
-# Tile tinted sage for the life being played now, honey for earlier ones.
-static func _person_tile(e: Dictionary) -> PanelContainer:
+# A dot on the family line with the life beside it; filled for the life being played.
+static func _generation(number: int, e: Dictionary, last: bool) -> HBoxContainer:
 	var died := int(e["died"])
-	var tile := PanelContainer.new()
-	tile.mouse_filter = Control.MOUSE_FILTER_PASS  # let drags reach the scroll
-	var style := StyleBoxFlat.new()
-	style.bg_color = Palette.primary_tint if died == 0 else Palette.highlight
-	style.set_corner_radius_all(Palette.px(12))
-	style.set_content_margin_all(Palette.px(10))
-	tile.add_theme_stylebox_override("panel", style)
-	var box := UiKit.vbox(2)
-	tile.add_child(box)
-	box.add_child(UiKit.label(e["name"], &"Strong"))
-	var years := "%d – %d" % [e["born"], died] if died > 0 \
-			else TextFormat.line("%d – · you") % e["born"]
-	box.add_child(UiKit.label(years, &"Tiny"))
+	var row := UiKit.hbox(14)
+	row.add_child(LineMark.new(died == 0, last))
+	var box := UiKit.vbox(4)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(box)
+	box.add_child(UiKit.section(TextFormat.line("Generation %d") % number))
+	box.add_child(UiKit.label(e["name"], &"Subheading", true))
+	box.add_child(UiKit.label("%d – %d" % [e["born"], died] if died > 0
+			else "%d –" % int(e["born"]), &"Tiny"))
 	var note := PackedStringArray([
 			TextFormat.line("Played") if died > 0 else TextFormat.line("You"),
 	])
@@ -71,20 +55,19 @@ static func _person_tile(e: Dictionary) -> PanelContainer:
 	note.append(TextFormat.money(e["net_worth"]))
 	if e["record"]:
 		note.append(TextFormat.line("Criminal record"))
-	box.add_child(_note(" · ".join(note)))
+	box.add_child(UiKit.label(" · ".join(note), &"Body", true))
 	var ribbon_names: Array = e.get("ribbon_names", [])
 	if not ribbon_names.is_empty():
-		box.add_child(_note(TextFormat.line("Ribbons: %s") % ", ".join(
-				PackedStringArray(ribbon_names))))
+		box.add_child(UiKit.label(TextFormat.line("Ribbons: %s") % ", ".join(
+				PackedStringArray(ribbon_names)), &"Small", true))
 	if died > 0:
-		box.add_child(_note(TextFormat.line("Died at %d from %s.") % [e["age"], e["cause"]]))
-	return tile
-
-
-static func _note(text: String) -> Label:
-	var label := UiKit.label(text, &"Tiny", true)
-	label.add_theme_color_override("font_color", Palette.DARK_SURFACE_ALT)
-	return label
+		box.add_child(UiKit.label(TextFormat.line("Died at %d from %s.") % [e["age"], e["cause"]],
+				&"Small", true))
+	if not last:
+		var gap := Control.new()
+		gap.custom_minimum_size.y = Palette.px(16)
+		box.add_child(gap)
+	return row
 
 
 # "Okafor" -> "Okafors", "Jones" -> "Joneses".
@@ -93,3 +76,29 @@ static func _plural(family_name: String) -> String:
 		if family_name.ends_with(ending):
 			return family_name + "es"
 	return family_name + "s"
+
+
+class LineMark:
+	extends Control
+
+	var _filled := false
+	var _last := false
+
+
+	func _init(filled: bool, last: bool) -> void:
+		_filled = filled
+		_last = last
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size.x = Palette.px(14)
+
+
+	func _draw() -> void:
+		var radius := size.x / 2.0
+		var at := Vector2(radius, radius + Palette.px(1))
+		var width := float(Palette.px(2))
+		if not _last:
+			draw_line(at + Vector2(0, radius), Vector2(radius, size.y), Palette.border, width)
+		if _filled:
+			draw_circle(at, radius, Palette.primary, true, -1.0, true)
+		else:
+			draw_arc(at, radius - width / 2.0, 0.0, TAU, 32, Palette.primary, width, true)

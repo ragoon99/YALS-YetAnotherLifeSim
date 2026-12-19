@@ -19,14 +19,18 @@ func load_file(path: String) -> void:
 		_by_id[i["id"]] = i
 
 
-## [{"id", "label"}] for this person right now.
+## [{"id", "label", "hint"}] for this person right now (hint: see EventEngine.choice_hint).
 func available(state: GameState, r: Relationship) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not r.is_alive():
 		return out
 	for i in interactions:
 		if is_allowed(state, r, i):
-			out.append({"id": i["id"], "label": TextFormat.format(state, i["label"])})
+			out.append({
+				"id": i["id"],
+				"label": TextFormat.format(state, i["label"]),
+				"hint": EventEngine.choice_hint(state, i, r),
+			})
 	return out
 
 

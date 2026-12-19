@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ui/confirm_panel.gd" id="90_confirm"]
 [ext_resource type="Script" path="res://ui/prestige_screen.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="2_back"]
 [ext_resource type="Texture2D" path="res://assets/icons/star.svg" id="3_star"]
@@ -10,7 +11,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"DarkFill"
+theme_type_variation = &"Screen"
 script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
@@ -19,7 +20,7 @@ theme_override_constants/separation = 0
 
 [node name="Header" type="PanelContainer" parent="VBox"]
 layout_mode = 2
-theme_type_variation = &"PageHeaderOnDark"
+theme_type_variation = &"PageHeader"
 
 [node name="Row" type="HBoxContainer" parent="VBox/Header"]
 layout_mode = 2
@@ -31,7 +32,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(81, 81)
 layout_mode = 2
 tooltip_text = "Back to menu"
-theme_type_variation = &"IconButtonOnDark"
+theme_type_variation = &"IconButton"
 theme_override_constants/icon_max_width = 41
 icon = ExtResource("2_back")
 icon_alignment = 1
@@ -40,27 +41,17 @@ icon_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"HeadingOnDark"
+theme_type_variation = &"Heading"
 text = "Skill tree"
 
 [node name="BalanceChip" type="PanelContainer" parent="VBox/Header/Row"]
-custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"PillDark"
+theme_type_variation = &"GoldPill"
 
 [node name="BalanceRow" type="HBoxContainer" parent="VBox/Header/Row/BalanceChip"]
 layout_mode = 2
 theme_override_constants/separation = 11
-
-[node name="Star" type="TextureRect" parent="VBox/Header/Row/BalanceChip/BalanceRow"]
-modulate = Color(0.9098039, 0.79607844, 0.59607846, 1)
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-texture = ExtResource("3_star")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Balance" type="Label" parent="VBox/Header/Row/BalanceChip/BalanceRow"]
 unique_name_in_owner = true
@@ -74,31 +65,38 @@ theme_override_constants/margin_top = 7
 theme_override_constants/margin_right = 37
 theme_override_constants/margin_bottom = 26
 
-[node name="TabBar" type="HBoxContainer" parent="VBox/Chips"]
+[node name="SegmentBar" type="PanelContainer" parent="VBox/Chips"]
+layout_mode = 2
+theme_type_variation = &"SegmentBar"
+
+[node name="TabBar" type="HBoxContainer" parent="VBox/Chips/SegmentBar"]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="TreeTab" type="Button" parent="VBox/Chips/TabBar"]
+[node name="TreeTab" type="Button" parent="VBox/Chips/SegmentBar/TabBar"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
-theme_type_variation = &"ChipDark"
+theme_type_variation = &"SegmentButton"
 toggle_mode = true
 text = "Skill tree"
 
-[node name="MilestonesTab" type="Button" parent="VBox/Chips/TabBar"]
+[node name="MilestonesTab" type="Button" parent="VBox/Chips/SegmentBar/TabBar"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
-theme_type_variation = &"ChipDark"
+theme_type_variation = &"SegmentButton"
 toggle_mode = true
 text = "Milestones"
 
-[node name="RibbonsTab" type="Button" parent="VBox/Chips/TabBar"]
+[node name="RibbonsTab" type="Button" parent="VBox/Chips/SegmentBar/TabBar"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
-theme_type_variation = &"ChipDark"
+theme_type_variation = &"SegmentButton"
 toggle_mode = true
 text = "Ribbons"
 
@@ -122,7 +120,7 @@ theme_override_constants/separation = 18
 [node name="Earned" type="Label" parent="VBox/Pages/MilestonesPage/MilestonesVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SmallOnDark"
+theme_type_variation = &"Small"
 autowrap_mode = 3
 
 [node name="MilestoneList" type="VBoxContainer" parent="VBox/Pages/MilestonesPage/MilestonesVBox"]
@@ -150,7 +148,7 @@ theme_override_constants/separation = 0
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
-theme_type_variation = &"DarkButton"
+theme_type_variation = &""
 text = "Reset tree (full refund)"
 
 [node name="BottomGap" type="Control" parent="VBox/Pages/TreePage/TreeVBox"]
@@ -169,6 +167,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 15
 
-[node name="ConfirmDialog" type="ConfirmationDialog" parent="."]
+[node name="ConfirmDialog" type="Control" parent="."]
 unique_name_in_owner = true
-dialog_autowrap = true
+visible = false
+top_level = true
+layout_mode = 2
+script = ExtResource("90_confirm")
+

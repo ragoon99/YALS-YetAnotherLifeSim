@@ -1,27 +1,27 @@
 extends Control
 ## Root scene: swaps screens and connects their signals to GameManager.
-## The life screen's popup is shared by events, people, work, money, activities, court and the
-## character sheet; _mode says which. Results list what changed (stats, money, closeness).
+## This year's events and court cases are answered on the Life page's card. The popup is shared
+## by their outcomes, people, work, money, activities and the character sheet; _mode says which.
+## Results list what changed (stats, money, closeness).
 ## Also handles the Android back button (handle_back) and keeps the UI inside the phone's
 ## safe area.
 
-enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, COURT, CONFIRM, CHARACTER, HOBBIES }
+enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
-const LIGHT_THEME := preload("res://ui/theme.tres")
-const DARK_THEME := preload("res://ui/theme_dark.tres")
-const OBITUARY := preload("res://ui/obituary.tscn")
-const PRESTIGE := preload("res://ui/prestige_screen.tscn")
-const ORIGIN_PICKER := preload("res://ui/origin_picker.tscn")
-const CUSTOM_LIFE := preload("res://ui/custom_life.tscn")
-const NEW_LIFE_SHEET := preload("res://ui/new_life_sheet.tscn")
-const FAMILY_TREE := preload("res://ui/family_tree.tscn")
+# Loaded when first opened, so the menu shows sooner.
+const OBITUARY := "res://ui/obituary.tscn"
+const PRESTIGE := "res://ui/prestige_screen.tscn"
+const ORIGIN_PICKER := "res://ui/origin_picker.tscn"
+const CUSTOM_LIFE := "res://ui/custom_life.tscn"
+const NEW_LIFE_SHEET := "res://ui/new_life_sheet.tscn"
+const FAMILY_TREE := "res://ui/family_tree.tscn"
 const MINIGAMES := {
-	"quiz": preload("res://ui/minigames/quiz_screen.tscn"),
-	"date": preload("res://ui/minigames/date_screen.tscn"),
-	"escape": preload("res://ui/minigames/escape_screen.tscn"),
-	"heist": preload("res://ui/minigames/heist_screen.tscn"),
+	"quiz": "res://ui/minigames/quiz_screen.tscn",
+	"date": "res://ui/minigames/date_screen.tscn",
+	"escape": "res://ui/minigames/escape_screen.tscn",
+	"heist": "res://ui/minigames/heist_screen.tscn",
 }
 ## Person interactions that can't be undone: the popup asks once more before doing them.
 const CONFIRM_INTERACTIONS := {
@@ -31,6 +31,10 @@ const CONFIRM_INTERACTIONS := {
 # Android can deliver one back press as two requests a few ms apart; the second is ignored.
 const BACK_DEBOUNCE_MS := 250
 const PEOPLE_TAB := 1
+## Holding Age Up for this many years ends in a recap.
+const RECAP_YEARS := 2
+const TURNED_CHIPS := 2
+const PARENTS: Array[String] = ["mother", "father"]
 
 var _screen: Control
 var _life: LifeScreen
@@ -51,14 +55,29 @@ var _last_action: Dictionary = {}
 var _repeating := false
 # Stats, money and closeness before the current choice, to list what changed on its result.
 var _before: Dictionary = {}
+# The answer just given, shown on the card until Next or the next year: {"event", "choice",
+# "bond_change", "result": arguments of LifeScreen.show_result}; {} = none.
+var _outcome: Dictionary = {}
+# Events and notices of this year already dealt with.
+var _handled := 0
+var _next_notice := 0
+# How I was at the last birthday, and when a held Age Up started ({} = not known).
+var _birthday: Dictionary = {}
+var _hold_start: Dictionary = {}
 # Random / Custom life sheet over the obituary, or null.
 var _sheet: NewLifeSheet
+# The page behind every screen.
+var _paper := Paper.new()
+var _motes := Motes.new()
 
 
 func _ready() -> void:
 	Settings.load_settings()
 	Settings.apply_language()
-	_apply_appearance()
+	add_child(_paper, false, Node.INTERNAL_MODE_FRONT)
+	SafeArea.fill(_paper)
+	_paper.add_child(_motes)
+	_apply_skin(Skins.DEFAULT)
 	DisplayServer.set_system_theme_change_callback(_on_system_theme_changed)
 	_apply_text_size()
 	GameManager.milestones_earned.connect(_on_milestones_earned)
@@ -84,12 +103,18 @@ func _notification(what: int) -> void:
 		get_tree().quit()
 
 
-## Android back: closes a dismissable popup, returns to the Life tab, then to the menu.
-## Returns false on the main menu (the app should quit). Choices that must be made
-## (events, court) ignore it.
+## Android back: closes a dismissable popup, returns to the Life tab, then to the menu
+## (an event waiting for an answer is saved with the life).
+## Returns false on the main menu (the app should quit).
 func handle_back() -> bool:
+	if _screen.has_method("close_dialog") and bool(_screen.call("close_dialog")):
+		return true
 	if _screen is MainMenu:
-		return false
+		var menu := _screen as MainMenu
+		if not menu.is_settings_open():
+			return false
+		menu.hide_settings()
+		return true
 	if _sheet != null:
 		_close_sheet()
 		return true
@@ -101,7 +126,9 @@ func handle_back() -> bool:
 		else:
 			show_main_menu()
 		return true
-	if _life.is_modal_open():
+	if _life.is_recap_open():
+		_life.close_recap()
+	elif _life.is_modal_open():
 		_close_popup()
 	elif _life.current_tab() != 0:
 		_life.show_tab(0)
@@ -111,6 +138,7 @@ func handle_back() -> bool:
 
 
 func show_main_menu() -> void:
+	_apply_skin(Skins.DEFAULT)
 	var menu := _swap(MAIN_MENU) as MainMenu
 	menu.set_continue(GameManager.save_preview())
 	menu.set_prestige(_balance(), ProfileManager.profile.pure_life)
@@ -132,7 +160,8 @@ func show_main_menu() -> void:
 
 
 func show_prestige(tab: int = PrestigeScreen.TREE) -> void:
-	var screen := _swap(PRESTIGE) as PrestigeScreen
+	_apply_skin(Skins.DEFAULT)
+	var screen := _swap(load(PRESTIGE) as PackedScene) as PrestigeScreen
 	screen.show_tab(tab)
 	screen.back_requested.connect(show_main_menu)
 	screen.unlock_requested.connect(_on_unlock.bind(screen))
@@ -205,7 +234,7 @@ func _can_choose_country() -> bool:
 
 ## country_id: the country to show picked again (back from the custom form).
 func _show_origin_picker(custom: bool, country_id: String = "") -> void:
-	var picker := _swap(ORIGIN_PICKER) as OriginPicker
+	var picker := _swap(load(ORIGIN_PICKER) as PackedScene) as OriginPicker
 	picker.setup(GameManager.countries().choices(),
 			Bonuses.flag(ProfileManager.bonuses_for_new_life(), "choose_city"))
 	if custom:
@@ -217,7 +246,7 @@ func _show_origin_picker(custom: bool, country_id: String = "") -> void:
 
 
 func _show_custom_life(country_id: String, city_id: String) -> void:
-	var form := _swap(CUSTOM_LIFE) as CustomLife
+	var form := _swap(load(CUSTOM_LIFE) as PackedScene) as CustomLife
 	var can_choose := _can_choose_country()
 	var place := ""
 	if not country_id.is_empty():
@@ -256,14 +285,14 @@ func _start_life(country_id: String, city_id: String) -> void:
 
 
 func _begin_life(options: Dictionary) -> void:
-	_last_action = {}
+	_reset_life()
 	GameManager.new_life(-1, options)
 	_show_life()
 
 
 func _show_new_life_sheet() -> void:
 	_close_sheet()
-	_sheet = NEW_LIFE_SHEET.instantiate() as NewLifeSheet
+	_sheet = (load(NEW_LIFE_SHEET) as PackedScene).instantiate() as NewLifeSheet
 	add_child(_sheet)  # over the whole screen, not inside the obituary's margins
 	_sheet.life_chosen.connect(_on_new_life)
 	_sheet.closed.connect(_close_sheet)
@@ -277,17 +306,39 @@ func _close_sheet() -> void:
 
 
 func _on_continue() -> void:
-	_last_action = {}
+	_reset_life()
 	if GameManager.continue_life():
 		_show_life()
 	else:
 		show_main_menu()
 
 
+# Forgets what belonged to the life shown before.
+func _reset_life() -> void:
+	_last_action = {}
+	_birthday = {}
+	_hold_start = {}
+	_start_year()
+
+
+func _start_year() -> void:
+	_outcome = {}
+	_handled = 0
+	_next_notice = 0
+
+
 func _show_life(tab: int = 0) -> void:
+	_apply_life_skin()
 	_life = _swap(LIFE_SCREEN) as LifeScreen
 	_life.age_up_requested.connect(_on_age_up)
 	_life.choice_made.connect(_on_choice)
+	_life.answer_made.connect(_on_answer)
+	_life.notice_acknowledged.connect(_on_notice_acknowledged)
+	_life.outcome_requested.connect(_reopen_outcome)
+	_life.next_event_requested.connect(_on_next_event)
+	_life.hold_ended.connect(_on_hold_ended)
+	_life.menu_requested.connect(show_main_menu)
+	_life.log_requested.connect(_open_log)
 	_life.result_closed.connect(_on_result_closed)
 	_life.person_selected.connect(_open_person)
 	_life.activity_selected.connect(_open_activity)
@@ -303,29 +354,217 @@ func _show_life(tab: int = 0) -> void:
 	_next_step()
 
 
-## Back or a tap outside the sheet: a result counts as OK, a confirm as "Never mind", other
-## choice lists just close. Choices that must be made (events, court) stay open.
+## Back or a tap outside the sheet: a result counts as Continue, a confirm as "Never mind",
+## other sheets just close.
 func _close_popup() -> void:
 	if _life.is_showing_result():
 		_life.hide_modal()
 		_on_result_closed()
 	elif _mode == PopupMode.CONFIRM:
 		_open_person(_person_id)
-	elif _mode not in [PopupMode.EVENT, PopupMode.COURT]:
+	else:
 		_life.hide_modal()
 
 
 func _on_age_up() -> void:
+	var session: LifeSession = GameManager.session
+	if not _outcome.is_empty() and session.has_pending():
+		_on_next_event()  # Age Up on an answered card also means "next"
+	if session.in_court() or session.has_pending():
+		_point_to_card()
+		return
+	var state := session.state
+	var before := session.snapshot()
+	before["age"] = state.player.age
+	before["log"] = state.log_dropped + state.life_log.size()
+	if _life.is_fast_forward() and _hold_start.is_empty():
+		_hold_start = before
 	GameManager.age_up()
+	_start_year()
+	Haptics.tick()
+	_apply_life_skin()
 	_refresh()
 	_next_step()
+	if session.is_over():
+		return
+	var aged := state.player.age != int(before["age"])
+	if aged:
+		_life.show_turned(state.player.age, _top_changes(_birthday))
+		if not _life.is_fast_forward() \
+				and Skins.for_age(int(before["age"])) != Skins.for_age(state.player.age):
+			_show_stage_recap(before if _birthday.is_empty() else _birthday)
+		_birthday = session.snapshot()
+		_birthday["age"] = state.player.age
+		_birthday["log"] = state.log_dropped + state.life_log.size()
+
+
+# Age Up with something still to answer: show where.
+func _point_to_card() -> void:
+	var session: LifeSession = GameManager.session
+	_life.scroll_to_card()
+	if session.in_court():
+		_life.show_toast(TextFormat.line("The court case comes first."))
+		return
+	var count := session.state.pending_events.size()
+	_life.show_toast(TextFormat.line("1 event needs an answer first.") if count == 1
+			else TextFormat.line("%d events need an answer first.") % count)
+
+
+# Nothing else can be done while a court case is open.
+func _court_first() -> bool:
+	if not GameManager.session.in_court():
+		return false
+	_point_to_card()
+	return true
+
+
+## Age Up was let go after ageing: one recap for all the years that went by.
+func _on_hold_ended(from_age: int) -> void:
+	var start := _hold_start
+	_hold_start = {}
+	var session: LifeSession = GameManager.session
+	if _life == null or session == null or session.is_over() or start.is_empty():
+		return
+	var age := session.state.player.age
+	if age - from_age >= RECAP_YEARS:
+		_life.show_recap({
+			"kicker": TextFormat.line("You let go at"),
+			"age": age,
+			"stage": _stage_if_new(from_age, age),
+			"title": TextFormat.line("%d years passed · ages %d–%d")
+					% [age - from_age, from_age, age],
+			"chips": _changes_since(start),
+			"moments": _moments(int(start["log"])),
+			"note": TextFormat.line("Holding stops early when an event needs an answer."),
+			"button": TextFormat.line("Continue at %d") % age,
+		})
+	elif not _stage_if_new(from_age, age).is_empty():
+		_show_stage_recap(start)
+
+
+## before: snapshot with "age" and "log" from a year ago.
+func _show_stage_recap(before: Dictionary) -> void:
+	var state: GameState = GameManager.session.state
+	var age := state.player.age
+	_life.show_recap({
+		"kicker": TextFormat.line("New chapter · happy birthday, %s") % state.player.first_name,
+		"age": age,
+		"stage": Skins.stage_name(Skins.for_age(age)),
+		"title": TextFormat.line("Your year at %d") % (age - 1),
+		"chips": _changes_since(before),
+		"moments": _moments(int(before["log"])),
+		"note": "",
+		"button": TextFormat.line("Start age %d") % age,
+	})
+
+
+func _stage_if_new(from_age: int, age: int) -> String:
+	var stage := Skins.for_age(age)
+	return "" if stage == Skins.for_age(from_age) else Skins.stage_name(stage)
+
+
+# Up to three log lines written since then, milestones first.
+func _moments(since: int) -> Array[String]:
+	var state: GameState = GameManager.session.state
+	var out: Array[String] = []
+	var others: Array[String] = []
+	for i in range(state.life_log.size() - 1, maxi(since - state.log_dropped, 0) - 1, -1):
+		var entry := state.life_log[i]
+		match String(entry.get("kind", "")):
+			"milestone":
+				out.append(LifeLog.text_of(entry))
+			"news":
+				pass
+			_:
+				others.append(String(entry["text"]))
+	out.append_array(others)
+	return out.slice(0, RecapScreen.MAX_MOMENTS)
+
+
+# The biggest changes since a birthday, for the tag on the room.
+func _top_changes(before: Dictionary) -> Array[Dictionary]:
+	var chips := _changes_since(before)
+	chips.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return absi(int(a["change"])) > absi(int(b["change"])))
+	return chips.slice(0, TURNED_CHIPS)
+
+
+## An answer on the Life page's card: to a court case or this year's first event.
+func _on_answer(index: int) -> void:
+	var session: LifeSession = GameManager.session
+	var event := _card_event()
+	var options: Array = event["choices"]
+	var choice := _without_price(String((options[index] as Dictionary)["label"]))
+	_mode = PopupMode.EVENT
+	if session.in_court():
+		_before = session.snapshot()
+		var text := GameManager.do_court_option(String(session.court_options()[index]["id"]))
+		_answered(event, choice, {"text": text, "rolled": false, "success": true})
+		return
+	var target := session.current_target()
+	_before = session.snapshot(target)
+	_answered(event, choice, GameManager.choose(index), target)
+
+
+func _answered(event: Dictionary, choice: String, result: Dictionary,
+		target: Relationship = null) -> void:
+	var more := {"choice": choice, "good": result["success"],
+			"age": GameManager.session.state.player.age}
+	var bond_change := 0
+	if target != null:
+		bond_change = target.closeness - int(_before["closeness"])
+		if bond_change != 0:
+			more.merge({"person": target.person, "before": _before["closeness"],
+					"after": target.closeness})
+		event["closeness"] = target.closeness
+	_handled += 1
+	_outcome = {
+		"event": event,
+		"choice": choice,
+		"bond_change": bond_change,
+		"result": [result["text"], _roll_tag(result), _changes_since(_before), "", more],
+	}
+	_life.clear_turned()
+	_apply_life_skin()  # prison has its own paper
+	_refresh()
+	_show_card()
+	_reopen_outcome()
+
+
+func _reopen_outcome() -> void:
+	if _outcome.is_empty() or not _outcome.has("result"):
+		return
+	_mode = PopupMode.EVENT
+	var result: Array = _outcome["result"]
+	var chips: Array[Dictionary] = result[2]
+	var more: Dictionary = result[4]
+	_life.show_result(String(result[0]), String(result[1]), chips, String(result[3]), more)
+
+
+func _on_notice_acknowledged() -> void:
+	var event := _card_event()
+	_outcome = {"event": event, "choice": "", "bond_change": event["bond_change"]}
+	_handled += 1
+	_next_notice += 1
+	_show_card()
+
+
+func _on_next_event() -> void:
+	_outcome = {}
+	_show_card()
+
+
+# "Invest in the truck ($2,000)" without the price.
+static func _without_price(label: String) -> String:
+	var at := label.rfind(" (")
+	if at > 0 and label.ends_with(")") and label.substr(at).contains(TextFormat.currency_symbol):
+		return label.left(at)
+	return label
 
 
 func _on_choice(index: int) -> void:
 	_before = _snapshot()
 	match _mode:
-		PopupMode.EVENT:
-			_show_result(GameManager.choose(index))
 		PopupMode.PERSON:
 			if index >= _options.size():  # "Close"
 				_life.hide_modal()
@@ -371,10 +610,6 @@ func _on_choice(index: int) -> void:
 			var text := GameManager.do_money_option(_options[index]["id"])
 			_refresh()
 			_present(text, "")
-		PopupMode.COURT:
-			var text := GameManager.do_court_option(_options[index]["id"])
-			_refresh()
-			_present(text, "")
 
 
 func _ask_interaction(interaction: String, label: String) -> void:
@@ -389,8 +624,8 @@ func _ask_interaction(interaction: String, label: String) -> void:
 func _start_minigame(option_id: String) -> void:
 	_life.hide_modal()
 	var data := GameManager.minigame_setup(option_id)
-	var scene: PackedScene = MINIGAMES[data["kind"]]
-	_minigame = scene.instantiate()
+	_minigame = (load(String(MINIGAMES[data["kind"]])) as PackedScene).instantiate()
+	_screen.hide()  # only the paper shows behind the minigame
 	add_child(_minigame)
 	_minigame.call("setup", data)
 	_minigame.connect("finished", _on_minigame_finished.bind(option_id))
@@ -408,72 +643,85 @@ func _close_minigame() -> void:
 		remove_child(_minigame)
 		_minigame.queue_free()
 		_minigame = null
+		_screen.show()
 
 
 func _show_result(result: Dictionary) -> void:
 	_refresh()
-	var tag := ""
-	if result["rolled"]:
-		tag = TextFormat.line("Success!" if result["success"] else "Failed")
-		if result["success"]:
-			Haptics.success()
-		else:
-			Haptics.fail()
-	_present(result["text"], tag)
+	_present(result["text"], _roll_tag(result), bool(result["success"]))
+
+
+# "Success!" or "Failed" with a buzz for rolls, "" for plain choices.
+func _roll_tag(result: Dictionary) -> String:
+	if not result["rolled"]:
+		return ""
+	if result["success"]:
+		Haptics.success()
+		return TextFormat.line("Success!")
+	Haptics.fail()
+	return TextFormat.line("Failed")
 
 
 # The result with chips for what changed since _before, and for repeated person actions a
 # count and a note that each one counts for less this year.
-func _present(text: String, tag: String) -> void:
-	var chips := _changes()
+func _present(text: String, tag: String, good := true) -> void:
+	_life.clear_turned()
+	var chips := _changes_since(_before)
+	var r: Relationship = null
+	if _in_person_mode():
+		r = GameManager.session.state.find_relation(_person_id)
+	if r != null and int(_before["closeness"]) >= 0:
+		var change := r.closeness - int(_before["closeness"])
+		chips.append(_chip(TextFormat.line("Closeness"), change,
+				_signed(change) if change != 0 else "±0"))
 	var note := ""
-	if _mode in [PopupMode.PERSON, PopupMode.CONFIRM]:
-		var r := GameManager.session.state.find_relation(_person_id)
-		if r != null and r.interactions_this_year >= 2:
-			chips.append({"kind": "neutral", "text": TextFormat.line("%s time this year")
-					% TextFormat.ordinal(r.interactions_this_year)})
-			note = TextFormat.line("%s has seen a lot of you this year. Each visit counts for "
-					+ "less until your next birthday.") % r.person.first_name
-	_life.show_result(text, tag, chips, note)
+	if r != null and r.interactions_this_year >= 2:
+		chips.append({"kind": "neutral", "text": TextFormat.line("%s time this year")
+				% TextFormat.ordinal(r.interactions_this_year)})
+		note = TextFormat.line("%s has seen a lot of you this year. Each visit counts for "
+				+ "less until your next birthday.") % r.person.first_name
+	_life.show_result(text, tag, chips, note, {"good": good})
+
+
+func _in_person_mode() -> bool:
+	return _mode in [PopupMode.PERSON, PopupMode.CONFIRM]
 
 
 func _snapshot() -> Dictionary:
-	var state: GameState = GameManager.session.state
-	var stats := {}
-	for key in LifeConst.BASIC_STATS:
-		stats[key] = Attributes.value_of(state.player, key)
-	var person_mode := _mode in [PopupMode.PERSON, PopupMode.CONFIRM]
-	var r := state.find_relation(_person_id) if person_mode else null
-	return {"stats": stats, "money": state.player.money,
-			"closeness": r.closeness if r != null else -1}
+	var session: LifeSession = GameManager.session
+	return session.snapshot(
+			session.state.find_relation(_person_id) if _in_person_mode() else null)
 
 
-func _changes() -> Array[Dictionary]:
+# Chips for stats and money that differ from a LifeSession.snapshot(), with the size of each
+# change as "change" (money in steps that compare with stat points).
+func _changes_since(before: Dictionary) -> Array[Dictionary]:
 	var chips: Array[Dictionary] = []
-	if _before.is_empty() or GameManager.session == null:
+	if before.is_empty() or GameManager.session == null:
 		return chips
-	var now := _snapshot()
-	var before_stats: Dictionary = _before["stats"]
-	var now_stats: Dictionary = now["stats"]
+	return _changes_between(before, GameManager.session.snapshot())
+
+
+static func _changes_between(before: Dictionary, after: Dictionary) -> Array[Dictionary]:
+	var chips: Array[Dictionary] = []
+	var before_stats: Dictionary = before["stats"]
+	var after_stats: Dictionary = after["stats"]
 	for key in LifeConst.BASIC_STATS:
-		var change := int(now_stats[key]) - int(before_stats[key])
+		var change := int(after_stats[key]) - int(before_stats[key])
 		if change != 0:
 			chips.append(_chip(TextFormat.line(key.capitalize()), change, _signed(change)))
-	var money := int(now["money"]) - int(_before["money"])
+	var money := int(after["money"]) - int(before["money"])
 	if money != 0:
 		var amount := ("+" if money > 0 else "−") + TextFormat.money(absi(money))
-		chips.append(_chip(TextFormat.line("Money"), money, amount))
-	var closeness := int(_before["closeness"])
-	if closeness >= 0 and int(now["closeness"]) >= 0:
-		var change := int(now["closeness"]) - closeness
-		chips.append(_chip(TextFormat.line("Closeness"), change,
-				_signed(change) if change != 0 else "±0"))
+		var chip := _chip(TextFormat.line("Money"), money, amount)
+		chip["change"] = signi(money)
+		chips.append(chip)
 	return chips
 
 
 static func _chip(label: String, change: int, amount: String) -> Dictionary:
 	var kind := "neutral" if change == 0 else ("positive" if change > 0 else "negative")
-	return {"kind": kind, "text": "%s %s" % [label, amount]}
+	return {"kind": kind, "text": "%s %s" % [label, amount], "change": change}
 
 
 static func _signed(change: int) -> String:
@@ -508,13 +756,12 @@ func _open_character() -> void:
 	var stats: Array = []
 	for key in LifeConst.BASIC_STATS:
 		stats.append([TextFormat.line(key.capitalize()), Attributes.value_of(p, key),
-				StringName("StatBar_" + key)])
+				StringName("StatBar_" + key), LifeScreen.STAT_ICONS[key]])
 	var attributes: Array = []
 	for key in LifeConst.ATTRIBUTES:
 		attributes.append([TextFormat.line(key.capitalize()), Attributes.value_of(p, key)])
 	_life.show_character({
-		"name": p.full_name(),
-		"gender": p.gender,
+		"person": p,
 		"caption": TextFormat.line("Age %d · Generation %d") % [p.age, state.dynasty.generation],
 		"facts": facts,
 		"stats": stats,
@@ -527,7 +774,7 @@ func _on_result_closed() -> void:
 	var session: LifeSession = GameManager.session
 	var repeated := _repeating
 	_repeating = false
-	if not repeated and _mode in [PopupMode.PERSON, PopupMode.CONFIRM] and not session.is_over():
+	if not repeated and _in_person_mode() and not session.is_over():
 		var r := session.state.find_relation(_person_id)
 		if r != null and r.is_alive():
 			_open_person(_person_id)
@@ -535,7 +782,14 @@ func _on_result_closed() -> void:
 	_next_step()
 
 
+func _open_log() -> void:
+	_mode = PopupMode.LOG
+	_life.show_log(GameManager.session.state)
+
+
 func _open_person(person_id: int) -> void:
+	if _court_first():
+		return
 	var r := GameManager.session.state.find_relation(person_id)
 	_mode = PopupMode.PERSON
 	_person_id = person_id
@@ -553,10 +807,17 @@ func _open_person(person_id: int) -> void:
 	for i in _options.size():
 		if _options[i]["id"] == last:
 			recent = i
+	var hints: Array[Dictionary] = []
+	var icons: Array[String] = []
+	var danger: Array[int] = []
+	for i in _options.size():
+		var id := String(_options[i]["id"])
+		hints.append(_options[i]["hint"])
+		icons.append(Icons.PERSON.get(id, Icons.ART_FALLBACK))
+		if id in Icons.PERSON_DANGER:
+			danger.append(i)
 	var info := {
-		"name": r.person.full_name(),
-		"first_name": r.person.first_name,
-		"gender": r.person.gender,
+		"person": r.person,
 		"role": "%s · %d" % [r.title(), r.person.age],
 		"closeness": r.closeness,
 		"bar": PeoplePage.closeness_bar(r.closeness),
@@ -564,11 +825,16 @@ func _open_person(person_id: int) -> void:
 		"recent": recent,
 		"likes": GameManager.likes_name(r) if r.likes_known else "",
 		"life": NpcLife.facts(state, r),
+		"hints": hints,
+		"icons": icons,
+		"danger": danger,
 	}
 	_life.show_person(info, _labels_plus(TextFormat.line("Close")))
 
 
 func _open_activity(activity_id: String) -> void:
+	if _court_first():
+		return
 	if activity_id == "hobbies":
 		_open_hobbies("")
 		return
@@ -581,6 +847,8 @@ func _open_activity(activity_id: String) -> void:
 
 ## No options (e.g. already applied this year): the prompt explains why, with just an OK button.
 func _open_work(action_id: String) -> void:
+	if _court_first():
+		return
 	var session: LifeSession = GameManager.session
 	_mode = PopupMode.WORK
 	_source = action_id
@@ -591,6 +859,8 @@ func _open_work(action_id: String) -> void:
 
 ## Same as work: an empty option list shows the prompt (it says why) with just OK.
 func _open_money(action_id: String) -> void:
+	if _court_first():
+		return
 	var session: LifeSession = GameManager.session
 	_mode = PopupMode.MONEY
 	_source = action_id
@@ -599,32 +869,137 @@ func _open_money(action_id: String) -> void:
 	_life.show_event(session.money_prompt(action_id), _labels_plus(close))
 
 
-## After an action: show the obituary, the court case, the next pending event, or return
-## to the page.
+## After an action: the obituary when life is over, otherwise back to the page, with this
+## year's card up to date.
 func _next_step() -> void:
-	var session: LifeSession = GameManager.session
 	_mode = PopupMode.EVENT
-	if session.is_over():
+	if GameManager.session.is_over():
 		_show_obituary()
-	elif session.in_court():
-		# No cancel button: the case must be settled.
-		_mode = PopupMode.COURT
-		_options = session.court_options()
-		_life.show_event(session.court_prompt(), _labels_plus(""), true)
-	elif session.has_pending():
-		var ev := session.current_event()
-		var labels: Array[String] = []
-		for choice: Dictionary in ev["choices"]:
-			labels.append(TextFormat.format(session.state, choice["label"],
-					session.current_target()))
-		var text := TextFormat.format(session.state, ev["text"], session.current_target())
-		_life.show_event(text, labels, true)
+		return
+	_life.hide_modal()
+	_show_card()
+	if GameManager.session.in_court():
+		_life.scroll_to_card()
+
+
+# This year's card: the court case, the answer just given, the next event, something that
+# happened by itself, or a quiet line.
+func _show_card() -> void:
+	var session: LifeSession = GameManager.session
+	if session.is_over():
+		return
+	var left := session.state.pending_events.size()
+	var slots := session.state.slots.enabled
+	if not session.in_court() and not _outcome.is_empty():
+		var info := _outcome.duplicate()
+		info["next"] = _next_name()
+		info["ready"] = TextFormat.line("Move on when you're ready.") if slots \
+				else TextFormat.line("Age up when you're ready.")
+		_life.show_card("done", info, left)
+		return
+	var event := _card_event()
+	if event.is_empty():
+		_life.show_card("quiet", _quiet_line())
+	elif event.has("choices"):
+		_life.show_card("event", {"event": event}, left)
 	else:
-		_life.hide_modal()
+		_life.show_card("notice", {"event": event, "bond_change": event["bond_change"]}, left)
+
+
+# What the card shows next (see EventCard.show_event and show_notice), or {}.
+func _card_event() -> Dictionary:
+	var session: LifeSession = GameManager.session
+	var state := session.state
+	var waiting := state.pending_events.size()
+	var notices := session.notices.size() - _next_notice
+	if session.in_court():
+		var options: Array[Dictionary] = []
+		for o in session.court_options():
+			options.append({"label": o["label"], "hint": {}})
+		return {"text": session.court_prompt(), "kicker": TextFormat.line("In court"),
+				"choices": options, "position": 1, "total": 1}
+	var event := {"kicker": TextFormat.line("This year"), "position": _handled + 1,
+			"total": _handled + waiting + notices}
+	if waiting > 0:
+		var data := session.current_event()
+		var target := session.current_target()
+		event["text"] = TextFormat.format(state, data["text"], target)
+		var choices: Array[Dictionary] = []
+		for choice: Dictionary in data["choices"]:
+			choices.append({
+				"label": TextFormat.format(state, choice["label"], target),
+				"hint": EventEngine.choice_hint(state, choice, target),
+			})
+		event["choices"] = choices
+		event.merge(_about(target))
+		return event
+	if notices <= 0:
+		return {}
+	var notice: Dictionary = session.notices[_next_notice]
+	var before: Dictionary = notice["before"]
+	var after: Dictionary = notice["after"]
+	event["text"] = notice["text"]
+	event["chips"] = _changes_between(before, after)
+	event["bond_change"] = int(after["closeness"]) - int(before["closeness"])
+	event.merge(_about(state.find_relation(int(notice["target"]))))
+	return event
+
+
+# Who an event is about: {"person", "who", "closeness"}, or {} for nobody.
+static func _about(r: Relationship) -> Dictionary:
+	if r == null:
+		return {}
+	return {"person": r.person, "who": "%s, %s" % [r.person.first_name, r.title().to_lower()],
+			"closeness": r.closeness}
+
+
+# "Lena" or "something else happened" for the Next button, "" when nothing is left.
+func _next_name() -> String:
+	var event := _card_event()
+	if event.is_empty():
+		return ""
+	var person := event.get("person") as LifeCharacter
+	return person.first_name if person != null else TextFormat.line("something else happened")
+
+
+func _quiet_line() -> Dictionary:
+	var state: GameState = GameManager.session.state
+	if state.legal.in_prison():
+		return {"title": TextFormat.line("Another year inside"), "note":
+				TextFormat.line("Nothing happened. Activities has things to do in here.")}
+	var happened := state.life_log.any(func(entry: Dictionary) -> bool:
+		return int(entry["age"]) == state.player.age and entry.get("kind", "") != "news")
+	if happened:
+		return {"title": TextFormat.line("All caught up"), "note":
+				TextFormat.line("Try People or Activities, or move on.")}
+	return {"title": TextFormat.line("A quiet year"),
+			"note": TextFormat.line("Nothing happened. Try People or Activities.")}
+
+
+# "Senior Developer · Married to Pavel · 1 cat", or "Lives with Mom and Dad" for children.
+func _who_line(state: GameState, title: String) -> String:
+	var parts := PackedStringArray([title])
+	if state.player.age < Attributes.ADULT_AGE:
+		var parents := PackedStringArray()
+		for r in state.living(PARENTS):
+			parents.append(r.title())
+		if not parents.is_empty() and not state.legal.in_prison():
+			parts.append(TextFormat.line("Lives with %s")
+					% (" " + TextFormat.line("and") + " ").join(parents))
+	for r in state.living(["spouse", "partner"] as Array[String]):
+		parts.append((TextFormat.line("Married to %s") if r.kind == "spouse"
+				else TextFormat.line("Dating %s")) % r.person.first_name)
+	var pets := state.leisure.pets.size()
+	if pets == 1:
+		parts.append(TextFormat.line("1 pet"))
+	elif pets > 1:
+		parts.append(TextFormat.line("%d pets") % pets)
+	return " · ".join(parts)
 
 
 func _show_obituary() -> void:
-	var obituary := _swap(OBITUARY) as Obituary
+	_apply_skin("elder")
+	var obituary := _swap(load(OBITUARY) as PackedScene) as Obituary
 	obituary.show_summary(GameManager.summary())
 	obituary.show_successors(GameManager.successors())
 	obituary.new_life_requested.connect(_show_new_life_sheet)
@@ -633,15 +1008,16 @@ func _show_obituary() -> void:
 
 
 func _on_heir_chosen(person_id: int) -> void:
-	_last_action = {}
+	_reset_life()
 	GameManager.continue_as_heir(person_id)
 	_show_life()
 
 
 ## From the obituary or the People tab; Back returns there.
 func _show_family_tree() -> void:
-	var tree := _swap(FAMILY_TREE) as FamilyTree
+	var tree := _swap(load(FAMILY_TREE) as PackedScene) as FamilyTree
 	tree.show_tree(GameManager.family_tree())
+	tree.show_room(RoomScene.describe(GameManager.session.state))
 	if GameManager.session.is_over():
 		tree.back_requested.connect(_show_obituary)
 	else:
@@ -652,6 +1028,7 @@ func _refresh() -> void:
 	var session: LifeSession = GameManager.session
 	_life.show_state(session.state)
 	var work := session.work_summary()
+	_life.show_who(_who_line(session.state, String(work["title"])))
 	_life.show_work(work, session.work_actions())
 	_life.set_work_tab(work["tab"])
 	_life.show_money(session.money_summary(), session.money_actions())
@@ -736,6 +1113,8 @@ func _on_repeat() -> void:
 	for i in options.size():
 		if options[i]["id"] == _last_action["id"]:
 			index = i
+	if _court_first():
+		return
 	if index < 0 or _repeat_option().is_empty() or _life.is_modal_open():
 		_refresh()
 		return
@@ -772,7 +1151,6 @@ func _swap(scene: PackedScene) -> Control:
 func _on_appearance_changed(index: int) -> void:
 	Settings.set_appearance(index)
 	if Settings.is_dark() != Palette.dark:
-		_apply_appearance()
 		show_main_menu()
 		(_screen as MainMenu).show_settings()
 
@@ -783,18 +1161,34 @@ func _on_appearance_changed(index: int) -> void:
 func _on_system_theme_changed() -> void:
 	if Settings.is_dark() == Palette.dark:
 		return
-	_apply_appearance()
+	_apply_skin(Palette.skin)
 	if _screen is MainMenu:
 		show_main_menu()
-	elif _life != null and _minigame == null and not _life.is_modal_open():
+	elif _life != null and _minigame == null and not _life.is_modal_open() \
+			and not _life.is_recap_open():
 		_show_life(_life.current_tab())
 
 
-# Colours set in code read Palette; everything else comes from the theme.
-func _apply_appearance() -> void:
+# Puts a paper skin on every screen, light or dark as set. Colours set in code read Palette;
+# everything else comes from the theme.
+func _apply_skin(skin: String) -> void:
 	var dark := Settings.is_dark()
-	Palette.use(dark)
-	get_tree().root.theme = DARK_THEME if dark else LIGHT_THEME
+	_paper.wear = 0.0
+	if Palette.skin == skin and Palette.dark == dark and get_tree().root.theme != null:
+		return
+	Palette.use(dark, skin)
+	get_tree().root.theme = JournalTheme.current()
+	SystemBars.use_dark_icons(not dark)
+	_paper.queue_redraw()
+
+
+# The paper of the current life: its stage (or prison), worn by age.
+func _apply_life_skin() -> void:
+	var state: GameState = GameManager.session.state
+	_apply_skin(Skins.for_state(state))
+	_paper.wear = state.player.age / 100.0
+	_motes.set_mood(Attributes.value_of(state.player, "happiness"),
+			Attributes.value_of(state.player, "health"))
 
 
 # Text set from code was translated when it was built, so the menu is rebuilt.

@@ -19,6 +19,9 @@ extends RefCounted
 
 const DEFAULT_WEIGHT := 10.0
 const DEFAULT_COOLDOWN := 4
+## A check at or above/below these odds is called strong or a long shot (15 points from the dc).
+const STRONG_CHANCE := 0.799
+const WEAK_CHANCE := 0.201
 
 var events: Array[Dictionary] = []
 var _by_id: Dictionary = {}
@@ -150,6 +153,36 @@ static func resolve_choice(state: GameState, choice: Dictionary, target: Relatio
 	return {"text": text, "success": success, "rolled": rolled}
 
 
+## What a choice rolls or costs, for the line under it: {"text", "mood"}, or {} when there is
+## nothing to say. mood: "good", "risky" or "bad" odds, "plain" otherwise.
+static func choice_hint(state: GameState, choice: Dictionary,
+		target: Relationship = null) -> Dictionary:
+	var parts := PackedStringArray()
+	var mood := "plain"
+	if choice.has("check"):
+		var check: Dictionary = choice["check"]
+		var what := String(check.get("attr", "closeness")).capitalize()
+		parts.append(TextFormat.line("%s check") % TextFormat.line(what))
+		var chance := success_chance(state, choice, target)
+		if chance >= STRONG_CHANCE:
+			mood = "good"
+			parts.append(TextFormat.line("you're strong here"))
+		elif chance <= WEAK_CHANCE:
+			mood = "bad"
+			parts.append(TextFormat.line("a long shot"))
+		else:
+			mood = "risky"
+			parts.append(TextFormat.line("could go either way"))
+	elif choice.has("chance"):
+		mood = "risky"
+		parts.append(TextFormat.line("Chance"))
+	var cost := _cost(choice)
+	if cost > 0 and not String(choice.get("label", "")).contains("$"):
+		parts.append(TextFormat.line("Costs %s")
+				% TextFormat.money(Countries.scale_money(state, cost)))
+	return {} if parts.is_empty() else {"text": " · ".join(parts), "mood": mood}
+
+
 static func success_chance(state: GameState, choice: Dictionary,
 		target: Relationship = null) -> float:
 	if choice.has("check"):
@@ -161,3 +194,21 @@ static func success_chance(state: GameState, choice: Dictionary,
 			value = target.closeness
 		return Attributes.check_chance(value, int(check["dc"]))
 	return float(choice.get("chance", 1.0))
+
+
+# Money that is lost however the choice turns out (a range counts as unknown).
+static func _cost(choice: Dictionary) -> int:
+	if not (choice.has("check") or choice.has("chance")):
+		return _money_lost(choice)
+	var won: Dictionary = choice.get("success", {})
+	var lost: Dictionary = choice.get("fail", {})
+	return mini(_money_lost(won), _money_lost(lost))
+
+
+static func _money_lost(outcome: Dictionary) -> int:
+	var lost := 0
+	var effects: Array = outcome.get("effects", [])
+	for effect: Dictionary in effects:
+		if typeof(effect.get("money")) in [TYPE_INT, TYPE_FLOAT]:
+			lost -= int(effect["money"])
+	return maxi(lost, 0)

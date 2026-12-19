@@ -22,7 +22,6 @@ var _group := ButtonGroup.new()
 @onready var _last: LineEdit = %LastName
 @onready var _year_slider: HSlider = %YearSlider
 @onready var _year: Label = %Year
-@onready var _who: Label = %Who
 @onready var _where: Label = %Where
 
 
@@ -34,6 +33,8 @@ func _ready() -> void:
 	(%MinusButton as Button).pressed.connect(func() -> void: _year_slider.value -= 1)
 	(%PlusButton as Button).pressed.connect(func() -> void: _year_slider.value += 1)
 	(%LockIcon as CanvasItem).modulate = Palette.muted
+	UiKit.keep_icon_colors(%RollButton as Button)
+	UiKit.lead_icon(%StartButton as Button, Icons.art("bottle"), 20, false)
 	_first.text_changed.connect(_update_summary.unbind(1))
 	_last.text_changed.connect(_update_summary.unbind(1))
 	_year_slider.value_changed.connect(_on_year_changed.unbind(1))
@@ -94,17 +95,12 @@ func _on_year_changed() -> void:
 
 
 func _update_summary() -> void:
-	var first := LifeGenerator.clean_name(_first.text)
-	var last := LifeGenerator.clean_name(_last.text)
-	if first.is_empty() and last.is_empty():
-		_who.text = TextFormat.line("A random name")
-	else:
-		var random := TextFormat.line("Random")
-		_who.text = "%s %s" % [first if not first.is_empty() else random,
-				last if not last.is_empty() else random]
 	var place := _place_name if not _place_name.is_empty() \
 			else TextFormat.line("a place the stork picks")
-	_where.text = TextFormat.line("Born %d in %s") % [int(_year_slider.value), place]
+	var born := TextFormat.line("Born %d in %s") % [int(_year_slider.value), place]
+	if LifeGenerator.clean_name(_first.text + _last.text).is_empty():
+		born = "%s · %s" % [TextFormat.line("A random name"), born]
+	_where.text = born
 
 
 func _on_start() -> void:

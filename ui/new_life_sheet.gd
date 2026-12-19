@@ -10,14 +10,11 @@ signal closed
 
 func _ready() -> void:
 	(%Dim as ColorRect).color = Palette.dim
-	(%Notch as ColorRect).color = Palette.notch
+	SafeArea.fill(%Dim as Control)
+	(%Notch as ColorRect).color = Palette.line
 	(%Dim as Control).gui_input.connect(_on_dim_input)
 	for card: Node in [%RandomButton as Node, %CustomButton as Node]:
 		(card.get_node("Margin/Row/Chevron") as CanvasItem).modulate = Palette.muted
-	var random_icon := (%RandomButton as Node).get_node("Margin/Row/Tile/Icon") as CanvasItem
-	random_icon.modulate = Palette.primary
-	var custom_icon := (%CustomButton as Node).get_node("Margin/Row/Tile/Icon") as CanvasItem
-	custom_icon.modulate = Palette.accent
 	(%RandomButton as Button).pressed.connect(life_chosen.emit.bind(false))
 	(%CustomButton as Button).pressed.connect(life_chosen.emit.bind(true))
 	(%CancelButton as Button).pressed.connect(closed.emit)

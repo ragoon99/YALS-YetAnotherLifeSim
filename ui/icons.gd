@@ -1,46 +1,96 @@
 class_name Icons
 extends RefCounted
-## Line icons in assets/icons (white strokes, tinted by the theme or a colour override).
+## Icons in assets/icons. Controls (chevron, back, check...) are white line icons tinted by the
+## theme; things and actions are illustrated (assets/icons/art) and keep their own colours.
 
 const DIR := "res://assets/icons/%s.svg"
+const ART_DIR := "res://assets/icons/art/%s.svg"
 const FALLBACK := "sparkle"
+const ART_FALLBACK := "star"
 
-## Activity id (or its prefix before ":") -> [icon, group]. Groups match the design's
-## sections and pick the row's tint (Palette.tones).
+## Activity id (or its prefix before ":") -> [illustrated icon, group].
 const ACTIVITIES := {
-	"care": ["care", "body"],
-	"doctor": ["doctor", "body"],
-	"fitness": ["fitness", "body"],
-	"surgery": ["surgery", "body"],
-	"meet": ["meet", "love"],
-	"date": ["date", "love"],
-	"adopt": ["adopt", "love"],
-	"crime": ["crime", "crime"],
-	"prison": ["prison", "crime"],
-	"pets": ["pets", "fun"],
-	"hobbies": ["hobbies", "fun"],
-	"social": ["social", "fame"],
+	"care": ["mugs", "body"],
+	"doctor": ["doc", "body"],
+	"fitness": ["gym", "body"],
+	"surgery": ["looks", "body"],
+	"meet": ["people", "love"],
+	"date": ["heart", "love"],
+	"adopt": ["bottle", "love"],
+	"crime": ["mask", "crime"],
+	"prison": ["lock", "crime"],
+	"pets": ["paw", "fun"],
+	"hobbies": ["act", "fun"],
+	"social": ["phone", "fame"],
 }
-## Money action id -> [icon, tint group]: homes sage, cars and the will blue, money moves
-## amber, lifestyle rose (tint groups shared with the activities).
+## Money action id -> illustrated icon.
 const MONEY := {
-	"rent_home": ["key", "fun"],
-	"buy_home": ["house", "fun"],
-	"sell_home": ["tag", "fun"],
-	"renovate": ["hammer", "fun"],
-	"stop_renting": ["door", "fun"],
-	"move_city": ["pin", "fun"],
-	"emigrate": ["globe", "fun"],
-	"buy_car": ["car", "fame"],
-	"sell_car": ["car", "fame"],
-	"invest": ["trend", "crime"],
-	"withdraw": ["banknote", "crime"],
-	"pay_debt": ["card", "crime"],
-	"buy_item": ["gem", "love"],
-	"sell_item": ["tag", "love"],
-	"vacation": ["plane", "love"],
-	"write_will": ["scroll", "fame"],
+	"rent_home": "home",
+	"buy_home": "home",
+	"sell_home": "sell",
+	"renovate": "roller",
+	"stop_renting": "door",
+	"move_city": "box",
+	"emigrate": "globe",
+	"buy_car": "car",
+	"sell_car": "car",
+	"invest": "chart",
+	"withdraw": "coin",
+	"pay_debt": "coin",
+	"buy_item": "bag",
+	"sell_item": "gem",
+	"vacation": "plane",
+	"write_will": "will",
 }
+## Work and school action id -> illustrated icon.
+const WORK := {
+	"study": "book",
+	"skip_class": "moon",
+	"clubs": "clubs",
+	"cheat": "pen",
+	"run_president": "flag",
+	"drop_out": "door",
+	"university": "school",
+	"grad_school": "scroll",
+	"find_job": "search",
+	"work_hard": "chart",
+	"quit": "door",
+	"retire": "retired",
+}
+## Person action id -> illustrated icon.
+const PERSON := {
+	"befriend": "people",
+	"ask_out": "heart",
+	"study_together": "book",
+	"copy_homework": "pen",
+	"suck_up": "flower",
+	"extra_help": "lib",
+	"argue_grade": "storm",
+	"make_peace": "flower",
+	"stand_up": "medal",
+	"spend_time": "mugs",
+	"chat": "chat",
+	"compliment": "flower",
+	"gift_cheap": "gift",
+	"gift": "gift2",
+	"gift_lavish": "gift3",
+	"romantic_dinner": "heart",
+	"ask_money": "coin",
+	"prank": "joke",
+	"propose": "gem",
+	"try_for_baby": "bottle",
+	"argue": "storm",
+	"insult": "broken",
+	"break_up": "broken",
+	"divorce": "broken",
+}
+## Person actions shown in the danger colour.
+const PERSON_DANGER: Array[String] = ["argue", "insult", "break_up", "divorce"]
+## Life fact icon from NpcLife.facts() -> illustrated icon.
+const LIFE_FACTS := {"job": "work", "ring": "gem", "kids": "bottle", "plane": "plane",
+		"doctor": "doc"}
+## Asset mark from Money.summary() -> illustrated icon.
+const ASSETS := {"H": "home", "C": "car", "I": "chart", "O": "gem"}
 const GROUP_NAMES := {
 	"body": "Mind & body",
 	"love": "Love",
@@ -57,9 +107,52 @@ static func named(icon: String) -> Texture2D:
 	return load(path) as Texture2D
 
 
-## Icon and tint for an activity id such as "doctor" or "prison:work_out".
+## Icon and group for an activity id such as "doctor" or "prison:work_out".
 static func activity(activity_id: String) -> Array:
 	var key := activity_id.get_slice(":", 0)
 	if ACTIVITIES.has(key):
 		return ACTIVITIES[key]
-	return [FALLBACK, "fun"]
+	return [ART_FALLBACK, "fun"]
+
+
+## Icon for the first section tab, by its translated name from Work.tab_label().
+static func work_tab(tab_name: String) -> String:
+	if tab_name in [TextFormat.line("School"), TextFormat.line("Studies")]:
+		return "school"
+	return "retired" if tab_name == TextFormat.line("Retired") else "work"
+
+
+static func art(icon: String) -> Texture2D:
+	var path := ART_DIR % icon
+	if not ResourceLoader.exists(path):
+		path = ART_DIR % ART_FALLBACK
+	return load(path) as Texture2D
+
+
+## An illustrated icon, design_size px square. It sits on the paper: no tile behind it.
+static func art_rect(icon: String, design_size: int) -> TextureRect:
+	return _rect(art(icon), design_size)
+
+
+## A hobby's line icon in the accent colour.
+static func hobby_rect(hobby_id: String, design_size: int) -> TextureRect:
+	return line_rect("hobbies/" + hobby_id, design_size, Palette.accent_text)
+
+
+## A line icon in one colour, for controls.
+static func line_rect(icon: String, design_size: int, color: Color) -> TextureRect:
+	var image := _rect(named(icon), design_size)
+	image.self_modulate = color
+	return image
+
+
+static func _rect(texture: Texture2D, design_size: int) -> TextureRect:
+	var image := TextureRect.new()
+	image.texture = texture
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.custom_minimum_size = Vector2.ONE * Palette.px(design_size)
+	image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return image

@@ -121,7 +121,7 @@ func _answer_button(i: int, text: String) -> Button:
 	badge.custom_minimum_size = Vector2.ONE * Palette.px(BADGE)
 	badge.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	badge.position = Vector2(Palette.px(14), -Palette.px(BADGE) / 2.0)
-	var letter := UiKit.label(KEYS[i], &"BadgeLabel")
+	var letter := UiKit.label(KEYS[i], &"ChipLabel")
 	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	badge.add_child(letter)
@@ -134,24 +134,24 @@ static func _set_look(button: Button, look: StringName) -> void:
 	button.theme_type_variation = look
 	# Badge colours: [background, letter].
 	var colors: Array = {
-		&"Answer": [Palette.bg, Palette.muted],
+		&"Answer": [Palette.primary_tint, Palette.accent_text],
 		&"AnswerRight": [Palette.health, Palette.surface],
 		&"AnswerWrong": [Palette.danger, Palette.surface],
 	}[look]
 	var badge := button.get_node("Badge") as PanelContainer
 	var style := StyleBoxFlat.new()
 	style.bg_color = colors[0]
-	style.set_corner_radius_all(Palette.px(9))
+	style.set_corner_radius_all(JournalTheme.PILL)
 	badge.add_theme_stylebox_override("panel", style)
 	(badge.get_child(0) as Label).add_theme_color_override("font_color", colors[1] as Color)
 
 
-# Segments: green for answered, sage for the current question, track colour for the rest.
+# Segments: accent for answered, gold for the current question, track colour for the rest.
 func _update_segments() -> void:
 	for i in _segments.get_child_count():
 		var style := StyleBoxFlat.new()
 		style.set_corner_radius_all(Palette.px(3))
-		style.bg_color = Palette.health if i < _index else Palette.primary if i == _index \
+		style.bg_color = Palette.primary if i < _index else Palette.gold if i == _index \
 				else Palette.track
 		(_segments.get_child(i) as Panel).add_theme_stylebox_override("panel", style)
 

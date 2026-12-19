@@ -70,7 +70,7 @@ func save_preview() -> Dictionary:
 		city = countries().city_name(state.country, state.city)
 	return {
 		"name": state.player.full_name(),
-		"gender": state.player.gender,
+		"person": state.player,
 		"age": state.player.age,
 		"generation": state.dynasty.generation,
 		"city": city,

@@ -8,7 +8,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"DarkScreen"
+theme_type_variation = &"PadScreen"
 script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
@@ -33,7 +33,7 @@ theme_override_constants/separation = 11
 
 [node name="Kicker" type="Label" parent="VBox/Scroll/Body/Head"]
 layout_mode = 2
-theme_type_variation = &"KickerOnDark"
+theme_type_variation = &"SectionLabel"
 text = "In memory of"
 horizontal_alignment = 1
 uppercase = true
@@ -41,14 +41,14 @@ uppercase = true
 [node name="Name" type="Label" parent="VBox/Scroll/Body/Head"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"NameOnDark"
+theme_type_variation = &"Title"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Sub" type="Label" parent="VBox/Scroll/Body/Head"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"CaptionOnDark"
+theme_type_variation = &"Caption"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -56,7 +56,7 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-theme_type_variation = &"BodyOnDark"
+theme_type_variation = &"CardText"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -70,7 +70,7 @@ columns = 3
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
-theme_type_variation = &"DarkTile"
+theme_type_variation = &"Card"
 
 [node name="MilestonesVBox" type="VBoxContainer" parent="VBox/Scroll/Body/MilestonesCard"]
 layout_mode = 2
@@ -82,7 +82,7 @@ layout_mode = 2
 [node name="MilestonesTitle" type="Label" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox/Top"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"SectionLabelOnDark"
+theme_type_variation = &"SectionLabel"
 text = "Milestones earned"
 uppercase = true
 
@@ -106,7 +106,7 @@ theme_override_constants/v_separation = 11
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
-theme_type_variation = &"DarkTile"
+theme_type_variation = &"Card"
 
 [node name="EstateVBox" type="VBoxContainer" parent="VBox/Scroll/Body/EstateCard"]
 layout_mode = 2
@@ -114,7 +114,7 @@ theme_override_constants/separation = 15
 
 [node name="EstateTitle" type="Label" parent="VBox/Scroll/Body/EstateCard/EstateVBox"]
 layout_mode = 2
-theme_type_variation = &"SectionLabelOnDark"
+theme_type_variation = &"SectionLabel"
 text = "Heirs"
 uppercase = true
 
@@ -131,7 +131,7 @@ theme_override_constants/separation = 18
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_type_variation = &"SectionLabelOnDark"
+theme_type_variation = &"SectionLabel"
 text = "Continue the family"
 uppercase = true
 
@@ -149,7 +149,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"DarkButton"
+theme_type_variation = &""
 text = "Family tree"
 
 [node name="NewLifeButton" type="Button" parent="VBox/Bottom/Actions"]
@@ -157,6 +157,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"DarkButton"
+theme_type_variation = &""
 text = "Start a brand new life"
 autowrap_mode = 3

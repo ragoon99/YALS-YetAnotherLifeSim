@@ -74,17 +74,32 @@ func _audit_all(size_name: String) -> void:
 	while _screen() is LifeScreen and _age() < AUDIT_AGE:
 		await _step()
 	if _screen() is LifeScreen:
-		while _modal().visible:
-			(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
-			await process_frame
 		var life := _screen() as LifeScreen
+		while _modal().visible or life.needs_answer() or life.is_recap_open():
+			await _step()
 		for tab in LifeScreen.TAB_NAMES.size():
 			life.show_tab(tab, false)
 			await _check(size_name, "Life tab %s" % LifeScreen.TAB_NAMES[tab])
+		life.show_tab(0, false)
+		life.log_requested.emit()
+		await _check(size_name, "Life log")
+		life.character_requested.emit()
+		await _check(size_name, "Character sheet")
+		for r in (_game.get("session") as LifeSession).state.relations:
+			if r.is_alive():
+				life.person_selected.emit(r.person.id)
+				await _check(size_name, "Person sheet")
+				break
+		life.modal_outside_pressed.emit()
+	var recap_seen := false
 	var steps := 0
 	while _screen() is LifeScreen and steps < MAX_STEPS:
 		steps += 1
 		await _step()
+		if not recap_seen and _screen() is LifeScreen \
+				and (_screen() as LifeScreen).is_recap_open():
+			recap_seen = true
+			await _check(size_name, "Recap")
 	await _check(size_name, "Obituary")
 	(_screen().get_node("%NewLifeButton") as Button).pressed.emit()
 	await _check(size_name, "New life sheet")
@@ -108,7 +123,13 @@ func _age() -> int:
 
 
 func _step() -> void:
-	if _modal().visible:
+	var life := _screen() as LifeScreen
+	var card := life.get_node("%EventCard") as EventCard
+	if life.is_recap_open():
+		life.close_recap()
+	elif not _modal().visible and card.needs_answer():
+		card.choices()[0].pressed.emit()
+	elif _modal().visible:
 		(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
 	else:
 		(_screen().get_node("%AgeUpButton") as Button).pressed.emit()

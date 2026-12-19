@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/money_page.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/room_scene.gd" id="2_room"]
 
 [node name="MoneyPage" type="ScrollContainer"]
 anchors_preset = 15
@@ -16,18 +17,23 @@ vertical_scroll_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 37
-theme_override_constants/margin_top = 30
+theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 37
-theme_override_constants/margin_bottom = 44
+theme_override_constants/margin_bottom = 22
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 22
+
+[node name="Room" type="Control" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_room")
 
 [node name="Summary" type="PanelContainer" parent="Margin/VBox"]
 layout_mode = 2
 mouse_filter = 1
-theme_type_variation = &"Card"
+theme_type_variation = &"FocalCard"
 
 [node name="SummaryVBox" type="VBoxContainer" parent="Margin/VBox/Summary"]
 layout_mode = 2
@@ -64,32 +70,26 @@ autowrap_mode = 3
 [node name="AssetsSection" type="VBoxContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 7
 
 [node name="AssetsLabel" type="Label" parent="Margin/VBox/AssetsSection"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-text = "Assets"
+text = "Owned"
 uppercase = true
 
 [node name="Assets" type="VBoxContainer" parent="Margin/VBox/AssetsSection"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 0
 
 [node name="SpendSection" type="VBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="SpendLabel" type="Label" parent="Margin/VBox/SpendSection"]
-layout_mode = 2
-theme_type_variation = &"SectionLabel"
-text = "Spend"
-uppercase = true
-
 [node name="List" type="GridContainer" parent="Margin/VBox/SpendSection"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 15
-theme_override_constants/v_separation = 15
+theme_override_constants/h_separation = 33
+theme_override_constants/v_separation = 0
 columns = 2
