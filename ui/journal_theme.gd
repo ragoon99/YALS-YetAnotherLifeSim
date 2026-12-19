@@ -320,9 +320,12 @@ static func _choices(t: Theme, f: Dictionary) -> void:
 	for state: String in ["pressed", "hover_pressed"]:
 		_outline(t.get_stylebox(state, "SelectCard") as StyleBoxFlat, Palette.primary, 4)
 	for name: String in ["FieldButton", "FieldButtonOnSurface"]:
-		_button(t, name, Palette.surface, Palette.surface_alt, Palette.ink, 9, 12, 0, Palette.border)
+		_flat_button(t, name, Palette.muted)
 		t.set_type_variation(name, "OptionButton")
-		_font_for(t, name, medium, 15)
+		_font_for(t, name, medium, 13.5)
+		t.set_icon("arrow", name, _chevron())
+		t.set_constant("arrow_margin", name, 0)
+		t.set_constant("h_separation", name, Palette.px(8))
 	# Round − and + beside a number.
 	_button(t, "StepButton", Palette.surface, Palette.button, Palette.accent_text, PILL, 0, 0,
 			Palette.border)
@@ -643,6 +646,16 @@ static func _toggle(track: Color, knob_x: int) -> ImageTexture:
 			+ '<rect x="2" y="1" width="84" height="50" rx="25" fill="#%s"/>'
 			+ '<circle cx="%d" cy="26" r="20" fill="#FFFFFF"/></svg>')
 			% [track.to_html(false), knob_x])
+	return ImageTexture.create_from_image(image)
+
+
+# Beside a setting that opens a list.
+static func _chevron() -> ImageTexture:
+	var image := Image.new()
+	image.load_svg_from_string(('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">'
+			+ '<path d="M9 6l6 6-6 6" fill="none" stroke="#%s" stroke-width="2"'
+			+ ' stroke-linecap="round" stroke-linejoin="round"/></svg>')
+			% Palette.accent_text.to_html(false), Palette.px(18) / 24.0)
 	return ImageTexture.create_from_image(image)
 
 
