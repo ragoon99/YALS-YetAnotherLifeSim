@@ -262,6 +262,24 @@ func test_people_page_lists_family() -> void:
 	assert_eq(rows, GameManager.session.state.relations.size())
 
 
+func test_language_list_is_tappable_and_back_closes_only_the_list() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	main.call("show_main_menu")
+	var menu := _screen(main) as MainMenu
+	menu.show_settings()
+	var option := menu.get_node("%LanguageOption") as OptionButton
+	option.show_popup()
+	var list := option.get_popup()
+	var row := list.get_theme_font("font").get_height(list.get_theme_font_size("font_size")) \
+			+ list.get_theme_constant("v_separation")
+	assert_gte(row, float(Palette.px(44)), "a finger-sized row")
+	assert_true(bool(main.call("handle_back")))
+	assert_false(list.visible)
+	assert_true(menu.is_settings_open(), "still in Settings")
+	assert_true(bool(main.call("handle_back")))
+	assert_false(menu.is_settings_open())
+
+
 func test_menu_icons_survive_a_look_change_in_settings() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	main.call("show_main_menu")
@@ -480,6 +498,7 @@ func test_life_log_shows_on_the_page_and_in_full() -> void:
 		state.log_entry("Line %d." % i)
 	life.show_state(state)
 	var rows := life.get_node("%FeedList") as Control
+	await wait_process_frames(1)
 	assert_string_contains(_texts(rows), "Line 9.")
 	assert_lte(rows.get_child_count(), LifeScreen.LOG_ROWS)
 	_press(life, "LogToggle")

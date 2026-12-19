@@ -296,9 +296,12 @@ func _advance() -> Array[String]:
 	state.mark_year()
 	var count := maxi(state.rng.weighted_index(events_per_year_weights), 0)
 	var picks: Array[Dictionary] = []
+	var pool := events.eligible(state)
 	if state.rng.chance(milestone_event_chance):
-		picks.append_array(events.roll(state, 1, true))
-	picks.append_array(events.roll(state, count))
+		picks.append_array(events.roll_from(pool, state, 1, true))
+		for picked in picks:
+			pool.erase(picked["event"])
+	picks.append_array(events.roll_from(pool, state, count))
 	for picked in picks:
 		var ev: Dictionary = picked["event"]
 		var target: Relationship = picked["target"]

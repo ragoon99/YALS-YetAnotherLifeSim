@@ -91,6 +91,7 @@ var _swiping := false
 var _swipe_tween: Tween
 var _nudge: Tween
 var _page_turn: PageTurn
+var _log_queued := false
 var _unfilled: Dictionary[Control, Callable] = {}  # hidden pages and what fills them
 
 @onready var _name: Label = %NameLabel
@@ -319,7 +320,7 @@ func show_state(state: GameState) -> void:
 			if state.slots.enabled else TextFormat.line("Age up one year")
 	for key: String in _bars:
 		_set_stat(_bars[key], Attributes.value_of(p, key))
-	_show_log_rows()
+	_queue_log_rows()
 	_show_room(_tab)
 	_card.decorate({"child": "tape", "midlife": "ribbon"}.get(Palette.skin, ""))
 	_fill_page(_people, _people.show_people.bind(state))
@@ -356,7 +357,7 @@ func show_card(kind: String, info: Dictionary, left := 0) -> void:
 		_room.show_reaction(person, int(event["closeness"]), int(info["bond_change"]))
 	else:
 		_room.show_visitor(person, int(event["closeness"]))
-	_show_log_rows()
+	_queue_log_rows()
 
 
 ## Brings the event that needs an answer into view.
@@ -370,7 +371,7 @@ func show_turned(age: int, chips: Array[Dictionary]) -> void:
 	_turned = age
 	_scroll.scroll_vertical = 0
 	_room.show_turned(age, chips)
-	_show_log_rows()
+	_queue_log_rows()
 	if Settings.reduce_motion or not is_inside_tree():
 		return
 	if not is_fast_forward():
@@ -383,7 +384,7 @@ func show_turned(age: int, chips: Array[Dictionary]) -> void:
 func clear_turned() -> void:
 	_turned = -1
 	_room.clear_turned()
-	_show_log_rows()
+	_queue_log_rows()
 
 
 ## The full-screen birthday (see RecapScreen); it closes itself.
@@ -580,8 +581,16 @@ func _build_log_toggle() -> void:
 	_log_parts = {"count": count, "latest": latest, "arrow": arrow}
 
 
+# One tap can change the log, the card and the year: build the rows once, after all of them.
+func _queue_log_rows() -> void:
+	if not _log_queued:
+		_log_queued = true
+		_show_log_rows.call_deferred()
+
+
 # The latest lines, newest first; the world's headlines are only in the whole log.
 func _show_log_rows() -> void:
+	_log_queued = false
 	if _state == null:
 		return
 	var rows := LOG_ROWS - 1 if _card.needs_answer() else LOG_ROWS

@@ -220,6 +220,12 @@ static func choice(text: String, hint: Dictionary, lead: Control, variation: Str
 ## Puts an icon right before a button's centred text (Button's own icon sticks to the edge).
 ## texture null takes it away again.
 static func lead_icon(button: Button, texture: Texture2D, design_size: int, tinted := true) -> void:
+	# Nothing to do when it's already there in the same look (the Life screen asks on every tap).
+	var look := [texture, design_size, tinted, Palette.skin, Palette.dark,
+			button.theme_type_variation]
+	if texture != null and button.has_meta(&"lead_icon") and button.get_meta(&"lead_icon") == look:
+		return
+	button.set_meta(&"lead_icon", look)
 	for state in JournalTheme.STATES:
 		button.remove_theme_stylebox_override(state)
 	var image := button.get_node_or_null("LeadIcon") as TextureRect
