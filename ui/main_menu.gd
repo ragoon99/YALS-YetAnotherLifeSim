@@ -149,8 +149,12 @@ func hide_settings() -> void:
 	_fit_new_life_row.call_deferred()
 
 
-## Closes the question on screen; false when there is none.
+## Closes the open language list or the question on screen; false when there is none.
 func close_dialog() -> bool:
+	var list := _language.get_popup()
+	if list.visible:
+		list.hide()
+		return true
 	var open := _dialog.visible
 	_dialog.hide()
 	return open

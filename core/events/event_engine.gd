@@ -49,6 +49,7 @@ func eligible(state: GameState) -> Array[Dictionary]:
 	var ctx := ConditionContext.new(state)
 	var inputs := Conditions.inputs_for(state)
 	var in_prison := state.legal.in_prison()
+	var has_target := {}  # [target, target_age, target_life] -> anyone fits; many events share one
 	for ev in events:
 		if ev.get("manual", false):
 			continue
@@ -60,8 +61,12 @@ func eligible(state: GameState) -> Array[Dictionary]:
 				state.player.age - int(state.event_last_age[ev["id"]]) \
 						< int(ev.get("cooldown", DEFAULT_COOLDOWN)):
 			continue
-		if ev.has("target") and targets(state, ev).is_empty():
-			continue
+		if ev.has("target"):
+			var wanted := [ev["target"], ev.get("target_age"), ev.get("target_life")]
+			if not has_target.has(wanted):
+				has_target[wanted] = not targets(state, ev).is_empty()
+			if not has_target[wanted]:
+				continue
 		if Conditions.evaluate(ev.get("when", ""), state, ctx, inputs):
 			out.append(ev)
 	return out
@@ -71,7 +76,13 @@ func eligible(state: GameState) -> Array[Dictionary]:
 ## once_only limits the pick to once-in-a-lifetime events.
 ## Returns [{"event": Dictionary, "target": Relationship or null}].
 func roll(state: GameState, count: int, once_only: bool = false) -> Array[Dictionary]:
-	var pool := eligible(state)
+	return roll_from(eligible(state), state, count, once_only)
+
+
+## Like roll(), from a list eligible() gave, so two picks in a row check every event once.
+func roll_from(eligible_events: Array[Dictionary], state: GameState, count: int,
+		once_only: bool = false) -> Array[Dictionary]:
+	var pool := eligible_events.duplicate()
 	if once_only:
 		pool = pool.filter(func(ev: Dictionary) -> bool: return ev.get("once", false))
 	var picked: Array[Dictionary] = []

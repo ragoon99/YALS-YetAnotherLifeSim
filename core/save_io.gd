@@ -61,6 +61,9 @@ const RENAMED_CITIES := {
 }
 
 
+static var _written: Dictionary[String, int] = {}  # path -> hash of the text last saved there
+
+
 static func save(state: GameState, path: String) -> Error:
 	return write_json(state.to_dict(), path)
 
@@ -74,16 +77,29 @@ static func write_json(data: Dictionary, path: String) -> Error:
 	if f == null:
 		return FileAccess.get_open_error()
 	# full_precision keeps XP fractions exact, so a loaded life plays out like an unsaved one.
-	f.store_string(JSON.stringify(data, "\t", true, true))
+	var text := JSON.stringify(data, "\t", true, true)
+	f.store_string(text)
 	var write_err := f.get_error()
 	f.close()
 	if write_err != OK:
 		DirAccess.remove_absolute(tmp)
 		return write_err
 	# Only a file that still parses becomes the backup, so a bad save can't replace a good one.
-	if read_json(path, true) != null:
+	if _is_intact(path):
 		DirAccess.copy_absolute(path, backup_path(path))
-	return DirAccess.rename_absolute(tmp, path)
+	var err := DirAccess.rename_absolute(tmp, path)
+	if err == OK:
+		_written[path] = text.hash()
+	return err
+
+
+# Still the text saved last time, or else JSON that parses (slower).
+static func _is_intact(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	if _written.has(path) and FileAccess.get_file_as_string(path).hash() == _written[path]:
+		return true
+	return read_json(path, true) != null
 
 
 static func backup_path(path: String) -> String:

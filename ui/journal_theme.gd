@@ -548,6 +548,8 @@ static func _misc(t: Theme) -> void:
 	t.set_color("font_color", "PopupMenu", Palette.ink)
 	t.set_color("font_hover_color", "PopupMenu", Palette.ink)
 	t.set_stylebox("hover", "PopupMenu", _box(Palette.primary_tint, 8, 8, 4))
+	t.set_font_size("font_size", "PopupMenu", Palette.px(15))
+	t.set_constant("v_separation", "PopupMenu", Palette.px(26))  # 44 px rows, easy to tap
 	t.set_color("font_color", "TooltipLabel", Palette.ink)
 
 
