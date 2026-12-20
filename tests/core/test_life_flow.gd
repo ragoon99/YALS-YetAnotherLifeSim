@@ -47,6 +47,25 @@ func test_stork_place_is_kept_without_origins() -> void:
 	assert_has(jp_last, named["last"], "rolled names come from the stork's country")
 
 
+func test_a_new_date_arrives_with_a_job_and_a_life() -> void:
+	var s := generator.create(11, 2000)
+	s.player.age = 30
+	var session := LifeSession.new(s, engine, generator.people, interactions, careers, Assets.new())
+	for r in s.living():
+		assert_true(r.life_seeded, "the family has a life from the start")
+	for i in 30:
+		session.do_activity("date_female")
+	var dates := s.living(["partner", "affair"])
+	assert_gt(dates.size(), 0, "at least one date went well")
+	var employed := 0
+	for r in dates:
+		assert_true(r.life_seeded)
+		assert_false(NpcLife.facts(s, r).is_empty(), "the sheet says what they do")
+		if not r.career.is_empty():
+			employed += 1
+	assert_gt(employed, 0)
+
+
 func test_custom_life_options_are_cleaned() -> void:
 	var s := generator.create(2, 1990, {
 		"first_name": "  Ada   May ", "last_name": "Lovelace", "gender": "female",

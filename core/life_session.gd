@@ -71,6 +71,7 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	time.register(FinanceSystem.new(assets))
 	# Saves from before school people existed get their class now.
 	School.sync_people(state, people)
+	_seed_new_people()
 	# Drop pending events removed from the data, or whose target is gone, since the save.
 	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
 	if not is_over():
@@ -103,6 +104,7 @@ func snapshot(r: Relationship = null) -> Dictionary:
 func age_up() -> Array[String]:
 	var texts := _advance()
 	state.stamp_deaths()
+	_seed_new_people()
 	return texts
 
 
@@ -186,6 +188,7 @@ func do_activity(option_id: String) -> String:
 	Slots.spend(state)
 	var text := Activities.do_option(state, people, option_id)
 	state.log_entry(text)
+	_seed_new_people()
 	_drop_stale_pending()
 	return text
 
@@ -244,6 +247,7 @@ func finish_minigame(option_id: String, result: Dictionary) -> String:
 	_minigame = {}
 	if not text.is_empty():
 		state.log_entry(text)
+	_seed_new_people()
 	_drop_stale_pending()
 	return text
 
@@ -322,6 +326,14 @@ func _advance() -> Array[String]:
 			if is_over():
 				break
 	return auto_texts
+
+
+# People met since the last call (a date, a friend, a new class) arrive with a job and a life, so
+# their sheet isn't empty until the next Age Up.
+func _seed_new_people() -> void:
+	for r in state.living():
+		if not r.life_seeded:
+			NpcLife.seed_life(state, r, people)
 
 
 # After an action, drops pending events whose condition no longer holds
