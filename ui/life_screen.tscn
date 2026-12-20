@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://ui/stage_line.gd" id="10_stage"]
 [ext_resource type="Texture2D" path="res://assets/icons/repeat.svg" id="repeat_icon"]
 [ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="13_icon_back"]
+[ext_resource type="Texture2D" path="res://assets/icons/arrow_up.svg" id="14_icon_up"]
 
 [node name="LifeScreen" type="Control"]
 layout_mode = 3
@@ -352,6 +353,28 @@ theme_type_variation = &"RepeatPill"
 theme_override_constants/icon_max_width = 28
 theme_override_constants/h_separation = 13
 icon = ExtResource("repeat_icon")
+
+[node name="TopButton" type="Button" parent="VBox/Pages"]
+unique_name_in_owner = true
+visible = false
+accessibility_name = "Back to top"
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -105.0
+offset_top = -105.0
+offset_right = -21.0
+offset_bottom = -21.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"TopButton"
+theme_override_constants/icon_max_width = 38
+icon = ExtResource("14_icon_up")
+icon_alignment = 1
 
 [node name="SwipeArrow" type="PanelContainer" parent="VBox/Pages"]
 unique_name_in_owner = true

@@ -3,7 +3,8 @@ extends Control
 ## Main play screen. The Life page shows my room (it stays in place), how I'm doing and my years
 ## as a timeline, this one first with its event card; the bar below opens Work, Assets, People and Activities, with
 ## Age Up (or the way back to Life) in its middle. A right swipe on a page also goes back.
-## Tapping the name opens the character sheet. Also owns the popup, toasts and birthday screen.
+## Tapping the underlined name opens the character sheet. A scrolled page gets a button back to
+## its top; tapping the open tab does the same. Also owns the popup, toasts and birthday screen.
 
 signal age_up_requested
 ## Years went by while Age Up was held; from_age is the age it started at.
@@ -60,6 +61,11 @@ const SWIPE_BACK_SHARE := 0.33
 # Space under the page for the floating Repeat button.
 const REPEAT_ROOM := 60
 const PAGE_BOTTOM := 12
+# The Back to top button shows once a page is scrolled this far, and the page's end clears it.
+const TOP_AFTER := 120
+const TOP_ROOM := 72
+const TOP_SECONDS := 0.25
+const NAME_LINE := 1.5
 
 var _toast_tween: Tween
 var _tab := 0
@@ -81,6 +87,7 @@ var _tap_start := Vector2.INF  # press on the name or initials, to tell a tap fr
 var _swipe_start := Vector2.INF
 var _swiping := false
 var _swipe_tween: Tween
+var _top_tween: Tween
 var _nudge: Tween
 var _page_turn: PageTurn
 var _log_queued := false
@@ -100,6 +107,7 @@ var _unfilled: Dictionary[Control, Callable] = {}  # hidden pages and what fills
 @onready var _stage: Label = %StageLabel
 @onready var _name_row: Control = %NameRow
 @onready var _swipe_arrow: Control = %SwipeArrow
+@onready var _top: Button = %TopButton
 @onready var _page_area: Control = %Pages
 @onready var _scroll: ScrollContainer = %LifeScroll
 @onready var _fade: TextureRect = %Fade
@@ -139,6 +147,7 @@ func _ready() -> void:
 	_menu.pressed.connect(menu_requested.emit)
 	(%NameBox as Control).gui_input.connect(_on_identity_input)
 	_name_row.resized.connect(_fit_name)
+	_name.draw.connect(_underline_name)
 	(%LogAll as Button).pressed.connect(log_requested.emit)
 	_card.choice_pressed.connect(answer_made.emit)
 	_card.notice_acknowledged.connect(notice_acknowledged.emit)
@@ -155,7 +164,11 @@ func _ready() -> void:
 	_activities.activity_selected.connect(activity_selected.emit)
 	for i in _tabs.size():
 		_tab_parts.append({} if i == 0 else _build_tab(_tabs[i], TAB_ICONS[i], TAB_NAMES[i]))
-		_tabs[i].pressed.connect(show_tab.bind(i))
+		_tabs[i].pressed.connect(_on_tab_pressed.bind(i))
+		if i > 0:
+			(_pages[i] as ScrollContainer).get_v_scroll_bar().value_changed.connect(
+					_update_top_button.unbind(1))
+	_top.pressed.connect(_scroll_to_top)
 	show_tab(0)
 	_modal.hide()
 
@@ -227,6 +240,7 @@ func show_tab(index: int, animate := true) -> void:
 	for i in range(1, _tab_parts.size()):
 		_style_tab(i, i == index)
 	_update_repeat()
+	_update_top_button()
 	_show_room(index)
 
 
@@ -280,6 +294,7 @@ func show_state(state: GameState) -> void:
 	_state = state
 	_player = p
 	_name.text = p.full_name()
+	_name.queue_redraw()  # the line follows the stage's accent
 	_show_age(p.age)
 	_stage.text = Skins.stage_name(Skins.for_state(state))
 	_stage_line.share = Skins.progress(state)
@@ -685,6 +700,38 @@ func _fit_name() -> void:
 	_name.custom_minimum_size.x = minf(ceilf(width), maxf(room, 0.0))
 
 
+# The line under the name says it can be tapped.
+func _underline_name() -> void:
+	var line := NAME_LINE * Palette.SCALE
+	_name.draw_rect(Rect2(0, _name.size.y - line, _name.size.x, line), Palette.accent_text)
+
+
+func _on_tab_pressed(index: int) -> void:
+	if index == _tab:
+		_scroll_to_top()
+	else:
+		show_tab(index)
+
+
+func _update_top_button() -> void:
+	var page := _pages[_tab] as ScrollContainer
+	_top.visible = _tab > 0 and page.scroll_vertical > Palette.px(TOP_AFTER)
+	if _tab > 0:
+		(page.get_node("Margin") as MarginContainer).add_theme_constant_override("margin_bottom",
+				Palette.px(TOP_ROOM if _top.visible else PAGE_BOTTOM))
+
+
+func _scroll_to_top() -> void:
+	var page := _pages[_tab] as ScrollContainer
+	if _top_tween != null:
+		_top_tween.kill()
+	if Settings.reduce_motion:
+		page.scroll_vertical = 0
+		return
+	_top_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_top_tween.tween_property(page, "scroll_vertical", 0, TOP_SECONDS)
+
+
 func _page_name(index: int) -> String:
 	return _work_name if index == 2 else TextFormat.line(PAGE_TITLES[index])
 
@@ -770,6 +817,7 @@ func _on_identity_input(event: InputEvent) -> void:
 
 func _begin_swipe() -> void:
 	_swiping = true
+	_top.hide()
 	if _swipe_tween != null:
 		_swipe_tween.kill()
 	var page := _pages[_tab]
@@ -815,6 +863,7 @@ func _finish_swipe(page: Control, back: bool) -> void:
 	if back:
 		show_tab(0, false)
 	else:
+		_update_top_button()
 		_pages[0].visible = false
 
 

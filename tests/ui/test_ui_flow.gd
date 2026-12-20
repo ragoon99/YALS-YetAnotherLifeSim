@@ -162,6 +162,34 @@ func test_tab_bar_stays_and_age_up_is_only_on_life() -> void:
 			"a child's Work tab is called School")
 
 
+func test_scrolled_page_goes_back_to_the_top() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 30
+	life.show_state(GameManager.session.state)
+	Settings.reduce_motion = true
+	var top := life.get_node("%TopButton") as Button
+	for index: int in [1, 2, 3, 4]:
+		life.show_tab(index, false)
+		var page: ScrollContainer = life._pages[index]
+		# Tall enough to scroll whatever the page lists.
+		(page.get_node("Margin") as Control).custom_minimum_size.y = 4000
+		await wait_process_frames(2)
+		assert_false(top.visible, "not at the top of a page")
+		page.scroll_vertical = 600
+		assert_true(top.visible, "shown once scrolled")
+		top.pressed.emit()
+		assert_eq(page.scroll_vertical, 0)
+		assert_false(top.visible)
+		page.scroll_vertical = 600
+		life._tabs[index].pressed.emit()
+		assert_eq(page.scroll_vertical, 0, "the open tab goes to the top too")
+		page.scroll_vertical = 600
+	life.show_tab(0, false)
+	assert_false(top.visible, "never on Life")
+	Settings.reduce_motion = false
+
+
 func test_tapping_the_name_opens_the_character_sheet() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)

@@ -274,6 +274,7 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 	_flat_button(t, "IconButton", Palette.accent_text)
 	_flat_button(t, "NavButton", Palette.muted)
 	# Floating "Repeat: …" pill over the Life page.
+	_button(t, "TopButton", Palette.button, Palette.button_hover, Palette.accent_text, PILL, 0, 0)
 	_button(t, "RepeatPill", Palette.surface, Palette.button, Palette.accent_text, PILL, 14, 8,
 			Palette.border)
 	_font_for(t, "RepeatPill", semi, 14)
