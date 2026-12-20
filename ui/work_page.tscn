@@ -16,14 +16,14 @@ vertical_scroll_mode = 3
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 37
+theme_override_constants/margin_left = 35
 theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 37
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 21
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 21
 
 [node name="Room" type="Control" parent="Margin/VBox"]
 unique_name_in_owner = true
@@ -37,16 +37,16 @@ theme_type_variation = &"FocalCard"
 
 [node name="CardVBox" type="VBoxContainer" parent="Margin/VBox/Card"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
 [node name="Top" type="HBoxContainer" parent="Margin/VBox/Card/CardVBox"]
 layout_mode = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 21
 
 [node name="Icon" type="TextureRect" parent="Margin/VBox/Card/CardVBox/Top"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(74, 74)
+custom_minimum_size = Vector2(70, 70)
 size_flags_vertical = 4
 mouse_filter = 2
 expand_mode = 1
@@ -56,14 +56,13 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="Kicker" type="Label" parent="Margin/VBox/Card/CardVBox/Top/TitleBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 autowrap_mode = 3
-uppercase = true
 
 [node name="Title" type="Label" parent="Margin/VBox/Card/CardVBox/Top/TitleBox"]
 unique_name_in_owner = true
@@ -82,7 +81,6 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 horizontal_alignment = 2
-uppercase = true
 
 [node name="FigureValue" type="Label" parent="Margin/VBox/Card/CardVBox/Top/Figure"]
 unique_name_in_owner = true
@@ -104,8 +102,8 @@ autowrap_mode = 3
 [node name="Chips" type="HFlowContainer" parent="Margin/VBox/Card/CardVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 11
-theme_override_constants/v_separation = 11
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
 
 [node name="Rows" type="VBoxContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
@@ -115,17 +113,16 @@ theme_override_constants/separation = 0
 [node name="JobSection" type="VBoxContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 10
 
 [node name="JobLabel" type="Label" parent="Margin/VBox/JobSection"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Career"
-uppercase = true
 
 [node name="JobTop" type="HBoxContainer" parent="Margin/VBox/JobSection"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
 [node name="JobTitle" type="Label" parent="Margin/VBox/JobSection/JobTop"]
 unique_name_in_owner = true

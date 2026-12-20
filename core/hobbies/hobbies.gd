@@ -110,7 +110,8 @@ func options(state: GameState) -> Array[Dictionary]:
 ## What the hobbies sheet shows: {"left": practices left this year, "owned": [{"id", "name",
 ## "skill", "level" ("Beginner", "Skilled", "Expert"), "about" (trained attributes and helped
 ## careers), "idle" (years since practice), "rusty", "practice"/"compete": {"id", "label",
-## "enabled"}}], "new": [{"id", "hobby", "name", "price", "enabled"}]}. Ids are option ids.
+## "enabled"}}], "new": [{"id", "hobby", "name", "about", "price",
+## "enabled"}]}. Ids are option ids.
 func sheet(state: GameState) -> Dictionary:
 	var leisure := state.leisure
 	var left := maxi(0, practices_left(state))
@@ -124,7 +125,8 @@ func sheet(state: GameState) -> Dictionary:
 			if state.player.age < int(def.get("min_age", 0)) or not state.launched(def):
 				continue
 			var cost := _price(state, int(def.get("cost", 0)))
-			fresh.append({"id": "hobby:start:" + id, "hobby": id, "name": hobby_name,
+			fresh.append({"id": "hobby:start:" + id, "hobby": id,
+				"name": TextFormat.line(String(def["start"])), "about": _about(state, def),
 				"price": TextFormat.line("Free") if cost <= 0 else TextFormat.money(cost),
 				"enabled": left > 0})
 			continue
@@ -132,9 +134,8 @@ func sheet(state: GameState) -> Dictionary:
 		var practiced := "practice:" + id in leisure.used_this_year
 		var idle := state.player.age - int(leisure.last_practice.get(id, state.player.age))
 		var compete_label := TextFormat.line("Compete at %d") % COMPETE_SKILL
-		if skill >= COMPETE_SKILL:
-			compete_label = TextFormat.line("Competed this year") if competed else "%s · %d%%" \
-					% [TextFormat.line(String(def["compete"])), roundi(compete_chance(skill) * 100)]
+		if competed and skill >= COMPETE_SKILL:
+			compete_label = TextFormat.line("Competed this year")
 		var practice_label := TextFormat.line("Practice")
 		if practiced:
 			practice_label = TextFormat.line("Practiced this year")

@@ -1,9 +1,8 @@
 class_name PeoplePage
 extends ScrollContainer
 ## Everyone the player knows, grouped, each an open row: portrait, role and a closeness bar.
-## Recent comes first; every section header folds its section. In memory lists the newest
-## deaths first and shows MEMORY_SHOWN until "Show N more". Tapping a living person emits
-## person_selected. (The Family tree link is in the page header.)
+## Recent comes first. In memory lists the newest deaths first. Tapping a living person emits
+## person_selected. The first section's title shares its row with the Family tree link.
 
 signal person_selected(person_id: int)
 signal family_tree_requested
@@ -19,15 +18,11 @@ const SECTIONS := {
 }
 const RECENT := "Recent"
 const MEMORY := "In memory"
-const MEMORY_SHOWN := 5
+const HEADER_HEIGHT := 32
 const PORTRAIT := 40
 const BAR_WIDTH := 62
-const DEAD_ALPHA := 0.7
 
 var _state: GameState
-## Section titles the player folded. Kept while the app runs, not saved.
-var _folded: Dictionary = {}
-var _memory_all := false
 
 @onready var _list: VBoxContainer = %List
 
@@ -65,57 +60,43 @@ static func closeness_bar(closeness: float) -> StringName:
 
 
 func _add_section(title: String, people: Array[Relationship], recent := false) -> void:
-	var folded := bool(_folded.get(title, false))
-	_list.add_child(_header(title, people.size(), folded))
-	if folded:
-		return
-	var shown := people
-	if title == MEMORY and not _memory_all:
-		shown = people.slice(0, MEMORY_SHOWN)
-	for r in shown:
+	var header := _header(title)
+	if _list.get_child_count() == 0:
+		header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		header.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		header.size_flags_vertical = Control.SIZE_FILL
+		var row := HBoxContainer.new()
+		row.name = "FirstHeader"
+		row.add_child(header)
+		row.add_child(_tree_link())
+		_list.add_child(row)
+	else:
+		_list.add_child(header)
+	for r in people:
 		_add_row(r, _note(r, recent))
-	if title == MEMORY and people.size() > MEMORY_SHOWN:
-		var more := Button.new()
-		more.text = TextFormat.line("Show fewer") if _memory_all \
-				else TextFormat.line("Show %d more") % (people.size() - MEMORY_SHOWN)
-		more.theme_type_variation = &"SmallButton"
-		more.custom_minimum_size.y = Palette.px(44)
-		more.mouse_filter = Control.MOUSE_FILTER_PASS
-		more.pressed.connect(func() -> void:
-			_memory_all = not _memory_all
-			show_people(_state))
-		_list.add_child(more)
 
 
-# Full-width header button: "FAMILY 2 ............ v". Tapping folds the section.
-func _header(title: String, count: int, folded: bool) -> Button:
-	var button := Button.new()
-	button.flat = true
-	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	button.custom_minimum_size.y = Palette.px(44)
-	button.focus_mode = Control.FOCUS_ALL
-	var text := TextFormat.line(title)
-	button.accessibility_name = "%s, %d" % [text, count]
-	var row := HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", Palette.px(8))
-	var label := UiKit.section(text)
-	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(label)
-	var amount := UiKit.label(str(count), &"Small")
-	amount.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(amount)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(spacer)
-	row.add_child(Icons.line_rect("chevron" if folded else "chevron_down", 18, Palette.muted))
-	button.add_child(row)
-	button.pressed.connect(func() -> void:
-		_folded[title] = not folded
-		show_people(_state))
-	return button
+# Section title sitting on the rule of the row below it.
+func _header(title: String) -> Label:
+	var label := UiKit.section(TextFormat.line(title))
+	label.custom_minimum_size.y = Palette.px(HEADER_HEIGHT)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	return label
+
+
+func _tree_link() -> Button:
+	var link := Button.new()
+	link.name = "FamilyTreeLink"
+	link.theme_type_variation = &"TextButton"
+	link.text = TextFormat.line("Family tree")
+	link.icon = Icons.art("tree")
+	link.add_theme_constant_override("icon_max_width", Palette.px(20))
+	link.add_theme_constant_override("h_separation", Palette.px(6))
+	link.custom_minimum_size.y = Palette.px(48)
+	link.mouse_filter = Control.MOUSE_FILTER_PASS
+	UiKit.keep_icon_colors(link)
+	link.pressed.connect(family_tree_requested.emit)
+	return link
 
 
 # Recent: the last thing done together. Otherwise a rival's start, the age of the player when
@@ -166,7 +147,6 @@ func _add_row(r: Relationship, note: String) -> void:
 		button.pressed.connect(person_selected.emit.bind(r.person.id))
 	else:
 		button.disabled = true
-		button.modulate.a = DEAD_ALPHA
 	UiKit.list_row(button, Portrait.rect(r.person, PORTRAIT), name_text, about, bar)
 	row.add_child(button)
 	_list.add_child(row)

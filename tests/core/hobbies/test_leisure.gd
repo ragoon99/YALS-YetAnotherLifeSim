@@ -168,7 +168,7 @@ func test_hobby_sheet_lists_cards_and_new_hobbies() -> void:
 	assert_true(guitar["rusty"], "two years since practice")
 	assert_true(guitar["practice"]["enabled"])
 	assert_true(guitar["compete"]["enabled"])
-	assert_string_contains(guitar["compete"]["label"], "12%")
+	assert_eq(guitar["compete"]["label"], "Compete at 50")
 	var chess: Dictionary = owned[1]
 	assert_eq(chess["level"], "Beginner")
 	assert_false(chess["practice"]["enabled"], "already practiced")

@@ -1,7 +1,7 @@
 class_name LifeScreen
 extends Control
-## Main play screen. The Life page shows my room, how I'm doing, the latest lines of the life
-## log and this year's event card; the bar below opens Work, Assets, People and Activities, with
+## Main play screen. The Life page shows my room (it stays in place), how I'm doing and my years
+## as a timeline, this one first with its event card; the bar below opens Work, Assets, People and Activities, with
 ## Age Up (or the way back to Life) in its middle. A right swipe on a page also goes back.
 ## Tapping the name opens the character sheet. Also owns the popup, toasts and birthday screen.
 
@@ -14,7 +14,6 @@ signal choice_made(index: int)
 ## An answer to this year's event.
 signal answer_made(index: int)
 signal notice_acknowledged
-signal outcome_requested
 signal next_event_requested
 signal result_closed
 signal person_selected(person_id: int)
@@ -32,9 +31,8 @@ signal hobby_option_selected(option_id: String)
 const TOAST_SECONDS := 2.5
 const PAGE_TITLES: Array[String] = ["", "People", "Work", "Assets", "Activities"]
 const STAT_ICONS := {"health": "heart", "happiness": "happy", "smarts": "spark", "looks": "looks"}
-# Latest log lines on the page; one fewer while an event needs room.
-const LOG_ROWS := 3
-const LOG_AGE_WIDTH := 58
+# Latest log lines on the page.
+const LOG_ROWS := 6
 # Money from here on is shortened ("$2.4M").
 const SHORT_MONEY := 1_000_000
 const LOW_NEED := 35
@@ -50,8 +48,7 @@ const ROLL_SECONDS := 0.45
 # The Age Up arrow hops when the year is done: [share of the loop, design px, ...].
 const NUDGE_SECONDS := 3.6
 const NUDGE: Array[float] = [0, 0, 0.12, -4, 0.22, 1, 0.3, 0]
-const TAB_ICON := 20
-const TAB_ICON_OPEN := 25
+const TAB_ICON := 25
 const TAB_FADE := 0.72
 # By page index; the first is the book button.
 const TAB_ICONS: Array[String] = ["book", "people", "work", "assets", "act"]
@@ -64,9 +61,6 @@ const SWIPE_BACK_SHARE := 0.33
 const REPEAT_ROOM := 60
 const PAGE_BOTTOM := 12
 
-## Folded to one line by the player; kept while the app runs.
-static var log_folded := false
-
 var _toast_tween: Tween
 var _tab := 0
 var _hold_timer: Timer
@@ -78,13 +72,11 @@ var _slots := ""  # "Spring · 2 of 3 slots left" in time-slot mode
 var _player: LifeCharacter
 var _state: GameState
 var _place := ""  # "City, Country", or "" without country data
-var _status := ""  # "In prison (3 years left)", "On death row" or ""
+var _status := ""  # "3 years left", "On death row" or ""
 var _work_name := "Work"  # the Work tab's name for the player's stage (School, Studies...)
 var _tab_parts: Array[Dictionary] = []  # per tab: {"icon", "label"}; {} for Life
 var _hold_from := -1  # age when the current hold started ageing, or -1
-var _turned := -1  # age the log's "Age N begins" line shows, or -1
 var _recap: RecapScreen
-var _log_parts: Dictionary = {}  # the fold button's {"count", "latest", "arrow"}
 var _tap_start := Vector2.INF  # press on the name or initials, to tell a tap from a drag
 var _swipe_start := Vector2.INF
 var _swiping := false
@@ -100,25 +92,24 @@ var _unfilled: Dictionary[Control, Callable] = {}  # hidden pages and what fills
 @onready var _who: Label = %WhoLabel
 @onready var _info: Label = %InfoLabel
 @onready var _bank_box: Control = %Bank
-@onready var _bank_caption: Label = %BankCaption
 @onready var _bank: Label = %BankLabel
 @onready var _menu: Button = %MenuButton
 @onready var _page_title: Label = %PageTitle
-@onready var _stage_pill: Control = %StagePill
+@onready var _stage_box: Control = %StageBox
+@onready var _stage_line: StageLine = %StageLine
 @onready var _stage: Label = %StageLabel
 @onready var _name_row: Control = %NameRow
 @onready var _swipe_arrow: Control = %SwipeArrow
-@onready var _family_link: Button = %FamilyTreeLink
 @onready var _page_area: Control = %Pages
-@onready var _scroll: ScrollContainer = %LifePage
+@onready var _scroll: ScrollContainer = %LifeScroll
+@onready var _fade: TextureRect = %Fade
 @onready var _room: RoomScene = %Room
 @onready var _feed: VBoxContainer = %FeedList
-@onready var _log_toggle: Button = %LogToggle
+@onready var _year: Label = %YearLabel
 @onready var _stats: GridContainer = %StatsGrid
 @onready var _needs: GridContainer = %NeedsGrid
 @onready var _card: EventCard = %EventCard
 @onready var _age_up: Button = %AgeUpButton
-@onready var _badge: Control = %AgeUpBadge
 @onready var _repeat: Button = %RepeatButton
 @onready var _modal: EventModal = %EventModal
 @onready var _toast: Control = %Toast
@@ -137,7 +128,6 @@ func _ready() -> void:
 		_build_stat(key)
 	for key in Slots.NEEDS:
 		_build_need(key)
-	_build_log_toggle()
 	_hold_timer = Timer.new()
 	_hold_timer.one_shot = true
 	_hold_timer.timeout.connect(_on_hold_tick)
@@ -149,13 +139,10 @@ func _ready() -> void:
 	_menu.pressed.connect(menu_requested.emit)
 	(%NameBox as Control).gui_input.connect(_on_identity_input)
 	_name_row.resized.connect(_fit_name)
-	_log_toggle.pressed.connect(_on_log_toggled)
 	(%LogAll as Button).pressed.connect(log_requested.emit)
 	_card.choice_pressed.connect(answer_made.emit)
 	_card.notice_acknowledged.connect(notice_acknowledged.emit)
-	_card.outcome_pressed.connect(outcome_requested.emit)
 	_card.next_pressed.connect(next_event_requested.emit)
-	_family_link.pressed.connect(family_tree_requested.emit)
 	SafeArea.extend_down(%NavArea as PanelContainer)
 	_modal.choice_selected.connect(choice_made.emit)
 	_modal.dismissed.connect(result_closed.emit)
@@ -235,14 +222,11 @@ func show_tab(index: int, animate := true) -> void:
 	_menu.visible = home
 	_page_title.visible = not home
 	_page_title.text = _page_name(index) if not home else ""
-	_family_link.visible = index == 1
-	_stage_pill.visible = index != 1
 	_age_up.visible = home
 	_tabs[0].visible = not home
 	for i in range(1, _tab_parts.size()):
 		_style_tab(i, i == index)
 	_update_repeat()
-	_fit_info()
 	_show_room(index)
 
 
@@ -298,18 +282,24 @@ func show_state(state: GameState) -> void:
 	_name.text = p.full_name()
 	_show_age(p.age)
 	_stage.text = Skins.stage_name(Skins.for_state(state))
+	_stage_line.share = Skins.progress(state)
+	_stage_box.accessibility_name = Skins.describe_stage(state)
+	_year.text = TextFormat.line("Age %d") % p.age
+	(%YearRow as Control).queue_redraw()
+	(%CardRow as Control).queue_redraw()
+	_show_fade()
 	_place = ""
 	if state.countries != null and not state.country.is_empty():
 		_place = "%s, %s" % [
 			state.countries.city_name(state.country, state.city),
 			state.countries.short_name(state.country),
 		]
-	_status = _legal_status(state.legal)
+	_status = Skins.time_left(state)
 	_slots = Slots.status(state)
 	_update_info()
 	_show_bank(p)
 	# Again for every state: the stage may have changed the buttons' colours.
-	UiKit.lead_icon(_age_up, Icons.named("ageup"), 18)
+	_style_age_up()
 	UiKit.lead_icon(_tabs[0], Icons.art("book"), 22, false)
 	_needs.visible = state.slots.enabled
 	for key: String in _need_bars:
@@ -322,33 +312,31 @@ func show_state(state: GameState) -> void:
 		_set_stat(_bars[key], Attributes.value_of(p, key))
 	_queue_log_rows()
 	_show_room(_tab)
-	_card.decorate({"child": "tape", "midlife": "ribbon"}.get(Palette.skin, ""))
 	_fill_page(_people, _people.show_people.bind(state))
 	_fit_name()
 	_fill_page(_activities, func() -> void:
 		_activities.show_activities(Activities.available(state)))
 
 
-## "Senior Developer · Married to Pavel · 1 cat" under the name.
+## My job or school under the name.
 func show_who(text: String) -> void:
 	_who.text = text
 
 
 ## This year's card: kind "event", "notice", "done" or "quiet" with the matching arguments of
-## EventCard's methods in info. left: events still to answer, for the badge on Age Up.
-func show_card(kind: String, info: Dictionary, left := 0) -> void:
+## EventCard's methods in info.
+func show_card(kind: String, info: Dictionary) -> void:
 	match kind:
 		"event":
 			_card.show_event(info["event"])
 		"notice":
 			_card.show_notice(info["event"])
 		"done":
-			_card.show_done(info["event"], info["choice"], info["next"], info["ready"])
+			_card.show_done(info)
 		"quiet":
 			_card.show_quiet(info["title"], info["note"])
-	_badge.visible = left > 1
+	_style_age_up()
 	_nudge_arrow(not _card.needs_answer())
-	(%AgeUpCount as Label).text = str(left)
 	var event: Dictionary = info.get("event", {})
 	var person := event.get("person") as LifeCharacter
 	if person == null:
@@ -366,12 +354,18 @@ func scroll_to_card() -> void:
 	_scroll.ensure_control_visible(_card)
 
 
-## A birthday: the "Turned N" tag on the room, the age rolling up and a new year in the log.
+## Once the card has its new height: brings all of it into view.
+func follow_card() -> void:
+	if is_inside_tree():
+		await get_tree().process_frame
+	if is_inside_tree():
+		_scroll.ensure_control_visible(_card)
+
+
+## A birthday: the "Turned N" tag on the room and the age rolling up.
 func show_turned(age: int, chips: Array[Dictionary]) -> void:
-	_turned = age
 	_scroll.scroll_vertical = 0
 	_room.show_turned(age, chips)
-	_queue_log_rows()
 	if Settings.reduce_motion or not is_inside_tree():
 		return
 	if not is_fast_forward():
@@ -382,9 +376,7 @@ func show_turned(age: int, chips: Array[Dictionary]) -> void:
 
 
 func clear_turned() -> void:
-	_turned = -1
 	_room.clear_turned()
-	_queue_log_rows()
 
 
 ## The full-screen birthday (see RecapScreen); it closes itself.
@@ -417,6 +409,10 @@ func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = 
 
 func show_person(info: Dictionary, labels: Array[String]) -> void:
 	_modal.show_person(info, labels)
+
+
+func show_gifts(info: Dictionary) -> void:
+	_modal.show_gifts(info)
 
 
 ## See EventModal.show_result.
@@ -487,22 +483,6 @@ func _update_info() -> void:
 		_info.text = _status
 	elif not _slots.is_empty():
 		_info.text = "%s · %s" % [_slots, _place] if _place.is_empty() else _slots
-	_info.theme_type_variation = &"PlaceLocked" if not _status.is_empty() else &"Place"
-	_fit_info()
-
-
-# The place takes what the title and stage leave, ending in "…".
-func _fit_info() -> void:
-	var font := _info.get_theme_font("font")
-	var width := ceilf(font.get_string_size(_info.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			_info.get_theme_font_size("font_size")).x)
-	var row := _info.get_parent() as HBoxContainer
-	var room := get_viewport_rect().size.x - Palette.px(40)
-	for child in row.get_children():
-		var control := child as Control
-		if control != _info and control.visible:
-			room -= control.get_combined_minimum_size().x + row.get_theme_constant("separation")
-	_info.custom_minimum_size.x = clampf(width, 0.0, maxf(room, 0.0))
 
 
 func _show_age(age: int) -> void:
@@ -510,16 +490,36 @@ func _show_age(age: int) -> void:
 	_age_clip.custom_minimum_size = _age.get_combined_minimum_size()
 
 
-# Children have a piggy bank, babies nothing.
+# Babies have no money to show.
 func _show_bank(p: LifeCharacter) -> void:
-	var stage := Skins.for_age(p.age)
-	_bank_box.visible = stage != "baby"
-	_bank_caption.text = TextFormat.line({"child": "Piggy bank", "teen": "Savings",
-			"elder": "Savings"}.get(stage, "Bank"))
+	_bank_box.visible = Skins.for_age(p.age) != "baby"
 	_bank.text = TextFormat.money(p.money) if absi(p.money) < SHORT_MONEY \
 			else TextFormat.money_short(p.money)
+	_bank.accessibility_name = "%s: %s" % [TextFormat.line("Money"), TextFormat.money(p.money)]
 	_bank.add_theme_color_override("font_color",
 			Palette.negative if p.money < 0 else Palette.positive)
+
+
+# Solid once the year has nothing more to ask; pale while the card has the main button.
+func _style_age_up() -> void:
+	_age_up.theme_type_variation = &"AgeUpReady" if _card.is_year_done() else &"AgeUpButton"
+	UiKit.lead_icon(_age_up, Icons.named("ageup"), 18)
+
+
+# The page fades out above the tab bar, so cut-off lines say there is more.
+func _show_fade() -> void:
+	if _fade.texture != null and _fade.get_meta(&"paper") == Palette.bg:
+		return
+	_fade.set_meta(&"paper", Palette.bg)
+	var colors := Gradient.new()
+	colors.set_color(0, Color(Palette.bg, 0.0))
+	colors.set_color(1, Palette.bg)
+	var texture := GradientTexture2D.new()
+	texture.gradient = colors
+	texture.width = 4
+	texture.height = 64
+	texture.fill_to = Vector2(0, 1)
+	_fade.texture = texture
 
 
 # The same things stand in every page's room; only the open page's is drawn.
@@ -547,40 +547,6 @@ static func _page_room(page: Control) -> RoomScene:
 	return page.get_node("%Room") as RoomScene
 
 
-static func _legal_status(legal: Legal) -> String:
-	if legal.death_row:
-		return TextFormat.line("On death row")
-	if legal.prison_years == 1:
-		return TextFormat.line("In prison (1 year left)")
-	if legal.prison_years > 0:
-		return TextFormat.line("In prison (%d years left)") % legal.prison_years
-	return ""
-
-
-func _build_log_toggle() -> void:
-	var row := UiKit.hbox(10)
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var book := Icons.art_rect("book", 24)
-	book.custom_minimum_size.x = Palette.px(28)
-	row.add_child(book)
-	var column := UiKit.vbox(0)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var title := UiKit.hbox(4)
-	title.add_child(UiKit.label(TextFormat.line("Life log"), &"LogTitle"))
-	var count := UiKit.label("", &"LogCount")
-	title.add_child(count)
-	column.add_child(title)
-	var latest := UiKit.label("", &"Small")
-	latest.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	column.add_child(latest)
-	row.add_child(column)
-	var arrow := Icons.line_rect("chevron_down", 20, Palette.accent_text)
-	row.add_child(arrow)
-	_log_toggle.add_child(row)
-	_log_parts = {"count": count, "latest": latest, "arrow": arrow}
-
-
 # One tap can change the log, the card and the year: build the rows once, after all of them.
 func _queue_log_rows() -> void:
 	if not _log_queued:
@@ -588,94 +554,67 @@ func _queue_log_rows() -> void:
 		_show_log_rows.call_deferred()
 
 
-# The latest lines, newest first; the world's headlines are only in the whole log.
+# The latest lines, newest first: the rest of this year under its card, then the years before.
+# The world's headlines are only in the whole log, and what the card tells isn't told twice.
 func _show_log_rows() -> void:
 	_log_queued = false
 	if _state == null:
 		return
-	var rows := LOG_ROWS - 1 if _card.needs_answer() else LOG_ROWS
-	var latest: Array[Dictionary] = []
-	for i in range(_state.life_log.size() - 1, -1, -1):
-		if latest.size() >= rows:
-			break
-		if _state.life_log[i].get("kind", "") != "news":
-			latest.append(_state.life_log[i])
-	(_log_parts["count"] as Label).text = "· " + _entries(_state.log_dropped
-			+ _state.life_log.size())
-	var line := _log_parts["latest"] as Label
-	line.visible = log_folded
-	line.text = TextFormat.line("Nothing yet.") if latest.is_empty() else "%s · %s" % [
-			TextFormat.line("Age %d") % int(latest[0]["age"]), LifeLog.text_of(latest[0])]
-	var arrow := _log_parts["arrow"] as TextureRect
-	arrow.flip_v = not log_folded
-	arrow.modulate = Palette.accent_text
-	_log_toggle.accessibility_name = TextFormat.line("Show the life log") if log_folded \
-			else TextFormat.line("Fold the life log")
-	_feed.visible = not log_folded
 	UiKit.clear(_feed)
-	if _turned >= 0:
-		_feed.add_child(_new_year_row(_turned))
-	for entry in latest:
-		_feed.add_child(_log_row(entry))
+	var told := _card.told()
+	var group: VBoxContainer = null
+	var group_age := -1
+	var row: TimelineRow = null
+	var shown := 0
+	for i in range(_state.life_log.size() - 1, -1, -1):
+		if shown >= LOG_ROWS:
+			break
+		var entry := _state.life_log[i]
+		if entry.get("kind", "") == "news":
+			continue
+		var age := int(entry["age"])
+		var now := age == _player.age
+		if now and String(entry["text"]) in told:
+			continue
+		shown += 1
+		if group == null or age != group_age:
+			row = TimelineRow.new()
+			group = UiKit.vbox(3)
+			group_age = age
+			if not now:
+				row.mark = TimelineRow.Mark.DOT
+				row.dot_color = LifeLog.tone(_state.year_score(age))
+				group.add_child(UiKit.label(TextFormat.line("Age %d") % age, &"LogAge"))
+			row.add_child(group)
+			_feed.add_child(row)
+		group.add_child(_log_line(entry, now))
+	if row != null:
+		row.last = true
 
 
-# "•Age 34   I won the remote." with the year's tone; this year's lines stand out.
-func _log_row(entry: Dictionary) -> HBoxContainer:
-	var age := int(entry["age"])
-	var now := age == _player.age
-	var row := UiKit.hbox(6)
-	var left := UiKit.hbox(6)
-	left.custom_minimum_size.x = Palette.px(LOG_AGE_WIDTH)
-	left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	left.add_child(UiKit.dot(LifeLog.tone(_state.year_score(age)), 7))
-	left.add_child(UiKit.label(TextFormat.line("Age %d") % age,
-			&"LogAgeNow" if now else &"LogAge"))
-	row.add_child(left)
-	var text := UiKit.label(LifeLog.text_of(entry), &"LogTextNow" if now else &"LogText",
-			not _card.needs_answer())
-	if _card.needs_answer():  # one line each, so the event fits
-		text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+# "I won the remote.", with the stamp for a milestone; this year's lines stand out.
+func _log_line(entry: Dictionary, now: bool) -> HBoxContainer:
+	var line := UiKit.hbox(6)
+	var text := UiKit.label(LifeLog.text_of(entry), &"LogTextNow" if now else &"LogText", true)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(text)
+	line.add_child(text)
 	var stamp := LifeLog.stamp(entry)
 	if stamp != null:
-		row.add_child(stamp)
-	return row
+		line.add_child(stamp)
+	return line
 
 
-func _new_year_row(age: int) -> HBoxContainer:
-	var row := UiKit.hbox(8)
-	for side in 2:
-		var rule := HSeparator.new()
-		rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(rule)
-	var label := UiKit.section(TextFormat.line("Age %d begins") % age)
-	row.add_child(label)
-	row.move_child(label, 1)
-	row.add_child(UiKit.dot(LifeLog.tone(_state.year_score(age - 1)), 7))
-	row.move_child(row.get_child(3), 2)
-	return row
-
-
-static func _entries(count: int) -> String:
-	return TextFormat.line("1 entry") if count == 1 else TextFormat.line("%d entries") % count
-
-
-func _on_log_toggled() -> void:
-	log_folded = not log_folded
-	_show_log_rows()
-
-
-# An illustrated icon beside "Health  +3  82" over a thin bar in the stat's colour.
+# An illustrated icon beside a thin bar in the stat's colour over "Health  +3  82".
 func _build_stat(key: String) -> void:
-	var cell := UiKit.hbox(10)
+	var cell := UiKit.hbox(8)
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cell.add_child(Icons.art_rect(String(STAT_ICONS[key]), 24))
-	var column := UiKit.vbox(5)
+	var column := UiKit.vbox(2)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var row := UiKit.hbox(5)
-	var label := UiKit.label(TextFormat.line(key.capitalize()), &"LifeStat")
+	var label := UiKit.label(TextFormat.line("Happy") if key == "happiness"
+			else TextFormat.line(key.capitalize()), &"LifeStat")
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var delta := UiKit.label("", &"StatDelta")
 	delta.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -683,9 +622,9 @@ func _build_stat(key: String) -> void:
 	var value := UiKit.label("", &"LifeStat")
 	for part: Control in [label, delta, value]:
 		row.add_child(part)
-	column.add_child(row)
-	var bar := UiKit.bar(0, StringName("StatBar_" + key), 5)
+	var bar := UiKit.bar(0, StringName("StatBar_" + key), 4)
 	column.add_child(bar)
+	column.add_child(row)
 	cell.add_child(column)
 	_stats.add_child(cell)
 	_bars[key] = {"value": value, "bar": bar, "delta": delta, "shown": -1}
@@ -700,9 +639,9 @@ func _build_need(key: String) -> void:
 	var value := UiKit.label("", &"NeedLabel")
 	row.add_child(label)
 	row.add_child(value)
-	column.add_child(row)
 	var bar := UiKit.bar(0, StringName("StatBar_" + key), 4)
 	column.add_child(bar)
+	column.add_child(row)
 	_needs.add_child(column)
 	_need_bars[key] = {"value": value, "bar": bar}
 
@@ -712,7 +651,7 @@ static func _set_need(cell: Dictionary, value: int) -> void:
 	var label := cell["value"] as Label
 	label.text = str(value)
 	label.add_theme_color_override("font_color",
-			Palette.negative if value < LOW_NEED else Palette.ink)
+			Palette.negative if value < LOW_NEED else Palette.muted)
 
 
 func _update_repeat() -> void:
@@ -771,8 +710,7 @@ func _style_tab(index: int, open: bool) -> void:
 	var parts := _tab_parts[index]
 	var icon := parts["icon"] as TabIcon
 	icon.active = open
-	icon.custom_minimum_size = Vector2(Palette.px(TAB_ICON_OPEN),
-			Palette.px(TAB_ICON_OPEN if open else TAB_ICON))
+	icon.custom_minimum_size = Vector2.ONE * Palette.px(TAB_ICON)
 	icon.modulate.a = 1.0 if open else TAB_FADE
 	(parts["label"] as Label).theme_type_variation = &"NavTabActive" if open else &"NavTab"
 

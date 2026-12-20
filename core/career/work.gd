@@ -71,8 +71,7 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 		if not title.is_empty():
 			lines.insert(0, title)
 			notes.insert(0, title)
-		title = TextFormat.line("On death row") if legal.death_row \
-				else TextFormat.line("In prison, %d years left") % legal.prison_years
+		title = legal.status()
 	if title.is_empty():
 		if state.retired:
 			title = TextFormat.line("Retired")

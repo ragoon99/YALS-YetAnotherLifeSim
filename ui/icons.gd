@@ -44,7 +44,7 @@ const MONEY := {
 }
 ## Work and school action id -> illustrated icon.
 const WORK := {
-	"study": "book",
+	"study": "lib",
 	"skip_class": "moon",
 	"clubs": "clubs",
 	"cheat": "pen",
@@ -53,8 +53,8 @@ const WORK := {
 	"university": "school",
 	"grad_school": "scroll",
 	"find_job": "search",
-	"work_hard": "chart",
-	"quit": "door",
+	"work_hard": "hammer",
+	"quit": "box",
 	"retire": "retired",
 }
 ## Person action id -> illustrated icon.
@@ -71,6 +71,7 @@ const PERSON := {
 	"spend_time": "mugs",
 	"chat": "chat",
 	"compliment": "flower",
+	"gifts": "gift",
 	"gift_cheap": "gift",
 	"gift": "gift2",
 	"gift_lavish": "gift3",
@@ -86,11 +87,23 @@ const PERSON := {
 }
 ## Person actions shown in the danger colour.
 const PERSON_DANGER: Array[String] = ["argue", "insult", "break_up", "divorce"]
-## Life fact icon from NpcLife.facts() -> illustrated icon.
-const LIFE_FACTS := {"job": "work", "ring": "gem", "kids": "bottle", "plane": "plane",
-		"doctor": "doc"}
 ## Asset mark from Money.summary() -> illustrated icon.
 const ASSETS := {"H": "home", "C": "car", "I": "chart", "O": "gem"}
+## Hobby id -> illustrated icon.
+const HOBBIES := {
+	"guitar": "act",
+	"piano": "piano",
+	"painting": "brush",
+	"writing": "pen",
+	"coding": "code",
+	"chess": "dice2",
+	"soccer": "soccer",
+	"running": "shoe",
+	"photography": "camera",
+	"cooking": "pot",
+	"acting": "masks",
+}
+## Activity groups in the order they are listed.
 const GROUP_NAMES := {
 	"body": "Mind & body",
 	"love": "Love",
@@ -134,9 +147,18 @@ static func art_rect(icon: String, design_size: int) -> TextureRect:
 	return _rect(art(icon), design_size)
 
 
-## A hobby's line icon in the accent colour.
-static func hobby_rect(hobby_id: String, design_size: int) -> TextureRect:
-	return line_rect("hobbies/" + hobby_id, design_size, Palette.accent_text)
+## An illustrated icon centred in a wider square, so rows with different icons line up.
+static func art_slot(icon: String, design_size: int, design_slot: int) -> CenterContainer:
+	var slot := CenterContainer.new()
+	slot.custom_minimum_size = Vector2.ONE * Palette.px(design_slot)
+	slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(art_rect(icon, design_size))
+	return slot
+
+
+static func hobby_slot(hobby_id: String, design_size: int, design_slot: int) -> CenterContainer:
+	return art_slot(String(HOBBIES.get(hobby_id, ART_FALLBACK)), design_size, design_slot)
 
 
 ## A line icon in one colour, for controls.

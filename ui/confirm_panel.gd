@@ -6,7 +6,7 @@ extends Control
 
 signal confirmed
 
-const CARD_WIDTH := 342
+const CARD_WIDTH := 364
 
 
 func _init() -> void:
@@ -35,7 +35,7 @@ func ask(title: String, text: String, yes: String, no: String, danger := false) 
 	center.add_child(card)
 	var column := UiKit.vbox(12)
 	card.add_child(column)
-	column.add_child(UiKit.label(title, &"Question", true))
+	column.add_child(UiKit.label(title, &"Subheading", true))
 	column.add_child(UiKit.label(text, &"ConfirmText", true))
 	var buttons := UiKit.vbox(8)
 	column.add_child(buttons)

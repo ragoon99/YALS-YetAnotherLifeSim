@@ -5,7 +5,10 @@ extends ScrollContainer
 
 signal money_action_selected(action_id: String)
 
-const ICON := 28
+const ACTION_ICON := 24
+const ASSET_ICON := 22
+const ICON_SLOT := 28
+const ACTION_HEIGHT := 48
 
 @onready var _net_worth: Label = %NetWorth
 @onready var _breakdown: GridContainer = %Breakdown
@@ -52,8 +55,10 @@ func _action_row(a: Dictionary) -> Button:
 	var id: String = a["id"]
 	var button := Button.new()
 	button.accessibility_name = a["label"]  # the visible name is a child label
-	UiKit.list_row(button, Icons.art_rect(Icons.MONEY.get(id, Icons.ART_FALLBACK), ICON),
-			a["label"])
+	var parts := UiKit.list_row(button, Icons.art_slot(Icons.MONEY.get(id, Icons.ART_FALLBACK),
+			ACTION_ICON, ICON_SLOT), a["label"], "",
+			Icons.line_rect("chevron", 16, Palette.accent_text), ACTION_HEIGHT)
+	(parts["title"] as Label).theme_type_variation = &"ChoiceText"
 	button.pressed.connect(money_action_selected.emit.bind(id))
 	return button
 
@@ -73,7 +78,8 @@ func _asset_row(row: Dictionary) -> Control:
 	button.focus_mode = Control.FOCUS_NONE
 	var value: String = row["value"]
 	button.accessibility_name = ", ".join([row["name"], row["sub"], value])
-	UiKit.list_row(button, Icons.art_rect(Icons.ASSETS.get(row["mark"], Icons.ART_FALLBACK), ICON),
+	UiKit.list_row(button, Icons.art_slot(Icons.ASSETS.get(row["mark"], Icons.ART_FALLBACK),
+			ASSET_ICON, ICON_SLOT),
 			row["name"], row["sub"], UiKit.label(value, &"Strong"))
 	button.mouse_filter = Control.MOUSE_FILTER_IGNORE  # shown, not pressed
 	return button

@@ -14,7 +14,6 @@ const RIBBONS := 2
 const TAB_TITLES: Array[String] = ["Milestones", "Skill tree", "Ribbons"]
 const NODE_ICON := 28
 const NODE_MIN_HEIGHT := 58
-const LOCKED_ALPHA := 0.6
 ## Milestone tier stamp colours by translated tier name: [on light paper, on dark].
 const TIER_COLORS := {
 	"Bronze": [Color("#9A5B2E"), Color("#D99A6C")],
@@ -110,7 +109,6 @@ static func tier_badge(tier: String) -> PanelContainer:
 	badge.add_theme_stylebox_override("panel", style)
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var label := UiKit.label(tier, &"TierLabel")
-	label.uppercase = true
 	label.add_theme_color_override("font_color", color)
 	badge.add_child(label)
 	return badge
@@ -194,8 +192,6 @@ func _node_button(node: Dictionary) -> Button:
 	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	content.add_child(price)
 	UiKit.fit_height(button, content, NODE_MIN_HEIGHT, 10)
-	if state == "locked":
-		content.modulate.a = LOCKED_ALPHA
 	button.pressed.connect(_ask_unlock.bind(String(node["id"]), String(node["name"]),
 			String(node["cost"]), String(node["description"])))
 	return button

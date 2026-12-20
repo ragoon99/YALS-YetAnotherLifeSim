@@ -103,7 +103,6 @@ var _note_tween: Tween
 var _lamp_button: Button
 var _me_button: Button
 var _cat_button: Button
-var _top_note: PanelContainer
 var _low_note: PanelContainer
 var _purr: PanelContainer
 
@@ -222,11 +221,6 @@ func show_visitor(person: LifeCharacter, closeness: int) -> void:
 	if arrived:
 		_visitor_x = _visitor_target()
 		_visitor_in = 1.0 if Settings.reduce_motion else 0.0
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", Palette.px(7))
-	row.add_child(UiKit.dot(Color("#F6C66B"), 8))
-	row.add_child(UiKit.label(TextFormat.line("%s wants a word") % person.first_name, &"OnAccent"))
-	_show_top_note(&"RoomPill", row)
 	queue_redraw()
 
 
@@ -241,19 +235,11 @@ func show_reaction(person: LifeCharacter, closeness: int, change: int) -> void:
 	_reaction = change
 	if Settings.reduce_motion:
 		_visitor_x = _visitor_target()
-	if change == 0:
-		_clear_note(_top_note)
-	else:
-		var text := TextFormat.line("%s liked that · +%d") if change > 0 \
-				else TextFormat.line("%s is let down · −%d")
-		_show_top_note(&"RoomTag", UiKit.label(text % [person.first_name, absi(change)],
-				&"CardNoteGood" if change > 0 else &"CardNoteBad"))
 	queue_redraw()
 
 
 func clear_visitor() -> void:
 	_visitor = null
-	_clear_note(_top_note)
 	queue_redraw()
 
 
@@ -499,12 +485,9 @@ func _near_svg() -> String:
 func _me_svg() -> String:
 	var player := _info["player"] as LifeCharacter
 	var stage := _stage()
-	var look := Portrait.look(player)
+	var look := Portrait.look(player, true)
 	var hair := String(look["hair"])
-	if stage == "midlife" and not look["glasses"]:
-		hair = _hex(Color(hair).lerp(Color("#CFC8BD"), 0.3))
-	var shirt := String(((Skins.DATA[stage] as Dictionary)["light"] as Dictionary)["accent"])
-	var svg := '<path d="M112 96c0-20 9-30 24-30s24 10 24 30z" fill="%s"/><rect x="130" y="54" width="12" height="14" rx="5" fill="#D9A27F"/>' % shirt
+	var svg := '<path d="M112 96c0-20 9-30 24-30s24 10 24 30z" fill="%s"/><rect x="130" y="54" width="12" height="14" rx="5" fill="#D9A27F"/>' % look["coat"]
 	if player.gender == "female":
 		match stage:
 			"baby":
@@ -516,7 +499,7 @@ func _me_svg() -> String:
 			_:
 				svg += '<path d="M121 50c0-13 7-20 15-20s15 7 15 20v11c-3 1-5 0-6-2V48h-18v11c-1 2-3 3-6 2z" fill="%s"/>' % hair
 	svg += '<ellipse cx="136" cy="48" rx="10" ry="11" fill="#E2AE8A"/><path d="M126 44c3-7 14-8 20-1-6-1-13-1-20 1z" fill="%s"/>' % hair
-	if stage in ["midlife", "elder"]:
+	if look["glasses"]:
 		svg += '<g fill="none" stroke="#3A2E24" stroke-width="1.3"><circle cx="132" cy="48" r="3.2"/><circle cx="140" cy="48" r="3.2"/></g>'
 	var happy := int(_info["happiness"])
 	var mouth: String = MOUTHS[2 if happy >= 65 else (1 if happy >= 35 else 0)]
@@ -581,7 +564,7 @@ func _layout() -> void:
 static func _place(button: Button, area: Rect2, k: float) -> void:
 	# At least 44 design px, however narrow the picture gets.
 	var wanted := area.size * k
-	button.size = wanted.max(Vector2.ONE * Palette.px(44))
+	button.size = wanted.max(Vector2.ONE * Palette.px(48))
 	button.position = area.get_center() * k - button.size / 2.0
 
 
@@ -639,15 +622,6 @@ func _on_cat() -> void:
 	else:
 		tween.tween_interval(PURR_SECONDS)
 	tween.tween_callback(_purr.queue_free)
-
-
-func _show_top_note(look: StringName, content: Control) -> void:
-	_clear_note(_top_note)
-	_top_note = _note(look, content)
-	_top_note.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE,
-			Palette.px(10))
-	_top_note.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_pop(_top_note)
 
 
 # seconds: how long it stays, 0 = until something else happens.

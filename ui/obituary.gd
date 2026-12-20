@@ -8,7 +8,8 @@ signal heir_chosen(person_id: int)
 signal family_tree_requested
 
 ## Design width of the paragraph under the name.
-const DETAILS_WIDTH := 310
+const DETAILS_WIDTH := 372
+const ROW_HEIGHT := 48
 
 @onready var _name: Label = %Name
 @onready var _sub: Label = %Sub
@@ -45,14 +46,13 @@ func show_summary(summary: Dictionary) -> void:
 	_name.text = summary["name"]
 	var sub := PackedStringArray([
 		"%d – %d" % [summary["born"], summary["died"]],
-		TextFormat.line("aged %d") % summary["age"],
 	])
 	if not String(summary.get("city", "")).is_empty():
 		sub.append(summary["city"])
 	_sub.text = " · ".join(sub)
 	_details.text = _paragraph(summary)
 	UiKit.clear(_stats)
-	_add_stat(str(summary["score"]), TextFormat.line("Life score"), Palette.gold_text)
+	_add_stat(str(summary["score"]), TextFormat.line("Life score"))
 	_add_stat(TextFormat.money_short(summary["net_worth"]), TextFormat.line("Net worth"))
 	_add_stat(str(summary.get("happiness", 0)), TextFormat.line("Happiness"))
 	_show_milestones(summary)
@@ -64,6 +64,7 @@ func show_summary(summary: Dictionary) -> void:
 	UiKit.clear(_estate_rows)
 	var heirs: Array = summary["heirs"]
 	for heir: Dictionary in heirs:
+		_estate_rows.add_child(HSeparator.new())
 		_estate_rows.add_child(_estate_row(heir))
 	_estate_card.visible = not heirs.is_empty()
 
@@ -97,6 +98,7 @@ func _show_milestones(summary: Dictionary) -> void:
 	_pp_earned.text = TextFormat.line("+%d %s") % [summary.get("pp_earned", 0), short]
 	for m: Dictionary in milestones:
 		var row := HBoxContainer.new()
+		row.custom_minimum_size.y = Palette.px(ROW_HEIGHT)
 		row.add_theme_constant_override("separation", Palette.px(10))
 		var tier := String(m.get("tier", "bronze"))
 		row.add_child(PrestigeScreen.tier_badge(TextFormat.line(String(
@@ -109,7 +111,7 @@ func _show_milestones(summary: Dictionary) -> void:
 		_milestone_rows.add_child(row)
 
 
-func _add_stat(value: String, caption: String, color := Palette.ink) -> void:
+func _add_stat(value: String, caption: String) -> void:
 	var tile := PanelContainer.new()
 	tile.mouse_filter = Control.MOUSE_FILTER_PASS  # let drags reach the scroll
 	tile.theme_type_variation = &"Screen"
@@ -117,9 +119,8 @@ func _add_stat(value: String, caption: String, color := Palette.ink) -> void:
 	var box := UiKit.vbox(0)
 	var number := UiKit.label(value, &"StatValue")
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	number.add_theme_color_override("font_color", color)
 	box.add_child(number)
-	var label := UiKit.label(caption, &"Tiny")
+	var label := UiKit.label(caption, &"Caption")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(label)
 	tile.add_child(box)
@@ -137,10 +138,11 @@ static func _chip(text: String) -> PanelContainer:
 # "Jane Doe (Child) ......... $50,000"; the state has no relation kind.
 static func _estate_row(heir: Dictionary) -> HBoxContainer:
 	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = Palette.px(ROW_HEIGHT)
 	var kind: String = heir["kind"]
 	var who: String = heir["name"] if kind == "state" else TextFormat.line("%s (%s)") % [
 		heir["name"], TextFormat.line(kind.capitalize())]
-	var name := UiKit.label(who, &"Body", true)
+	var name := UiKit.label(who, &"RowTitle", true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name)
 	row.add_child(UiKit.label(TextFormat.money(heir["amount"]), &"Small"))

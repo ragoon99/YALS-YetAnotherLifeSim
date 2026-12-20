@@ -1,20 +1,20 @@
 class_name EscapeGrid
 extends RefCounted
-## Prison escape minigame: a SIZE×SIZE yard at night. The player starts at the bottom and
-## must reach the gap in the top wall. Guards walk fixed back-and-forth routes and see
+## Prison escape minigame: a COLS×ROWS yard at night. The player starts on the bottom row and
+## must reach the gap on the top row. One guard walks a fixed back-and-forth route and sees
 ## their own tile plus VISION tiles ahead (walls block sight). Each turn the player moves
-## one tile or waits, then the guards step. Agility adds spare moves, Perception previews
-## where guards go next. Every yard is checked to be solvable within its move budget.
+## one tile or waits, then the guard steps. Agility adds spare moves, Perception previews
+## where the guard goes next. Every yard is checked to be solvable within its move budget.
 ##
-## Yard: {"size", "start": Vector2i, "gap": Vector2i, "walls": Array[Vector2i],
+## Yard: {"start": Vector2i, "gap": Vector2i, "walls": Array[Vector2i],
 ## "guards": [{"route": Array[Vector2i], "offset": int}], "moves": int, "preview": int}.
-## Row 0 is the outer wall: only the gap can be entered.
 
-const SIZE := 7
-const VISION := 2
-const WALLS := 6
-## Guards patrol these rows; the player starts below them.
-const GUARD_ROWS: Array[int] = [1, 3, 5]
+const COLS := 6
+const ROWS := 7
+const VISION := 3
+const WALLS := 11
+## The guard patrols one of these rows, between the player and the gap.
+const GUARD_ROWS: Array[int] = [1, 2, 3, 4]
 const MIN_ROUTE := 3
 ## Spare moves over the shortest escape: base plus one per AGILITY_PER_MOVE agility.
 const SPARE_MOVES := 1
@@ -40,7 +40,7 @@ static func build(state: GameState) -> Dictionary:
 		yard = {}
 	if yard.is_empty():
 		# Practically unreachable; an empty yard is always solvable.
-		yard = {"size": SIZE, "start": Vector2i(SIZE / 2, SIZE - 1), "gap": Vector2i(SIZE / 2, 0),
+		yard = {"start": Vector2i(COLS / 2, ROWS - 1), "gap": Vector2i(COLS / 2, 0),
 				"walls": [] as Array[Vector2i], "guards": []}
 		yard["moves"] = shortest_escape(yard) + SPARE_MOVES
 	yard["preview"] = mini(p.get_attr("perception") / PERCEPTION_PER_STEP, MAX_PREVIEW)
@@ -80,15 +80,13 @@ static func seen_tiles(yard: Dictionary, t: int) -> Dictionary:
 
 
 static func in_yard(tile: Vector2i) -> bool:
-	return tile.x >= 0 and tile.y >= 0 and tile.x < SIZE and tile.y < SIZE
+	return tile.x >= 0 and tile.y >= 0 and tile.x < COLS and tile.y < ROWS
 
 
 ## Whether the player may move from `from` by dir (Vector2i.ZERO waits).
 static func can_move(yard: Dictionary, from: Vector2i, dir: Vector2i) -> bool:
 	var to := from + dir
-	if not in_yard(to) or (to.y == 0 and to != yard["gap"]):
-		return false
-	return to not in (yard["walls"] as Array)
+	return in_yard(to) and to not in (yard["walls"] as Array)
 
 
 ## Replays moves (directions). Returns {"outcome": "escaped" | "caught" | "dawn" | "playing",
@@ -158,23 +156,21 @@ static func _path(steps: Array[Dictionary], end: Vector2i) -> Array[Vector2i]:
 
 
 static func _random_yard(rng: LifeRng) -> Dictionary:
-	var start := Vector2i(rng.randi_range(0, SIZE - 1), SIZE - 1)
-	var gap := Vector2i(rng.randi_range(0, SIZE - 1), 0)
-	var guards: Array[Dictionary] = []
-	for row in GUARD_ROWS:
-		var length := rng.randi_range(MIN_ROUTE, SIZE)
-		var left := rng.randi_range(0, SIZE - length)
-		var route: Array[Vector2i] = []
-		for x in range(left, left + length):
-			route.append(Vector2i(x, row))
-		if rng.chance(0.5):
-			route.reverse()
-		var period := 2 * (length - 1)
-		guards.append({"route": route, "offset": rng.randi_range(0, period - 1)})
+	var start := Vector2i(rng.randi_range(0, COLS - 1), ROWS - 1)
+	var gap := Vector2i(rng.randi_range(0, COLS - 1), 0)
+	var row := GUARD_ROWS[rng.randi_range(0, GUARD_ROWS.size() - 1)]
+	var length := rng.randi_range(MIN_ROUTE, COLS)
+	var left := rng.randi_range(0, COLS - length)
+	var route: Array[Vector2i] = []
+	for x in range(left, left + length):
+		route.append(Vector2i(x, row))
+	if rng.chance(0.5):
+		route.reverse()
+	var guard := {"route": route, "offset": rng.randi_range(0, 2 * (length - 1) - 1)}
 	var walls: Array[Vector2i] = []
 	while walls.size() < WALLS:
-		var tile := Vector2i(rng.randi_range(0, SIZE - 1), rng.randi_range(1, SIZE - 1))
-		if tile == start or tile.y in GUARD_ROWS or tile in walls:
+		var tile := Vector2i(rng.randi_range(0, COLS - 1), rng.randi_range(0, ROWS - 1))
+		if tile == start or tile == gap or tile in route or tile in walls:
 			continue
 		walls.append(tile)
-	return {"size": SIZE, "start": start, "gap": gap, "walls": walls, "guards": guards}
+	return {"start": start, "gap": gap, "walls": walls, "guards": [guard]}

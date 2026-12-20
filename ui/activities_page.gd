@@ -5,7 +5,8 @@ extends ScrollContainer
 
 signal activity_selected(activity_id: String)
 
-const ICON := 28
+const ICON := 22
+const ICON_SLOT := 28
 
 @onready var _list: VBoxContainer = %List
 
@@ -22,14 +23,15 @@ func show_activities(activities: Array[Dictionary]) -> void:
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_list.add_child(note)
 		return
-	var groups := {}  # group key -> rows VBox, in first-seen order
-	for a in activities:
-		var id: String = a["id"]
-		var look := Icons.activity(id)
-		var group: String = look[1]
-		if not groups.has(group):
-			groups[group] = _add_group(group)
-		(groups[group] as VBoxContainer).add_child(_row(a, look[0]))
+	for group: String in Icons.GROUP_NAMES:
+		var rows: VBoxContainer = null
+		for a in activities:
+			var look := Icons.activity(a["id"])
+			if look[1] != group:
+				continue
+			if rows == null:
+				rows = _add_group(group)
+			rows.add_child(_row(a, look[0]))
 
 
 func _add_group(group: String) -> VBoxContainer:
@@ -44,7 +46,7 @@ func _add_group(group: String) -> VBoxContainer:
 func _row(a: Dictionary, icon: String) -> Button:
 	var button := Button.new()
 	button.accessibility_name = a["label"]  # the visible name is a child label
-	UiKit.list_row(button, Icons.art_rect(icon, ICON), a["label"], "",
+	UiKit.list_row(button, Icons.art_slot(icon, ICON, ICON_SLOT), a["label"], "",
 			Icons.line_rect("chevron", 16, Palette.accent_text))
 	button.pressed.connect(activity_selected.emit.bind(a["id"]))
 	return button

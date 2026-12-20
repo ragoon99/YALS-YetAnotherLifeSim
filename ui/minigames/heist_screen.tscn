@@ -18,10 +18,10 @@ theme_override_constants/separation = 0
 
 [node name="Header" type="MarginContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 37
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 21
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 21
 
 [node name="Row" type="HBoxContainer" parent="VBox/Header"]
 layout_mode = 2
@@ -30,11 +30,11 @@ theme_override_constants/separation = 7
 [node name="CancelButton" type="Button" parent="VBox/Header/Row"]
 accessibility_name = "Call off the heist"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(81, 81)
+custom_minimum_size = Vector2(84, 84)
 layout_mode = 2
 tooltip_text = "Call it off"
 theme_type_variation = &"IconButton"
-theme_override_constants/icon_max_width = 41
+theme_override_constants/icon_max_width = 38
 icon = ExtResource("2_back")
 icon_alignment = 1
 
@@ -63,7 +63,6 @@ theme_override_constants/separation = 0
 [node name="TakeCaption" type="Label" parent="VBox/Header/Row/Take"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-uppercase = true
 text = "Est. take"
 horizontal_alignment = 2
 
@@ -71,10 +70,10 @@ horizontal_alignment = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BankValue"
-theme_override_font_sizes/font_size = 26
 horizontal_alignment = 2
 
 [node name="Scroll" type="ScrollContainer" parent="VBox"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
@@ -83,79 +82,67 @@ vertical_scroll_mode = 3
 [node name="Margin" type="MarginContainer" parent="VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 37
-theme_override_constants/margin_top = 7
-theme_override_constants/margin_right = 37
-theme_override_constants/margin_bottom = 30
+theme_override_constants/margin_left = 35
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 14
 
-[node name="Body" type="VBoxContainer" parent="VBox/Scroll/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 18
-
-[node name="Steps" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
+[node name="Steps" type="VBoxContainer" parent="VBox/Scroll/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 0
 
-[node name="OddsSection" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
-unique_name_in_owner = true
+[node name="Bottom" type="MarginContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/margin_left = 35
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 42
 
-[node name="OddsLabel" type="Label" parent="VBox/Scroll/Margin/Body/OddsSection"]
-unique_name_in_owner = true
+[node name="BottomVBox" type="VBoxContainer" parent="VBox/Bottom"]
 layout_mode = 2
-theme_type_variation = &"SectionLabel"
-uppercase = true
+theme_override_constants/separation = 14
 
-[node name="OddsCard" type="PanelContainer" parent="VBox/Scroll/Margin/Body/OddsSection"]
+[node name="OddsCard" type="PanelContainer" parent="VBox/Bottom/BottomVBox"]
 layout_mode = 2
 mouse_filter = 1
 theme_type_variation = &"FocalCard"
 
-[node name="OddsVBox" type="VBoxContainer" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard"]
+[node name="OddsVBox" type="VBoxContainer" parent="VBox/Bottom/BottomVBox/OddsCard"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
-[node name="Top" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard/OddsVBox"]
+[node name="Top" type="HBoxContainer" parent="VBox/Bottom/BottomVBox/OddsCard/OddsVBox"]
 layout_mode = 2
 
-[node name="Chance" type="Label" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard/OddsVBox/Top"]
+[node name="Chance" type="Label" parent="VBox/Bottom/BottomVBox/OddsCard/OddsVBox/Top"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 8
 theme_type_variation = &"RowTitle"
 text = "Success chance"
 
-[node name="Odds" type="Label" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard/OddsVBox/Top"]
+[node name="Odds" type="Label" parent="VBox/Bottom/BottomVBox/OddsCard/OddsVBox/Top"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"StatValue"
-theme_override_font_sizes/font_size = 48
+theme_type_variation = &"BigNumber"
 
-[node name="OddsBar" type="ProgressBar" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard/OddsVBox"]
+[node name="OddsBar" type="ProgressBar" parent="VBox/Bottom/BottomVBox/OddsCard/OddsVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 15)
+custom_minimum_size = Vector2(0, 9)
 layout_mode = 2
 theme_type_variation = &"ProgressBar"
 show_percentage = false
 
-[node name="Summary" type="Label" parent="VBox/Scroll/Margin/Body/OddsSection/OddsCard/OddsVBox"]
+[node name="Summary" type="Label" parent="VBox/Bottom/BottomVBox/OddsCard/OddsVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Small"
 autowrap_mode = 3
 
-[node name="Bottom" type="MarginContainer" parent="VBox"]
-layout_mode = 2
-theme_override_constants/margin_left = 37
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 37
-theme_override_constants/margin_bottom = 44
-
-[node name="PullButton" type="Button" parent="VBox/Bottom"]
+[node name="PullButton" type="Button" parent="VBox/Bottom/BottomVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 103)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "Pull it off"

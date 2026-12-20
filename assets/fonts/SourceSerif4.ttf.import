@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dbww5r6247adj"
-path="res://.godot/imported/Lora.ttf-ab235624946333bac5af92b83fa760cd.fontdata"
+uid="uid://m1adrpjww5e"
+path="res://.godot/imported/SourceSerif4.ttf-811790fd97a72eec34d5811949f3df3e.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Lora.ttf"
-dest_files=["res://.godot/imported/Lora.ttf-ab235624946333bac5af92b83fa760cd.fontdata"]
+source_file="res://assets/fonts/SourceSerif4.ttf"
+dest_files=["res://.godot/imported/SourceSerif4.ttf-811790fd97a72eec34d5811949f3df3e.fontdata"]
 
 [params]
 

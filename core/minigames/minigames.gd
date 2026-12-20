@@ -43,6 +43,7 @@ static func setup(state: GameState, option_id: String, people: People = null) ->
 			var yard := EscapeGrid.build(state)
 			yard["kind"] = "escape"
 			yard["title"] = TextFormat.line("Lights out")
+			yard["status"] = state.legal.status()
 			return yard
 		"quiz":
 			var questions := state.quiz_data if state.quiz_data != null else Quiz.new()
@@ -61,7 +62,7 @@ static func finish(state: GameState, careers: Careers, option_id: String, data: 
 		result: Dictionary) -> String:
 	match kind_of(option_id):
 		"date":
-			return _date_finish(state, data, result.get("picks", []))
+			return _date_finish(state, data, result)
 		"heist":
 			return _heist_finish(state, data, result)
 		"escape":
@@ -105,9 +106,14 @@ static func _date_setup(state: GameState, people: People, gender: String) -> Dic
 	return data
 
 
-static func _date_finish(state: GameState, data: Dictionary, picks: Array) -> String:
-	var interest := Dating.interest_after(data, picks)
+# {"cancel": true} means I left before the end: it counts as a date gone wrong.
+static func _date_finish(state: GameState, data: Dictionary, result: Dictionary) -> String:
 	var person: LifeCharacter = data["person"]
+	if result.get("cancel", false):
+		state.player.add_stat("happiness", -4)
+		return TextFormat.line("I left my date with %s through the kitchen. The chef waved.") \
+				% person.first_name
+	var interest := Dating.interest_after(data, result.get("picks", []))
 	Attributes.add_xp(state.player, "charisma", Bonuses.xp_multiplier(state.bonuses))
 	if interest < Dating.SUCCESS:
 		state.player.add_stat("happiness", -4)

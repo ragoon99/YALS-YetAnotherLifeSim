@@ -40,11 +40,11 @@ theme_type_variation = &"Sheet"
 
 [node name="VBox" type="VBoxContainer" parent="Layout/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 24
 
 [node name="Handle" type="ColorRect" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(74, 7)
+custom_minimum_size = Vector2(70, 7)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -54,13 +54,13 @@ color = Color(0.8627451, 0.8117647, 0.7529412, 1)
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 21
 
 [node name="Person" type="HBoxContainer" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 24
 
 [node name="Text" type="Label" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
@@ -73,8 +73,8 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 15
-theme_override_constants/v_separation = 15
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
 
 [node name="Note" type="Label" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
@@ -87,7 +87,7 @@ autowrap_mode = 3
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 19
 
 [node name="Saved" type="HBoxContainer" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
@@ -115,7 +115,7 @@ vertical_scroll_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 30
+theme_override_constants/separation = 28
 
 [node name="ChoicesScroll" type="ScrollContainer" parent="Layout/Panel/VBox"]
 unique_name_in_owner = true
@@ -127,22 +127,16 @@ vertical_scroll_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 30
+theme_override_constants/separation = 28
 
 [node name="Choices" type="GridContainer" parent="Layout/Panel/VBox/ChoicesScroll/ChoicesBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 33
-theme_override_constants/v_separation = 11
+theme_override_constants/h_separation = 31
+theme_override_constants/v_separation = 10
 
 [node name="History" type="VBoxContainer" parent="Layout/Panel/VBox/ChoicesScroll/ChoicesBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 15
-
-[node name="Pinned" type="VBoxContainer" parent="Layout/Panel/VBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 14

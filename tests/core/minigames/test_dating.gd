@@ -77,7 +77,8 @@ func test_charisma_reveals_tell_and_meter() -> void:
 	for r: Dictionary in rounds:
 		var styles := (r["lines"] as Array).map(func(l: Dictionary) -> String: return l["style"])
 		assert_eq(styles.size(), Dating.LINES_PER_ROUND)
-		assert_eq(styles.size(), {styles[0]: 1, styles[1]: 1, styles[2]: 1}.size(), "distinct")
+		for style: String in styles:
+			assert_eq(styles.count(style), 1, "distinct")
 		var prompt: Dictionary = dating.prompts.filter(func(p: Dictionary) -> bool:
 			return p["text"] == r["prompt"])[0]
 		for line: Dictionary in r["lines"]:
@@ -119,6 +120,17 @@ func test_played_date_success_and_failure() -> void:
 	if Dating.interest_after(data, best) >= Dating.SUCCESS:
 		Minigames.finish(state, careers, "minigame:date:male", data, {"picks": best})
 		assert_eq(state.living(["partner"])[0].person, person)
+
+
+func test_leaving_a_date_early_ends_it_alone() -> void:
+	state.player.set_attr("charisma", 100)
+	state.player.set_stat("happiness", 50)
+	var data := Minigames.setup(state, "minigame:date:male", people)
+	data["interest"] = 100
+	var text := Minigames.finish(state, Careers.new(), "minigame:date:male", data, {"cancel": true})
+	assert_string_contains(text, (data["person"] as LifeCharacter).first_name)
+	assert_true(state.living(["partner"]).is_empty())
+	assert_lt(state.player.get_stat("happiness"), 50)
 
 
 func test_date_options_offer_the_chat() -> void:

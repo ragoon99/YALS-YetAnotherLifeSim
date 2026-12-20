@@ -11,7 +11,9 @@ const JOB_ACTIONS: Array[String] = ["work_hard", "quit", "retire"]
 const FIND_JOB := "find_job"
 ## Actions shown in red: they end something.
 const ENDINGS: Array[String] = ["quit", "drop_out"]
-const ICON := 28
+const ICON := 24
+const ICON_SLOT := 28
+const ACTION_HEIGHT := 48
 
 @onready var _icon: TextureRect = %Icon
 @onready var _kicker: Label = %Kicker
@@ -104,9 +106,10 @@ func _row(action: Dictionary) -> Button:
 	var id := String(action["id"])
 	var button := Button.new()
 	button.accessibility_name = action["label"]  # the visible name is a child label
-	var parts := UiKit.list_row(button, Icons.art_rect(Icons.WORK.get(id, Icons.ART_FALLBACK),
-			ICON), action["label"], "", Icons.line_rect("chevron", 16, Palette.accent_text))
-	if id in ENDINGS:
-		(parts["title"] as Label).theme_type_variation = &"RowTitleDanger"
+	var parts := UiKit.list_row(button, Icons.art_slot(Icons.WORK.get(id, Icons.ART_FALLBACK),
+			ICON, ICON_SLOT), action["label"], "",
+			Icons.line_rect("chevron", 16, Palette.accent_text), ACTION_HEIGHT)
+	(parts["title"] as Label).theme_type_variation = &"ChoiceTextDanger" if id in ENDINGS \
+			else &"ChoiceText"
 	button.pressed.connect(work_action_selected.emit.bind(id))
 	return button

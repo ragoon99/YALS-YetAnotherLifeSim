@@ -1,13 +1,13 @@
 class_name OriginPicker
 extends PanelContainer
-## Birth country (and city) choice for the Origins skills. "" means random.
+## Birth country (and city) choice for the Origins skills. Opens on a random country; city ""
+## means any.
 ## A search field filters the countries by name or city; the bottom bar tells about the pick
 ## and offers its cities.
 
 signal start_requested(country_id: String, city_id: String)
 signal back_requested
 
-const SURPRISE := 0  # first row; country rows follow at index + 1
 ## Accented letters folded to ASCII so "sao paulo" finds São Paulo.
 const FOLD := {
 	"á": "a", "à": "a", "â": "a", "ä": "a", "ã": "a", "å": "a", "ā": "a", "ą": "a", "æ": "ae",
@@ -23,7 +23,7 @@ const FOLD := {
 
 var _choices: Array[Dictionary] = []
 var _search_text: Array[String] = []  # folded names and cities, one per choice
-var _selected := SURPRISE
+var _selected := -1  # index into _choices
 var _group := ButtonGroup.new()
 var _allow_city := false
 var _city := 0
@@ -34,7 +34,6 @@ var _next_step := false
 @onready var _countries: VBoxContainer = %Countries
 @onready var _search: LineEdit = %Search
 @onready var _clear: Button = %ClearButton
-@onready var _count: Label = %CountLabel
 @onready var _empty: Label = %EmptyLabel
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _blurb: Label = %Blurb
@@ -48,7 +47,6 @@ func _ready() -> void:
 	(%BackButton as Button).pressed.connect(back_requested.emit)
 	(%RandomButton as Button).pressed.connect(_pick_random)
 	UiKit.keep_icon_colors(%RandomButton as Button)
-	(%SearchIcon as CanvasItem).modulate = Palette.muted
 	for key: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color",
 			"icon_hover_pressed_color", "icon_focus_color"]:
 		_clear.add_theme_color_override(key, Palette.muted)
@@ -64,7 +62,6 @@ func setup(choices: Array[Dictionary], allow_city: bool) -> void:
 	_search_text.clear()
 	UiKit.clear(_countries)
 	_rows.clear()
-	_add_row("", TextFormat.line("Surprise me"))
 	for c in choices:
 		var cities: Array[Dictionary] = c["cities"]
 		_add_row(c["id"], c["short"])
@@ -73,27 +70,30 @@ func setup(choices: Array[Dictionary], allow_city: bool) -> void:
 			words.append(city["name"])
 		_search_text.append(_fold("\n".join(words)))
 	_allow_city = allow_city
+	_selected = -1
 	_filter(_search.text)
-	_select(SURPRISE)
+	_pick_random()
 
 
 ## on: a custom life form follows the pick; the start button says Next.
 func set_next_step(on: bool) -> void:
 	_next_step = on
-	_select(_selected)
+	_update_start()
 
 
 func select_country(country_id: String) -> void:
 	for i in _choices.size():
 		if _choices[i]["id"] == country_id:
-			_select(i + 1)
-			_scroll.ensure_control_visible.call_deferred(_countries.get_child(i + 1) as Control)
+			_select(i)
+			_show_selected.call_deferred()
 
 
 ## index: 0 = any city, then the country's cities in order.
 func select_city(index: int) -> void:
 	_city = index
-	(_cities.get_child(index) as Button).set_pressed_no_signal(true)
+	for i in _cities.get_child_count():
+		(_cities.get_child(i) as Button).set_pressed_no_signal(i == index)
+	_update_start()
 
 
 ## Shows only the rows whose country or city names contain the query.
@@ -133,18 +133,11 @@ func _mark(index: int, picked: bool) -> void:
 func _filter(query: String) -> void:
 	var q := _fold(query.strip_edges())
 	_clear.visible = not q.is_empty()
-	(_countries.get_child(SURPRISE) as Control).visible = q.is_empty()
 	var found := 0
 	for i in _choices.size():
 		var shown := q.is_empty() or _search_text[i].contains(q)
-		(_countries.get_child(i + 1) as Control).visible = shown
+		(_countries.get_child(i) as Control).visible = shown
 		found += int(shown)
-	if q.is_empty():
-		_count.text = TextFormat.line("%d countries") % _choices.size()
-	elif found == 1:
-		_count.text = TextFormat.line("1 match")
-	else:
-		_count.text = TextFormat.line("%d matches") % found
 	_empty.visible = found == 0
 	_empty.text = TextFormat.line("No country or city matches “%s”.") % query.strip_edges()
 	_scroll.scroll_vertical = 0
@@ -153,26 +146,36 @@ func _filter(query: String) -> void:
 func _pick_random() -> void:
 	if not _search.text.is_empty():
 		search("")
-	_select(randi_range(1, _choices.size()))
-	_scroll.ensure_control_visible.call_deferred(_countries.get_child(_selected) as Control)
+	_select(randi_range(0, _choices.size() - 1))
+	_show_selected.call_deferred()
+
+
+func _show_selected() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame  # the new list and bottom bar need a layout first
+	_scroll.scroll_vertical = int((_countries.get_child(_selected) as Control).position.y)
 
 
 func _select(index: int) -> void:
-	_mark(_selected, false)
+	if _selected >= 0:
+		_mark(_selected, false)
 	_selected = index
 	_mark(index, true)
-	var cities: Array[Dictionary] = []
-	if index == SURPRISE:
-		_blurb.text = TextFormat.line("The stork decides.")
-		_start.text = TextFormat.line("Be born anywhere")
-	else:
-		var choice: Dictionary = _choices[index - 1]
-		cities = choice["cities"]
-		_blurb.text = choice["blurb"]
-		_start.text = TextFormat.line("Be born in %s") % choice["short"]
+	_blurb.text = _choices[index]["blurb"]
+	_show_cities(_choices[index]["cities"])
+
+
+# "Be born in Moscow, Russia"
+func _update_start() -> void:
 	if _next_step:
 		_start.text = TextFormat.line("Next")
-	_show_cities(cities)
+		return
+	var place := String(_choices[_selected]["short"])
+	if _allow_city and _city > 0:
+		var cities: Array[Dictionary] = _choices[_selected]["cities"]
+		place = "%s, %s" % [cities[_city - 1]["name"], place]
+	_start.text = TextFormat.line("Be born in %s") % place
 
 
 func _show_cities(cities: Array[Dictionary]) -> void:
@@ -188,17 +191,15 @@ func _show_cities(cities: Array[Dictionary]) -> void:
 		chip.text = city_name
 		chip.toggle_mode = true
 		chip.button_group = group
-		chip.custom_minimum_size.y = Palette.px(44)
+		chip.add_theme_font_size_override("font_size", Palette.px(14))
+		chip.custom_minimum_size.y = Palette.px(48)
 		chip.pressed.connect(select_city.bind(_cities.get_child_count()))
 		_cities.add_child(chip)
 	select_city(0)
 
 
 func _on_start() -> void:
-	if _selected == SURPRISE:
-		start_requested.emit("", "")
-		return
-	var choice: Dictionary = _choices[_selected - 1]
+	var choice: Dictionary = _choices[_selected]
 	var city_id := ""
 	var cities: Array[Dictionary] = choice["cities"]
 	if _allow_city and _city > 0:

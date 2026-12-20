@@ -8,7 +8,7 @@ extends RefCounted
 ## Prompt: {"text", "lines": {style: reply}}, one reply per style that answers the prompt.
 
 const ROUNDS := 3
-const LINES_PER_ROUND := 3
+const LINES_PER_ROUND := 4
 const STYLES: Array[String] = ["funny", "bold", "sweet", "clever", "weird"]
 const SHIFT := {"loves": 25, "likes": 10, "neutral": 0, "hates": -20}
 ## Interest needed to become a couple.

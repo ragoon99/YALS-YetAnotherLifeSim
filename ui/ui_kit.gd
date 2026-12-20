@@ -10,11 +10,10 @@ static func clear(container: Node) -> void:
 		child.queue_free()
 
 
-## Uppercase, letter-spaced section title ("ASSETS").
+## Section title ("Assets").
 static func section(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.uppercase = true
 	label.theme_type_variation = &"SectionLabel"
 	return label
 
@@ -74,6 +73,20 @@ static func meter(name: String, value: int, variation: StringName, design_height
 	return cell
 
 
+## A thin bar over "Label ... value" (stats and attributes).
+static func stat(name: String, value: int, variation: StringName) -> VBoxContainer:
+	var cell := vbox(4)
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cell.add_child(bar(value, variation, 5))
+	var row := hbox(8)
+	var title := label(name, &"Caption")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	row.add_child(label(str(value), &"Caption"))
+	cell.add_child(row)
+	return cell
+
+
 ## A card button whose content is laid out by the caller: returns the HBox inside it.
 ## The content ignores the mouse so taps reach the button.
 static func card_button(button: Button, variation: StringName, design_min_height: int,
@@ -82,6 +95,7 @@ static func card_button(button: Button, variation: StringName, design_min_height
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size.y = Palette.px(design_min_height)
 	var margin := MarginContainer.new()
+	margin.name = &"Margin"
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side: String in ["margin_left", "margin_right"]:
@@ -90,6 +104,7 @@ static func card_button(button: Button, variation: StringName, design_min_height
 		margin.add_theme_constant_override(side, Palette.px(pad_y))
 	button.add_child(margin)
 	var content := HBoxContainer.new()
+	content.name = &"Content"
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_theme_constant_override("separation", Palette.px(12))
 	margin.add_child(content)
@@ -99,7 +114,7 @@ static func card_button(button: Button, variation: StringName, design_min_height
 ## An open list row with a rule above it: a lead (icon or portrait), a title over a small
 ## line, and an optional trailing control. Returns {"title", "sub"} labels (sub may be null).
 static func list_row(button: Button, lead: Control, title: String, sub := "",
-		trailing: Control = null, design_height := 50) -> Dictionary:
+		trailing: Control = null, design_height := 58) -> Dictionary:
 	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
 	var content := card_button(button, &"RowButton", design_height, 0, 4)
 	content.add_theme_constant_override("separation", Palette.px(10))
@@ -112,7 +127,8 @@ static func list_row(button: Button, lead: Control, title: String, sub := "",
 	text.add_child(title_label)
 	var sub_label: Label = null
 	if not sub.is_empty():
-		sub_label = label(sub, &"Small", true)
+		sub_label = label(sub, &"Small")
+		sub_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		text.add_child(sub_label)
 	content.add_child(text)
 	if trailing != null:
@@ -213,7 +229,9 @@ static func choice(text: String, hint: Dictionary, lead: Control, variation: Str
 		var look := "Hint" + String(hint["mood"]).capitalize()
 		column.add_child(label(hint["text"], StringName(look), true))
 	content.add_child(column)
-	content.add_child(Icons.line_rect("chevron", 16, Palette.accent_text))
+	var chevron := Icons.line_rect("chevron", 16, Palette.accent_text)
+	chevron.name = &"Chevron"
+	content.add_child(chevron)
 	return button
 
 
