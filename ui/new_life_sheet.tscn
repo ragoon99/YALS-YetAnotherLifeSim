@@ -50,7 +50,7 @@ text = "New life"
 [node name="RandomButton" type="Button" parent="Sheet/Box"]
 unique_name_in_owner = true
 accessibility_name = "Random life"
-custom_minimum_size = Vector2(0, 140)
+custom_minimum_size = Vector2(0, 155)
 layout_mode = 2
 theme_type_variation = &"RowButton"
 
@@ -108,7 +108,7 @@ stretch_mode = 5
 [node name="CustomButton" type="Button" parent="Sheet/Box"]
 unique_name_in_owner = true
 accessibility_name = "Custom life"
-custom_minimum_size = Vector2(0, 140)
+custom_minimum_size = Vector2(0, 155)
 layout_mode = 2
 theme_type_variation = &"RowButton"
 
@@ -167,5 +167,4 @@ stretch_mode = 5
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 89)
 layout_mode = 2
-theme_type_variation = &"IconButton"
 text = "Cancel"

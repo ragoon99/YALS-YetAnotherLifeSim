@@ -23,7 +23,7 @@ theme_override_constants/margin_bottom = 22
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 0
 
 [node name="Room" type="Control" parent="Margin/VBox"]
 unique_name_in_owner = true

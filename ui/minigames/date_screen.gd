@@ -2,14 +2,14 @@ class_name DateScreen
 extends PanelContainer
 ## Plays a date chat from Minigames.setup(): their line, my pick and their reaction build up
 ## a chat; pick one reply per round. The interest meter only shows with enough Charisma.
-## Emits finished({"picks": [int]}).
+## Emits finished({"picks": [int]}), or finished({"cancel": true}) when I leave early.
 
 signal finished(result: Dictionary)
 
 const PORTRAIT := 40
 const REPLY_MIN_HEIGHT := 48
-## Bubbles stop at 78% of the chat width, like the design.
-const BUBBLE_WIDTH := 0.78
+## Bubbles stop at this share of the chat width.
+const BUBBLE_WIDTH := 0.8
 
 var _rounds: Array = []
 var _picks: Array[int] = []
@@ -32,7 +32,8 @@ var _answered := false
 
 func _ready() -> void:
 	_next.pressed.connect(_on_next)
-	_chat.resized.connect(_scroll_to_end)
+	_chat.resized.connect(_on_chat_resized)
+	(%CloseButton as Button).pressed.connect(finished.emit.bind({"cancel": true}))
 
 
 ## data: from Minigames.setup() with kind "date". Call after adding to the tree.
@@ -57,7 +58,6 @@ func setup(data: Dictionary) -> void:
 	_picks.clear()
 	_index = 0
 	UiKit.clear(_chat)
-	_add_note(TextFormat.line("You matched"))
 	_update_meter()
 	_show_round()
 
@@ -89,6 +89,8 @@ func _show_round() -> void:
 		var button := UiKit.choice(String(options[i]["text"]), {}, null, &"ReplyButton",
 				REPLY_MIN_HEIGHT)
 		button.name = "Line%d" % i
+		for label: Label in button.find_children("*", "Label", true, false):
+			label.theme_type_variation = &"Body"
 		button.pressed.connect(pick.bind(i))
 		_lines.add_child(button)
 	_pick_label.visible = true
@@ -97,28 +99,25 @@ func _show_round() -> void:
 
 # Mine: on the right in the accent. Theirs: on the left on white.
 func _add_bubble(text: String, mine: bool) -> Label:
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bubble := UiKit.label(text, &"BubbleMe" if mine else &"BubbleThem", true)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.size_flags_stretch_ratio = (1.0 - BUBBLE_WIDTH) / BUBBLE_WIDTH
-	bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if mine:
-		row.add_child(spacer)
-		row.add_child(bubble)
-		bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	else:
-		row.add_child(bubble)
-		row.add_child(spacer)
-	_chat.add_child(row)
+	bubble.size_flags_horizontal = Control.SIZE_SHRINK_END if mine else Control.SIZE_SHRINK_BEGIN
+	_chat.add_child(bubble)
+	_fit_bubble(bubble)
 	return bubble
 
 
-func _add_note(text: String) -> void:
-	var note := UiKit.label(text, &"ChatNote")
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_chat.add_child(note)
+# As wide as its text, up to BUBBLE_WIDTH of the chat; longer text wraps.
+func _fit_bubble(bubble: Label) -> void:
+	var text := bubble.get_theme_font("font").get_string_size(bubble.text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, bubble.get_theme_font_size("font_size")).x
+	var wanted := ceilf(text) + 1.0 + bubble.get_theme_stylebox("normal").get_minimum_size().x
+	bubble.custom_minimum_size.x = minf(wanted, floorf(_chat.size.x * BUBBLE_WIDTH))
+
+
+func _on_chat_resized() -> void:
+	for bubble: Label in _chat.get_children():
+		_fit_bubble(bubble)
+	_scroll_to_end()
 
 
 # Keeps %Reaction pointing at the newest reaction bubble.
@@ -126,6 +125,7 @@ func _set_reaction(label: Label) -> void:
 	var old := get_node_or_null("%Reaction")
 	if old != null:
 		old.unique_name_in_owner = false
+		old.name = "PastReaction"
 	label.name = "Reaction"
 	label.owner = self
 	label.unique_name_in_owner = true

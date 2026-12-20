@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://ui/confirm_panel.gd" id="90_confirm"]
 [ext_resource type="Script" path="res://ui/main_menu.gd" id="1_script"]
 [ext_resource type="Script" path="res://ui/room_scene.gd" id="2_room"]
-[ext_resource type="Texture2D" path="res://assets/icons/gear.svg" id="5_gear"]
+[ext_resource type="Texture2D" path="res://assets/icons/art/gear.svg" id="5_gear"]
 [ext_resource type="Texture2D" path="res://assets/icons/chevron.svg" id="6_chevron"]
 [ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="9_back"]
 
@@ -48,7 +48,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(81, 81)
 layout_mode = 2
 theme_type_variation = &"IconButton"
-theme_override_constants/icon_max_width = 41
+theme_override_constants/icon_max_width = 52
 icon = ExtResource("5_gear")
 icon_alignment = 1
 

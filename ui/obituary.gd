@@ -9,6 +9,7 @@ signal family_tree_requested
 
 ## Design width of the paragraph under the name.
 const DETAILS_WIDTH := 310
+const ROW_HEIGHT := 40
 
 @onready var _name: Label = %Name
 @onready var _sub: Label = %Sub
@@ -64,6 +65,7 @@ func show_summary(summary: Dictionary) -> void:
 	UiKit.clear(_estate_rows)
 	var heirs: Array = summary["heirs"]
 	for heir: Dictionary in heirs:
+		_estate_rows.add_child(HSeparator.new())
 		_estate_rows.add_child(_estate_row(heir))
 	_estate_card.visible = not heirs.is_empty()
 
@@ -97,6 +99,7 @@ func _show_milestones(summary: Dictionary) -> void:
 	_pp_earned.text = TextFormat.line("+%d %s") % [summary.get("pp_earned", 0), short]
 	for m: Dictionary in milestones:
 		var row := HBoxContainer.new()
+		row.custom_minimum_size.y = Palette.px(ROW_HEIGHT)
 		row.add_theme_constant_override("separation", Palette.px(10))
 		var tier := String(m.get("tier", "bronze"))
 		row.add_child(PrestigeScreen.tier_badge(TextFormat.line(String(
@@ -137,6 +140,7 @@ static func _chip(text: String) -> PanelContainer:
 # "Jane Doe (Child) ......... $50,000"; the state has no relation kind.
 static func _estate_row(heir: Dictionary) -> HBoxContainer:
 	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = Palette.px(ROW_HEIGHT)
 	var kind: String = heir["kind"]
 	var who: String = heir["name"] if kind == "state" else TextFormat.line("%s (%s)") % [
 		heir["name"], TextFormat.line(kind.capitalize())]

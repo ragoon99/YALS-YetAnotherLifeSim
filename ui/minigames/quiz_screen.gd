@@ -29,6 +29,7 @@ var _answered := false
 
 
 func _ready() -> void:
+	UiKit.lead_icon(_hint, Icons.art("spark"), 22, false)
 	_hint.pressed.connect(use_hint)
 	_next.pressed.connect(_on_next)
 

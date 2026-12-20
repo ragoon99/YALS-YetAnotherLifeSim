@@ -8,6 +8,8 @@ const TILE_SCALE := 4.0
 const DIR := "res://assets/paper/%s.svg"
 const MARGIN_RULE := Color("#F0D2CB")
 const MARGIN_X := 10.5
+## Design px: the rounded top corners of a bottom sheet, kept clear of the pattern.
+const SHEET_RADIUS := 22
 
 # Kept here: a draw command doesn't hold on to its texture, and a freed one paints white.
 static var _tiles: Dictionary = {}
@@ -53,15 +55,37 @@ static func _edges() -> Texture2D:
 	return _vignette
 
 
+
+## Draws the paper's pattern on a bottom sheet's panel, down to the display's bottom edge.
+static func cover_sheet(panel: PanelContainer) -> void:
+	panel.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	for child in panel.get_children():
+		(child as CanvasItem).texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	panel.draw.connect(_draw_sheet.bind(panel))
+
+
+static func _draw_sheet(panel: PanelContainer) -> void:
+	var radius := float(Palette.px(SHEET_RADIUS))
+	var bottom := panel.size.y + float(SafeArea.current["bottom"])
+	_draw_pattern(panel, Rect2(radius, 0, panel.size.x - 2.0 * radius, radius))
+	_draw_pattern(panel, Rect2(0, radius, panel.size.x, bottom - radius))
+
+
 ## Paints the current paper into rect on any canvas item with texture repeat enabled.
 static func draw_page(item: CanvasItem, rect: Rect2, fill := true) -> void:
 	if fill:
 		item.draw_rect(rect, Palette.bg)
-	if not _tiles.has(Palette.paper):
-		_tiles[Palette.paper] = load(DIR % Palette.paper)
-	item.draw_texture_rect_region(_tiles[Palette.paper] as Texture2D, rect,
-			Rect2(rect.position, rect.size * TILE_SCALE / Palette.SCALE))
+	_draw_pattern(item, rect)
 	if Palette.paper == "ruled":
 		var x := float(Palette.px(MARGIN_X))
 		item.draw_line(rect.position + Vector2(x, 0), Vector2(rect.position.x + x, rect.end.y),
 				MARGIN_RULE, 2.0)
+
+
+# Lined up with the item's origin, so neighbouring rects join.
+static func _draw_pattern(item: CanvasItem, rect: Rect2) -> void:
+	if not _tiles.has(Palette.paper):
+		_tiles[Palette.paper] = load(DIR % Palette.paper)
+	var scale := TILE_SCALE / Palette.SCALE
+	item.draw_texture_rect_region(_tiles[Palette.paper] as Texture2D, rect,
+			Rect2(rect.position * scale, rect.size * scale))

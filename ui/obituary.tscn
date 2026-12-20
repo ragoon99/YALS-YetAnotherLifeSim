@@ -70,7 +70,7 @@ columns = 3
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
-theme_type_variation = &"Card"
+theme_type_variation = &"ListCard"
 
 [node name="MilestonesVBox" type="VBoxContainer" parent="VBox/Scroll/Body/MilestonesCard"]
 layout_mode = 2
@@ -86,7 +86,13 @@ theme_type_variation = &"SectionLabel"
 text = "Milestones earned"
 uppercase = true
 
-[node name="PpEarned" type="Label" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox/Top"]
+[node name="PpPill" type="PanelContainer" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox/Top"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"GoldPill"
+
+[node name="PpEarned" type="Label" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox/Top/PpPill"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"GoldChip"
@@ -94,7 +100,7 @@ theme_type_variation = &"GoldChip"
 [node name="MilestoneRows" type="VBoxContainer" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 0
 
 [node name="Ribbons" type="HFlowContainer" parent="VBox/Scroll/Body"]
 unique_name_in_owner = true
@@ -106,7 +112,7 @@ theme_override_constants/v_separation = 11
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
-theme_type_variation = &"Card"
+theme_type_variation = &"ListCard"
 
 [node name="EstateVBox" type="VBoxContainer" parent="VBox/Scroll/Body/EstateCard"]
 layout_mode = 2
@@ -121,7 +127,7 @@ uppercase = true
 [node name="EstateRows" type="VBoxContainer" parent="VBox/Scroll/Body/EstateCard/EstateVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 0
 
 [node name="Bottom" type="VBoxContainer" parent="VBox"]
 layout_mode = 2

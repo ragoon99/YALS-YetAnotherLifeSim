@@ -50,8 +50,7 @@ const ROLL_SECONDS := 0.45
 # The Age Up arrow hops when the year is done: [share of the loop, design px, ...].
 const NUDGE_SECONDS := 3.6
 const NUDGE: Array[float] = [0, 0, 0.12, -4, 0.22, 1, 0.3, 0]
-const TAB_ICON := 20
-const TAB_ICON_OPEN := 25
+const TAB_ICON := 25
 const TAB_FADE := 0.72
 # By page index; the first is the book button.
 const TAB_ICONS: Array[String] = ["book", "people", "work", "assets", "act"]
@@ -78,7 +77,7 @@ var _slots := ""  # "Spring · 2 of 3 slots left" in time-slot mode
 var _player: LifeCharacter
 var _state: GameState
 var _place := ""  # "City, Country", or "" without country data
-var _status := ""  # "In prison (3 years left)", "On death row" or ""
+var _status := ""  # "In prison, 3 years left", "On death row" or ""
 var _work_name := "Work"  # the Work tab's name for the player's stage (School, Studies...)
 var _tab_parts: Array[Dictionary] = []  # per tab: {"icon", "label"}; {} for Life
 var _hold_from := -1  # age when the current hold started ageing, or -1
@@ -155,6 +154,8 @@ func _ready() -> void:
 	_card.notice_acknowledged.connect(notice_acknowledged.emit)
 	_card.outcome_pressed.connect(outcome_requested.emit)
 	_card.next_pressed.connect(next_event_requested.emit)
+	_family_link.icon = Icons.art("tree")
+	UiKit.keep_icon_colors(_family_link)
 	_family_link.pressed.connect(family_tree_requested.emit)
 	SafeArea.extend_down(%NavArea as PanelContainer)
 	_modal.choice_selected.connect(choice_made.emit)
@@ -304,7 +305,7 @@ func show_state(state: GameState) -> void:
 			state.countries.city_name(state.country, state.city),
 			state.countries.short_name(state.country),
 		]
-	_status = _legal_status(state.legal)
+	_status = state.legal.status()
 	_slots = Slots.status(state)
 	_update_info()
 	_show_bank(p)
@@ -547,16 +548,6 @@ static func _page_room(page: Control) -> RoomScene:
 	return page.get_node("%Room") as RoomScene
 
 
-static func _legal_status(legal: Legal) -> String:
-	if legal.death_row:
-		return TextFormat.line("On death row")
-	if legal.prison_years == 1:
-		return TextFormat.line("In prison (1 year left)")
-	if legal.prison_years > 0:
-		return TextFormat.line("In prison (%d years left)") % legal.prison_years
-	return ""
-
-
 func _build_log_toggle() -> void:
 	var row := UiKit.hbox(10)
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -632,8 +623,9 @@ func _log_row(entry: Dictionary) -> HBoxContainer:
 			&"LogAgeNow" if now else &"LogAge"))
 	row.add_child(left)
 	var text := UiKit.label(LifeLog.text_of(entry), &"LogTextNow" if now else &"LogText",
-			not _card.needs_answer())
-	if _card.needs_answer():  # one line each, so the event fits
+			true)
+	if _card.needs_answer():  # two lines at most, so the event fits
+		text.max_lines_visible = 2
 		text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text)
@@ -675,7 +667,8 @@ func _build_stat(key: String) -> void:
 	var column := UiKit.vbox(5)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var row := UiKit.hbox(5)
-	var label := UiKit.label(TextFormat.line(key.capitalize()), &"LifeStat")
+	var label := UiKit.label(TextFormat.line("Happy") if key == "happiness"
+			else TextFormat.line(key.capitalize()), &"LifeStat")
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var delta := UiKit.label("", &"StatDelta")
 	delta.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -771,8 +764,7 @@ func _style_tab(index: int, open: bool) -> void:
 	var parts := _tab_parts[index]
 	var icon := parts["icon"] as TabIcon
 	icon.active = open
-	icon.custom_minimum_size = Vector2(Palette.px(TAB_ICON_OPEN),
-			Palette.px(TAB_ICON_OPEN if open else TAB_ICON))
+	icon.custom_minimum_size = Vector2.ONE * Palette.px(TAB_ICON)
 	icon.modulate.a = 1.0 if open else TAB_FADE
 	(parts["label"] as Label).theme_type_variation = &"NavTabActive" if open else &"NavTab"
 

@@ -32,28 +32,39 @@ static var _cache: Dictionary = {}  # look key -> Texture2D
 
 ## {"hair", "style", "coat", "glasses", "face"} for a person at their age. Hair and coat
 ## colours last a lifetime; babies have next to no hair and girls wear pigtails.
-static func look(person: LifeCharacter) -> Dictionary:
+## me: the player, who wears their life stage's colour and ages from midlife on, as in the room.
+static func look(person: LifeCharacter, me := false) -> Dictionary:
 	var pick := absi(("%d%s%s" % [person.id, person.first_name, person.last_name]).hash())
 	var style := LONG_STYLES[pick % LONG_STYLES.size()] if person.gender == "female" else "short"
 	var old := person.age >= GREY_AGE
-	var face := String({"baby": "baby", "child": "child"}.get(Skins.for_age(person.age), "grown"))
+	var stage := Skins.for_age(person.age)
+	var face := String({"baby": "baby", "child": "child"}.get(stage, "grown"))
 	if face == "baby":
 		style = "short"
 	elif face == "child" and person.gender == "female":
 		style = "pigtails"
-	return {
+	var l := {
 		"hair": GREY_HAIR if old else HAIRS[(pick / 3) % HAIRS.size()],
 		"style": style,
 		"coat": COATS[(pick / 31) % COATS.size()],
 		"glasses": old,
 		"face": face,
 	}
+	if not me:
+		return l
+	l["coat"] = String(((Skins.DATA[stage] as Dictionary)["light"] as Dictionary)["accent"])
+	if stage == "midlife" and not old:
+		l["hair"] = "#" + Color(String(l["hair"])).lerp(Color(GREY_HAIR), 0.3).to_html(false)
+	l["glasses"] = stage in ["midlife", "elder"]
+	if face == "grown" and person.gender == "female":
+		l["style"] = "bun" if stage == "elder" else "long"
+	return l
 
 
-## A round portrait, design_size px across. coat: "" for the person's own clothes.
-static func rect(person: LifeCharacter, design_size: int, coat := "") -> TextureRect:
+## A round portrait, design_size px across. me: see look().
+static func rect(person: LifeCharacter, design_size: int, me := false) -> TextureRect:
 	var image := TextureRect.new()
-	image.texture = texture(person, coat)
+	image.texture = texture(person, me)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -64,10 +75,8 @@ static func rect(person: LifeCharacter, design_size: int, coat := "") -> Texture
 	return image
 
 
-static func texture(person: LifeCharacter, coat := "") -> Texture2D:
-	var l := look(person)
-	if not coat.is_empty():
-		l["coat"] = coat
+static func texture(person: LifeCharacter, me := false) -> Texture2D:
+	var l := look(person, me)
 	var key := "%s|%s|%s|%s|%s" % [l["hair"], l["style"], l["coat"], l["face"] + str(l["glasses"]),
 			person.alive]
 	if not _cache.has(key):

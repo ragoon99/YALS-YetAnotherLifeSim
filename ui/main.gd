@@ -11,6 +11,9 @@ enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBI
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
 # Loaded when first opened, so the menu shows sooner.
+## How worn the paper is outside a life, like an adult's page, and on the obituary.
+const MENU_WEAR := 0.32
+const OBITUARY_WEAR := 0.77
 const OBITUARY := "res://ui/obituary.tscn"
 const PRESTIGE := "res://ui/prestige_screen.tscn"
 const ORIGIN_PICKER := "res://ui/origin_picker.tscn"
@@ -259,19 +262,14 @@ func _show_custom_life(country_id: String, city_id: String) -> void:
 	# Without a chosen place the stork picks now (still unseen), so rolled names fit it.
 	var stork: Array = GameManager.stork_place() if country_id.is_empty() else []
 	var name_country: String = String(stork[0]) if not stork.is_empty() else country_id
-	# With gender left on Random, a rolled first name keeps the gender it was rolled for.
-	var rolled := {}
 	form.name_roll_requested.connect(func(gender: String) -> void:
-		rolled.assign(GameManager.random_name(name_country, gender))  # in place: lambdas copy locals
+		var rolled := GameManager.random_name(name_country, gender)
 		form.fill_name(String(rolled["first"]), String(rolled["last"])))
 	form.start_requested.connect(func(options: Dictionary) -> void:
 		options["country"] = country_id
 		options["city"] = city_id
 		if not stork.is_empty():
 			options["stork_place"] = stork
-		if String(options.get("gender", "")).is_empty() and not rolled.is_empty() \
-				and String(options.get("first_name", "")) == String(rolled["first"]):
-			options["gender"] = rolled["gender"]
 		_begin_life(options))
 	if can_choose:
 		form.back_requested.connect(_show_origin_picker.bind(true, country_id))
@@ -999,6 +997,7 @@ func _who_line(state: GameState, title: String) -> String:
 
 func _show_obituary() -> void:
 	_apply_skin("elder")
+	_paper.wear = OBITUARY_WEAR
 	var obituary := _swap(load(OBITUARY) as PackedScene) as Obituary
 	obituary.show_summary(GameManager.summary())
 	obituary.show_successors(GameManager.successors())
@@ -1173,7 +1172,7 @@ func _on_system_theme_changed() -> void:
 # everything else comes from the theme.
 func _apply_skin(skin: String) -> void:
 	var dark := Settings.is_dark()
-	_paper.wear = 0.0
+	_paper.wear = MENU_WEAR
 	if Palette.skin == skin and Palette.dark == dark and get_tree().root.theme != null:
 		return
 	Palette.use(dark, skin)

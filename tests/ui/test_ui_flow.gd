@@ -195,7 +195,7 @@ func test_hobbies_sheet_practices_and_shows_the_outcome() -> void:
 	var modal := _modal(life)
 	assert_true(modal.visible)
 	var tiles := modal.find_children("*", "Button", true, false).filter(
-			func(b: Node) -> bool: return (b as Button).accessibility_name.begins_with("Guitar"))
+			func(b: Node) -> bool: return (b as Button).accessibility_name.begins_with("Learn the guitar"))
 	assert_eq(tiles.size(), 1, "guitar is offered as a new hobby")
 	(tiles[0] as Button).pressed.emit()
 	assert_true(state.leisure.hobbies.has("guitar"))
@@ -311,7 +311,7 @@ func test_hidden_tabs_fill_when_opened_and_stay_current() -> void:
 	assert_string_contains(_texts(list), "Yan", "the open page is")
 
 
-func test_people_page_folds_sections_and_sorts_memory() -> void:
+func test_people_page_sorts_memory() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	var state := GameManager.session.state
@@ -327,19 +327,11 @@ func test_people_page_folds_sections_and_sorts_memory() -> void:
 	life.show_tab(1, false)
 	var page := life.get_node("%PeoplePage") as PeoplePage
 	var memory := _people_section(page, "In memory")
-	assert_eq(memory.size(), 6, "five people and Show 2 more")
+	assert_eq(memory.size(), 7, "everyone shows")
 	assert_string_starts_with(_row_name(memory[0]), "Dead9", "newest death first")
 	assert_string_starts_with(_row_name(memory[4]), "Dead3")
-	assert_eq((memory[5] as Button).text, "Show 2 more")
-	(memory[5] as Button).pressed.emit()
-	memory = _people_section(page, "In memory")
-	assert_eq(memory.size(), 8)
 	assert_string_starts_with(_row_name(memory[6]), "Dead-2", "unknown death last")
-	var family := _section_header(page, "Family")
-	family.pressed.emit()
-	assert_true(_people_section(page, "Family").is_empty(), "folded")
-	_section_header(page, "Family").pressed.emit()
-	assert_false(_people_section(page, "Family").is_empty(), "open again")
+	assert_false(_people_section(page, "Family").is_empty())
 
 
 func test_person_sheet_pins_last_action_and_history() -> void:
@@ -527,6 +519,51 @@ func test_sheet_scrolls_when_choices_run_past_the_cap() -> void:
 	var scroll := _modal(life).get_node("%ChoicesScroll") as ScrollContainer
 	assert_lt(scroll.custom_minimum_size.y,
 			(_modal(life).get_node("%ChoicesBox") as Control).get_combined_minimum_size().y)
+
+
+func test_person_sheet_shows_every_action() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state: GameState = GameManager.session.state
+	state.player.age = 34
+	life.person_selected.emit(state.living(["mother"] as Array[String])[0].person.id)
+	for i in 6:
+		await get_tree().process_frame
+	var panel := _modal(life).get_node("%Panel") as Control
+	var scroll := _modal(life).get_node("%ChoicesScroll") as ScrollContainer
+	var needed := (_modal(life).get_node("%ChoicesBox") as Control).get_combined_minimum_size().y
+	var limit := life.get_viewport_rect().size.y * EventModal.PERSON_MAX_SHARE
+	assert_true(scroll.size.y >= needed - 1.0 or panel.size.y >= limit - 2.0,
+			"list %d of %d, sheet %d of %d" % [scroll.size.y, needed, panel.size.y, limit])
+
+
+func test_activity_groups_keep_the_design_order() -> void:
+	var page := (load("res://ui/activities_page.tscn") as PackedScene).instantiate() as ActivitiesPage
+	add_child_autofree(page)
+	page.show_activities([{"id": "pets", "label": "Pets"}, {"id": "crime", "label": "Crime"},
+			{"id": "meet", "label": "Meet"}, {"id": "doctor", "label": "Doctor"}] as Array[Dictionary])
+	var titles: Array[String] = []
+	for section in page.get_node("%List").get_children():
+		titles.append((section.get_child(0) as Label).text)
+	assert_eq(titles, ["Mind & body", "Love", "Crime", "Leisure"] as Array[String])
+
+
+func test_my_portrait_matches_my_stage() -> void:
+	var me := LifeCharacter.new()
+	me.gender = "female"
+	me.age = 38
+	var look := Portrait.look(me, true)
+	assert_true(look["glasses"], "glasses from midlife, as in the room")
+	assert_eq(look["coat"], Skins.DATA["midlife"]["light"]["accent"])
+	assert_ne(look["hair"], Portrait.look(me)["hair"], "greying")
+
+
+func test_every_hobby_has_its_own_icon() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/hobbies.json"))
+	var hobbies: Array = data["hobbies"]
+	for hobby: Dictionary in hobbies:
+		var icon := String(Icons.HOBBIES.get(hobby["id"], ""))
+		assert_true(ResourceLoader.exists(Icons.ART_DIR % icon), String(hobby["id"]))
 
 
 func test_activity_meet_people() -> void:
@@ -729,7 +766,7 @@ func test_escape_grid_plays_to_freedom() -> void:
 	(buttons[1] as Button).pressed.emit()
 	var screen := main.get_child(main.get_child_count() - 1) as EscapeScreen
 	assert_not_null(screen)
-	assert_eq(screen.get_node("%Grid").get_child_count(), EscapeGrid.SIZE * EscapeGrid.SIZE)
+	assert_eq(screen.get_node("%Grid").get_child_count(), EscapeGrid.COLS * EscapeGrid.ROWS)
 	var yard: Dictionary = GameManager.session.current_minigame()
 	var pos: Vector2i = yard["start"]
 	for dir in EscapeGrid.solve(yard):
@@ -737,7 +774,7 @@ func test_escape_grid_plays_to_freedom() -> void:
 			_press(screen, "WaitButton")
 		else:
 			pos += dir
-			var tile := screen.get_node("%Grid").get_child(pos.y * EscapeGrid.SIZE + pos.x)
+			var tile := screen.get_node("%Grid").get_child(pos.y * EscapeGrid.COLS + pos.x)
 			(tile as Button).pressed.emit()
 	assert_true((screen.get_node("%DoneButton") as Button).visible)
 	assert_string_contains((screen.get_node("%Status") as Label).text, "through the gap")
@@ -999,7 +1036,7 @@ func test_origins_picker_sets_birth_place() -> void:
 	_press(_screen(main), "NewLifeButton")
 	var picker := _screen(main) as OriginPicker
 	assert_not_null(picker, "the picker comes first with the Origins skill")
-	assert_false((picker.get_node("%CitySection") as Control).visible, "no country, no city")
+	assert_true((picker.get_node("%CitySection") as Control).visible, "opens on a country")
 	_press(picker, "BackButton")
 	assert_is(_screen(main), MainMenu)
 	_press(_screen(main), "NewLifeButton")
@@ -1019,8 +1056,10 @@ func test_custom_life_starts_with_chosen_name_gender_and_year() -> void:
 	_press(_screen(main), "CustomLifeButton")
 	var form := _screen(main) as CustomLife
 	assert_not_null(form, "no Origins skill: straight to the form")
-	assert_true((form.get_node("%LockIcon") as Control).visible)
-	assert_false((form.get_node("%ChangeButton") as Control).visible)
+	assert_false((form.get_node("%BornHint") as Control).visible)
+	_press(form, "ChangeButton")
+	assert_is(_screen(main), CustomLife, "can't choose a place yet")
+	assert_true((form.get_node("%BornHint") as Control).visible, "says why")
 	assert_string_contains((form.get_node("%Where") as Label).text, "A random name")
 	(form.get_node("%FirstName") as LineEdit).text = " Ada "
 	(form.get_node("%LastName") as LineEdit).text = "Lovelace"
@@ -1063,7 +1102,7 @@ func test_rolled_name_fits_the_storks_country() -> void:
 	var reg := Countries.region(state, state.country)
 	if region_names.has(reg):
 		var firsts: Array = ((region_names[reg] as Dictionary)["first"] as Dictionary)[state.player.gender]
-		assert_has(firsts, first, "gender Random keeps the rolled name's gender")
+		assert_has(firsts, first, "the rolled name fits the picked gender")
 	var region := Countries.region(state, state.country)
 	var names := DataLoader.load_dict("res://data/names.json")
 	var regions: Dictionary = names["regions"]
@@ -1085,7 +1124,6 @@ func test_custom_life_with_origins_picks_place_first() -> void:
 	var form := _screen(main) as CustomLife
 	assert_not_null(form)
 	assert_eq((form.get_node("%BornName") as Label).text, "Stockholm, Sweden")
-	assert_true((form.get_node("%ChangeButton") as Control).visible)
 	_press(form, "ChangeButton")
 	picker = _screen(main) as OriginPicker
 	assert_not_null(picker, "Change goes back to the picker")
@@ -1128,20 +1166,22 @@ func test_origins_picker_search_filters_countries() -> void:
 			if tile.visible:
 				names.append(tile.accessibility_name)
 		return names
-	assert_false((picker.get_node("%CitySection") as Control).visible, "no city for Surprise me")
+	assert_string_starts_with((picker.get_node("%StartButton") as Button).text, "Be born in ",
+			"opens on a country")
 	picker.search("tokyo")
 	assert_eq(shown.call(), ["Japan"] as Array[String])
-	assert_eq((picker.get_node("%CountLabel") as Label).text, "1 match")
 	picker.search("sao paulo")
 	assert_eq(shown.call(), ["Brazil"] as Array[String], "accents fold")
 	picker.search("zzzz")
 	assert_true((picker.get_node("%EmptyLabel") as Control).visible)
 	picker.search("")
 	assert_eq((shown.call() as Array).size(), tiles.get_child_count(), "all tiles back")
-	assert_eq((picker.get_node("%CountLabel") as Label).text, "193 countries")
+	assert_eq(tiles.get_child_count(), 193)
 	picker.select_country("jp")
 	assert_eq((picker.get_node("%Cities").get_child(0) as Button).text, "Any city")
 	assert_eq((picker.get_node("%StartButton") as Button).text, "Be born in Japan")
+	picker.select_city(1)
+	assert_eq((picker.get_node("%StartButton") as Button).text, "Be born in Tokyo, Japan")
 
 
 func test_no_picker_without_origins() -> void:
@@ -1302,27 +1342,18 @@ func _tap_outside(life: LifeScreen) -> void:
 	(_modal(life).find_child("Dim", true, false) as Control).gui_input.emit(release)
 
 
-# Rows (and the Show more button) under a People section header, up to the next header.
+# Rows under a People section header, up to the next header.
 func _people_section(page: PeoplePage, title: String) -> Array[Node]:
 	var out: Array[Node] = []
 	var inside := false
 	for child in page.get_node("%List").get_children():
-		var header := child.get_child_count() > 0 and child.get_child(0) is HBoxContainer \
-				and child is Button
-		if header:
+		if child is Label:
 			if inside:
 				break
-			inside = (child as Button).accessibility_name.begins_with(title + ",")
+			inside = (child as Label).text == title
 		elif inside:
 			out.append(child)
 	return out
-
-
-func _section_header(page: PeoplePage, title: String) -> Button:
-	for child in page.get_node("%List").get_children():
-		if child is Button and (child as Button).accessibility_name.begins_with(title + ","):
-			return child as Button
-	return null
 
 
 func _row_name(row: Node) -> String:

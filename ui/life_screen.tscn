@@ -62,6 +62,8 @@ visible = false
 custom_minimum_size = Vector2(0, 81)
 layout_mode = 2
 theme_type_variation = &"TextButton"
+theme_override_constants/h_separation = 11
+theme_override_constants/icon_max_width = 37
 text = "Family tree"
 
 [node name="StagePill" type="PanelContainer" parent="VBox/Header/Row"]

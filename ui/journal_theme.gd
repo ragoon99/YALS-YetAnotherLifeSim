@@ -193,16 +193,15 @@ static func _lines(t: Theme, f: Dictionary) -> void:
 	# Date chat: their lines on card paper, mine in the accent colour.
 	for spec: Array in [["BubbleThem", Palette.surface, Palette.ink, true],
 			["BubbleMe", Palette.primary, Palette.on_accent, false]]:
-		_label(t, spec[0], f["body"] as Font, 14, spec[2] as Color)
+		_label(t, spec[0], f["body"] as Font, 14.5, spec[2] as Color)
 		t.set_constant("line_spacing", spec[0], Palette.px(2))
-		var box := _box(spec[1] as Color, 14, 12, 9)
+		var box := _box(spec[1] as Color, 16, 13, 9)
 		if spec[3]:
 			_outline(box, Palette.line)
 			box.corner_radius_bottom_left = Palette.px(4)
 		else:
 			box.corner_radius_bottom_right = Palette.px(4)
 		t.set_stylebox("normal", spec[0], box)
-	_label(t, "ChatNote", f["body"] as Font, 12, Palette.muted)
 	_label(t, "Feedback", f["body"] as Font, 14, Palette.ink)
 	t.set_constant("line_spacing", "Feedback", Palette.px(2))
 	t.set_stylebox("normal", "Feedback", _outline(_box(Palette.surface, 12, 14, 12), Palette.line))
@@ -338,8 +337,9 @@ static func _choices(t: Theme, f: Dictionary) -> void:
 		_font_for(t, name, semi, 13.5)
 		for state: String in ["pressed", "hover_pressed"]:
 			var raised := t.get_stylebox(state, name) as StyleBoxFlat
-			raised.shadow_color = Color(0, 0, 0, 0.16)
-			raised.shadow_size = Palette.px(2)
+			raised.shadow_color = Color(0, 0, 0, 0.12)
+			raised.shadow_size = 2
+			raised.shadow_offset = Vector2(0, 2)
 		t.set_stylebox("hover", name, t.get_stylebox("normal", name))
 	for key: String in ["font_pressed_color", "font_hover_pressed_color"]:
 		t.set_color(key, "SegmentButton", Palette.ink)
@@ -351,22 +351,23 @@ static func _choices(t: Theme, f: Dictionary) -> void:
 static func _minigames(t: Theme, f: Dictionary) -> void:
 	var semi := f["semi"] as Font
 	var wall := Palette.muted.lerp(Palette.bg, 0.35)
-	var seen := Palette.danger.lerp(Palette.surface, 0.72)
+	var seen := Color("#F2C9C2") if not Palette.dark \
+			else Palette.danger.lerp(Palette.surface, 0.72)
 	var looks := {
 		# name: [background, text, radius, outline]
 		"Answer": [Palette.surface, Palette.ink, 9, Palette.border],
 		"AnswerRight": [Palette.success_tint, Palette.ink, 9, Palette.positive],
 		"AnswerWrong": [Palette.danger_tint, Palette.ink, 9, Palette.negative],
-		"ReplyButton": [Palette.surface, Palette.ink, 9, Palette.border],
-		"PadButton": [Palette.surface, Palette.ink, 10, Palette.border],
+		"ReplyButton": [Palette.surface_alt, Palette.ink, 9, Palette.border],
+		"PadButton": [Palette.surface, Palette.accent_text, 12, Palette.border],
 		"OptionRow": [Color.TRANSPARENT, Palette.ink, 0, Color.TRANSPARENT],
-		"TileFloor": [Palette.surface, Palette.ink, 5, Color.TRANSPARENT],
-		"TileWall": [wall, Palette.bg, 5, Color.TRANSPARENT],
-		"TileSeen": [seen, Palette.ink, 5, Color.TRANSPARENT],
-		"TilePreview": [Palette.gold_tint, Palette.ink, 5, Color.TRANSPARENT],
-		"TileExit": [Palette.success_tint, Palette.positive, 5, Color.TRANSPARENT],
-		"TileYou": [Palette.primary, Palette.on_accent, 5, Color.TRANSPARENT],
-		"TileGuard": [Color("#9A2F2F"), Color.WHITE, 5, Color.TRANSPARENT],
+		"TileFloor": [Palette.surface, Palette.ink, 6, Color.TRANSPARENT],
+		"TileWall": [wall, Palette.bg, 6, Color.TRANSPARENT],
+		"TileSeen": [seen, Palette.ink, 6, Color.TRANSPARENT],
+		"TilePreview": [Palette.gold_tint, Palette.ink, 6, Color.TRANSPARENT],
+		"TileExit": [Palette.success_tint, Palette.positive, 6, Color.TRANSPARENT],
+		"TileYou": [Palette.primary, Palette.on_accent, 6, Color.TRANSPARENT],
+		"TileGuard": [Color("#9A2F2F"), Color.WHITE, 6, Color.TRANSPARENT],
 	}
 	for name: String in looks:
 		var look: Array = looks[name]
@@ -380,6 +381,10 @@ static func _minigames(t: Theme, f: Dictionary) -> void:
 		t.set_stylebox("disabled", name, t.get_stylebox("normal", name))
 		t.set_color("font_disabled_color", name, fg)
 		_font_for(t, name, f["bold"] as Font if tile else semi, 9.5 if tile else 14.0)
+	for state: String in STATES:
+		var row := t.get_stylebox(state, "OptionRow") as StyleBoxFlat
+		row.border_width_top = 2
+		row.border_color = Palette.line
 	for name: String in ["Answer", "AnswerRight", "AnswerWrong"]:
 		_font_for(t, name, f["medium"] as Font, 15)
 		# Room on the left for the letter badge (see quiz_screen.gd).
@@ -419,9 +424,9 @@ static func _panels(t: Theme) -> void:
 		["ChipNeutral", Palette.neutral_tint, PILL, 10, 4],
 		["ChipRelation", Palette.relation_tint, PILL, 10, 4],
 		["SegmentBar", Palette.button, 12, 3, 3],
-		["GridFrame", Palette.line, 10, 6, 6],
+		["GridFrame", Palette.line, 12, 8, 8],
 		["HeaderBar", clear, 0, 20, 14],
-		["PageHeader", clear, 0, 14, 10],
+		["PageHeader", clear, 0, 20, 10],
 		["LifeHeader", clear, 0, 20, 2],
 		["BottomBar", clear, 0, 20, 12],
 		["FlagClip", Color.WHITE, 4, 0, 0],
@@ -469,6 +474,8 @@ static func _panels(t: Theme) -> void:
 	nav.border_width_top = 2
 	nav.border_color = Palette.line
 	(t.get_stylebox("panel", "HeaderBar") as StyleBoxFlat).content_margin_bottom = Palette.px(10)
+	# The back arrow sits in a wider button: less padding lines it up with the page below.
+	(t.get_stylebox("panel", "PageHeader") as StyleBoxFlat).content_margin_left = Palette.px(9)
 	var sheet := _box(Palette.bg, 0, 20, 10)
 	sheet.content_margin_bottom = Palette.px(22)
 	sheet.corner_radius_top_left = Palette.px(22)
@@ -503,10 +510,11 @@ static func _bars(t: Theme) -> void:
 
 static func _inputs(t: Theme) -> void:
 	for type: String in ["LineEdit", "TextEdit", "SpinBox"]:
-		t.set_stylebox("normal", type, _outline(_box(Palette.surface, 9, 12, 10), Palette.border))
+		t.set_stylebox("normal", type, _outline(_box(Palette.surface, 10, 14, 10), Palette.border))
 		t.set_stylebox("read_only", type,
 				_outline(_box(Palette.surface_alt, 9, 12, 10), Palette.line))
 		t.set_stylebox("focus", type, _focus(9))
+		t.set_font_size("font_size", type, Palette.px(15))
 		t.set_color("font_color", type, Palette.ink)
 		t.set_color("font_placeholder_color", type, Palette.muted)
 		t.set_color("caret_color", type, Palette.accent_text)
@@ -527,15 +535,16 @@ static func _misc(t: Theme) -> void:
 		t.set_stylebox("scroll", type, _box(Color.TRANSPARENT, 3, 2, 2))
 		for key: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
 			t.set_stylebox(key, type, grabber)
-	# Sliders (custom life birth year): a thin track filled up to a ring grabber.
-	var slider := _box(Palette.track, 3, 0, 0)
+	# Sliders (custom life birth year): a thin track filled up to the value, no knob.
+	var slider := _box(Palette.button, 3, 0, 0)
 	slider.content_margin_top = Palette.px(3)
 	slider.content_margin_bottom = Palette.px(3)
 	t.set_stylebox("slider", "HSlider", slider)
 	var filled := _box(Palette.primary, 3, 0, 0)
 	t.set_stylebox("grabber_area", "HSlider", filled)
 	t.set_stylebox("grabber_area_highlight", "HSlider", filled)
-	var grabber_icon := _grabber()
+	var grabber_icon := ImageTexture.create_from_image(
+			Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
 	for key: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
 		t.set_icon(key, "HSlider", grabber_icon)
 	var line := StyleBoxLine.new()
@@ -658,15 +667,6 @@ static func _chevron() -> ImageTexture:
 			+ '<path d="M9 6l6 6-6 6" fill="none" stroke="#%s" stroke-width="2"'
 			+ ' stroke-linecap="round" stroke-linejoin="round"/></svg>')
 			% Palette.accent_text.to_html(false), Palette.px(18) / 24.0)
-	return ImageTexture.create_from_image(image)
-
-
-# The slider's ring.
-static func _grabber() -> ImageTexture:
-	var image := Image.new()
-	image.load_svg_from_string(('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">'
-			+ '<circle cx="24" cy="24" r="17" fill="#%s" stroke="#%s" stroke-width="10"/></svg>')
-			% [Palette.surface.to_html(false), Palette.primary.to_html(false)])
 	return ImageTexture.create_from_image(image)
 
 

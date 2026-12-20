@@ -17,7 +17,6 @@ var _picks: Dictionary = {}
 @onready var _title: Label = %Title
 @onready var _take: Label = %TakeValue
 @onready var _steps: VBoxContainer = %Steps
-@onready var _odds_label: Label = %OddsLabel
 @onready var _odds: Label = %Odds
 @onready var _odds_bar: ProgressBar = %OddsBar
 @onready var _summary: Label = %Summary
@@ -40,7 +39,6 @@ func setup(data: Dictionary) -> void:
 	var steps: Array = data["steps"]
 	for i in steps.size():
 		_steps.add_child(_step_section(i + 1, steps[i]))
-	_odds_label.text = TextFormat.line("%d · Odds") % (steps.size() + 1)
 	_update()
 
 
@@ -52,10 +50,12 @@ func choose(step_id: String, option_id: String) -> void:
 func _step_section(number: int, s: Dictionary) -> VBoxContainer:
 	var section := UiKit.vbox(8)
 	section.add_child(UiKit.section("%d · %s" % [number, s["name"]]))
+	var rows := UiKit.vbox(0)
+	section.add_child(rows)
 	var group := ButtonGroup.new()
 	var options: Array = s["options"]
 	for o: Dictionary in options:
-		section.add_child(_option(s, o, group))
+		rows.add_child(_option(s, o, group))
 	return section
 
 

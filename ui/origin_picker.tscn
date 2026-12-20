@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/origin_picker.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="2_back"]
-[ext_resource type="Texture2D" path="res://assets/icons/search.svg" id="3_search"]
+[ext_resource type="Texture2D" path="res://assets/icons/art/search.svg" id="3_search"]
 [ext_resource type="Texture2D" path="res://assets/icons/close.svg" id="4_close"]
 [ext_resource type="Texture2D" path="res://assets/icons/art/dice.svg" id="5_dice"]
 
@@ -77,7 +77,7 @@ theme_override_constants/separation = 15
 
 [node name="SearchIcon" type="TextureRect" parent="VBox/Top/TopBox/SearchField/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(33, 33)
+custom_minimum_size = Vector2(37, 37)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -118,11 +118,6 @@ size_flags_horizontal = 3
 theme_type_variation = &"SectionLabel"
 text = "Born in"
 uppercase = true
-
-[node name="CountLabel" type="Label" parent="VBox/Top/TopBox/BornRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"Small"
 
 [node name="Scroll" type="ScrollContainer" parent="VBox"]
 unique_name_in_owner = true
@@ -170,6 +165,7 @@ theme_override_constants/separation = 18
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Tagline"
+theme_override_font_sizes/font_size = 28
 autowrap_mode = 3
 
 [node name="CitySection" type="VBoxContainer" parent="VBox/BottomBar/BarBox"]
@@ -194,4 +190,4 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 103)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "Be born anywhere"
+text_overrun_behavior = 3

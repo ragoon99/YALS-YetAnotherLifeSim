@@ -3,23 +3,18 @@ keys,en
 "$400 later, the vet handed me back {pet} and a sock.","$400 later, the vet handed me back {pet} and a sock."
 "$70,000 more at 18 and +10% work XP. You summer. It's a verb now.","$70,000 more at 18 and +10% work XP. You summer. It's a verb now."
 %Reaction,%Reaction
-%d countries,%d countries
 %d entries,%d entries
 %d events need an answer first.,%d events need an answer first.
 %d generation,%d generation
 %d generations,%d generations
 %d hints left,%d hints left
 %d kids,%d kids
-%d left,%d left
-%d matches,%d matches
 "%d more cards arrived, with gifts inside.","%d more cards arrived, with gifts inside."
 %d of %d,%d of %d
 %d of %d milestones earned,%d of %d milestones earned
 %d pets,%d pets
-%d practices left this year,%d practices left this year
 %d years ago,%d years ago
 %d years passed · ages %d–%d,%d years passed · ages %d–%d
-%d · Odds,%d · Odds
 %d%% of my estate is assigned. The rest goes to my family by default.,%d%% of my estate is assigned. The rest goes to my family by default.
 %s (rent),%s (rent)
 %s a year,%s a year
@@ -72,6 +67,7 @@ keys,en
 %s · moving costs %s,%s · moving costs %s
 %s · pay it all off (%s),%s · pay it all off (%s)
 %s · see what happened,%s · see what happened
+%s · skill %d,%s · skill %d
 %s · trains %s,%s · trains %s
 "%s, step by step (play)","%s, step by step (play)"
 %s/yr,%s/yr
@@ -101,7 +97,6 @@ keys,en
 1 event needs an answer first.,1 event needs an answer first.
 1 hint left,1 hint left
 1 kid,1 kid
-1 match,1 match
 1 pet,1 pet
 "1,000 new followers! They're all named things like 'user8273'.","1,000 new followers! They're all named things like 'user8273'."
 "1,000 pieces of ocean. Nine days. No seasickness.","1,000 pieces of ocean. Nine days. No seasickness."
@@ -631,7 +626,6 @@ Baucau,Baucau
 Baucau Municipality,Baucau Municipality
 Bay,Bay
 Be born,Be born
-Be born anywhere,Be born anywhere
 Be born in %s,Be born in %s
 Be born. Make choices. Regret some of them. Pass it all on.,Be born. Make choices. Regret some of them. Pass it all on.
 Be crowned at prom. The crown is plastic. The glory is real.,Be crowned at prom. The crown is plastic. The glory is real.
@@ -940,7 +934,7 @@ Champasak Province,Champasak Province
 Champion,Champion
 Championship game. Last minute. The ball is coming to me.,Championship game. Last minute. The ball is coming to me.
 Chance,Chance
-Change,Change
+Change birth place,Change birth place
 Change it myself,Change it myself
 Change it to a B,Change it to a B
 Change the subject,Change the subject
@@ -1815,6 +1809,7 @@ Hang up,Hang up
 Hang up and call the family,Hang up and call the family
 Hanoi,Hanoi
 Happiness,Happiness
+Happy,Happy
 Harare,Harare
 Harare Province,Harare Province
 Hard,Hard
@@ -2407,6 +2402,7 @@ I left at 6. Everyone stared at me like I'd set the printer on fire.,I left at 6
 I left at five every day. My boss now says my name with a sigh.,I left at five every day. My boss now says my name with a sigh.
 I left it alone. The letters keep coming. They're honestly the best thing on my phone.,I left it alone. The letters keep coming. They're honestly the best thing on my phone.
 I left it blank. The background check did not.,I left it blank. The background check did not.
+I left my date with %s through the kitchen. The chef waved.,I left my date with %s through the kitchen. The chef waved.
 "I left my phone in a taxi. My whole life is in there, including my grocery list and my identity.","I left my phone in a taxi. My whole life is in there, including my grocery list and my identity."
 I left rehab early. The bar across the street was very convenient.,I left rehab early. The bar across the street was very convenient.
 I left the gang. They gave me a going-away beating.,I left the gang. They gave me a going-away beating.
@@ -3120,9 +3116,8 @@ In court,In court
 In memory,In memory
 In memory of,In memory of
 In my version the wolf opens a bakery. {target} called it an improvement.,In my version the wolf opens a bakery. {target} called it an improvement.
-In prison (%d years left),In prison (%d years left)
-In prison (1 year left),In prison (1 year left)
 "In prison, %d years left","In prison, %d years left"
+"In prison, 1 year left","In prison, 1 year left"
 Incheon,Incheon
 Independent State of Papua New Guinea,Independent State of Papua New Guinea
 Independent State of Samoa,Independent State of Samoa
@@ -3448,6 +3443,7 @@ Leave it blank,Leave it blank
 Leave on time,Leave on time
 Leave school for good? Some billionaires did. Most dropouts aren't billionaires.,Leave school for good? Some billionaires did. Most dropouts aren't billionaires.
 Leave the %s,Leave the %s
+Leave the date,Leave the date
 Leave the gang,Leave the gang
 Leave the past in the past,Leave the past in the past
 Leave them be,Leave them be
@@ -4566,7 +4562,6 @@ Rags to Riches,Rags to Riches
 "Rainforest covers almost everything, and the elephants go surfing. Really.","Rainforest covers almost everything, and the elephants go surfing. Really."
 "Rainforest, a waterfall four times taller than Niagara and cricket on Sundays.","Rainforest, a waterfall four times taller than Niagara and cricket on Sundays."
 Rally the troops,Rally the troops
-Random,Random
 Random life,Random life
 Randomize,Randomize
 Ranks: graduate with honors; a graduate degree with honors; all three graduate degrees.,Ranks: graduate with honors; a graduate degree with honors; all three graduate degrees.
@@ -5021,9 +5016,7 @@ Ship to the office,Ship to the office
 Shirak Province,Shirak Province
 Shoplift,Shoplift
 Short Memory,Short Memory
-Show %d more,Show %d more
 Show at a gallery,Show at a gallery
-Show fewer,Show fewer
 Show my parents,Show my parents
 Show my scab,Show my scab
 Show the life log,Show the life log
@@ -5063,7 +5056,6 @@ Six Figures,Six Figures
 "Six weeks of physical therapy and inspirational posters. I'm back, mostly.","Six weeks of physical therapy and inspirational posters. I'm back, mostly."
 "Sixteen again, for symmetry","Sixteen again, for symmetry"
 "Ski in the morning, beach in the afternoon, an argument about whose grandmother cooks best at night.","Ski in the morning, beach in the afternoon, an argument about whose grandmother cooks best at night."
-Skill,Skill
 Skill tree,Skill tree
 Skilled,Skilled
 Skip ahead,Skip ahead
@@ -5324,7 +5316,6 @@ Support him,Support him
 Surabaya,Surabaya
 Surgery,Surgery
 Suriname,Suriname
-Surprise me,Surprise me
 Surprise! A pop quiz. The teacher looked way too happy about it.,Surprise! A pop quiz. The teacher looked way too happy about it.
 Survivor,Survivor
 Suva,Suva
@@ -5782,7 +5773,6 @@ The state,The state
 The sticky note is on my monitor. Security through optimism.,The sticky note is on my monitor. Security through optimism.
 The store clerk insists I need a five-year extended warranty on my new spatula.,The store clerk insists I need a five-year extended warranty on my new spatula.
 The store put the candy at exactly toddler eye level. Someone with an MBA did this.,The store put the candy at exactly toddler eye level. Someone with an MBA did this.
-The stork decides.,The stork decides.
 The stratosphere,The stratosphere
 The sum,The sum
 The sun comes up. So does the alarm.,The sun comes up. So does the alarm.
@@ -6166,6 +6156,7 @@ Volunteer somewhere,Volunteer somewhere
 Västerbotten,Västerbotten
 Västra Götaland,Västra Götaland
 Waffles,Waffles
+Wait,Wait
 Wait a turn,Wait a turn
 Wait and see,Wait and see
 Wait for it to dry,Wait for it to dry
@@ -6418,7 +6409,6 @@ You can rent the entire country for a party. Seriously.,You can rent the entire 
 You chose,You chose
 You got %d out of %d.,You got %d out of %d.
 You let go at,You let go at
-You matched,You matched
 Young Love,Young Love
 "Your bedroom door, apparently","Your bedroom door, apparently"
 Your hobbies,Your hobbies

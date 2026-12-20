@@ -19,12 +19,14 @@ const STAMP_SECONDS := 0.45
 const HIGH_ATTRIBUTE := 70
 # The character sheet scrolls past this share of the screen height.
 const DETAILS_MAX_SHARE := 0.62
-const HOBBIES_MAX_SHARE := 0.74
+const HOBBIES_MAX_SHARE := 0.64
 const LOG_SHARE := 0.68
 # Scrolled to within this (px) of the end, the life log adds older years.
 const LOG_MORE_THRESHOLD := 600
 ## The whole sheet stays under this share of the screen; its choices scroll past it.
 const SHEET_MAX_SHARE := 0.75
+## The same for a person's sheet, which has the longest list.
+const PERSON_MAX_SHARE := 0.78
 ## Design px of choices that always show, however tall the rest of the sheet is.
 const CHOICES_MIN_HEIGHT := 150
 ## Design px: a drag this far starts moving the sheet; past CLOSE_DRAG it closes on release.
@@ -38,6 +40,8 @@ var _tween: Tween
 var _drag_from := Vector2.INF
 var _dragging := false
 var _log: LifeLog  # the life log being shown, or null
+var _max_share := SHEET_MAX_SHARE
+var _fit_queued := false
 
 @onready var _chosen: HBoxContainer = %Chosen
 @onready var _text: Label = %Text
@@ -66,7 +70,11 @@ func _ready() -> void:
 	SafeArea.fill(_dim)
 	SafeArea.extend_down(_panel)
 	_details_scroll.get_v_scroll_bar().value_changed.connect(_on_details_scrolled.unbind(1))
+	Paper.cover_sheet(_panel)
 	get_viewport().size_changed.connect(_queue_fit)
+	# Wrapped text only knows its height once laid out, after the first fit.
+	for part: Control in [_person, _text, _chips, _note, _bond, _pinned, _choices_box]:
+		part.minimum_size_changed.connect(_queue_fit)
 
 
 # Drag down to close: follows a vertical drag that starts on the sheet, unless the drag is
@@ -111,6 +119,7 @@ func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = 
 	_person.hide()
 	_hide_extras()
 	_result = false
+	_max_share = SHEET_MAX_SHARE
 	_clear_choices()
 	_choices.columns = 1
 	for i in labels.size():
@@ -132,6 +141,7 @@ func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = 
 ## "icons": one illustrated icon per action, "danger": [indexes of unkind actions]}.
 func show_person(info: Dictionary, labels: Array[String]) -> void:
 	show_event("", [])
+	_max_share = PERSON_MAX_SHARE
 	_text.hide()
 	var person := info["person"] as LifeCharacter
 	_header(person, info["role"], 56)
@@ -179,7 +189,7 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 func show_character(info: Dictionary) -> void:
 	show_event("", [])
 	_text.hide()
-	_header(info["person"] as LifeCharacter, info["caption"], 60)
+	_header(info["person"] as LifeCharacter, info["caption"], 60, true)
 	UiKit.clear(_details)
 	var facts := UiKit.vbox(0)
 	for fact: Array in info["facts"]:
@@ -221,7 +231,7 @@ func show_hobbies(info: Dictionary, banner: String) -> void:
 	show_event("", [])
 	_text.hide()
 	UiKit.clear(_person)
-	_person.add_child(HobbySheet.header(int(info["left"])))
+	_person.add_child(HobbySheet.header())
 	_person.show()
 	UiKit.clear(_details)
 	_details.add_child(HobbySheet.build(info, banner, option_selected.emit))
@@ -442,10 +452,10 @@ func _closed_by_drag() -> void:
 	outside_pressed.emit()
 
 
-# Portrait, name and a caption under it.
-func _header(person: LifeCharacter, caption: String, design_size: int) -> void:
+# Portrait, name and a caption under it. me: the player, dressed as in their room.
+func _header(person: LifeCharacter, caption: String, design_size: int, me := false) -> void:
 	UiKit.clear(_person)
-	_person.add_child(Portrait.rect(person, design_size))
+	_person.add_child(Portrait.rect(person, design_size, me))
 	var text := UiKit.vbox(2)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -567,18 +577,20 @@ func _life_chips(life: Array, gender: String) -> HFlowContainer:
 
 
 func _queue_fit() -> void:
-	if is_inside_tree():
+	if is_inside_tree() and not _fit_queued:
+		_fit_queued = true
 		_fit_choices.call_deferred()
 
 
-# Caps the sheet at SHEET_MAX_SHARE of the screen: the choices (and the history under them)
+# Caps the sheet at _max_share of the screen: the choices (and the history under them)
 # scroll inside; the header, text and pinned Recent stay put.
 func _fit_choices() -> void:
+	_fit_queued = false
 	if not is_inside_tree():  # freed before the deferred call ran
 		return
 	var needed := _choices_box.get_combined_minimum_size().y
 	var others := _panel.get_combined_minimum_size().y - _choices_scroll.custom_minimum_size.y
-	var room := get_viewport_rect().size.y * SHEET_MAX_SHARE - others
+	var room := get_viewport_rect().size.y * _max_share - others
 	_choices_scroll.custom_minimum_size.y = minf(needed,
 			maxf(room, Palette.px(CHOICES_MIN_HEIGHT)))
 

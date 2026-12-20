@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://ui/custom_life.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="2_back"]
 [ext_resource type="Texture2D" path="res://assets/icons/art/dice.svg" id="3_dice"]
-[ext_resource type="Texture2D" path="res://assets/icons/lock.svg" id="4_lock"]
 [ext_resource type="Texture2D" path="res://assets/icons/minus.svg" id="5_minus"]
 [ext_resource type="Texture2D" path="res://assets/icons/plus.svg" id="6_plus"]
+[ext_resource type="Texture2D" path="res://assets/icons/chevron.svg" id="7_chevron"]
 
 [node name="CustomLife" type="PanelContainer"]
 anchors_preset = 15
@@ -56,17 +56,17 @@ vertical_scroll_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 37
-theme_override_constants/margin_top = 30
+theme_override_constants/margin_top = 7
 theme_override_constants/margin_right = 37
 theme_override_constants/margin_bottom = 30
 
 [node name="Body" type="VBoxContainer" parent="VBox/Scroll/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 37
+theme_override_constants/separation = 33
 
 [node name="BornSection" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 11
 
 [node name="BornLabel" type="Label" parent="VBox/Scroll/Margin/Body/BornSection"]
 layout_mode = 2
@@ -98,32 +98,32 @@ text_overrun_behavior = 3
 
 [node name="BornHint" type="Label" parent="VBox/Scroll/Margin/Body/BornSection/BornCard/Row/BornText"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_type_variation = &"Small"
 text = "Unlock Stork Navigation to choose."
 autowrap_mode = 3
 
-[node name="ChangeButton" type="Button" parent="VBox/Scroll/Margin/Body/BornSection/BornCard/Row"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 81)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"TextButton"
-text = "Change"
-
-[node name="LockIcon" type="TextureRect" parent="VBox/Scroll/Margin/Body/BornSection/BornCard/Row"]
+[node name="ChangeIcon" type="TextureRect" parent="VBox/Scroll/Margin/Body/BornSection/BornCard/Row"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(33, 33)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("4_lock")
+texture = ExtResource("7_chevron")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="ChangeButton" type="Button" parent="VBox/Scroll/Margin/Body/BornSection/BornCard"]
+accessibility_name = "Change birth place"
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Change birth place"
+flat = true
+
 [node name="NameSection" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 11
 
 [node name="NameLabel" type="Label" parent="VBox/Scroll/Margin/Body/NameSection"]
 layout_mode = 2
@@ -167,7 +167,7 @@ icon = ExtResource("3_dice")
 
 [node name="GenderSection" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 11
 
 [node name="GenderLabel" type="Label" parent="VBox/Scroll/Margin/Body/GenderSection"]
 layout_mode = 2
@@ -201,17 +201,9 @@ theme_type_variation = &"FillSegment"
 toggle_mode = true
 text = "Male"
 
-[node name="RandomButton" type="Button" parent="VBox/Scroll/Margin/Body/GenderSection/GenderTrack/Genders"]
-custom_minimum_size = Vector2(0, 81)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"FillSegment"
-toggle_mode = true
-text = "Random"
-
 [node name="YearSection" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 11
 
 [node name="YearLabel" type="Label" parent="VBox/Scroll/Margin/Body/YearSection"]
 layout_mode = 2
@@ -254,8 +246,6 @@ icon_alignment = 1
 
 [node name="SliderMargin" type="MarginContainer" parent="VBox/Scroll/Margin/Body/YearSection"]
 layout_mode = 2
-theme_override_constants/margin_left = 11
-theme_override_constants/margin_right = 11
 
 [node name="YearSlider" type="HSlider" parent="VBox/Scroll/Margin/Body/YearSection/SliderMargin"]
 accessibility_name = "Birth year"

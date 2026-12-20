@@ -99,7 +99,7 @@ static func card_button(button: Button, variation: StringName, design_min_height
 ## An open list row with a rule above it: a lead (icon or portrait), a title over a small
 ## line, and an optional trailing control. Returns {"title", "sub"} labels (sub may be null).
 static func list_row(button: Button, lead: Control, title: String, sub := "",
-		trailing: Control = null, design_height := 50) -> Dictionary:
+		trailing: Control = null, design_height := 58) -> Dictionary:
 	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
 	var content := card_button(button, &"RowButton", design_height, 0, 4)
 	content.add_theme_constant_override("separation", Palette.px(10))
@@ -112,7 +112,8 @@ static func list_row(button: Button, lead: Control, title: String, sub := "",
 	text.add_child(title_label)
 	var sub_label: Label = null
 	if not sub.is_empty():
-		sub_label = label(sub, &"Small", true)
+		sub_label = label(sub, &"Small")
+		sub_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		text.add_child(sub_label)
 	content.add_child(text)
 	if trailing != null:

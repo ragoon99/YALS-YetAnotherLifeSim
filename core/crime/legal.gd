@@ -38,6 +38,17 @@ func in_prison() -> bool:
 	return prison_years > 0 or death_row
 
 
+## "In prison, 3 years left", "On death row" or "" when free.
+func status() -> String:
+	if death_row:
+		return TextFormat.line("On death row")
+	if prison_years == 1:
+		return TextFormat.line("In prison, 1 year left")
+	if prison_years > 0:
+		return TextFormat.line("In prison, %d years left") % prison_years
+	return ""
+
+
 func has_record() -> bool:
 	return not record.is_empty()
 

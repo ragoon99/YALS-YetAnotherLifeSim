@@ -18,8 +18,7 @@ signal reduce_motion_toggled(on: bool)
 ## index: one of the Settings.APPEARANCE_* values.
 signal appearance_changed(index: int)
 
-const DICE_ICON := preload("res://assets/icons/dice.svg")
-const PENCIL_ICON := preload("res://assets/icons/pencil.svg")
+const LEAD_ICON := 22
 ## Design width of the tagline under the title.
 const TAGLINE_WIDTH := 270
 const PORTRAIT := 44
@@ -63,9 +62,10 @@ func _ready() -> void:
 			prestige_requested.emit.bind(PrestigeScreen.TREE))
 	(%MilestonesButton as Button).pressed.connect(
 			prestige_requested.emit.bind(PrestigeScreen.MILESTONES))
-	for link: Array in [[%SkillTreeButton, "star"], [%MilestonesButton, "medal"]]:
+	for link: Array in [[%SkillTreeButton, "skill"], [%MilestonesButton, "medal"]]:
 		(link[0] as Button).icon = Icons.art(link[1])
 		UiKit.keep_icon_colors(link[0] as Button)
+	UiKit.keep_icon_colors(_settings_button)
 	_settings_button.pressed.connect(show_settings)
 	(%SettingsBack as Button).pressed.connect(hide_settings)
 	_pure_life.toggled.connect(pure_life_toggled.emit)
@@ -98,7 +98,7 @@ func set_continue(preview: Dictionary) -> void:
 	_continue.accessibility_name = TextFormat.line("Continue: %s") % full_name
 	if _portrait != null:
 		_portrait.queue_free()
-	_portrait = Portrait.rect(preview["person"] as LifeCharacter, PORTRAIT)
+	_portrait = Portrait.rect(preview["person"] as LifeCharacter, PORTRAIT, true)
 	(%Row as Control).add_child(_portrait)
 	(%Row as Control).move_child(_portrait, 0)
 	var parts := PackedStringArray([
@@ -180,12 +180,12 @@ func _fit_new_life_row() -> void:
 	if not is_inside_tree() or not _cover.visible:
 		return  # replaced before the deferred call ran, or no width behind Settings
 	var buttons: Array[Button] = [_new_life, %CustomLifeButton as Button]
-	var icons: Array[Texture2D] = [DICE_ICON, PENCIL_ICON]
+	var icons: Array[Texture2D] = [Icons.art("dice"), Icons.art("pen")]
 	for i in buttons.size():
-		UiKit.lead_icon(buttons[i], icons[i], 18)
+		UiKit.lead_icon(buttons[i], icons[i], LEAD_ICON, false)
 	if (_new_life.get_parent() as Control).get_combined_minimum_size().x > _cover.size.x:
 		for button in buttons:
-			UiKit.lead_icon(button, null, 18)
+			UiKit.lead_icon(button, null, LEAD_ICON)
 
 
 # The person whose life is saved sits in the room, or a stranger with a cat.

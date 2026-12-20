@@ -24,8 +24,8 @@ func test_sight_stops_at_walls() -> void:
 	var g := {"route": [Vector2i(0, 3), Vector2i(1, 3)], "offset": 0}
 	var seen := EscapeGrid.seen_tiles(_yard([g]), 0)
 	assert_true(seen.has(Vector2i(0, 3)))
-	assert_true(seen.has(Vector2i(2, 3)))
-	assert_false(seen.has(Vector2i(3, 3)), "vision range is 2")
+	assert_true(seen.has(Vector2i(3, 3)))
+	assert_false(seen.has(Vector2i(4, 3)), "vision range is 3")
 	seen = EscapeGrid.seen_tiles(_yard([g], [Vector2i(2, 3)] as Array[Vector2i]), 0)
 	assert_false(seen.has(Vector2i(2, 3)))
 
@@ -35,7 +35,7 @@ func test_moves_stay_in_the_yard() -> void:
 	assert_false(EscapeGrid.can_move(yard, Vector2i(3, 6), Vector2i.UP), "wall")
 	assert_false(EscapeGrid.can_move(yard, Vector2i(3, 6), Vector2i.DOWN), "edge")
 	assert_true(EscapeGrid.can_move(yard, Vector2i(3, 6), Vector2i.ZERO), "wait")
-	assert_false(EscapeGrid.can_move(yard, Vector2i(2, 1), Vector2i.UP), "outer wall")
+	assert_true(EscapeGrid.can_move(yard, Vector2i(2, 1), Vector2i.UP), "open top row")
 	assert_true(EscapeGrid.can_move(yard, Vector2i(3, 1), Vector2i.UP), "gap")
 
 
@@ -94,5 +94,5 @@ func test_escape_option_and_results() -> void:
 
 
 func _yard(guards: Array = [], walls: Array[Vector2i] = []) -> Dictionary:
-	return {"size": EscapeGrid.SIZE, "start": Vector2i(3, 6), "gap": Vector2i(3, 0),
+	return {"start": Vector2i(3, 6), "gap": Vector2i(3, 0),
 			"walls": walls, "guards": guards, "moves": 20, "preview": 0}

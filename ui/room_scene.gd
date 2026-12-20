@@ -499,12 +499,9 @@ func _near_svg() -> String:
 func _me_svg() -> String:
 	var player := _info["player"] as LifeCharacter
 	var stage := _stage()
-	var look := Portrait.look(player)
+	var look := Portrait.look(player, true)
 	var hair := String(look["hair"])
-	if stage == "midlife" and not look["glasses"]:
-		hair = _hex(Color(hair).lerp(Color("#CFC8BD"), 0.3))
-	var shirt := String(((Skins.DATA[stage] as Dictionary)["light"] as Dictionary)["accent"])
-	var svg := '<path d="M112 96c0-20 9-30 24-30s24 10 24 30z" fill="%s"/><rect x="130" y="54" width="12" height="14" rx="5" fill="#D9A27F"/>' % shirt
+	var svg := '<path d="M112 96c0-20 9-30 24-30s24 10 24 30z" fill="%s"/><rect x="130" y="54" width="12" height="14" rx="5" fill="#D9A27F"/>' % look["coat"]
 	if player.gender == "female":
 		match stage:
 			"baby":
@@ -516,7 +513,7 @@ func _me_svg() -> String:
 			_:
 				svg += '<path d="M121 50c0-13 7-20 15-20s15 7 15 20v11c-3 1-5 0-6-2V48h-18v11c-1 2-3 3-6 2z" fill="%s"/>' % hair
 	svg += '<ellipse cx="136" cy="48" rx="10" ry="11" fill="#E2AE8A"/><path d="M126 44c3-7 14-8 20-1-6-1-13-1-20 1z" fill="%s"/>' % hair
-	if stage in ["midlife", "elder"]:
+	if look["glasses"]:
 		svg += '<g fill="none" stroke="#3A2E24" stroke-width="1.3"><circle cx="132" cy="48" r="3.2"/><circle cx="140" cy="48" r="3.2"/></g>'
 	var happy := int(_info["happiness"])
 	var mouth: String = MOUTHS[2 if happy >= 65 else (1 if happy >= 35 else 0)]
