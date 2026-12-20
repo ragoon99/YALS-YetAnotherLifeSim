@@ -1,16 +1,20 @@
 class_name JournalTheme
 extends RefCounted
 ## Builds the app's Theme from the current Palette colours and the fonts in assets/fonts, and
-## keeps one per paper skin. Sizes are the design's CSS px (390 px wide phone) scaled to the
+## keeps one per paper skin. Sizes are the design's CSS px (412 px wide phone) scaled to the
 ## 720 px viewport by Palette.px(). ui/theme.tres is the default skin saved to disk
 ## (tools/build_theme.gd), for the editor and the first frame.
 
-const TITLE_FONT := "res://assets/fonts/Lora.ttf"
-const TITLE_ITALIC_FONT := "res://assets/fonts/LoraItalic.ttf"
-const BODY_FONT := "res://assets/fonts/Inter.ttf"
+const TITLE_FONT := "res://assets/fonts/SourceSerif4.ttf"
+const TITLE_ITALIC_FONT := "res://assets/fonts/SourceSerif4Italic.ttf"
+const BODY_FONT := "res://assets/fonts/SourceSans3.ttf"
+## Has the signs the others lack (★, ☆ and, for Caveat, some currencies).
+const FALLBACK_FONT := "res://assets/fonts/Inter.ttf"
 const HAND_FONT := "res://assets/fonts/Caveat.ttf"
 ## OpenType "wght" axis tag as an int.
 const WGHT := 0x77676874
+## "opsz": Source Serif 4 is drawn finer at large sizes.
+const OPSZ := 0x6F70737A
 const PILL := 999
 const STATES: Array[String] = ["normal", "hover", "pressed", "hover_pressed", "disabled"]
 const FONT_COLORS: Array[String] = ["font_color", "font_hover_color", "font_pressed_color",
@@ -33,14 +37,13 @@ static func build() -> Theme:
 	var t := Theme.new()
 	var f := {
 		"body": _font(BODY_FONT, 400),
-		"medium": _font(BODY_FONT, 500),
 		"semi": _font(BODY_FONT, 600),
-		"bold": _font(BODY_FONT, 700),
-		"over": _font(BODY_FONT, 700, 2),
-		"title": _font(TITLE_FONT, 500),
-		"story": _font(TITLE_FONT, 400),
-		"italic": _font(TITLE_ITALIC_FONT, 400),
-		"news": _font(BODY_FONT, 400, 0, true),
+		"news": _font(BODY_FONT, 400, true),
+		"strong_italic": _font(BODY_FONT, 600, true),
+		"display": _font(TITLE_FONT, 600, false, 22),
+		"title": _font(TITLE_FONT, 600, false, 22),
+		"story": _font(TITLE_FONT, 400, false, 16),
+		"italic": _font(TITLE_ITALIC_FONT, 400, false, 16),
 		"hand": _font(HAND_FONT, 600),
 	}
 	t.default_font = f["body"]
@@ -62,129 +65,130 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 	t.set_color("default_color", "RichTextLabel", Palette.ink)
 	var specs := [
 		# name, font, design px, colour
-		["Display", "title", 56, Palette.accent_text],
+		["Display", "display", 56, Palette.accent_text],
 		["BirthdayNumber", "title", 88, Palette.on_accent],
-		["BigNumber", "title", 32, Palette.ink],
-		["StatValue", "title", 22, Palette.ink],
-		["Title", "title", 26, Palette.ink],
+		["BigNumber", "title", 24, Palette.ink],
+		["StatValue", "title", 20, Palette.ink],
+		["Title", "title", 24, Palette.ink],
 		["Heading", "title", 24, Palette.accent_text],
 		["Subheading", "title", 20, Palette.ink],
-		["CardTitle", "title", 19, Palette.ink],
-		["SmallHeading", "semi", 15, Palette.ink],
-		["Question", "title", 22, Palette.ink],
-		["Money", "bold", 15, Palette.positive],
-		["Gold", "bold", 15, Palette.gold_text],
+		["CardTitle", "title", 20, Palette.ink],
+		["SmallHeading", "semi", 16, Palette.ink],
+		["Question", "story", 17, Palette.ink],
+		["Money", "semi", 16, Palette.positive],
+		["Gold", "semi", 14, Palette.gold_text],
 		["AvatarLabel", "title", 20, Palette.accent_text],
 		["AvatarLabelMale", "title", 20, Palette.tones["male"][1]],
 		["AvatarLabelFemale", "title", 20, Palette.tones["female"][1]],
-		["TileLabel", "bold", 13, Palette.accent_text],
-		["TileLabelMale", "bold", 13, Palette.tones["male"][1]],
-		["TileLabelFemale", "bold", 13, Palette.tones["female"][1]],
+		["TileLabel", "semi", 14, Palette.accent_text],
+		["TileLabelMale", "semi", 14, Palette.tones["male"][1]],
+		["TileLabelFemale", "semi", 14, Palette.tones["female"][1]],
 		["Body", "body", 14, Palette.ink],
-		["SheetText", "body", 15, Palette.ink],
-		["ConfirmText", "body", 15, Palette.muted],
-		["EventText", "story", 18, Palette.ink],
-		["EventTag", "bold", 12, Palette.accent_text],
+		["SheetText", "body", 16, Palette.ink],
+		["HistoryAge", "semi", 16, Palette.muted],
+		["ConfirmText", "body", 16, Palette.muted],
+		["EventText", "story", 16, Palette.ink],
+		["EventTag", "semi", 14, Palette.accent_text],
 		["Tagline", "italic", 16, Palette.muted],
-		["Handwriting", "hand", 19, Palette.ink],
-		["RowTitle", "semi", 14, Palette.ink],
-		["RowTitleDanger", "semi", 14, Palette.negative],
-		["RowTitlePicked", "semi", 14, Palette.accent_text],
-		["Strong", "semi", 14, Palette.ink],
-		["StatLabel", "semi", 13, Palette.ink],
-		["StatLabelMuted", "semi", 12.5, Palette.muted],
-		["Caption", "body", 12.5, Palette.muted],
-		["Small", "body", 12.5, Palette.muted],
-		["Tiny", "body", 11.5, Palette.muted],
-		["NewsText", "news", 13, Palette.muted],
-		["SectionLabel", "over", 11, Palette.accent_text],
-		["CapsMuted", "over", 10.5, Palette.muted],
-		["LinkLabel", "semi", 13, Palette.accent_text],
-		["FieldLabel", "over", 11, Palette.accent_text],
-		["GoldChip", "semi", 12.5, Palette.gold_text],
-		["ChipLabel", "semi", 12, Palette.accent_text],
-		["NavTab", "medium", 12, Palette.muted],
-		["NavTabActive", "semi", 12, Palette.accent_text],
-		["ChipPositiveText", "semi", 12.5, Palette.positive],
-		["ChipNegativeText", "semi", 12.5, Palette.negative],
-		["ChipNeutralText", "semi", 12.5, Palette.neutral_text],
-		["ChipRelationText", "semi", 12.5, Palette.relation_text],
-		["Warning", "semi", 12.5, Palette.warning],
-		["Danger", "semi", 12.5, Palette.negative],
-		["HintGood", "semi", 11.5, Palette.positive],
-		["HintRisky", "semi", 11.5, Palette.warning],
-		["HintBad", "semi", 11.5, Palette.negative],
-		["HintPlain", "semi", 11.5, Palette.muted],
-		["StampText", "over", 11, Palette.stamp],
-		["StampTextGood", "over", 11, Palette.positive],
-		["TierLabel", "bold", 10.5, Palette.gold_text],
-		["ToastText", "semi", 13.5, Palette.bg],
-		["OnAccent", "semi", 12, Palette.on_accent],
-		["OnAccentCaps", "over", 11, Color(Palette.on_accent, 0.85)],
+		["Handwriting", "hand", 20, Palette.ink],
+		["RowTitle", "semi", 16, Palette.ink],
+		["RowTitleDanger", "semi", 16, Palette.negative],
+		["RowTitlePicked", "semi", 16, Palette.accent_text],
+		["Strong", "semi", 16, Palette.ink],
+		["StatLabel", "semi", 14, Palette.ink],
+		["Caption", "body", 14, Palette.muted],
+		["Small", "body", 14, Palette.muted],
+		["Tiny", "body", 12, Palette.muted],
+		["NewsText", "news", 14, Palette.muted],
+		["SectionLabel", "semi", 14, Palette.accent_text],
+		["CapsMuted", "semi", 14, Palette.muted],
+		["LinkLabel", "semi", 14, Palette.accent_text],
+		["FieldLabel", "semi", 14, Palette.accent_text],
+		["GoldChip", "semi", 14, Palette.gold_text],
+		["ChipLabel", "semi", 14, Palette.accent_text],
+		["NavTab", "body", 14, Palette.muted],
+		["NavTabActive", "semi", 14, Palette.accent_text],
+		["ChipPositiveText", "semi", 14, Palette.good_text],
+		["ChipNegativeText", "semi", 14, Palette.loss_text],
+		["ChipNeutralText", "semi", 14, Palette.neutral_text],
+		["ChipRelationText", "semi", 14, Palette.relation_text],
+		["Warning", "semi", 14, Palette.warning],
+		["Danger", "semi", 14, Palette.negative],
+		["HintGood", "body", 14, Palette.positive],
+		["HintRisky", "body", 14, Palette.warning],
+		["HintBad", "body", 14, Palette.stamp],
+		["HintPlain", "body", 14, Palette.muted],
+		["StampText", "semi", 12, Palette.stamp],
+		["StampTextGood", "semi", 12, Palette.positive],
+		["TierLabel", "semi", 14, Palette.gold_text],
+		["ToastText", "semi", 14, Palette.bg],
+		["OnAccent", "body", 14, Palette.on_accent],
+		["OnAccentCaps", "semi", 14, Palette.on_accent],
+		["OnAccentButton", "semi", 16, Palette.on_accent],
+		["OnAccentName", "title", 20, Palette.on_accent],
 		["RecapAge", "title", 100, Palette.on_accent],
-		["RecapStage", "bold", 13, Color("#1F2430")],
+		["RecapStage", "semi", 14, Color("#1F2430")],
 		["PolaroidText", "hand", 16, Color("#1F2430")],
-		["BadgeText", "bold", 11, Color("#2A1E08")],
 		["RoomTagText", "semi", 12, Palette.ink],
-		["ThoughtText", "italic", 13, Palette.ink],
-		["MiniPositiveText", "semi", 11, Palette.positive],
-		["MiniNegativeText", "semi", 11, Palette.negative],
-		["MiniNeutralText", "semi", 11, Palette.neutral_text],
+		["ThoughtText", "italic", 14, Palette.ink],
+		["MiniPositiveText", "semi", 12, Palette.good_text],
+		["MiniNegativeText", "semi", 12, Palette.loss_text],
+		["MiniNeutralText", "semi", 12, Palette.neutral_text],
 		["LifeName", "title", 20, Palette.ink],
 		["LifeAge", "title", 20, Palette.accent_text],
-		["Place", "medium", 12.5, Palette.muted],
-		["PlaceLocked", "medium", 12.5, Palette.negative],
-		["BankCaps", "over", 9.5, Palette.muted],
-		["BankValue", "bold", 16, Palette.positive],
-		["LifeStat", "semi", 13.5, Palette.ink],
-		["StatDelta", "bold", 11.5, Palette.ink],
-		["NeedLabel", "semi", 12, Palette.ink],
-		["LogTitle", "semi", 13.5, Palette.ink],
-		["LogCount", "medium", 13.5, Palette.muted],
-		["LogAge", "semi", 12, Palette.muted],
-		["LogAgeNow", "semi", 12, Palette.warning],
-		["LogText", "body", 14, Palette.ink],
-		["LogTextNow", "semi", 14, Palette.ink],
-		["LogYear", "over", 11, Palette.accent_text],
-		["LogYearTone", "semi", 11, Palette.muted],
-		["CardText", "story", 16.5, Palette.ink],
-		["CardPerson", "semi", 13, Palette.ink],
-		["CardNote", "body", 12, Palette.muted],
-		["CardNoteGood", "semi", 12, Palette.positive],
-		["CardNoteBad", "semi", 12, Palette.negative],
-		["CardNotePlain", "semi", 12, Palette.muted],
-		["ChoiceNumber", "bold", 12.5, Palette.accent_text],
-		["ChoiceText", "medium", 14, Palette.ink],
-		["ChoiceTextDanger", "medium", 14, Palette.negative],
-		["SettingLabel", "semi", 14.5, Palette.ink],
-		["NodeCost", "bold", 12, Palette.muted],
-		["NodeOwnedText", "bold", 12, Palette.positive],
-		["NodeAvailableText", "bold", 12, Palette.accent_text],
-		["HeirName", "bold", 15, Palette.on_accent],
+		["StageName", "story", 16, Palette.muted],
+		["Place", "body", 14, Palette.muted],
+		["BankValue", "semi", 17, Palette.positive],
+		["LifeStat", "body", 14, Palette.muted],
+		["StatDelta", "semi", 14, Palette.ink],
+		["NeedLabel", "body", 14, Palette.muted],
+		["LogAge", "semi", 14, Palette.muted],
+		["LogAgeNow", "semi", 14, Palette.accent_text],
+		["LogText", "story", 16, Palette.muted],
+		["LogTextNow", "story", 16, Palette.ink],
+		["LogYear", "semi", 14, Palette.accent_text],
+		["LogYearTone", "body", 14, Palette.muted],
+		["CardText", "story", 16, Palette.ink],
+		["CardPerson", "semi", 16, Palette.ink],
+		["CardGood", "semi", 16, Palette.positive],
+		["CardBad", "semi", 16, Palette.stamp],
+		["CardCount", "body", 12, Palette.muted],
+		["ChoiceText", "semi", 16, Palette.ink],
+		["ChoiceTextDanger", "semi", 16, Palette.negative],
+		["SettingLabel", "semi", 16, Palette.ink],
+		["NodeCost", "semi", 14, Palette.muted],
+		["NodeOwnedText", "semi", 14, Palette.positive],
+		["NodeAvailableText", "semi", 14, Palette.accent_text],
+		["HeirName", "semi", 16, Palette.on_accent],
 		["ChosenTitle", "title", 24, Palette.ink],
-		["RecapTitle", "title", 21, Palette.ink],
-		["StampSmall", "over", 9.5, Palette.stamp],
+		["RecapTitle", "title", 20, Palette.ink],
+		["StampSmall", "semi", 12, Palette.stamp],
 		["QuietTitle", "title", 17, Palette.ink],
-		["BigStampText", "over", 12, Palette.stamp],
-		["BigStampTextGood", "over", 12, Palette.positive],
+		["BigStampText", "semi", 14, Palette.stamp],
+		["BigStampTextGood", "semi", 14, Palette.positive],
 	]
 	for s: Array in specs:
 		_label(t, s[0], f[s[1]] as Font, s[2], s[3] as Color)
-	for s: Array in [["Body", 2], ["SheetText", 4], ["ConfirmText", 4], ["EventText", 3], ["Tagline", 3],
-			["Caption", 1], ["NewsText", 3], ["Question", 3], ["CardText", 3], ["LogText", 2],
-			["LogTextNow", 2], ["PolaroidText", -4]]:
+	for s: Array in [["Body", 2], ["SheetText", 2], ["ConfirmText", 2], ["Caption", 1],
+			["NewsText", 2], ["PolaroidText", -4]]:
 		t.set_constant("line_spacing", s[0], Palette.px(s[1]))
 
 
-# Life log lines, chat bubbles and other labels with their own box.
+# Life log lines, the chosen answer, chat bubbles and other labels with their own box.
 static func _lines(t: Theme, f: Dictionary) -> void:
+	t.set_type_variation("ChosenLine", "RichTextLabel")
+	t.set_font("normal_font", "ChosenLine", f["body"] as Font)
+	t.set_font("bold_italics_font", "ChosenLine", f["strong_italic"] as Font)
+	for size_name: String in ["normal_font_size", "bold_italics_font_size"]:
+		t.set_font_size(size_name, "ChosenLine", Palette.px(14))
+	t.set_color("default_color", "ChosenLine", Palette.muted)
 	# Year header in the full life log: a rule above it starts the year.
-	_label(t, "AgeLabel", f["over"] as Font, 11.5, Palette.accent_text)
+	_label(t, "AgeLabel", f["semi"] as Font, 14, Palette.accent_text)
 	var year := _box(Color.TRANSPARENT, 0, 0, 0)
 	year.content_margin_top = Palette.px(12)
 	year.content_margin_bottom = Palette.px(3)
 	t.set_stylebox("normal", "AgeLabel", year)
-	_label(t, "LogLine", f["body"] as Font, 14, Palette.ink)
+	_label(t, "LogLine", f["body"] as Font, 16, Palette.ink)
 	t.set_constant("line_spacing", "LogLine", Palette.px(3))
 	var line := _box(Color.TRANSPARENT, 0, 0, 0)
 	line.content_margin_top = Palette.px(3)
@@ -193,7 +197,7 @@ static func _lines(t: Theme, f: Dictionary) -> void:
 	# Date chat: their lines on card paper, mine in the accent colour.
 	for spec: Array in [["BubbleThem", Palette.surface, Palette.ink, true],
 			["BubbleMe", Palette.primary, Palette.on_accent, false]]:
-		_label(t, spec[0], f["body"] as Font, 14.5, spec[2] as Color)
+		_label(t, spec[0], f["body"] as Font, 16, spec[2] as Color)
 		t.set_constant("line_spacing", spec[0], Palette.px(2))
 		var box := _box(spec[1] as Color, 16, 13, 9)
 		if spec[3]:
@@ -202,60 +206,68 @@ static func _lines(t: Theme, f: Dictionary) -> void:
 		else:
 			box.corner_radius_bottom_right = Palette.px(4)
 		t.set_stylebox("normal", spec[0], box)
-	_label(t, "Feedback", f["body"] as Font, 14, Palette.ink)
-	t.set_constant("line_spacing", "Feedback", Palette.px(2))
-	t.set_stylebox("normal", "Feedback", _outline(_box(Palette.surface, 12, 14, 12), Palette.line))
+	t.set_type_variation("CrossedOut", "RichTextLabel")
+	t.set_font("normal_font", "CrossedOut", f["body"] as Font)
+	t.set_font_size("normal_font_size", "CrossedOut", Palette.px(16))
+	t.set_color("default_color", "CrossedOut", Palette.muted)
 
 
 static func _buttons(t: Theme, f: Dictionary) -> void:
 	var semi := f["semi"] as Font
 	for type: String in ["Button", "OptionButton", "MenuButton"]:
-		_button_styles(t, type, Palette.surface_alt, Palette.button, 9, 12, 10, Palette.border)
+		_button_styles(t, type, Palette.surface_alt, Palette.button, 12, 12, 10, Palette.border)
 		_button_colors(t, type, Palette.accent_text)
 		t.set_font("font", type, semi)
-		t.set_font_size("font_size", type, Palette.px(14))
+		t.set_font_size("font_size", type, Palette.px(16))
 	t.set_constant("h_separation", "Button", Palette.px(8))
-	# The one main action of a screen: an accent pill.
-	_button(t, "PrimaryButton", Palette.primary, Palette.primary_pressed, Palette.on_accent, 26)
-	_font_for(t, "PrimaryButton", semi, 15)
-	t.set_stylebox("disabled", "PrimaryButton", _box(Palette.line, 26, 14, 10))
+	# Waiting buttons stay readable: grey with muted text, not faded.
+	t.set_stylebox("disabled", "Button", _outline(_box(Palette.neutral_button, 12, 12, 10),
+			Palette.border))
+	t.set_color("font_disabled_color", "Button", Palette.muted)
+	# The one main action of a screen.
+	_button(t, "PrimaryButton", Palette.primary, Palette.primary_pressed, Palette.on_accent, 12)
+	_font_for(t, "PrimaryButton", semi, 16)
+	t.set_stylebox("disabled", "PrimaryButton", _box(Palette.neutral_button, 12, 14, 10))
 	t.set_color("font_disabled_color", "PrimaryButton", Palette.muted)
-	_button(t, "DangerButton", Palette.surface_alt, Palette.danger_tint, Palette.negative, 9, 12,
+	_button(t, "DangerButton", Palette.surface_alt, Palette.danger_tint, Palette.negative, 12, 12,
 			10, Palette.border)
 	# Small outlined actions beside text.
 	_button(t, "BalanceButton", Palette.gold_tint, Palette.gold_tint, Palette.gold_text, PILL, 12, 5)
-	_font_for(t, "BalanceButton", semi, 13)
+	_font_for(t, "BalanceButton", semi, 14)
 	# Drawn slimmer than the 44 px it can be tapped on.
 	for state: String in STATES:
 		var slim := t.get_stylebox(state, "BalanceButton") as StyleBoxFlat
 		slim.expand_margin_top = -Palette.px(8)
 		slim.expand_margin_bottom = -Palette.px(8)
-	_button(t, "HeirButton", Palette.primary, Palette.primary_pressed, Palette.on_accent, 14, 14, 8)
-	_button(t, "SmallButton", Palette.surface_alt, Palette.button, Palette.accent_text, 9, 12, 6,
+	_button(t, "HeirButton", Palette.primary, Palette.primary_pressed, Palette.on_accent, 12, 14, 8)
+	_button(t, "SmallButton", Palette.surface_alt, Palette.button, Palette.accent_text, 12, 12, 6,
 			Palette.border)
-	_font_for(t, "SmallButton", semi, 13)
-	_button(t, "CardAction", Palette.primary, Palette.primary_pressed, Palette.on_accent, 22, 12, 8)
-	_font_for(t, "CardAction", semi, 14)
-	_button(t, "CompeteButton", Palette.surface_alt, Palette.button, Palette.accent_text, 9, 12, 8,
+	_font_for(t, "SmallButton", semi, 14)
+	_button(t, "CardAction", Palette.button, Palette.button_hover, Palette.accent_text, 12, 12, 8)
+	_font_for(t, "CardAction", semi, 16)
+	_button(t, "CompeteButton", Palette.surface_alt, Palette.button, Palette.accent_text, 12, 12, 8,
 			Palette.border)
 	for action: String in ["CardAction", "CompeteButton"]:
-		var flat := _outline(_box(Color.TRANSPARENT, 9, 12, 8), Palette.line)
+		var flat := _outline(_box(Color.TRANSPARENT, 12, 12, 8), Palette.line)
 		t.set_stylebox("disabled", action, flat)
 		t.set_color("font_disabled_color", action, Palette.muted)
 	# Centre of the tab bar: Age Up on Life, "Life" on the other pages.
-	_button(t, "AgeUpButton", Palette.primary, Palette.primary_pressed, Palette.on_accent, 26, 8, 0)
-	_font_for(t, "AgeUpButton", semi, 16)
-	t.set_constant("h_separation", "AgeUpButton", Palette.px(6))
-	t.set_constant("icon_max_width", "AgeUpButton", Palette.px(20))
+	# Age Up is pale while the event card has the main button, solid (AgeUpReady) otherwise.
+	_button(t, "AgeUpButton", Palette.button, Palette.button_hover, Palette.accent_text, 26, 8, 0)
+	_button(t, "AgeUpReady", Palette.primary, Palette.primary_pressed, Palette.on_accent, 26, 8, 0)
+	for name: String in ["AgeUpButton", "AgeUpReady"]:
+		_font_for(t, name, semi, 17)
+		t.set_constant("h_separation", name, Palette.px(6))
+		t.set_constant("icon_max_width", name, Palette.px(20))
 	# "Life" keeps its book's colours.
-	_button(t, "LifeButton", Palette.primary, Palette.primary_pressed, Palette.on_accent, 26, 8, 0)
-	_font_for(t, "LifeButton", semi, 15)
+	_button(t, "LifeButton", Palette.button, Palette.button_hover, Palette.accent_text, 26, 8, 0)
+	_font_for(t, "LifeButton", semi, 17)
 	t.set_constant("h_separation", "LifeButton", Palette.px(6))
 	t.set_constant("icon_max_width", "LifeButton", Palette.px(22))
 	for key: String in ICON_COLORS:
 		t.set_color(key, "LifeButton", Color.WHITE)
 	_flat_button(t, "TextButton", Palette.accent_text)
-	_font_for(t, "TextButton", semi, 13)
+	_font_for(t, "TextButton", semi, 14)
 	_flat_button(t, "TitleButton", Palette.accent_text)
 	_font_for(t, "TitleButton", f["title"] as Font, 24)
 	t.set_constant("h_separation", "TitleButton", Palette.px(2))
@@ -264,14 +276,14 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 	# Floating "Repeat: …" pill over the Life page.
 	_button(t, "RepeatPill", Palette.surface, Palette.button, Palette.accent_text, PILL, 14, 8,
 			Palette.border)
-	_font_for(t, "RepeatPill", semi, 13)
+	_font_for(t, "RepeatPill", semi, 14)
 
 	var toggle_on := _toggle(Palette.primary, 62)
-	var toggle_off := _toggle(Palette.border, 26)
+	var toggle_off := _toggle(Palette.switch_off, 26)
 	for type: String in ["CheckBox", "CheckButton"]:
 		_button_colors(t, type, Palette.ink)
 		t.set_font("font", type, semi)
-		t.set_font_size("font_size", type, Palette.px(14))
+		t.set_font_size("font_size", type, Palette.px(16))
 		for state: String in STATES:
 			t.set_stylebox(state, type, StyleBoxEmpty.new())
 	for key: String in ["checked", "checked_disabled"]:
@@ -283,24 +295,17 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 # Things picked from a list: event choices, rows, segments, chips.
 static func _choices(t: Theme, f: Dictionary) -> void:
 	var semi := f["semi"] as Font
-	var medium := f["medium"] as Font
-	_button(t, "ChoiceButton", Palette.surface_alt, Palette.button, Palette.ink, 9, 12, 8,
+	_button(t, "ChoiceButton", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 8,
 			Palette.border)
-	_font_for(t, "ChoiceButton", medium, 14)
-	# The answer already given: tap to read what happened again.
-	_button(t, "DoneButton", Color.TRANSPARENT, Palette.button, Palette.ink, 10, 10, 4,
-			Palette.border)
-	# The last action with a person, pinned under the sheet's actions.
-	_button(t, "RecentChoiceButton", Palette.button, Palette.button_hover, Palette.accent_text, 9,
-			12, 8, Palette.border)
-	_font_for(t, "RecentChoiceButton", medium, 14)
-	t.set_constant("icon_max_width", "RecentChoiceButton", Palette.px(16))
+	_font_for(t, "ChoiceButton", semi, 16)
+	# Answers on the event card: plain tiles.
+	_button(t, "AnswerTile", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 4)
 	# Open row with a rule above it: lists are not boxed.
 	# PickRow stays unfilled when picked: a check mark shows it.
 	for spec: Array in [["RowButton", Palette.button], ["CardButton", Palette.button],
 			["PickRow", Color.TRANSPARENT]]:
 		_button(t, spec[0], Color.TRANSPARENT, spec[1] as Color, Palette.ink, 0, 0, 6)
-		_font_for(t, spec[0], semi, 14)
+		_font_for(t, spec[0], semi, 16)
 		for state: String in STATES:
 			var box := t.get_stylebox(state, spec[0]) as StyleBoxFlat
 			box.border_width_top = 2
@@ -309,19 +314,17 @@ static func _choices(t: Theme, f: Dictionary) -> void:
 		t.set_constant("h_separation", spec[0], Palette.px(10))
 		for key: String in ICON_COLORS:
 			t.set_color(key, spec[0], Palette.accent_text)
-	# The menu's Continue card: the one boxed thing there, with a gold top.
-	_button(t, "ContinueCard", Palette.surface, Palette.surface_alt, Palette.ink, 12, 14, 12,
-			Palette.line)
-	for state: String in STATES:
-		_gold_top(t.get_stylebox(state, "ContinueCard") as StyleBoxFlat)
-	_button(t, "SelectCard", Palette.surface_alt, Palette.button, Palette.ink, 9, 12, 8,
+	# The menu's Continue card: the one filled thing there.
+	_button(t, "ContinueCard", Palette.primary, Palette.primary_pressed, Palette.on_accent, 20,
+			18, 14)
+	_button(t, "SelectCard", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 8,
 			Palette.border)
 	for state: String in ["pressed", "hover_pressed"]:
 		_outline(t.get_stylebox(state, "SelectCard") as StyleBoxFlat, Palette.primary, 4)
 	for name: String in ["FieldButton", "FieldButtonOnSurface"]:
 		_flat_button(t, name, Palette.muted)
 		t.set_type_variation(name, "OptionButton")
-		_font_for(t, name, medium, 13.5)
+		_font_for(t, name, semi, 14)
 		t.set_icon("arrow", name, _chevron())
 		t.set_constant("arrow_margin", name, 0)
 		t.set_constant("h_separation", name, Palette.px(8))
@@ -330,11 +333,11 @@ static func _choices(t: Theme, f: Dictionary) -> void:
 			Palette.border)
 	# Filter and tab chips: filled when picked.
 	_button(t, "Chip", Palette.surface, Palette.primary, Palette.ink, PILL, 13, 0, Palette.border)
-	_font_for(t, "Chip", semi, 13)
+	_font_for(t, "Chip", semi, 14)
 	# Segmented choices: the picked segment is a raised card on a tinted track.
 	for name: String in ["SegmentButton", "FillSegment"]:
-		_button(t, name, Color.TRANSPARENT, Palette.surface, Palette.muted, 9, 11, 0)
-		_font_for(t, name, semi, 13.5)
+		_button(t, name, Color.TRANSPARENT, Palette.surface, Palette.muted, 12, 11, 0)
+		_font_for(t, name, semi, 16)
 		for state: String in ["pressed", "hover_pressed"]:
 			var raised := t.get_stylebox(state, name) as StyleBoxFlat
 			raised.shadow_color = Color(0, 0, 0, 0.12)
@@ -355,17 +358,17 @@ static func _minigames(t: Theme, f: Dictionary) -> void:
 			else Palette.danger.lerp(Palette.surface, 0.72)
 	var looks := {
 		# name: [background, text, radius, outline]
-		"Answer": [Palette.surface, Palette.ink, 9, Palette.border],
-		"AnswerRight": [Palette.success_tint, Palette.ink, 9, Palette.positive],
-		"AnswerWrong": [Palette.danger_tint, Palette.ink, 9, Palette.negative],
-		"ReplyButton": [Palette.surface_alt, Palette.ink, 9, Palette.border],
+		"Answer": [Palette.surface_alt, Palette.ink, 12, Color.TRANSPARENT],
+		"AnswerOut": [Color.TRANSPARENT, Palette.muted, 12, Color.TRANSPARENT],
+		"AnswerRight": [Palette.success_tint, Palette.ink, 12, Palette.positive],
+		"AnswerWrong": [Palette.danger_tint, Palette.ink, 12, Palette.negative],
+		"ReplyButton": [Palette.surface_alt, Palette.ink, 12, Palette.border],
 		"PadButton": [Palette.surface, Palette.accent_text, 12, Palette.border],
-		"OptionRow": [Color.TRANSPARENT, Palette.ink, 0, Color.TRANSPARENT],
 		"TileFloor": [Palette.surface, Palette.ink, 6, Color.TRANSPARENT],
 		"TileWall": [wall, Palette.bg, 6, Color.TRANSPARENT],
 		"TileSeen": [seen, Palette.ink, 6, Color.TRANSPARENT],
 		"TilePreview": [Palette.gold_tint, Palette.ink, 6, Color.TRANSPARENT],
-		"TileExit": [Palette.success_tint, Palette.positive, 6, Color.TRANSPARENT],
+		"TileExit": [Palette.success_tint, Palette.positive, 6, Palette.positive],
 		"TileYou": [Palette.primary, Palette.on_accent, 6, Color.TRANSPARENT],
 		"TileGuard": [Color("#9A2F2F"), Color.WHITE, 6, Color.TRANSPARENT],
 	}
@@ -374,30 +377,19 @@ static func _minigames(t: Theme, f: Dictionary) -> void:
 		var bg: Color = look[0]
 		var fg: Color = look[1]
 		var tile := name.begins_with("Tile")
-		var pad_x := 0 if tile or name == "OptionRow" else 12
+		var pad_x := 0 if tile else 12
 		var pad_y := 0 if tile else 8
 		_button(t, name, bg, Palette.button if bg.a == 0.0 else bg.darkened(0.06), fg, look[2],
 				pad_x, pad_y, look[3] as Color)
 		t.set_stylebox("disabled", name, t.get_stylebox("normal", name))
 		t.set_color("font_disabled_color", name, fg)
-		_font_for(t, name, f["bold"] as Font if tile else semi, 9.5 if tile else 14.0)
-	for state: String in STATES:
-		var row := t.get_stylebox(state, "OptionRow") as StyleBoxFlat
-		row.border_width_top = 2
-		row.border_color = Palette.line
-	for name: String in ["Answer", "AnswerRight", "AnswerWrong"]:
-		_font_for(t, name, f["medium"] as Font, 15)
-		# Room on the left for the letter badge (see quiz_screen.gd).
-		for state: String in STATES:
-			var box := (t.get_stylebox(state, name) as StyleBoxFlat).duplicate() as StyleBoxFlat
-			box.content_margin_left = Palette.px(50)
-			t.set_stylebox(state, name, box)
+		_font_for(t, name, semi, 12 if tile else 16)
 
 
 static func _panels(t: Theme) -> void:
 	# Screens are see-through: the paper (ui/paper.gd) lies behind all of them.
 	t.set_stylebox("panel", "Panel", StyleBoxEmpty.new())
-	t.set_stylebox("panel", "PanelContainer", _outline(_box(Palette.surface, 12, 14, 12),
+	t.set_stylebox("panel", "PanelContainer", _outline(_box(Palette.surface, 20, 16, 14),
 			Palette.line))
 	var clear := Color.TRANSPARENT
 	var specs := [
@@ -409,6 +401,7 @@ static func _panels(t: Theme) -> void:
 		["SoftCard", clear, 0, 0, 6],
 		["Pill", Palette.primary_tint, PILL, 10, 4],
 		["GoldPill", Palette.gold_tint, PILL, 10, 4],
+		["PlainPill", Palette.surface, PILL, 10, 4],
 		["Avatar", Palette.primary_tint, PILL, 0, 0],
 		["AvatarMale", Palette.tones["male"][0], PILL, 0, 0],
 		["AvatarFemale", Palette.tones["female"][0], PILL, 0, 0],
@@ -434,28 +427,37 @@ static func _panels(t: Theme) -> void:
 	]
 	for s: Array in specs:
 		_panel(t, s[0], _box(s[1] as Color, s[2], s[3], s[4]))
-	var card := _outline(_box(Palette.surface, 12, 14, 12), Palette.line)
+	var card := _outline(_box(Palette.surface, 20, 16, 14), Palette.line)
 	_panel(t, "Card", card)
-	var confirm := _box(Palette.surface, 18, 20, 20)
+	var confirm := _box(Palette.surface, 20, 20, 20)
 	confirm.shadow_color = Color(0, 0, 0, 0.25)
 	confirm.shadow_size = Palette.px(16)
 	_panel(t, "ConfirmCard", confirm)
-	_panel(t, "FieldCard", _outline(_box(Palette.surface, 10, 14, 4), Palette.border))
-	_panel(t, "FocalCard", _gold_top(card.duplicate() as StyleBoxFlat))
+	_panel(t, "FieldCard", _outline(_box(Palette.surface, 12, 14, 4), Palette.control))
+	_panel(t, "FocalCard", card)
+	# This year's event: a cream question over the answers, lifted off the timeline.
+	var event := _outline(_box(Palette.surface, 20, 0, 0), Palette.border)
+	event.shadow_color = Color(0, 0, 0, 0.18) if Palette.dark else Color(0.09, 0.17, 0.3, 0.08)
+	event.shadow_size = Palette.px(7)
+	event.shadow_offset = Vector2(0, Palette.px(4))
+	event.set_content_margin_all(2)  # the question block must not cover the outline
+	_panel(t, "EventCard", event)
+	var question := _box(Palette.question, 0, 16, 12)
+	question.corner_radius_top_left = Palette.px(19)
+	question.corner_radius_top_right = Palette.px(19)
+	question.border_width_bottom = 2
+	question.border_color = Palette.border
+	_panel(t, "QuestionBlock", question)
 	_panel(t, "Stamp", _outline(_box(clear, 4, 7, 2), Palette.stamp, 3))
 	_panel(t, "StampGood", _outline(_box(clear, 4, 7, 2), Palette.positive, 3))
 	_panel(t, "TierTag", _outline(_box(clear, 4, 6, 2), Palette.gold_text))
 	_panel(t, "RoomFrame", _outline(_box(clear, 14, 0, 0), Palette.line))
-	# Little notes on the room picture: what's waiting (accent) and what happened (card).
-	for spec: Array in [["RoomPill", Palette.primary, PILL], ["RoomTag", Palette.surface, PILL],
-			["RoomThought", Palette.surface, 12]]:
+	# Little notes on the room picture: what happened and what I think.
+	for spec: Array in [["RoomTag", Palette.surface, PILL], ["RoomThought", Palette.surface, 12]]:
 		var note := _box(spec[1] as Color, spec[2], 10, 4)
 		note.shadow_color = Color(0, 0, 0, 0.2)
 		note.shadow_size = Palette.px(2)
 		_panel(t, spec[0], note)
-	# Events left to answer, on the corner of Age Up.
-	var badge := _outline(_box(Palette.gold, PILL, 5, 0), Palette.surface, Palette.px(2))
-	_panel(t, "AgeUpBadge", badge)
 	_panel(t, "MiniPositive", _box(Palette.success_tint, PILL, 6, 1))
 	_panel(t, "MiniNegative", _box(Palette.danger_tint, PILL, 6, 1))
 	_panel(t, "MiniNeutral", _box(Palette.neutral_tint, PILL, 6, 1))
@@ -492,41 +494,41 @@ static func _panels(t: Theme) -> void:
 
 
 static func _bars(t: Theme) -> void:
-	t.set_stylebox("background", "ProgressBar", _box(Palette.track, 3, 0, 0))
-	t.set_stylebox("fill", "ProgressBar", _box(Palette.primary, 3, 0, 0))
+	t.set_stylebox("background", "ProgressBar", _box(Palette.track, 2, 0, 0))
+	t.set_stylebox("fill", "ProgressBar", _box(Palette.primary, 2, 0, 0))
 	t.set_color("font_color", "ProgressBar", Palette.ink)
 	var fills := Palette.stat_colors.duplicate()
 	var tracks := Palette.stat_tracks.duplicate()
-	fills.merge({"high": Palette.health, "mid": Palette.happiness, "low": Palette.danger,
+	fills.merge({"high": Palette.close, "mid": Palette.warm, "low": Palette.distant,
 			"interest": Palette.looks, "chance": Palette.happiness})
 	tracks.merge({"interest": Palette.looks_track, "chance": Palette.happiness_track})
 	for key: String in fills:
 		var name := "StatBar_" + key
 		t.set_type_variation(name, "ProgressBar")
-		t.set_stylebox("fill", name, _box(fills[key] as Color, 3, 0, 0))
+		t.set_stylebox("fill", name, _box(fills[key] as Color, 2, 0, 0))
 		if tracks.has(key):
-			t.set_stylebox("background", name, _box(tracks[key] as Color, 3, 0, 0))
+			t.set_stylebox("background", name, _box(tracks[key] as Color, 2, 0, 0))
 
 
 static func _inputs(t: Theme) -> void:
 	for type: String in ["LineEdit", "TextEdit", "SpinBox"]:
-		t.set_stylebox("normal", type, _outline(_box(Palette.surface, 10, 14, 10), Palette.border))
+		t.set_stylebox("normal", type, _outline(_box(Palette.surface, 12, 14, 10), Palette.control))
 		t.set_stylebox("read_only", type,
-				_outline(_box(Palette.surface_alt, 9, 12, 10), Palette.line))
-		t.set_stylebox("focus", type, _focus(9))
-		t.set_font_size("font_size", type, Palette.px(15))
+				_outline(_box(Palette.surface_alt, 12, 12, 10), Palette.line))
+		t.set_stylebox("focus", type, _focus(12))
+		t.set_font_size("font_size", type, Palette.px(16))
 		t.set_color("font_color", type, Palette.ink)
 		t.set_color("font_placeholder_color", type, Palette.muted)
 		t.set_color("caret_color", type, Palette.accent_text)
 		t.set_color("selection_color", type, Palette.primary_tint)
 	# Search: a pill (SearchField panel) holding an icon, a bare input and a clear button.
-	var search := _outline(_box(Palette.surface, 22, 14, 0), Palette.border)
+	var search := _outline(_box(Palette.surface, 12, 14, 0), Palette.control)
 	search.content_margin_right = Palette.px(4)
 	_panel(t, "SearchField", search)
 	t.set_type_variation("SearchInput", "LineEdit")
 	for state: String in ["normal", "focus", "read_only"]:
 		t.set_stylebox(state, "SearchInput", StyleBoxEmpty.new())
-	t.set_font_size("font_size", "SearchInput", Palette.px(15))
+	t.set_font_size("font_size", "SearchInput", Palette.px(16))
 
 
 static func _misc(t: Theme) -> void:
@@ -535,16 +537,15 @@ static func _misc(t: Theme) -> void:
 		t.set_stylebox("scroll", type, _box(Color.TRANSPARENT, 3, 2, 2))
 		for key: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
 			t.set_stylebox(key, type, grabber)
-	# Sliders (custom life birth year): a thin track filled up to the value, no knob.
-	var slider := _box(Palette.button, 3, 0, 0)
-	slider.content_margin_top = Palette.px(3)
-	slider.content_margin_bottom = Palette.px(3)
+	# Sliders (custom life birth year): a thin track filled up to the round knob.
+	var slider := _box(Palette.control, 2, 0, 0)
+	slider.content_margin_top = Palette.px(2)
+	slider.content_margin_bottom = Palette.px(2)
 	t.set_stylebox("slider", "HSlider", slider)
 	var filled := _box(Palette.primary, 3, 0, 0)
 	t.set_stylebox("grabber_area", "HSlider", filled)
 	t.set_stylebox("grabber_area_highlight", "HSlider", filled)
-	var grabber_icon := ImageTexture.create_from_image(
-			Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
+	var grabber_icon := _knob()
 	for key: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
 		t.set_icon(key, "HSlider", grabber_icon)
 	var line := StyleBoxLine.new()
@@ -553,26 +554,23 @@ static func _misc(t: Theme) -> void:
 	t.set_stylebox("separator", "HSeparator", line)
 	t.set_constant("separation", "HSeparator", 2)
 	for type: String in ["PopupMenu", "PopupPanel", "TooltipPanel"]:
-		t.set_stylebox("panel", type, _outline(_box(Palette.surface, 12, 14, 12), Palette.line))
+		t.set_stylebox("panel", type, _outline(_box(Palette.surface, 20, 16, 14), Palette.line))
 	t.set_color("font_color", "PopupMenu", Palette.ink)
 	t.set_color("font_hover_color", "PopupMenu", Palette.ink)
 	t.set_stylebox("hover", "PopupMenu", _box(Palette.primary_tint, 8, 8, 4))
-	t.set_font_size("font_size", "PopupMenu", Palette.px(15))
-	t.set_constant("v_separation", "PopupMenu", Palette.px(26))  # 44 px rows, easy to tap
+	t.set_font_size("font_size", "PopupMenu", Palette.px(16))
+	t.set_constant("v_separation", "PopupMenu", Palette.px(28))  # 48 px rows, easy to tap
 	t.set_color("font_color", "TooltipLabel", Palette.ink)
 
 
-# slant: a synthetic italic, for Inter (news lines).
-static func _font(path: String, weight: int, spacing := 0, slant := false) -> FontVariation:
+# slant: a synthetic italic (news lines). optical: the size a serif is drawn for, 0 for none.
+static func _font(path: String, weight: int, slant := false, optical := 0) -> FontVariation:
 	var f := FontVariation.new()
 	f.base_font = load(path) as FontFile
-	f.variation_opentype = {WGHT: weight}
-	f.spacing_glyph = spacing
+	f.variation_opentype = {WGHT: weight, OPSZ: optical} if optical > 0 else {WGHT: weight}
 	if slant:
 		f.variation_transform = Transform2D(Vector2(1.0, 0.2), Vector2(0.0, 1.0), Vector2.ZERO)
-	if path != BODY_FONT:
-		# Lora and Caveat lack some currency signs.
-		f.fallbacks = [load(BODY_FONT) as FontFile]
+	f.fallbacks = [load(FALLBACK_FONT) as FontFile]
 	return f
 
 
@@ -593,16 +591,6 @@ static func _outline(box: StyleBoxFlat, color: Color, width := 2) -> StyleBoxFla
 	if color.a > 0.0:
 		box.set_border_width_all(width)
 		box.border_color = color
-	return box
-
-
-# The focal card of a screen: a 3 px gold top edge.
-static func _gold_top(box: StyleBoxFlat) -> StyleBoxFlat:
-	box.set_border_width_all(0)
-	box.border_width_top = Palette.px(3)
-	box.border_color = Palette.gold
-	box.shadow_color = Color(Palette.border, 0.9)
-	box.shadow_size = 2
 	return box
 
 
@@ -646,7 +634,7 @@ static func _flat_button(t: Theme, name: String, color: Color) -> void:
 	var bare := _box(Color.TRANSPARENT, 12, 0, 0)
 	for state: String in STATES:
 		t.set_stylebox(state, name, bare)
-	t.set_stylebox("focus", name, _focus(9))
+	t.set_stylebox("focus", name, _focus(12))
 	_button_colors(t, name, color)
 
 
@@ -657,6 +645,14 @@ static func _toggle(track: Color, knob_x: int) -> ImageTexture:
 			+ '<rect x="2" y="1" width="84" height="50" rx="25" fill="#%s"/>'
 			+ '<circle cx="%d" cy="26" r="20" fill="#FFFFFF"/></svg>')
 			% [track.to_html(false), knob_x])
+	return ImageTexture.create_from_image(image)
+
+
+static func _knob() -> ImageTexture:
+	var image := Image.new()
+	image.load_svg_from_string(('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">'
+			+ '<circle cx="12" cy="12" r="11" fill="#%s"/></svg>') % Palette.primary.to_html(false),
+			Palette.px(24) / 24.0)
 	return ImageTexture.create_from_image(image)
 
 

@@ -35,6 +35,8 @@ func _ready() -> void:
 		var tile := get_theme_stylebox("normal", looks[i]) as StyleBoxFlat
 		var swatch := StyleBoxFlat.new()
 		swatch.bg_color = tile.bg_color
+		swatch.border_color = tile.border_color
+		swatch.set_border_width_all(tile.border_width_top)
 		swatch.set_corner_radius_all(Palette.px(SWATCH_RADIUS))
 		((%Legend as Control).get_child(i).get_child(0) as Panel).add_theme_stylebox_override(
 				"panel", swatch)
@@ -89,7 +91,6 @@ func _draw() -> void:
 func setup(data: Dictionary) -> void:
 	_yard = data
 	_title.text = data.get("title", "")
-	_info.text = data.get("status", "")
 	_status.text = TextFormat.line(
 			"Reach the exit before dawn. Guards see the red tiles. Tap a tile next to me to move.")
 	_moves.clear()
@@ -108,6 +109,12 @@ func setup(data: Dictionary) -> void:
 			_grid.add_child(tile)
 	_draw()
 	_fit_tiles()
+
+
+## The header: how much of the sentence has gone by (see Skins.progress) and what is left.
+func show_sentence(share: float, left: String) -> void:
+	(%StageLine as StageLine).share = share
+	_info.text = left
 
 
 ## Moves one tile (Vector2i.ZERO waits). Illegal moves are ignored.

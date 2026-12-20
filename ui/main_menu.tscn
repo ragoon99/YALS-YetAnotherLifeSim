@@ -27,17 +27,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 28
 
 [node name="TopBar" type="HBoxContainer" parent="Cover/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 alignment = 2
 
 [node name="PrestigeButton" type="Button" parent="Cover/VBox/TopBar"]
 accessibility_name = "Skill tree"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(81, 81)
+custom_minimum_size = Vector2(84, 84)
 layout_mode = 2
 theme_type_variation = &"BalanceButton"
 text = "0 PP"
@@ -45,17 +45,17 @@ text = "0 PP"
 [node name="SettingsButton" type="Button" parent="Cover/VBox/TopBar"]
 accessibility_name = "Settings"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(81, 81)
+custom_minimum_size = Vector2(84, 84)
 layout_mode = 2
 theme_type_variation = &"IconButton"
-theme_override_constants/icon_max_width = 52
+theme_override_constants/icon_max_width = 49
 icon = ExtResource("5_gear")
 icon_alignment = 1
 
 [node name="Hero" type="VBoxContainer" parent="Cover/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Cover/VBox/Hero"]
 layout_mode = 2
@@ -68,7 +68,6 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_type_variation = &"CapsMuted"
 text = "Yet Another Life Sim"
-uppercase = true
 horizontal_alignment = 1
 
 [node name="Tagline" type="Label" parent="Cover/VBox/Hero"]
@@ -87,7 +86,7 @@ script = ExtResource("2_room")
 
 [node name="ContinueButton" type="Button" parent="Cover/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 140)
+custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
 mouse_filter = 1
 theme_type_variation = &"ContinueCard"
@@ -100,14 +99,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 26
-theme_override_constants/margin_right = 26
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_right = 24
 
 [node name="Row" type="HBoxContainer" parent="Cover/VBox/ContinueButton/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 21
 
 [node name="Text" type="VBoxContainer" parent="Cover/VBox/ContinueButton/Margin/Row"]
 layout_mode = 2
@@ -118,25 +117,24 @@ theme_override_constants/separation = 2
 
 [node name="ContinueKicker" type="Label" parent="Cover/VBox/ContinueButton/Margin/Row/Text"]
 layout_mode = 2
-theme_type_variation = &"SectionLabel"
+theme_type_variation = &"OnAccentCaps"
 text = "Continue"
-uppercase = true
 
 [node name="ContinueName" type="Label" parent="Cover/VBox/ContinueButton/Margin/Row/Text"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"LifeName"
+theme_type_variation = &"OnAccentName"
 text_overrun_behavior = 3
 
 [node name="ContinueSub" type="Label" parent="Cover/VBox/ContinueButton/Margin/Row/Text"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Small"
+theme_type_variation = &"OnAccent"
 text_overrun_behavior = 3
 
 [node name="Chevron" type="TextureRect" parent="Cover/VBox/ContinueButton/Margin/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(37, 37)
+custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -146,23 +144,23 @@ stretch_mode = 5
 
 [node name="NewLifeRow" type="HBoxContainer" parent="Cover/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 
 [node name="NewLifeButton" type="Button" parent="Cover/VBox/NewLifeRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PrimaryButton"
-theme_override_constants/icon_max_width = 33
+theme_override_constants/icon_max_width = 31
 text = "Random life"
 
 [node name="CustomLifeButton" type="Button" parent="Cover/VBox/NewLifeRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/icon_max_width = 33
+theme_override_constants/icon_max_width = 31
 text = "Custom life"
 
 [node name="Space" type="Control" parent="Cover/VBox"]
@@ -172,26 +170,26 @@ mouse_filter = 2
 
 [node name="Links" type="HBoxContainer" parent="Cover/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 
 [node name="SkillTreeButton" type="Button" parent="Cover/VBox/Links"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 118)
+custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TextButton"
-theme_override_constants/icon_max_width = 48
+theme_override_constants/icon_max_width = 45
 text = "Skill tree"
 icon_alignment = 1
 vertical_icon_alignment = 0
 
 [node name="MilestonesButton" type="Button" parent="Cover/VBox/Links"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 118)
+custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TextButton"
-theme_override_constants/icon_max_width = 48
+theme_override_constants/icon_max_width = 45
 text = "Milestones"
 icon_alignment = 1
 vertical_icon_alignment = 0
@@ -203,7 +201,7 @@ layout_mode = 2
 
 [node name="SettingsVBox" type="VBoxContainer" parent="Settings"]
 layout_mode = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 21
 
 [node name="Header" type="HBoxContainer" parent="Settings/SettingsVBox"]
 layout_mode = 2
@@ -211,10 +209,11 @@ layout_mode = 2
 [node name="SettingsBack" type="Button" parent="Settings/SettingsVBox/Header"]
 accessibility_name = "Back"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(81, 81)
+custom_minimum_size = Vector2(84, 84)
 layout_mode = 2
 theme_type_variation = &"TitleButton"
-theme_override_constants/icon_max_width = 41
+theme_override_constants/h_separation = 21
+theme_override_constants/icon_max_width = 38
 text = "Settings"
 icon = ExtResource("9_back")
 
@@ -228,17 +227,16 @@ vertical_scroll_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 28
 
 [node name="AppearanceBox" type="VBoxContainer" parent="Settings/SettingsVBox/Scroll/List"]
 layout_mode = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 10
 
 [node name="AppearanceLabel" type="Label" parent="Settings/SettingsVBox/Scroll/List/AppearanceBox"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Appearance"
-uppercase = true
 
 [node name="AppearanceBar" type="PanelContainer" parent="Settings/SettingsVBox/Scroll/List/AppearanceBox"]
 layout_mode = 2
@@ -248,17 +246,16 @@ theme_type_variation = &"SegmentBar"
 [node name="AppearanceSegments" type="HBoxContainer" parent="Settings/SettingsVBox/Scroll/List/AppearanceBox/AppearanceBar"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="TextSizeBox" type="VBoxContainer" parent="Settings/SettingsVBox/Scroll/List"]
 layout_mode = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 10
 
 [node name="TextSizeLabel" type="Label" parent="Settings/SettingsVBox/Scroll/List/TextSizeBox"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Text size"
-uppercase = true
 
 [node name="TextSizeBar" type="PanelContainer" parent="Settings/SettingsVBox/Scroll/List/TextSizeBox"]
 layout_mode = 2
@@ -268,7 +265,7 @@ theme_type_variation = &"SegmentBar"
 [node name="TextSizeSegments" type="HBoxContainer" parent="Settings/SettingsVBox/Scroll/List/TextSizeBox/TextSizeBar"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="Rows" type="VBoxContainer" parent="Settings/SettingsVBox/Scroll/List"]
 layout_mode = 2
@@ -276,7 +273,7 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 
 [node name="LanguageRow" type="HBoxContainer" parent="Settings/SettingsVBox/Scroll/List/Rows"]
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 layout_mode = 2
 mouse_filter = 2
 
@@ -288,7 +285,7 @@ text = "Language"
 
 [node name="LanguageOption" type="OptionButton" parent="Settings/SettingsVBox/Scroll/List/Rows/LanguageRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 81)
+custom_minimum_size = Vector2(208, 84)
 layout_mode = 2
 size_flags_vertical = 4
 accessibility_name = "Language"
@@ -300,7 +297,7 @@ layout_mode = 2
 
 [node name="ReduceMotionToggle" type="CheckButton" parent="Settings/SettingsVBox/Scroll/List/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 layout_mode = 2
 mouse_filter = 1
 text = "Reduce motion"
@@ -311,7 +308,7 @@ layout_mode = 2
 
 [node name="VibrationToggle" type="CheckButton" parent="Settings/SettingsVBox/Scroll/List/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 layout_mode = 2
 mouse_filter = 1
 text = "Vibration"
@@ -322,7 +319,7 @@ layout_mode = 2
 
 [node name="PureLifeToggle" type="CheckButton" parent="Settings/SettingsVBox/Scroll/List/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 layout_mode = 2
 mouse_filter = 1
 text = "Pure Life (no skill tree bonuses)"
@@ -333,7 +330,7 @@ layout_mode = 2
 
 [node name="TimeSlotsToggle" type="CheckButton" parent="Settings/SettingsVBox/Scroll/List/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 layout_mode = 2
 mouse_filter = 1
 text = "Time slots (seasons and needs, new lives)"

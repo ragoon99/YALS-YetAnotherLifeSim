@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/minigames/escape_screen.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/stage_line.gd" id="2_stage"]
 [ext_resource type="Texture2D" path="res://assets/icons/arrow_up.svg" id="up"]
 [ext_resource type="Texture2D" path="res://assets/icons/arrow_down.svg" id="down"]
 [ext_resource type="Texture2D" path="res://assets/icons/arrow_left.svg" id="left"]
@@ -17,12 +18,12 @@ script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
 [node name="TopBar" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 66)
-theme_override_constants/separation = 15
+custom_minimum_size = Vector2(0, 63)
+theme_override_constants/separation = 14
 
 [node name="AppName" type="Label" parent="VBox/TopBar"]
 layout_mode = 2
@@ -30,21 +31,29 @@ size_flags_horizontal = 3
 theme_type_variation = &"Heading"
 text = "YALS"
 
-[node name="StagePill" type="PanelContainer" parent="VBox/TopBar"]
+[node name="StageBox" type="VBoxContainer" parent="VBox/TopBar"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_type_variation = &"Pill"
+theme_override_constants/separation = 5
 
-[node name="StageLabel" type="Label" parent="VBox/TopBar/StagePill"]
+[node name="StageLabel" type="Label" parent="VBox/TopBar/StageBox"]
 layout_mode = 2
-theme_type_variation = &"ChipLabel"
+theme_type_variation = &"StageName"
 text = "Prison"
+
+[node name="StageLine" type="Control" parent="VBox/TopBar/StageBox"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_stage")
 
 [node name="Info" type="Label" parent="VBox/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"PlaceLocked"
+size_flags_horizontal = 3
+theme_type_variation = &"Place"
+horizontal_alignment = 2
+text_overrun_behavior = 3
 
 [node name="Header" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
@@ -58,7 +67,6 @@ theme_override_constants/separation = 0
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-uppercase = true
 
 [node name="Heading" type="Label" parent="VBox/Header/Titles"]
 layout_mode = 2
@@ -73,22 +81,19 @@ theme_override_constants/separation = 0
 [node name="MovesCaption" type="Label" parent="VBox/Header/Moves"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-uppercase = true
 text = "Moves left"
 horizontal_alignment = 2
 
 [node name="MovesLeft" type="Label" parent="VBox/Header/Moves"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"Gold"
-theme_override_font_sizes/font_size = 41
+theme_type_variation = &"StatValue"
 horizontal_alignment = 2
 
 [node name="Status" type="Label" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Caption"
-theme_override_font_sizes/font_size = 25
 autowrap_mode = 3
 
 [node name="PlayArea" type="Control" parent="VBox"]
@@ -102,7 +107,7 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
 [node name="Frame" type="PanelContainer" parent="VBox/PlayArea/Play"]
 layout_mode = 2
@@ -119,8 +124,8 @@ columns = 6
 [node name="Legend" type="HFlowContainer" parent="VBox/PlayArea/Play"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 22
-theme_override_constants/v_separation = 11
+theme_override_constants/h_separation = 21
+theme_override_constants/v_separation = 10
 
 [node name="Key0" type="HBoxContainer" parent="VBox/PlayArea/Play/Legend"]
 layout_mode = 2
@@ -128,7 +133,7 @@ theme_override_constants/separation = 9
 
 [node name="Swatch" type="Panel" parent="VBox/PlayArea/Play/Legend/Key0"]
 layout_mode = 2
-custom_minimum_size = Vector2(22, 22)
+custom_minimum_size = Vector2(21, 21)
 size_flags_vertical = 4
 
 [node name="Name" type="Label" parent="VBox/PlayArea/Play/Legend/Key0"]
@@ -142,7 +147,7 @@ theme_override_constants/separation = 9
 
 [node name="Swatch" type="Panel" parent="VBox/PlayArea/Play/Legend/Key1"]
 layout_mode = 2
-custom_minimum_size = Vector2(22, 22)
+custom_minimum_size = Vector2(21, 21)
 size_flags_vertical = 4
 
 [node name="Name" type="Label" parent="VBox/PlayArea/Play/Legend/Key1"]
@@ -156,7 +161,7 @@ theme_override_constants/separation = 9
 
 [node name="Swatch" type="Panel" parent="VBox/PlayArea/Play/Legend/Key2"]
 layout_mode = 2
-custom_minimum_size = Vector2(22, 22)
+custom_minimum_size = Vector2(21, 21)
 size_flags_vertical = 4
 
 [node name="Name" type="Label" parent="VBox/PlayArea/Play/Legend/Key2"]
@@ -170,7 +175,7 @@ theme_override_constants/separation = 9
 
 [node name="Swatch" type="Panel" parent="VBox/PlayArea/Play/Legend/Key3"]
 layout_mode = 2
-custom_minimum_size = Vector2(22, 22)
+custom_minimum_size = Vector2(21, 21)
 size_flags_vertical = 4
 
 [node name="Name" type="Label" parent="VBox/PlayArea/Play/Legend/Key3"]
@@ -182,8 +187,8 @@ text = "Exit"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/h_separation = 11
-theme_override_constants/v_separation = 11
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
 columns = 3
 
 [node name="Blank1" type="Control" parent="VBox/PlayArea/Play/Pad"]
@@ -193,10 +198,10 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 accessibility_name = "Move up"
-custom_minimum_size = Vector2(118, 96)
+custom_minimum_size = Vector2(112, 91)
 tooltip_text = "Move up"
 theme_type_variation = &"PadButton"
-theme_override_constants/icon_max_width = 37
+theme_override_constants/icon_max_width = 35
 icon = ExtResource("up")
 icon_alignment = 1
 
@@ -207,10 +212,10 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 accessibility_name = "Move left"
-custom_minimum_size = Vector2(118, 96)
+custom_minimum_size = Vector2(112, 91)
 tooltip_text = "Move left"
 theme_type_variation = &"PadButton"
-theme_override_constants/icon_max_width = 37
+theme_override_constants/icon_max_width = 35
 icon = ExtResource("left")
 icon_alignment = 1
 
@@ -218,20 +223,19 @@ icon_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 accessibility_name = "Wait a turn"
-custom_minimum_size = Vector2(118, 96)
+custom_minimum_size = Vector2(112, 91)
 tooltip_text = "Wait a turn"
 theme_type_variation = &"PadButton"
-theme_override_font_sizes/font_size = 22
 text = "Wait"
 
 [node name="RightButton" type="Button" parent="VBox/PlayArea/Play/Pad"]
 unique_name_in_owner = true
 layout_mode = 2
 accessibility_name = "Move right"
-custom_minimum_size = Vector2(118, 96)
+custom_minimum_size = Vector2(112, 91)
 tooltip_text = "Move right"
 theme_type_variation = &"PadButton"
-theme_override_constants/icon_max_width = 37
+theme_override_constants/icon_max_width = 35
 icon = ExtResource("right")
 icon_alignment = 1
 
@@ -242,10 +246,10 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 accessibility_name = "Move down"
-custom_minimum_size = Vector2(118, 96)
+custom_minimum_size = Vector2(112, 91)
 tooltip_text = "Move down"
 theme_type_variation = &"PadButton"
-theme_override_constants/icon_max_width = 37
+theme_override_constants/icon_max_width = 35
 icon = ExtResource("down")
 icon_alignment = 1
 
@@ -256,6 +260,6 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 visible = false
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 theme_type_variation = &"PrimaryButton"
 text = "Done"

@@ -90,7 +90,7 @@ func _show_round() -> void:
 				REPLY_MIN_HEIGHT)
 		button.name = "Line%d" % i
 		for label: Label in button.find_children("*", "Label", true, false):
-			label.theme_type_variation = &"Body"
+			label.theme_type_variation = &"SheetText"
 		button.pressed.connect(pick.bind(i))
 		_lines.add_child(button)
 	_pick_label.visible = true

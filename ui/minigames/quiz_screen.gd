@@ -1,13 +1,13 @@
 class_name QuizScreen
 extends PanelContainer
-## Plays a quiz from Minigames.setup(): one question at a time, hints remove wrong answers.
-## Header with progress segments, lettered answers, a feedback card and a hint / next bar.
+## Plays a quiz from Minigames.setup(): one question at a time, hints rule out wrong answers.
+## Header with progress segments, a card with the question and lettered answers, a hint / next bar.
 ## Emits finished({"score": int}) when the player closes the score page.
 
 signal finished(result: Dictionary)
 
-const ANSWER_MIN_HEIGHT := 56
-const BADGE := 30
+const ANSWER_MIN_HEIGHT := 48
+const BADGE := 28
 const KEYS := "ABCD"
 
 var _questions: Array = []
@@ -15,6 +15,7 @@ var _hints := 0
 var _index := 0
 var _score := 0
 var _answered := false
+var _ruled_out: Array[int] = []
 
 @onready var _title: Label = %Title
 @onready var _progress: Label = %Progress
@@ -23,6 +24,7 @@ var _answered := false
 @onready var _score_label: Label = %Score
 @onready var _question: Label = %Question
 @onready var _answers: VBoxContainer = %Answers
+@onready var _answers_margin: Control = %AnswersMargin
 @onready var _feedback: Label = %Feedback
 @onready var _hint: Button = %HintButton
 @onready var _next: Button = %NextButton
@@ -57,17 +59,22 @@ func answer(index: int) -> void:
 	var correct := int(q["correct"])
 	if index == correct:
 		_score += 1
-		_feedback.text = TextFormat.line("Correct!")
+		_feedback.text = "✓ " + TextFormat.line("Correct!")
+		_feedback.theme_type_variation = &"CardGood"
 	else:
 		var answers: Array = q["answers"]
-		_feedback.text = TextFormat.line("Wrong. It was %s.") % answers[correct]
+		_feedback.text = "✕ " + TextFormat.line("Wrong. It was %s.") % answers[correct]
+		_feedback.theme_type_variation = &"CardBad"
 	_feedback.show()
 	var buttons := _answer_buttons()
 	for button: Button in buttons:
 		button.disabled = true
 	_set_look(buttons[correct], &"AnswerRight")
-	if index != correct:
+	if index == correct:
+		_add_note(buttons[index], "✓ " + TextFormat.line("Your answer"), &"NodeOwnedText")
+	else:
 		_set_look(buttons[index], &"AnswerWrong")
+		_add_note(buttons[index], "✕ " + TextFormat.line("Your answer"), &"Danger")
 	_hint.disabled = true
 	_next.disabled = false
 	_next.text = TextFormat.line("Next question") if _index + 1 < _questions.size() \
@@ -75,15 +82,14 @@ func answer(index: int) -> void:
 	_update_chips()
 
 
-## Hides one wrong answer of the current question, if a hint is left.
+## Crosses out one wrong answer of the current question, if a hint is left.
 func use_hint() -> void:
 	if _hints <= 0 or _answered:
 		return
 	var q: Dictionary = _questions[_index]
-	var buttons := _answer_buttons()
 	for i in Quiz.wrong_answers(q):
-		if buttons[i].visible:
-			buttons[i].visible = false
+		if i not in _ruled_out:
+			_rule_out(i)
 			_hints -= 1
 			break
 	_update_hint()
@@ -91,6 +97,7 @@ func use_hint() -> void:
 
 func _show_question() -> void:
 	_answered = false
+	_ruled_out.clear()
 	var q: Dictionary = _questions[_index]
 	_progress.text = TextFormat.line("Question %d of %d") % [_index + 1, _questions.size()]
 	_question.text = q["q"]
@@ -107,28 +114,60 @@ func _show_question() -> void:
 	_update_hint()
 
 
-# The button's text is the answer; its letter badge sits in the left padding.
+# A letter badge, the answer, and room for a note ("Ruled out", "Your answer").
 func _answer_button(i: int, text: String) -> Button:
 	var button := Button.new()
 	button.name = "Answer%d" % i
-	button.text = text
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size.y = Palette.px(ANSWER_MIN_HEIGHT)
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.accessibility_name = "%s. %s" % [KEYS[i], text]
 	button.pressed.connect(answer.bind(i))
+	var content := UiKit.card_button(button, &"Answer", ANSWER_MIN_HEIGHT, 12, 6)
+	UiKit.fit_height(button, content, ANSWER_MIN_HEIGHT, 6)
 	var badge := PanelContainer.new()
 	badge.name = "Badge"
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.custom_minimum_size = Vector2.ONE * Palette.px(BADGE)
-	badge.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	badge.position = Vector2(Palette.px(14), -Palette.px(BADGE) / 2.0)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var letter := UiKit.label(KEYS[i], &"ChipLabel")
 	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	badge.add_child(letter)
-	button.add_child(badge)
+	content.add_child(badge)
+	var label := UiKit.label(text, &"RowTitle", true)
+	label.name = "Text"
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(label)
 	_set_look(button, &"Answer")
 	return button
+
+
+# A wrong answer stays in place, crossed out.
+func _rule_out(index: int) -> void:
+	_ruled_out.append(index)
+	var button := _answer_buttons()[index]
+	button.disabled = true
+	_set_look(button, &"AnswerOut")
+	var label := button.get_node("Margin/Content/Text") as Label
+	var crossed := RichTextLabel.new()
+	crossed.theme_type_variation = &"CrossedOut"
+	crossed.fit_content = true
+	crossed.scroll_active = false
+	crossed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	crossed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	crossed.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	crossed.push_strikethrough()
+	crossed.add_text(label.text)
+	crossed.pop()
+	label.add_sibling(crossed)
+	label.hide()
+	_add_note(button, TextFormat.line("Ruled out"), &"Caption")
+
+
+static func _add_note(button: Button, text: String, look: StringName) -> void:
+	var note := UiKit.label(text, look)
+	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.get_node("Margin/Content").add_child(note)
+	button.accessibility_name += ", " + text
 
 
 static func _set_look(button: Button, look: StringName) -> void:
@@ -136,10 +175,11 @@ static func _set_look(button: Button, look: StringName) -> void:
 	# Badge colours: [background, letter].
 	var colors: Array = {
 		&"Answer": [Palette.primary_tint, Palette.accent_text],
-		&"AnswerRight": [Palette.health, Palette.surface],
-		&"AnswerWrong": [Palette.danger, Palette.surface],
+		&"AnswerOut": [Palette.primary_tint, Palette.accent_text],
+		&"AnswerRight": [Palette.positive, Palette.surface],
+		&"AnswerWrong": [Palette.negative, Palette.surface],
 	}[look]
-	var badge := button.get_node("Badge") as PanelContainer
+	var badge := button.get_node("Margin/Content/Badge") as PanelContainer
 	var style := StyleBoxFlat.new()
 	style.bg_color = colors[0]
 	style.set_corner_radius_all(JournalTheme.PILL)
@@ -152,7 +192,7 @@ func _update_segments() -> void:
 	for i in _segments.get_child_count():
 		var style := StyleBoxFlat.new()
 		style.set_corner_radius_all(Palette.px(3))
-		style.bg_color = Palette.primary if i < _index else Palette.gold if i == _index \
+		style.bg_color = Palette.primary if i < _index else Palette.happiness if i == _index \
 				else Palette.track
 		(_segments.get_child(i) as Panel).add_theme_stylebox_override("panel", style)
 
@@ -165,9 +205,8 @@ func _update_chips() -> void:
 
 
 func _update_hint() -> void:
-	var hidden := _answer_buttons().filter(func(b: Button) -> bool: return not b.visible).size()
 	_hint.visible = true
-	_hint.disabled = _answered or _hints <= 0 or hidden >= Quiz.ANSWERS - 2
+	_hint.disabled = _answered or _hints <= 0 or _ruled_out.size() >= Quiz.ANSWERS - 2
 	_update_chips()
 
 
@@ -183,6 +222,7 @@ func _on_next() -> void:
 
 func _show_score() -> void:
 	UiKit.clear(_answers)
+	_answers_margin.hide()
 	_progress.text = TextFormat.line("Results")
 	_index = _questions.size()
 	_update_segments()

@@ -71,6 +71,7 @@ const PERSON := {
 	"spend_time": "mugs",
 	"chat": "chat",
 	"compliment": "flower",
+	"gifts": "gift",
 	"gift_cheap": "gift",
 	"gift": "gift2",
 	"gift_lavish": "gift3",
@@ -86,9 +87,6 @@ const PERSON := {
 }
 ## Person actions shown in the danger colour.
 const PERSON_DANGER: Array[String] = ["argue", "insult", "break_up", "divorce"]
-## Life fact icon from NpcLife.facts() -> illustrated icon.
-const LIFE_FACTS := {"job": "work", "ring": "gem", "kids": "bottle", "plane": "plane",
-		"doctor": "doc"}
 ## Asset mark from Money.summary() -> illustrated icon.
 const ASSETS := {"H": "home", "C": "car", "I": "chart", "O": "gem"}
 ## Hobby id -> illustrated icon.

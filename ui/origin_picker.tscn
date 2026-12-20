@@ -30,11 +30,11 @@ theme_override_constants/separation = 7
 [node name="BackButton" type="Button" parent="VBox/Header/Row"]
 accessibility_name = "Back to menu"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(81, 81)
+custom_minimum_size = Vector2(84, 84)
 layout_mode = 2
 tooltip_text = "Back to menu"
 theme_type_variation = &"IconButton"
-theme_override_constants/icon_max_width = 41
+theme_override_constants/icon_max_width = 38
 icon = ExtResource("2_back")
 icon_alignment = 1
 
@@ -47,37 +47,37 @@ text = "New life"
 [node name="RandomButton" type="Button" parent="VBox/Header/Row"]
 accessibility_name = "Pick a random country"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 81)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"IconButton"
-theme_override_constants/icon_max_width = 33
+theme_override_constants/icon_max_width = 31
 icon = ExtResource("5_dice")
 text = "Randomize"
 
 [node name="Top" type="MarginContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 37
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 37
+theme_override_constants/margin_left = 35
+theme_override_constants/margin_top = 21
+theme_override_constants/margin_right = 35
 theme_override_constants/margin_bottom = 7
 
 [node name="TopBox" type="VBoxContainer" parent="VBox/Top"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
 [node name="SearchField" type="PanelContainer" parent="VBox/Top/TopBox"]
-custom_minimum_size = Vector2(0, 81)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 theme_type_variation = &"SearchField"
 
 [node name="Row" type="HBoxContainer" parent="VBox/Top/TopBox/SearchField"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 
 [node name="SearchIcon" type="TextureRect" parent="VBox/Top/TopBox/SearchField/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(37, 37)
+custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -88,7 +88,7 @@ stretch_mode = 5
 [node name="Search" type="LineEdit" parent="VBox/Top/TopBox/SearchField/Row"]
 accessibility_name = "Search countries and cities"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 74)
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -100,12 +100,12 @@ virtual_keyboard_type = 0
 accessibility_name = "Clear search"
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(66, 66)
+custom_minimum_size = Vector2(63, 63)
 layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "Clear search"
 theme_type_variation = &"IconButton"
-theme_override_constants/icon_max_width = 30
+theme_override_constants/icon_max_width = 28
 icon = ExtResource("4_close")
 icon_alignment = 1
 
@@ -117,7 +117,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SectionLabel"
 text = "Born in"
-uppercase = true
 
 [node name="Scroll" type="ScrollContainer" parent="VBox"]
 unique_name_in_owner = true
@@ -129,14 +128,14 @@ vertical_scroll_mode = 3
 [node name="Margin" type="MarginContainer" parent="VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 37
+theme_override_constants/margin_left = 35
 theme_override_constants/margin_top = 7
-theme_override_constants/margin_right = 37
-theme_override_constants/margin_bottom = 30
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 28
 
 [node name="Body" type="VBoxContainer" parent="VBox/Scroll/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 
 [node name="Countries" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
 unique_name_in_owner = true
@@ -146,7 +145,7 @@ theme_override_constants/separation = 0
 [node name="EmptyLabel" type="Label" parent="VBox/Scroll/Margin/Body"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 133)
+custom_minimum_size = Vector2(0, 126)
 layout_mode = 2
 theme_type_variation = &"Caption"
 horizontal_alignment = 1
@@ -159,35 +158,33 @@ theme_type_variation = &"BottomBar"
 
 [node name="BarBox" type="VBoxContainer" parent="VBox/BottomBar"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
 [node name="Blurb" type="Label" parent="VBox/BottomBar/BarBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Tagline"
-theme_override_font_sizes/font_size = 28
 autowrap_mode = 3
 
 [node name="CitySection" type="VBoxContainer" parent="VBox/BottomBar/BarBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 10
 
 [node name="CityLabel" type="Label" parent="VBox/BottomBar/BarBox/CitySection"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "City"
-uppercase = true
 
 [node name="Cities" type="HFlowContainer" parent="VBox/BottomBar/BarBox/CitySection"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 11
-theme_override_constants/v_separation = 11
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
 
 [node name="StartButton" type="Button" parent="VBox/BottomBar/BarBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 103)
+custom_minimum_size = Vector2(0, 98)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text_overrun_behavior = 3

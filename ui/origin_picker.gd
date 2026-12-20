@@ -192,7 +192,7 @@ func _show_cities(cities: Array[Dictionary]) -> void:
 		chip.toggle_mode = true
 		chip.button_group = group
 		chip.add_theme_font_size_override("font_size", Palette.px(14))
-		chip.custom_minimum_size.y = Palette.px(40)
+		chip.custom_minimum_size.y = Palette.px(48)
 		chip.pressed.connect(select_city.bind(_cities.get_child_count()))
 		_cities.add_child(chip)
 	select_city(0)

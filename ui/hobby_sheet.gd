@@ -95,7 +95,7 @@ static func _action(spec: Dictionary, variation: StringName, on_option: Callable
 	button.text = spec["label"]
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size.y = Palette.px(44)
+	button.custom_minimum_size.y = Palette.px(48)
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.disabled = not bool(spec["enabled"])
 	button.pressed.connect(on_option.bind(String(spec["id"])))

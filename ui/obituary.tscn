@@ -13,7 +13,7 @@ script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 33
+theme_override_constants/separation = 31
 
 [node name="Scroll" type="ScrollContainer" parent="VBox"]
 unique_name_in_owner = true
@@ -25,18 +25,17 @@ vertical_scroll_mode = 3
 [node name="Body" type="VBoxContainer" parent="VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 33
+theme_override_constants/separation = 31
 
 [node name="Head" type="VBoxContainer" parent="VBox/Scroll/Body"]
 layout_mode = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 10
 
 [node name="Kicker" type="Label" parent="VBox/Scroll/Body/Head"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "In memory of"
 horizontal_alignment = 1
-uppercase = true
 
 [node name="Name" type="Label" parent="VBox/Scroll/Body/Head"]
 unique_name_in_owner = true
@@ -63,7 +62,7 @@ autowrap_mode = 3
 [node name="Stats" type="GridContainer" parent="VBox/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 15
+theme_override_constants/h_separation = 14
 columns = 3
 
 [node name="MilestonesCard" type="PanelContainer" parent="VBox/Scroll/Body"]
@@ -74,7 +73,7 @@ theme_type_variation = &"ListCard"
 
 [node name="MilestonesVBox" type="VBoxContainer" parent="VBox/Scroll/Body/MilestonesCard"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
 [node name="Top" type="HBoxContainer" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox"]
 layout_mode = 2
@@ -84,7 +83,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SectionLabel"
 text = "Milestones earned"
-uppercase = true
 
 [node name="PpPill" type="PanelContainer" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox/Top"]
 layout_mode = 2
@@ -105,8 +103,8 @@ theme_override_constants/separation = 0
 [node name="Ribbons" type="HFlowContainer" parent="VBox/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 11
-theme_override_constants/v_separation = 11
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
 
 [node name="EstateCard" type="PanelContainer" parent="VBox/Scroll/Body"]
 unique_name_in_owner = true
@@ -116,13 +114,12 @@ theme_type_variation = &"ListCard"
 
 [node name="EstateVBox" type="VBoxContainer" parent="VBox/Scroll/Body/EstateCard"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 
 [node name="EstateTitle" type="Label" parent="VBox/Scroll/Body/EstateCard/EstateVBox"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Heirs"
-uppercase = true
 
 [node name="EstateRows" type="VBoxContainer" parent="VBox/Scroll/Body/EstateCard/EstateVBox"]
 unique_name_in_owner = true
@@ -131,7 +128,7 @@ theme_override_constants/separation = 0
 
 [node name="Bottom" type="VBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
 [node name="ContinueLabel" type="Label" parent="VBox/Bottom"]
 unique_name_in_owner = true
@@ -139,20 +136,19 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Continue the family"
-uppercase = true
 
 [node name="HeirButtons" type="VBoxContainer" parent="VBox/Bottom"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
 [node name="Actions" type="HBoxContainer" parent="VBox/Bottom"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 17
 
 [node name="FamilyTreeButton" type="Button" parent="VBox/Bottom/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &""
@@ -160,7 +156,7 @@ text = "Family tree"
 
 [node name="NewLifeButton" type="Button" parent="VBox/Bottom/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &""

@@ -6,7 +6,7 @@ extends Control
 ## Also handles the Android back button (handle_back) and keeps the UI inside the phone's
 ## safe area.
 
-enum PopupMode { EVENT, PERSON, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG }
+enum PopupMode { EVENT, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
@@ -37,7 +37,11 @@ const PEOPLE_TAB := 1
 ## Holding Age Up for this many years ends in a recap.
 const RECAP_YEARS := 2
 const TURNED_CHIPS := 2
-const PARENTS: Array[String] = ["mother", "father"]
+## The gifts a person can get, cheapest first, and the one row that opens them.
+const GIFT_ACTIONS: Array[String] = ["gift_cheap", "gift", "gift_lavish"]
+const GIFTS := "gifts"
+## Closeness from which a friend is a "Close friend" on the event card.
+const CLOSE_FRIEND := 70
 
 var _screen: Control
 var _life: LifeScreen
@@ -59,7 +63,8 @@ var _repeating := false
 # Stats, money and closeness before the current choice, to list what changed on its result.
 var _before: Dictionary = {}
 # The answer just given, shown on the card until Next or the next year: {"event", "choice",
-# "bond_change", "result": arguments of LifeScreen.show_result}; {} = none.
+# "bond_change", what EventCard.show_done needs and "result": arguments of
+# LifeScreen.show_result}; {} = none.
 var _outcome: Dictionary = {}
 # Events and notices of this year already dealt with.
 var _handled := 0
@@ -332,7 +337,6 @@ func _show_life(tab: int = 0) -> void:
 	_life.choice_made.connect(_on_choice)
 	_life.answer_made.connect(_on_answer)
 	_life.notice_acknowledged.connect(_on_notice_acknowledged)
-	_life.outcome_requested.connect(_reopen_outcome)
 	_life.next_event_requested.connect(_on_next_event)
 	_life.hold_ended.connect(_on_hold_ended)
 	_life.menu_requested.connect(show_main_menu)
@@ -366,7 +370,7 @@ func _close_popup() -> void:
 
 func _on_age_up() -> void:
 	var session: LifeSession = GameManager.session
-	if not _outcome.is_empty() and session.has_pending():
+	if not _outcome.is_empty() and (session.has_pending() or session.in_court()):
 		_on_next_event()  # Age Up on an answered card also means "next"
 	if session.in_court() or session.has_pending():
 		_point_to_card()
@@ -516,22 +520,33 @@ func _answered(event: Dictionary, choice: String, result: Dictionary,
 					"after": target.closeness})
 		event["closeness"] = target.closeness
 	_handled += 1
+	var tag := _roll_tag(result)
+	var chips := _changes_since(_before)
+	if bond_change != 0:
+		chips.push_front(_chip(target.person.first_name, bond_change,
+				TextFormat.line("%s closeness") % _signed(bond_change)))
 	_outcome = {
 		"event": event,
 		"choice": choice,
 		"bond_change": bond_change,
-		"result": [result["text"], _roll_tag(result), _changes_since(_before), "", more],
+		"text": result["text"],
+		"tag": tag,
+		"good": result["success"],
+		"chips": chips,
+		"result": [result["text"], tag, _changes_since(_before), "", more],
 	}
 	_life.clear_turned()
 	_apply_life_skin()  # prison has its own paper
 	_refresh()
-	_show_card()
-	_reopen_outcome()
-
-
-func _reopen_outcome() -> void:
-	if _outcome.is_empty() or not _outcome.has("result"):
+	if GameManager.session.is_over():
+		_show_last_outcome()  # nothing on the page can be used any more
 		return
+	_show_card()
+	_life.follow_card()
+
+
+# The popup's Continue leads to the obituary.
+func _show_last_outcome() -> void:
 	_mode = PopupMode.EVENT
 	var result: Array = _outcome["result"]
 	var chips: Array[Dictionary] = result[2]
@@ -560,19 +575,31 @@ static func _without_price(label: String) -> String:
 	return label
 
 
+# "$20" from "Small gift ($20)".
+static func _price_of(label: String) -> String:
+	return label.substr(label.rfind(" (") + 2).trim_suffix(")")
+
+
 func _on_choice(index: int) -> void:
 	_before = _snapshot()
 	match _mode:
 		PopupMode.PERSON:
-			if index >= _options.size():  # "Close"
-				_life.hide_modal()
-				return
 			var interaction: String = _options[index]["id"]
+			if interaction == GIFTS:
+				_open_gifts()
+				return
 			if CONFIRM_INTERACTIONS.has(interaction):
 				_ask_interaction(interaction, String(_options[index]["label"]))
 				return
 			_remember(interaction)
 			_show_result(GameManager.interact(_person_id, interaction))
+		PopupMode.GIFTS:
+			if index >= _options.size():  # the back arrow
+				_open_person(_person_id)
+				return
+			_mode = PopupMode.PERSON
+			_remember(_options[index]["id"])
+			_show_result(GameManager.interact(_person_id, _options[index]["id"]))
 		PopupMode.CONFIRM:
 			if index == 0:
 				_show_result(GameManager.interact(_person_id, _confirm_interaction))
@@ -626,6 +653,9 @@ func _start_minigame(option_id: String) -> void:
 	_screen.hide()  # only the paper shows behind the minigame
 	add_child(_minigame)
 	_minigame.call("setup", data)
+	if _minigame is EscapeScreen:
+		var state: GameState = GameManager.session.state
+		(_minigame as EscapeScreen).show_sentence(Skins.progress(state), Skins.time_left(state))
 	_minigame.connect("finished", _on_minigame_finished.bind(option_id))
 
 
@@ -682,7 +712,7 @@ func _present(text: String, tag: String, good := true) -> void:
 
 
 func _in_person_mode() -> bool:
-	return _mode in [PopupMode.PERSON, PopupMode.CONFIRM]
+	return _mode in [PopupMode.PERSON, PopupMode.GIFTS, PopupMode.CONFIRM]
 
 
 func _snapshot() -> Dictionary:
@@ -791,7 +821,7 @@ func _open_person(person_id: int) -> void:
 	var r := GameManager.session.state.find_relation(person_id)
 	_mode = PopupMode.PERSON
 	_person_id = person_id
-	_options = GameManager.session.person_actions(person_id)
+	_options = _grouped_actions(GameManager.session.person_actions(person_id))
 	var state: GameState = GameManager.session.state
 	var history: Array[Dictionary] = []
 	for h in r.history:
@@ -800,11 +830,6 @@ func _open_person(person_id: int) -> void:
 			"label": TextFormat.format(state, String(h["label"])),
 			"delta": h["delta"],
 		})
-	var recent := -1
-	var last := r.last_interaction()
-	for i in _options.size():
-		if _options[i]["id"] == last:
-			recent = i
 	var hints: Array[Dictionary] = []
 	var icons: Array[String] = []
 	var danger: Array[int] = []
@@ -820,14 +845,55 @@ func _open_person(person_id: int) -> void:
 		"closeness": r.closeness,
 		"bar": PeoplePage.closeness_bar(r.closeness),
 		"history": history,
-		"recent": recent,
 		"likes": GameManager.likes_name(r) if r.likes_known else "",
 		"life": NpcLife.facts(state, r),
 		"hints": hints,
 		"icons": icons,
 		"danger": danger,
 	}
-	_life.show_person(info, _labels_plus(TextFormat.line("Close")))
+	_life.show_person(info, _labels_plus(""))
+
+
+# A person's actions with the gifts folded into one row, and the unkind ones last.
+func _grouped_actions(actions: Array[Dictionary]) -> Array[Dictionary]:
+	var kind: Array[Dictionary] = []
+	var unkind: Array[Dictionary] = []
+	var gifts: Array[Dictionary] = []
+	for action in actions:
+		var id := String(action["id"])
+		if id in GIFT_ACTIONS:
+			gifts.append(action)
+		elif id in Icons.PERSON_DANGER:
+			unkind.append(action)
+		else:
+			kind.append(action)
+	if not gifts.is_empty():
+		var prices := _price_of(gifts[0]["label"])
+		if gifts.size() > 1:
+			prices = TextFormat.line("%s to %s") % [prices, _price_of(gifts[-1]["label"])]
+		kind.append({"id": GIFTS, "label": TextFormat.line("Give a gift"),
+				"hint": {"text": prices, "mood": "plain"}})
+	return kind + unkind
+
+
+# The gifts for the person whose sheet is open.
+func _open_gifts() -> void:
+	var state: GameState = GameManager.session.state
+	var r := state.find_relation(_person_id)
+	_mode = PopupMode.GIFTS
+	_options = GameManager.session.person_actions(_person_id).filter(
+			func(action: Dictionary) -> bool: return action["id"] in GIFT_ACTIONS)
+	var gifts: Array[Dictionary] = []
+	for option in _options:
+		var label := String(option["label"])
+		gifts.append({"name": _without_price(label), "price": _price_of(label),
+				"icon": Icons.PERSON.get(option["id"], Icons.ART_FALLBACK)})
+	_life.show_gifts({
+		"title": TextFormat.line("A gift for %s") % r.person.first_name,
+		"bank": TextFormat.line("Bank %s") % TextFormat.money(state.player.money),
+		"likes": GameManager.likes_name(r) if r.likes_known else "",
+		"gifts": gifts,
+	})
 
 
 func _open_activity(activity_id: String) -> void:
@@ -874,6 +940,8 @@ func _next_step() -> void:
 	if GameManager.session.is_over():
 		_show_obituary()
 		return
+	if GameManager.session.in_court():
+		_outcome = {}  # a case opened since: it comes first
 	_life.hide_modal()
 	_show_card()
 	if GameManager.session.in_court():
@@ -886,22 +954,18 @@ func _show_card() -> void:
 	var session: LifeSession = GameManager.session
 	if session.is_over():
 		return
-	var left := session.state.pending_events.size()
-	var slots := session.state.slots.enabled
-	if not session.in_court() and not _outcome.is_empty():
+	if not _outcome.is_empty():
 		var info := _outcome.duplicate()
-		info["next"] = _next_name()
-		info["ready"] = TextFormat.line("Move on when you're ready.") if slots \
-				else TextFormat.line("Age up when you're ready.")
-		_life.show_card("done", info, left)
+		info["next"] = not _card_event().is_empty()
+		_life.show_card("done", info)
 		return
 	var event := _card_event()
 	if event.is_empty():
 		_life.show_card("quiet", _quiet_line())
 	elif event.has("choices"):
-		_life.show_card("event", {"event": event}, left)
+		_life.show_card("event", {"event": event})
 	else:
-		_life.show_card("notice", {"event": event, "bond_change": event["bond_change"]}, left)
+		_life.show_card("notice", {"event": event, "bond_change": event["bond_change"]})
 
 
 # What the card shows next (see EventCard.show_event and show_notice), or {}.
@@ -916,7 +980,7 @@ func _card_event() -> Dictionary:
 			options.append({"label": o["label"], "hint": {}})
 		return {"text": session.court_prompt(), "kicker": TextFormat.line("In court"),
 				"choices": options, "position": 1, "total": 1}
-	var event := {"kicker": TextFormat.line("This year"), "position": _handled + 1,
+	var event := {"position": _handled + 1,
 			"total": _handled + waiting + notices}
 	if waiting > 0:
 		var data := session.current_event()
@@ -926,7 +990,7 @@ func _card_event() -> Dictionary:
 		for choice: Dictionary in data["choices"]:
 			choices.append({
 				"label": TextFormat.format(state, choice["label"], target),
-				"hint": EventEngine.choice_hint(state, choice, target),
+				"hint": _card_hint(EventEngine.choice_hint(state, choice, target)),
 			})
 		event["choices"] = choices
 		event.merge(_about(target))
@@ -943,21 +1007,23 @@ func _card_event() -> Dictionary:
 	return event
 
 
-# Who an event is about: {"person", "who", "closeness"}, or {} for nobody.
+# On the card every answer says what it takes: without a roll that is "No check".
+static func _card_hint(hint: Dictionary) -> Dictionary:
+	if hint.is_empty():
+		return {"text": TextFormat.line("No check"), "mood": "plain"}
+	if hint["mood"] == "plain":
+		return {"text": "%s · %s" % [TextFormat.line("No check"), hint["text"]], "mood": "plain"}
+	return hint
+
+
+# Who an event is about: {"person", "relation", "closeness"}, or {} for nobody.
 static func _about(r: Relationship) -> Dictionary:
 	if r == null:
 		return {}
-	return {"person": r.person, "who": "%s, %s" % [r.person.first_name, r.title().to_lower()],
-			"closeness": r.closeness}
-
-
-# "Lena" or "something else happened" for the Next button, "" when nothing is left.
-func _next_name() -> String:
-	var event := _card_event()
-	if event.is_empty():
-		return ""
-	var person := event.get("person") as LifeCharacter
-	return person.first_name if person != null else TextFormat.line("something else happened")
+	var relation := r.title()
+	if r.kind == "friend" and r.closeness >= CLOSE_FRIEND:
+		relation = TextFormat.line("Close friend")
+	return {"person": r.person, "relation": relation, "closeness": r.closeness}
 
 
 func _quiet_line() -> Dictionary:
@@ -972,27 +1038,6 @@ func _quiet_line() -> Dictionary:
 				TextFormat.line("Try People or Activities, or move on.")}
 	return {"title": TextFormat.line("A quiet year"),
 			"note": TextFormat.line("Nothing happened. Try People or Activities.")}
-
-
-# "Senior Developer · Married to Pavel · 1 cat", or "Lives with Mom and Dad" for children.
-func _who_line(state: GameState, title: String) -> String:
-	var parts := PackedStringArray([title])
-	if state.player.age < Attributes.ADULT_AGE:
-		var parents := PackedStringArray()
-		for r in state.living(PARENTS):
-			parents.append(r.title())
-		if not parents.is_empty() and not state.legal.in_prison():
-			parts.append(TextFormat.line("Lives with %s")
-					% (" " + TextFormat.line("and") + " ").join(parents))
-	for r in state.living(["spouse", "partner"] as Array[String]):
-		parts.append((TextFormat.line("Married to %s") if r.kind == "spouse"
-				else TextFormat.line("Dating %s")) % r.person.first_name)
-	var pets := state.leisure.pets.size()
-	if pets == 1:
-		parts.append(TextFormat.line("1 pet"))
-	elif pets > 1:
-		parts.append(TextFormat.line("%d pets") % pets)
-	return " · ".join(parts)
 
 
 func _show_obituary() -> void:
@@ -1027,7 +1072,7 @@ func _refresh() -> void:
 	var session: LifeSession = GameManager.session
 	_life.show_state(session.state)
 	var work := session.work_summary()
-	_life.show_who(_who_line(session.state, String(work["title"])))
+	_life.show_who(work["title"])
 	_life.show_work(work, session.work_actions())
 	_life.set_work_tab(work["tab"])
 	_life.show_money(session.money_summary(), session.money_actions())

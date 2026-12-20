@@ -20,7 +20,7 @@ signal appearance_changed(index: int)
 
 const LEAD_ICON := 22
 ## Design width of the tagline under the title.
-const TAGLINE_WIDTH := 270
+const TAGLINE_WIDTH := 240
 const PORTRAIT := 44
 ## Who sits in the room while there is no life to continue.
 const STRANGER_AGE := 30
@@ -56,7 +56,7 @@ func _ready() -> void:
 	(%CustomLifeButton as Button).pressed.connect(_on_new_life.bind(true))
 	_dialog.confirmed.connect(func() -> void: new_life_requested.emit(_custom))
 	_continue.pressed.connect(continue_requested.emit)
-	(%Chevron as CanvasItem).modulate = Palette.accent_text
+	(%Chevron as CanvasItem).modulate = Palette.on_accent
 	_prestige.pressed.connect(prestige_requested.emit.bind(PrestigeScreen.TREE))
 	(%SkillTreeButton as Button).pressed.connect(
 			prestige_requested.emit.bind(PrestigeScreen.TREE))
@@ -89,6 +89,9 @@ func _ready() -> void:
 func set_continue(preview: Dictionary) -> void:
 	_continue.disabled = preview.is_empty()
 	_continue.visible = not preview.is_empty()
+	# One filled button: Continue when there is a life, Random life otherwise.
+	_new_life.theme_type_variation = &"PrimaryButton" if preview.is_empty() else &""
+	_fit_new_life_row.call_deferred()
 	_show_room(preview)
 	if preview.is_empty():
 		return
@@ -105,8 +108,6 @@ func set_continue(preview: Dictionary) -> void:
 		TextFormat.line("Age %d") % int(preview["age"]),
 		TextFormat.line("Generation %d") % int(preview["generation"]),
 	])
-	if not String(preview["city"]).is_empty():
-		parts.append(preview["city"])
 	(%ContinueSub as Label).text = " · ".join(parts)
 
 
@@ -210,7 +211,7 @@ func _add_segments(bar: HBoxContainer, names: Array[String], changed: Signal) ->
 		segment.toggle_mode = true
 		segment.button_group = group
 		segment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		segment.custom_minimum_size.y = Palette.px(44)
+		segment.custom_minimum_size.y = Palette.px(48)
 		segment.toggled.connect(func(on: bool) -> void:
 			if on:
 				changed.emit(i))

@@ -2,7 +2,7 @@ class_name PeoplePage
 extends ScrollContainer
 ## Everyone the player knows, grouped, each an open row: portrait, role and a closeness bar.
 ## Recent comes first. In memory lists the newest deaths first. Tapping a living person emits
-## person_selected. (The Family tree link is in the page header.)
+## person_selected. The first section's title shares its row with the Family tree link.
 
 signal person_selected(person_id: int)
 signal family_tree_requested
@@ -21,7 +21,6 @@ const MEMORY := "In memory"
 const HEADER_HEIGHT := 32
 const PORTRAIT := 40
 const BAR_WIDTH := 62
-const DEAD_ALPHA := 0.7
 
 var _state: GameState
 
@@ -61,7 +60,18 @@ static func closeness_bar(closeness: float) -> StringName:
 
 
 func _add_section(title: String, people: Array[Relationship], recent := false) -> void:
-	_list.add_child(_header(title))
+	var header := _header(title)
+	if _list.get_child_count() == 0:
+		header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		header.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		header.size_flags_vertical = Control.SIZE_FILL
+		var row := HBoxContainer.new()
+		row.name = "FirstHeader"
+		row.add_child(header)
+		row.add_child(_tree_link())
+		_list.add_child(row)
+	else:
+		_list.add_child(header)
 	for r in people:
 		_add_row(r, _note(r, recent))
 
@@ -72,6 +82,21 @@ func _header(title: String) -> Label:
 	label.custom_minimum_size.y = Palette.px(HEADER_HEIGHT)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	return label
+
+
+func _tree_link() -> Button:
+	var link := Button.new()
+	link.name = "FamilyTreeLink"
+	link.theme_type_variation = &"TextButton"
+	link.text = TextFormat.line("Family tree")
+	link.icon = Icons.art("tree")
+	link.add_theme_constant_override("icon_max_width", Palette.px(20))
+	link.add_theme_constant_override("h_separation", Palette.px(6))
+	link.custom_minimum_size.y = Palette.px(48)
+	link.mouse_filter = Control.MOUSE_FILTER_PASS
+	UiKit.keep_icon_colors(link)
+	link.pressed.connect(family_tree_requested.emit)
+	return link
 
 
 # Recent: the last thing done together. Otherwise a rival's start, the age of the player when
@@ -122,7 +147,6 @@ func _add_row(r: Relationship, note: String) -> void:
 		button.pressed.connect(person_selected.emit.bind(r.person.id))
 	else:
 		button.disabled = true
-		button.modulate.a = DEAD_ALPHA
 	UiKit.list_row(button, Portrait.rect(r.person, PORTRAIT), name_text, about, bar)
 	row.add_child(button)
 	_list.add_child(row)

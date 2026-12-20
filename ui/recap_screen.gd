@@ -70,7 +70,6 @@ func _head(info: Dictionary) -> MarginContainer:
 	margin.add_theme_constant_override("margin_right", Palette.px(24))
 	var head := UiKit.vbox(0)
 	var kicker := UiKit.label(info["kicker"], &"OnAccentCaps", true)
-	kicker.uppercase = true
 	kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(kicker)
 	_number = UiKit.label(str(info["age"]), &"RecapAge")
@@ -101,7 +100,6 @@ func _page(info: Dictionary) -> PanelContainer:
 	column.add_child(flow)
 	var section := UiKit.vbox(8)
 	section.add_child(UiKit.label(TextFormat.line("From your life log"), &"CapsMuted"))
-	(section.get_child(0) as Label).uppercase = true
 	var moments: Array = info["moments"]
 	if moments.is_empty():
 		section.add_child(UiKit.label(

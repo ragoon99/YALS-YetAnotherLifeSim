@@ -87,7 +87,6 @@ func test_people_tab_interaction_returns_to_person() -> void:
 	assert_eq(person_name.text, mom.person.full_name())
 	var buttons := _modal_buttons(life)
 	assert_eq(_label_of(buttons[0]), "Spend time together")
-	assert_eq(_label_of(buttons[-1]), "Close")
 	(buttons[0] as Button).pressed.emit()  # spend time
 	assert_gt(mom.closeness, before - 1)
 	var text := _modal(life).find_child("Text", true, false) as Label
@@ -101,8 +100,38 @@ func test_people_tab_interaction_returns_to_person() -> void:
 	assert_true(texts.any(func(t: String) -> bool: return t.begins_with("Closeness")), str(texts))
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK on the result
 	assert_true(_modal(life).visible, "person sheet reopens")
-	(_modal_buttons(life)[-1] as Button).pressed.emit()  # Close
+	_tap_outside(life)
 	assert_false(_modal(life).visible)
+
+
+func test_gifts_open_from_one_row() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.player.money = 100000
+	var mom := state.living(["mother"])[0]
+	life.person_selected.emit(mom.person.id)
+	var labels: Array[String] = []
+	var rows := _modal_buttons(life)
+	for b: Button in rows:
+		labels.append(_label_of(b))
+	assert_false(labels.any(func(l: String) -> bool: return l.begins_with("Small gift")),
+			"gifts are behind one row")
+	assert_eq(labels.back(), "Insult", "unkind actions come last")
+	var open := rows[labels.find("Give a gift")] as Button
+	open.pressed.emit()
+	var gifts := _modal_buttons(life)
+	assert_eq(gifts.size(), 3)
+	assert_string_starts_with(_label_of(gifts[0]), "Small gift, ")
+	(_modal(life).find_child("BackButton", true, false) as Button).pressed.emit()
+	assert_gt(_modal_buttons(life).size(), 3, "the arrow goes back to the person")
+	life.choice_made.emit(labels.find("Give a gift"))
+	var money := state.player.money
+	(_modal_buttons(life)[1] as Button).pressed.emit()
+	assert_lt(state.player.money, money, "paid for")
+	_tap_outside(life)
+	assert_gt(_modal_buttons(life).size(), 3, "back on the person")
 
 
 func test_tapping_outside_closes_dismissable_popups() -> void:
@@ -257,7 +286,7 @@ func test_people_page_lists_family() -> void:
 	var rows := 0
 	life.show_tab(1, false)
 	for child in life.get_node("%PeoplePage").get_node("%List").get_children():
-		if child is HBoxContainer:
+		if child is HBoxContainer and child.name != &"FirstHeader":
 			rows += 1
 	assert_eq(rows, GameManager.session.state.relations.size())
 
@@ -272,7 +301,7 @@ func test_language_list_is_tappable_and_back_closes_only_the_list() -> void:
 	var list := option.get_popup()
 	var row := list.get_theme_font("font").get_height(list.get_theme_font_size("font_size")) \
 			+ list.get_theme_constant("v_separation")
-	assert_gte(row, float(Palette.px(44)), "a finger-sized row")
+	assert_gte(row, float(Palette.px(48)), "a finger-sized row")
 	assert_true(bool(main.call("handle_back")))
 	assert_false(list.visible)
 	assert_true(menu.is_settings_open(), "still in Settings")
@@ -334,22 +363,18 @@ func test_people_page_sorts_memory() -> void:
 	assert_false(_people_section(page, "Family").is_empty())
 
 
-func test_person_sheet_pins_last_action_and_history() -> void:
+func test_person_sheet_shows_history() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	GameManager.session.state.player.age = 10
 	var mom := GameManager.session.state.living(["mother"])[0]
 	life.person_selected.emit(mom.person.id)
-	var pinned := _modal(life).get_node("%Pinned") as Control
-	assert_false(pinned.visible, "nothing done with her yet")
+	var history := _modal(life).get_node("%History") as Control
+	assert_false(history.visible, "nothing done with her yet")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # Spend time together
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK, back on her sheet
-	assert_true(pinned.visible)
-	var recent := pinned.get_child(1) as Button
-	assert_eq(_label_of(recent), "Spend time together")
-	assert_true((_modal(life).get_node("%History") as Control).visible)
-	recent.pressed.emit()
-	assert_eq(mom.history.size(), 2, "the pinned button does the action")
+	assert_true(history.visible)
+	assert_string_contains(_texts(history), "Spend time together")
 
 
 func test_event_is_answered_on_the_card() -> void:
@@ -368,17 +393,39 @@ func test_event_is_answered_on_the_card() -> void:
 	var first := card.choices()[0]
 	var label := first.accessibility_name
 	first.pressed.emit()
-	assert_true(_modal(life).visible, "the outcome opens")
-	assert_true((_modal(life).get_node("%Chosen") as Control).visible)
 	assert_false(card.needs_answer())
-	(_modal_buttons(life)[0] as Button).pressed.emit()  # Continue
-	assert_false(_modal(life).visible)
 	if GameManager.session.is_over():
+		assert_true(_modal(life).visible, "the last outcome leads to the obituary")
 		return
-	var done := card.find_children("*", "Button", true, false)[0] as Button
-	assert_string_starts_with(done.accessibility_name, label.get_slice(" (", 0))
-	done.pressed.emit()
-	assert_true(_modal(life).visible, "the outcome can be read again")
+	assert_false(_modal(life).visible, "the outcome stays on the card")
+	var chosen := card.find_children("*", "RichTextLabel", true, false)[0] as RichTextLabel
+	assert_string_contains(chosen.get_parsed_text(), label.get_slice(" (", 0))
+	assert_eq(card.is_year_done(), not GameManager.session.has_pending())
+
+
+func test_card_outcome_leads_to_the_next_event_and_is_not_told_twice() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	_queue_choice_event()
+	_queue_choice_event()
+	life.result_closed.emit()
+	var card := _card(life)
+	assert_eq((life.get_node("%AgeUpButton") as Control).theme_type_variation, &"AgeUpButton",
+			"pale while the card waits")
+	assert_string_contains(_texts(card), "Event 1 of 2")
+	card.choices()[0].pressed.emit()
+	if not GameManager.session.has_pending():
+		pass_test("the answer took the second event with it")
+		return
+	await wait_process_frames(2)
+	var told := card.told()
+	for line in _texts(life.get_node("%FeedList")).split("\n"):
+		assert_does_not_have(told, line, "the log leaves out what the card tells")
+	(card.find_children("*", "Button", true, false)[0] as Button).pressed.emit()
+	assert_true(card.needs_answer(), "Next event")
+	life.show_card("quiet", {"title": "a", "note": "b"})
+	assert_eq((life.get_node("%AgeUpButton") as Control).theme_type_variation, &"AgeUpReady",
+			"solid once the year is done")
 
 
 func test_age_up_on_an_answered_card_goes_to_the_next_event() -> void:
@@ -387,9 +434,7 @@ func test_age_up_on_an_answered_card_goes_to_the_next_event() -> void:
 	_queue_choice_event()
 	_queue_choice_event()
 	life.result_closed.emit()
-	assert_true((life.get_node("%AgeUpBadge") as Control).visible, "two to answer")
 	_card(life).choices()[0].pressed.emit()
-	(_modal_buttons(life)[0] as Button).pressed.emit()
 	if not GameManager.session.has_pending():
 		pass_test("the answer took the second event with it")
 		return
@@ -493,10 +538,6 @@ func test_life_log_shows_on_the_page_and_in_full() -> void:
 	await wait_process_frames(1)
 	assert_string_contains(_texts(rows), "Line 9.")
 	assert_lte(rows.get_child_count(), LifeScreen.LOG_ROWS)
-	_press(life, "LogToggle")
-	assert_false(rows.visible, "folded")
-	_press(life, "LogToggle")
-	assert_true(rows.visible)
 	_press(life, "LogAll")
 	assert_true(_modal(life).visible)
 	assert_string_contains(_texts(_modal(life)), "Line 0.")
@@ -646,7 +687,7 @@ func test_family_tree_back_returns_to_people() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	_press(life, "PeopleTab")
-	_press(life, "FamilyTreeLink")
+	(life.get_node("%PeoplePage").find_child("FamilyTreeLink", true, false) as Button).pressed.emit()
 	assert_is(_screen(main), FamilyTree)
 	(_screen(main) as FamilyTree).back_requested.emit()
 	assert_is(_screen(main), LifeScreen)
@@ -712,8 +753,9 @@ func test_practice_exam_quiz_plays_and_logs() -> void:
 			"out of every question from the start")
 	hint.pressed.emit()
 	var answers := quiz.get_node("%Answers")
-	var shown := answers.get_children().filter(func(b: Button) -> bool: return b.visible)
-	assert_eq(shown.size(), 3, "hint removed a wrong answer")
+	var open := answers.get_children().filter(func(b: Button) -> bool: return not b.disabled)
+	assert_eq(open.size(), 3, "hint crossed out a wrong answer")
+	assert_eq(answers.get_child_count(), 4, "which stays in view")
 	assert_true(hint.disabled)
 	for i in Quiz.QUESTIONS:
 		(answers.get_child(3) as Button).pressed.emit()
@@ -802,6 +844,10 @@ func test_heist_planner_picks_then_rolls() -> void:
 	for name: String in ["crew_pros", "entry_insider", "tools_drill", "getaway_car"]:
 		(screen.find_child(name, true, false) as Button).pressed.emit()
 	assert_false(pull.disabled)
+	(screen.find_child("Change_tools", true, false) as Button).pressed.emit()
+	assert_null(screen.find_child("crew_pros", true, false), "one step open at a time")
+	(screen.find_child("tools_hack", true, false) as Button).pressed.emit()
+	assert_not_null(screen.find_child("Change_tools", true, false), "folded again")
 	assert_string_contains((screen.get_node("%Summary") as Label).text, "Prep costs")
 	var log_size := state.life_log.size()
 	pull.pressed.emit()
@@ -1210,8 +1256,8 @@ func test_court_case_then_prison_actions() -> void:
 	_card(life).choices()[0].pressed.emit()
 	assert_true(state.legal.in_prison())
 	assert_eq(Palette.skin, Skins.PRISON, "prison paper")
-	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "In prison")
-	(_modal_buttons(life)[0] as Button).pressed.emit()  # Continue
+	assert_eq((life.get_node("%InfoLabel") as Label).text,
+			Skins.time_left(GameManager.session.state), "the time left, whatever the sentence")
 	assert_false(_modal(life).visible)
 	life.show_tab(4, false)
 	var activities: Array[String] = []
@@ -1347,10 +1393,11 @@ func _people_section(page: PeoplePage, title: String) -> Array[Node]:
 	var out: Array[Node] = []
 	var inside := false
 	for child in page.get_node("%List").get_children():
-		if child is Label:
+		var header := child.get_child(0) as Label if child.name == &"FirstHeader" else child as Label
+		if header != null:
 			if inside:
 				break
-			inside = (child as Label).text == title
+			inside = header.text == title
 		elif inside:
 			out.append(child)
 	return out
@@ -1361,7 +1408,7 @@ func _row_name(row: Node) -> String:
 
 
 func _modal_buttons(life: LifeScreen) -> Array[Node]:
-	return _modal(life).get_node("%Choices").get_children()
+	return _modal(life).get_node("%Choices").find_children("*", "Button", false, false)
 
 
 func _start_life_without_pending(main: Control) -> LifeScreen:

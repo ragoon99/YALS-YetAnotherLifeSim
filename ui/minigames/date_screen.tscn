@@ -18,10 +18,10 @@ theme_override_constants/separation = 0
 
 [node name="Header" type="MarginContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 37
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 17
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 17
 
 [node name="Row" type="HBoxContainer" parent="VBox/Header"]
 layout_mode = 2
@@ -31,11 +31,11 @@ theme_override_constants/separation = 2
 unique_name_in_owner = true
 layout_mode = 2
 accessibility_name = "Leave the date"
-custom_minimum_size = Vector2(81, 81)
+custom_minimum_size = Vector2(84, 84)
 size_flags_vertical = 4
 tooltip_text = "Leave the date"
 theme_type_variation = &"IconButton"
-theme_override_constants/icon_max_width = 41
+theme_override_constants/icon_max_width = 38
 icon = ExtResource("2_close")
 icon_alignment = 1
 
@@ -43,7 +43,7 @@ icon_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 22
+theme_override_constants/separation = 21
 
 [node name="Names" type="VBoxContainer" parent="VBox/Header/Row/Who"]
 layout_mode = 2
@@ -55,7 +55,6 @@ theme_override_constants/separation = 0
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Strong"
-theme_override_font_sizes/font_size = 30
 
 [node name="Tell" type="Label" parent="VBox/Header/Row/Who/Names"]
 unique_name_in_owner = true
@@ -69,9 +68,9 @@ layout_mode = 2
 [node name="InterestRow" type="MarginContainer" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/margin_left = 37
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 37
+theme_override_constants/margin_left = 35
+theme_override_constants/margin_top = 21
+theme_override_constants/margin_right = 35
 
 [node name="InterestBox" type="VBoxContainer" parent="VBox/InterestRow"]
 layout_mode = 2
@@ -94,7 +93,7 @@ theme_type_variation = &"StatLabel"
 [node name="Interest" type="ProgressBar" parent="VBox/InterestRow/InterestBox"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 11)
+custom_minimum_size = Vector2(0, 10)
 theme_type_variation = &"StatBar_interest"
 show_percentage = false
 
@@ -110,34 +109,33 @@ vertical_scroll_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 
 [node name="Replies" type="MarginContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 37
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 37
-theme_override_constants/margin_bottom = 44
+theme_override_constants/margin_left = 35
+theme_override_constants/margin_top = 21
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 42
 
 [node name="RepliesVBox" type="VBoxContainer" parent="VBox/Replies"]
 layout_mode = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 10
 
 [node name="PickLabel" type="Label" parent="VBox/Replies/RepliesVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Pick a reply"
-uppercase = true
 
 [node name="Lines" type="VBoxContainer" parent="VBox/Replies/RepliesVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 10
 
 [node name="NextButton" type="Button" parent="VBox/Replies/RepliesVBox"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 91)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"

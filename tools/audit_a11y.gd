@@ -10,8 +10,8 @@ extends SceneTree
 const MAIN_PATH := "res://ui/main.tscn"
 const TMP_DIR := "user://a11y_tmp"
 const SEED := 7
-## Apple's minimum is 44 pt; one design px is about one point on a 390-wide phone.
-const MIN_TARGET := 44
+## Android's minimum is 48 dp; one design px is about one dp on a 412-wide phone.
+const MIN_TARGET := 48
 const AUDIT_AGE := 30
 const MAX_STEPS := 4000
 

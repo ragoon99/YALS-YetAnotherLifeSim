@@ -84,7 +84,9 @@ static func stamp(entry: Dictionary) -> Control:
 	var box := PanelContainer.new()
 	box.theme_type_variation = &"Stamp"
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(UiKit.label(TextFormat.line("Milestone"), &"StampSmall"))
+	var label := UiKit.label(TextFormat.line("Milestone"), &"StampSmall")
+	label.uppercase = true  # like a rubber stamp
+	box.add_child(label)
 	return tilted(box, -4.0)
 
 
@@ -122,7 +124,6 @@ func _add_year(age: int, entries: Array[Dictionary]) -> void:
 	var head := UiKit.hbox(7)
 	head.add_child(UiKit.dot(tone(score), 8))
 	var title := UiKit.label(TextFormat.line("Age %d") % age, &"LogYear")
-	title.uppercase = true
 	head.add_child(title)
 	if age < _state.year_marks.size() and _state.year_marks[age] != GameState.UNKNOWN_YEAR:
 		head.add_child(UiKit.label("· " + tone_word(score), &"LogYearTone"))

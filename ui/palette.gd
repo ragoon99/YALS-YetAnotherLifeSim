@@ -4,8 +4,8 @@ extends RefCounted
 ## dark; ui/journal_theme.gd turns the current colours into a theme, and scripts read them for
 ## the few things a theme can't express (stat bars, room scene, icons).
 
-## The design is drawn on a 390 px wide phone; the game viewport is 720 px wide.
-const SCALE := 720.0 / 390.0
+## The design is drawn on a 412 px wide phone; the game viewport is 720 px wide.
+const SCALE := 720.0 / 412.0
 
 const LIGHT := {
 	"on_accent": "#FFFFFF",
@@ -13,22 +13,28 @@ const LIGHT := {
 	"gold_tint": "#F6ECD9",
 	"gold_text": "#8A5A00",
 	"danger": "#C24A4A",
-	"danger_tint": "#F7E0E0",
-	"success_tint": "#E2F0E5",
+	"danger_tint": "#F9E7E4",
+	"success_tint": "#E4F2E9",
 	"neutral_tint": "#EDEBE6",
 	"neutral_text": "#45423C",
 	"relation_tint": "#F3E6F8",
 	"relation_text": "#5B3F8F",
 	"negative": "#9A2F2F",
 	"positive": "#2C6B3C",
-	"warning": "#8A5208",
+	"warning": "#8F6414",
 	"stamp": "#B4493A",
+	"good_text": "#226244",
+	"loss_text": "#9A3527",
+	"close": "#4E9A5F",
+	"warm": "#A8771A",
+	"distant": "#C24A4A",
+	"switch_off": "#857F73",
 	"tone_good": "#5FA36F",
 	"tone_quiet": "#C8C2B6",
 	"tone_hard": "#D0705F",
 	"health": "#4E9A5F",
 	"health_track": "#E3EDE4",
-	"happiness": "#D88A22",
+	"happiness": "#C27812",
 	"happiness_track": "#F6EAD5",
 	"smarts": "#3F68C8",
 	"smarts_track": "#E2E8F5",
@@ -56,6 +62,12 @@ const DARK := {
 	"positive": "#86CF96",
 	"warning": "#F0B866",
 	"stamp": "#F29A80",
+	"good_text": "#86CF96",
+	"loss_text": "#F29A92",
+	"close": "#57A56B",
+	"warm": "#D88A22",
+	"distant": "#D0705F",
+	"switch_off": "#857F73",
 	"tone_good": "#5FA36F",
 	"tone_quiet": "#5A564F",
 	"tone_hard": "#C8665A",
@@ -63,7 +75,7 @@ const DARK := {
 	"health_track": "#22352A",
 	"happiness": "#D88A22",
 	"happiness_track": "#3A2E1C",
-	"smarts": "#3F68C8",
+	"smarts": "#5B82DC",
 	"smarts_track": "#212C45",
 	"looks": "#C9506A",
 	"looks_track": "#3A2229",
@@ -71,6 +83,19 @@ const DARK := {
 	"male_icon": "#9DB7F2",
 	"female_tint": "#44252E",
 	"female_icon": "#F0A0B8",
+}
+## LIGHT keys that are darker on every other stage's tinted paper.
+const LIGHT_TINTED := {
+	"positive": "#28633A",
+	"warning": "#7A540E",
+	"stamp": "#A03C2E",
+	"health": "#3F8550",
+	"health_track": "#D6E2CF",
+	"happiness": "#AE6A0C",
+	"happiness_track": "#EBD6AE",
+	"smarts_track": "#D5D9DE",
+	"looks": "#C04561",
+	"looks_track": "#EBD0C9",
 }
 
 
@@ -86,6 +111,10 @@ static var surface: Color
 static var surface_alt: Color
 ## Outline of choice buttons and fields.
 static var border: Color
+## The event's question block.
+static var question: Color
+## Outlines of fields and the empty part of the life stage line: strong enough to see.
+static var control: Color
 ## Rules between rows and card outlines.
 static var line: Color
 ## Soft fill behind small buttons (the accent's tint).
@@ -105,6 +134,8 @@ static var frame: Color
 static var primary_pressed: Color
 ## Pressed or hovered soft fill.
 static var button_hover: Color
+## Fill of a main button that can't be used yet.
+static var neutral_button: Color
 ## Softer than muted: hints, disabled text, locked items.
 static var faint: Color
 ## Empty part of a plain bar.
@@ -124,6 +155,14 @@ static var negative: Color
 static var positive: Color
 static var warning: Color
 static var stamp: Color
+## Text on success_tint and danger_tint pills.
+static var good_text: Color
+static var loss_text: Color
+## Closeness bars: close, in between, distant.
+static var close: Color
+static var warm: Color
+static var distant: Color
+static var switch_off: Color
 static var tone_good: Color
 static var tone_quiet: Color
 static var tone_hard: Color
@@ -159,6 +198,8 @@ static func use(dark_mode: bool, skin_name := Skins.DEFAULT) -> void:
 	surface = Color(String(page["card"]))
 	surface_alt = Color(String(page["choice"]))
 	border = Color(String(page["choice_line"]))
+	question = Color(String(page["question"]))
+	control = Color(String(page["control"]))
 	line = Color(String(page["line"]))
 	button = Color(String(page["tint"]))
 	ink = Color(String(page["text"]))
@@ -171,9 +212,12 @@ static func use(dark_mode: bool, skin_name := Skins.DEFAULT) -> void:
 	frame = Color(String(page["frame"]))
 	primary_pressed = primary.darkened(0.16)
 	button_hover = button.lerp(border, 0.5)
+	neutral_button = muted.lerp(bg, 0.88)
 	faint = muted.lerp(bg, 0.28)
-	track = line
+	track = primary_tint
 	var colors: Dictionary = DARK if dark_mode else LIGHT
+	if not dark_mode and skin_name != Skins.DEFAULT:
+		colors = LIGHT.merged(LIGHT_TINTED, true)
 	var c := func(key: String) -> Color: return Color(String(colors[key]))
 	on_accent = c.call("on_accent")
 	gold = c.call("gold")
@@ -190,6 +234,12 @@ static func use(dark_mode: bool, skin_name := Skins.DEFAULT) -> void:
 	positive = c.call("positive")
 	warning = c.call("warning")
 	stamp = c.call("stamp")
+	good_text = c.call("good_text")
+	loss_text = c.call("loss_text")
+	close = c.call("close")
+	warm = c.call("warm")
+	distant = c.call("distant")
+	switch_off = c.call("switch_off")
 	tone_good = c.call("tone_good")
 	tone_quiet = c.call("tone_quiet")
 	tone_hard = c.call("tone_hard")

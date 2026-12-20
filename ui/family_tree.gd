@@ -6,7 +6,6 @@ extends PanelContainer
 signal back_requested
 
 @onready var _title: Label = %Title
-@onready var _subtitle: Label = %Subtitle
 @onready var _reputation: Label = %Reputation
 @onready var _entries: VBoxContainer = %Entries
 @onready var _back: Button = %BackButton
@@ -19,9 +18,6 @@ func _ready() -> void:
 ## view: Dynasty.tree_view() (entries oldest first; "died" 0 = still alive).
 func show_tree(view: Dictionary) -> void:
 	_title.text = TextFormat.line("The %s") % _plural(String(view["family_name"]))
-	var generation := int(view["generation"])
-	_subtitle.text = (TextFormat.line("%d generation") if generation == 1
-			else TextFormat.line("%d generations")) % generation
 	_reputation.text = TextFormat.line("Family reputation: %d") % view["reputation"]
 	UiKit.clear(_entries)
 	var entries: Array = view["entries"]
@@ -45,7 +41,7 @@ static func _generation(number: int, e: Dictionary, last: bool) -> HBoxContainer
 	box.add_child(UiKit.section(TextFormat.line("Generation %d") % number))
 	box.add_child(UiKit.label(e["name"], &"Subheading", true))
 	box.add_child(UiKit.label("%d – %d" % [e["born"], died] if died > 0
-			else "%d –" % int(e["born"]), &"Tiny"))
+			else "%d –" % int(e["born"]), &"Caption"))
 	var note := PackedStringArray([
 			TextFormat.line("Played") if died > 0 else TextFormat.line("You"),
 	])
