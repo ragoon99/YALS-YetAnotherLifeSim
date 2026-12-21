@@ -218,7 +218,7 @@ func test_yearly_promotion() -> void:
 	assert_string_contains(state.life_log[-1]["text"], "Clerk")
 
 
-func test_hard_work_adds_performance() -> void:
+func test_all_in_adds_performance() -> void:
 	_set_attrs(50)
 	var a := GameState.new_life(9, 2000)
 	var b := GameState.new_life(9, 2000)
@@ -227,12 +227,13 @@ func test_hard_work_adds_performance() -> void:
 		for attr: String in LifeConst.ATTRIBUTES:
 			s.player.set_attr(attr, 50)
 		s.job = careers.hire(s, careers.get_career("clerk"))
-	b.job.worked_hard_this_year = true
+	b.job.style = Job.ALL_IN
 	var system := CareerSystem.new(careers)
 	system.on_year(a)
 	system.on_year(b)
-	assert_eq(b.job.performance - a.job.performance, CareerSystem.HARD_WORK_BONUS)
-	assert_false(b.job.worked_hard_this_year, "reset each year")
+	assert_eq(b.job.performance - a.job.performance, int(CareerSystem.STYLES[Job.ALL_IN]["performance"])
+			- int(CareerSystem.STYLES[Job.STEADY]["performance"]))
+	assert_eq(b.job.style, Job.ALL_IN, "kept until changed")
 
 
 func test_low_performance_gets_fired_about_half_the_time() -> void:

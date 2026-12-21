@@ -7,20 +7,38 @@ const PROMOTION_PERFORMANCE := 80
 const PERFORMANCE_AFTER_PROMOTION := 60
 const FIRING_PERFORMANCE := 20
 const FIRING_CHANCE := 0.5
-const HARD_WORK_BONUS := 8
+## What each way to work does in a year. "xp" multiplies the work XP.
+const STYLES := {
+	Job.COAST: {"performance": -4, "happiness": 2, "health": 1, "xp": 0.5},
+	Job.STEADY: {"performance": 3, "happiness": 0, "health": 0, "xp": 1.0},
+	Job.ALL_IN: {"performance": 10, "happiness": -3, "health": -1, "xp": 2.0},
+	Job.POLITICS: {"performance": 3, "happiness": -1, "health": 0, "xp": 0.5},
+}
+const POLITICS_BOSS := 6
+const POLITICS_COWORKERS := -2
+## All in for longer than this risks burning out.
+const SAFE_YEARS := 2
+const BURNOUT_CHANCE := 0.25
+const BURNOUT_PERFORMANCE := -15
+const BURNOUT_HAPPINESS := -10
 const PERFORMANCE_NOISE := 5
 ## Performance needed for a boom-year raise.
 const RAISE_PERFORMANCE := 50
 ## Share of a year's salary paid out on a recession layoff.
 const SEVERANCE_SHARE := 0.5
 const WORK_XP := 1.0
-const HARD_WORK_XP := 1.0
 
 var careers: Careers
+## Both needed for coworkers; without them promotions come without a race.
+var people: People
+var events: EventEngine
 
 
-func _init(career_data: Careers) -> void:
+func _init(career_data: Careers, people_factory: People = null,
+		event_engine: EventEngine = null) -> void:
 	careers = career_data
+	people = people_factory
+	events = event_engine
 
 
 func on_year(state: GameState) -> void:
@@ -37,17 +55,22 @@ func on_year(state: GameState) -> void:
 	var fit := Careers.player_fit(state, career)
 	var delta := roundi((fit - 50) / 10.0) \
 			+ state.rng.randi_range(-PERFORMANCE_NOISE, PERFORMANCE_NOISE)
-	if job.worked_hard_this_year:
-		delta += HARD_WORK_BONUS
+	var style: Dictionary = STYLES.get(job.style, STYLES[Job.STEADY])
+	job.leverage = false
+	job.race = {}  # whatever wasn't answered is over
+	job.offer = {}
+	delta += _live_style(state, job, style) + Crew.year_effect(state)
 	job.add_performance(delta)
 	job.years_in_level += 1
-	var xp := (WORK_XP + (HARD_WORK_XP if job.worked_hard_this_year else 0.0)) \
+	var xp := WORK_XP * float(style["xp"]) \
 			* Bonuses.xp_multiplier(state.bonuses, "work")
 	for attr in top_attributes(career, 2):
 		Attributes.add_xp(state.player, attr, xp)
-	job.worked_hard_this_year = false
+	var racing := false
 	if can_promote(job, fit, careers.level_count(job.career_id)):
-		_promote(state, career, fit)
+		racing = _has_event(Advancement.RACE_EVENT) and Advancement.start_race(state)
+		if not racing:
+			promote(state, careers, career, fit)
 	elif job.performance < FIRING_PERFORMANCE and state.rng.chance(FIRING_CHANCE):
 		state.job = null
 		state.player.add_stat("happiness", -10)
@@ -64,6 +87,11 @@ func on_year(state: GameState) -> void:
 				% TextFormat.money(severance))
 	else:
 		_pay_change(state, job)
+	if state.job == null:
+		return
+	if not racing and _has_event(Advancement.OFFER_EVENT):
+		Advancement.maybe_offer(state, people)
+	Crew.on_year(state, people, racing or not job.offer.is_empty())
 
 
 ## Years at a level needed before a promotion; better fit climbs faster.
@@ -95,6 +123,23 @@ static func top_attributes(career: Dictionary, count: int) -> Array[String]:
 	return attrs
 
 
+## Moves the job up a level. told: false when the caller tells the story itself.
+static func promote(state: GameState, career_data: Careers, career: Dictionary, fit: int,
+		told := true) -> void:
+	var job := state.job
+	job.level += 1
+	job.years_in_level = 0
+	job.performance = PERFORMANCE_AFTER_PROMOTION
+	# Never a pay cut: boom raises can lift a salary past the next level's base.
+	job.salary = maxi(job.salary, Careers.local_salary(state, career, job.level, fit))
+	if job.level >= career_data.level_count(job.career_id):
+		state.player.flags["reached_top"] = true
+	state.player.add_stat("happiness", 5)
+	if told:
+		state.log_entry(TextFormat.line("I was promoted to %s. New title, same chair.")
+				% career_data.title(job))
+
+
 # Boom: a raise each year for solid work. Recession: a pay freeze, said once when it starts.
 func _pay_change(state: GameState, job: Job) -> void:
 	var share := World.raise_share(state)
@@ -108,15 +153,29 @@ func _pay_change(state: GameState, job: Job) -> void:
 				"My company froze all raises 'until things improve'. The CEO's yacht did not freeze."))
 
 
-func _promote(state: GameState, career: Dictionary, fit: int) -> void:
-	var job := state.job
-	job.level += 1
-	job.years_in_level = 0
-	job.performance = PERFORMANCE_AFTER_PROMOTION
-	# Never a pay cut: boom raises can lift a salary past the next level's base.
-	job.salary = maxi(job.salary, Careers.local_salary(state, career, job.level, fit))
-	if job.level >= careers.level_count(job.career_id):
-		state.player.flags["reached_top"] = true
-	state.player.add_stat("happiness", 5)
-	state.log_entry(
-			TextFormat.line("I was promoted to %s. New title, same chair.") % careers.title(job))
+func _has_event(id: String) -> bool:
+	return events != null and not events.get_event(id).is_empty()
+
+
+# What my way to work did to me this year. Returns its performance change.
+func _live_style(state: GameState, job: Job, style: Dictionary) -> int:
+	var p := state.player
+	var delta := int(style["performance"])
+	p.add_stat("happiness", int(style["happiness"]))
+	p.add_stat("health", int(style["health"]))
+	if job.style == Job.POLITICS:
+		for r in state.living(Crew.KINDS):
+			r.add_closeness(POLITICS_BOSS if r.kind == Crew.BOSS else POLITICS_COWORKERS)
+		Attributes.add_xp(p, "charisma", WORK_XP * Bonuses.xp_multiplier(state.bonuses, "work"))
+	job.style_years += 1
+	if job.style == Job.ALL_IN and job.style_years > SAFE_YEARS \
+			and state.rng.chance(BURNOUT_CHANCE):
+		delta += BURNOUT_PERFORMANCE
+		p.add_stat("happiness", BURNOUT_HAPPINESS)
+		job.style = Job.STEADY
+		job.style_years = 0
+		state.log_entry(TextFormat.line(
+				"I burned out. I cried at a spreadsheet, and it was a happy spreadsheet. Back to steady."))
+		if state.ailments != null:
+			state.ailments.contract(state, "burnout")
+	return delta

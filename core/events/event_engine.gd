@@ -9,13 +9,15 @@ extends RefCounted
 ## living person of one of those kinds, picked at random, for {target} text and target effects.
 ## "target_age": [min, max] further limits which people can be the target, and
 ## "target_life": ["married", "parent"…] to people whose life has all those tags
-## (see Relationship.life_tags and NpcLife.TAGS).
+## (see Relationship.life_tags and NpcLife.TAGS); "target_marks": ["grudge"] to people at work
+## who remember all of those (see Crew.MARKS).
 ## Choice: {"label", "text"?, "effects"?}, or a roll with
 ##   "check": {"attr": "agility", "dc": 55} or {"closeness": true, "dc": 60} (target's closeness),
 ##   or "chance": 0.3, and "success" / "fail" outcomes, each {"text"?, "effects"?}.
 ## Events without choices apply their effects at once and log their text.
 ## "prison": true events fire only in prison; the rest only outside it.
-## "manual": true events never roll; a system queues them (e.g. GiftSystem).
+## "manual": true events never roll; a system queues them (e.g. GiftSystem). "office": "race" or
+## "offer" events have their own screens, and Advancement resolves their choices.
 
 const DEFAULT_WEIGHT := 10.0
 const DEFAULT_COOLDOWN := 4
@@ -49,7 +51,7 @@ func eligible(state: GameState) -> Array[Dictionary]:
 	var ctx := ConditionContext.new(state)
 	var inputs := Conditions.inputs_for(state)
 	var in_prison := state.legal.in_prison()
-	var has_target := {}  # [target, target_age, target_life] -> anyone fits; many events share one
+	var has_target := {}  # [target, target_age, target_life, target_marks] -> anyone fits; many events share one
 	for ev in events:
 		if ev.get("manual", false):
 			continue
@@ -62,7 +64,8 @@ func eligible(state: GameState) -> Array[Dictionary]:
 						< int(ev.get("cooldown", DEFAULT_COOLDOWN)):
 			continue
 		if ev.has("target"):
-			var wanted := [ev["target"], ev.get("target_age"), ev.get("target_life")]
+			var wanted := [ev["target"], ev.get("target_age"), ev.get("target_life"),
+					ev.get("target_marks")]
 			if not has_target.has(wanted):
 				has_target[wanted] = not targets(state, ev).is_empty()
 			if not has_target[wanted]:
@@ -120,6 +123,10 @@ static func targets(state: GameState, ev: Dictionary) -> Array[Relationship]:
 		out = out.filter(func(r: Relationship) -> bool:
 			var tags := r.life_tags()
 			return wanted.all(func(t: Variant) -> bool: return String(t) in tags))
+	if ev.has("target_marks"):
+		var marks: Array = ev["target_marks"]
+		out = out.filter(func(r: Relationship) -> bool:
+			return marks.all(func(m: Variant) -> bool: return String(m) in r.marks))
 	return out
 
 

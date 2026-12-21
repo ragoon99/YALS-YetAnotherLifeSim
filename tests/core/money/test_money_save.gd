@@ -110,7 +110,7 @@ func _advance(session: LifeSession, years: int) -> void:
 		session.age_up()
 		var rng := session.state.rng
 		var work := session.work_actions().map(func(a: Dictionary) -> String: return a["id"])
-		for action_id: String in ["study", "find_job", "work_hard"]:
+		for action_id: String in ["study", "find_job"]:
 			if action_id in work and rng.chance(0.6):
 				var options := session.work_options(action_id).filter(
 						func(o: Dictionary) -> bool: return not Minigames.is_minigame(o["id"]))

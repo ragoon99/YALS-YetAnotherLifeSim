@@ -19,6 +19,10 @@ const _BACKS := {
 	"pigtails": '<path d="M10.500 14c-5 .5-7.500 5-6.500 10.500 3.500-.5 6-3.500 6.500-7.500z M25.500 14c5 .5 7.500 5 6.500 10.500-3.500-.5-6-3.500-6.500-7.500z" fill="%s"/>',
 	"short": '<g fill="%s"/>',
 }
+## Mouths of grown faces.
+const SMILE := "M15.5 20q2.5 2 5 0"
+const FLAT := "M15.7 20.8h4.6"
+const SAD := "M15.5 21.5q2.5 -2 5 0"
 const _OPEN_EYES := '<g fill="#33231B"><circle cx="15.3" cy="16.5" r="1"/><circle cx="20.7" cy="16.5" r="1"/></g>'
 const _SHUT_EYES := '<path d="M14 16.800q1.300 1 2.600 0 M19.400 16.800q1.300 1 2.600 0" fill="none" stroke="#33231B" stroke-width="1"/>'
 const _GLASSES := '<g fill="none" stroke="#3A2E24" stroke-width="0.9"><circle cx="15.3" cy="16.5" r="2.5"/><circle cx="20.7" cy="16.5" r="2.5"/></g>'
@@ -62,9 +66,11 @@ static func look(person: LifeCharacter, me := false) -> Dictionary:
 
 
 ## A round portrait, design_size px across. me: see look().
-static func rect(person: LifeCharacter, design_size: int, me := false) -> TextureRect:
+## mouth: SMILE, FLAT or SAD (grown faces only).
+static func rect(person: LifeCharacter, design_size: int, me := false,
+		mouth := SMILE) -> TextureRect:
 	var image := TextureRect.new()
-	image.texture = texture(person, me)
+	image.texture = texture(person, me, mouth)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -75,19 +81,28 @@ static func rect(person: LifeCharacter, design_size: int, me := false) -> Textur
 	return image
 
 
-static func texture(person: LifeCharacter, me := false) -> Texture2D:
+static func texture(person: LifeCharacter, me := false, mouth := SMILE) -> Texture2D:
 	var l := look(person, me)
-	var key := "%s|%s|%s|%s|%s" % [l["hair"], l["style"], l["coat"], l["face"] + str(l["glasses"]),
-			person.alive]
+	var key := "%s|%s|%s|%s|%s|%s" % [l["hair"], l["style"], l["coat"],
+			l["face"] + str(l["glasses"]), person.alive, mouth]
 	if not _cache.has(key):
-		_cache[key] = _render(l, person.alive)
+		_cache[key] = _render(l, person.alive, mouth)
 	return _cache[key]
 
 
-static func _render(l: Dictionary, alive: bool) -> Texture2D:
+## The figure alone on its 36 x 36 grid, without eyes: WorkplaceScene draws those, so they blink.
+static func body_svg(l: Dictionary, mouth: String) -> String:
+	var back: String = _BACKS[l["style"]]
+	return back % l["hair"] + (_CHILD if l["face"] == "child" else _GROWN).replace(SMILE, mouth) \
+			.format({"coat": l["coat"], "neck": "#D9A27F", "skin": "#E2AE8A", "hair": l["hair"],
+					"eyes": "", "glasses": _GLASSES if l["glasses"] else ""})
+
+
+static func _render(l: Dictionary, alive: bool, mouth: String) -> Texture2D:
 	var coat := Color(String(l["coat"]))
 	var back: String = _BACKS[l["style"]]
-	var figure := String({"baby": _BABY, "child": _CHILD}.get(l["face"], _GROWN))
+	var figure := String({"baby": _BABY, "child": _CHILD}.get(l["face"],
+			_GROWN.replace(SMILE, mouth)))
 	var svg := _FRAME.replace("{figure}", figure).format({
 		"pale": "#" + coat.lerp(Color.WHITE, 0.72).to_html(false),
 		"back": back % l["hair"],

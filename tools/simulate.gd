@@ -24,6 +24,8 @@ const MAX_AGE := 130
 const PP_CHECKPOINTS: Array[int] = [10, 25, 50, 75, 100, 150, 200, 300]
 const CRIMINAL_SHARE := 0.1
 const SOCIAL_SHARE := 0.6
+## Coworker actions a sensible player mostly avoids.
+const UNKIND_AT_WORK: Array[String] = ["take_credit", "argue_boss", "argue_coworker"]
 
 
 func _init() -> void:
@@ -52,6 +54,8 @@ func _init() -> void:
 	hobbies.load_file("res://data/hobbies.json")
 	var school := School.new()
 	school.load_file("res://data/school.json")
+	var office := Office.new()
+	office.load_file("res://data/office.json")
 	var gifts := Gifts.new()
 	gifts.load_file("res://data/gifts.json")
 	var headlines := Headlines.new()
@@ -165,6 +169,7 @@ func _init() -> void:
 		var birth_country := state.country
 		state.gift_data = null if args.has("no-gifts") else gifts
 		state.school_data = school
+		state.office_data = null if args.has("no-office") else office
 		state.headline_data = headlines
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
 				assets, generator.countries, crimes, ailments, pets, hobbies,
@@ -206,7 +211,10 @@ func _init() -> void:
 				if current.get("manual", false):
 					manual_seen[current["id"]] = true
 				var choices: Array = current["choices"]
-				session.choose(session.state.rng.randi_range(0, choices.size() - 1))
+				var pick := session.state.rng.randi_range(0, choices.size() - 1)
+				if current.get("office", "") == "race" and session.state.rng.chance(0.85):
+					pick = 0  # most players outwork the rival
+				session.choose(pick)
 				_court_turn(session)
 			if session.is_over():
 				break
@@ -709,10 +717,34 @@ func _work_turn(session: LifeSession) -> void:
 	if "find_job" in actions and wants_job and (not state.education.in_school() or rng.chance(0.3)):
 		_apply_jobs(session, 3)
 	if state.job != null:
-		if "work_hard" in actions and rng.chance(0.5):
-			session.do_work_option("work_hard")
+		_office_turn(session)
 		if "retire" in actions and state.player.age >= 65:
 			session.do_work_option("retire")
+
+
+## Changes work style now and then (never past a safe All in), asks for raises when allowed and
+## otherwise does something with one or two people at work.
+func _office_turn(session: LifeSession) -> void:
+	var state := session.state
+	var rng := state.rng
+	var job := state.job
+	if job.style_years == 0 and rng.chance(0.5):
+		session.set_work_style(rng.pick([Job.COAST, Job.STEADY, Job.STEADY, Job.ALL_IN, Job.ALL_IN]))
+	elif job.style == Job.ALL_IN and job.style_years >= CareerSystem.SAFE_YEARS \
+			and rng.chance(0.7):
+		session.set_work_style(Job.STEADY)
+	for r in state.living(Crew.KINDS):
+		if state.job == null:
+			return
+		# Now and then something unkind; mostly not.
+		var ids := session.person_actions(r.person.id).map(
+				func(a: Dictionary) -> String: return a["id"]).filter(
+				func(id: String) -> bool:
+					return not (id in UNKIND_AT_WORK) or rng.chance(0.15))
+		if "ask_raise" in ids and rng.chance(0.7):
+			session.interact(r.person.id, rng.pick(["ask_raise", "ask_raise_high"]))
+		elif not ids.is_empty() and rng.chance(0.25):
+			session.interact(r.person.id, rng.pick(ids))
 
 
 ## Applies to up to `count` openings (full-time only when out of school) until hired:

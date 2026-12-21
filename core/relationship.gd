@@ -14,7 +14,7 @@ const NEVER := -100
 
 var person: LifeCharacter
 # mother, father, grandmother, grandfather, sibling, child, friend, partner, spouse,
-# affair, ex, classmate, teacher, rival, grandchild
+# affair, ex, classmate, teacher, rival, grandchild, boss, coworker
 var kind: String = ""
 var closeness: int = 50
 var met_age: int = 0  # player's age when they met
@@ -45,6 +45,11 @@ var kids: int = 0
 var away: bool = false
 var ill: bool = false
 var life_seeded: bool = false
+## At work (see Crew): this year's mood (data/office.json id), whether it's news from their own
+## life, and what they remember ("grudge", "owes_me"...).
+var mood: String = ""
+var mood_fresh: bool = false
+var marks: Array[String] = []
 
 
 static func create(p: LifeCharacter, relation_kind: String, start_closeness: int,
@@ -113,6 +118,9 @@ func to_dict() -> Dictionary:
 		"away": away,
 		"ill": ill,
 		"life_seeded": life_seeded,
+		"mood": mood,
+		"mood_fresh": mood_fresh,
+		"marks": marks.duplicate(),
 	}
 
 
@@ -150,6 +158,11 @@ static func from_dict(d: Dictionary) -> Relationship:
 	r.away = bool(d.get("away", false))
 	r.ill = bool(d.get("ill", false))
 	r.life_seeded = bool(d.get("life_seeded", false))
+	r.mood = String(d.get("mood", ""))
+	r.mood_fresh = bool(d.get("mood_fresh", false))
+	var saved_marks: Array = d.get("marks", [])
+	for m: Variant in saved_marks:
+		r.marks.append(String(m))
 	return r
 
 
@@ -208,4 +221,8 @@ func _title_source() -> String:
 			return "Teacher"
 		"rival":
 			return "Rival"
+		"boss":
+			return "Boss"
+		"coworker":
+			return "Coworker"
 	return "Friend"

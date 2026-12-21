@@ -88,6 +88,8 @@ var hobby_data: Hobbies = null
 var social_data: Social = null
 ## School clubs. Runtime only, not saved.
 var school_data: School = null
+## Workplace texts, moods and people rules. Runtime only, not saved.
+var office_data: Office = null
 ## Gift items, likes and givers. Runtime only, not saved.
 var gift_data: Gifts = null
 ## Exam quiz questions. Runtime only, not saved.

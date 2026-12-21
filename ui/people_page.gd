@@ -13,6 +13,7 @@ const SECTIONS := {
 	"Family": ["mother", "father", "grandmother", "grandfather", "sibling"],
 	"Children": ["child", "grandchild"],
 	"School": ["teacher", "classmate", "rival"],
+	"At work": ["boss", "coworker"],
 	"Friends": ["friend"],
 	"Exes": ["ex"],
 }
@@ -106,6 +107,8 @@ func _note(r: Relationship, recent: bool) -> String:
 		return _recent_note(r)
 	if not r.is_alive():
 		return TextFormat.line("Died when I was %d") % r.died_at if r.died_at >= 0 else ""
+	if r.kind in Crew.KINDS and _state.office_data != null:
+		return Crew.mood_line(_state, r)["text"]
 	var rival := _rival_note(r)
 	return rival if not rival.is_empty() else NpcLife.note(_state, r)
 

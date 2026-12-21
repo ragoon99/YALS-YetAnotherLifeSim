@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/work_page.gd" id="1_script"]
 [ext_resource type="Script" path="res://ui/room_scene.gd" id="2_room"]
+[ext_resource type="Script" path="res://ui/workplace_scene.gd" id="3_place"]
 
 [node name="WorkPage" type="ScrollContainer"]
 anchors_preset = 15
@@ -29,6 +30,19 @@ theme_override_constants/separation = 21
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("2_room")
+
+[node name="Workplace" type="Control" parent="Margin/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("3_place")
+
+[node name="News" type="PanelContainer" parent="Margin/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"FocalCard"
 
 [node name="Card" type="PanelContainer" parent="Margin/VBox"]
 layout_mode = 2
@@ -105,6 +119,18 @@ layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 
+[node name="Crew" type="VBoxContainer" parent="Margin/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Style" type="VBoxContainer" parent="Margin/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
 [node name="Rows" type="VBoxContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -140,6 +166,12 @@ theme_type_variation = &"Caption"
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
+
+[node name="JobStyle" type="VBoxContainer" parent="Margin/VBox/JobSection"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
 
 [node name="JobRows" type="VBoxContainer" parent="Margin/VBox/JobSection"]
 unique_name_in_owner = true

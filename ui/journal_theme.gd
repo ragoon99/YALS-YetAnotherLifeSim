@@ -112,6 +112,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["ChipNegativeText", "semi", 14, Palette.loss_text],
 		["ChipNeutralText", "semi", 14, Palette.neutral_text],
 		["ChipRelationText", "semi", 14, Palette.relation_text],
+		["ChipGoldText", "semi", 14, Palette.gold_text],
 		["Warning", "semi", 14, Palette.warning],
 		["Danger", "semi", 14, Palette.negative],
 		["HintGood", "body", 14, Palette.positive],
@@ -345,7 +346,12 @@ static func _choices(t: Theme, f: Dictionary) -> void:
 			raised.shadow_size = 2
 			raised.shadow_offset = Vector2(0, 2)
 		t.set_stylebox("hover", name, t.get_stylebox("normal", name))
+	# Ways to work: the picked one is solid.
+	_button(t, "StyleSegment", Color.TRANSPARENT, Palette.primary, Palette.accent_text, 12, 2, 0)
+	_font_for(t, "StyleSegment", semi, 16)
+	t.set_stylebox("hover", "StyleSegment", t.get_stylebox("normal", "StyleSegment"))
 	for key: String in ["font_pressed_color", "font_hover_pressed_color"]:
+		t.set_color(key, "StyleSegment", Palette.on_accent)
 		t.set_color(key, "SegmentButton", Palette.ink)
 		t.set_color(key, "FillSegment", Palette.ink)
 		t.set_color(key, "Chip", Palette.on_accent)
@@ -417,6 +423,7 @@ static func _panels(t: Theme) -> void:
 		["ChipNegative", Palette.danger_tint, PILL, 10, 4],
 		["ChipNeutral", Palette.neutral_tint, PILL, 10, 4],
 		["ChipRelation", Palette.relation_tint, PILL, 10, 4],
+		["ChipGold", Palette.gold_tint, PILL, 10, 4],
 		["SegmentBar", Palette.button, 12, 3, 3],
 		["GridFrame", Palette.line, 12, 8, 8],
 		["HeaderBar", clear, 0, 20, 14],
@@ -436,6 +443,10 @@ static func _panels(t: Theme) -> void:
 	_panel(t, "ConfirmCard", confirm)
 	_panel(t, "FieldCard", _outline(_box(Palette.surface, 12, 14, 4), Palette.control))
 	_panel(t, "FocalCard", card)
+	# What someone says, its tail at the bottom left.
+	var speech := _outline(_box(Palette.surface, 16, 13, 9), Palette.line)
+	speech.corner_radius_bottom_left = Palette.px(4)
+	_panel(t, "Speech", speech)
 	# This year's event: a cream question over the answers, lifted off the timeline.
 	var event := _outline(_box(Palette.surface, 20, 0, 0), Palette.border)
 	event.shadow_color = Color(0, 0, 0, 0.18) if Palette.dark else Color(0.09, 0.17, 0.3, 0.08)

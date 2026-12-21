@@ -20,6 +20,7 @@ signal result_closed
 signal person_selected(person_id: int)
 signal activity_selected(activity_id: String)
 signal work_action_selected(action_id: String)
+signal work_style_selected(style: String)
 signal money_action_selected(action_id: String)
 signal family_tree_requested
 signal repeat_requested
@@ -160,6 +161,8 @@ func _ready() -> void:
 	_people.person_selected.connect(person_selected.emit)
 	_people.family_tree_requested.connect(family_tree_requested.emit)
 	_work.work_action_selected.connect(work_action_selected.emit)
+	_work.work_style_selected.connect(work_style_selected.emit)
+	_work.person_selected.connect(person_selected.emit)
 	_money.money_action_selected.connect(money_action_selected.emit)
 	_activities.activity_selected.connect(activity_selected.emit)
 	for i in _tabs.size():
@@ -436,6 +439,11 @@ func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note 
 	_modal.show_result(text, tag, chips, note, more)
 
 
+## See EventModal.show_sheet.
+func show_sheet(sheet: Dictionary) -> void:
+	_modal.show_sheet(sheet)
+
+
 func show_log(state: GameState) -> void:
 	_modal.show_log(state)
 
@@ -552,6 +560,7 @@ func _show_room(tab: int) -> void:
 			var icon := Icons.work_tab(Work.tab_label(state))
 			_page_room(_work).show_room(
 					{"school": "school", "retired": "life"}.get(icon, "work"), info)
+			_work.show_place(state, info)
 		3:
 			_page_room(_money).show_room("assets", info)
 		4:

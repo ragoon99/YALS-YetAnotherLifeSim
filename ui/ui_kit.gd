@@ -187,8 +187,8 @@ static func hbox(design_gap: int) -> HBoxContainer:
 	return box
 
 
-## Pills for what changed: chips [{"text", "kind"}], kind "positive", "negative", "neutral" or
-## "relation".
+## Pills for what changed: chips [{"text", "kind"}], kind "positive", "negative", "neutral",
+## "relation" or "gold".
 static func chips(flow: HFlowContainer, list: Array[Dictionary]) -> void:
 	clear(flow)
 	for chip in list:

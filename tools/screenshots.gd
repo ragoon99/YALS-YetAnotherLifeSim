@@ -177,7 +177,10 @@ func _play_to_the_end() -> void:
 func _step() -> void:
 	var life := _screen() as LifeScreen
 	var modal := _modal()
-	if life.is_recap_open():
+	var race := _main.get_child(-1) as RaceScreen
+	if race != null:
+		race.moves()[_rng.randi() % race.moves().size()].pressed.emit()
+	elif life.is_recap_open():
 		life.close_recap()
 	elif not modal.visible and _card().needs_answer():
 		var answers := _card().choices()
@@ -208,5 +211,5 @@ func _routine() -> void:
 			if state.job != null:
 				break
 	# Starting a degree above can end the job, so check it again.
-	if "work_hard" in actions and state.job != null:
-		_game.call("do_work_option", "work_hard")
+	if state.job != null and state.rng.chance(0.2):
+		_game.call("set_work_style", Job.ALL_IN)

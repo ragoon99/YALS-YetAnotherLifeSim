@@ -240,6 +240,8 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 		"write_will":
 			var total := f.will_total()
 			for r in state.living():
+				if r.kind in Crew.KINDS:
+					continue
 				var current := int(f.will.get(str(r.person.id), 0))
 				for percent in Estate.WILL_PERCENTS:
 					if percent == current or total - current + percent > 100:

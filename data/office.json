@@ -1,0 +1,89 @@
+{
+	"places": {
+		"office": ["software_engineer", "accountant", "graphic_designer", "journalist", "lawyer", "management_consultant", "politician", "police_officer"],
+		"kitchen": ["chef"],
+		"hospital": ["nurse", "doctor"],
+		"classroom": ["teacher"],
+		"site": ["construction_worker", "electrician", "warehouse_worker"],
+		"stage": ["actor", "musician"]
+	},
+	"companies": {
+		"office": ["Kvant Labs", "Brightwell & Sons", "Northline Partners", "Synergy Harbor", "Paperclip & Co."],
+		"kitchen": ["The Burnt Spoon", "Chez Microwave", "Salt & Regret"],
+		"hospital": ["Saint Bandage Hospital", "Northside Clinic", "Mercy & Parking"],
+		"classroom": ["Maple Hill School", "Riverside Academy", "The Other School Across Town"],
+		"site": ["Big Harbor Works", "Levelish Construction", "Hardhat Brothers"],
+		"other": ["Big Harbor Group", "Northline", "Megabox", "Speedy & Sons"]
+	},
+	"no_offers": ["politician", "police_officer", "pro_athlete", "actor", "musician"],
+	"values": [
+		{"id": "effort", "chip": "Values effort", "text": "{target} told me what they really want: people who go all in."},
+		{"id": "calm", "chip": "Values calm", "text": "{target} told me what they really want: steady people and no drama."},
+		{"id": "charm", "chip": "Values charm", "text": "{target} told me what they really want: people who play the game. They winked. Twice."},
+		{"id": "results", "chip": "Values results", "text": "{target} told me what they really want: good numbers. They drew me a graph."}
+	],
+	"moods": [
+		{"id": "boss_client", "kinds": ["boss"], "tone": "bad", "raise": -0.1, "short": "stressed", "text": "Stressed. Everything is due this week.", "chip": "Stressed this year"},
+		{"id": "boss_budget", "kinds": ["boss"], "tone": "bad", "raise": -0.15, "short": "counting pennies", "text": "Counting every penny. Also every paperclip.", "chip": "Saving money"},
+		{"id": "boss_shouts", "kinds": ["boss"], "tone": "bad", "raise": -0.05, "short": "shouts", "text": "Shouts at the printer. The printer deserves it.", "chip": "Short temper"},
+		{"id": "boss_busy", "kinds": ["boss"], "tone": "plain", "raise": 0.0, "short": "busy", "text": "Busy. We talk mostly through closed doors.", "chip": "Busy"},
+		{"id": "boss_meetings", "kinds": ["boss"], "tone": "plain", "raise": 0.0, "short": "in meetings", "text": "In a meeting. It started in spring.", "chip": "Always in meetings"},
+		{"id": "boss_calm", "kinds": ["boss"], "tone": "plain", "raise": 0.05, "short": "calm", "text": "Calm and fair this year.", "chip": "Calm"},
+		{"id": "boss_praised", "kinds": ["boss"], "tone": "good", "raise": 0.1, "short": "in a good mood", "text": "In a great mood. Our team got praised.", "chip": "Good mood"},
+		{"id": "boss_vacation", "kinds": ["boss"], "tone": "good", "raise": 0.1, "short": "relaxed", "text": "Back from vacation, tanned and generous.", "chip": "Relaxed"},
+
+		{"id": "grudge_1", "kinds": ["boss", "coworker"], "when": "grudge", "tone": "bad", "raise": -0.15, "short": "angry with me", "text": "Hasn't forgiven me."},
+		{"id": "grudge_2", "kinds": ["boss", "coworker"], "when": "grudge", "tone": "bad", "raise": -0.15, "short": "angry with me", "text": "Leaves the room when I come in."},
+		{"id": "grudge_3", "kinds": ["boss", "coworker"], "when": "grudge", "tone": "bad", "raise": -0.15, "short": "angry with me", "text": "Says good morning to everyone but me."},
+		{"id": "contender_1", "kinds": ["coworker"], "when": "contender", "tone": "risky", "text": "Wants the same promotion as me."},
+		{"id": "contender_2", "kinds": ["coworker"], "when": "contender", "tone": "risky", "text": "Arrives before me and makes sure I know."},
+		{"id": "contender_3", "kinds": ["coworker"], "when": "contender", "tone": "risky", "text": "Has started wearing a suit."},
+		{"id": "owes_1", "kinds": ["coworker"], "when": "owes_me", "tone": "good", "text": "Owes me one."},
+		{"id": "owes_2", "kinds": ["coworker"], "when": "owes_me", "tone": "good", "text": "Hasn't forgotten that I helped."},
+		{"id": "new_1", "kinds": ["coworker"], "when": "new", "tone": "plain", "text": "First year here. Still asks where things are."},
+		{"id": "new_2", "kinds": ["coworker"], "when": "new", "tone": "plain", "text": "New, and very enthusiastic about it."},
+
+		{"id": "life_married", "kinds": ["boss", "coworker"], "when": "life", "tone": "good", "raise": 0.1, "short": "newlywed", "text": "Just got married to {target_partner}."},
+		{"id": "life_dating", "kinds": ["boss", "coworker"], "when": "life", "tone": "good", "raise": 0.05, "short": "in love", "text": "In love. {target_partner} calls at lunch."},
+		{"id": "life_divorced", "kinds": ["boss", "coworker"], "when": "life", "tone": "bad", "raise": -0.1, "short": "divorced", "text": "Going through a divorce."},
+		{"id": "life_baby", "kinds": ["boss", "coworker"], "when": "life", "tone": "good", "raise": 0.0, "short": "tired", "text": "Has a new baby and no sleep."},
+		{"id": "life_fell_ill", "kinds": ["boss", "coworker"], "when": "life", "tone": "bad", "raise": -0.05, "short": "ill", "text": "Seriously ill, but working anyway."},
+		{"id": "life_recovered", "kinds": ["boss", "coworker"], "when": "life", "tone": "good", "raise": 0.05, "short": "recovered", "text": "Healthy again, and glad to be back."},
+
+		{"id": "cw_fine", "kinds": ["coworker"], "tone": "plain", "text": "Doing fine. Keeps busy."},
+		{"id": "cw_quiet", "kinds": ["coworker"], "tone": "plain", "text": "Quiet this year."},
+		{"id": "cw_tired", "kinds": ["coworker"], "tone": "plain", "text": "Tired of the commute."},
+		{"id": "cw_good_year", "kinds": ["coworker"], "tone": "good", "text": "Having a good year."},
+		{"id": "cw_helpful", "kinds": ["coworker"], "tone": "good", "text": "Helps everyone who asks."},
+		{"id": "cw_project", "kinds": ["coworker"], "tone": "good", "text": "Proud of a big project."},
+		{"id": "cw_overworked", "kinds": ["coworker"], "tone": "bad", "text": "Doing the work of two people."},
+		{"id": "cw_looking", "kinds": ["coworker"], "tone": "risky", "text": "Looking at other jobs when nobody watches."},
+		{"id": "cw_lunch", "kinds": ["coworker"], "joke": true, "tone": "bad", "text": "Someone ate their lunch again."},
+		{"id": "cw_plant", "kinds": ["coworker"], "joke": true, "tone": "plain", "text": "Talks to the plant. The plant looks great."},
+		{"id": "cw_chair", "kinds": ["coworker"], "joke": true, "tone": "good", "text": "Got a new chair. Invites people to see it."},
+		{"id": "cw_diet", "kinds": ["coworker"], "joke": true, "tone": "risky", "text": "On a diet. Avoid before noon."},
+		{"id": "cw_stairs", "kinds": ["coworker"], "joke": true, "tone": "plain", "text": "Takes the stairs and tells everyone."},
+		{"id": "cw_podcast", "kinds": ["coworker"], "joke": true, "tone": "risky", "text": "Thinks they should have their own show."}
+	],
+	"sayings": {
+		"boss_good": ["Good work lately. Don't let it go to your head.", "My door is always open. Today I even mean it.", "Sit down. You have two whole minutes."],
+		"boss_plain": ["Make it quick. I have three meetings about fewer meetings.", "Is this urgent, or only urgent to you?", "Put it in writing. Then I can lose it properly."],
+		"boss_bad": ["Not now. Also not later.", "Tell me something good or tell me nothing.", "I haven't had lunch since Tuesday."],
+		"coworker_good": ["You're the only person here I'd share a stapler with.", "I saved you the good chair.", "If this place burns down, I'm grabbing you and my mug."],
+		"coworker_plain": ["Is it Friday? It feels like it should be Friday.", "I nod in meetings. That's my whole method.", "Have you seen my pen? It was a good pen."],
+		"coworker_bad": ["I'm fine. This is my fine face.", "Do you need something, or are you just standing there?", "I'm only here until I'm not."],
+		"grudge": ["Oh. It's you.", "I'd say it's nice to see you, but I'm trying to be honest.", "I remember what you did. I wrote it down."],
+		"contender": ["May the best person win. I've already picked out the curtains.", "Nice work. Our work. My work, mostly.", "I'm not competing. I'm just ahead."],
+		"owes_me": ["I owe you one. I wrote it down, in pen.", "Anything you need. Within reason. Small things."]
+	},
+	"leaving": [
+		"{target} left to start a goat farm.",
+		"{target} left for a job with free fruit.",
+		"{target} moved to another city.",
+		"{target} quit and went sailing.",
+		"{target} left to study something with no jobs in it.",
+		"{target} took a job with our biggest competitor."
+	],
+	"retiring": ["{target} retired and gave back the keys.", "{target} retired. There was cake."],
+	"race_lines": ["Plays tennis with the director.", "Never late, not even once.", "Laughs at all the right jokes.", "Has a certificate in certificates.", "Sends emails at four in the morning.", "Remembers everyone's birthday."]
+}

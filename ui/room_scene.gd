@@ -193,18 +193,16 @@ static func describe(state: GameState) -> Dictionary:
 func show_room(page: String, info: Dictionary) -> void:
 	_page = page
 	_info = info
-	_sky = (SKIES[int(info["season"]) % SKIES.size()] as Array).duplicate()
-	if Palette.dark:
-		_sky = NIGHT + [_sky[7]]
-	_back = _texture(_back_svg(), Rect2(0, 0, WIDTH, HEIGHT))
-	_city = _texture(_city_svg(), Rect2(0, 0, WIDTH, HEIGHT))
-	_front = _texture(_front_svg(), Rect2(0, 0, WIDTH, HEIGHT))
+	_sky = sky_of(info["season"])
+	_back = texture_of(_back_svg(), Rect2(0, 0, WIDTH, HEIGHT))
+	_city = texture_of(city_svg(_sky), Rect2(0, 0, WIDTH, HEIGHT))
+	_front = texture_of(_front_svg(), Rect2(0, 0, WIDTH, HEIGHT))
 	var near := _near_svg()
-	_near = null if near.is_empty() else _texture(near, Rect2(0, 0, WIDTH, HEIGHT))
-	_me = _texture(_me_svg(), ME)
+	_near = null if near.is_empty() else texture_of(near, Rect2(0, 0, WIDTH, HEIGHT))
+	_me = texture_of(_me_svg(), ME)
 	var has_cat: bool = info["cat"] and page != "assets" and page != "activities"
-	_cat = _texture(CAT, Rect2(0, 0, WIDTH, HEIGHT)) if has_cat else null
-	_tail = _texture(CAT_TAIL, TAIL) if has_cat else null
+	_cat = texture_of(CAT, Rect2(0, 0, WIDTH, HEIGHT)) if has_cat else null
+	_tail = texture_of(CAT_TAIL, TAIL) if has_cat else null
 	_cat_button.visible = has_cat
 	_layout()
 	queue_redraw()
@@ -215,7 +213,7 @@ func show_visitor(person: LifeCharacter, closeness: int) -> void:
 	var arrived := _visitor != person
 	_visitor = person
 	_visitor_closeness = closeness
-	_visitor_texture = _texture(_visitor_svg(person), VISITOR)
+	_visitor_texture = texture_of(_visitor_svg(person), VISITOR)
 	_talking = true
 	_reacted = false
 	if arrived:
@@ -229,7 +227,7 @@ func show_reaction(person: LifeCharacter, closeness: int, change: int) -> void:
 	if _visitor != person:
 		show_visitor(person, closeness)
 	_visitor_closeness = closeness
-	_visitor_texture = _texture(_visitor_svg(person, change < 0), VISITOR)
+	_visitor_texture = texture_of(_visitor_svg(person, change < 0), VISITOR)
 	_talking = false
 	_reacted = change != 0
 	_reaction = change
@@ -424,9 +422,9 @@ func _back_svg() -> String:
 			+ '<circle cx="314" cy="%d" r="%d" fill="%s"/>' % [_sky[3], _sky[4], _sky[2]])
 
 
-func _city_svg() -> String:
-	var svg := '<path d="M222 94v-18h12v-7h7v7h10l5-12 5 12h9v-10a7 7 0 0 1 14 0v10h10v-22l4-9 4 9v22h14v-8h10v26z" fill="%s"/>' % _sky[1]
-	if _sky[6]:
+static func city_svg(sky: Array) -> String:
+	var svg := '<path d="M222 94v-18h12v-7h7v7h10l5-12 5 12h9v-10a7 7 0 0 1 14 0v10h10v-22l4-9 4 9v22h14v-8h10v26z" fill="%s"/>' % sky[1]
+	if sky[6]:
 		svg += '<g fill="#F6C66B"><rect x="227" y="81" width="2.5" height="3"/><rect x="236" y="75" width="2.5" height="3"/><rect x="236" y="84" width="2.5" height="3"/><rect x="265" y="82" width="2.5" height="3"/><rect x="321" y="80" width="2.5" height="3"/></g>'
 	return svg
 
@@ -531,12 +529,18 @@ func _visitor_size() -> float:
 	return 0.78 if _visitor.age < 13 else 1.0
 
 
+## The sky outside for a season (see SKIES), or the night in dark mode.
+static func sky_of(season: int) -> Array:
+	var sky: Array = SKIES[season % SKIES.size()]
+	return NIGHT + [sky[7]] if Palette.dark else sky.duplicate()
+
+
 static func _hex(color: Color) -> String:
 	return "#" + color.to_html(false)
 
 
-# A drawing cropped to region, rasterised once and kept.
-static func _texture(svg: String, region: Rect2) -> Texture2D:
+## A drawing cropped to region, rasterised once and kept.
+static func texture_of(svg: String, region: Rect2) -> Texture2D:
 	var key := "%s%s" % [region, svg]
 	if not _cache.has(key):
 		if _cache.size() >= MAX_CACHE:

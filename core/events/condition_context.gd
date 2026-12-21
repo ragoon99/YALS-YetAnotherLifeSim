@@ -73,6 +73,15 @@ func has_job() -> bool:
 	return _state.job != null
 
 
+## A promotion race or a job offer is waiting for an answer (see Advancement).
+func has_race() -> bool:
+	return _state.job != null and not _state.job.race.is_empty()
+
+
+func has_offer() -> bool:
+	return _state.job != null and not _state.job.offer.is_empty()
+
+
 ## Career id, or "" without a job.
 func career() -> String:
 	return _state.job.career_id if _state.job != null else ""

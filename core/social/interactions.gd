@@ -2,7 +2,10 @@ class_name Interactions
 extends RefCounted
 ## Things the player can do with one person, loaded from data/interactions.json.
 ## An interaction is shaped like an event choice (text/effects, or check/chance with
-## success/fail), plus filters: "kinds", "min_age" (player), "target_min_age", "requires_money".
+## success/fail), plus filters: "kinds", "min_age" (player), "target_min_age", "requires_money",
+## "singles_only" (neither of us is taken) and "once_a_year" (with anyone). "memory" (also on
+## success/fail) is what they remember instead of the label.
+## People at work (Crew.KINDS) only take interactions made for them, one a year each.
 ## Repeating interactions with the same person in one year has diminishing returns:
 ## closeness changes are scaled by DIMINISHING_FACTOR ^ (interactions so far this year).
 
@@ -29,13 +32,31 @@ func available(state: GameState, r: Relationship) -> Array[Dictionary]:
 			out.append({
 				"id": i["id"],
 				"label": TextFormat.format(state, i["label"]),
-				"hint": EventEngine.choice_hint(state, i, r),
+				"hint": _hint(state, i, r),
 			})
 	return out
 
 
 static func is_allowed(state: GameState, r: Relationship, i: Dictionary) -> bool:
 	if i.has("kinds") and r.kind not in i["kinds"]:
+		return false
+	if r.kind in Crew.KINDS:
+		# An offer from elsewhere opens the raise talk whatever else we did this year.
+		var now := String(i.get("special", "")) == "raise" and state.job != null \
+				and state.job.leverage
+		if not i.has("kinds") or (r.interactions_this_year > 0 and not now):
+			return false
+	match String(i.get("special", "")):
+		"raise":
+			if not Advancement.can_ask_raise(state):
+				return false
+		"promotion":
+			if not Advancement.can_ask_promotion(state):
+				return false
+	if i.get("singles_only", false) and not (r.partner_name.is_empty()
+			and state.living(Relationship.ROMANTIC).is_empty()):
+		return false
+	if i.get("once_a_year", false) and _done_this_year(state, i["id"]):
 		return false
 	if state.player.age < int(i.get("min_age", 0)):
 		return false
@@ -73,8 +94,47 @@ func perform(state: GameState, people: People, r: Relationship,
 		var text := TextFormat.format(state, "I gave {target} a gift.", r)
 		state.log_entry(text)
 		result = {"text": text, "success": true, "rolled": false}
+	elif i.get("special", "") in ["raise", "promotion", "improve"]:
+		result = _ask_boss(state, r, i)
+		state.log_entry(result["text"])
 	else:
 		result = EventEngine.resolve_choice(state, i, r, closeness_scale(r))
-	state.remember_interaction(r, interaction_id, i["label"], r.closeness - before)
+	var outcome := i
+	if result["rolled"]:
+		outcome = i.get("success" if result["success"] else "fail", i)
+	var memory := String(result.get("memory", outcome.get("memory", i.get("memory", i["label"]))))
+	state.remember_interaction(r, interaction_id, memory, r.closeness - before)
 	r.interactions_this_year += 1
 	return result
+
+
+## An interaction's definition by id, or {}.
+func get_def(id: String) -> Dictionary:
+	for i in interactions:
+		if i["id"] == id:
+			return i
+	return {}
+
+static func _ask_boss(state: GameState, r: Relationship, i: Dictionary) -> Dictionary:
+	match String(i["special"]):
+		"raise":
+			return Advancement.ask_raise(state, r, float(i["share"]))
+		"promotion":
+			return Advancement.ask_promotion(state, r)
+	return Advancement.ask_improve(state, r)
+
+
+# An interaction can say what it does in its own words ("note" and its "mood").
+static func _hint(state: GameState, i: Dictionary, r: Relationship) -> Dictionary:
+	var own := Advancement.hint(state, String(i.get("special", "")))
+	if not own.is_empty():
+		return own
+	if i.has("note"):
+		return {"text": TextFormat.format(state, i["note"], r), "mood": i.get("mood", "plain")}
+	return EventEngine.choice_hint(state, i, r)
+
+
+static func _done_this_year(state: GameState, id: String) -> bool:
+	return state.relations.any(func(r: Relationship) -> bool:
+		return r.history.any(func(h: Dictionary) -> bool:
+			return h["id"] == id and int(h["age"]) == state.player.age))

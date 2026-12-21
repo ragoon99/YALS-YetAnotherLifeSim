@@ -1,0 +1,127 @@
+{
+	"events": [
+		{
+			"id": "promotion_race",
+			"manual": true,
+			"office": "race",
+			"when": "has_race()",
+			"target": ["coworker"],
+			"text": "One chair, two of us. {target} wants the same promotion as me, and it's decided this year.",
+			"choices": [
+				{"label": "Outwork {target}"},
+				{"label": "Break {target}'s demo"},
+				{"label": "Step aside"}
+			]
+		},
+		{
+			"id": "job_offer",
+			"manual": true,
+			"office": "offer",
+			"when": "has_offer()",
+			"text": "A letter came for me at work. Another company wants me, and the offer ends this year.",
+			"choices": [
+				{"label": "Take it"},
+				{"label": "Use it to get a raise"},
+				{"label": "Turn it down"}
+			]
+		},
+		{
+			"id": "office_stolen_lunch",
+			"when": "has_job() and age >= 19",
+			"cooldown": 12,
+			"target": ["coworker"],
+			"text": "{target} found out who ate their lunch. It was me. They have printed evidence. It's laminated.",
+			"choices": [
+				{"label": "Confess and buy lunch ($12)", "text": "I confessed and bought {target} lunch. They ate it slowly, looking at me the whole time.",
+					"effects": [{"money": -12}, {"closeness": 8}]},
+				{"label": "Blame someone else", "check": {"attr": "charisma", "dc": 55},
+					"success": {"text": "I blamed the new printer guy. We don't have a printer guy. {target} is still looking for him.", "effects": [{"stat": "happiness", "add": 3}]},
+					"fail": {"text": "{target} turned the page. Page two was a photo of me, chewing.", "effects": [{"closeness": -15}, {"mark": "grudge"}]}},
+				{"label": "Say it was delicious", "text": "I told {target} it needed salt. They now label their food with my name and a skull.",
+					"effects": [{"closeness": -25}, {"mark": "grudge"}, {"stat": "happiness", "add": 4}]}
+			]
+		},
+		{
+			"id": "office_cover_for_me",
+			"when": "has_job() and age >= 19",
+			"cooldown": 8,
+			"target": ["coworker"],
+			"text": "{target} wants to leave early and asks me to say they're 'in a meeting'.",
+			"choices": [
+				{"label": "Cover for them", "chance": 0.75,
+					"success": {"text": "I said {target} was in a meeting. Nobody asked which one. Nobody ever does.", "effects": [{"closeness": 10}, {"mark": "owes_me"}]},
+					"fail": {"text": "I said {target} was in a meeting. The boss was in that meeting. Alone.", "effects": [{"closeness": 4}, {"performance": -5}]}},
+				{"label": "Ask for something in return", "text": "{target} brought me coffee for a week. It was the best deal I've made at this job.",
+					"effects": [{"closeness": 2}, {"stat": "happiness", "add": 3}]},
+				{"label": "Tell the boss", "text": "I told the boss. The boss thanked me. {target} did not.",
+					"effects": [{"performance": 5}, {"closeness": -20}, {"mark": "grudge"}]}
+			]
+		},
+		{
+			"id": "office_secret",
+			"when": "has_job() and age >= 19",
+			"cooldown": 10,
+			"target": ["coworker"],
+			"text": "{target} tells me they're looking for another job and makes me swear not to tell anyone.",
+			"choices": [
+				{"label": "Keep the secret", "text": "I told nobody. I have never worked so hard in this office.",
+					"effects": [{"closeness": 14}]},
+				{"label": "Tell one person", "chance": 0.4,
+					"success": {"text": "I told one person. For once, one person stayed one person.", "effects": [{"stat": "happiness", "add": 2}]},
+					"fail": {"text": "I told one person. By three o'clock there was a goodbye cake for {target}, who hadn't quit.", "effects": [{"closeness": -22}, {"mark": "grudge"}]}},
+				{"label": "Help with the application", "text": "I called {target} 'a visionary' in the reference. They didn't get the job, but they framed the letter.",
+					"effects": [{"closeness": 16}, {"mark": "owes_me"}, {"xp": "creativity", "amount": 1}]}
+			]
+		},
+		{
+			"id": "office_boss_dinner",
+			"when": "has_job() and age >= 21",
+			"cooldown": 10,
+			"target": ["boss"],
+			"text": "{target} invites me to dinner at home. There will be slides from their vacation.",
+			"choices": [
+				{"label": "Go and ask questions", "check": {"attr": "charisma", "dc": 45},
+					"success": {"text": "I asked about slide 12. {target} talked for an hour and called me 'family'.", "effects": [{"closeness": 14}]},
+					"fail": {"text": "I fell asleep at slide 40. It was a sunset. I snored through the sunset.", "effects": [{"closeness": -6}]}},
+				{"label": "Bring a good gift ($60)", "text": "I brought a nice plant. {target} put it next to eleven other nice plants.",
+					"effects": [{"money": -60}, {"closeness": 10}]},
+				{"label": "Say I'm busy", "text": "I said I had plans. My plans were soup.",
+					"effects": [{"closeness": -5}, {"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "office_boss_mistake",
+			"when": "has_job() and age >= 21",
+			"cooldown": 10,
+			"target": ["boss"],
+			"text": "I found a big mistake in {target}'s numbers, ten minutes before they present them.",
+			"choices": [
+				{"label": "Tell them quietly", "text": "I whispered it to {target}. They fixed it, then gave me a look I'd like to have framed.",
+					"effects": [{"closeness": 12}, {"performance": 4}]},
+				{"label": "Correct them in the meeting", "chance": 0.4,
+					"success": {"text": "I raised my hand and fixed the number. The director wrote down my name, spelled correctly.", "effects": [{"performance": 12}, {"closeness": -10}]},
+					"fail": {"text": "I raised my hand and corrected the number. My number was also wrong.", "effects": [{"performance": -6}, {"closeness": -14}]}},
+				{"label": "Say nothing", "text": "I said nothing. {target} announced that we have minus four customers.",
+					"effects": [{"stat": "happiness", "add": 2}, {"closeness": -2}]}
+			]
+		},
+		{
+			"id": "office_grudge_truce",
+			"when": "has_job()",
+			"cooldown": 3,
+			"weight": 25,
+			"target": ["coworker"],
+			"target_marks": ["grudge"],
+			"text": "{target} and I are stuck in the elevator. They still haven't forgiven me. It's a small elevator.",
+			"choices": [
+				{"label": "Apologize properly", "check": {"attr": "charisma", "dc": 40},
+					"success": {"text": "I said sorry and meant it. {target} nodded at the fourth floor. By the sixth we were fine.", "effects": [{"unmark": "grudge"}, {"closeness": 18}]},
+					"fail": {"text": "I said sorry 'if anyone was offended'. {target} pressed every button.", "effects": [{"closeness": -4}]}},
+				{"label": "Offer to owe them a favor", "text": "{target} accepted. I did their reports for a month, including the one about me.",
+					"effects": [{"unmark": "grudge"}, {"closeness": 10}, {"performance": -5}]},
+				{"label": "Look at the ceiling", "text": "I learned a lot about that ceiling. {target} learned nothing new about me.",
+					"effects": [{"closeness": -3}]}
+			]
+		}
+	]
+}

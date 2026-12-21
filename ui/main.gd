@@ -6,7 +6,8 @@ extends Control
 ## Also handles the Android back button (handle_back) and keeps the UI inside the phone's
 ## safe area.
 
-enum PopupMode { EVENT, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG }
+enum PopupMode { EVENT, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
+		RAISE, OFFER }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
@@ -40,6 +41,9 @@ const TURNED_CHIPS := 2
 ## The gifts a person can get, cheapest first, and the one row that opens them.
 const GIFT_ACTIONS: Array[String] = ["gift_cheap", "gift", "gift_lavish"]
 const GIFTS := "gifts"
+## The raise talk: one row on the boss's sheet, then how much to ask for on its own sheet.
+const RAISE_ACTIONS: Array[String] = ["ask_raise", "ask_raise_high"]
+const RAISE := "raise"
 ## Closeness from which a friend is a "Close friend" on the event card.
 const CLOSE_FRIEND := 70
 
@@ -49,7 +53,7 @@ var _mode := PopupMode.EVENT
 var _person_id := 0
 # Person actions, activity, work or money options shown in the popup.
 var _options: Array[Dictionary] = []
-# A minigame screen shown over the life screen, or null.
+# A minigame or the promotion race shown over the life screen, or null.
 var _minigame: Control
 var _last_back_ms := -BACK_DEBOUNCE_MS
 # The interaction waiting for "yes" in PopupMode.CONFIRM.
@@ -125,6 +129,9 @@ func handle_back() -> bool:
 		return true
 	if _sheet != null:
 		_close_sheet()
+		return true
+	if _minigame is RaceScreen:
+		_close_minigame()  # nothing is decided until a move is made
 		return true
 	if _minigame != null:
 		return true  # a started minigame must be finished
@@ -345,6 +352,7 @@ func _show_life(tab: int = 0) -> void:
 	_life.person_selected.connect(_open_person)
 	_life.activity_selected.connect(_open_activity)
 	_life.work_action_selected.connect(_open_work)
+	_life.work_style_selected.connect(_on_work_style)
 	_life.money_action_selected.connect(_open_money)
 	_life.family_tree_requested.connect(_show_family_tree)
 	_life.repeat_requested.connect(_on_repeat)
@@ -504,8 +512,87 @@ func _on_answer(index: int) -> void:
 		_answered(event, choice, {"text": text, "rolled": false, "success": true})
 		return
 	var target := session.current_target()
+	var office := String(session.current_event().get("office", ""))
+	if office == "race":
+		_open_race()
+		return
+	if office == "offer":
+		_open_offer()
+		return
 	_before = session.snapshot(target)
 	_answered(event, choice, GameManager.choose(index), target)
+
+
+# A promotion race or job offer, answered on its own screen; the outcome follows in the popup.
+func _answer_office(index: int) -> void:
+	var session: LifeSession = GameManager.session
+	var event := _card_event()
+	var data := session.current_event()
+	var choice := TextFormat.format(session.state, String(data["choices"][index]["label"]),
+			session.current_target())
+	var target := session.current_target()
+	_close_minigame()
+	_before = session.snapshot(target)
+	var boss_before := Crew.boss(session.state)
+	var result := GameManager.choose(index)
+	_answered(event, choice, result, target)
+	if session.is_over():
+		return
+	_mode = PopupMode.EVENT
+	if String(result["title"]).is_empty():  # the offer, used to ask for a raise
+		if boss_before != null and boss_before.is_alive():
+			_person_id = boss_before.person.id
+			_open_raise()
+		return
+	var face := result["person"] as LifeCharacter
+	var chips: Array[Dictionary] = result["chips"]
+	chips.append_array(_changes_since(_before))
+	if target != null and target.closeness != int(_before["closeness"]) \
+			and target.person != face:
+		var change := target.closeness - int(_before["closeness"])
+		chips.append(_chip(target.person.first_name, change, _signed(change)))
+	_life.show_sheet(WorkSheets.outcome(face if face != null else session.state.player,
+			face == null, result, chips, TextFormat.line(
+				"Sit down" if face == null else "Back to work")))
+
+
+func _open_race() -> void:
+	var session: LifeSession = GameManager.session
+	var data := session.current_event()
+	var labels: Array[String] = []
+	for choice: Dictionary in data["choices"]:
+		labels.append(TextFormat.format(session.state, choice["label"], session.current_target()))
+	var race := RaceScreen.new()
+	race.show_race(session.state, labels)
+	race.move_chosen.connect(_answer_office)
+	race.closed.connect(_close_minigame)
+	_minigame = race
+	_screen.hide()
+	add_child(race)
+
+
+func _open_offer() -> void:
+	var session: LifeSession = GameManager.session
+	_mode = PopupMode.OFFER
+	var labels: Array[String] = []
+	for choice: Dictionary in session.current_event()["choices"]:
+		labels.append(TextFormat.line(String(choice["label"])))
+	_life.show_sheet(WorkSheets.offer(session.state, labels))
+
+
+# How much to ask the boss for, or not this year after all.
+func _open_raise() -> void:
+	var state: GameState = GameManager.session.state
+	_mode = PopupMode.RAISE
+	var shares: Array[float] = []
+	for id in RAISE_ACTIONS:
+		shares.append(float(GameManager.session.interactions.get_def(id)["share"]))
+	_life.show_sheet(WorkSheets.raise_talk(state, state.find_relation(_person_id), shares))
+
+
+func _on_work_style(style: String) -> void:
+	GameManager.set_work_style(style)
+	_refresh()
 
 
 func _answered(event: Dictionary, choice: String, result: Dictionary,
@@ -591,8 +678,25 @@ func _on_choice(index: int) -> void:
 			if CONFIRM_INTERACTIONS.has(interaction):
 				_ask_interaction(interaction, String(_options[index]["label"]))
 				return
-			_remember(interaction)
-			_show_result(GameManager.interact(_person_id, interaction))
+			if interaction == RAISE:
+				_open_raise()
+				return
+			var at_work := _at_work()
+			if not at_work:
+				_remember(interaction)
+			var result := GameManager.interact(_person_id, interaction)
+			if at_work and result.has("title"):
+				_show_outcome(result)
+				return
+			_show_result(result)
+		PopupMode.RAISE:
+			if index >= RAISE_ACTIONS.size():  # "Not this year"
+				_open_person(_person_id)
+				return
+			_mode = PopupMode.PERSON
+			_show_outcome(GameManager.interact(_person_id, RAISE_ACTIONS[index]))
+		PopupMode.OFFER:
+			_answer_office(index)
 		PopupMode.GIFTS:
 			if index >= _options.size():  # the back arrow
 				_open_person(_person_id)
@@ -644,6 +748,23 @@ func _ask_interaction(interaction: String, label: String) -> void:
 	var prompt := TextFormat.line(String(CONFIRM_INTERACTIONS[interaction])) % r.person.first_name
 	var labels: Array[String] = [label, TextFormat.line("Never mind")]
 	_life.show_event(prompt, labels)
+
+
+# The boss's answer, with a face and what changed.
+func _show_outcome(result: Dictionary) -> void:
+	_refresh()
+	var chips: Array[Dictionary] = result["chips"]
+	chips.append_array(_changes_since(_before))
+	var face := result["person"] as LifeCharacter
+	if not result["success"]:
+		Haptics.fail()
+	_life.show_sheet(WorkSheets.outcome(face, false, result, chips,
+			TextFormat.line("Back to work")))
+
+
+func _at_work() -> bool:
+	var r := GameManager.session.state.find_relation(_person_id)
+	return r != null and r.kind in Crew.KINDS
 
 
 func _start_minigame(option_id: String) -> void:
@@ -712,7 +833,7 @@ func _present(text: String, tag: String, good := true) -> void:
 
 
 func _in_person_mode() -> bool:
-	return _mode in [PopupMode.PERSON, PopupMode.GIFTS, PopupMode.CONFIRM]
+	return _mode in [PopupMode.PERSON, PopupMode.GIFTS, PopupMode.CONFIRM, PopupMode.RAISE]
 
 
 func _snapshot() -> Dictionary:
@@ -823,6 +944,9 @@ func _open_person(person_id: int) -> void:
 	_person_id = person_id
 	_options = _grouped_actions(GameManager.session.person_actions(person_id))
 	var state: GameState = GameManager.session.state
+	if r.kind in Crew.KINDS:
+		_open_crew(r)
+		return
 	var history: Array[Dictionary] = []
 	for h in r.history:
 		history.append({
@@ -854,14 +978,35 @@ func _open_person(person_id: int) -> void:
 	_life.show_person(info, _labels_plus(""))
 
 
+# Someone at work: what to do with them this year, and what they remember.
+func _open_crew(r: Relationship) -> void:
+	var state: GameState = GameManager.session.state
+	var actions: Array[Dictionary] = []
+	for option in _options:
+		var id := String(option["id"])
+		actions.append({"label": option["label"], "hint": option["hint"],
+				"icon": Icons.PERSON.get(id, Icons.ART_FALLBACK),
+				"danger": id in Icons.PERSON_DANGER})
+	var history: Array[Dictionary] = []
+	for h in r.history:
+		history.append({"age": h["age"], "label": TextFormat.format(state, String(h["label"]), r),
+				"delta": 0})
+	_life.show_sheet(WorkSheets.person(state, r, actions, history))
+
+
 # A person's actions with the gifts folded into one row, and the unkind ones last.
 func _grouped_actions(actions: Array[Dictionary]) -> Array[Dictionary]:
 	var kind: Array[Dictionary] = []
 	var unkind: Array[Dictionary] = []
 	var gifts: Array[Dictionary] = []
+	var raise: Dictionary = {}
 	for action in actions:
 		var id := String(action["id"])
-		if id in GIFT_ACTIONS:
+		if id in RAISE_ACTIONS:
+			if raise.is_empty():
+				raise = {"id": RAISE, "label": action["label"], "hint": action["hint"]}
+				kind.push_front(raise)
+		elif id in GIFT_ACTIONS:
 			gifts.append(action)
 		elif id in Icons.PERSON_DANGER:
 			unkind.append(action)
@@ -987,6 +1132,15 @@ func _card_event() -> Dictionary:
 		var target := session.current_target()
 		event["text"] = TextFormat.format(state, data["text"], target)
 		var choices: Array[Dictionary] = []
+		if data.has("office"):
+			# Its choices are on their own screen, which this one button opens.
+			var open := TextFormat.line("See the race") if data["office"] == "race" \
+					else TextFormat.line("Read the offer")
+			choices.append({"label": open, "hint": {}})
+			event["choices"] = choices
+			event["kicker"] = TextFormat.line("Work")
+			event.merge(_about(target))
+			return event
 		for choice: Dictionary in data["choices"]:
 			choices.append({
 				"label": TextFormat.format(state, choice["label"], target),
@@ -1021,6 +1175,8 @@ static func _about(r: Relationship) -> Dictionary:
 	if r == null:
 		return {}
 	var relation := r.title()
+	if Crew.GRUDGE in r.marks:
+		relation = TextFormat.line("%s, holds a grudge") % relation
 	if r.kind == "friend" and r.closeness >= CLOSE_FRIEND:
 		relation = TextFormat.line("Close friend")
 	return {"person": r.person, "relation": relation, "closeness": r.closeness}

@@ -181,6 +181,34 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 		_show_history(TextFormat.line("Recent with %s") % person.first_name, history)
 
 
+## A sheet built elsewhere (see WorkSheets): {"header": Control or null, "body": [Control],
+## "buttons": [Button], "history": [see show_person], "history_title", "result": one button that
+## dismisses it, as an outcome does}. Other buttons emit choice_selected with their index.
+func show_sheet(sheet: Dictionary) -> void:
+	show_event("", [])
+	_max_share = PERSON_MAX_SHARE
+	_text.hide()
+	UiKit.clear(_person)
+	var header := sheet.get("header") as Control
+	if header != null:
+		_person.add_child(header)
+		_person.show()
+	for part: Control in sheet["body"]:
+		_bond.add_child(part)
+	_bond.show()
+	_result = bool(sheet.get("result", false))
+	_choices.add_theme_constant_override("v_separation", int(sheet.get("gap", 0)))
+	var buttons: Array = sheet.get("buttons", [])
+	for i in buttons.size():
+		var button := buttons[i] as Button
+		button.pressed.connect(dismissed.emit if _result else choice_selected.emit.bind(i))
+		_choices.add_child(button)
+	_choices.visible = not buttons.is_empty()
+	var history: Array = sheet.get("history", [])
+	if not history.is_empty():
+		_show_history(sheet["history_title"], history)
+
+
 ## The gifts for one person. info: {"title", "bank", "likes" ("" while unknown),
 ## "gifts": [{"name", "price", "icon"}]}. Emits choice_selected with the gift's index, or with
 ## the number of gifts for the back arrow.

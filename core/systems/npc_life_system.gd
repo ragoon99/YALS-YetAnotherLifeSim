@@ -40,6 +40,9 @@ func on_year(state: GameState) -> void:
 	# A copy: grandchildren born this year join state.relations while we loop.
 	for r in state.living():
 		for change in NpcLife.advance(state, r, people):
+			if r.kind in Crew.KINDS:
+				Crew.note_life(state, r, change["type"])  # told on the Work page
+				continue
 			news.append({"relation": r, "type": change["type"], "text": change["text"],
 					"priority": _priority(r)})
 	news.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:

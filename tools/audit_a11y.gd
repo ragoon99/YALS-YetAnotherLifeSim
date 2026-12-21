@@ -125,7 +125,10 @@ func _age() -> int:
 func _step() -> void:
 	var life := _screen() as LifeScreen
 	var card := life.get_node("%EventCard") as EventCard
-	if life.is_recap_open():
+	var race := _main.get_child(-1) as RaceScreen
+	if race != null:
+		race.moves()[0].pressed.emit()
+	elif life.is_recap_open():
 		life.close_recap()
 	elif not _modal().visible and card.needs_answer():
 		card.choices()[0].pressed.emit()

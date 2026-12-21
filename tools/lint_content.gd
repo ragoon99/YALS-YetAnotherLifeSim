@@ -236,18 +236,22 @@ func _lint_interactions() -> void:
 			if kind not in Effects.RELATION_KINDS:
 				_err(where, "unknown kind '%s'" % kind)
 		if i.has("special"):
-			if i["special"] not in ["try_for_baby", "gift"]:
+			if i["special"] not in ["try_for_baby", "gift", "raise", "promotion", "improve"]:
 				_err(where, "unknown special '%s'" % i["special"])
 			if i["special"] == "gift" and int(i.get("tier", -1)) not in [0, 1, 2]:
 				_err(where, "gift needs a tier of 0, 1 or 2")
 			if String(i.get("label", "")).is_empty():
 				_err(where, "missing label")
 			continue
-		# School people exist only while in school, so their interactions may change grades.
+		# School people exist only while in school and coworkers while I have a job, so their
+		# interactions may change grades or performance.
 		var kinds := _array_or_empty(i.get("kinds", []))
 		var school_only := not kinds.is_empty() \
 				and kinds.all(func(k: Variant) -> bool: return k in School.SCHOOL_KINDS)
-		_lint_choice(where, i, true, "in_school()" if school_only else "")
+		var work_only := not kinds.is_empty() \
+				and kinds.all(func(k: Variant) -> bool: return k in Crew.KINDS)
+		var when := "in_school()" if school_only else "has_job()" if work_only else ""
+		_lint_choice(where, i, true, when)
 	print("lint_content: checked %d interactions" % ids.size())
 
 

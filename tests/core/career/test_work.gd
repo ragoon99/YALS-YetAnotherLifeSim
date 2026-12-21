@@ -117,7 +117,7 @@ func test_job_actions_and_options() -> void:
 	assert_string_contains(clerk[0]["label"], "★")
 	state.job = careers.hire(state, careers.get_career("clerk"))
 	var ids := _action_ids()
-	assert_true(ids.has("work_hard") and ids.has("quit"))
+	assert_true(ids.has("quit"))
 	assert_false(ids.has("retire"))
 	state.player.age = 60
 	assert_true(_action_ids().has("retire"))
@@ -128,13 +128,16 @@ func test_job_actions_and_options() -> void:
 	assert_true(lines.any(func(l: String) -> bool: return l.begins_with("Salary")))
 
 
-func test_work_hard_once_per_year_and_quit() -> void:
+func test_set_style_and_quit() -> void:
 	state.player.age = 30
 	state.job = careers.hire(state, careers.get_career("clerk"))
-	Work.do_option(state, careers, "work_hard")
-	assert_true(state.job.worked_hard_this_year)
-	assert_false(_action_ids().has("work_hard"))
-	assert_eq(Work.options(state, careers, "work_hard").size(), 0, "no Repeat either")
+	state.job.style_years = 1
+	Work.set_style(state, Job.ALL_IN)
+	assert_eq(state.job.style, Job.ALL_IN)
+	assert_eq(state.job.style_years, 0, "a new style starts over")
+	Work.set_style(state, Job.POLITICS)
+	assert_push_error("can't work in style")
+	assert_eq(state.job.style, Job.ALL_IN, "politics needs a boss")
 	assert_string_contains(Work.do_option(state, careers, "quit"), "Junior Clerk")
 	assert_null(state.job)
 
@@ -176,7 +179,7 @@ func test_drop_out_of_university_clears_major() -> void:
 func test_applications_are_not_repeatable() -> void:
 	for id: String in ["job:cashier", "uni:cs", "grad:law", "minigame:quiz:entrance"]:
 		assert_false(Work.is_repeatable(id), id)
-	for id: String in ["study", "minigame:quiz:study", "work_hard", "club:chess"]:
+	for id: String in ["study", "minigame:quiz:study", "club:chess"]:
 		assert_true(Work.is_repeatable(id), id)
 
 

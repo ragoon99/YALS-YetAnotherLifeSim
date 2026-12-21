@@ -53,7 +53,6 @@ const WORK := {
 	"university": "school",
 	"grad_school": "scroll",
 	"find_job": "search",
-	"work_hard": "hammer",
 	"quit": "box",
 	"retire": "retired",
 }
@@ -84,9 +83,23 @@ const PERSON := {
 	"insult": "broken",
 	"break_up": "broken",
 	"divorce": "broken",
+	"ask_raise": "coin",
+	"ask_promotion": "trophy",
+	"ask_improve": "search",
+	"do_favour": "gift2",
+	"argue_boss": "storm",
+	"work_lunch": "mugs",
+	"help_work": "book",
+	"ask_out_work": "heart",
+	"take_credit": "pen",
+	"argue_coworker": "storm",
 }
+## Moves of a promotion race and answers to a job offer, in their order -> illustrated icon.
+const RACE: Array[String] = ["hammer", "mask", "clubs"]
+const OFFER: Array[String] = ["work", "coin", "mugs"]
 ## Person actions shown in the danger colour.
-const PERSON_DANGER: Array[String] = ["argue", "insult", "break_up", "divorce"]
+const PERSON_DANGER: Array[String] = ["argue", "insult", "break_up", "divorce",
+		"take_credit", "argue_boss", "argue_coworker"]
 ## Asset mark from Money.summary() -> illustrated icon.
 const ASSETS := {"H": "home", "C": "car", "I": "chart", "O": "gem"}
 ## Hobby id -> illustrated icon.

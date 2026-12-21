@@ -23,6 +23,12 @@ const DEGREE_NAMES := {
 	"medical": "Medical degree",
 	"mba": "MBA",
 }
+const STYLE_NAMES := {
+	Job.COAST: "Coast",
+	Job.STEADY: "Steady",
+	Job.ALL_IN: "All in",
+	Job.POLITICS: "Politics",
+}
 
 
 ## {"title": String, "lines": Array[String]} describing school and job. The Work page's card
@@ -30,7 +36,8 @@ const DEGREE_NAMES := {
 ## "" for none), "meter_label"/"meter" (performance or grades 0-100, -1 for none) and "notes"
 ## (the lines those don't cover). "tab" names the tab for the player's stage (School, Studies,
 ## Work, Retired); "side_job" ({"title", "pay", "performance"}) is a job held while in school,
-## shown in its own card. "school": true while school leads the tab (Education first).
+## shown in its own card. With a job, "style" is how I work: {"on", "note", "mood",
+## "options": [[id, label]]}; with coworkers also "crew" (Crew.rows) and "news". "school": true while school leads the tab (Education first).
 static func summary(state: GameState, careers: Careers) -> Dictionary:
 	var e := state.education
 	var job := state.job
@@ -66,6 +73,13 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 		lines.append(TextFormat.line("Career: %s") % careers.career_name(job.career_id))
 		lines.append(TextFormat.line("Salary: %s a year") % TextFormat.money(job.salary))
 		lines.append(TextFormat.line("Performance: %d/100") % job.performance)
+		card["style"] = _style(state)
+		if job.crew:
+			card["crew"] = Crew.rows(state)
+			card["news"] = _news(state)
+		var next := _next_step(state, careers)
+		if not card.has("side_job") and not next.is_empty():
+			notes.append(next)
 	var legal := state.legal
 	if legal.in_prison():
 		if not title.is_empty():
@@ -141,8 +155,6 @@ static func actions(state: GameState, careers: Careers) -> Array[Dictionary]:
 	if age >= MIN_WORK_AGE and not state.retired:
 		out.append({"id": "find_job", "label": TextFormat.line("Find a job")})
 	if state.job != null:
-		if not state.job.worked_hard_this_year:
-			out.append({"id": "work_hard", "label": TextFormat.line("Work hard")})
 		out.append({"id": "quit", "label": TextFormat.line("Quit my job")})
 		if age >= RETIRE_AGE:
 			out.append({"id": "retire", "label": TextFormat.line("Retire")})
@@ -213,10 +225,6 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 					stars(listing["stars"]),
 				]
 				out.append({"id": "job:" + String(career["id"]), "label": label})
-		"work_hard":
-			if state.job != null and not state.job.worked_hard_this_year:
-				out.append({"id": "work_hard",
-						"label": TextFormat.line("Put in the extra hours")})
 		"quit":
 			out.append({"id": "quit", "label": TextFormat.line("Hand in my notice")})
 		"retire":
@@ -287,10 +295,6 @@ static func prompt(state: GameState, careers: Careers, action_id: String) -> Str
 			if state.education.in_school():
 				return TextFormat.line("Only part-time work fits around school.")
 			return TextFormat.line("Stars show how well each job suits me.")
-		"work_hard":
-			return TextFormat.line(
-					"My performance is %d/100. The boss is watching. Probably."
-			) % state.job.performance
 		"quit":
 			return TextFormat.line(
 					"Quit as %s? There's no severance for dramatic exits."
@@ -309,7 +313,7 @@ static func do_option(state: GameState, careers: Careers, option_id: String) -> 
 		return _apply_job(state, careers, option_id.trim_prefix("job:"))
 	if option_id.begins_with("club:") and state.school_data != null and state.education.in_school():
 		return state.school_data.join(state, option_id.trim_prefix("club:"))
-	var needs_job := option_id in ["work_hard", "quit", "retire"]
+	var needs_job := option_id in ["quit", "retire"]
 	var needs_school := option_id in ["study", "skip_class", "drop_out", "leave_club", "cheat",
 			"run_president"]
 	if (needs_job and state.job == null) or (needs_school and not state.education.in_school()):
@@ -328,14 +332,21 @@ static func do_option(state: GameState, careers: Careers, option_id: String) -> 
 			return School.cheat(state)
 		"run_president":
 			return School.run_for_president(state)
-		"work_hard":
-			return _work_hard(state)
 		"quit":
 			return _quit(state, careers)
 		"retire":
 			return _retire(state)
 	push_error("Work: unknown option " + option_id)
 	return ""
+
+
+static func set_style(state: GameState, style: String) -> void:
+	if state.job == null or style not in _styles(state):
+		push_error("Work: can't work in style " + style)
+		return
+	if state.job.style != style:
+		state.job.style = style
+		state.job.style_years = 0
 
 
 static func can_apply_university(state: GameState) -> bool:
@@ -486,12 +497,6 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 	]
 
 
-static func _work_hard(state: GameState) -> String:
-	state.job.worked_hard_this_year = true
-	state.player.add_stat("happiness", -2)
-	return TextFormat.line("I worked late every night. My boss noticed. My plants died.")
-
-
 static func _quit(state: GameState, careers: Careers) -> String:
 	var title := careers.title(state.job)
 	state.job = null
@@ -523,3 +528,64 @@ static func _school_chips(state: GameState) -> Array[Dictionary]:
 		var name := TextFormat.line("Ms. %s") if p.gender == "female" else TextFormat.line("Mr. %s")
 		chips.append({"icon": "people", "text": "%s · %d" % [name % p.last_name, teacher.closeness]})
 	return chips
+
+
+# This year's change at work: {"text", "person": LifeCharacter or null}, or {}.
+static func _news(state: GameState) -> Dictionary:
+	var news := state.job.news
+	if news.is_empty():
+		return {}
+	var r := state.find_relation(int(news["person"]))
+	return {"text": news["text"], "person": r.person if r != null else null}
+
+
+# Office politics takes an office.
+static func _styles(state: GameState) -> Array[String]:
+	var out: Array[String] = [Job.COAST, Job.STEADY, Job.ALL_IN]
+	if state.job.crew:
+		out.append(Job.POLITICS)
+	return out
+
+
+static func _style(state: GameState) -> Dictionary:
+	var job := state.job
+	var options: Array = []
+	for id in _styles(state):
+		options.append([id, TextFormat.line(String(STYLE_NAMES[id]))])
+	var out := {"on": job.style, "options": options, "mood": "plain", "note": ""}
+	match job.style:
+		Job.COAST:
+			out["note"] = TextFormat.line("Less stress, worse reviews. Stays like this until I change it.")
+		Job.STEADY:
+			out["note"] = TextFormat.line("Performance creeps up. Stays like this until I change it.")
+		Job.POLITICS:
+			out["note"] = TextFormat.line("My boss likes me more, my coworkers like me less.")
+		Job.ALL_IN:
+			out["note"] = TextFormat.line("Better reviews, less sleep. Fine for two years.")
+			if job.style_years >= CareerSystem.SAFE_YEARS:
+				out["mood"] = "bad"
+				out["note"] = TextFormat.line("%d years of All in. I could burn out any day.") \
+						% job.style_years
+			elif job.style_years == CareerSystem.SAFE_YEARS - 1:
+				out["mood"] = "risky"
+				out["note"] = TextFormat.line("Second year of All in. Burnout is close.")
+	return out
+
+
+# "Next: Senior Clerk. Needs 80% and 1 more year.", "" at the top.
+static func _next_step(state: GameState, careers: Careers) -> String:
+	var job := state.job
+	if job.level >= careers.level_count(job.career_id):
+		return ""
+	var next := Job.new()
+	next.career_id = job.career_id
+	next.level = job.level + 1
+	var title := careers.title(next)
+	var fit := Careers.player_fit(state, careers.get_career(job.career_id))
+	var years := CareerSystem.promotion_years(fit) - job.years_in_level
+	var needs := CareerSystem.PROMOTION_PERFORMANCE
+	if years > 1:
+		return TextFormat.line("Next: %s. Needs %d%% and %d more years.") % [title, needs, years]
+	if years == 1:
+		return TextFormat.line("Next: %s. Needs %d%% and 1 more year.") % [title, needs]
+	return TextFormat.line("Next: %s. Needs %d%%.") % [title, needs]

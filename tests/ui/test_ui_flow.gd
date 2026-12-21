@@ -1353,7 +1353,10 @@ func _press(screen: Node, unique_name: String) -> void:
 
 ## Takes one step of a life: closes what is open, answers the event or ages up.
 func _step(life: LifeScreen) -> void:
-	if life.is_recap_open():
+	var race := life.get_parent().get_child(-1) as RaceScreen
+	if race != null:
+		race.moves()[0].pressed.emit()
+	elif life.is_recap_open():
 		life.close_recap()
 	elif _modal(life).visible:
 		(_modal_buttons(life)[0] as Button).pressed.emit()

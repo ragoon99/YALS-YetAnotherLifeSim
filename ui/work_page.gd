@@ -2,19 +2,31 @@ class_name WorkPage
 extends ScrollContainer
 ## The School/Work tab: a card for what leads right now (school, job, retirement or prison)
 ## over open rows of everything to do about it. A part-time job held while in school gets its
-## own section under them. Emits work_action_selected.
+## own section under them. A full-time job also has its workplace, this year's news, the people
+## there with their moods, and how I work.
 
 signal work_action_selected(action_id: String)
+signal work_style_selected(style: String)
+signal person_selected(person_id: int)
 
 ## Actions that belong to the job.
-const JOB_ACTIONS: Array[String] = ["work_hard", "quit", "retire"]
+const JOB_ACTIONS: Array[String] = ["quit", "retire"]
 const FIND_JOB := "find_job"
 ## Actions shown in red: they end something.
 const ENDINGS: Array[String] = ["quit", "drop_out"]
 const ICON := 24
 const ICON_SLOT := 28
 const ACTION_HEIGHT := 48
+const PERSON_HEIGHT := 56
+const PORTRAIT := 40
+const BAR_WIDTH := 48
 
+@onready var _room: RoomScene = %Room
+@onready var _place: WorkplaceScene = %Workplace
+@onready var _news: PanelContainer = %News
+@onready var _crew: VBoxContainer = %Crew
+@onready var _style: VBoxContainer = %Style
+@onready var _job_style: VBoxContainer = %JobStyle
 @onready var _icon: TextureRect = %Icon
 @onready var _kicker: Label = %Kicker
 @onready var _title: Label = %Title
@@ -53,6 +65,13 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_show_chips(chips)
 	var side_job: Dictionary = summary.get("side_job", {})
 	_show_side_job(side_job)
+	var news: Dictionary = summary.get("news", {})
+	_show_news(news)
+	var crew: Array = summary.get("crew", [])
+	_show_crew(crew)
+	var style: Dictionary = summary.get("style", {})
+	_show_style(_style, style if side_job.is_empty() else {})
+	_show_style(_job_style, {} if side_job.is_empty() else style)
 	UiKit.clear(_rows)
 	UiKit.clear(_job_rows)
 	for a in _in_order(actions, bool(summary.get("school", false))):
@@ -60,6 +79,102 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 		var about_job := id == FIND_JOB or id in JOB_ACTIONS
 		var rows := _job_rows if about_job and not side_job.is_empty() else _rows
 		rows.add_child(_row(a))
+
+
+## The picture on top: my workplace with the people there, or my own room without any.
+## info: see RoomScene.describe.
+func show_place(state: GameState, info: Dictionary) -> void:
+	var at_work := Crew.works_here(state) and state.job.crew
+	_room.visible = not at_work
+	_place.visible = at_work
+	if at_work:
+		_place.show_place(state.office_data.place(state.job.career_id), info, Crew.rows(state))
+
+
+func _show_news(news: Dictionary) -> void:
+	UiKit.clear(_news)
+	_news.visible = not news.is_empty()
+	if news.is_empty():
+		return
+	var row := UiKit.hbox(10)
+	var person := news["person"] as LifeCharacter
+	row.add_child(Portrait.rect(person, PORTRAIT) if person != null
+			else Icons.art_slot("news", 28, PORTRAIT))
+	var text := UiKit.label(news["text"], &"CardText", true)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(text)
+	_news.add_child(row)
+
+
+func _show_crew(crew: Array) -> void:
+	UiKit.clear(_crew)
+	_crew.visible = not crew.is_empty()
+	if crew.is_empty():
+		return
+	var title := UiKit.section(TextFormat.line("At work"))
+	title.custom_minimum_size.y = Palette.px(24)
+	_crew.add_child(title)
+	for member: Dictionary in crew:
+		_crew.add_child(_person_row(member))
+
+
+# Portrait, "Timur Coworker" over their mood, how close we are and a chevron.
+func _person_row(member: Dictionary) -> Button:
+	var button := Button.new()
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	button.accessibility_name = "%s, %s, %s" % [member["name"], member["role"], member["text"]]
+	var content := UiKit.card_button(button, &"RowButton", PERSON_HEIGHT, 0, 6)
+	content.add_theme_constant_override("separation", Palette.px(10))
+	UiKit.fit_height(button, content, PERSON_HEIGHT, 6)
+	content.add_child(Portrait.rect(member["person"] as LifeCharacter, PORTRAIT))
+	var column := UiKit.vbox(1)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var line := UiKit.hbox(5)
+	line.add_child(UiKit.label(member["name"], &"RowTitle"))
+	line.add_child(UiKit.label(member["role"], &"Small"))
+	column.add_child(line)
+	var look := "Hint" + String(member["tone"]).capitalize()
+	column.add_child(UiKit.label(member["text"], StringName(look), true))
+	content.add_child(column)
+	var closeness := int(member["closeness"])
+	var bar := UiKit.bar(closeness, PeoplePage.closeness_bar(closeness), 5)
+	bar.custom_minimum_size.x = Palette.px(BAR_WIDTH)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(bar)
+	content.add_child(Icons.line_rect("chevron", 16, Palette.accent_text))
+	button.pressed.connect(person_selected.emit.bind(int(member["id"])))
+	return button
+
+
+# style: Work.summary()'s "style", {} hides it.
+func _show_style(box: VBoxContainer, style: Dictionary) -> void:
+	UiKit.clear(box)
+	box.visible = not style.is_empty()
+	if style.is_empty():
+		return
+	box.add_child(UiKit.section(TextFormat.line("How I work")))
+	var track := PanelContainer.new()
+	track.theme_type_variation = &"SegmentBar"
+	var row := UiKit.hbox(4)
+	track.add_child(row)
+	var group := ButtonGroup.new()
+	for option: Array in style["options"]:
+		var button := Button.new()
+		button.theme_type_variation = &"StyleSegment"
+		button.text = option[1]
+		button.toggle_mode = true
+		button.button_group = group
+		button.button_pressed = option[0] == style["on"]
+		button.custom_minimum_size.y = Palette.px(ACTION_HEIGHT)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.mouse_filter = Control.MOUSE_FILTER_PASS
+		button.pressed.connect(work_style_selected.emit.bind(String(option[0])))
+		row.add_child(button)
+	box.add_child(track)
+	var look := "Hint" + String(style["mood"]).capitalize()
+	box.add_child(UiKit.label(style["note"], StringName(look), true))
 
 
 # School actions lead while school does; otherwise Find a job and the job's actions do.

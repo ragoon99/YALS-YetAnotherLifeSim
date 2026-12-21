@@ -66,7 +66,7 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	time.register(NpcLifeSystem.new(people, events))
 	time.register(GiftSystem.new())
 	time.register(EducationSystem.new(careers, people))
-	time.register(CareerSystem.new(careers))
+	time.register(CareerSystem.new(careers, people, events))
 	time.register(AssetSystem.new(assets))
 	time.register(FinanceSystem.new(assets))
 	# Saves from before school people existed get their class now.
@@ -125,7 +125,8 @@ func choose(choice_index: int) -> Dictionary:
 	assert(has_pending(), "no pending event")
 	var target := current_target()
 	var ev := events.get_event(state.pending_events.pop_front()["id"])
-	var result := events.resolve(state, ev, choice_index, target)
+	var result := Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
+			if ev.has("office") else events.resolve(state, ev, choice_index, target)
 	if is_over():
 		state.pending_events.clear()
 	_drop_stale_pending()
@@ -188,9 +189,13 @@ func do_activity(option_id: String) -> String:
 	Slots.spend(state)
 	var text := Activities.do_option(state, people, option_id)
 	state.log_entry(text)
-	_seed_new_people()
 	_drop_stale_pending()
 	return text
+
+
+## Changes how I work, until I change it again. Takes no time and isn't logged.
+func set_work_style(style: String) -> void:
+	Work.set_style(state, style)
 
 
 ## {"title": String, "lines": Array[String]} for the Work tab.
@@ -247,7 +252,6 @@ func finish_minigame(option_id: String, result: Dictionary) -> String:
 	_minigame = {}
 	if not text.is_empty():
 		state.log_entry(text)
-	_seed_new_people()
 	_drop_stale_pending()
 	return text
 
@@ -328,9 +332,11 @@ func _advance() -> Array[String]:
 	return auto_texts
 
 
-# People met since the last call (a date, a friend, a new class) arrive with a job and a life, so
-# their sheet isn't empty until the next Age Up.
+# A new job's people arrive and an old one's leave. People met since the last call (a date, a
+# friend, a new class) arrive with a job and a life, so their sheet isn't empty until the next
+# Age Up.
 func _seed_new_people() -> void:
+	Crew.sync(state, people)
 	for r in state.living():
 		if not r.life_seeded:
 			NpcLife.seed_life(state, r, people)
@@ -340,6 +346,7 @@ func _seed_new_people() -> void:
 # (e.g. a work event queued in the same year as a choice that got me fired).
 func _drop_stale_pending() -> void:
 	state.stamp_deaths()
+	_seed_new_people()
 	state.pending_events.assign(state.pending_events.filter(func(p: Dictionary) -> bool:
 		if not _pending_is_valid(p):
 			return false

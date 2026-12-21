@@ -77,6 +77,60 @@
 			"effects": [{"set_kind": "ex"}, {"closeness": -30}, {"stat": "happiness", "add": -3}]},
 		{"id": "divorce", "label": "Divorce", "kinds": ["spouse"], "min_age": 18,
 			"text": "I divorced {target}. My lawyer bought a new boat.",
-			"effects": [{"divorce": true}]}
+			"effects": [{"divorce": true}]},
+		{
+			"id": "ask_raise", "label": "Ask for a raise", "kinds": ["boss"], "special": "raise", "share": 0.05
+		},
+		{
+			"id": "ask_raise_high", "label": "Ask for a big raise", "kinds": ["boss"], "special": "raise", "share": 0.12
+		},
+		{
+			"id": "ask_promotion", "label": "Ask for a promotion", "kinds": ["boss"], "special": "promotion"
+		},
+		{
+			"id": "ask_improve", "label": "Ask what to improve", "kinds": ["boss"], "special": "improve"
+		},
+		{
+			"id": "do_favour", "label": "Do them a favor", "kinds": ["boss"], "note": "Costs me an evening", "mood": "good",
+			"memory": "I gave up an evening to help.",
+			"text": "I spent my evening fixing {target}'s slides. There were 94 of them.",
+			"effects": [{"closeness": 12}, {"stat": "happiness", "add": -2}]
+		},
+		{
+			"id": "argue_boss", "label": "Argue", "kinds": ["boss"], "check": {"attr": "charisma", "dc": 60},
+			"success": {"memory": "I argued, and I was right.", "text": "I told {target} exactly what's wrong here. They wrote it down. They never write things down.", "effects": [{"closeness": 3}, {"performance": 4}, {"stat": "happiness", "add": 3}]},
+			"fail": {"memory": "I argued in front of everyone.", "text": "I argued with {target} in front of everyone. The printer stopped to listen.", "effects": [{"closeness": -14}, {"performance": -4}, {"stat": "happiness", "add": -2}]}
+		},
+		{
+			"id": "work_lunch", "label": "Grab lunch", "kinds": ["coworker"], "note": "A little closer",
+			"memory": "We had lunch together.",
+			"text": "{target} and I had lunch. We talked about work, then about how we shouldn't.",
+			"effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]
+		},
+		{
+			"id": "help_work", "label": "Help with their work", "kinds": ["coworker"], "note": "They'll owe me one", "mood": "good",
+			"memory": "I fixed their project and said nothing.",
+			"text": "I stayed late and fixed {target}'s project. They said they owe me one. I said I know.",
+			"effects": [{"closeness": 12}, {"mark": "owes_me"}, {"unmark": "grudge"}, {"performance": -2}]
+		},
+		{
+			"id": "ask_out_work", "label": "Ask out", "kinds": ["coworker"], "min_age": 18, "singles_only": true,
+			"check": {"closeness": true, "dc": 65},
+			"success": {"text": "I asked {target} out by the coffee machine. They said yes before I finished.", "effects": [{"set_kind": "partner"}, {"closeness": 10}, {"stat": "happiness", "add": 8}]},
+			"fail": {"memory": "I asked them out. It got quiet.", "text": "I asked {target} out. They said they don't date coworkers, or me.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": -5}]}
+		},
+		{
+			"id": "take_credit", "label": "Take credit for their work", "kinds": ["coworker"], "once_a_year": true,
+			"note": "Performance +10, and they won't forget", "mood": "bad",
+			"memory": "I took credit for their work.",
+			"text": "I presented {target}'s idea as mine. It went great. {target} clapped very slowly.",
+			"effects": [{"performance": 10}, {"closeness": -25}, {"unmark": "owes_me"}, {"mark": "grudge"}]
+		},
+		{
+			"id": "argue_coworker", "label": "Argue", "kinds": ["coworker"],
+			"memory": "We argued about the thermostat.",
+			"text": "{target} and I argued about the thermostat for an hour. It was never about the thermostat.",
+			"effects": [{"closeness": -12}, {"stat": "happiness", "add": 1}]
+		}
 	]
 }

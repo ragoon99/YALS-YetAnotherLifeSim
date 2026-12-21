@@ -25,11 +25,12 @@ const TAGS: Array[String] = [
 	"employed", "unemployed", "retired", "married", "dating", "single", "parent", "away", "ill",
 ]
 ## Kinds whose love life, kids and moves are simulated. Everyone adult can work and fall ill,
-## except teachers, who already have a job.
+## except teachers and people at my work, who already have a job.
 const SOCIAL_KINDS: Array[String] = [
-	"sibling", "child", "grandchild", "friend", "ex", "classmate", "rival",
+	"sibling", "child", "grandchild", "friend", "ex", "classmate", "rival", "boss", "coworker",
 ]
-const NO_CAREER_KINDS: Array[String] = ["teacher"]
+## The people I work with have my workplace's career; Crew decides when they leave it.
+const NO_CAREER_KINDS: Array[String] = ["teacher", "boss", "coworker"]
 ## Fields events can change with {"set_life": ...} (see Effects).
 const SETTABLE: Array[String] = ["away", "ill", "job"]
 const ADULT_AGE := 18
@@ -117,7 +118,8 @@ static func advance(state: GameState, r: Relationship, people: People) -> Array[
 		_advance_career(state, r, changes)
 	if r.kind in SOCIAL_KINDS:
 		_advance_love(state, r, people, changes)
-		_advance_home(state, r, changes)
+		if r.kind not in Crew.KINDS:
+			_advance_home(state, r, changes)
 	return changes
 
 

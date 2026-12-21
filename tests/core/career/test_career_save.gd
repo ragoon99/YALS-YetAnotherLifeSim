@@ -57,7 +57,10 @@ func test_round_trip_with_school_and_job() -> void:
 	s.education.studied_this_year = true
 	s.job = careers.hire(s, careers.get_career("cashier"))
 	s.job.performance = 71
-	s.job.worked_hard_this_year = true
+	s.job.style = Job.ALL_IN
+	s.job.contender = 7
+	s.job.news = {"text": "Someone left.", "person": 7}
+	s.job.race = {"score": 55, "line": "Never late."}
 	s.debt = 36000
 	s.pension = 0
 	s.applications.append("job:clerk")
@@ -110,7 +113,7 @@ func _advance(session: LifeSession, years: int) -> void:
 			return
 		session.age_up()
 		var actions := session.work_actions().map(func(a: Dictionary) -> String: return a["id"])
-		for action_id: String in ["study", "university", "find_job", "work_hard"]:
+		for action_id: String in ["study", "university", "find_job"]:
 			if action_id in actions and session.state.rng.chance(0.6):
 				var options := session.work_options(action_id).filter(
 						func(o: Dictionary) -> bool: return not Minigames.is_minigame(o["id"]))
