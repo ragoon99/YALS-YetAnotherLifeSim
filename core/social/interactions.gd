@@ -103,7 +103,8 @@ func perform(state: GameState, people: People, r: Relationship,
 	if result["rolled"]:
 		outcome = i.get("success" if result["success"] else "fail", i)
 	var memory := String(result.get("memory", outcome.get("memory", i.get("memory", i["label"]))))
-	state.remember_interaction(r, interaction_id, memory, r.closeness - before)
+	state.remember_interaction(r, interaction_id, memory, r.closeness - before,
+			String(result["text"]))
 	r.interactions_this_year += 1
 	return result
 

@@ -4,6 +4,9 @@ extends Control
 ## I own, the season outside and whoever this year's event is about. Decoration over the game
 ## state: tapping the lamp, me or the cat changes nothing.
 
+## The headline tag was tapped.
+signal news_pressed
+
 ## The picture is drawn on a WIDTH x HEIGHT grid, stretched to the control's width.
 const WIDTH := 350.0
 const HEIGHT := 132.0
@@ -13,6 +16,11 @@ const FRAME_SECONDS := 1.0 / 30.0
 const LOW_STAT := 30
 const PURR_SECONDS := 1.6
 const THOUGHT_SECONDS := 4.0
+## How long the birthday tag stays when there is a headline to show after it.
+const TURNED_SECONDS := 4.0
+## Design px of the headline tag's dot and the gap after it.
+const NEWS_DOT := 8
+const NEWS_GAP := 7
 ## Seconds a note takes to fade in.
 const POP_SECONDS := 0.4
 const MAX_CACHE := 60
@@ -40,6 +48,8 @@ const DROPS: Array[Vector2] = [Vector2(232, 20), Vector2(248, 34), Vector2(262, 
 		Vector2(240, 58), Vector2(268, 66), Vector2(298, 70), Vector2(326, 56)]
 const WINDOW := Rect2(222, 12, 112, 82)
 const ME := Rect2(100, 24, 72, 78)
+## A portrait head (36 grid) to the room: eyes 5.4 apart there, 8 here.
+const HEAD_SCALE := 1.48
 const VISITOR := Rect2(222, 56, 42, 62)
 const TAIL := Rect2(270, 82, 26, 22)
 const EYE := Color("#33231B")
@@ -104,6 +114,9 @@ var _lamp_button: Button
 var _me_button: Button
 var _cat_button: Button
 var _low_note: PanelContainer
+var _news := ""
+var _news_tag: Button  # the headline, in the low note's place while there is none
+var _news_text: Label
 var _purr: PanelContainer
 
 
@@ -114,6 +127,7 @@ func _init() -> void:
 	_lamp_button = _tap_area(TextFormat.line("Lamp"), _on_lamp)
 	_me_button = _tap_area(TextFormat.line("What am I thinking?"), _on_me)
 	_cat_button = _tap_area(TextFormat.line("Pet the cat"), _on_cat)
+	_build_news_tag()
 	resized.connect(_layout)
 
 
@@ -258,11 +272,24 @@ func show_turned(age: int, chips: Array[Dictionary]) -> void:
 		box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		box.add_child(UiKit.label(chip["text"], StringName(look + "Text")))
 		row.add_child(box)
-	_show_low_note(&"RoomTag", row, 0.0)
+	_show_low_note(&"RoomTag", row, 0.0 if _news.is_empty() else TURNED_SECONDS)
 
 
 func clear_turned() -> void:
-	_clear_note(_low_note)
+	_end_low_note()
+
+
+## This year's headline, until it's read ("" for none). It waits for the birthday tag.
+func set_news(headline: String) -> void:
+	if headline == _news:
+		return
+	_news = headline
+	_news_text.text = _news
+	_news_tag.accessibility_name = TextFormat.line("World news: %s") % _news
+	_place_news_tag()
+	_news_tag.hide()
+	if _low_note == null:
+		_show_news_tag()
 
 
 func _visitor_target() -> float:
@@ -486,17 +513,17 @@ func _me_svg() -> String:
 	var look := Portrait.look(player, true)
 	var hair := String(look["hair"])
 	var svg := '<path d="M112 96c0-20 9-30 24-30s24 10 24 30z" fill="%s"/><rect x="130" y="54" width="12" height="14" rx="5" fill="#D9A27F"/>' % look["coat"]
-	if player.gender == "female":
-		match stage:
-			"baby":
-				pass
-			"child":
-				svg += '<path d="M121 46c-6 2-8 8-6 12 3-1 5-4 6-8z M151 46c6 2 8 8 6 12-3-1-5-4-6-8z" fill="%s"/>' % hair
-			"elder":
+	if look["face"] != "grown":
+		# The portrait's baby or child head, placed so its eyes sit where the room draws them.
+		svg += '<g transform="translate(%.2f %.2f) scale(%.2f)">%s</g>' % [
+			136.0 - 18.0 * HEAD_SCALE, 48.5 - 16.5 * HEAD_SCALE, HEAD_SCALE, Portrait.head_svg(look)]
+	else:
+		if player.gender == "female":
+			if stage == "elder":
 				svg += '<circle cx="136" cy="32" r="6" fill="%s"/>' % hair
-			_:
+			else:
 				svg += '<path d="M121 50c0-13 7-20 15-20s15 7 15 20v11c-3 1-5 0-6-2V48h-18v11c-1 2-3 3-6 2z" fill="%s"/>' % hair
-	svg += '<ellipse cx="136" cy="48" rx="10" ry="11" fill="#E2AE8A"/><path d="M126 44c3-7 14-8 20-1-6-1-13-1-20 1z" fill="%s"/>' % hair
+		svg += '<ellipse cx="136" cy="48" rx="10" ry="11" fill="#E2AE8A"/><path d="M126 44c3-7 14-8 20-1-6-1-13-1-20 1z" fill="%s"/>' % hair
 	if look["glasses"]:
 		svg += '<g fill="none" stroke="#3A2E24" stroke-width="1.3"><circle cx="132" cy="48" r="3.2"/><circle cx="140" cy="48" r="3.2"/></g>'
 	var happy := int(_info["happiness"])
@@ -563,6 +590,7 @@ func _layout() -> void:
 	var me := Rect2(108, 45, 56, 66) if _at_desk() else Rect2(215, 45, 56, 68)
 	_place(_me_button, me, k)
 	_place(_cat_button, Rect2(268, 60, 46, 46), k)
+	_place_news_tag()
 
 
 static func _place(button: Button, area: Rect2, k: float) -> void:
@@ -631,6 +659,7 @@ func _on_cat() -> void:
 # seconds: how long it stays, 0 = until something else happens.
 func _show_low_note(look: StringName, content: Control, seconds: float) -> void:
 	_clear_note(_low_note)
+	_news_tag.hide()
 	_low_note = _note(look, content)
 	_low_note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT,
 			Control.PRESET_MODE_MINSIZE, Palette.px(10))
@@ -639,7 +668,60 @@ func _show_low_note(look: StringName, content: Control, seconds: float) -> void:
 	if seconds > 0.0:
 		var tween := _low_note.create_tween()
 		tween.tween_interval(seconds)
-		tween.tween_callback(_low_note.queue_free)
+		tween.tween_callback(_end_low_note)
+
+
+func _end_low_note() -> void:
+	_clear_note(_low_note)
+	_low_note = null
+	if not _news_tag.visible:
+		_show_news_tag()
+
+
+func _show_news_tag() -> void:
+	if _news.is_empty():
+		return
+	_news_tag.show()
+	_pop(_news_tag)
+
+
+# A finger-sized button along the bottom of the picture with the tag drawn in it.
+func _build_news_tag() -> void:
+	_news_tag = _tap_area("", news_pressed.emit)
+	_news_tag.name = "NewsTag"
+	_news_tag.hide()
+	var box := PanelContainer.new()
+	box.theme_type_variation = &"RoomTag"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := UiKit.hbox(NEWS_GAP)
+	row.add_child(UiKit.dot(Palette.stamp, NEWS_DOT))
+	_news_text = UiKit.label("", &"StatLabel")
+	_news_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	row.add_child(_news_text)
+	box.add_child(row)
+	_news_tag.add_child(box)
+
+
+# As wide as the headline, cut off where the picture ends.
+func _place_news_tag() -> void:
+	if not is_inside_tree():
+		return
+	var box := _news_tag.get_child(0) as PanelContainer
+	var pad := Palette.px(10)
+	var around := box.get_theme_stylebox("panel").get_minimum_size().x \
+			+ Palette.px(NEWS_DOT) + Palette.px(NEWS_GAP)
+	var words := _news_text.get_theme_font("font").get_string_size(_news,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, _news_text.get_theme_font_size("font_size")).x
+	# One px spare, so rounding never cuts off a headline that fits.
+	_news_text.custom_minimum_size.x = clampf(ceilf(words) + 1.0, 0.0,
+			maxf(size.x - 2 * pad - around, 0.0))
+	var tall := box.get_combined_minimum_size().y
+	var height := maxf(Palette.px(48), tall)
+	var width := _news_text.custom_minimum_size.x + around
+	_news_tag.size = Vector2(width, height)
+	_news_tag.position = Vector2(pad, size.y - pad - (height + tall) / 2.0)
+	box.position = Vector2(0, (height - tall) / 2.0)
+	box.size = Vector2(width, tall)
 
 
 func _note(look: StringName, content: Control) -> PanelContainer:

@@ -112,6 +112,38 @@ func test_shock_effects() -> void:
 	assert_true(state.world.can_shock(2010 + World.SHOCK_GAP))
 
 
+func test_shock_reports_what_it_did_to_me() -> void:
+	state.finances.investments["stocks"] = 1000
+	state.player.stats["health"] = 2
+	var changes := WorldSystem.apply_shock(state, {"id": "s", "text": "x",
+			"investments": -0.3, "housing": -0.2, "stats": {"health": -4}})
+	assert_eq(changes, {"investments": -300, "housing": -20, "health": -2})
+	state.log_entry("BREAKING: x", "news", changes)
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
+	assert_eq(GameState.from_dict(saved).life_log[-1]["changes"], changes)
+
+
+func test_headline_is_unread_until_the_news_is_opened() -> void:
+	assert_eq(Headlines.unread(state), "")
+	state.log_entry("Old news.", "news")
+	state.player.age += 1
+	assert_eq(Headlines.unread(state), "", "last year's headline is not new")
+	state.log_entry("New news.", "news")
+	state.log_entry("Something of mine.")
+	assert_eq(Headlines.unread(state), "New news.")
+	assert_eq(String(Headlines.told(state)[0]["text"]), "New news.", "newest first")
+	state.world.news_read_age = state.player.age
+	assert_eq(Headlines.unread(GameState.from_dict(state.to_dict())), "", "saved as read")
+
+
+func test_headlines_split_after_the_first_sentence() -> void:
+	var text := "BREAKING: Stocks fall 4.5% in {city}! People are sad."
+	assert_eq(Headlines.first_sentence(text), "Stocks fall 4.5% in {city}!")
+	assert_eq(Headlines.after_first(text), "People are sad.")
+	assert_eq(Headlines.first_sentence("Only one."), "Only one.")
+	assert_eq(Headlines.after_first("Only one."), "")
+
+
 func test_round_trip_and_news_log_kind() -> void:
 	state.world.set_phase(World.BOOM)
 	state.world.seen.append("news_cat_mayor")

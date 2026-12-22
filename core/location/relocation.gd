@@ -170,22 +170,28 @@ static func _emigrate(state: GameState, assets: Assets, country_id: String) -> S
 	return text + home_text
 
 
-# Sells an owned home (paying off the mortgage) or ends a lease. Returns " " + what happened,
-# or "" without a home.
+# Sells an owned home and any rental properties (paying off the mortgages) or ends a lease.
+# Returns " " + what happened, or "" without a home.
 static func _leave_home(state: GameState, assets: Assets) -> String:
+	var sold := ""
+	for property: Home in state.properties:
+		state.player.money += property.value - property.mortgage
+	if not state.properties.is_empty():
+		sold = " " + TextFormat.line("I sold my rental properties too.")
+		state.properties.clear()
 	var home := state.home
 	if home == null:
-		return ""
+		return sold
 	state.home = null
 	var name := assets.name_of("homes", home.def_id) if assets != null else ""
 	if home.rented:
-		return " " + TextFormat.line("I ended the lease on my %s.") % name
+		return " " + TextFormat.line("I ended the lease on my %s.") % name + sold
 	var proceeds := home.value - home.mortgage
 	state.player.money += proceeds
 	return " " + TextFormat.line("I sold my %s and kept %s after the mortgage.") % [
 		name,
 		TextFormat.money(proceeds),
-	]
+	] + sold
 
 
 static func _visa_free(state: GameState, country_id: String) -> bool:

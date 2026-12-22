@@ -81,7 +81,9 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	Attributes.init_newborn(p)
 	if not prodigy_attr.is_empty():
 		p.set_attr(prodigy_attr, PRODIGY_START)
-	_add_grandparents(state, parents)
+	_add_grandparents(state, parents, seed_value)
+	for parent in parents:
+		state.dynasty.add_root(parent, _parent_kind(parent))
 	_add_older_siblings(state, parents)
 
 	p.set_stat("health", roundi(rng.gauss(85.0, 8.0)))
@@ -223,20 +225,32 @@ func _add_parents(state: GameState) -> Array[LifeCharacter]:
 	return [mother, father]
 
 
-## Each parent's own parents; older grandparents are less likely to still be alive.
-func _add_grandparents(state: GameState, parents: Array[LifeCharacter]) -> void:
+## Each parent's own parents; older grandparents are less likely to still be alive. The family
+## tree also names the ones I never met.
+func _add_grandparents(state: GameState, parents: Array[LifeCharacter], seed_value: int) -> void:
 	var rng := state.rng
+	# Their names come from their own dice, so a seed still gives the same life.
+	var past := LifeRng.new(hash([seed_value, "roots"]))
+	var region := Countries.region(state, state.country)
 	for parent in parents:
 		# The father's side shares the family name; the mother's side has her maiden name.
 		var family_name := state.player.last_name if parent.gender == "male" \
-				else people.random_last_name(rng, Countries.region(state, state.country))
+				else people.random_last_name(rng, region)
 		var base_age := parent.age + clampi(roundi(rng.gauss(28.0, 5.0)), 18, 45)
 		for gender: String in ["female", "male"]:
 			var age := base_age + rng.randi_range(-3, 3)
-			if age > rng.gauss(80.0, 8.0):
+			var kind := "grandmother" if gender == "female" else "grandfather"
+			var lifespan := rng.gauss(80.0, 8.0)
+			if age > lifespan:
+				var gone := LifeCharacter.new()
+				gone.first_name = people.random_first_name(past, gender, region)
+				gone.last_name = family_name
+				gone.age = clampi(floori(lifespan), age - parent.age, age)
+				gone.alive = false
+				state.dynasty.add_root(gone, kind, _parent_kind(parent))
 				continue
 			var gp := people.make(state, gender, age, family_name)
-			var kind := "grandmother" if gender == "female" else "grandfather"
+			state.dynasty.add_root(gp, kind, _parent_kind(parent))
 			state.add_relation(Relationship.create(gp, kind, rng.randi_range(45, 75), 0))
 
 

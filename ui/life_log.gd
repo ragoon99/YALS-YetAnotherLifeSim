@@ -1,7 +1,7 @@
 class_name LifeLog
 extends VBoxContainer
-## The whole life log, newest year first: each year with how it went, its lines, the world's
-## headlines in italics. Years are added a few at a time as the list is scrolled.
+## The whole life log, newest first: each year with how it went, its lines (the latest on top),
+## the world's headlines in italics. Years are added a few at a time as the list is scrolled.
 
 ## Log lines added per page (whole years).
 const PAGE_LINES := 60
@@ -36,7 +36,9 @@ func load_more() -> void:
 		var start := _next
 		while start > 0 and int(log[start - 1]["age"]) == age:
 			start -= 1
-		_add_year(age, log.slice(start, _next))
+		var lines := log.slice(start, _next)
+		lines.reverse()
+		_add_year(age, lines)
 		added += _next - start
 		_next = start
 

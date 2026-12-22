@@ -139,6 +139,54 @@ func test_tree_view_lists_ancestors_then_current_life() -> void:
 	assert_eq(view["generation"], 2)
 
 
+func test_the_first_life_knows_four_grandparents_and_two_parents() -> void:
+	for seed_value in 30:
+		var s := generator.create(seed_value, 1990)
+		var roots := s.dynasty.roots
+		assert_eq(roots.size(), 6)
+		assert_eq(roots.map(func(r: Dictionary) -> String: return r["kind"]).slice(4),
+				["mother", "father"])
+		assert_eq(roots.filter(func(r: Dictionary) -> bool: return r["side"] == "mother").size(), 2)
+		for root in roots:
+			assert_false(String(root["name"]).is_empty())
+			var known := s.find_relation(int(root["id"])) if int(root["id"]) > 0 else null
+			assert_eq(known != null, bool(root["alive"]), "the dead are only on the tree")
+		var again := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+		assert_eq(again.dynasty.roots, roots)
+
+
+func test_roots_age_die_and_stay_on_the_tree() -> void:
+	var mom := old.living(["mother"])[0]
+	mom.person.age = 79
+	mom.person.alive = false
+	var dad := old.living(["father"])[0]
+	var s := generator.create_heir(old, heir.person.id)
+	dad.person.age = 0  # the finished life no longer matters
+	s.living(["grandfather"])[0].person.age = 91
+	var view: Array = Dynasty.tree_view(s)["roots"]
+	assert_eq(view.size(), old.dynasty.roots.size())
+	var by_kind := {}
+	for root: Dictionary in view:
+		by_kind[root["kind"]] = root
+	assert_eq(by_kind["mother"]["alive"], false)
+	assert_eq(by_kind["mother"]["age"], 79)
+	assert_eq(by_kind["father"]["age"], 91, "still around, as my grandfather")
+	for root: Dictionary in view:
+		if root["alive"] and root["kind"] in ["grandmother", "grandfather"]:
+			assert_false(root["known"], "left behind with the first life")
+
+
+func test_saves_without_roots_use_the_family_i_have() -> void:
+	var s := generator.create(5, 1990)
+	var d := s.to_dict()
+	(d["dynasty"] as Dictionary).erase("roots")
+	var back := GameState.from_dict(d)
+	assert_eq(back.dynasty.roots.filter(func(r: Dictionary) -> bool: return r["alive"]),
+			s.dynasty.roots.filter(func(r: Dictionary) -> bool: return r["alive"]))
+	(d["dynasty"] as Dictionary)["generation"] = 2
+	assert_true(GameState.from_dict(d).dynasty.roots.is_empty(), "the first family is unknown")
+
+
 func test_conditions_see_the_dynasty() -> void:
 	var s := generator.create_heir(old, heir.person.id)
 	s.last_career = "doctor"

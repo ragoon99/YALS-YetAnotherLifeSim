@@ -7,7 +7,7 @@ extends Control
 ## safe area.
 
 enum PopupMode { EVENT, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
-		RAISE, OFFER }
+		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
@@ -60,6 +60,9 @@ var _last_back_ms := -BACK_DEBOUNCE_MS
 var _confirm_interaction := ""
 # Activity, work or money action whose options are in the popup.
 var _source := ""
+# The thing whose sheet is open (Money asset id), and its option waiting for "yes".
+var _asset_id := ""
+var _confirm_option: Dictionary = {}
 # Last option picked, for the repeat pill: {"mode", "source", "person", "id"}; {} = none.
 var _last_action: Dictionary = {}
 # The current result came from the repeat pill, so closing it doesn't reopen the person.
@@ -348,16 +351,20 @@ func _show_life(tab: int = 0) -> void:
 	_life.hold_ended.connect(_on_hold_ended)
 	_life.menu_requested.connect(show_main_menu)
 	_life.log_requested.connect(_open_log)
+	_life.news_requested.connect(_open_news)
 	_life.result_closed.connect(_on_result_closed)
 	_life.person_selected.connect(_open_person)
+	_life.again_requested.connect(_on_again)
 	_life.activity_selected.connect(_open_activity)
 	_life.work_action_selected.connect(_open_work)
 	_life.work_style_selected.connect(_on_work_style)
 	_life.money_action_selected.connect(_open_money)
+	_life.asset_selected.connect(_open_asset)
 	_life.family_tree_requested.connect(_show_family_tree)
 	_life.repeat_requested.connect(_on_repeat)
 	_life.character_requested.connect(_open_character)
 	_life.hobby_option_selected.connect(_on_hobby_option)
+	_life.shop_picked.connect(_on_shop_pick)
 	_life.modal_outside_pressed.connect(_close_popup)
 	_life.show_tab(tab)
 	_refresh()
@@ -372,6 +379,8 @@ func _close_popup() -> void:
 		_on_result_closed()
 	elif _mode == PopupMode.CONFIRM:
 		_open_person(_person_id)
+	elif _mode == PopupMode.ASSET_CONFIRM:
+		_open_asset(_asset_id)
 	else:
 		_life.hide_modal()
 
@@ -504,7 +513,7 @@ func _on_answer(index: int) -> void:
 	var session: LifeSession = GameManager.session
 	var event := _card_event()
 	var options: Array = event["choices"]
-	var choice := _without_price(String((options[index] as Dictionary)["label"]))
+	var choice := TextFormat.without_price(String((options[index] as Dictionary)["label"]))
 	_mode = PopupMode.EVENT
 	if session.in_court():
 		_before = session.snapshot()
@@ -622,6 +631,7 @@ func _answered(event: Dictionary, choice: String, result: Dictionary,
 		"chips": chips,
 		"result": [result["text"], tag, _changes_since(_before), "", more],
 	}
+	_remember_event(event, choice, String(result["text"]), tag, bool(result["success"]), chips)
 	_life.clear_turned()
 	_apply_life_skin()  # prison has its own paper
 	_refresh()
@@ -644,22 +654,35 @@ func _show_last_outcome() -> void:
 func _on_notice_acknowledged() -> void:
 	var event := _card_event()
 	_outcome = {"event": event, "choice": "", "bond_change": event["bond_change"]}
+	var chips: Array[Dictionary] = event["chips"]
+	_remember_event(event, "", "", "", true, chips)
 	_handled += 1
 	_next_notice += 1
 	_show_card()
 
 
+func _remember_event(event: Dictionary, choice: String, outcome: String, tag: String,
+		good: bool, chips: Array[Dictionary]) -> void:
+	var person := event.get("person") as LifeCharacter
+	var shown: Array[Dictionary] = []
+	for chip in chips:
+		shown.append({"kind": chip["kind"], "text": chip["text"]})
+	GameManager.remember_event({
+		"age": GameManager.session.state.player.age,
+		"text": event["text"],
+		"name": person.first_name if person != null else String(event.get("kicker", "")),
+		"relation": event.get("relation", ""),
+		"choice": choice,
+		"outcome": outcome,
+		"tag": tag,
+		"good": good,
+		"chips": shown,
+	})
+
+
 func _on_next_event() -> void:
 	_outcome = {}
 	_show_card()
-
-
-# "Invest in the truck ($2,000)" without the price.
-static func _without_price(label: String) -> String:
-	var at := label.rfind(" (")
-	if at > 0 and label.ends_with(")") and label.substr(at).contains(TextFormat.currency_symbol):
-		return label.left(at)
-	return label
 
 
 # "$20" from "Small gift ($20)".
@@ -670,6 +693,13 @@ static func _price_of(label: String) -> String:
 func _on_choice(index: int) -> void:
 	_before = _snapshot()
 	match _mode:
+		PopupMode.ASSET:
+			_on_asset_choice(index)
+		PopupMode.ASSET_CONFIRM:
+			if index == 0:
+				_do_asset_option(_confirm_option["id"])
+			else:
+				_open_asset(_asset_id)
 		PopupMode.PERSON:
 			var interaction: String = _options[index]["id"]
 			if interaction == GIFTS:
@@ -734,6 +764,9 @@ func _on_choice(index: int) -> void:
 		PopupMode.MONEY:
 			if index >= _options.size():  # "Cancel" / "OK"
 				_life.hide_modal()
+				return
+			if _options[index].has("open"):  # a neighbourhood, then its homes
+				_open_money(_options[index]["open"])
 				return
 			_remember(_options[index]["id"])
 			var text := GameManager.do_money_option(_options[index]["id"])
@@ -813,7 +846,7 @@ func _roll_tag(result: Dictionary) -> String:
 
 # The result with chips for what changed since _before, and for repeated person actions a
 # count and a note that each one counts for less this year.
-func _present(text: String, tag: String, good := true) -> void:
+func _present(text: String, tag: String, good := true, celebrate := {}) -> void:
 	_life.clear_turned()
 	var chips := _changes_since(_before)
 	var r: Relationship = null
@@ -829,7 +862,7 @@ func _present(text: String, tag: String, good := true) -> void:
 				% TextFormat.ordinal(r.interactions_this_year)})
 		note = TextFormat.line("%s has seen a lot of you this year. Each visit counts for "
 				+ "less until your next birthday.") % r.person.first_name
-	_life.show_result(text, tag, chips, note, {"good": good})
+	_life.show_result(text, tag, chips, note, {"good": good, "celebrate": celebrate})
 
 
 func _in_person_mode() -> bool:
@@ -931,6 +964,13 @@ func _on_result_closed() -> void:
 	_next_step()
 
 
+func _open_news() -> void:
+	_mode = PopupMode.LOG  # only read, like the log
+	GameManager.read_news()
+	_life.update_news()
+	_life.show_news(GameManager.session.state)
+
+
 func _open_log() -> void:
 	_mode = PopupMode.LOG
 	_life.show_log(GameManager.session.state)
@@ -951,18 +991,25 @@ func _open_person(person_id: int) -> void:
 	for h in r.history:
 		history.append({
 			"age": h["age"],
-			"label": TextFormat.format(state, String(h["label"])),
+			"icon": Icons.PERSON.get(h["id"], Icons.ART_FALLBACK),
+			"text": h["text"] if not String(h["text"]).is_empty()
+					else TextFormat.format(state, String(h["label"]), r),
 			"delta": h["delta"],
 		})
 	var hints: Array[Dictionary] = []
 	var icons: Array[String] = []
 	var danger: Array[int] = []
+	var opens: Array[int] = []
 	for i in _options.size():
 		var id := String(_options[i]["id"])
-		hints.append(_options[i]["hint"])
+		var hint: Dictionary = _options[i]["hint"]
+		hints.append({"text": hint.get("short", hint["text"]), "mood": hint["mood"]}
+				if not hint.is_empty() else hint)
 		icons.append(Icons.PERSON.get(id, Icons.ART_FALLBACK))
 		if id in Icons.PERSON_DANGER:
 			danger.append(i)
+		if id == GIFTS:
+			opens.append(i)
 	var info := {
 		"person": r.person,
 		"role": "%s · %d" % [r.title(), r.person.age],
@@ -974,8 +1021,63 @@ func _open_person(person_id: int) -> void:
 		"hints": hints,
 		"icons": icons,
 		"danger": danger,
+		"opens": opens,
+		"again": _again(r, _options),
 	}
 	_life.show_person(info, _labels_plus(""))
+
+
+# The last thing done with someone, to do it again: {"index" (in options), "icon", "label",
+# "again": false when it is Chat instead, because the last thing was unkind or can't be done
+# now, "note": "Last time: this year" or the price, "price"}; {} for nothing to offer.
+func _again(r: Relationship, options: Array[Dictionary]) -> Dictionary:
+	if r.history.is_empty():
+		return {}
+	var last: Dictionary = r.history[0]
+	var id := String(last["id"])
+	if id in GIFT_ACTIONS:
+		id = GIFTS
+	var again := id not in Icons.PERSON_DANGER and _has_id(options, id)
+	if not again:
+		id = "chat"
+	for i in options.size():
+		if options[i]["id"] != id:
+			continue
+		var label := String(options[i]["label"])
+		var name_only := TextFormat.without_price(label)
+		var price := _price_of(label) if name_only != label else ""
+		var state: GameState = GameManager.session.state
+		var what := PeoplePage.years_ago(state, int(last["age"])) if again \
+				else TextFormat.without_price(TextFormat.format(state, String(last["label"]), r))
+		return {
+			"index": i,
+			"icon": Icons.PERSON.get(id, Icons.ART_FALLBACK),
+			"label": TextFormat.line("%s again") % name_only if again else name_only,
+			"again": again,
+			"note": price if not price.is_empty() else TextFormat.line("Last time: %s") % what,
+			"price": price,
+		}
+	return {}
+
+
+# The Again button of a Recent row: the same as opening the person and picking it there, but
+# the result leads back to the page.
+func _on_again(person_id: int) -> void:
+	if _court_first():
+		return
+	var r := GameManager.session.state.find_relation(person_id)
+	var options := _grouped_actions(GameManager.session.person_actions(person_id))
+	var again := _again(r, options)
+	if again.is_empty():
+		_open_person(person_id)
+		return
+	_mode = PopupMode.PERSON
+	_person_id = person_id
+	_options = options
+	var index := int(again["index"])
+	var id := String(options[index]["id"])
+	_repeating = id != GIFTS and not CONFIRM_INTERACTIONS.has(id)
+	_on_choice(index)
 
 
 # Someone at work: what to do with them this year, and what they remember.
@@ -1031,7 +1133,7 @@ func _open_gifts() -> void:
 	var gifts: Array[Dictionary] = []
 	for option in _options:
 		var label := String(option["label"])
-		gifts.append({"name": _without_price(label), "price": _price_of(label),
+		gifts.append({"name": TextFormat.without_price(label), "price": _price_of(label),
 				"icon": Icons.PERSON.get(option["id"], Icons.ART_FALLBACK)})
 	_life.show_gifts({
 		"title": TextFormat.line("A gift for %s") % r.person.first_name,
@@ -1071,11 +1173,92 @@ func _open_money(action_id: String) -> void:
 	if _court_first():
 		return
 	var session: LifeSession = GameManager.session
+	if Shop.has_view(action_id):
+		_open_shop(action_id)
+		return
 	_mode = PopupMode.MONEY
 	_source = action_id
 	_options = session.money_options(action_id)
 	var close := TextFormat.line("OK" if _options.is_empty() else "Cancel")
-	_life.show_event(session.money_prompt(action_id), _labels_plus(close))
+	var hints: Array[Dictionary] = []
+	for o in _options:
+		hints.append(AssetSheets.hint_of(o))
+	_life.show_event(session.money_prompt(action_id), _labels_plus(close), hints)
+
+
+## A buying screen: car lot, neighbourhoods and their homes, funds or fancy things.
+func _open_shop(action_id: String) -> void:
+	var shop := GameManager.session.shop_view(action_id)
+	_mode = PopupMode.SHOP
+	_source = action_id
+	_life.show_shop(shop, Shop.first_mode(shop))
+
+
+func _on_shop_pick(pick: String) -> void:
+	if pick.begins_with("open:"):
+		_open_money(pick.trim_prefix("open:"))
+		return
+	_before = _snapshot()
+	_mode = PopupMode.MONEY  # so Repeat finds it among the money options
+	_remember(pick)
+	var text := GameManager.do_money_option(pick)
+	_refresh()
+	_present(text, "", true, _celebration(pick))
+
+
+# The picture and headline for a purchase result ({} for none).
+func _celebration(option_id: String) -> Dictionary:
+	var parts := option_id.split(":")
+	var title := ""
+	match parts[0]:
+		"car":
+			title = "New wheels!"
+		"buy":
+			title = "Keys in hand!"
+		"invest":
+			title = "Money at work!"
+		"item":
+			title = "Treat yourself!"
+		_:
+			return {}
+	return {"icon": Icons.BUY.get(parts[1], Icons.ART_FALLBACK), "title": TextFormat.line(title)}
+
+
+## The sheet of something I own: what it's worth and what I can do with it. Gone (sold this
+## year): just close.
+func _open_asset(asset_id: String) -> void:
+	if _court_first():
+		return
+	var info := GameManager.session.money_sheet(asset_id)
+	if info.is_empty():
+		_life.hide_modal()
+		return
+	_mode = PopupMode.ASSET
+	_asset_id = asset_id
+	_source = "sheet:" + asset_id
+	_options.assign(info["actions"])
+	_life.show_sheet(AssetSheets.sheet(info))
+
+
+func _on_asset_choice(index: int) -> void:
+	var option := _options[index]
+	if option.has("open"):  # amounts or mods to pick from
+		_open_money(option["open"])
+		return
+	if option.has("confirm"):
+		var ask: Dictionary = option["confirm"]
+		_mode = PopupMode.ASSET_CONFIRM
+		_confirm_option = option
+		var labels: Array[String] = [ask["yes"], ask["no"]]
+		_life.show_event("%s %s" % [ask["title"], ask["text"]], labels)
+		return
+	_do_asset_option(option["id"])
+
+
+func _do_asset_option(option_id: String) -> void:
+	var text := GameManager.do_money_option(option_id)
+	_refresh()
+	_present(text, "")
 
 
 ## After an action: the obituary when life is over, otherwise back to the page, with this
@@ -1226,7 +1409,10 @@ func _show_family_tree() -> void:
 
 func _refresh() -> void:
 	var session: LifeSession = GameManager.session
-	_life.show_state(session.state)
+	var again := {}
+	for r in session.state.recent_relations():
+		again[r.person.id] = _again(r, _grouped_actions(session.person_actions(r.person.id)))
+	_life.show_state(session.state, again)
 	var work := session.work_summary()
 	_life.show_who(work["title"])
 	_life.show_work(work, session.work_actions())

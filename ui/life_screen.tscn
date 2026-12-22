@@ -261,17 +261,36 @@ offset_bottom = 35.0
 theme_type_variation = &"LogAgeNow"
 vertical_alignment = 1
 
-[node name="LogAll" type="Button" parent="VBox/Pages/LifePage/LifeScroll/Margin/Body/Timeline/YearRow/Head"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 84)
+[node name="Links" type="HBoxContainer" parent="VBox/Pages/LifePage/LifeScroll/Margin/Body/Timeline/YearRow/Head"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -120.0
 offset_top = -25.0
 offset_bottom = 59.0
 grow_horizontal = 0
+mouse_filter = 2
+
+[node name="NewsButton" type="Button" parent="VBox/Pages/LifePage/LifeScroll/Margin/Body/Timeline/YearRow/Head/Links"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"TextButton"
+
+[node name="NewsLine" type="ColorRect" parent="VBox/Pages/LifePage/LifeScroll/Margin/Body/Timeline/YearRow/Head/Links"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(2, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="LogAll" type="Button" parent="VBox/Pages/LifePage/LifeScroll/Margin/Body/Timeline/YearRow/Head/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 84)
+layout_mode = 2
 mouse_filter = 1
 theme_type_variation = &"TextButton"
 text = "See all"

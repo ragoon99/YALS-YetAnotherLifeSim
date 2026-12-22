@@ -10,6 +10,19 @@ static func clear(container: Node) -> void:
 		child.queue_free()
 
 
+## Clear at the top, the paper's colour at the bottom: laid over a list that goes on below.
+static func fade() -> Texture2D:
+	var colors := Gradient.new()
+	colors.set_color(0, Color(Palette.bg, 0.0))
+	colors.set_color(1, Palette.bg)
+	var texture := GradientTexture2D.new()
+	texture.gradient = colors
+	texture.width = 4
+	texture.height = 64
+	texture.fill_to = Vector2(0, 1)
+	return texture
+
+
 ## Section title ("Assets").
 static func section(text: String) -> Label:
 	var label := Label.new()
@@ -202,9 +215,10 @@ static func chips(flow: HFlowContainer, list: Array[Dictionary]) -> void:
 
 
 ## An answer or action button: an optional lead (number or icon), the label over a small hint,
-## and a chevron. hint: see EventEngine.choice_hint ({} for none).
+## and a chevron. hint: see EventEngine.choice_hint ({} for none). compact: two lines of words
+## fit in 52 design px.
 static func choice(text: String, hint: Dictionary, lead: Control, variation: StringName,
-		design_height: int, danger := false) -> Button:
+		design_height: int, danger := false, compact := false) -> Button:
 	var button := Button.new()
 	button.accessibility_name = text
 	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the choices
@@ -215,16 +229,21 @@ static func choice(text: String, hint: Dictionary, lead: Control, variation: Str
 		hint = {"text": text.substr(price_at + 2).trim_suffix(")"), "mood": "plain"}
 		text = text.left(price_at)
 	var pad_x := 0 if variation == &"RowButton" else 10
-	var content := card_button(button, variation, design_height, pad_x, 6)
+	var pad_y := 3 if compact else 6
+	var content := card_button(button, variation, design_height, pad_x, pad_y)
 	content.add_theme_constant_override("separation", Palette.px(9))
-	fit_height(button, content, design_height, 6)
+	fit_height(button, content, design_height, pad_y)
 	if lead != null:
 		lead.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		content.add_child(lead)
 	var column := vbox(1)
+	column.name = &"Words"
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	column.add_child(label(text, &"ChoiceTextDanger" if danger else &"ChoiceText", true))
+	var title := label(text, &"ChoiceTextDanger" if danger else &"ChoiceText", true)
+	if compact:
+		title.add_theme_constant_override("line_spacing", -Palette.px(3))
+	column.add_child(title)
 	if not hint.is_empty():
 		var look := "Hint" + String(hint["mood"]).capitalize()
 		column.add_child(label(hint["text"], StringName(look), true))

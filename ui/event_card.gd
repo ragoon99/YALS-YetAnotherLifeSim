@@ -1,12 +1,17 @@
 class_name EventCard
 extends PanelContainer
 ## "This year" on the Life page's timeline: an event with its answers, what my answer led to,
-## something that just happened, or a quiet year. Built once and refilled; it never leaves the
-## page, so the layout doesn't jump.
+## something that just happened, or a quiet year; or an earlier event, to read. Built once and
+## refilled; it never leaves the page, so the layout doesn't jump. A swipe only moves its words.
 
 signal choice_pressed(index: int)
 signal notice_acknowledged
 signal next_pressed
+
+## How far (design px) the words slide while they fade.
+const SLIDE := 48
+const LEAVE_SECONDS := 0.12
+const ENTER_SECONDS := 0.2
 
 var _waiting := false
 var _done := false
@@ -16,24 +21,31 @@ var _top: HBoxContainer
 var _text: Label
 var _margin: MarginContainer
 var _body: VBoxContainer
+var _asked: VBoxContainer
+var _fit: EasedHeight
+var _swap: Tween
+var _refill := Callable()  # puts in the words a swap is still waiting to show
+var _shift := 0.0
 
 
 func _init() -> void:
 	theme_type_variation = &"EventCard"
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var column := UiKit.vbox(0)
-	add_child(column)
+	_fit = EasedHeight.new()
+	add_child(_fit)
+	_fit.add_child(column)
 	_question = PanelContainer.new()
 	_question.theme_type_variation = &"QuestionBlock"
 	_question.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_question)
-	var asked := UiKit.vbox(5)
-	_question.add_child(asked)
+	_asked = UiKit.vbox(5)
+	_question.add_child(_asked)
 	_top = UiKit.hbox(8)
-	asked.add_child(_top)
+	_asked.add_child(_top)
 	_text = UiKit.label("", &"CardText", true)
 	_text.name = "EventText"
-	asked.add_child(_text)
+	_asked.add_child(_text)
 	_margin = MarginContainer.new()
 	_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_margin)
@@ -119,6 +131,81 @@ func show_done(info: Dictionary) -> void:
 	_body.add_child(button)
 
 
+## An event from before (see GameState.past_events), with nothing to press.
+func show_past(past: Dictionary) -> void:
+	_fill({"kicker": past["name"], "total": 1, "text": past["text"]})
+	_question.theme_type_variation = &"PastBlock"
+	if not String(past["relation"]).is_empty():
+		_top.add_child(UiKit.label(past["relation"], &"Caption"))
+	_pad(16, 10, 14)
+	if not String(past["choice"]).is_empty():
+		_body.add_child(_chosen(past["choice"], past["tag"], past["good"]))
+	if not String(past["outcome"]).is_empty():
+		_body.add_child(UiKit.label(past["outcome"], &"CardText", true))
+	var chips: Array[Dictionary] = past["chips"]
+	_add_chips(chips)
+	if _body.get_child_count() == 0:
+		_pad(0, 0, 0)
+
+
+## A swipe began: a button under the finger lets go without counting as pressed (switching it
+## off drops the press).
+func release_touch() -> void:
+	for button: Button in _body.find_children("*", "Button", true, false):
+		if not button.disabled:
+			button.disabled = true
+			button.disabled = false
+
+
+## Follows a finger: the words slide a little and fade; the card stays where it is.
+func drag_words(distance: float) -> void:
+	if _swap != null:
+		_swap.kill()
+	_put_words()
+	_fit.settle()
+	_move_words(clampf(distance / Palette.px(SLIDE * 2), -1.0, 1.0))
+
+
+## The words come back after a swipe that didn't go far enough.
+func settle_words() -> void:
+	if Settings.reduce_motion:
+		_move_words(0.0)
+		return
+	_swap = create_tween()
+	_swap.tween_method(_move_words, _shift, 0.0, LEAVE_SECONDS)
+
+
+## The words leave to one side (1 = right, -1 = left), refill puts others in, and those come in
+## from the other side while the card's height eases to fit.
+func swap_words(side: int, refill: Callable) -> void:
+	if _swap != null:
+		_swap.kill()
+	_refill = refill
+	if Settings.reduce_motion:
+		_put_words()
+		_move_words(0.0)
+		return
+	_swap = create_tween()
+	_swap.tween_method(_move_words, _shift, float(side), LEAVE_SECONDS * (1.0 - absf(_shift)))
+	_swap.tween_callback(func() -> void:
+		_fit.hold()
+		_put_words()
+		_move_words(-side))
+	_swap.tween_method(_move_words, -float(side), 0.0, ENTER_SECONDS) \
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_swap.parallel().tween_property(_fit, "share", 1.0, ENTER_SECONDS) \
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+
+
+## Everything back in place at once, for a card that is filled anew.
+func stop_words() -> void:
+	if _swap != null:
+		_swap.kill()
+	_refill = Callable()
+	_fit.settle()
+	_move_words(0.0)
+
+
 ## A calm line instead of an event.
 func show_quiet(title: String, note: String) -> void:
 	_clear()
@@ -134,6 +221,23 @@ func show_quiet(title: String, note: String) -> void:
 	column.add_child(UiKit.label(note, &"Caption", true))
 	row.add_child(column)
 	_body.add_child(row)
+
+
+func _put_words() -> void:
+	var refill := _refill
+	_refill = Callable()
+	if refill.is_valid():
+		refill.call()
+
+
+# shift: -1 (gone to the left) to 1 (gone to the right). The question's tint only fades.
+func _move_words(shift: float) -> void:
+	_shift = shift
+	for part: Control in [_asked, _margin]:
+		part.offset_transform_enabled = shift != 0.0
+		part.offset_transform_position = Vector2(shift * Palette.px(SLIDE), 0)
+	_question.modulate.a = 1.0 - absf(shift)
+	_margin.modulate.a = 1.0 - absf(shift)
 
 
 func _fill(event: Dictionary) -> void:
@@ -152,9 +256,10 @@ func _fill(event: Dictionary) -> void:
 	if int(event["total"]) > 1:
 		var count := UiKit.label(TextFormat.line("Event %d of %d")
 				% [int(event["position"]), int(event["total"])], &"CardCount")
-		if not who.is_empty():
-			count.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END \
-					if person == null else Control.SIZE_SHRINK_END
+		# Always at the right end; the relation beside a person already takes the space between.
+		count.size_flags_horizontal = Control.SIZE_SHRINK_END if person != null \
+				else Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_top.add_child(count)
 	_top.visible = _top.get_child_count() > 0
 	_text.text = event["text"]
@@ -219,5 +324,46 @@ func _clear() -> void:
 	_waiting = false
 	_done = false
 	_told = []
+	_question.theme_type_variation = &"QuestionBlock"
+	_text.text = ""
 	UiKit.clear(_top)
 	UiKit.clear(_body)
+
+
+# As tall as its child; after hold(), share goes from the old height (0) to the new one (1).
+class EasedHeight:
+	extends Container
+
+	var share := 1.0:
+		set(value):
+			share = value
+			update_minimum_size()
+
+	var _from := 0.0
+
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		clip_contents = true
+
+
+	func _get_minimum_size() -> Vector2:
+		var least := (get_child(0) as Control).get_combined_minimum_size() \
+				if get_child_count() > 0 else Vector2.ZERO
+		return Vector2(least.x, lerpf(_from, least.y, share))
+
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_SORT_CHILDREN:
+			var child := get_child(0) as Control
+			fit_child_in_rect(child, Rect2(Vector2.ZERO,
+					Vector2(size.x, maxf(size.y, child.get_combined_minimum_size().y))))
+
+
+	func hold() -> void:
+		_from = size.y
+		share = 0.0
+
+
+	func settle() -> void:
+		share = 1.0

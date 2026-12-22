@@ -107,6 +107,14 @@ static func money_short(amount: int) -> String:
 	return ("-" if amount < 0 else "") + currency_symbol + digits + suffixes[step]
 
 
+## "Invest in the truck ($2,000)" without the price.
+static func without_price(label: String) -> String:
+	var at := label.rfind(" (")
+	if at > 0 and label.ends_with(")") and label.substr(at).contains(currency_symbol):
+		return label.left(at)
+	return label
+
+
 # One decimal below 100 (16.8), whole numbers above (107).
 static func _short_round(value: float) -> float:
 	return snappedf(value, 0.1) if value < 99.95 else roundf(value)

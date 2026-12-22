@@ -41,6 +41,20 @@ const MONEY := {
 	"sell_item": "gem",
 	"vacation": "plane",
 	"write_will": "will",
+	"borrow": "coin",
+	# Asset sheet actions (the option's verb, or the action an option opens).
+	"sell": "tag",
+	"refinance": "percent",
+	"insure": "shield",
+	"uninsure": "shield",
+	"rentout": "key",
+	"movein": "move_in",
+	"raise": "rent_up",
+	"service": "wrench",
+	"plan": "wrench",
+	"noplan": "wrench",
+	"mod": "sparkle_mod",
+	"cash_out": "cash_out",
 }
 ## Work and school action id -> illustrated icon.
 const WORK := {
@@ -101,7 +115,41 @@ const OFFER: Array[String] = ["work", "coin", "mugs"]
 const PERSON_DANGER: Array[String] = ["argue", "insult", "break_up", "divorce",
 		"take_credit", "argue_boss", "argue_coworker"]
 ## Asset mark from Money.summary() -> illustrated icon.
-const ASSETS := {"H": "home", "C": "car", "I": "chart", "O": "gem"}
+const ASSETS := {"H": "home", "P": "townhouse", "C": "car", "I": "chart", "O": "gem"}
+## Thing to buy (home, car, investment, item or neighbourhood id) -> illustrated icon.
+const BUY := {
+	"studio_apartment": "home_studio",
+	"tiny_house": "home_tiny",
+	"beige_condo": "home_condo",
+	"townhouse": "townhouse",
+	"suburban_house": "home_house",
+	"warehouse_loft": "home_loft",
+	"mansion": "home_mansion",
+	"sky_penthouse": "home_penthouse",
+	"rusty_hatchback": "car_hatch",
+	"sensible_compact": "car_compact",
+	"preloved_sedan": "car_sedan",
+	"family_suv": "car_suv",
+	"used_executive_sedan": "car_sedan",
+	"smug_electric": "car_electric",
+	"midlife_roadster": "car_roadster",
+	"hypercar": "car_hyper",
+	"index_fund": "chart",
+	"stocks": "inv_stocks",
+	"crypto": "inv_crypto",
+	"designer_watch": "item_watch",
+	"designer_handbag": "item_handbag",
+	"gaming_rig": "item_rig",
+	"hot_tub": "item_hottub",
+	"diamond_necklace": "item_necklace",
+	"grand_piano": "piano",
+	"beige_square_painting": "item_painting",
+	"yacht": "item_yacht",
+	"downtown": "street_downtown",
+	"old_town": "street_old_town",
+	"suburbs": "street_suburbs",
+	"rough_end": "street_rough_end",
+}
 ## Hobby id -> illustrated icon.
 const HOBBIES := {
 	"guitar": "act",

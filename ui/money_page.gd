@@ -1,16 +1,20 @@
 class_name MoneyPage
 extends ScrollContainer
-## Net worth card (bank / investments / debt), assets and spend actions.
-## Emits money_action_selected.
+## Net worth card (bank / investments / debt), what I own grouped by kind (each row opens its
+## sheet), then spend and borrow actions. Emits money_action_selected and asset_selected.
 
 signal money_action_selected(action_id: String)
+signal asset_selected(asset_id: String)
 
 const ACTION_ICON := 24
 const ASSET_ICON := 22
 const ICON_SLOT := 28
 const ACTION_HEIGHT := 48
+const ASSET_HEIGHT := 56
+const GROUP_GAP := 14
 
 @onready var _net_worth: Label = %NetWorth
+@onready var _change: Label = %Change
 @onready var _breakdown: GridContainer = %Breakdown
 @onready var _notes: Label = %Notes
 @onready var _assets_section: Control = %AssetsSection
@@ -25,6 +29,11 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_net_worth.text = TextFormat.money(net_worth)
 	_net_worth.add_theme_color_override("font_color",
 			Palette.negative if net_worth < 0 else Palette.positive)
+	var change := int(summary.get("change", 0))
+	_change.text = TextFormat.line("%s %s this year") % [
+			_arrow(signi(change)), TextFormat.money(absi(change))]
+	_change.theme_type_variation = &"HintGood" if change >= 0 else &"HintBad"
+	_change.visible = change != 0
 	UiKit.clear(_breakdown)
 	_add_figure(TextFormat.line("Bank"), TextFormat.money(summary.get("cash", 0)))
 	_add_figure(TextFormat.line("Investments"), TextFormat.money(summary.get("investments", 0)))
@@ -35,10 +44,11 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_notes.text = " · ".join(notes)
 	_notes.visible = not notes.is_empty()
 	UiKit.clear(_assets)
-	var rows: Array = summary.get("assets", [])
-	for row: Dictionary in rows:
-		_assets.add_child(_asset_row(row))
-	_assets_section.visible = not rows.is_empty()
+	_assets.add_theme_constant_override("separation", Palette.px(GROUP_GAP))
+	var groups: Array = summary.get("groups", [])
+	for group: Dictionary in groups:
+		_assets.add_child(_group(group))
+	_assets_section.visible = not groups.is_empty()
 	UiKit.clear(_list)
 	_list.columns = 1 if actions.is_empty() else 2  # the note needs the full width to wrap
 	if actions.is_empty():
@@ -49,6 +59,11 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 		return
 	for a in actions:
 		_list.add_child(_action_row(a))
+
+
+## "▲" up, "▼" down: the arrow says it without the colour.
+static func _arrow(trend: int) -> String:
+	return "▲" if trend >= 0 else "▼"
 
 
 func _action_row(a: Dictionary) -> Button:
@@ -73,13 +88,55 @@ func _add_figure(caption: String, value: String, color := Palette.ink) -> void:
 	_breakdown.add_child(cell)
 
 
+# A heading ("Investments", with a note such as "▲ $240 this year" on the right) over its rows.
+func _group(group: Dictionary) -> Control:
+	var box := UiKit.vbox(4)
+	var head := UiKit.hbox(8)
+	var title := UiKit.section(group["title"])
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	var note := String(group.get("note", ""))
+	if not note.is_empty():
+		head.add_child(UiKit.label(note, &"Small"))
+	box.add_child(head)
+	var rows: Array = group["rows"]
+	for row: Dictionary in rows:
+		box.add_child(_asset_row(row))
+	return box
+
+
 func _asset_row(row: Dictionary) -> Control:
 	var button := Button.new()
-	button.focus_mode = Control.FOCUS_NONE
+	var id := String(row["id"])
 	var value: String = row["value"]
-	button.accessibility_name = ", ".join([row["name"], row["sub"], value])
+	var change := String(row["change"])
+	var trend := int(row["trend"])
+	var spoken: Array[String] = [String(row["name"]), String(row["sub"]), value]
+	if not change.is_empty():
+		spoken.append(change if trend == 0 else (TextFormat.line("up %s") if trend > 0
+				else TextFormat.line("down %s")) % change)
+	button.accessibility_name = ", ".join(spoken)
+	var right := UiKit.hbox(8)
+	var figures := UiKit.vbox(1)
+	var amount := UiKit.label(value, &"Strong")
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	figures.add_child(amount)
+	if not change.is_empty():
+		var text := change if trend == 0 else "%s %s" % [_arrow(trend), change]
+		var delta := UiKit.label(text, &"HintPlain" if trend == 0
+				else &"HintGood" if trend > 0 else &"HintBad")
+		delta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		figures.add_child(delta)
+	right.add_child(figures)
+	if not id.is_empty():
+		var chevron := Icons.line_rect("chevron", 16, Palette.accent_text)
+		chevron.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		right.add_child(chevron)
 	UiKit.list_row(button, Icons.art_slot(Icons.ASSETS.get(row["mark"], Icons.ART_FALLBACK),
-			ASSET_ICON, ICON_SLOT),
-			row["name"], row["sub"], UiKit.label(value, &"Strong"))
-	button.mouse_filter = Control.MOUSE_FILTER_IGNORE  # shown, not pressed
+			ASSET_ICON, ICON_SLOT), row["name"], row["sub"], right, ASSET_HEIGHT)
+	if id.is_empty():
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_filter = Control.MOUSE_FILTER_IGNORE  # shown, not pressed
+	else:
+		button.pressed.connect(asset_selected.emit.bind(id))
 	return button

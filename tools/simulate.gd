@@ -791,15 +791,20 @@ func _money_turn(session: LifeSession) -> void:
 	if situation != "own" and p.age >= 25:
 		var best_buy := ""
 		var best_price := 0
-		for o in session.money_options("buy_home"):
+		# Old town has the prices the economy was balanced for.
+		for o in session.money_options("buy_home@old_town"):
 			var parts := String(o["id"]).split(":")
-			var price := Money.home_price(state, assets.home(parts[1]))
+			var price := Money.home_price(state, assets.home(parts[1]), assets.hood(parts[3]))
 			var left_after_down := p.money - FinanceSystem.mortgage_down_payment(price)
 			if parts[2] == "mortgage" and left_after_down >= 20000 and price > best_price:
 				best_buy = o["id"]
 				best_price = price
 		if not best_buy.is_empty():
 			session.do_money_option(best_buy)
+	# Locked-in mortgage rates: refinance once the credit score earns a better one.
+	if session.money_options("sheet:home").any(
+			func(o: Dictionary) -> bool: return o["id"] == "refinance:home"):
+		session.do_money_option("refinance:home")
 	# Broke and jobless: give up the rental and move back in with family or a friend's couch.
 	if situation == "rent" and state.job == null and not state.retired and p.money < 0:
 		session.do_money_option("stop_renting")

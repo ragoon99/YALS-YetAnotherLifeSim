@@ -7,6 +7,8 @@ extends Control
 signal choice_selected(index: int)
 ## An action on the hobbies sheet, by option id ("hobby:practice:guitar").
 signal option_selected(option_id: String)
+## A pick on a buying screen: an option id, or "open:<action>".
+signal shop_picked(pick: String)
 signal dismissed
 ## A tap on the dim area around the sheet, or the sheet dragged down; main.gd closes it.
 signal outside_pressed
@@ -17,13 +19,15 @@ const BAR_SECONDS := 0.7
 const STAMP_FROM := 1.8
 const STAMP_SECONDS := 0.45
 const HIGH_ATTRIBUTE := 70
-## Under this screen width (design px, larger text) a person's actions lose their chevrons, so
-## words like "Compliment" still fit half a row.
-const CHEVRON_WIDTH := 360
+## Design px of a person's actions: how tall and how far apart.
+const ACTION_HEIGHT := 52
+const ACTION_GAP := 8
 # The character sheet scrolls past this share of the screen height.
 const DETAILS_MAX_SHARE := 0.62
 const HOBBIES_MAX_SHARE := 0.64
+const SHOP_MAX_SHARE := 0.72
 const LOG_SHARE := 0.68
+const NEWS_MAX_SHARE := 0.68
 # Scrolled to within this (px) of the end, the life log adds older years.
 const LOG_MORE_THRESHOLD := 600
 ## The whole sheet stays under this share of the screen; its choices scroll past it.
@@ -32,6 +36,7 @@ const SHEET_MAX_SHARE := 0.75
 const PERSON_MAX_SHARE := 0.78
 ## Design px of choices that always show, however tall the rest of the sheet is.
 const CHOICES_MIN_HEIGHT := 150
+const NO_HISTORY_HEIGHT := 64
 ## Design px: a drag this far starts moving the sheet; past CLOSE_DRAG it closes on release.
 const DRAG_START := 12
 const CLOSE_DRAG := 140
@@ -43,12 +48,15 @@ var _tween: Tween
 var _drag_from := Vector2.INF
 var _dragging := false
 var _log: LifeLog  # the life log being shown, or null
+var _fade_details := false
 var _max_share := SHEET_MAX_SHARE
+# The sheet always opens at its full height (a person's sheet), not just as tall as needed.
+var _full_height := false
 var _fit_queued := false
 
 @onready var _chosen: HBoxContainer = %Chosen
 @onready var _text: Label = %Text
-@onready var _choices: GridContainer = %Choices
+@onready var _choices: ChoiceGrid = %Choices
 @onready var _choices_scroll: ScrollContainer = %ChoicesScroll
 @onready var _choices_box: VBoxContainer = %ChoicesBox
 @onready var _history: VBoxContainer = %History
@@ -63,7 +71,9 @@ var _fit_queued := false
 @onready var _dim: ColorRect = %Dim
 @onready var _handle: ColorRect = %Handle
 @onready var _panel: PanelContainer = %Panel
-
+@onready var _fade: TextureRect = %Fade
+@onready var _fade_box: MarginContainer = %FadeBox
+@onready var _again: Button = %Again
 
 
 func _ready() -> void:
@@ -74,8 +84,14 @@ func _ready() -> void:
 	_details_scroll.get_v_scroll_bar().value_changed.connect(_on_details_scrolled.unbind(1))
 	Paper.cover_sheet(_panel)
 	get_viewport().size_changed.connect(_queue_fit)
+	var bar := _choices_scroll.get_v_scroll_bar()
+	bar.value_changed.connect(_update_fade.unbind(1))
+	bar.changed.connect(_update_fade)
+	_details_scroll.get_v_scroll_bar().value_changed.connect(_update_fade.unbind(1))
+	_details_scroll.get_v_scroll_bar().changed.connect(_update_fade)
 	# Wrapped text only knows its height once laid out, after the first fit.
-	for part: Control in [_person, _text, _chips, _note, _bond, _choices_box]:
+	for part: Control in [_person, _text, _chips, _note, _bond, _choices_box,
+			_again]:
 		part.minimum_size_changed.connect(_queue_fit)
 
 
@@ -123,7 +139,6 @@ func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = 
 	_result = false
 	_max_share = SHEET_MAX_SHARE
 	_clear_choices()
-	_choices.columns = 1
 	for i in labels.size():
 		var hint := hints[i] if i < hints.size() else {}
 		var button := UiKit.choice(labels[i], hint, null, &"ChoiceButton", 48)
@@ -137,9 +152,11 @@ func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = 
 ## A person's sheet: portrait, name, "Mom · 56" and closeness over their actions (two to a row),
 ## then "Recent with <name>" (the history). Closed by a tap outside, a drag down or back.
 ## info: {"person": LifeCharacter, "role", "closeness", "bar" (closeness bar variation),
-## "history": [{"age", "label", "delta"}], "likes": what they like, once a gift revealed it
+## "history": [see HistoryRow.create], "likes": what they like, once a gift revealed it
 ## ("" until then), "life": [{"icon", "chip"}] from NpcLife.facts, "hints": one per action,
-## "icons": one illustrated icon per action, "danger": [indexes of unkind actions, at the end]}.
+## "icons": one illustrated icon per action, "danger": [indexes of unkind actions, at the end],
+## "opens": [indexes of actions that lead to another list], "again": the last thing done, for
+## the bar at the bottom ({"index", "icon", "label", "note"}, {} for none)}.
 func show_person(info: Dictionary, labels: Array[String]) -> void:
 	show_event("", [])
 	_max_share = PERSON_MAX_SHARE
@@ -160,29 +177,30 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	var hints: Array = info.get("hints", [])
 	var icons: Array = info.get("icons", [])
 	var danger: Array = info.get("danger", [])
-	_choices.columns = 2
-	_choices.add_theme_constant_override("v_separation", 0)
+	var opens: Array = info.get("opens", [])
+	_choices.paired = true
+	_choices.split = danger.min() if not danger.is_empty() else -1
+	_choices.add_theme_constant_override("h_separation", Palette.px(ACTION_GAP))
+	_choices.add_theme_constant_override("v_separation", Palette.px(ACTION_GAP))
 	for i in labels.size():
-		if i % 2 == 1 and i in danger and not i - 1 in danger:
-			# The unkind ones start their own line; only its rule fills the gap.
-			var gap := HSeparator.new()
-			gap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			_choices.add_child(gap)
 		var lead := Icons.art_slot(String(icons[i]), 24, 28)
 		var hint: Dictionary = hints[i] if i < hints.size() else {}
-		var button := UiKit.choice(labels[i], hint, lead, &"RowButton", 48, i in danger)
-		if get_viewport_rect().size.x < Palette.px(CHEVRON_WIDTH):
-			(button.get_node("Margin/Content/Chevron") as Control).hide()
+		var button := UiKit.choice(labels[i], hint, lead, &"ChoiceButton", ACTION_HEIGHT,
+				i in danger, true)
+		(button.get_node("Margin/Content/Chevron") as Control).visible = i in opens
 		button.pressed.connect(choice_selected.emit.bind(i))
 		_choices.add_child(button)
 	_choices.visible = not labels.is_empty()
-	var history: Array = info.get("history", [])
-	if not history.is_empty():
-		_show_history(TextFormat.line("Recent with %s") % person.first_name, history)
+	_show_journal(info.get("history", []), person.first_name)
+	_show_again(info.get("again", {}))
+	_fade.texture = UiKit.fade()
+	_full_height = true
+	_choices_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_history.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 
 ## A sheet built elsewhere (see WorkSheets): {"header": Control or null, "body": [Control],
-## "buttons": [Button], "history": [see show_person], "history_title", "result": one button that
+## "buttons": [Button], "history": [{"age", "label"}], "history_title", "result": one button that
 ## dismisses it, as an outcome does}. Other buttons emit choice_selected with their index.
 func show_sheet(sheet: Dictionary) -> void:
 	show_event("", [])
@@ -253,6 +271,21 @@ func show_gifts(info: Dictionary) -> void:
 		button.pressed.connect(choice_selected.emit.bind(i))
 		_choices.add_child(button)
 	_choices.show()
+
+
+## A buying screen from Shop.view(), opened on the given mode (Cash or Loan). Picks emit
+## shop_picked; closed by a tap outside, a drag down or back.
+func show_shop(shop: Dictionary, mode: int) -> void:
+	show_event("", [])
+	_text.hide()
+	UiKit.clear(_person)
+	_person.add_child(ShopSheet.header(shop))
+	_person.show()
+	UiKit.clear(_details)
+	_details.add_child(ShopSheet.build(shop, mode, shop_picked.emit))
+	_details_scroll.scroll_vertical = 0
+	_details_scroll.show()
+	_fit_details.call_deferred(SHOP_MAX_SHARE)
 
 
 ## The player's sheet from tapping their name: header, then facts, stats and attributes.
@@ -342,6 +375,25 @@ func show_log(state: GameState) -> void:
 	_details_scroll.custom_minimum_size.y = get_viewport_rect().size.y * LOG_SHARE
 
 
+## The world's headlines (see NewsSheet). Closed by a tap outside, a drag down or back.
+func show_news(state: GameState) -> void:
+	show_event("", [])
+	_text.hide()
+	UiKit.clear(_person)
+	_person.add_child(NewsSheet.header(state))
+	_person.show()
+	UiKit.clear(_details)
+	var body := NewsSheet.build(state)
+	_details.add_child(body)
+	# Wrapped headlines only know their height once laid out.
+	body.minimum_size_changed.connect(_fit_details.bind(NEWS_MAX_SHARE))
+	_details_scroll.scroll_vertical = 0
+	_details_scroll.show()
+	_fit_details.call_deferred(NEWS_MAX_SHARE)
+	_fade.texture = UiKit.fade()
+	_fade_details = true
+
+
 ## An outcome. tag: "" for plain choices, "Success!" or "Failed" for rolls. chips: see
 ## UiKit.chips; note: a line under them ("" for none). more: {"choice": what I picked ("" hides
 ## the title), "good": the roll worked, "person": LifeCharacter or null with "before" and
@@ -354,6 +406,9 @@ func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note 
 	_person.hide()
 	_hide_extras()
 	_show_chosen(String(more.get("choice", "")), tag, bool(more.get("good", true)))
+	var celebrate: Dictionary = more.get("celebrate", {})
+	if not celebrate.is_empty():
+		_show_celebration(celebrate)
 	UiKit.chips(_chips, chips)
 	_note.text = note
 	_note.visible = not note.is_empty()
@@ -367,7 +422,6 @@ func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note 
 		_saved.show()
 	_result = true
 	_clear_choices()
-	_choices.columns = 1
 	var button := Button.new()
 	button.theme_type_variation = &"PrimaryButton"
 	button.text = TextFormat.line("Continue")
@@ -378,6 +432,22 @@ func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note 
 	_choices.show()
 	_open()
 	_queue_fit()
+
+
+# A purchase: the thing pops in with confetti, then "New wheels!" over the centred text.
+func _show_celebration(celebrate: Dictionary) -> void:
+	var column := UiKit.vbox(4)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_child(Celebration.new(String(celebrate["icon"])))
+	var title := UiKit.label(String(celebrate["title"]), &"Heading", true)
+	title.name = "CelebrationTitle"
+	title.add_theme_color_override("font_color", Palette.ink)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	_chosen.add_child(column)
+	_chosen.show()
+	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_chips.alignment = FlowContainer.ALIGNMENT_CENTER
 
 
 ## True while showing an outcome (one Continue button) rather than choices.
@@ -554,12 +624,17 @@ func _section_grid(title: String) -> GridContainer:
 func _fit_details(share: float) -> void:
 	var needed := _details.get_combined_minimum_size().y
 	_details_scroll.custom_minimum_size.y = minf(needed, get_viewport_rect().size.y * share)
+	_update_fade.call_deferred()  # the scroll bar says nothing when its range stays the same
 
 
 func _hide_extras() -> void:
 	_log = null
+	_fade_details = false
+	_fade.hide()
 	UiKit.clear(_chosen)
 	_chosen.hide()
+	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_chips.alignment = FlowContainer.ALIGNMENT_BEGIN
 	UiKit.clear(_bond)
 	_bond.hide()
 	_saved.hide()
@@ -572,7 +647,51 @@ func _hide_extras() -> void:
 	_choices_scroll.scroll_vertical = 0
 
 
-# "Recent with Lena" over lines of "Age 34 · Spend time together   +5".
+# "Recent with Lena" over what we did; a centred line in the space left before we did anything.
+func _show_journal(history: Array, first_name: String) -> void:
+	_history.add_child(UiKit.section(TextFormat.line("Recent with %s") % first_name))
+	if history.is_empty():
+		var none := UiKit.label(TextFormat.line(
+				"Nothing with %s yet. Pick something to do together.") % first_name,
+				&"Caption", true)
+		none.name = "NoHistory"
+		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		none.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		none.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		none.custom_minimum_size.y = Palette.px(NO_HISTORY_HEIGHT)
+		_history.add_child(none)
+	var list := UiKit.vbox(0)
+	for i in history.size():
+		list.add_child(HistoryRow.create(history[i], i == history.size() - 1))
+	_history.add_child(list)
+	_history.show()
+
+
+# The last thing done with them, one tap away under the thumb: "Chat again   Last time: this year".
+func _show_again(again: Dictionary) -> void:
+	_again.visible = not again.is_empty()
+	if again.is_empty():
+		return
+	UiKit.clear(_again)
+	_again.accessibility_name = "%s, %s" % [again["label"], again["note"]]
+	var content := UiKit.card_button(_again, &"AgainButton", ACTION_HEIGHT, 12, 4)
+	content.add_child(Icons.art_slot(String(again["icon"]), 28, 28))
+	var title := UiKit.label(again["label"], &"AgainText", true)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(title)
+	var note := UiKit.label(again["note"], &"Caption")
+	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(note)
+	content.minimum_size_changed.connect(func() -> void:
+		_again.custom_minimum_size.y = maxf(Palette.px(ACTION_HEIGHT),
+				content.get_combined_minimum_size().y + Palette.px(8)))
+	for old: Dictionary in _again.pressed.get_connections():
+		_again.pressed.disconnect(old["callable"] as Callable)
+	_again.pressed.connect(choice_selected.emit.bind(int(again["index"])))
+
+
+# "Max remembers" over lines of "Age 34 · We had lunch together."
 func _show_history(title: String, history: Array) -> void:
 	_history.add_child(UiKit.section(title))
 	for entry: Dictionary in history:
@@ -584,12 +703,19 @@ func _show_history(title: String, history: Array) -> void:
 		var what := UiKit.label(String(entry["label"]), &"SheetText", true)
 		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(what)
-		var delta := int(entry["delta"])
-		if delta != 0:
-			row.add_child(UiKit.label("%+d" % delta,
-					&"ChipPositiveText" if delta > 0 else &"ChipNegativeText"))
 		_history.add_child(row)
 	_history.show()
+
+
+# On a person's sheet and the news, a cut-off list fades out to say there is more.
+func _update_fade() -> void:
+	var bar := (_details_scroll if _fade_details else _choices_scroll).get_v_scroll_bar()
+	var under := 0
+	if _again.visible:
+		under = roundi(_again.get_combined_minimum_size().y) \
+				+ (_again.get_parent() as VBoxContainer).get_theme_constant("separation")
+	_fade_box.add_theme_constant_override("margin_bottom", under)
+	_fade.visible = (_full_height or _fade_details) and bar.value + bar.page < bar.max_value - 1.0
 
 
 # "Likes games" under the closeness bar, the like in bold.
@@ -644,8 +770,9 @@ func _fit_choices() -> void:
 	var needed := _choices_box.get_combined_minimum_size().y
 	var others := _panel.get_combined_minimum_size().y - _choices_scroll.custom_minimum_size.y
 	var room := get_viewport_rect().size.y * _max_share - others
-	_choices_scroll.custom_minimum_size.y = minf(needed,
-			maxf(room, Palette.px(CHOICES_MIN_HEIGHT)))
+	var most := maxf(room, Palette.px(CHOICES_MIN_HEIGHT))
+	_choices_scroll.custom_minimum_size.y = most if _full_height else minf(needed, most)
+	_update_fade()
 
 
 # On release, so the lifted finger can't land on whatever is under the closed sheet.
@@ -656,7 +783,15 @@ func _on_dim_input(event: InputEvent) -> void:
 		outside_pressed.emit()
 
 
+# Also back to a sheet that is only as tall as its content.
 func _clear_choices() -> void:
+	_full_height = false
+	_again.hide()
+	_choices_box.size_flags_vertical = Control.SIZE_FILL
+	_history.size_flags_vertical = Control.SIZE_FILL
+	_choices.paired = false
+	_choices.split = -1
+	_choices.remove_theme_constant_override("h_separation")
 	_choices.remove_theme_constant_override("v_separation")
 	for child in _choices.get_children():
 		_choices.remove_child(child)

@@ -18,17 +18,22 @@ signal notice_acknowledged
 signal next_event_requested
 signal result_closed
 signal person_selected(person_id: int)
+## Again on a person in Recent.
+signal again_requested(person_id: int)
 signal activity_selected(activity_id: String)
 signal work_action_selected(action_id: String)
 signal work_style_selected(style: String)
 signal money_action_selected(action_id: String)
+signal asset_selected(asset_id: String)
 signal family_tree_requested
 signal repeat_requested
 signal character_requested
 signal log_requested
+signal news_requested
 signal modal_outside_pressed
 ## An action on the hobbies sheet, by option id.
 signal hobby_option_selected(option_id: String)
+signal shop_picked(pick: String)
 
 const TOAST_SECONDS := 2.5
 const PAGE_TITLES: Array[String] = ["", "People", "Work", "Assets", "Activities"]
@@ -59,6 +64,8 @@ const TAB_NAMES: Array[String] = ["Life", "People", "Work", "Assets", "Activitie
 # go past this share of the width goes back to Life.
 const SWIPE_START := 16
 const SWIPE_BACK_SHARE := 0.33
+# A sideways drag this long (design px) on the event card shows the event before or after.
+const LOOK_DRAG := 48
 # Space under the page for the floating Repeat button.
 const REPEAT_ROOM := 60
 const PAGE_BOTTOM := 12
@@ -87,6 +94,14 @@ var _recap: RecapScreen
 var _tap_start := Vector2.INF  # press on the name or initials, to tell a tap from a drag
 var _swipe_start := Vector2.INF
 var _swiping := false
+var _looking := 0  # events back from now on the card; 0 = this year's card
+var _news_dot: Panel
+var _card_kind := ""  # this year's card, to come back to
+var _card_info: Dictionary = {}
+# What this year's card said, whatever is on it while looking back.
+var _now_waiting := false
+var _now_done := false
+var _now_told: Array[String] = []
 var _swipe_tween: Tween
 var _top_tween: Tween
 var _nudge: Tween
@@ -149,7 +164,9 @@ func _ready() -> void:
 	(%NameBox as Control).gui_input.connect(_on_identity_input)
 	_name_row.resized.connect(_fit_name)
 	_name.draw.connect(_underline_name)
-	(%LogAll as Button).pressed.connect(log_requested.emit)
+	(%LogAll as Button).pressed.connect(_on_log_all)
+	_build_news_button()
+	_room.news_pressed.connect(news_requested.emit)
 	_card.choice_pressed.connect(answer_made.emit)
 	_card.notice_acknowledged.connect(notice_acknowledged.emit)
 	_card.next_pressed.connect(next_event_requested.emit)
@@ -158,12 +175,15 @@ func _ready() -> void:
 	_modal.dismissed.connect(result_closed.emit)
 	_modal.outside_pressed.connect(modal_outside_pressed.emit)
 	_modal.option_selected.connect(hobby_option_selected.emit)
+	_modal.shop_picked.connect(shop_picked.emit)
 	_people.person_selected.connect(person_selected.emit)
 	_people.family_tree_requested.connect(family_tree_requested.emit)
+	_people.again_requested.connect(again_requested.emit)
 	_work.work_action_selected.connect(work_action_selected.emit)
 	_work.work_style_selected.connect(work_style_selected.emit)
 	_work.person_selected.connect(person_selected.emit)
 	_money.money_action_selected.connect(money_action_selected.emit)
+	_money.asset_selected.connect(asset_selected.emit)
 	_activities.activity_selected.connect(activity_selected.emit)
 	for i in _tabs.size():
 		_tab_parts.append({} if i == 0 else _build_tab(_tabs[i], TAB_ICONS[i], TAB_NAMES[i]))
@@ -178,19 +198,25 @@ func _ready() -> void:
 
 # Swipe back: on a section page, a sideways drag to the right moves the page with the finger
 # over Life; letting go far enough goes to Life. Vertical drags stay with the page's scroll.
+# On Life, a sideways drag over the event card looks back at earlier events (right) or
+# forward again (left).
 func _input(event: InputEvent) -> void:
-	if _tab == 0 or is_modal_open() or is_recap_open() or not is_visible_in_tree():
+	if is_modal_open() or is_recap_open() or not is_visible_in_tree():
 		return
 	var press := event as InputEventMouseButton
 	if press != null and press.button_index == MOUSE_BUTTON_LEFT:
 		if press.pressed:
 			_swiping = false
-			_swipe_start = press.position \
-					if _page_area.get_global_rect().has_point(press.position) else Vector2.INF
+			_swipe_start = press.position if _can_swipe_from(press.position) else Vector2.INF
 		elif _swipe_start != Vector2.INF:
 			if _swiping:
 				get_viewport().set_input_as_handled()
-				_end_swipe(press.position.x - _swipe_start.x)
+				var distance := press.position.x - _swipe_start.x
+				if _tab == 0:
+					_end_look(distance)
+				else:
+					_end_swipe(distance)
+				_swiping = false
 			_swipe_start = Vector2.INF
 		return
 	var motion := event as InputEventMouseMotion
@@ -199,14 +225,23 @@ func _input(event: InputEvent) -> void:
 	var moved := motion.position - _swipe_start
 	if not _swiping:
 		var start := float(Palette.px(SWIPE_START))
-		if moved.x > start and absf(moved.x) > absf(moved.y) * 2.0:
+		var sideways := absf(moved.x) > start and absf(moved.x) > absf(moved.y) * 2.0
+		if sideways and _tab == 0:
+			_swiping = true
+			_card.release_touch()
+		elif sideways and moved.x > 0.0:
 			_begin_swipe()
 		elif absf(moved.y) > start or moved.x < -start:
 			_swipe_start = Vector2.INF  # a scroll, not a swipe
 			return
 	if _swiping:
 		get_viewport().set_input_as_handled()
-		_drag_swipe(maxf(moved.x, 0.0))
+		if _tab == 0:
+			# Nothing more that way: the words barely give.
+			var step := 1 if moved.x > 0.0 else -1
+			_card.drag_words(moved.x if _can_look(step) else moved.x * 0.15)
+		else:
+			_drag_swipe(maxf(moved.x, 0.0))
 
 
 ## Brief non-blocking message above the tab bar (e.g. milestones earned).
@@ -232,6 +267,11 @@ func show_tab(index: int, animate := true) -> void:
 	if animate and index != _tab and is_inside_tree() and not Settings.reduce_motion:
 		_slide_in(_pages[index], 1 if index > _tab else -1)
 	_tab = index
+	if index != 0 and _looking > 0:  # Life opens on this year again
+		_looking = 0
+		_card.stop_words()
+		_fill_card()
+		_show_year()
 	for i in _pages.size():
 		_pages[i].visible = i == index
 	var home := index == 0
@@ -284,7 +324,7 @@ func is_recap_open() -> bool:
 
 ## True while this year's event needs an answer before the next year.
 func needs_answer() -> bool:
-	return _card.needs_answer()
+	return _now_waiting
 
 
 ## True when the popup shows an outcome with just "Continue".
@@ -292,7 +332,8 @@ func is_showing_result() -> bool:
 	return _modal.visible and _modal.is_result()
 
 
-func show_state(state: GameState) -> void:
+## again: see PeoplePage.show_people.
+func show_state(state: GameState, again := {}) -> void:
 	var p := state.player
 	_state = state
 	_player = p
@@ -302,7 +343,7 @@ func show_state(state: GameState) -> void:
 	_stage.text = Skins.stage_name(Skins.for_state(state))
 	_stage_line.share = Skins.progress(state)
 	_stage_box.accessibility_name = Skins.describe_stage(state)
-	_year.text = TextFormat.line("Age %d") % p.age
+	_show_year()
 	(%YearRow as Control).queue_redraw()
 	(%CardRow as Control).queue_redraw()
 	_show_fade()
@@ -330,7 +371,7 @@ func show_state(state: GameState) -> void:
 		_set_stat(_bars[key], Attributes.value_of(p, key))
 	_queue_log_rows()
 	_show_room(_tab)
-	_fill_page(_people, _people.show_people.bind(state))
+	_fill_page(_people, _people.show_people.bind(state, again))
 	_fit_name()
 	_fill_page(_activities, func() -> void:
 		_activities.show_activities(Activities.available(state)))
@@ -344,17 +385,17 @@ func show_who(text: String) -> void:
 ## This year's card: kind "event", "notice", "done" or "quiet" with the matching arguments of
 ## EventCard's methods in info.
 func show_card(kind: String, info: Dictionary) -> void:
-	match kind:
-		"event":
-			_card.show_event(info["event"])
-		"notice":
-			_card.show_notice(info["event"])
-		"done":
-			_card.show_done(info)
-		"quiet":
-			_card.show_quiet(info["title"], info["note"])
+	_card_kind = kind
+	_card_info = info
+	_looking = 0
+	_card.stop_words()
+	_fill_card()
+	_now_waiting = _card.needs_answer()
+	_now_done = _card.is_year_done()
+	_now_told = _card.told()
+	_show_year()
 	_style_age_up()
-	_nudge_arrow(not _card.needs_answer())
+	_nudge_arrow(not _now_waiting)
 	var event: Dictionary = info.get("event", {})
 	var person := event.get("person") as LifeCharacter
 	if person == null:
@@ -369,6 +410,8 @@ func show_card(kind: String, info: Dictionary) -> void:
 ## Brings the event that needs an answer into view.
 func scroll_to_card() -> void:
 	show_tab(0)
+	if _looking > 0:
+		_look_at(0)
 	_scroll.ensure_control_visible(_card)
 
 
@@ -448,6 +491,21 @@ func show_log(state: GameState) -> void:
 	_modal.show_log(state)
 
 
+func show_news(state: GameState) -> void:
+	_modal.show_news(state)
+
+
+## This year's headline on the room and a dot on News, until it's been read.
+func update_news() -> void:
+	_room.set_news(Headlines.first_sentence(Headlines.unread(_state)))
+	_show_news_button()
+
+
+## See EventModal.show_shop.
+func show_shop(shop: Dictionary, mode: int) -> void:
+	_modal.show_shop(shop, mode)
+
+
 func show_hobbies(info: Dictionary, banner: String) -> void:
 	_modal.show_hobbies(info, banner)
 
@@ -525,7 +583,7 @@ func _show_bank(p: LifeCharacter) -> void:
 
 # Solid once the year has nothing more to ask; pale while the card has the main button.
 func _style_age_up() -> void:
-	_age_up.theme_type_variation = &"AgeUpReady" if _card.is_year_done() else &"AgeUpButton"
+	_age_up.theme_type_variation = &"AgeUpReady" if _now_done else &"AgeUpButton"
 	UiKit.lead_icon(_age_up, Icons.named("ageup"), 18)
 
 
@@ -534,15 +592,7 @@ func _show_fade() -> void:
 	if _fade.texture != null and _fade.get_meta(&"paper") == Palette.bg:
 		return
 	_fade.set_meta(&"paper", Palette.bg)
-	var colors := Gradient.new()
-	colors.set_color(0, Color(Palette.bg, 0.0))
-	colors.set_color(1, Palette.bg)
-	var texture := GradientTexture2D.new()
-	texture.gradient = colors
-	texture.width = 4
-	texture.height = 64
-	texture.fill_to = Vector2(0, 1)
-	_fade.texture = texture
+	_fade.texture = UiKit.fade()
 
 
 # The same things stand in every page's room; only the open page's is drawn.
@@ -554,6 +604,7 @@ func _show_room(tab: int) -> void:
 	match tab:
 		0:
 			_room.show_room("life", info)
+			_room.set_news(Headlines.first_sentence(Headlines.unread(state)))
 		1:
 			_page_room(_people).show_room("people", info)
 		2:
@@ -585,7 +636,7 @@ func _show_log_rows() -> void:
 	if _state == null:
 		return
 	UiKit.clear(_feed)
-	var told := _card.told()
+	var told := _now_told
 	var group: VBoxContainer = null
 	var group_age := -1
 	var row: TimelineRow = null
@@ -612,8 +663,6 @@ func _show_log_rows() -> void:
 			row.add_child(group)
 			_feed.add_child(row)
 		group.add_child(_log_line(entry, now))
-	if row != null:
-		row.last = true
 
 
 # "I won the remote.", with the stamp for a milestone; this year's lines stand out.
@@ -822,6 +871,109 @@ func _on_identity_input(event: InputEvent) -> void:
 		if press.global_position.distance_to(_tap_start) < Palette.px(SWIPE_START):
 			character_requested.emit()
 		_tap_start = Vector2.INF
+
+
+func _can_swipe_from(at: Vector2) -> bool:
+	if _tab == 0:
+		return _state != null and not _past().is_empty() and _card.get_global_rect().has_point(at) \
+				and _page_area.get_global_rect().has_point(at)
+	return _page_area.get_global_rect().has_point(at)
+
+
+# The events to look back at, newest last: not the one whose outcome is on this year's card.
+func _past() -> Array[Dictionary]:
+	return _state.past_events.slice(0, -1) if _card_kind == "done" else _state.past_events
+
+
+func _can_look(step: int) -> bool:
+	return _looking + step >= 0 and _looking + step <= _past().size()
+
+
+func _end_look(distance: float) -> void:
+	var step := 1 if distance > 0.0 else -1
+	if absf(distance) >= Palette.px(LOOK_DRAG) and _can_look(step):
+		_look_at(_looking + step)
+	else:
+		_card.settle_words()
+
+
+# Older events come in from the left, like turning pages back.
+func _look_at(back: int) -> void:
+	var side := 1 if back > _looking else -1
+	_looking = back
+	_card.swap_words(side, _fill_card)
+	_show_year()
+
+
+func _fill_card() -> void:
+	if _looking > 0:
+		_card.show_past(_past()[-_looking])
+		return
+	match _card_kind:
+		"event":
+			_card.show_event(_card_info["event"])
+		"notice":
+			_card.show_notice(_card_info["event"])
+		"done":
+			_card.show_done(_card_info)
+		"quiet":
+			_card.show_quiet(_card_info["title"], _card_info["note"])
+
+
+# "Age 34 ... See all" over the card, or "Age 33 · last year ... Now" while looking back.
+func _show_year() -> void:
+	if _looking > 0:
+		var age := int(_past()[-_looking]["age"])
+		_year.text = "%s · %s" % [TextFormat.line("Age %d") % age, PeoplePage.years_ago(_state, age)]
+	elif _state != null:
+		_year.text = TextFormat.line("Age %d") % _state.player.age
+	_year.theme_type_variation = &"LogAge" if _looking > 0 else &"LogAgeNow"
+	(%YearRow as TimelineRow).quiet = _looking > 0
+	_show_news_button()
+	(%LogAll as Button).text = TextFormat.line("Now") if _looking > 0 \
+			else TextFormat.line("See all")
+
+
+# A newspaper, "News" and a dot, as wide as they need.
+func _build_news_button() -> void:
+	var button := %NewsButton as Button
+	var content := UiKit.hbox(6)
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.add_child(Icons.art_slot("news", 20, 20))
+	var text := UiKit.label(TextFormat.line("News"), &"LinkLabel")
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(text)
+	_news_dot = UiKit.dot(Palette.stamp, 8)
+	content.add_child(_news_dot)
+	button.add_child(content)
+	var fit := func() -> void:
+		button.custom_minimum_size.x = maxf(Palette.px(48),
+				content.get_combined_minimum_size().x + 2 * Palette.px(12))
+	content.minimum_size_changed.connect(fit)
+	fit.call()
+	button.pressed.connect(news_requested.emit)
+
+
+# There from my first headline on; hidden while the row is about an earlier year.
+func _show_news_button() -> void:
+	var shown := _state != null and _looking == 0 and not Headlines.told(_state).is_empty()
+	var button := %NewsButton as Button
+	button.visible = shown
+	(%NewsLine as ColorRect).visible = shown
+	(%NewsLine as ColorRect).color = Palette.line  # follows the life stage
+	if not shown:
+		return
+	_news_dot.visible = not Headlines.unread(_state).is_empty()
+	button.accessibility_name = TextFormat.line("World news, 1 new") if _news_dot.visible \
+			else TextFormat.line("World news")
+
+
+func _on_log_all() -> void:
+	if _looking > 0:
+		_look_at(0)
+	else:
+		log_requested.emit()
 
 
 func _begin_swipe() -> void:

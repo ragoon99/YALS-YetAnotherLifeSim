@@ -95,10 +95,13 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["RowTitleDanger", "semi", 16, Palette.negative],
 		["RowTitlePicked", "semi", 16, Palette.accent_text],
 		["Strong", "semi", 16, Palette.ink],
+		["AgainText", "semi", 16, Palette.accent_text],
+		["KinName", "semi", 16, Palette.ink.lerp(Palette.muted, 0.5)],
 		["StatLabel", "semi", 14, Palette.ink],
 		["Caption", "body", 14, Palette.muted],
 		["Small", "body", 14, Palette.muted],
 		["Tiny", "body", 12, Palette.muted],
+		["NewsHeadline", "title", 22, Palette.ink],
 		["NewsText", "news", 14, Palette.muted],
 		["SectionLabel", "semi", 14, Palette.accent_text],
 		["CapsMuted", "semi", 14, Palette.muted],
@@ -300,6 +303,7 @@ static func _choices(t: Theme, f: Dictionary) -> void:
 	_button(t, "ChoiceButton", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 8,
 			Palette.border)
 	_font_for(t, "ChoiceButton", semi, 16)
+	_button(t, "AgainButton", Palette.button, Palette.button_hover, Palette.accent_text, 12, 12, 4)
 	# Answers on the event card: plain tiles.
 	_button(t, "AnswerTile", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 4)
 	# Open row with a rule above it: lists are not boxed.
@@ -460,6 +464,9 @@ static func _panels(t: Theme) -> void:
 	question.border_width_bottom = 2
 	question.border_color = Palette.border
 	_panel(t, "QuestionBlock", question)
+	var past := question.duplicate() as StyleBoxFlat
+	past.bg_color = Palette.surface.lerp(Palette.button, 0.45)
+	_panel(t, "PastBlock", past)
 	_panel(t, "Stamp", _outline(_box(clear, 4, 7, 2), Palette.stamp, 3))
 	_panel(t, "StampGood", _outline(_box(clear, 4, 7, 2), Palette.positive, 3))
 	_panel(t, "TierTag", _outline(_box(clear, 4, 6, 2), Palette.gold_text))

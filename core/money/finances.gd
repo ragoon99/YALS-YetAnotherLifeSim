@@ -1,11 +1,12 @@
 class_name Finances
 extends RefCounted
-## Credit, investments, luxury items, the will and the housing market.
+## Credit, investments, luxury items, the will, a personal loan and the housing market.
 
 const CREDIT_MIN := 300
 const CREDIT_MAX := 850
 const CREDIT_START := 650
 const MARKET_START := 1000  # index in thousandths (1000 = 1.0x)
+const RETURN_YEARS := 5  # yearly returns kept per investment
 
 var credit_score: int = CREDIT_START
 var missed_payments: int = 0  # consecutive years
@@ -14,6 +15,16 @@ var items: Array[String] = []  # item ids owned
 var will: Dictionary = {}  # person id (String) -> percent (int)
 var bankrupt_years: int = 0  # years left with a bankruptcy on record
 var market: Dictionary = {"housing": MARKET_START}
+## One personal loan at a time: remaining principal, yearly payments left, fixed yearly rate.
+var loan: int = 0
+var loan_years: int = 0
+var loan_rate: float = 0.0
+var last_net_worth: int = 0  # a year ago, for the change shown on the Assets tab
+var knows_last_net_worth := false  # false until a year has been recorded (new life, old save)
+## Investment id -> its last yearly returns in basis points (1% = 100), oldest first.
+var returns: Dictionary = {}
+var last_investments: Dictionary = {}  # investment id -> value a year ago
+var put_in: Dictionary = {}  # investment id -> money put in, less what was cashed out
 
 
 func add_credit(delta: int) -> void:
@@ -40,6 +51,22 @@ func investment_ids() -> Array[String]:
 	return ids
 
 
+## Records one year's return for an investment, keeping the last RETURN_YEARS.
+func add_return(id: String, basis_points: int) -> void:
+	var list: Array = returns.get(id, [])
+	list.append(basis_points)
+	while list.size() > RETURN_YEARS:
+		list.pop_front()
+	returns[id] = list
+
+
+func returns_of(id: String) -> Array[int]:
+	var out: Array[int] = []
+	for v: Variant in returns.get(id, []):
+		out.append(int(v))
+	return out
+
+
 func will_total() -> int:
 	var total := 0
 	for id: String in will:
@@ -56,6 +83,14 @@ func to_dict() -> Dictionary:
 		"will": will.duplicate(),
 		"bankrupt_years": bankrupt_years,
 		"market": market.duplicate(),
+		"loan": loan,
+		"loan_years": loan_years,
+		"loan_rate": loan_rate,
+		"last_net_worth": last_net_worth,
+		"knows_last_net_worth": knows_last_net_worth,
+		"returns": returns.duplicate(true),
+		"last_investments": last_investments.duplicate(),
+		"put_in": put_in.duplicate(),
 	}
 
 
@@ -71,4 +106,16 @@ static func from_dict(d: Dictionary) -> Finances:
 	f.bankrupt_years = int(d.get("bankrupt_years", 0))
 	f.market = {"housing": MARKET_START}
 	f.market.merge(DataLoader.int_values(d.get("market", {})), true)
+	f.loan = int(d.get("loan", 0))
+	f.loan_years = int(d.get("loan_years", 0))
+	f.loan_rate = float(d.get("loan_rate", 0.0))
+	f.last_net_worth = int(d.get("last_net_worth", 0))
+	f.knows_last_net_worth = bool(d.get("knows_last_net_worth", false))
+	var saved_returns: Dictionary = d.get("returns", {})
+	for id: String in saved_returns:
+		var list: Array = saved_returns[id]
+		f.returns[id] = list.map(func(v: Variant) -> int: return int(v))
+	f.last_investments = DataLoader.int_values(d.get("last_investments", {}))
+	# Older saves didn't track what went in: today's value stands in for it.
+	f.put_in = DataLoader.int_values(d.get("put_in", f.investments))
 	return f

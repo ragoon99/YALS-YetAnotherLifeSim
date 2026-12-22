@@ -22,7 +22,7 @@ var interactions_this_year: int = 0
 ## Player's age when this person died; NOT_DEAD while alive, UNKNOWN_DEATH for old saves.
 var died_at: int = NOT_DEAD
 ## Newest first: [{"age": player age, "id": interaction id, "label": its untranslated label,
-## "delta": closeness change}].
+## "delta": closeness change, "text": what happened, as shown then ("" in older saves)}].
 var history: Array[Dictionary] = []
 ## Gifts: what this person likes (gifts.json like id), whether the player found out,
 ## the player's age at their last gift to this person, and the last item they gave the player
@@ -71,8 +71,10 @@ func is_alive() -> bool:
 
 
 ## Remembers an interaction for the person sheet, keeping the newest HISTORY_SIZE.
-func remember(player_age: int, interaction_id: String, label: String, delta: int) -> void:
-	history.push_front({"age": player_age, "id": interaction_id, "label": label, "delta": delta})
+func remember(player_age: int, interaction_id: String, label: String, delta: int,
+		text := "") -> void:
+	history.push_front({"age": player_age, "id": interaction_id, "label": label, "delta": delta,
+			"text": text})
 	if history.size() > HISTORY_SIZE:
 		history.resize(HISTORY_SIZE)
 
@@ -140,6 +142,7 @@ static func from_dict(d: Dictionary) -> Relationship:
 			"id": String(h.get("id", "")),
 			"label": String(h.get("label", "")),
 			"delta": int(h.get("delta", 0)),
+			"text": String(h.get("text", "")),
 		})
 	# Gift fields were added without a save version bump. People already dead in older
 	# saves count as settled, so loading doesn't pay old inheritances.

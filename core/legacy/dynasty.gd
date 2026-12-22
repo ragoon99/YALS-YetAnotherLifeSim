@@ -28,10 +28,15 @@ var reputation: int = 0
 ## Past lives, oldest first: {"name", "gender", "born", "died", "age", "cause", "career",
 ## "net_worth", "record": bool, "top": bool, "fame": int (peak fame), "ribbons": Array}.
 var ancestors: Array[Dictionary] = []
+## The first life's grandparents, then parents, who were never played: {"id" (0 = died before
+## that life began), "name", "kind" ("mother", "grandfather"...), "side" (a grandparent's:
+## "mother", "father" or "" when unknown), "age" (at death once dead), "alive"}.
+var roots: Array[Dictionary] = []
 
 
 ## Adds the life that just ended to the ancestors and updates the reputation.
 func record_death(state: GameState) -> void:
+	roots = _roots_now(state)
 	var entry := life_entry(state)
 	ancestors.append(entry)
 	var worth := int(entry["net_worth"])
@@ -55,6 +60,47 @@ func record_death(state: GameState) -> void:
 	reputation = clampi(reputation / 2 + delta, MIN_REPUTATION, MAX_REPUTATION)
 
 
+func add_root(person: LifeCharacter, kind: String, side := "") -> void:
+	roots.append({"id": person.id, "name": person.full_name(), "kind": kind, "side": side,
+			"age": person.age, "alive": person.alive})
+
+
+## For a first life saved before roots were kept: whoever is among its relations.
+func find_roots(state: GameState) -> void:
+	var father_name := ""
+	var mother_name := ""
+	for r in state.relations:
+		if r.kind == "father":
+			father_name = r.person.last_name
+		elif r.kind == "mother":
+			mother_name = r.person.last_name
+	for r in state.relations:
+		if r.kind in ["grandmother", "grandfather"]:
+			# Mom goes by the family's name, so another name is her side's.
+			var side := ""
+			if not father_name.is_empty() and mother_name == father_name:
+				side = "father" if r.person.last_name == father_name else "mother"
+			add_root(r.person, r.kind, side)
+	for kind: String in ["mother", "father"]:
+		for r in state.relations:
+			if r.kind == kind:
+				add_root(r.person, kind)
+
+
+# The roots with today's ages and deaths. Those alive but no longer in the family's life (an
+# heir doesn't bring everyone along) keep what was last known.
+func _roots_now(state: GameState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for root in roots:
+		var now := root.duplicate()
+		var r := state.find_relation(int(root["id"])) if int(root["id"]) > 0 else null
+		if r != null:
+			now["age"] = r.person.age
+			now["alive"] = r.person.alive
+		out.append(now)
+	return out
+
+
 ## A family tree entry for the player's life so far (see ancestors).
 static func life_entry(state: GameState) -> Dictionary:
 	var p := state.player
@@ -75,7 +121,8 @@ static func life_entry(state: GameState) -> Dictionary:
 
 
 ## For the family tree screen: {"family_name", "generation", "reputation", "entries"}, with
-## the ancestors and then the current life, each with a "career_name" for display.
+## the ancestors and then the current life, each with a "career_name" for display, and the
+## "roots" (see roots; "known" is false when nobody can tell their age any more).
 static func tree_view(state: GameState) -> Dictionary:
 	var dyn := state.dynasty
 	var entries: Array[Dictionary] = []
@@ -86,7 +133,11 @@ static func tree_view(state: GameState) -> Dictionary:
 		var id := String(e["career"])
 		e["career_name"] = state.careers.career_name(id) \
 				if state.careers != null and not id.is_empty() else id
+	var known_roots := dyn._roots_now(state)
+	for root in known_roots:
+		root["known"] = not root["alive"] or state.find_relation(int(root["id"])) != null
 	return {
+		"roots": known_roots,
 		"family_name": dyn.family_name,
 		"generation": dyn.generation,
 		"reputation": dyn.reputation,
@@ -133,6 +184,7 @@ func to_dict() -> Dictionary:
 		"generation": generation,
 		"reputation": reputation,
 		"ancestors": ancestors.duplicate(true),
+		"roots": roots.duplicate(true),
 	}
 
 
@@ -141,6 +193,16 @@ static func from_dict(d: Dictionary) -> Dynasty:
 	dyn.family_name = String(d.get("family_name", ""))
 	dyn.generation = maxi(1, int(d.get("generation", 1)))
 	dyn.reputation = int(d.get("reputation", 0))
+	var saved_roots: Array = d.get("roots", [])  # added without a save version bump
+	for root: Dictionary in saved_roots:
+		dyn.roots.append({
+			"id": int(root.get("id", 0)),
+			"name": String(root.get("name", "")),
+			"kind": String(root.get("kind", "")),
+			"side": String(root.get("side", "")),
+			"age": int(root.get("age", 0)),
+			"alive": bool(root.get("alive", false)),
+		})
 	var saved: Array = d.get("ancestors", [])
 	for a: Dictionary in saved:
 		dyn.ancestors.append({

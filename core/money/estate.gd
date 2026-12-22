@@ -6,12 +6,13 @@ const WILL_PERCENTS: Array[int] = [0, 25, 50, 100]
 const SPOUSE_SHARE := 50  # percent, when there are also children
 
 
-## Money + home equity + car equity + investments + item resale − student debt.
-## Items count only when the asset catalog is given.
+## Money + home and rental property equity + car equity + investments + item resale − student
+## debt − the personal loan. Items count only when the asset catalog is given.
 static func net_worth(state: GameState, asset_data: Assets = null) -> int:
-	var total := state.player.money - state.debt + state.finances.investment_total()
-	if state.home != null and state.home.is_owned():
-		total += state.home.value - state.home.mortgage
+	var total := state.player.money - state.debt - state.finances.loan \
+			+ state.finances.investment_total()
+	for home in FinanceSystem.owned_homes(state):
+		total += home.value - home.mortgage
 	for car in state.cars:
 		total += car.value - car.loan
 	if asset_data != null:

@@ -107,6 +107,8 @@ func test_perform_remembers_the_interaction() -> void:
 	assert_eq(entry["label"], "Spend time together")
 	assert_eq(int(entry["age"]), 20)
 	assert_eq(int(entry["delta"]), friend.closeness - 50)
+	assert_string_contains(String(entry["text"]), friend.person.first_name, "what happened")
+	assert_eq(Relationship.from_dict(friend.to_dict()).history, friend.history)
 	assert_eq(state.recent_people, [friend.person.id] as Array[int])
 
 

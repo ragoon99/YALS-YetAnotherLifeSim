@@ -19,10 +19,13 @@ const INDENT := 24
 ## Design px under the content.
 @export var gap := 14
 
+## A RING in grey: not now.
+var quiet := false:
+	set(value):
+		quiet = value
+		queue_redraw()
 ## A DOT's colour.
 var dot_color := Color.WHITE
-## The rail ends here.
-var last := false
 
 
 func _init() -> void:
@@ -39,14 +42,15 @@ func _draw() -> void:
 	var middle := Vector2(RAIL_X, MARK_Y) * k
 	var marked := mark == Mark.RING or mark == Mark.DOT
 	var from := middle.y if mark == Mark.RING else 0.0
-	var to := middle.y if last and marked else size.y
-	if to > from and not (last and not marked):
+	var to := size.y  # the last row too: the rail runs to the bottom of the log
+	if to > from:
 		draw_line(Vector2(middle.x, from), Vector2(middle.x, to), Palette.line, 2.0 * k)
 	match mark:
 		Mark.RING:
 			draw_circle(middle, (RING_RADIUS + RING_WIDTH / 2.0 + HALO) * k, Palette.bg, true,
 					-1.0, true)
-			draw_circle(middle, RING_RADIUS * k, Palette.accent_text, false, RING_WIDTH * k, true)
+			draw_circle(middle, RING_RADIUS * k,
+					Palette.control if quiet else Palette.accent_text, false, RING_WIDTH * k, true)
 		Mark.DOT:
 			draw_circle(middle, (DOT_RADIUS + HALO) * k, Palette.bg, true, -1.0, true)
 			draw_circle(middle, DOT_RADIUS * k, dot_color, true, -1.0, true)

@@ -27,5 +27,12 @@
   "vacations": [
     {"id": "camping", "name": "Camping trip", "price": 600, "happiness": 6},
     {"id": "world_cruise", "name": "World cruise", "price": 50000, "happiness": 20}
+  ],
+  "hoods": [
+    {"id": "plain", "name": "Plain street", "blurb": "Normal prices", "price": 1.0, "growth": 0.0, "happiness": 0, "wear": 0, "breakin": 0.0, "insurance": 1.0},
+    {"id": "rough", "name": "Rough end", "blurb": "Cheap, risky", "price": 0.5, "growth": 0.0, "happiness": -1, "wear": 0, "breakin": 1.0, "insurance": 2.0, "risky": true}
+  ],
+  "mods": [
+    {"id": "spoiler", "name": "Spoiler", "price": 1000, "happiness": 2}
   ]
 }

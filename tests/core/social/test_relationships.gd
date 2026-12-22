@@ -61,6 +61,21 @@ func test_stamp_deaths_records_player_age() -> void:
 	assert_eq(r.died_at, 31, "stamped once")
 
 
+func test_past_events_are_capped_and_saved() -> void:
+	var state := GameState.new()
+	for i in GameState.PAST_EVENTS_SIZE + 3:
+		state.remember_event({"age": i, "text": "E%d" % i, "name": "", "relation": "", "choice": "A",
+				"outcome": "B", "tag": "Failed", "good": false,
+				"chips": [{"kind": "negative", "text": "Happy −2"}] as Array[Dictionary]})
+	assert_eq(state.past_events.size(), GameState.PAST_EVENTS_SIZE)
+	assert_eq(state.past_events[0]["text"], "E3", "the oldest go first")
+	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	assert_eq(back.past_events, state.past_events)
+	var old := state.to_dict()
+	old.erase("past_events")
+	assert_true(GameState.from_dict(old).past_events.is_empty())
+
+
 func test_recent_people_newest_first_unique_and_capped() -> void:
 	var a := _add("friend", 20)
 	var b := _add("friend", 21)
