@@ -70,6 +70,32 @@ const WORK := {
 	"quit": "box",
 	"retire": "retired",
 }
+## Career id -> illustrated icon.
+const CAREERS := {
+	"fry_cook": "pot",
+	"dog_walker": "paw",
+	"cinema_usher": "camera",
+	"warehouse_worker": "box",
+	"construction_worker": "hammer",
+	"retail_associate": "bag",
+	"delivery_driver": "car_compact",
+	"chef": "pot",
+	"police_officer": "shield",
+	"electrician": "wrench",
+	"software_engineer": "code",
+	"nurse": "heart",
+	"teacher": "book",
+	"accountant": "percent",
+	"graphic_designer": "brush",
+	"journalist": "news",
+	"lawyer": "scroll",
+	"doctor": "doc",
+	"management_consultant": "chart",
+	"pro_athlete": "soccer",
+	"actor": "masks",
+	"musician": "piano",
+	"politician": "flag",
+}
 ## Person action id -> illustrated icon.
 const PERSON := {
 	"befriend": "people",
@@ -187,6 +213,11 @@ static func activity(activity_id: String) -> Array:
 	if ACTIVITIES.has(key):
 		return ACTIVITIES[key]
 	return [ART_FALLBACK, "fun"]
+
+
+## The icon of a career, a briefcase for one without its own.
+static func career(id: String) -> String:
+	return CAREERS.get(id, "work")
 
 
 ## Icon for the first section tab, by its translated name from Work.tab_label().

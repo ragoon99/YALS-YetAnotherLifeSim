@@ -7,6 +7,9 @@ const FACE := 56
 const BIG_FACE := 88
 const CHOICE_HEIGHT := 52
 const LABEL_WIDTH := 84
+## A row of the job offer that is worse, the same or better than my job.
+const OFFER_LOOKS: Array[StringName] = [&"CardBad", &"SheetText", &"CardGood"]
+const JOB_HEIGHT := 56
 
 
 ## What I can do with someone at work this year, or that it's done. actions: person actions with
@@ -97,7 +100,7 @@ static func offer(state: GameState, labels: Array[String]) -> Dictionary:
 	for row in Advancement.offer_rows(state):
 		table.add_child(_rule())
 		table.add_child(_table_row(row.slice(0, 3), &"SheetText",
-				&"CardGood" if row[3] else &"CardBad"))
+				OFFER_LOOKS[int(row[3]) + 1]))
 	var boss := Crew.boss(state)
 	var hears := boss.person.first_name if boss != null else TextFormat.line("My boss")
 	var hints: Array[Dictionary] = [
@@ -115,6 +118,53 @@ static func offer(state: GameState, labels: Array[String]) -> Dictionary:
 		"buttons": buttons,
 		"gap": Palette.px(8),
 	}
+
+
+## The jobs I can apply for, from Work.options("find_job"): by kind of work, best match first.
+static func find_job(caption: String, jobs: Array[Dictionary]) -> Dictionary:
+	var buttons: Array[Control] = []
+	var kind := ""
+	for job in jobs:
+		var name := TextFormat.line("Part time") if job["part_time"] \
+				else TextFormat.line("Full time")
+		if name != kind:
+			buttons.append(_job_section(name, not kind.is_empty()))
+			kind = name
+		buttons.append(_job_row(job))
+	return {
+		"header": _header(Icons.art_rect("search", 40), TextFormat.line("Find a job"), caption),
+		"body": [],
+		"buttons": buttons,
+		"fade": true,
+	}
+
+
+static func _job_section(name: String, later: bool) -> MarginContainer:
+	var box := MarginContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("margin_top", Palette.px(16 if later else 0))
+	box.add_theme_constant_override("margin_bottom", Palette.px(6))
+	var row := UiKit.hbox(8)
+	var title := UiKit.section(name)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	row.add_child(UiKit.label(TextFormat.line("Pay a year"), &"Caption"))
+	box.add_child(row)
+	return box
+
+
+# "Fry Cook" over its stars, and the pay.
+static func _job_row(job: Dictionary) -> Button:
+	var button := UiKit.choice(job["title"], {"text": Work.stars(job["stars"]), "mood": "star"},
+			Icons.art_slot(Icons.career(job["career"]), 28, 32), &"RowButton", JOB_HEIGHT)
+	button.accessibility_name = TextFormat.line("%s, %s a year, suits me %d of 5") \
+			% [job["title"], job["pay"], job["stars"]]
+	var content := button.get_node("Margin/Content") as HBoxContainer
+	var pay := UiKit.label(job["pay"], &"Strong")
+	pay.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(pay)
+	content.move_child(pay, content.get_node("Chevron").get_index())
+	return button
 
 
 ## How a big moment ended: a face, a title and what changed. face: whose, me: it's mine.

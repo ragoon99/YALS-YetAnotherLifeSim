@@ -95,6 +95,7 @@ keys,en
 %s · skill %d,%s · skill %d
 %s · trains %s,%s · trains %s
 "%s, %d years until %s","%s, %d years until %s"
+"%s, %s a year, suits me %d of 5","%s, %s a year, suits me %d of 5"
 "%s, 1 year until %s","%s, 1 year until %s"
 "%s, holds a grudge","%s, holds a grudge"
 "%s, my friend","%s, my friend"
@@ -1699,6 +1700,7 @@ Full Ark,Full Ark
 Full House,Full House
 Full makeover,Full makeover
 Full meltdown,Full meltdown
+Full time,Full time
 Funafuti,Funafuti
 Fund_,Fund_
 Fuvahmulah,Fuvahmulah
@@ -4629,6 +4631,7 @@ Paro,Paro
 Paro District,Paro District
 Parole denied. The board said I 'lack remorse'. I lack a lot of things.,Parole denied. The board said I 'lack remorse'. I lack a lot of things.
 Parole granted! I walked out with a bus ticket and a plastic bag.,Parole granted! I walked out with a bus ticket and a plastic bag.
+Part time,Part time
 Partner,Partner
 Partner Track,Partner Track
 Pass,Pass
@@ -4639,6 +4642,7 @@ Past performance does not guarantee future results.,Past performance does not gu
 Patras,Patras
 Patrol Officer,Patrol Officer
 Pay 2% less tax. Perfectly legal. Probably.,Pay 2% less tax. Perfectly legal. Probably.
+Pay a year,Pay a year
 Pay an instructor,Pay an instructor
 Pay cash,Pay cash
 Pay down debt,Pay down debt

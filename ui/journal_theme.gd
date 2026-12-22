@@ -122,6 +122,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["HintRisky", "body", 14, Palette.warning],
 		["HintBad", "body", 14, Palette.stamp],
 		["HintPlain", "body", 14, Palette.muted],
+		["HintStar", "body", 14, Palette.gold_text],
 		["StampText", "semi", 12, Palette.stamp],
 		["StampTextGood", "semi", 12, Palette.positive],
 		["TierLabel", "semi", 14, Palette.gold_text],

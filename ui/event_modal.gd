@@ -49,6 +49,7 @@ var _drag_from := Vector2.INF
 var _dragging := false
 var _log: LifeLog  # the life log being shown, or null
 var _fade_details := false
+var _fade_choices := false
 var _max_share := SHEET_MAX_SHARE
 # The sheet always opens at its full height (a person's sheet), not just as tall as needed.
 var _full_height := false
@@ -216,11 +217,18 @@ func show_sheet(sheet: Dictionary) -> void:
 	_bond.show()
 	_result = bool(sheet.get("result", false))
 	_choices.add_theme_constant_override("v_separation", int(sheet.get("gap", 0)))
+	_fade_choices = bool(sheet.get("fade", false))
+	if _fade_choices:
+		_fade.texture = UiKit.fade()
 	var buttons: Array = sheet.get("buttons", [])
-	for i in buttons.size():
-		var button := buttons[i] as Button
-		button.pressed.connect(dismissed.emit if _result else choice_selected.emit.bind(i))
-		_choices.add_child(button)
+	var index := 0
+	for row: Control in buttons:
+		var button := row as Button  # or a heading between buttons
+		if button != null:
+			button.pressed.connect(dismissed.emit if _result
+					else choice_selected.emit.bind(index))
+			index += 1
+		_choices.add_child(row)
 	_choices.visible = not buttons.is_empty()
 	var history: Array = sheet.get("history", [])
 	if not history.is_empty():
@@ -630,6 +638,7 @@ func _fit_details(share: float) -> void:
 func _hide_extras() -> void:
 	_log = null
 	_fade_details = false
+	_fade_choices = false
 	_fade.hide()
 	UiKit.clear(_chosen)
 	_chosen.hide()
@@ -707,7 +716,7 @@ func _show_history(title: String, history: Array) -> void:
 	_history.show()
 
 
-# On a person's sheet and the news, a cut-off list fades out to say there is more.
+# On a person's sheet, the news and the job list, a cut-off list fades out to say there is more.
 func _update_fade() -> void:
 	var bar := (_details_scroll if _fade_details else _choices_scroll).get_v_scroll_bar()
 	var under := 0
@@ -715,7 +724,8 @@ func _update_fade() -> void:
 		under = roundi(_again.get_combined_minimum_size().y) \
 				+ (_again.get_parent() as VBoxContainer).get_theme_constant("separation")
 	_fade_box.add_theme_constant_override("margin_bottom", under)
-	_fade.visible = (_full_height or _fade_details) and bar.value + bar.page < bar.max_value - 1.0
+	_fade.visible = (_full_height or _fade_details or _fade_choices) \
+			and bar.value + bar.page < bar.max_value - 1.0
 
 
 # "Likes games" under the closeness bar, the like in bold.

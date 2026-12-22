@@ -224,7 +224,19 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 					TextFormat.money(listing["salary"]),
 					stars(listing["stars"]),
 				]
-				out.append({"id": "job:" + String(career["id"]), "label": label})
+				out.append({
+					"id": "job:" + String(career["id"]),
+					"label": label,
+					"career": String(career["id"]),
+					"title": TextFormat.line(String(levels[0]["title"])),
+					"pay": TextFormat.money(listing["salary"]),
+					"stars": int(listing["stars"]),
+					"part_time": bool(career.get("part_time", false)),
+				})
+			# Full time first; each kind keeps its order, best match first.
+			var part_time := out.filter(func(o: Dictionary) -> bool: return o["part_time"])
+			out = out.filter(func(o: Dictionary) -> bool: return not o["part_time"])
+			out.append_array(part_time)
 		"quit":
 			out.append({"id": "quit", "label": TextFormat.line("Hand in my notice")})
 		"retire":

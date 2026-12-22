@@ -245,7 +245,8 @@ static func maybe_offer(state: GameState, people: People) -> void:
 	state.pending_events.append({"id": OFFER_EVENT, "target": 0})
 
 
-## Rows comparing my job with the offer: [label, now, then, "then" is better].
+## Rows comparing my job with the offer: [label, now, then, how "then" compares: 1 better,
+## 0 the same, -1 worse].
 static func offer_rows(state: GameState) -> Array[Array]:
 	var job := state.job
 	var offer := job.offer
@@ -265,17 +266,18 @@ static func offer_rows(state: GameState) -> Array[Array]:
 	for r in Crew.coworkers(state):
 		if r.closeness >= 60 and (friend == null or r.closeness > friend.closeness):
 			friend = r
-	var calmer := float(new_mood.get("raise", 0.0)) >= float(boss_mood.get("raise", 0.0))
+	var calmer := signi(roundi(100.0 * (float(new_mood.get("raise", 0.0))
+			- float(boss_mood.get("raise", 0.0)))))
 	return [
 		[TextFormat.line("Salary"), TextFormat.money(job.salary),
-				TextFormat.money(offer["salary"]), true],
+				TextFormat.money(offer["salary"]), signi(int(offer["salary"]) - job.salary)],
 		[TextFormat.line("Title"), state.careers.title(job), state.careers.title(there),
-				there.level > job.level],
+				signi(there.level - job.level)],
 		[TextFormat.line("Boss"), here,
 				"%s, %s" % [offer["boss"], TextFormat.line(new_mood["short"])], calmer],
 		[TextFormat.line("People"), TextFormat.line("%s, my friend") % friend.person.first_name
 				if friend != null else TextFormat.line("Nobody close"),
-				TextFormat.line("Nobody yet"), friend == null],
+				TextFormat.line("Nobody yet"), 0 if friend == null else -1],
 	]
 
 

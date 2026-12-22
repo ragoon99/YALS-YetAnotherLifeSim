@@ -1164,6 +1164,9 @@ func _open_work(action_id: String) -> void:
 	_mode = PopupMode.WORK
 	_source = action_id
 	_options = session.work_options(action_id)
+	if action_id == WorkPage.FIND_JOB and not _options.is_empty():
+		_life.show_sheet(WorkSheets.find_job(session.work_prompt(action_id), _options))
+		return
 	var close := TextFormat.line("OK" if _options.is_empty() else "Cancel")
 	_life.show_event(session.work_prompt(action_id), _labels_plus(close))
 
