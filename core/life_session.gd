@@ -317,7 +317,8 @@ func do_money_option(option_id: String) -> String:
 
 
 ## A milestone about my shares gets a card, instead of this year's question about a company if
-## there is one: that one waits a year. prize: "+2 Prestige Points".
+## there is one: that one waits a year. One that can't wait stays, and the milestone is only in
+## the log. prize: "+2 Prestige Points".
 func tell_milestone(earned: Dictionary, prize: String) -> void:
 	var stocks := state.finances.stocks
 	var news := CompanyEvents.milestone_card(state, earned, prize)
@@ -326,6 +327,8 @@ func tell_milestone(earned: Dictionary, prize: String) -> void:
 	var waiting := state.pending_events.filter(
 			func(p: Dictionary) -> bool: return p.has("company"))
 	if waiting.is_empty() and stocks.card_age == state.player.age:
+		return
+	if waiting.any(func(p: Dictionary) -> bool: return p["id"] in CompanyEvents.THIS_YEAR_ONLY):
 		return
 	for pending: Dictionary in waiting:
 		stocks.ask_again(pending["company"])

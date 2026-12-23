@@ -20,6 +20,9 @@ const WHAT_IF_YEARS := 2  # a sale is forgotten after this
 const WHAT_IF_MOVE := 0.3  # smaller price moves aren't worth a thought
 const HALF_GONE := -0.45
 const WHAT_IF_HAPPINESS := 2
+## Cards that make no sense a year later.
+const THIS_YEAR_ONLY: Array[String] = [WildCards.CRAZE, WildCards.FIRST, InsiderTips.ID,
+		StockTips.ID]
 
 
 ## This year's card about a company, if there's one: {} for none, a pending event (it has

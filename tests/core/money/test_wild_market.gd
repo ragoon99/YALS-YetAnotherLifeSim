@@ -371,3 +371,17 @@ func test_the_market_lists_crazes_and_newcomers() -> void:
 	assert_eq(view["sub"], "An old craze")
 	assert_eq(view["kind"], "Nobody wants any now")
 	assert_false(view["can_buy"])
+
+
+func test_a_milestone_does_not_take_the_place_of_a_craze() -> void:
+	market.add_shares("beige", 10, 10)
+	market._companies["beige"]["fell"] = true
+	var earned := {"id": "diamond_hands", "name": "Diamond Hands"}
+	state.log_entry("Milestone: Diamond Hands")
+	_launch("paint", {"born": state.year, "burst": 0, "told": 1})
+	state.pending_events.assign([{"id": "craze", "target": 0, "company": "paint"}])
+	session.tell_milestone(earned, "+2 PP")
+	assert_eq(state.pending_events.size(), 1)
+	state.pending_events.assign([{"id": "doubled", "target": 0, "company": "beige"}])
+	session.tell_milestone(earned, "+2 PP")
+	assert_eq(state.pending_events.size(), 0, "that one can wait a year")

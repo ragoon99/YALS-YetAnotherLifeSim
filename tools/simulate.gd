@@ -194,8 +194,9 @@ func _init() -> void:
 			session.age_up()
 			for told in session.notices:
 				if told.has("card"):
-					var mood: String = told["card"]["mood"]
-					var kind := "bust" if mood == "bust" else "told_" + mood
+					var card: Dictionary = told["card"]
+					var mood := String(card.get("mood", "caught"))  # by the market police
+					var kind := mood if mood in ["bust", "caught"] else "told_" + mood
 					company_cards[kind] = int(company_cards.get(kind, 0)) + 1
 			# Time-slot mode: needs every season, the yearly routine spread over the seasons
 			# (season -1 = yearly mode, where everything runs every turn).
