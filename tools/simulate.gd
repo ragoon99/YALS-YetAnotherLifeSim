@@ -845,19 +845,15 @@ func _money_turn(session: LifeSession) -> void:
 	var cushion := maxi(10000, bills)
 	if p.money > cushion:
 		var stocks := state.finances.stocks
-		var fund: String = Companies.FUND if rng.chance(0.75) else rng.pick(["company", "crypto"])
-		if fund == "company" or not state.launched(assets.investment("crypto")):
-			fund = rng.pick(stocks.listed(assets.companies))
+		var fund: String = Companies.FUND if rng.chance(0.75) else rng.pick(["company", "coin"])
+		var coins := WildMarket.coins(stocks, assets.companies)
+		fund = rng.pick(stocks.listed(assets.companies)) if fund == "company" or (
+				fund == "coin" and coins.is_empty()) else rng.pick(coins) if fund == "coin" else fund
 		var target := (p.money - cushion) / 2
-		if fund != "crypto":
-			for amount: int in [100000, 10000, 1000]:
-				if amount <= target:
-					session.trade("buy", fund, amount / stocks.price(fund))
-					break
 		for amount: int in [100000, 10000, 1000]:
-			if amount <= target and session.money_options("invest").any(
-					func(o: Dictionary) -> bool: return o["id"] == "invest:%s:%d" % [fund, amount]):
-				session.do_money_option("invest:%s:%d" % [fund, amount])
+			if amount <= target:
+				session.trade("buy", fund, mini(amount / stocks.price(fund),
+						Stocks.max_buy(state, assets, fund)))
 				break
 	if rng.chance(0.15):
 		var trip := ""

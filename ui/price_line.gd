@@ -14,6 +14,9 @@ var _ages: Array[int] = []
 var _color := Palette.ink
 var _last_color := Palette.ink
 var _pad := Rect2()  # design px kept free: left, top, right, bottom
+## The least the line spans from bottom to top, as a share of its highest value: with some,
+## small moves look small.
+var least_span := 0.0
 var _share := 1.0  # how much of the last piece is drawn
 
 
@@ -96,14 +99,16 @@ func _draw() -> void:
 
 func _points() -> PackedVector2Array:
 	var low: int = _values.min()
-	var span := maxi(int(_values.max()) - low, 1)
+	var real := maxf(int(_values.max()) - low, 1.0)
+	var span := maxf(real, int(_values.max()) * least_span)
+	var below := (span - real) / 2.0
 	var room := Rect2(_pad.position * Palette.SCALE,
 			size - (_pad.position + _pad.size) * Palette.SCALE)
 	var out := PackedVector2Array()
 	var steps := _values.size() - 1
 	for i in _values.size():
 		var along := float(i) / steps if steps > 0 else 1.0
-		var up := float(_values[i] - low) / span if steps > 0 else 0.5
+		var up := (_values[i] - low + below) / span if steps > 0 else 0.5
 		out.append(room.position + room.size * Vector2(along, 1.0 - up))
 	return out
 

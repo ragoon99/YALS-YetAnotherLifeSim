@@ -3,6 +3,7 @@ keys,en
 "$400 later, the vet handed me back {pet} and a sock.","$400 later, the vet handed me back {pet} and a sock."
 "$70,000 more at 18 and +10% work XP. You summer. It's a verb now.","$70,000 more at 18 and +10% work XP. You summer. It's a verb now."
 %Reaction,%Reaction
+%d coins,%d coins
 %d events need an answer first.,%d events need an answer first.
 %d hints left,%d hints left
 %d kids,%d kids
@@ -153,6 +154,7 @@ keys,en
 "+5 Strength, Agility and Endurance potential. Gym teachers weep with joy.","+5 Strength, Agility and Endurance potential. Gym teachers weep with joy."
 +5 Willpower potential and +5 starting Happiness.,+5 Willpower potential and +5 starting Happiness.
 0 PP,0 PP
+1 coin,1 coin
 1 event needs an answer first.,1 event needs an answer first.
 1 hint left,1 hint left
 1 kid,1 kid
@@ -493,11 +495,12 @@ Ali Sabieh Region,Ali Sabieh Region
 Alice Springs,Alice Springs
 All,All
 All %s,All %s
+All I have,All I have
+All I have is his word,All I have is his word
 All Saints,All Saints
 All caught up,All caught up
 All in,All in
 All my passwords are safe now. I just need to remember one more password.,All my passwords are safe now. I just need to remember one more password.
-All my shares,All my shares
 "All of Africa in one country, they say: desert, rainforest, mountains and football.","All of Africa in one country, they say: desert, rainforest, mountains and football."
 All the test cars go there now. The street is full.,All the test cars go there now. The street is full.
 All three were asleep by 8. The parents tipped me and looked at me like a war hero.,All three were asleep by 8. The parents tipped me and looked at me like a war hero.
@@ -509,6 +512,7 @@ Already applied this year.,Already applied this year.
 Already unlocked.,Already unlocked.
 Alto Paraná Department,Alto Paraná Department
 Always in meetings,Always in meetings
+Always is a big word.,Always is a big word.
 Amanat Al Asimah,Amanat Al Asimah
 Ambitious,Ambitious
 Amhara Region,Amhara Region
@@ -757,6 +761,7 @@ Baobab Power says trees think in centuries.,Baobab Power says trees think in cen
 Baobab Power's biggest plant turns out to be an actual plant.,Baobab Power's biggest plant turns out to be an actual plant.
 Barbados,Barbados
 Barcelona,Barcelona
+Barely moves,Barely moves
 Barely notices,Barely notices
 Barrouallie,Barrouallie
 Basement Dweller,Basement Dweller
@@ -1258,7 +1263,6 @@ Coffee is a two-hour activity. The bridge in Mostar is older than your problems.
 Coffee prices double. Productivity halves. Economists say the two are 'unrelated'.,Coffee prices double. Productivity halves. Economists say the two are 'unrelated'.
 "Coffee, coral reefs and one of the youngest countries on Earth.","Coffee, coral reefs and one of the youngest countries on Earth."
 "Coffee, cumbia and more kinds of birds than anywhere else.","Coffee, cumbia and more kinds of birds than anywhere else."
-Coin_,Coin_
 Collect 20+ years of prison sentences. The library is named after you.,Collect 20+ years of prison sentences. The library is named after you.
 Colombia,Colombia
 Colombo,Colombo
@@ -1360,6 +1364,8 @@ Croatia,Croatia
 Crunchy water,Crunchy water
 Cry it out to sad music,Cry it out to sad music
 Crypto,Crypto
+Crypto · %d years old,Crypto · %d years old
+Crypto · 1 year old,Crypto · 1 year old
 Csongrád-Csanád,Csongrád-Csanád
 Cuba,Cuba
 Cuenca,Cuenca
@@ -1542,6 +1548,7 @@ Douala,Douala
 Double down,Double down
 Double it. Then we'd talk.,Double it. Then we'd talk.
 Double or nothing on one coin flip,Double or nothing on one coin flip
+"Doubles, or loses half","Doubles, or loses half"
 Down it,Down it
 Downtown,Downtown
 Dr. Pill,Dr. Pill
@@ -1679,6 +1686,7 @@ Ethiopia,Ethiopia
 Event %d of %d,Event %d of %d
 "Every box checked, every form stapled. My sergeant almost smiled.","Every box checked, every form stapled. My sergeant almost smiled."
 Every club meets after school. Pick one and get a T-shirt.,Every club meets after school. Pick one and get a T-shirt.
+Every coin is backed by real soup!,Every coin is backed by real soup!
 Every dinner is a feast and every feast has a toastmaster. Pace yourself.,Every dinner is a feast and every feast has a toastmaster. Pace yourself.
 Every kid at school is trading collectible cards. A rare one is worth more than my bike.,Every kid at school is trading collectible cards. A rare one is worth more than my bike.
 Every letter turned into a list of who owes me money.,Every letter turned into a list of who owes me money.
@@ -1928,6 +1936,12 @@ George Town,George Town
 Georgetown,Georgetown
 Georgia,Georgia
 Gerald,Gerald
+Gerald can leave whenever he likes,Gerald can leave whenever he likes
+Gerald flew south with everyone's money. He left one feather.,Gerald flew south with everyone's money. He left one feather.
+Gerald has bought a plane.,Gerald has bought a plane.
+Gerald owns only 81%!,Gerald owns only 81%!
+Gerald says geese always fly low before they fly high.,Gerald says geese always fly low before they fly high.
+Gerald who?,Gerald who?
 "Gerald's owner comes back, and would like nine years of compensation.","Gerald's owner comes back, and would like nine years of compensation."
 "Gerald's owner comes back, sees the birthday cake and buys the airline a new belt.","Gerald's owner comes back, sees the birthday cake and buys the airline a new belt."
 Germany,Germany
@@ -2153,6 +2167,7 @@ Harare Province,Harare Province
 Hard,Hard
 Hard pass,Hard pass
 Hardhat Brothers,Hardhat Brothers
+Hardly moves,Hardly moves
 Harju County,Harju County
 Has a certificate in certificates.,Has a certificate in certificates.
 Has a new baby and no sleep.,Has a new baby and no sleep.
@@ -2307,6 +2322,8 @@ Honestly? Mostly I just try to keep my houseplants alive. Two survivors so far.,
 Honey,Honey
 Honiara,Honiara
 Honk,Honk
+Honk if you like money!,Honk if you like money!
+HonkCoin,HonkCoin
 Hood_,Hood_
 Hope it sorts itself out,Hope it sorts itself out
 Hospital stay,Hospital stay
@@ -2384,6 +2401,7 @@ I asked my grandchild's name. He guessed 'Grandchild'. I hung up.,I asked my gra
 I asked them out. It got quiet.,I asked them out. It got quiet.
 I asked what I could do better.,I asked what I could do better.
 I asked what color my car is. They hung up. Victory.,I asked what color my car is. They hung up. Victory.
+I asked which soup. They hung up.,I asked which soup. They hung up.
 I asked {target_partner} about their 'intentions'. {target} put their head in their hands.,I asked {target_partner} about their 'intentions'. {target} put their head in their hands.
 I asked {target} out and they said yes! I've been smiling for three hours.,I asked {target} out and they said yes! I've been smiling for three hours.
 I asked {target} out by the coffee machine. They said yes before I finished.,I asked {target} out by the coffee machine. They said yes before I finished.
@@ -3614,6 +3632,7 @@ In a great mood. Our team got praised.,In a great mood. Our team got praised.
 "In a lighthouse, talking exclusively to the seagulls.","In a lighthouse, talking exclusively to the seagulls."
 In a meeting. It started in spring.,In a meeting. It started in spring.
 "In a story, who is the protagonist?","In a story, who is the protagonist?"
+In a wild year,In a wild year
 In court,In court
 In love. {target_partner} calls at lunch.,In love. {target_partner} calls at lunch.
 In memory,In memory
@@ -3675,14 +3694,18 @@ Israel,Israel
 Istanbul,Istanbul
 Istanbul Province,Istanbul Province
 It adds character. My car is now in its gritty reboot era.,It adds character. My car is now in its gritty reboot era.
+It always comes back!,It always comes back!
 It arrived. It stirs. It also screams a little.,It arrived. It stirs. It also screams a little.
 It came out the color of a bruise. So did the bathroom.,It came out the color of a bruise. So did the bathroom.
+It came out this year.,It came out this year.
 It can end well or badly for %s,It can end well or badly for %s
 It did not sort itself out. It rarely does.,It did not sort itself out. It rarely does.
 "It didn't work, but my teacher said 'huh, interesting', which basically means I won.","It didn't work, but my teacher said 'huh, interesting', which basically means I won."
+It fell %d%%. That's not a sale.,It fell %d%%. That's not a sale.
 It fell without me. I've told four people and a bus driver.,It fell without me. I've told four people and a bus driver.
 It gave me a sandwich and some advice. The sandwich was fine.,It gave me a sandwich and some advice. The sandwich was fine.
 "It gets me to school five minutes faster. Practical, if not cool.","It gets me to school five minutes faster. Practical, if not cool."
+It has never gone down!,It has never gone down!
 "It has no wire, no bulb and no bill. I only worry about two of those.","It has no wire, no bulb and no bill. I only worry about two of those."
 It hurt once instead of every day.,It hurt once instead of every day.
 It isn't lost. We know exactly where it is. It's going round.,It isn't lost. We know exactly where it is. It's going round.
@@ -3720,6 +3743,7 @@ It went viral. A brand slid into my messages with a discount code.,It went viral
 It went viral. Strangers in three countries are crying about my grandma.,It went viral. Strangers in three countries are crying about my grandma.
 It won't sell for more. I'll just enjoy it more.,It won't sell for more. I'll just enjoy it more.
 It worked! I will not shut up about it for a decade.,It worked! I will not shut up about it for a decade.
+It's %d years old.,It's %d years old.
 It's 1 a.m. and the bar is starting to feel like family. Someone yells 'one more round!',It's 1 a.m. and the bar is starting to feel like family. Someone yells 'one more round!'
 It's 2 a.m. and an ad is showing me a self-stirring pot. I didn't know I needed it. I need it.,It's 2 a.m. and an ad is showing me a self-stirring pot. I didn't know I needed it. I need it.
 "It's 9 PM. Nobody in the office has left, because the boss hasn't left, because his boss hasn't left.","It's 9 PM. Nobody in the office has left, because the boss hasn't left, because his boss hasn't left."
@@ -3734,6 +3758,7 @@ It's for renting out. Now I need tenants.,It's for renting out. Now I need tenan
 It's not a shelf anymore. It's a 'statement'. Guests love it.,It's not a shelf anymore. It's a 'statement'. Guests love it.
 It's not a typo. It's a direction.,It's not a typo. It's a direction.
 "It's official: the economy is in a recession. Economists blame consumers, consumers blame economists.","It's official: the economy is in a recession. Economists blame consumers, consumers blame economists."
+It's on sale!,It's on sale!
 "It's our anniversary and I completely forgot. My calendar remembered my dentist appointment, though.","It's our anniversary and I completely forgot. My calendar remembered my dentist appointment, though."
 "It's photos of breakfast, filtered until the breakfast looks sad.","It's photos of breakfast, filtered until the breakfast looks sad."
 "It's round, actually","It's round, actually"
@@ -3978,6 +4003,7 @@ Lazy,Lazy
 Lead the drum circle,Lead the drum circle
 Lead the run,Lead the run
 Leader of the Free-ish World,Leader of the Free-ish World
+Leaflet,Leaflet
 League Legend,League Legend
 Learn a trick,Learn a trick
 Learn the etiquette,Learn the etiquette
@@ -4322,7 +4348,10 @@ Montevideo Department,Montevideo Department
 Months of stretches with a cheerful physio fixed it. I can tie my shoes again.,Months of stretches with a cheerful physio fixed it. I can tie my shoes again.
 Montreal,Montreal
 Montserrado County,Montserrado County
+MoonCoin,MoonCoin
 MoonCoin (trust me),MoonCoin (trust me)
+MoonCoin fans say this is what the moon looks like from behind.,MoonCoin fans say this is what the moon looks like from behind.
+MoonCoin has landed. There was no moon.,MoonCoin has landed. There was no moon.
 Moose Coffee,Moose Coffee
 Moose Coffee has gone bankrupt. The moose has walked back into the woods.,Moose Coffee has gone bankrupt. The moose has walked back into the woods.
 Moose Coffee introduces a cup you have to carry with a friend.,Moose Coffee introduces a cup you have to carry with a friend.
@@ -4407,6 +4436,7 @@ My %s %s left me %s in the will.,My %s %s left me %s in the will.
 My %s %s left me out of the will. We weren't close.,My %s %s left me out of the will. We weren't close.
 My %s are now a nice piece of paper.,My %s are now a nice piece of paper.
 My %s are worth %d times what I paid.,My %s are worth %d times what I paid.
+My %s are worth %s.,My %s are worth %s.
 My %s get a vote.,My %s get a vote.
 My %s have doubled.,My %s have doubled.
 My 'dentist' was the couch. {target} saw my online status.,My 'dentist' was the couch. {target} saw my online status.
@@ -4548,6 +4578,10 @@ My note rhymed and had a diagram. The dishes were done by morning.,My note rhyme
 "My old crowd is throwing a party. 'You can just have one,' they say. They always say that.","My old crowd is throwing a party. 'You can just have one,' they say. They always say that."
 "My old employer called. Nobody understands the system I built, because the documentation was me.","My old employer called. Nobody understands the system I built, because the documentation was me."
 My old friends want to get the band back together. We were never technically a band.,My old friends want to get the band back together. We were never technically a band.
+My only coin,My only coin
+My only coin has doubled.,My only coin has doubled.
+My only coin is worth %d times what I paid.,My only coin is worth %d times what I paid.
+My only coin is worth %s.,My only coin is worth %s.
 My only share,My only share
 My only share gets a vote.,My only share gets a vote.
 My only share has doubled.,My only share has doubled.
@@ -4657,6 +4691,9 @@ Name it and coexist,Name it and coexist
 Name it and move on,Name it and move on
 "Named after a lake, home to the Sahara's most dramatic rock arches.","Named after a lake, home to the Sahara's most dramatic rock arches."
 Namibia,Namibia
+NapCoin,NapCoin
+NapCoin fell out of bed.,NapCoin fell out of bed.
+NapCoin went to sleep and nobody could wake it.,NapCoin went to sleep and nobody could wake it.
 Naples,Naples
 Narva,Narva
 Nassau,Nassau
@@ -4712,6 +4749,9 @@ New phones are so thin they bend in your pocket. Manufacturers call it 'flexible
 "New roof, dry house, empty wallet. The roofer said 'see you in twenty years' like a threat.","New roof, dry house, empty wallet. The roofer said 'see you in twenty years' like a threat."
 New tenants moved into my %s: the %s family.,New tenants moved into my %s: the %s family.
 New wheels!,New wheels!
+New · every coin is backed by soup,New · every coin is backed by soup
+New · it's in the name,New · it's in the name
+New · nobody knows why,New · nobody knows why
 "New, and very enthusiastic about it.","New, and very enthusiastic about it."
 News,News
 News %d of %d,News %d of %d
@@ -4764,6 +4804,7 @@ Nobody believed me. My approval rating is now 'lunch-lady level'.,Nobody believe
 Nobody bought anything. One man stood in front of my work for a while; he was waiting for the bathroom.,Nobody bought anything. One man stood in front of my work for a while; he was waiting for the bathroom.
 Nobody close,Nobody close
 Nobody else finished either. We all agreed it was a team decision.,Nobody else finished either. We all agreed it was a team decision.
+Nobody knows. Not even them,Nobody knows. Not even them
 Nobody noticed I didn't bring a gift. The open bar noticed me plenty.,Nobody noticed I didn't bring a gift. The open bar noticed me plenty.
 Nobody noticed. My shed is an outlaw and I respect it.,Nobody noticed. My shed is an outlaw and I respect it.
 Nobody noticed. Nobody ever reads them. That's the real crime here.,Nobody noticed. Nobody ever reads them. That's the real crime here.
@@ -4774,6 +4815,7 @@ Nobody said a word. Their silence will follow me to my grave.,Nobody said a word
 Nobody wanted the cats. I hired a cat placement agency. It was not cheap.,Nobody wanted the cats. I hired a cat placement agency. It was not cheap.
 Nobody yet,Nobody yet
 Nobody yet. Go meet people!,Nobody yet. Go meet people!
+Nobody. It runs itself,Nobody. It runs itself
 Nod and doodle,Nod and doodle
 "Nollywood, Afrobeats and a jollof rice you will hear about whether you ask or not.","Nollywood, Afrobeats and a jollof rice you will hear about whether you ask or not."
 None,None
@@ -4830,6 +4872,8 @@ Nothing out there fits my budget. Landlords want proof of income.,Nothing out th
 Nothing with %s yet. Pick something to do together.,Nothing with %s yet. Pick something to do together.
 Nothing yet,Nothing yet
 "Nothing, it all goes into growing","Nothing, it all goes into growing"
+"Nothing, it's asleep","Nothing, it's asleep"
+"Nothing, only stories","Nothing, only stories"
 Nouadhibou,Nouadhibou
 Nouakchott,Nouakchott
 Novi Sad,Novi Sad
@@ -4915,6 +4959,7 @@ One thing led to another. {target} and I are back together. Nobody is surprised.
 One thing with %s this year,One thing with %s this year
 "One train, one circle. Round and round. Very soothing.","One train, one circle. Round and round. Very soothing."
 "Online forum users push a failing shoe store's stock up 4,000%. The shoes are still bad.","Online forum users push a failing shoe store's stock up 4,000%. The shoes are still bad."
+Only 9 out of 10 coins are his!,Only 9 out of 10 coins are his!
 Only part-time work fits around school.,Only part-time work fits around school.
 Only with houseplants. And one very handsome lamp.,Only with houseplants. And one very handsome lamp.
 Ontario,Ontario
@@ -4940,6 +4985,7 @@ Our class is doing a play. I've been cast as Tree #3.,Our class is doing a play.
 Our comeback single is mostly a guitar solo about back pain.,Our comeback single is mostly a guitar solo about back pain.
 Our demo crashed on stage. The judges were kind about the error message.,Our demo crashed on stage. The judges were kind about the error message.
 Our first gig had 14 people. Two of them weren't our parents.,Our first gig had 14 people. Two of them weren't our parents.
+Our founder is on this very photo!,Our founder is on this very photo!
 Our program won the hackathon and %s. It mostly works.,Our program won the hackathon and %s. It mostly works.
 Our volcano erupted on cue. {target} got an A and I got a hug.,Our volcano erupted on cue. {target} got an A and I got a hug.
 Our volcano got an A. I consider it partly my A.,Our volcano got an A. I consider it partly my A.
@@ -5213,6 +5259,7 @@ Pretend the call dropped,Pretend the call dropped
 Previously loved sedan,Previously loved sedan
 Prešov,Prešov
 Prešov Region,Prešov Region
+Price a coin,Price a coin
 Price a share,Price a share
 Price at each age: %s,Price at each age: %s
 "Price changes this year, as in the list","Price changes this year, as in the list"
@@ -5589,6 +5636,7 @@ Run,Run
 Run %s,Run %s
 Run a real campaign,Run a real campaign
 Run as a joke,Run as a joke
+"Run by Gerald, a name you can trust!","Run by Gerald, a name you can trust!"
 Run for it,Run for it
 Run for president,Run for president
 Run in the park for free,Run in the park for free
@@ -5607,6 +5655,7 @@ Rwanda,Rwanda
 SDK_INT,SDK_INT
 Sacatepéquez Department,Sacatepéquez Department
 "Safaris, marathon champions and mobile money before it was cool.","Safaris, marathon champions and mobile money before it was cool."
+Safe from whom?,Safe from whom?
 "Sahara caravans, giraffes in the savannah and a camel festival.","Sahara caravans, giraffes in the savannah and a camel festival."
 Saint,Saint
 Saint Andrew Parish,Saint Andrew Parish
@@ -5903,6 +5952,7 @@ Smug electric sedan,Smug electric sedan
 Snakes,Snakes
 Sneak across the yard (play),Sneak across the yard (play)
 "Snowflakes, individually","Snowflakes, individually"
+So he can sell it all at once.,So he can sell it all at once.
 "So, what do you do for fun?","So, what do you do for fun?"
 Social,Social
 Social Butterfly,Social Butterfly
@@ -5982,6 +6032,7 @@ Soufrière Quarter,Soufrière Quarter
 Sound can't travel through…,Sound can't travel through…
 Sound it out confidently,Sound it out confidently
 "Soup, sleep and daytime TV. I now know far too much about courtroom shows.","Soup, sleep and daytime TV. I now know far too much about courtroom shows."
+SoupCoin,SoupCoin
 Sous Chef,Sous Chef
 Sousse,Sousse
 Sousse Governorate,Sousse Governorate
@@ -6421,6 +6472,11 @@ The chair is mine,The chair is mine
 The chaplain asks if I've thought about my last meal. I have. It changes every day.,The chaplain asks if I've thought about my last meal. I have. It changes every day.
 "The checkout offers to split a $400 jacket into four 'tiny, painless' payments. The jacket is also tiny.","The checkout offers to split a $400 jacket into four 'tiny, painless' payments. The jacket is also tiny."
 The checkup found something: %s. Better now than later.,The checkup found something: %s. Better now than later.
+The chef has ordered a gold ladle.,The chef has ordered a gold ladle.
+The chef has packed a suitcase,The chef has packed a suitcase
+The chef keeps 74% safe for you!,The chef keeps 74% safe for you!
+The chef left through the kitchen with all the money. The soup was water.,The chef left through the kitchen with all the money. The soup was water.
+The chef says it's only cooling down.,The chef says it's only cooling down.
 The chemo took my hair and my energy. The cancer kept both of its own.,The chemo took my hair and my energy. The cancer kept both of its own.
 "The clerk ate a slice, stamped everything and almost smiled. Almost.","The clerk ate a slice, stamped everything and almost smiled. Almost."
 "The clerk explained that gifts to officials require Form 12B, which requires an address.","The clerk explained that gifts to officials require Form 12B, which requires an address."
@@ -6489,10 +6545,14 @@ The follow-up flopped. The internet has moved on to a cat on a skateboard.,The f
 The footage shows a blurry hat. I'm hunting hats now.,The footage shows a blurry hat. I'm hunting hats now.
 "The forgery worked. I have a promising future in crime, or in calligraphy.","The forgery worked. I have a promising future in crime, or in calligraphy."
 The form was rejected because I used blue ink. It said black ink. In tiny letters. On page 31.,The form was rejected because I used blue ink. It said black ink. In tiny letters. On page 31.
+The founder has grown a second moustache.,The founder has grown a second moustache.
+"The founder is gone, and so is the money. His moustache was found at the airport.","The founder is gone, and so is the money. His moustache was found at the airport."
+The founder says to trust him.,The founder says to trust him.
 The free tax app cost $150. Every screen I clicked 'free' on cost a little more.,The free tax app cost $150. Every screen I clicked 'free' on cost a little more.
 "The fridge is empty again, but so is the silence. I'll take it.","The fridge is empty again, but so is the silence. I'll take it."
 The funnel cake and I were evenly matched.,The funnel cake and I were evenly matched.
 "The funny bone, stretched","The funny bone, stretched"
+The future is soup!,The future is soup!
 The gang wants me to 'hold' a package for a week. It ticks. Faintly.,The gang wants me to 'hold' a package for a week. It ticks. Faintly.
 The gate was open and {pet} is gone. We haven't been close lately.,The gate was open and {pet} is gone. We haven't been close lately.
 The getaway driver never showed up. We scattered and I hid in a dumpster until dawn.,The getaway driver never showed up. We scattered and I hid in a dumpster until dawn.
@@ -6814,6 +6874,7 @@ There's a salsa class at the community center. The instructor's hips are license
 "There's a second painting under the first. It's smiling, and it's worth a fortune.","There's a second painting under the first. It's smiling, and it's worth a fortune."
 "There's a spider in my shoe. It's the size of my hand, and it's looking at me like I'm the intruder.","There's a spider in my shoe. It's the size of my hand, and it's looking at me like I'm the intruder."
 There's an opening in the prison kitchen. Pay is 40 cents an hour and unlimited access to beige food.,There's an opening in the prison kitchen. Pay is 40 cents an hour and unlimited access to beige food.
+There's no photo.,There's no photo.
 There's no place like home. Literally.,There's no place like home. Literally.
 There's nobody to leave anything to.,There's nobody to leave anything to.
 There's paint under their fingernails and a sketch on the napkin.,There's paint under their fingernails and a sketch on the napkin.
@@ -6887,6 +6948,7 @@ They told me to stop talking. They were also in detention for talking.,They told
 They want nothing to do with 'the other {last_name}s'. Fair enough.,They want nothing to do with 'the other {last_name}s'. Fair enough.
 They want to split the company down the middle of the table.,They want to split the company down the middle of the table.
 They were all there to complain.,They were all there to complain.
+They won't sell me more,They won't sell me more
 They'll owe me a big one,They'll owe me a big one
 They'll owe me one,They'll owe me one
 They've done this before. They want a big cut.,They've done this before. They want a big cut.
@@ -6980,8 +7042,10 @@ Tripoli,Tripoli
 Tripoli District,Tripoli District
 Trolls have found my posts. My notifications look like a fire alarm.,Trolls have found my posts. My notifications look like a fire alarm.
 Trondheim,Trondheim
+Trust me!,Trust me!
 "Trust me, I'm almost a doctor.","Trust me, I'm almost a doctor."
 Trust the process,Trust the process
+TrustMe Coin,TrustMe Coin
 "Try People or Activities, or move on.","Try People or Activities, or move on."
 Try a new style every week,Try a new style every week
 Try a turn at speed in the empty lot,Try a turn at speed in the empty lot
@@ -7396,6 +7460,8 @@ Which tools?,Which tools?
 Which way in?,Which way in?
 Whichever one needs a home the most.,Whichever one needs a home the most.
 White blood cells,White blood cells
+Who counted? He did.,Who counted? He did.
+Who runs it,Who runs it
 Who's coming?,Who's coming?
 Wife,Wife
 Wild,Wild
@@ -7430,6 +7496,7 @@ World news,World news
 World news: %s,World news: %s
 Worldwide,Worldwide
 Worms with ambition,Worms with ambition
+Worth nothing now,Worth nothing now
 Wrestle for it,Wrestle for it
 Write,Write
 Write a careful reply,Write a careful reply

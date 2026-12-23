@@ -2,11 +2,12 @@ class_name MarketSheet
 extends RefCounted
 ## Builds the stock market sheet from Stocks.market_view(): the bank, the running price strip,
 ## this year's news to swipe, then every company with its last five years. Picks call on_pick
-## with "company:<id>" or "coins".
+## with "company:<id>".
 
 const ROW_HEIGHT := 52
 const ICON := 34
 const PRICE_WIDTH := 58
+const CALM_SPAN := 0.25  # see PriceLine.least_span
 
 
 static func header(view: Dictionary) -> Control:
@@ -44,12 +45,6 @@ static func build(view: Dictionary, on_pick: Callable) -> Control:
 		var section := _section(part["title"], part["note"])
 		for row: Dictionary in part["rows"]:
 			section.add_child(_company(row, on_pick))
-		body.add_child(section)
-	var coins: Array[Dictionary] = view["coins"]
-	if not coins.is_empty():
-		var section := _section(TextFormat.line("Crypto"), "")
-		for coin in coins:
-			section.add_child(_coin(coin, on_pick))
 		body.add_child(section)
 	return body
 
@@ -95,10 +90,17 @@ static func _company(row: Dictionary, on_pick: Callable) -> Button:
 	var price := TextFormat.money(row["price"])
 	var end := UiKit.hbox(10)
 	var past: Array[int] = row["past"]
-	end.add_child(PriceLine.spark(past, change))
+	var is_new := bool(row["new"])
+	if not is_new:
+		var line := PriceLine.spark(past, change)
+		line.least_span = CALM_SPAN if row["calm"] else 0.0
+		end.add_child(line)
 	var figures := UiKit.vbox(0)
 	figures.custom_minimum_size.x = Palette.px(PRICE_WIDTH)
-	var labels: Array[Label] = [UiKit.label(price, &"Strong"), percent(change)]
+	var told := UiKit.label(TextFormat.line("New"), &"StatLabel") if is_new else percent(change)
+	if is_new:
+		told.add_theme_color_override("font_color", Palette.accent_text)
+	var labels: Array[Label] = [UiKit.label(price, &"Strong"), told]
 	for label in labels:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		figures.add_child(label)
@@ -107,19 +109,8 @@ static func _company(row: Dictionary, on_pick: Callable) -> Button:
 	var button := Button.new()
 	button.name = "Company_" + id
 	button.accessibility_name = "%s, %s, %s, %s" % [row["name"], row["kind"], price,
-			spoken(change, "%d%%" % absi(change))]
+			TextFormat.line("New") if is_new else spoken(change, "%d%%" % absi(change))]
 	UiKit.list_row(button, Icons.company(id, row["mood"], ICON), row["name"], row["kind"], end,
 			ROW_HEIGHT)
 	button.pressed.connect(on_pick.bind("company:" + id))
-	return button
-
-
-static func _coin(coin: Dictionary, on_pick: Callable) -> Button:
-	var button := Button.new()
-	button.name = "Coin_" + String(coin["id"])
-	button.accessibility_name = coin["name"]
-	UiKit.list_row(button, Icons.art_slot(Icons.BUY.get(coin["id"], Icons.ART_FALLBACK), ICON, ICON),
-			coin["name"], TextFormat.line("Goes up and down a lot"),
-			Icons.line_rect("chevron", 16, Palette.accent_text), ROW_HEIGHT)
-	button.pressed.connect(on_pick.bind("coins"))
 	return button

@@ -17,6 +17,7 @@ const REPEAT_SECONDS := 0.06
 
 var _state: GameState
 var _id := ""
+var _unit := ""
 var _side := "buy"
 var _count := 0
 var _held: Button  # the − or + a finger is on
@@ -41,6 +42,7 @@ func _init(state: GameState, id: String, side := "buy", done := "") -> void:
 	_state = state
 	_id = id
 	var view := Stocks.company_view(state, state.assets, id)
+	_unit = view["unit"]
 	var top := UiKit.vbox(0)
 	top.add_child(_back())
 	top.add_child(_title(view))
@@ -52,6 +54,7 @@ func _init(state: GameState, id: String, side := "buy", done := "") -> void:
 		marks.append(str(value))
 	var color := PriceLine.color_of(int(view["percent"]))
 	var chart := PriceLine.chart(past, ages.slice(-past.size()), marks, color, color, CHART_HEIGHT)
+	chart.least_span = MarketSheet.CALM_SPAN if view["calm"] else 0.0
 	chart.accessibility_name = TextFormat.line("Price at each age: %s") % ", ".join(marks)
 	add_child(chart)
 	var boss := CompanyStories.view(state, state.assets, id)
@@ -119,9 +122,9 @@ func _update() -> void:
 	var selling := _side == "sell"
 	for i in _sides.size():
 		_sides[i].set_pressed_no_signal((i == 1) == selling)
-	_amount.text = Stocks.shares_text(_count)
+	_amount.text = Stocks.shares_text(_count, _unit)
 	_most.text = TextFormat.line("All") if selling else TextFormat.line("Max")
-	_most.accessibility_name = TextFormat.line("All my shares") if selling \
+	_most.accessibility_name = TextFormat.line("All I have") if selling \
 			else TextFormat.line("As many as I can pay")
 	_costs.visible = selling
 	_go.disabled = _count == 0
@@ -138,7 +141,9 @@ func _update() -> void:
 		_cost.text = "−" + TextFormat.money(quote["taken"])
 		_go.text = TextFormat.line("Sell and get %s") % TextFormat.money(quote["get"])
 	elif _count == 0:
-		_note.text = TextFormat.line("Not enough in the bank")
+		_note.text = TextFormat.line("They won't sell me more") \
+				if Stocks.room_for(_state, _state.assets, _id) == 0 \
+				else TextFormat.line("Not enough in the bank")
 		_go.text = TextFormat.line("Can't buy any")
 	else:
 		_note.text = TextFormat.line("%d × %s, and a %s fee") % [_count, TextFormat.money(price),
@@ -209,11 +214,22 @@ func _add_boss(boss: Dictionary) -> void:
 
 
 func _add_facts(view: Dictionary) -> void:
+	var paper: Dictionary = view.get("leaflet", {})
+	if not paper.is_empty():
+		add_child(Leaflet.new(paper))
+		if not view["can_sell"]:
+			return
 	var box := UiKit.vbox(0)
-	box.add_child(_fact(TextFormat.line("Pays me each year"), view["pays"], int(view["pays_trend"]))[0])
-	if not String(view["bad"]).is_empty():
-		box.add_child(_fact(TextFormat.line("When the economy is bad"), view["bad"],
-				int(view["bad_trend"]))[0])
+	if view.has("facts"):
+		for fact: Dictionary in view["facts"]:
+			box.add_child(_fact(TextFormat.line(String(fact["name"])),
+					TextFormat.line(String(fact["text"])), int(fact["trend"]))[0])
+	else:
+		box.add_child(_fact(TextFormat.line("Pays me each year"), view["pays"],
+				int(view["pays_trend"]))[0])
+		if not String(view["bad"]).is_empty():
+			box.add_child(_fact(TextFormat.line("When the economy is bad"), view["bad"],
+					int(view["bad_trend"]))[0])
 	box.add_child(_fact(TextFormat.line("I own"), view["owned"], 0)[0])
 	add_child(box)
 

@@ -29,7 +29,9 @@ static func pick(state: GameState, assets: Assets) -> Dictionary:
 	StockTips.settle(state)
 	if stocks.card_age == state.player.age or not Stocks.can_trade(state):
 		return {}
-	var found := _vote(stocks, state.player.age)
+	var found := _taken_off(state, assets)
+	if found.is_empty():
+		found = _vote(stocks, state.player.age)
 	if found.is_empty():
 		found = StockTips.result(state, assets)
 	if found.is_empty():
@@ -63,7 +65,7 @@ static func view(state: GameState, assets: Assets, pending: Dictionary) -> Dicti
 	var percent := roundi(100.0 * (stocks.worth(id) - stocks.cost(id)) / maxi(1, stocks.cost(id)))
 	return {
 		"id": pending["id"],
-		"text": _doubled_text(state, id, count) if up else _halved_text(assets, stocks, id),
+		"text": _doubled_text(state, assets, id, count) if up else _halved_text(assets, stocks, id),
 		"choices": _choices(state, assets, id, up),
 		"card": {
 			"company": id,
@@ -176,9 +178,21 @@ static func milestone_card(state: GameState, earned: Dictionary, prize: String) 
 					"to": TextFormat.money(line[-1])},
 			"chips": [{"kind": "neutral", "text": prize},
 					{"kind": "positive" if proud else "negative", "text": "%s %s" % [
-						_mine(stocks.shares(id)), TextFormat.money(stocks.worth(id))]}],
+						mine(stocks.shares(id), state.assets.companies.unit_of(id)),
+						TextFormat.money(stocks.worth(id))]}],
 		},
 	}
+
+
+# A risky coin of mine took off: its founder doesn't leave before I've had this question.
+static func _taken_off(state: GameState, assets: Assets) -> Dictionary:
+	var stocks := state.finances.stocks
+	var id := WildMarket.risky_coin(stocks, assets.companies)
+	if id.is_empty() or not WildMarket.must_ask(stocks, id):
+		return {}
+	stocks.note_asked(id)
+	stocks.wild_of(id)["told"] = 1
+	return {"id": DOUBLED, "target": 0, "company": id}
 
 
 # The owners' vote at the company I own the most of.
@@ -283,11 +297,13 @@ static func _worth_now(stocks: StockMarket, id: String) -> int:
 static func _choices(state: GameState, assets: Assets, id: String, up: bool) -> Array[Dictionary]:
 	var count := state.finances.stocks.shares(id)
 	var one := count == 1
+	var def := assets.companies.get_def(id)
 	var out: Array[Dictionary] = []
 	if up:
 		out.append(_choice("keep", 0, TextFormat.line("Keep it") if one
 				else TextFormat.line("Keep them all"),
-				TextFormat.line("Could double again. Could also not"), "plain"))
+				TextFormat.line(String(def.get("keep", "Could double again. Could also not"))),
+				"risky" if def.has("keep") else "plain"))
 		if not one:
 			out.append(_choice("half", count / 2, TextFormat.line("Sell half"),
 					_after_tax(state, id, count / 2), "good"))
@@ -320,17 +336,26 @@ static func _after_tax(state: GameState, id: String, count: int) -> String:
 			Stocks.sell_quote(state, id, count)["get"])
 
 
-static func _doubled_text(state: GameState, id: String, count: int) -> String:
+static func _doubled_text(state: GameState, assets: Assets, id: String, count: int) -> String:
 	var stocks := state.finances.stocks
+	var unit := assets.companies.unit_of(id)
 	var what := ""
+	if WildMarket.has_jumped(stocks, id):
+		var worth := TextFormat.money(stocks.worth(id))
+		what = TextFormat.line("My only coin is worth %s.") % worth if count == 1 \
+				else TextFormat.line("My %s are worth %s.") % [Stocks.shares_text(count, unit), worth]
+		return _joined(what,
+				TextFormat.line(String(assets.companies.get_def(id)["jump"])))
 	if stocks.level(id) > 1:
 		var times := stocks.worth(id) / stocks.cost(id)
-		what = TextFormat.line("My only share is worth %d times what I paid.") % times if count == 1 \
+		what = (TextFormat.line("My only share is worth %d times what I paid.") if unit == "share"
+				else TextFormat.line("My only coin is worth %d times what I paid.")) % times if count == 1 \
 				else TextFormat.line("My %s are worth %d times what I paid.") \
-				% [Stocks.shares_text(count), times]
+				% [Stocks.shares_text(count, unit), times]
 	else:
-		what = TextFormat.line("My only share has doubled.") if count == 1 \
-				else TextFormat.line("My %s have doubled.") % Stocks.shares_text(count)
+		what = (TextFormat.line("My only share has doubled.") if unit == "share"
+				else TextFormat.line("My only coin has doubled.")) if count == 1 \
+				else TextFormat.line("My %s have doubled.") % Stocks.shares_text(count, unit)
 	var jokes: Array[String] = [
 		TextFormat.line("I've started walking differently."),
 		TextFormat.line("I'm telling people it was a plan."),
@@ -346,9 +371,10 @@ static func _halved_text(assets: Assets, stocks: StockMarket, id: String) -> Str
 
 
 # "My 12 shares", "My only share"
-static func _mine(count: int) -> String:
-	return TextFormat.line("My only share") if count == 1 \
-			else TextFormat.line("My %s") % Stocks.shares_text(count)
+static func mine(count: int, unit := "share") -> String:
+	if count == 1:
+		return TextFormat.line("My only share") if unit == "share" else TextFormat.line("My only coin")
+	return TextFormat.line("My %s") % Stocks.shares_text(count, unit)
 
 
 static func _money_chip(label: String, amount: int) -> Dictionary:

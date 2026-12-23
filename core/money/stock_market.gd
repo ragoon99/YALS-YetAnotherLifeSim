@@ -44,6 +44,8 @@ var _rng := LifeRng.new()
 var tip: Dictionary = {}
 var tip_age: int = -100
 var vote_age: int = -100  # my age when I was last asked to vote
+## Which wild things may come next (see WildMarket).
+var wild: Dictionary = {}
 var _tales: LifeRng  # luck of the stories, tips and jobs, apart from the prices'
 ## Id -> {"price": float, "past": closing prices, oldest first, this year's last,
 ## "shares": int, "cost": what those cost, "back": year it returns (0 = trading),
@@ -51,7 +53,8 @@ var _tales: LifeRng  # luck of the stories, tips and jobs, apart from the prices
 ## first (-1 = not known), "top": what I paid at the highest price ever (0 = I didn't), "fell":
 ## they lost half since I bought them, "asked_up" and "asked_down": how many times they had
 ## doubled or halved when I was last asked about it. "sold": my last sale (see last_sale()).
-## "boss": see boss(). "recalled": my age when it last called my car back (-100 = never)}.
+## "boss": see boss(). "recalled": my age when it last called my car back (-100 = never).
+## "wild": only for something that comes and goes, see WildMarket}.
 var _companies: Dictionary = {}
 
 
@@ -79,7 +82,8 @@ func move_to(data: Companies, new_region: String) -> void:
 		_add_local(data)
 
 
-## Ids on the market here: the world's companies, then the local ones. The fund isn't one.
+## Ids of the companies on the market here: the world's, then the local ones. Without the fund and
+## crypto.
 func listed(data: Companies) -> Array[String]:
 	return (data.worldwide() + data.local(region)).filter(
 			func(id: String) -> bool: return is_trading(id))
@@ -240,6 +244,9 @@ func note_asked(id: String) -> void:
 func ask_again(id: String) -> void:
 	for key: String in ["asked_up", "asked_down"]:
 		_companies[id][key] = maxi(0, int(_companies[id][key]) - 1)
+	var ways := wild_of(id)
+	if not ways.is_empty():
+		ways["told"] = 0
 
 
 ## My age when I bought the first of the shares I have; -1 = not known.
@@ -273,6 +280,24 @@ func chance(p: float) -> bool:
 
 func choose(items: Array) -> Variant:
 	return _tales.pick(items)
+
+
+## Somewhere between two numbers, [least, most].
+func between(limits: Array[float]) -> float:
+	return lerpf(limits[0], limits[1], _tales.randf())
+
+
+## See WildMarket; {} for what's here to stay.
+func wild_of(id: String) -> Dictionary:
+	var c: Dictionary = _companies.get(id, {})
+	return c.get("wild", {})
+
+
+## Something that comes and goes is on the market, from now on.
+func launch(data: Companies, id: String, details: Dictionary) -> void:
+	_companies.erase(id)
+	_add(data, id)
+	_companies[id]["wild"] = details
 
 
 func can_recall(id: String, age: int, years: int) -> bool:
@@ -394,6 +419,7 @@ func move_year(data: Companies, shift: float, bonus: float, year: int) -> Array[
 	var happened := _move_prices(data, shift, year, true, bonus)
 	shock = 0.0
 	_tell_news(data, year)
+	WildMarket.update(self, data, year)
 	return happened
 
 
@@ -410,6 +436,7 @@ func to_dict() -> Dictionary:
 		"tip": tip.duplicate(),
 		"tip_age": tip_age,
 		"vote_age": vote_age,
+		"wild": wild.duplicate(),
 		"tales": _tales.to_dict() if _tales != null else {},
 		"companies": _companies.duplicate(true),
 	}
@@ -434,6 +461,9 @@ static func from_dict(d: Dictionary) -> StockMarket:
 		m._tales = LifeRng.from_dict(tales)
 	m.tip_age = int(d.get("tip_age", -100))
 	m.vote_age = int(d.get("vote_age", -100))
+	var saved_wild: Dictionary = d.get("wild", {})
+	for key: String in saved_wild:
+		m.wild[key] = String(saved_wild[key]) if key.begins_with("last") else int(saved_wild[key])
 	m.tip = _tip_from(d.get("tip", {}))
 	var saved: Dictionary = d.get("companies", {})
 	for id: String in saved:
@@ -455,6 +485,8 @@ static func from_dict(d: Dictionary) -> StockMarket:
 		}
 		if c.has("recalled"):
 			m._companies[id]["recalled"] = int(c["recalled"])
+		if c.has("wild"):
+			m._companies[id]["wild"] = DataLoader.int_values(c["wild"])
 		if c.has("boss"):
 			m._companies[id]["boss"] = _boss_from(c["boss"])
 	return m
@@ -521,16 +553,22 @@ func _nothing_held() -> Dictionary:
 			"asked_up": 0, "asked_down": 0}
 
 
-# A company that joins mid-life gets a past too, so its line isn't a dot.
 func _add_local(data: Companies) -> void:
 	for id in data.local(region):
-		if _companies.has(id):
-			continue
-		_add(data, id)
 		if (_companies[Companies.FUND]["past"] as Array).size() < YEARS:
-			continue  # the market is only opening; its first years are still to come
-		for i in YEARS - 1:
-			_move_price(data.get_def(id), 0.0, _rng.gauss(0.0, MOOD_STDEV), 0.0, 0.0)
+			_add(data, id)  # the market is only opening; its first years are still to come
+		else:
+			add_late(data, id, YEARS)
+
+
+## Adds something mid-life, unless it's here already, with a past so its line isn't a dot.
+## years: how long it has been around.
+func add_late(data: Companies, id: String, years: int) -> void:
+	if _companies.has(id):
+		return
+	_add(data, id)
+	for i in mini(years, YEARS - 1):
+		_move_price(data.get_def(id), 0.0, _rng.gauss(0.0, MOOD_STDEV), 0.0, 0.0)
 
 
 func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
@@ -549,8 +587,19 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 				var start := float(def["price"])
 				c.merge({"price": start, "past": [start], "back": 0, "high": start, "sold": {}}, true)
 			continue
-		_move_price(def, shift, mood, bonus, shock)
-		if can_fail and id != Companies.FUND and _goes_under(def):
+		if c.has("wild"):
+			var times := WildMarket.year_of(self, id, year)
+			if times == 0.0:
+				if shares(id) > 0:
+					happened.append({"id": id, "event": "bust", "shares": shares(id), "lost": worth(id)})
+				c.merge(_nothing_held(), true)
+				c["back"] = WildMarket.NEVER
+				c.erase("wild")
+				continue
+			_close(c, float(c["price"]) * times)
+		else:
+			_move_price(def, shift, mood, bonus, shock)
+		if can_fail and id != Companies.FUND and not data.is_coin(id) and _goes_under(def):
 			if shares(id) > 0:
 				# What they were worth when I last looked, before the fall.
 				var closes := past(id)
@@ -560,7 +609,7 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 			c["back"] = year + BUST_YEARS
 			if c.has("boss"):
 				c["boss"] = {}
-		elif float(c["price"]) >= SPLIT_PRICE:
+		elif float(c["price"]) >= SPLIT_PRICE and not data.is_coin(id):
 			if shares(id) > 0:
 				happened.append({"id": id, "event": "split", "shares": shares(id), "lost": 0})
 			c["price"] = snappedf(float(c["price"]) / 2.0, 0.001)
@@ -593,9 +642,14 @@ func _move_price(def: Dictionary, shift: float, mood: float, bonus: float,
 		move += float(TIP_MOVES[tip["solid"]])
 	if (boss(def["id"]).get("told", []) as Array).size() == PARTS:
 		move = _ending(def["id"])
-	# Rounded a little, so a saved price loads back exactly.
-	c["price"] = snappedf(maxf(0.5, float(c["price"]) * (1.0 + maxf(move, MIN_MOVE))
-			* (1.0 + crash)), 0.001)
+	if def.has("pull"):
+		move = exp(move + float(def["pull"]) * log(float(def["price"]) / float(c["price"]))) - 1.0
+	_close(c, float(c["price"]) * (1.0 + maxf(move, MIN_MOVE)) * (1.0 + crash))
+
+
+# A new closing price, rounded a little so a saved one loads back exactly.
+func _close(c: Dictionary, value: float) -> void:
+	c["price"] = snappedf(maxf(0.5, value), 0.001)
 	c["high"] = maxf(float(c["high"]), float(c["price"]))
 	var closes: Array = c["past"]
 	closes.append(c["price"])

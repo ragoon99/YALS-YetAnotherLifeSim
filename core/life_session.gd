@@ -398,6 +398,16 @@ func _advance() -> Array[String]:
 # My shares of a company became worthless, or it was where I worked: a notice for the Life page.
 func _tell_bust(bust: Dictionary) -> String:
 	var story := TextFormat.line(String(assets.companies.get_def(bust["id"])["bust"]))
+	if assets.companies.is_coin(bust["id"]):
+		state.finances.stocks.card_age = state.player.age
+		return _tell({"text": story, "happiness": Stocks.COIN_BUST_HAPPINESS, "card": {
+			"company": bust["id"],
+			"mood": "bust",
+			"kicker": assets.companies.name_of(bust["id"]),
+			"relation": TextFormat.line("Worth nothing now"),
+			"chips": [{"kind": "negative", "text": "%s −%s" % [CompanyEvents.mine(bust["shares"],
+					assets.companies.unit_of(bust["id"])), TextFormat.money(int(bust["lost"]))]}],
+		}})
 	var fired: bool = Employer.is_gone(state) and state.job.employer == bust["id"]
 	var mine := TextFormat.line("I worked there.") if fired \
 			else TextFormat.line("My only share is now a nice piece of paper.") \

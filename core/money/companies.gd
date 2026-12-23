@@ -13,11 +13,19 @@ extends RefCounted
 ## Story: {"title", "says" (the boss, about it), "parts": [three], "ask" (the fourth, which the
 ## owners vote on), "for", "against" (the answers), "good", "bad" (the endings)}. The ones of
 ## later bosses (next_stories) name them as {boss} and {company}.
+##
+## Coin (crypto): like a company without a boss, stories or jobs, plus "unit" (what one is
+## called, see Stocks.shares_text) and "from_year". One that lasts has "facts": [{"name", "text", "trend"}] and
+## maybe "pull" (how much its price is drawn back to where it started; growth and stdev are then
+## those of its logarithm). A risky one (see WildMarket) has "leaflet": {"title", "claims":
+## [{"says", "note" (mine)}]}, "jump" (when it takes off), "keep" (what keeping it risks) and
+## "limit" (how many one person can hold).
 
 const FUND := "index_fund"
 const FALLBACK_REGION := "western_europe"
 ## One for each company on the market at once (seven, and mine from places I lived in), or more.
 const NEXT_STORIES := 8
+const UNITS: Array[String] = ["share", "coin"]
 const STORY_KEYS: Array[String] = ["title", "says", "ask", "for", "against", "good", "bad"]
 
 var fund: Dictionary = {}
@@ -27,6 +35,7 @@ var next_stories: Array[Dictionary] = []
 ## What people say about a company they'd buy: {"says", "because" (of what I bought it), "right",
 ## "wrong" (how it turned out)}.
 var tips: Array[Dictionary] = []
+var coins: Array[Dictionary] = []
 
 
 func load_file(path: String) -> void:
@@ -39,17 +48,18 @@ func set_data(data: Dictionary) -> void:
 	regions.assign(data.get("regions", []))
 	next_stories.assign(data.get("next_stories", []))
 	tips.assign(data.get("tips", []))
+	coins.assign(data.get("coins", []))
 
 
 func is_ready() -> bool:
 	return not list.is_empty() and not fund.is_empty()
 
 
-## A company or the fund, or {}.
+## A company, a coin or the fund, or {}.
 func get_def(id: String) -> Dictionary:
 	if id == FUND:
 		return fund
-	for def in list:
+	for def: Dictionary in list + coins:
 		if def["id"] == id:
 			return def
 	return {}
@@ -57,6 +67,15 @@ func get_def(id: String) -> Dictionary:
 
 func name_of(id: String) -> String:
 	return TextFormat.line(String(get_def(id).get("name", id)))
+
+
+func is_coin(id: String) -> bool:
+	return coins.any(func(def: Dictionary) -> bool: return def["id"] == id)
+
+
+## What one of it is called: "share", "coin".
+func unit_of(id: String) -> String:
+	return String(get_def(id).get("unit", UNITS[0]))
 
 
 ## Ids of the companies sold all over the world, in the file's order.
@@ -105,6 +124,8 @@ static func validate(data: Dictionary) -> Array[String]:
 	var seen := {}
 	var everything := defs.duplicate()
 	everything.append(data.get("fund", {}))
+	var data_coins: Array = data.get("coins", [])
+	everything.append_array(data_coins)
 	for def: Dictionary in everything:
 		var id := String(def.get("id", "?"))
 		if seen.has(id):
@@ -117,6 +138,9 @@ static func validate(data: Dictionary) -> Array[String]:
 			if typeof(def.get(key)) not in [TYPE_INT, TYPE_FLOAT]:
 				errors.append("%s: %s must be a number" % [id, key])
 		if id == FUND:
+			continue
+		if def in data_coins:
+			errors.append_array(_validate_coin(id, def))
 			continue
 		with_company[String(def.get("region", ""))] = true
 		if (def.get("jobs", []) as Array).is_empty():
@@ -157,6 +181,28 @@ static func validate(data: Dictionary) -> Array[String]:
 	for region in region_ids:
 		if not with_company.has(region):
 			errors.append("region %s: has no company" % region)
+	return errors
+
+
+static func _validate_coin(id: String, def: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	if def.get("unit", "") not in UNITS:
+		errors.append("%s: unit must be one of %s" % [id, UNITS])
+	if typeof(def.get("from_year")) not in [TYPE_INT, TYPE_FLOAT]:
+		errors.append("%s: from_year must be a number" % id)
+	var needed: Array[String] = ["half", "bust"]
+	if def.has("leaflet"):
+		needed.append_array(["jump", "keep"])
+		var paper: Dictionary = def["leaflet"]
+		var claims: Array = paper.get("claims", [])
+		if String(paper.get("title", "")).is_empty() or claims.size() != 2 or not claims.all(
+				func(c: Dictionary) -> bool: return c.has("says") and c.has("note")):
+			errors.append("%s: its leaflet needs a title and two claims with notes" % id)
+	elif (def.get("facts", []) as Array).is_empty():
+		errors.append("%s: needs facts or a leaflet" % id)
+	for key in needed:
+		if String(def.get(key, "")).is_empty():
+			errors.append("%s: missing %s" % [id, key])
 	return errors
 
 

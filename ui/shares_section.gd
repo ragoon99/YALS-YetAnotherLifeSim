@@ -76,7 +76,7 @@ func _holding(row: Dictionary) -> Button:
 	var end := UiKit.hbox(8)
 	end.add_child(figures)
 	end.add_child(Icons.line_rect("chevron", 16, Palette.accent_text))
-	var each := TextFormat.line("%s · %s each") % [Stocks.shares_text(shares),
+	var each := TextFormat.line("%s · %s each") % [Stocks.shares_text(shares, row["unit"]),
 			TextFormat.money(row["price"])]
 	var button := Button.new()
 	button.name = "Holding_" + String(row["id"])

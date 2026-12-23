@@ -10,13 +10,16 @@ const AUTO_AMOUNTS: Array[int] = [0, 500, 1000, 5000]
 const AUTO_FLOOR := 2000  # no yearly buying with less than this in the bank
 const BUST_HAPPINESS := -3
 ## Change (percent) beyond which a company looks pleased or worried.
+const COIN_BUST_HAPPINESS := -6
+## Funds from before they had a price each -> what they are on the market now.
+const OLD_FUNDS := {Companies.FUND: Companies.FUND, "crypto": "moon"}
 const MOOD_CHANGE := 2
 const FALLS_HARD := 1.1
 const FALLS_A_LITTLE := 0.7
 
 
-## Opens the market if it isn't yet, and lists the companies of where I live. An index fund
-## from before companies existed becomes shares of the fund; what's left over goes to the bank.
+## Opens the market if it isn't yet, and lists the companies of where I live. Money in an old
+## fund becomes shares or coins of it; what's left over goes to the bank.
 static func sync(state: GameState, assets: Assets) -> void:
 	var data := assets.companies
 	if not data.is_ready():
@@ -27,15 +30,20 @@ static func sync(state: GameState, assets: Assets) -> void:
 		f.stocks.open(data, state.year, region, hash(str(state.rng.to_dict())))
 	f.stocks.move_to(data, region)
 	f.stocks.meet_bosses(data, state.year)
-	if f.investments.has(Companies.FUND):
-		var value := int(f.investments[Companies.FUND])
-		var count := value / f.stocks.price(Companies.FUND)
-		var kept := count * f.stocks.price(Companies.FUND)
-		var put_in := int(f.put_in.get(Companies.FUND, value))
+	if f.stocks.wild.is_empty():
+		WildMarket.update(f.stocks, data, state.year)
+	for old: String in OLD_FUNDS:
+		var id: String = OLD_FUNDS[old]
+		if not f.investments.has(old) or not f.stocks.is_trading(id):
+			continue
+		var value := int(f.investments[old])
+		var count := value / f.stocks.price(id)
+		var kept := count * f.stocks.price(id)
+		var put_in := int(f.put_in.get(old, value))
 		if count > 0:
-			f.stocks.add_shares(Companies.FUND, count, roundi(float(put_in) * kept / value))
+			f.stocks.add_shares(id, count, roundi(float(put_in) * kept / value))
 		state.player.money += value - kept
-		f.forget(Companies.FUND)
+		f.forget(old)
 
 
 ## The market's year: dividends to the bank, new prices and stories. Tells the log about splits
@@ -80,7 +88,8 @@ static func can_trade(state: GameState) -> bool:
 ## True if shares of it are for sale where I live.
 static func is_for_sale(state: GameState, assets: Assets, id: String) -> bool:
 	var stocks := state.finances.stocks
-	return id == Companies.FUND or id in stocks.listed(assets.companies)
+	return id == Companies.FUND or id in stocks.listed(assets.companies) \
+			or (assets.companies.is_coin(id) and stocks.is_trading(id))
 
 
 static func fee(amount: int) -> int:
@@ -101,7 +110,13 @@ static func max_buy(state: GameState, assets: Assets, id: String) -> int:
 	var count := floori(money / (1.0 + FEE) / state.finances.stocks.price(id)) + 1
 	while count > 0 and buy_cost(state, id, count) > money:
 		count -= 1
-	return count
+	return mini(count, room_for(state, assets, id))
+
+
+## How many more of it I'm allowed to have.
+static func room_for(state: GameState, assets: Assets, id: String) -> int:
+	var limit := int(assets.companies.get_def(id).get("limit", 0))
+	return maxi(0, limit - state.finances.stocks.shares(id)) if limit > 0 else 0x7FFFFFFF
 
 
 ## What selling gives: {"amount", "gain" (before fee and tax), "taken" (fee and tax), "get"}.
@@ -120,20 +135,21 @@ static func trade(state: GameState, assets: Assets, side: String, id: String, co
 	if count <= 0 or not can_trade(state):
 		return ""
 	var name := assets.companies.name_of(id)
+	var how_many := shares_text(count, assets.companies.unit_of(id))
 	if side == "buy":
 		if count > max_buy(state, assets, id):
 			return ""
 		var cost := buy_cost(state, id, count)
 		_buy(state, id, count)
 		return TextFormat.line("I bought %s of %s for %s.") % [
-				shares_text(count), name, TextFormat.money(cost)]
+				how_many, name, TextFormat.money(cost)]
 	if side != "sell" or count > stocks.shares(id):
 		return ""
 	var quote := sell_quote(state, id, count)
 	stocks.sell(id, count, quote["get"], state.player.age)
 	state.player.money += int(quote["get"])
 	return TextFormat.line("I sold %s of %s and got %s.") % [
-			shares_text(count), name, TextFormat.money(quote["get"])]
+			how_many, name, TextFormat.money(quote["get"])]
 
 
 static func set_auto(state: GameState, amount: int) -> void:
@@ -141,13 +157,16 @@ static func set_auto(state: GameState, amount: int) -> void:
 		state.finances.stocks.auto = amount
 
 
-## "1 share", "12 shares"
-static func shares_text(count: int) -> String:
+## "1 share", "12 shares", "12 coins". unit: from Companies.unit_of().
+static func shares_text(count: int, unit := "share") -> String:
+	if unit == "coin":
+		return TextFormat.line("1 coin") if count == 1 else TextFormat.line("%d coins") % count
 	return TextFormat.line("1 share") if count == 1 else TextFormat.line("%d shares") % count
 
 
 ## One company as a row: {"id", "name", "kind", "price", "change", "percent" (this year's),
-## "past" (prices, oldest first), "mood": "good" | "flat" | "bad", "shares"}.
+## "past" (prices, oldest first), "mood": "good" | "flat" | "bad", "shares", "unit",
+## "new": it only just joined, "calm": small moves should look small}.
 static func row(state: GameState, assets: Assets, id: String) -> Dictionary:
 	var stocks := state.finances.stocks
 	var percent := stocks.percent(id)
@@ -161,6 +180,9 @@ static func row(state: GameState, assets: Assets, id: String) -> Dictionary:
 		"past": stocks.past(id),
 		"mood": "good" if percent > MOOD_CHANGE else "bad" if percent < -MOOD_CHANGE else "flat",
 		"shares": stocks.shares(id),
+		"unit": assets.companies.unit_of(id),
+		"new": stocks.past(id).size() == 1,
+		"calm": assets.companies.is_coin(id),
 	}
 
 
@@ -177,7 +199,7 @@ static func news(state: GameState, assets: Assets) -> Array[Dictionary]:
 
 
 ## The market sheet: {"bank", "moves" (rows, the biggest change first), "news" (see news()),
-## "sections": [{"title", "note", "rows"}], "coins": crypto on sale [{"id", "name"}]}.
+## "sections": [{"title", "note", "rows"}]}.
 static func market_view(state: GameState, assets: Assets) -> Dictionary:
 	var data := assets.companies
 	var stocks := state.finances.stocks
@@ -185,7 +207,9 @@ static func market_view(state: GameState, assets: Assets) -> Dictionary:
 	var world := data.worldwide().filter(stocks.is_trading).map(make)
 	var near := data.local(stocks.region).filter(stocks.is_trading).map(make)
 	var fund := [row(state, assets, Companies.FUND)]
-	var moves: Array = world + near + fund
+	var coins := WildMarket.coins(stocks, data).map(make)
+	var moves: Array = (world + near + fund + coins).filter(
+			func(r: Dictionary) -> bool: return not r["new"])
 	moves.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return absi(int(a["percent"])) > absi(int(b["percent"])))
 	var sections: Array[Dictionary] = [
@@ -193,22 +217,22 @@ static func market_view(state: GameState, assets: Assets) -> Dictionary:
 	if not near.is_empty():
 		sections.append({"title": data.region_title(stocks.region), "note": "", "rows": near})
 	sections.append({"title": TextFormat.line("Fund"), "note": "", "rows": fund})
-	var coins: Array[Dictionary] = []
-	for def in assets.investments:
-		if not bool(def.get("closed", false)) and state.launched(def):
-			coins.append({"id": def["id"], "name": assets.name_of("investments", def["id"])})
+	if not coins.is_empty():
+		sections.append({"title": TextFormat.line("Crypto"),
+				"note": TextFormat.line("Price a coin"), "rows": coins})
 	return {
 		"bank": state.player.money,
 		"moves": moves,
 		"news": news(state, assets),
 		"sections": sections,
-		"coins": coins,
 	}
 
 
 ## One company's sheet: its row, plus {"sub", "ages" (of "past"), "pays",
 ## "pays_trend", "bad" (what a bad economy does; "" for the fund), "bad_trend", "owned",
 ## "can_buy", "can_sell", "auto" (-1 when it can't be set), "trading": false once bankrupt}.
+## Crypto has "facts" ([{"name", "text", "trend"}]) or a "leaflet" (see WildMarket) instead of
+## "pays" and "bad".
 static func company_view(state: GameState, assets: Assets, id: String) -> Dictionary:
 	var stocks := state.finances.stocks
 	var data := assets.companies
@@ -226,6 +250,22 @@ static func company_view(state: GameState, assets: Assets, id: String) -> Dictio
 	for i in past.size():
 		ages.append(state.player.age - past.size() + 1 + i)
 	out["ages"] = ages
+	var count := stocks.shares(id)
+	out["owned"] = TextFormat.line("Nothing yet") if count == 0 \
+			else TextFormat.line("%s, bought at %s") % [shares_text(count, out["unit"]),
+			TextFormat.money(roundi(float(stocks.cost(id)) / count))]
+	out["can_buy"] = is_for_sale(state, assets, id)
+	out["can_sell"] = count > 0
+	out["auto"] = stocks.auto if is_fund else -1
+	if data.is_coin(id):
+		var years := WildMarket.age_of(stocks, def, state.year)
+		out["sub"] = TextFormat.line("Crypto · 1 year old") if years == 1 \
+				else TextFormat.line("Crypto · %d years old") % years
+		out["leaflet"] = WildMarket.leaflet(stocks, data, id, state.year)
+		var facts: Array[Dictionary] = []
+		facts.assign(def.get("facts", []))
+		out["facts"] = facts
+		return out
 	var share := float(def["dividend"])
 	var mine := stocks.dividend(data, id)
 	out["pays"] = TextFormat.line("Nothing, it all goes into growing") if share <= 0.0 \
@@ -237,13 +277,6 @@ static func company_view(state: GameState, assets: Assets, id: String) -> Dictio
 			else TextFormat.line("Falls a little") if sway > FALLS_A_LITTLE \
 			else TextFormat.line("Barely notices")
 	out["bad_trend"] = -1 if sway > FALLS_HARD else 0 if sway > FALLS_A_LITTLE else 1
-	var count := stocks.shares(id)
-	out["owned"] = TextFormat.line("Nothing yet") if count == 0 \
-			else TextFormat.line("%s, bought at %s") % [shares_text(count),
-			TextFormat.money(roundi(float(stocks.cost(id)) / count))]
-	out["can_buy"] = is_for_sale(state, assets, id)
-	out["can_sell"] = count > 0
-	out["auto"] = stocks.auto if is_fund else -1
 	return out
 
 
@@ -282,7 +315,8 @@ static func shares_view(state: GameState, assets: Assets) -> Dictionary:
 		"payers": ", ".join(payers),
 		"new": stocks.seen_age != state.player.age,
 		"news": news(state, assets).size(),
-		"listed": stocks.listed(assets.companies).size() + 1,
+		"listed": stocks.listed(assets.companies).size() + 1
+				+ WildMarket.coins(stocks, assets.companies).size(),
 	}
 
 

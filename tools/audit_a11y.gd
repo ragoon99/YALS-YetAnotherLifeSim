@@ -147,7 +147,12 @@ func _check_market(size_name: String, life: LifeScreen, state: GameState) -> voi
 			"first": "Alexandra", "last": "Konstantinopolskaya", "face": 7,
 			"told": [{"year": state.year - 1, "percent": -23}, {"year": state.year, "percent": 137}]},
 			true)
+	state.year = maxi(state.year, 2020)
+	stocks.launch(state.assets.companies, "trust", {"born": state.year, "jumped": 0, "told": 0})
+	stocks.add_late(state.assets.companies, "nap", 4)
+	stocks.add_shares("nap", 12345, 99999)
 	for pick: String in ["market", "company:" + String(stocks.news[0]["id"]), "company:beige",
+			"company:nap", "company:trust",
 			"company:" + Companies.FUND, "boss:beige"]:
 		life.shop_picked.emit(pick)
 		await _check(size_name, "Shares, " + pick)

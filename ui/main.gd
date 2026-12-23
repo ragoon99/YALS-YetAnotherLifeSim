@@ -1251,8 +1251,6 @@ func _on_market_pick(pick: String) -> bool:
 				_open_company(parts[1])
 		"boss":
 			_open_boss(parts[1])
-		"coins":
-			_open_shop("invest")
 		"auto":
 			GameManager.set_auto_invest(parts[1].to_int())
 		"trade":

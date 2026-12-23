@@ -137,6 +137,9 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["PolaroidText", "hand", 16, Color("#1F2430")],
 		["RoomTagText", "semi", 12, Palette.ink],
 		["ThoughtText", "italic", 14, Palette.ink],
+		["LeafletTitle", "title", 20, Palette.leaflet_ink],
+		["LeafletClaim", "semi", 16, Palette.leaflet_ink],
+		["PenNote", "italic", 16, Palette.accent_text],
 		["MiniPositiveText", "semi", 12, Palette.good_text],
 		["MiniNegativeText", "semi", 12, Palette.loss_text],
 		["MiniNeutralText", "semi", 12, Palette.neutral_text],
@@ -480,6 +483,7 @@ static func _panels(t: Theme) -> void:
 	var past := question.duplicate() as StyleBoxFlat
 	past.bg_color = Palette.surface.lerp(Palette.button, 0.45)
 	_panel(t, "PastBlock", past)
+	_panel(t, "Leaflet", _outline(_box(Palette.leaflet, 3, 16, 12), Palette.leaflet_line))
 	_panel(t, "Stamp", _outline(_box(clear, 4, 7, 2), Palette.stamp, 3))
 	_panel(t, "StampGood", _outline(_box(clear, 4, 7, 2), Palette.positive, 3))
 	_panel(t, "TierTag", _outline(_box(clear, 4, 6, 2), Palette.gold_text))

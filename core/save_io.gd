@@ -297,4 +297,8 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			# v16: what I remember about my shares (StockMarket.from_dict fills in what's missing)
 			# and cards about companies among the pending events.
 			return data
+		16:
+			# v17: crypto is on the market. Coins join it, and money in MoonCoin becomes coins, once
+			# the life is loaded (Stocks.sync).
+			return data
 	return null

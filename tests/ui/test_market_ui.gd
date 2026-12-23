@@ -43,13 +43,14 @@ func after_all() -> void:
 
 func test_invest_opens_the_market_and_a_company() -> void:
 	_life.money_action_selected.emit("invest")
-	assert_eq(_find("Company_*").size(), 8)
+	var listed := 8 + WildMarket.coins(_state.finances.stocks, _state.assets.companies).size()
+	assert_eq(_find("Company_*").size(), listed)
 	assert_not_null(_one("PriceStrip"))
 	_press("Company_blorp")
 	assert_string_contains(_label("SheetTitle"), "Blorp")
 	assert_null(_one("Sides"), "nothing to sell")
 	_press("BackButton")
-	assert_eq(_find("Company_*").size(), 8, "back on the market")
+	assert_eq(_find("Company_*").size(), listed, "back on the market")
 
 
 func test_a_companys_boss_opens_their_story() -> void:
@@ -371,3 +372,15 @@ func _texts(node: Node) -> String:
 	for label: Label in node.find_children("*", "Label", true, false):
 		out.append(label.text)
 	return "\n".join(out)
+
+
+func test_a_risky_coin_shows_its_leaflet_and_sells_coins() -> void:
+	var market := _state.finances.stocks
+	market.launch(_state.assets.companies, "honk", {"born": _state.year, "jumped": 0, "told": 0})
+	_open("honk")
+	assert_string_contains(_texts(_one("Leaflet")), "Gerald who?")
+	assert_string_contains(_texts(_life), "coins")
+	market.add_shares("honk", 300, 300)
+	_life.modal_outside_pressed.emit()
+	_open("honk")
+	assert_string_contains(_texts(_life), "300 coins, bought at")
