@@ -151,7 +151,8 @@ static func result(state: GameState, assets: Assets) -> Dictionary:
 			"kicker": assets.companies.name_of(id),
 			"trend": ["%s %d%%" % ["▲" if percent > 0 else "▼", absi(percent)], signi(percent)],
 			"relation": "",
-			"line": stocks.past(id).slice(-2),
+			"line": [int(secret["price"]),
+					int(secret["price"]) + change / int(secret["shares"])] as Array[int],
 			"chips": chips,
 		},
 	}
