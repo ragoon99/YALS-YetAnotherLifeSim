@@ -10,7 +10,8 @@ signal next_pressed
 
 ## How far (design px) the words slide while they fade.
 const SLIDE := 48
-const COMPANY_ICON := 72
+const COMPANY_ICON := 50
+const SPARK := Vector2(58, 20)
 const LEAVE_SECONDS := 0.12
 const ENTER_SECONDS := 0.2
 
@@ -23,7 +24,9 @@ var _text: Label
 var _margin: MarginContainer
 var _body: VBoxContainer
 var _asked: VBoxContainer
-var _picture: VBoxContainer  # the mascot of a bankrupt company
+var _picture: VBoxContainer  # the mascot of a company
+var _chart: VBoxContainer  # its prices, under the words
+var _spark: PriceLine  # a tiny line beside the title, when there's room
 var _fit: EasedHeight
 var _swap: Tween
 var _refill := Callable()  # puts in the words a swap is still waiting to show
@@ -42,14 +45,19 @@ func _init() -> void:
 	_question.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_question)
 	_asked = UiKit.vbox(5)
-	var row := UiKit.hbox(14)
-	_question.add_child(row)
+	var asked := UiKit.vbox(6)
+	_question.add_child(asked)
+	var row := UiKit.hbox(12)
+	asked.add_child(row)
+	_chart = UiKit.vbox(0)
+	asked.add_child(_chart)
 	_picture = UiKit.vbox(0)
 	row.add_child(_picture)
 	_asked.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_asked.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_asked)
 	_top = UiKit.hbox(8)
+	_top.resized.connect(_fit_spark)
 	_asked.add_child(_top)
 	_text = UiKit.label("", &"CardText", true)
 	_text.name = "EventText"
@@ -86,7 +94,8 @@ func choices() -> Array[Button]:
 
 
 ## event: {"text", "kicker": shown without a person ("" for none), "person": LifeCharacter or
-## null, "company"?: the id of one that went bankrupt, "relation": "Close friend", "choices": [{"label", "hint"}], "position", "total"}.
+## null, "relation": "Close friend", "choices": [{"label", "hint"}], "position", "total"}. One about
+## a company also has what CompanyEvents says about a card's look.
 func show_event(event: Dictionary) -> void:
 	_fill(event)
 	_pad(10, 8, 10)
@@ -94,7 +103,8 @@ func show_event(event: Dictionary) -> void:
 	var answers: Array = event["choices"]
 	for i in answers.size():
 		var answer: Dictionary = answers[i]
-		var button := UiKit.choice(answer["label"], answer.get("hint", {}), null, &"AnswerTile", 48)
+		var button := UiKit.choice(answer["label"], answer.get("hint", {}), null, &"AnswerTile", 48,
+				false, event.has("company"))  # compact, so the log under it stays in sight
 		button.pressed.connect(choice_pressed.emit.bind(i))
 		_body.add_child(button)
 
@@ -104,7 +114,7 @@ func show_notice(event: Dictionary) -> void:
 	_fill(event)
 	_pad(16, 12, 14)
 	_add_chips(event["chips"])
-	var button := _wide_button(TextFormat.line("OK"))
+	var button := _wide_button(event.get("button", TextFormat.line("OK")))
 	button.pressed.connect(notice_acknowledged.emit)
 	_body.add_child(button)
 
@@ -241,7 +251,7 @@ func _put_words() -> void:
 # shift: -1 (gone to the left) to 1 (gone to the right). The question's tint only fades.
 func _move_words(shift: float) -> void:
 	_shift = shift
-	for part: Control in [_picture, _asked, _margin]:
+	for part: Control in [_picture, _asked, _chart, _margin]:
 		part.offset_transform_enabled = shift != 0.0
 		part.offset_transform_position = Vector2(shift * Palette.px(SLIDE), 0)
 	_question.modulate.a = 1.0 - absf(shift)
@@ -259,7 +269,13 @@ func _fill(event: Dictionary) -> void:
 	var company := String(event.get("company", ""))
 	_picture.visible = not company.is_empty()
 	if not company.is_empty():
-		_picture.add_child(Icons.company(company, "bust", COMPANY_ICON))
+		_picture.add_child(Icons.company(company, event["mood"], COMPANY_ICON))
+	if event.has("trend"):
+		var trend: Array = event["trend"]
+		var change := UiKit.label(trend[0], &"StatLabel")
+		change.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		change.add_theme_color_override("font_color", PriceLine.color_of(int(trend[1])))
+		_top.add_child(change)
 	if person != null or not company.is_empty():
 		var relation := UiKit.label(event["relation"], &"Caption")
 		relation.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -274,9 +290,35 @@ func _fill(event: Dictionary) -> void:
 				else Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_top.add_child(count)
+	elif event.has("line"):
+		var line: Array[int] = event["line"]
+		_spark = PriceLine.spark(line, line[-1] - line[0])
+		_spark.custom_minimum_size = SPARK * Palette.SCALE
+		_top.add_child(_spark)
+		_fit_spark()
+	if event.get("stamp", false):
+		_top.add_child(LifeLog.stamp({"kind": "milestone"}))
+	if event.has("chart"):
+		_chart.add_child(HoldingChart.new(event["chart"]))
+	_chart.visible = event.has("chart")
 	_top.visible = _top.get_child_count() > 0
 	_text.text = event["text"]
-	_told.append(String(event["text"]))
+	_told.append(String(event.get("logged", event["text"])))
+
+
+# The line goes when the words beside it would be cut off.
+func _fit_spark() -> void:
+	if _spark == null:
+		return
+	var needed := _spark.custom_minimum_size.x
+	for part: Control in _top.get_children():
+		if part == _spark:
+			continue
+		var label := part as Label
+		needed += _top.get_theme_constant("separation") + label.get_theme_font("font") \
+				.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				label.get_theme_font_size("font_size")).x
+	_spark.visible = needed <= _top.size.x
 
 
 # "You chose “Wrestle for it”" with "✓ Success!" or "✕ Failed" at its right for a roll.
@@ -341,6 +383,8 @@ func _clear() -> void:
 	_text.text = ""
 	UiKit.clear(_top)
 	UiKit.clear(_picture)
+	UiKit.clear(_chart)
+	_spark = null
 	UiKit.clear(_body)
 
 

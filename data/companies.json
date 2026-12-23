@@ -13,6 +13,7 @@
 	"fund": {"id": "index_fund", "name": "Index fund", "kind": "A bit of everything", "price": 60, "growth": 0.025, "stdev": 0.1, "sway": 1.0, "dividend": 0.02},
 	"companies": [
 		{"id": "blorp", "name": "Blorp", "kind": "Tech", "price": 30, "growth": 0.075, "stdev": 0.26, "sway": 1.6, "dividend": 0,
+			"half": "Blorp says the numbers are holding the phone upside down.",
 			"bust": "Blorp has shut down. Turning it off and on again didn't help.",
 			"good": [
 				{"text": "Blorp announces a phone for dogs. Every dog interviewed was thrilled.", "min_year": 1995},
@@ -25,6 +26,7 @@
 				{"text": "Blorp's founder quits to become a pond. The board wishes the pond well."},
 				{"text": "Blorp recalls its toaster. It had opinions."}]},
 		{"id": "beige", "name": "Beige Foods", "kind": "Food", "price": 20, "growth": 0.015, "stdev": 0.12, "sway": 0.3, "dividend": 0.04,
+			"half": "Beige Foods calls it a mild year.",
 			"bust": "Beige Foods has gone bankrupt. Nobody could remember what it tasted like.",
 			"good": [
 				{"text": "Beige Foods launches a new flavour: less."},
@@ -35,6 +37,7 @@
 				{"text": "Beige Foods paints a factory yellow. Loyal customers are worried."},
 				{"text": "A study finds Beige Foods soup is mostly bowl."}]},
 		{"id": "drip", "name": "Drip & Sons", "kind": "Energy", "price": 40, "growth": 0.015, "stdev": 0.2, "sway": 0.9, "dividend": 0.05,
+			"half": "Drip & Sons says it's only a small leak.",
 			"bust": "Drip & Sons has run dry. The sons blame the drip.",
 			"good": [
 				{"text": "Drip & Sons finds more oil under its own office. The lobby is closed until further notice."},
@@ -45,6 +48,7 @@
 				{"text": "Drip & Sons loses a ship. It was last seen being very large."},
 				{"text": "The sons of Drip & Sons would like to be dancers."}]},
 		{"id": "pill", "name": "Dr. Pill", "kind": "Health", "price": 28, "growth": 0.04, "stdev": 0.18, "sway": 0.4, "dividend": 0.02,
+			"half": "Dr. Pill recommends rest, and not looking.",
 			"bust": "Dr. Pill has passed away. It had been taking its own advice.",
 			"good": [
 				{"text": "Dr. Pill cures Mondays. Tuesdays are in testing."},
@@ -55,6 +59,7 @@
 				{"text": "Dr. Pill isn't a doctor. The company says the clue was in the full stop."},
 				{"text": "The side effects list of Dr. Pill's new syrup comes in two volumes."}]},
 		{"id": "bagsy", "name": "Bagsy", "kind": "Shops", "price": 18, "growth": 0.075, "stdev": 0.28, "sway": 1.5, "dividend": 0,
+			"half": "Bagsy says the bag is still half full.",
 			"bust": "Bagsy has run out of money, and of bags.",
 			"good": [
 				{"text": "Bagsy sells one bag for the price of a car. The car was not included."},
@@ -65,6 +70,7 @@
 				{"text": "Bagsy's big sale sells everything but bags. Even the shelves are gone."},
 				{"text": "Bagsy's new bag has no bottom. The company calls it a tunnel."}]},
 		{"id": "putter", "name": "Putter Motors", "kind": "Cars", "price": 50, "growth": 0.045, "stdev": 0.22, "sway": 1.4, "dividend": 0.02,
+			"half": "Putter Motors says it's just warming up.",
 			"bust": "Putter Motors has broken down for good. The tow truck was another brand.",
 			"good": [
 				{"text": "Putter Motors builds a car that parks itself. It refuses to come back out."},
@@ -75,6 +81,7 @@
 				{"text": "Putter Motors' new horn sounds sorry. Traffic has never been so polite or so slow."},
 				{"text": "Putter Motors forgets brakes are standard. A memo has gone out, quickly."}]},
 		{"id": "gnome", "name": "Gnome & Co", "kind": "Shops", "region": "western_europe", "price": 24, "growth": 0.04, "stdev": 0.2, "sway": 0.8, "dividend": 0.03,
+			"half": "Gnome & Co says good things come in small sizes.",
 			"bust": "Gnome & Co has gone bankrupt. The gnomes stare at the empty lawn.",
 			"good": [
 				{"text": "Gnome & Co opens a shop nobody taller than a gate can enter. It's packed."},
@@ -83,6 +90,7 @@
 				{"text": "Gnome & Co's gnomes were seen facing the wrong way. Nobody turned them."},
 				{"text": "Gnome & Co loses a truck of fishing rods. The gnomes just stand there."}]},
 		{"id": "pelmeni", "name": "Pelmeni Bros", "kind": "Food", "region": "eastern_europe", "price": 9, "growth": 0.035, "stdev": 0.17, "sway": 0.4, "dividend": 0.03,
+			"half": "Each Pelmeni brother says it's the other half.",
 			"bust": "Pelmeni Bros has gone cold. The brothers each blame the other one's dough.",
 			"good": [
 				{"text": "Pelmeni Bros make a dumpling the size of a sofa. It seats four."},
@@ -91,6 +99,7 @@
 				{"text": "Pelmeni Bros stop speaking to each other. Orders are now passed on by a cousin."},
 				{"text": "Pelmeni Bros run out of sour cream. The nation is told to stay indoors."}]},
 		{"id": "moose", "name": "Moose Coffee", "kind": "Food", "region": "north_america", "price": 26, "growth": 0.045, "stdev": 0.2, "sway": 0.9, "dividend": 0.02,
+			"half": "Moose Coffee says to sleep on it, then have a coffee.",
 			"bust": "Moose Coffee has gone bankrupt. The moose has walked back into the woods.",
 			"good": [
 				{"text": "Moose Coffee introduces a cup you have to carry with a friend."},
@@ -99,6 +108,7 @@
 				{"text": "Moose Coffee misspells its own name on every cup. Mooch Coffee apologises."},
 				{"text": "A real moose walks into a Moose Coffee. It asks for its share."}]},
 		{"id": "cactus", "name": "Cactus Mobile", "kind": "Tech", "region": "latin_america", "price": 14, "growth": 0.055, "stdev": 0.24, "sway": 1.2, "dividend": 0.01,
+			"half": "Cactus Mobile says it can go years without anything.",
 			"bust": "Cactus Mobile has lost its last signal. It had dried up a while ago.",
 			"good": [
 				{"text": "Cactus Mobile gets a signal in the middle of the desert. It's from another cactus."},
@@ -107,6 +117,7 @@
 				{"text": "Cactus Mobile's new phone is uncomfortable to hold. Engineers blame the spikes.", "min_year": 1995},
 				{"text": "Cactus Mobile's help line answers after three seasons."}]},
 		{"id": "carpet", "name": "Carpet Air", "kind": "Travel", "region": "middle_east", "price": 22, "growth": 0.045, "stdev": 0.24, "sway": 1.4, "dividend": 0.02,
+			"half": "Carpet Air calls it a scheduled descent.",
 			"bust": "Carpet Air has been grounded. The fleet is now a very nice hallway.",
 			"good": [
 				{"text": "Carpet Air adds legroom. It's a carpet, so it was mostly legroom already."},
@@ -115,6 +126,7 @@
 				{"text": "Carpet Air grounds its fleet after someone vacuums it."},
 				{"text": "Carpet Air passengers arrive with their luggage somewhere under them."}]},
 		{"id": "baobab", "name": "Baobab Power", "kind": "Energy", "region": "africa", "price": 12, "growth": 0.045, "stdev": 0.2, "sway": 0.8, "dividend": 0.02,
+			"half": "Baobab Power says trees think in centuries.",
 			"bust": "Baobab Power has gone dark. The tree says it was tired anyway.",
 			"good": [
 				{"text": "Baobab Power lights up a whole town. The town asks for a dimmer."},
@@ -123,6 +135,7 @@
 				{"text": "Baobab Power's biggest plant turns out to be an actual plant."},
 				{"text": "An elephant leans on Baobab Power. The outage lasts until it's done."}]},
 		{"id": "chai", "name": "Chai Now", "kind": "Food", "region": "south_asia", "price": 8, "growth": 0.05, "stdev": 0.19, "sway": 0.6, "dividend": 0.02,
+			"half": "Chai Now says to let it steep.",
 			"bust": "Chai Now has gone bankrupt. It's Chai Never from today.",
 			"good": [
 				{"text": "Chai Now promises tea in nine minutes. It arrives in four, still arguing."},
@@ -131,6 +144,7 @@
 				{"text": "Chai Now tries selling coffee. The apology was printed on the front page."},
 				{"text": "Chai Now's cups are now smaller. So is the queue."}]},
 		{"id": "noodle", "name": "Noodle Cloud", "kind": "Tech", "region": "east_asia", "price": 20, "growth": 0.055, "stdev": 0.25, "sway": 1.3, "dividend": 0.01,
+			"half": "Noodle Cloud says it's only a light drizzle.",
 			"bust": "Noodle Cloud has gone bankrupt. Everyone's photos are now soup.",
 			"good": [
 				{"text": "Noodle Cloud stores everyone's photos in one very long noodle.", "min_year": 2005},
@@ -139,6 +153,7 @@
 				{"text": "Noodle Cloud gets tangled. Engineers were sent in with forks."},
 				{"text": "Noodle Cloud spills. Several databases now smell of ginger.", "min_year": 1990}]},
 		{"id": "sheep", "name": "Sheep & Sheep", "kind": "Shops", "region": "oceania", "price": 16, "growth": 0.035, "stdev": 0.18, "sway": 0.6, "dividend": 0.03,
+			"half": "Sheep & Sheep says it's shearing season.",
 			"bust": "Sheep & Sheep has gone bankrupt. Investors feel fleeced.",
 			"good": [
 				{"text": "Sheep & Sheep knits a jumper for a lighthouse. Orders arrive from other lighthouses."},

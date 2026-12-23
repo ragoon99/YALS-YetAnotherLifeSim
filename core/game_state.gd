@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 15
+const SAVE_VERSION := 16
 const RECENT_PEOPLE_SIZE := 3
 ## Answered events kept to look back at.
 const PAST_EVENTS_SIZE := 30
@@ -23,7 +23,8 @@ var year_marks: Array[int] = []
 var log_limit: int = MAX_LOG_ENTRIES
 var seen_events: Dictionary = {}  # event id -> times seen
 var event_last_age: Dictionary = {}  # event id -> player age when last seen
-## Choice events waiting for the player: {"id": String, "target": int (person id, 0 = none)}.
+## Choice events waiting for the player: {"id": String, "target": int (person id, 0 = none),
+## "company"?: the company it's about (see CompanyEvents)}.
 ## Saved so an app kill loses nothing.
 var pending_events: Array[Dictionary] = []
 var relations: Array[Relationship] = []
@@ -289,7 +290,10 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.event_last_age = DataLoader.int_values(d.get("event_last_age", {}))
 	var saved_pending: Array = d.get("pending_events", [])
 	for e: Dictionary in saved_pending:
-		s.pending_events.append({"id": String(e.get("id", "")), "target": int(e.get("target", 0))})
+		var pending := {"id": String(e.get("id", "")), "target": int(e.get("target", 0))}
+		if e.has("company"):
+			pending["company"] = String(e["company"])
+		s.pending_events.append(pending)
 	var saved_relations: Array = d.get("relations", [])
 	for r: Dictionary in saved_relations:
 		s.relations.append(Relationship.from_dict(r))

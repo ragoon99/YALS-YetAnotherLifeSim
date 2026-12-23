@@ -153,10 +153,33 @@ func _check_market(size_name: String, life: LifeScreen, state: GameState) -> voi
 	life.show_tab(0, false)
 	life.show_card("notice", {"bond_change": 0, "event": {
 		"text": "Bagsy has run out of money, and of bags. My 20 shares are now a nice piece of paper.",
-		"kicker": "Bagsy", "company": "bagsy", "relation": "Went bankrupt", "position": 1,
-		"total": 3, "chips": [{"kind": "negative", "text": "My shares −$240"}] as Array[Dictionary],
+		"kicker": "Bagsy", "company": "bagsy", "mood": "bust", "relation": "Went bankrupt",
+		"position": 1, "total": 3,
+		"chips": [{"kind": "negative", "text": "My shares −$240"}] as Array[Dictionary],
 	}})
 	await _check(size_name, "Bankrupt company")
+	var line: Array[int] = [120, 90, 140, 1530]
+	for total: int in [1, 3]:  # with the tiny line, and with "Event 1 of 3" in its place
+		life.show_card("event", {"event": {
+			"text": "My 12,345 shares are worth 12 times what I paid. I'm telling people it was a plan.",
+			"kicker": "Pelmeni Bros", "company": "pelmeni", "mood": "good", "line": line,
+			"trend": ["▲ 1175%", 1], "relation": "since I was 30", "position": 1, "total": total,
+			"choices": [{"label": "Sell them all",
+					"hint": {"text": "I get $1,234,567 after tax", "mood": "good"}},
+				{"label": "Buy 10 more while it's cheap",
+					"hint": {"text": "$1,234,567 from the bank", "mood": "risky"}}],
+		}})
+		await _check(size_name, "Hold or sell, 1 of %d" % total)
+	for chart: Dictionary in [{"values": line, "sold": "Sold, $1,234,567", "to": "$2,345,678"},
+			{"values": line, "from": "$1,200", "to": "$1,530"}]:
+		life.show_card("notice", {"bond_change": 0, "event": {
+			"text": "Kept, they'd be worth $2,345,678 now. I'm fine. This is my fine face.",
+			"kicker": "What if", "company": "pelmeni", "mood": "good", "stamp": chart.has("from"),
+			"relation": "I sold Pelmeni Bros at 34", "position": 1, "total": 1, "chart": chart,
+			"button": "Let it go",
+			"chips": [{"kind": "negative", "text": "Missed $1,111,111"}] as Array[Dictionary],
+		}})
+		await _check(size_name, "Card with a chart")
 	_main.call("_next_step")
 
 

@@ -293,4 +293,8 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			# once the life is loaded (Stocks.sync), as that needs the companies.
 			(data.get("finances", {}) as Dictionary)["stocks"] = {}
 			return data
+		15:
+			# v16: what I remember about my shares (StockMarket.from_dict fills in what's missing)
+			# and cards about companies among the pending events.
+			return data
 	return null

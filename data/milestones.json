@@ -332,6 +332,12 @@
 			"description": "Be crowned at prom. The crown is plastic. The glory is real."},
 		{"id": "favorite_heir", "name": "The Favorite", "tier": "silver", "reward": 4, "check": "year",
 			"when": "has_flag('favorite_heir')",
-			"description": "Be the favorite in three wills. Somebody had to be."}
+			"description": "Be the favorite in three wills. Somebody had to be."},
+		{"id": "diamond_hands", "name": "Diamond Hands", "tier": "bronze", "reward": 2, "check": "year",
+			"when": "diamond_hands()",
+			"description": "Keep shares that lost half until they're worth more than you paid. Blinking is allowed."},
+		{"id": "bought_the_top", "name": "Bought the Top", "tier": "bronze", "reward": 1, "check": "year",
+			"when": "bought_the_top()",
+			"description": "Buy shares at their highest price ever, then watch them lose half. Somebody has to."}
 	]
 }

@@ -533,7 +533,7 @@ func _lint_assets() -> void:
 
 func _lint_prestige() -> void:
 	var config := DataLoader.load_dict(CONFIG_PATH)
-	for key: String in ["currency_name", "currency_short"]:
+	for key: String in ["currency_name", "currency_one", "currency_short"]:
 		if typeof(config.get(key)) != TYPE_STRING or String(config[key]).is_empty():
 			_err("config.json", "missing %s" % key)
 	var milestone_data := DataLoader.load_dict(MILESTONES_PATH)

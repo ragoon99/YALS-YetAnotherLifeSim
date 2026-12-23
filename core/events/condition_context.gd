@@ -141,6 +141,16 @@ func has_investments() -> bool:
 	return _state.finances.has_investments()
 
 
+## Shares lost half, I kept them, and now they're worth more than I paid.
+func diamond_hands() -> bool:
+	return not CompanyEvents.milestone_company(_state, "diamond_hands").is_empty()
+
+
+## Shares I bought at the highest price ever have lost half.
+func bought_the_top() -> bool:
+	return not CompanyEvents.milestone_company(_state, "bought_the_top").is_empty()
+
+
 func has_mortgage() -> bool:
 	return _state.home != null and _state.home.mortgage > 0
 

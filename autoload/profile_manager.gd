@@ -3,7 +3,9 @@ extends Node
 ## data it uses. Saves the profile after every change.
 
 const DEFAULT_PROFILE_PATH := "user://profile.json"
-const DEFAULT_CURRENCY := {"currency_name": "Prestige Points", "currency_short": "PP"}
+const DEFAULT_CURRENCY := {
+	"currency_name": "Prestige Points", "currency_one": "Prestige Point", "currency_short": "PP",
+}
 
 var profile_path := DEFAULT_PROFILE_PATH
 var profile := Profile.new()
@@ -35,6 +37,12 @@ func load_profile() -> void:
 
 func currency_name() -> String:
 	return TextFormat.line(String(config["currency_name"]))
+
+
+## "+2 Prestige Points"
+func prize_text(points: int) -> String:
+	return "+%d %s" % [points, TextFormat.line(String(config["currency_one"])) if points == 1
+			else currency_name()]
 
 
 func currency_short() -> String:

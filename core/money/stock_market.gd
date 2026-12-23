@@ -27,9 +27,14 @@ var auto: int = 0  # money that goes into the fund by itself each year
 var paid: Dictionary = {}  # company id -> dividends of the last year
 var seen_age: int = -1  # my age when the year's new line was last drawn on the Assets tab
 var shock: float = 0.0  # a crash or rush in the world news, felt when prices next move
+var card_age: int = -1  # my age at the last card about a company (see CompanyEvents)
 var _rng := LifeRng.new()
 ## Id -> {"price": float, "past": closing prices, oldest first, this year's last,
-## "shares": int, "cost": what those cost, "back": year it returns (0 = trading)}.
+## "shares": int, "cost": what those cost, "back": year it returns (0 = trading),
+## "high": highest closing price ever. About the shares I hold: "since": my age when I bought the
+## first (-1 = not known), "top": what I paid at the highest price ever (0 = I didn't), "fell":
+## they lost half since I bought them, "asked_up" and "asked_down": how many times they had
+## doubled or halved when I was last asked about it. "sold": my last sale (see last_sale())}.
 var _companies: Dictionary = {}
 
 
@@ -140,6 +145,110 @@ func add_shares(id: String, count: int, spent: int) -> void:
 	_companies[id]["cost"] = cost(id) + spent
 
 
+## Shares I buy myself, at today's price. A first one starts a new story with the company.
+func buy(id: String, count: int, spent: int, age: int) -> void:
+	var c: Dictionary = _companies[id]
+	if shares(id) == 0:
+		c.merge(_nothing_held(), true)
+		c["since"] = age
+	add_shares(id, count, spent)
+	c["sold"] = {}  # no wondering about shares I have again
+	if float(c["price"]) >= float(c["high"]):
+		c["top"] = maxf(float(c["top"]), float(c["price"]))
+	var now := level(id)
+	c["asked_up"] = mini(int(c["asked_up"]), maxi(now, 0))
+	c["asked_down"] = mini(int(c["asked_down"]), maxi(-now, 0))
+
+
+## Shares I sell myself. get: what reached the bank. Sales of one year count as one.
+func sell(id: String, count: int, get: int, age: int) -> void:
+	var c: Dictionary = _companies[id]
+	var amount := count * price(id)
+	take_shares(id, count)
+	var before: Dictionary = c["sold"]
+	if not before.is_empty() and int(before["age"]) == age:
+		count += int(before["shares"])
+		amount += int(before["amount"])
+		get += int(before["get"])
+	c["sold"] = {"age": age, "shares": count, "amount": amount, "get": get}
+
+
+## My last sale: {"age", "shares", "amount" (their worth), "get" (what reached the bank)}, or {}
+## when there's nothing left to wonder about.
+func last_sale(id: String) -> Dictionary:
+	return _companies[id]["sold"] if _companies.has(id) else {}
+
+
+func forget_sale(id: String) -> void:
+	_companies[id]["sold"] = {}
+
+
+## Ids with a sale to wonder about, in a fixed order.
+func sold() -> Array[String]:
+	var ids: Array[String] = []
+	for id: String in _companies:
+		if not last_sale(id).is_empty():
+			ids.append(id)
+	ids.sort()
+	return ids
+
+
+## How many times my shares have doubled (2 = worth four times what they cost), or halved when
+## it's below zero.
+func level(id: String) -> int:
+	var paid_for := cost(id)
+	if shares(id) == 0 or paid_for <= 0:
+		return 0
+	var up := 0
+	while worth(id) >= paid_for << (up + 1):
+		up += 1
+	var down := 0
+	while worth(id) << (down + 1) <= paid_for:
+		down += 1
+	return up - down
+
+
+## True when they have doubled or halved once more since I was last asked.
+func wants_asking(id: String) -> bool:
+	var now := level(id)
+	return now > int(_companies[id]["asked_up"]) or -now > int(_companies[id]["asked_down"])
+
+
+func note_asked(id: String) -> void:
+	var now := level(id)
+	_companies[id]["asked_up" if now > 0 else "asked_down"] = absi(now)
+
+
+## Next year is soon enough to ask.
+func ask_again(id: String) -> void:
+	for key: String in ["asked_up", "asked_down"]:
+		_companies[id][key] = maxi(0, int(_companies[id][key]) - 1)
+
+
+## My age when I bought the first of the shares I have; -1 = not known.
+func held_since(id: String) -> int:
+	return int(_companies[id]["since"])
+
+
+## What I paid for a share, then its closing prices since.
+func held_line(id: String, age: int) -> Array[int]:
+	var closes := past(id)
+	var years := closes.size() - 1 if held_since(id) < 0 else age - held_since(id)
+	var out: Array[int] = [maxi(1, roundi(float(cost(id)) / maxi(1, shares(id))))]
+	out.append_array(closes.slice(-clampi(years, 1, maxi(1, closes.size() - 1))))
+	return out
+
+
+## They lost half, I kept them, and now they are worth more than I paid.
+func held_through_a_fall(id: String) -> bool:
+	return shares(id) > 0 and bool(_companies[id]["fell"]) and worth(id) > cost(id)
+
+
+## I bought at the highest price ever, and it has lost half since.
+func bought_at_the_top(id: String) -> bool:
+	return shares(id) > 0 and float(_companies[id]["top"]) >= 2.0 * float(_companies[id]["price"])
+
+
 ## Takes shares away; what's left keeps its part of the cost. Returns what the taken ones cost.
 func take_shares(id: String, count: int) -> int:
 	var had := shares(id)
@@ -205,6 +314,7 @@ func to_dict() -> Dictionary:
 		"paid": paid.duplicate(),
 		"seen_age": seen_age,
 		"shock": shock,
+		"card_age": card_age,
 		"rng": _rng.to_dict(),
 		"companies": _companies.duplicate(true),
 	}
@@ -222,17 +332,25 @@ static func from_dict(d: Dictionary) -> StockMarket:
 	m.paid = DataLoader.int_values(d.get("paid", {}))
 	m.seen_age = int(d.get("seen_age", -1))
 	m.shock = float(d.get("shock", 0.0))
+	m.card_age = int(d.get("card_age", -1))
 	m._rng = LifeRng.from_dict(d.get("rng", {}))
 	var saved: Dictionary = d.get("companies", {})
 	for id: String in saved:
 		var c: Dictionary = saved[id]
 		var closes: Array = c["past"]
 		m._companies[id] = {
-			"price": float(c["price"]),
-			"past": closes.map(func(v: Variant) -> float: return float(v)),
+			"price": snappedf(float(c["price"]), 0.001),
+			"past": closes.map(func(v: Variant) -> float: return snappedf(float(v), 0.001)),
+			"back": int(c["back"]),
+			"high": snappedf(float(c.get("high", closes.max())), 0.001),
+			"sold": DataLoader.int_values(c.get("sold", {})),
 			"shares": int(c["shares"]),
 			"cost": int(c["cost"]),
-			"back": int(c["back"]),
+			"since": int(c.get("since", -1)),
+			"top": snappedf(float(c.get("top", 0.0)), 0.001),
+			"fell": bool(c.get("fell", false)),
+			"asked_up": int(c.get("asked_up", 0)),
+			"asked_down": int(c.get("asked_down", 0)),
 		}
 	return m
 
@@ -241,7 +359,14 @@ func _add(data: Companies, id: String) -> void:
 	if _companies.has(id):
 		return
 	var start := float(data.get_def(id)["price"])
-	_companies[id] = {"price": start, "past": [start], "shares": 0, "cost": 0, "back": 0}
+	var c := {"price": start, "past": [start], "back": 0, "high": start, "sold": {}}
+	c.merge(_nothing_held())
+	_companies[id] = c
+
+
+func _nothing_held() -> Dictionary:
+	return {"shares": 0, "cost": 0, "since": -1, "top": 0.0, "fell": false,
+			"asked_up": 0, "asked_down": 0}
 
 
 # A company that joins mid-life gets a past too, so its line isn't a dot.
@@ -270,7 +395,7 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 		if int(c["back"]) > 0:
 			if year >= int(c["back"]):
 				var start := float(def["price"])
-				c.merge({"price": start, "past": [start], "back": 0}, true)
+				c.merge({"price": start, "past": [start], "back": 0, "high": start, "sold": {}}, true)
 			continue
 		_move_price(def, shift, mood, bonus, shock)
 		if can_fail and id != Companies.FUND and _goes_under(def):
@@ -279,7 +404,8 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 				var closes := past(id)
 				happened.append({"id": id, "event": "bust", "shares": shares(id),
 						"lost": shares(id) * closes[-2]})
-			c.merge({"shares": 0, "cost": 0, "back": year + BUST_YEARS}, true)
+			c.merge(_nothing_held(), true)
+			c["back"] = year + BUST_YEARS
 		elif float(c["price"]) >= SPLIT_PRICE:
 			if shares(id) > 0:
 				happened.append({"id": id, "event": "split", "shares": shares(id), "lost": 0})
@@ -287,6 +413,13 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 			c["past"] = (c["past"] as Array).map(
 					func(v: float) -> float: return snappedf(v / 2.0, 0.001))
 			c["shares"] = shares(id) * 2
+			for key: String in ["high", "top"]:
+				c[key] = snappedf(float(c[key]) / 2.0, 0.001)
+			var sale: Dictionary = c["sold"]
+			if not sale.is_empty():
+				sale["shares"] = int(sale["shares"]) * 2
+		if level(id) < 0:
+			c["fell"] = true
 	return happened
 
 
@@ -302,6 +435,7 @@ func _move_price(def: Dictionary, shift: float, mood: float, bonus: float,
 	# Rounded a little, so a saved price loads back exactly.
 	c["price"] = snappedf(maxf(0.5, float(c["price"]) * (1.0 + maxf(move, MIN_MOVE))
 			* (1.0 + crash)), 0.001)
+	c["high"] = maxf(float(c["high"]), float(c["price"]))
 	var closes: Array = c["past"]
 	closes.append(c["price"])
 	while closes.size() > YEARS:

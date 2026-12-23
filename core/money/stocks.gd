@@ -125,7 +125,7 @@ static func trade(state: GameState, assets: Assets, side: String, id: String, co
 	if side != "sell" or count > stocks.shares(id):
 		return ""
 	var quote := sell_quote(state, id, count)
-	stocks.take_shares(id, count)
+	stocks.sell(id, count, quote["get"], state.player.age)
 	state.player.money += int(quote["get"])
 	return TextFormat.line("I sold %s of %s and got %s.") % [
 			shares_text(count), name, TextFormat.money(quote["get"])]
@@ -286,4 +286,4 @@ static func shares_view(state: GameState, assets: Assets) -> Dictionary:
 static func _buy(state: GameState, id: String, count: int) -> void:
 	var stocks := state.finances.stocks
 	state.player.money -= buy_cost(state, id, count)
-	stocks.add_shares(id, count, count * stocks.price(id))
+	stocks.buy(id, count, count * stocks.price(id), state.player.age)

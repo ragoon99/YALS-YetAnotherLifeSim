@@ -213,12 +213,16 @@ func _on_milestones_earned(earned: Array[Dictionary]) -> void:
 		return
 	var lines := PackedStringArray()
 	for m in earned:
+		if GameManager.session.notices.any(func(n: Dictionary) -> bool:
+				return (n.get("card", {}) as Dictionary).get("milestone", "") == m["id"]):
+			continue  # it has a card
 		lines.append(TextFormat.line("Milestone: %s (+%d %s)") % [
 			m["name"],
 			m["reward"],
 			ProfileManager.currency_short(),
 		])
-	_life.show_toast("\n".join(lines))
+	if not lines.is_empty():
+		_life.show_toast("\n".join(lines))
 	Haptics.milestone()
 
 
@@ -619,6 +623,8 @@ func _answered(event: Dictionary, choice: String, result: Dictionary,
 	_handled += 1
 	var tag := _roll_tag(result)
 	var chips := _changes_since(_before)
+	if result.has("card_chips"):
+		chips = result["card_chips"]
 	if bond_change != 0:
 		chips.push_front(_chip(target.person.first_name, bond_change,
 				TextFormat.line("%s closeness") % _signed(bond_change)))
@@ -668,11 +674,14 @@ func _remember_event(event: Dictionary, choice: String, outcome: String, tag: St
 	var shown: Array[Dictionary] = []
 	for chip in chips:
 		shown.append({"kind": chip["kind"], "text": chip["text"]})
+	var relation := String(event.get("relation", ""))
+	if event.has("trend"):
+		relation = "%s %s" % [(event["trend"] as Array)[0], relation]
 	GameManager.remember_event({
 		"age": GameManager.session.state.player.age,
 		"text": event["text"],
 		"name": person.first_name if person != null else String(event.get("kicker", "")),
-		"relation": event.get("relation", ""),
+		"relation": relation,
 		"choice": choice,
 		"outcome": outcome,
 		"tag": tag,
@@ -1235,6 +1244,8 @@ func _on_market_pick(pick: String) -> bool:
 		"trade":
 			var done := GameManager.trade(parts[1], parts[2], parts[3].to_int())
 			_refresh()
+			if _outcome.is_empty():
+				_show_card()  # it may have been about these shares
 			_open_company(parts[2], parts[1], done)
 		_:
 			return false
@@ -1362,6 +1373,11 @@ func _card_event() -> Dictionary:
 	if waiting > 0:
 		var data := session.current_event()
 		var target := session.current_target()
+		if data.has("card"):
+			event.merge(data["card"])
+			event["text"] = data["text"]
+			event["choices"] = data["choices"]
+			return event
 		event["text"] = TextFormat.format(state, data["text"], target)
 		var choices: Array[Dictionary] = []
 		if data.has("office"):
@@ -1387,15 +1403,14 @@ func _card_event() -> Dictionary:
 	var before: Dictionary = notice["before"]
 	var after: Dictionary = notice["after"]
 	event["text"] = notice["text"]
-	event["chips"] = _changes_between(before, after)
 	event["bond_change"] = int(after["closeness"]) - int(before["closeness"])
-	if notice.has("company"):
-		event["company"] = notice["company"]
-		event["kicker"] = session.assets.companies.name_of(notice["company"])
-		event["relation"] = TextFormat.line("Went bankrupt")
-		var lost := {"kind": "negative", "text": TextFormat.line("My shares −%s")
-				% TextFormat.money(int(notice["lost"]))}
-		(event["chips"] as Array[Dictionary]).push_front(lost)
+	if notice.has("card"):
+		event.merge(notice["card"])
+		var chips: Array[Dictionary] = []
+		chips.assign((event["chips"] as Array) + _changes_between(before, after))
+		event["chips"] = chips
+	else:
+		event["chips"] = _changes_between(before, after)
 	event.merge(_about(state.find_relation(int(notice["target"]))))
 	return event
 

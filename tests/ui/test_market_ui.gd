@@ -165,6 +165,52 @@ func test_world_news_leads_to_a_company() -> void:
 	assert_not_null(_one("Company"))
 
 
+func test_doubled_shares_ask_on_the_years_card() -> void:
+	var stocks := _state.finances.stocks
+	_state.pending_events.clear()
+	GameManager.session.notices.clear()
+	stocks.add_shares("blorp", 12, stocks.price("blorp") * 12 / 2)
+	stocks._companies["blorp"]["since"] = 29
+	_state.pending_events.append({"id": "doubled", "target": 0, "company": "blorp"})
+	_main.call("_start_year")
+	_main.call("_next_step")
+	var card := _life.get_node("%EventCard") as EventCard
+	assert_eq(card.choices().size(), 3)
+	assert_string_contains(_texts(card), "since I was 29")
+	assert_string_contains(_texts(card), "My 12 shares have doubled")
+	_life.shop_picked.emit("trade:sell:blorp:2")
+	_life.modal_outside_pressed.emit()
+	assert_string_contains(_texts(card), "My 10 shares have doubled", "sold two meanwhile")
+	card.choices()[1].pressed.emit()
+	assert_eq(stocks.shares("blorp"), 5)
+	assert_string_contains(_texts(card), "Bank +")
+	assert_false(_texts(card).contains("Money +"), "the bank is told once")
+	assert_string_contains(_state.past_events[-1]["relation"], "%")
+	_state.pending_events.append({"id": "doubled", "target": 0, "company": "blorp"})
+	_main.call("_on_next_event")
+	assert_eq(card.choices().size(), 3)
+	_life.shop_picked.emit("trade:sell:blorp:5")
+	assert_false(card.needs_answer(), "nothing left to ask about")
+
+
+func test_a_milestone_about_shares_is_a_card_and_not_a_toast() -> void:
+	var stocks := _state.finances.stocks
+	_state.pending_events.clear()
+	GameManager.session.notices.clear()
+	stocks.add_shares("blorp", 12, stocks.price("blorp") * 6)
+	stocks._companies["blorp"]["since"] = 28
+	stocks._companies["blorp"]["fell"] = true
+	_main.call("_start_year")
+	GameManager._save()
+	_main.call("_next_step")
+	var texts := _texts(_life.get_node("%EventCard"))
+	assert_string_contains(texts, "Diamond Hands")
+	assert_string_contains(texts, "+2 Prestige Points")
+	assert_eq(ProfileManager.profile.rank_of("diamond_hands"), 1)
+	var toast := _life.get_node("%Toast") as Control
+	assert_false(toast.visible and _texts(toast).contains("Diamond"))
+
+
 func test_a_bankrupt_company_shows_on_the_years_card() -> void:
 	var session: LifeSession = GameManager.session
 	_state.pending_events.clear()

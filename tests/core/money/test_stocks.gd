@@ -66,7 +66,7 @@ func test_same_seed_same_prices_also_after_a_save() -> void:
 	for i in 10:
 		m.move_year(data, 0.0, 0.0, 2021 + i)
 		copy.move_year(data, 0.0, 0.0, 2021 + i)
-	assert_eq(copy.to_dict(), m.to_dict())
+	assert_true(copy.to_dict() == m.to_dict(), "to the last digit")
 
 
 func test_buy_costs_a_one_percent_fee() -> void:

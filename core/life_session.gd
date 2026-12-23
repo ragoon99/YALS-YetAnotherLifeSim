@@ -23,8 +23,8 @@ var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 ## e.g. the first day of school or a driving test), which the full pool would otherwise drown out.
 var milestone_event_chance := 0.6
 ## Events of the year just started that needed no answer, for the Life page (runtime only):
-## [{"text", "target": person id or 0, "before", "after": see snapshot(), "company"? and
-## "lost"?: one that went bankrupt, and what my shares were worth}].
+## [{"text", "target": person id or 0, "before", "after": see snapshot(), "card"?: how one about
+## a company looks (see CompanyEvents)}].
 var notices: Array[Dictionary] = []
 # The minigame being played: its option id and Minigames.setup() data (runtime only).
 var _minigame_id := ""
@@ -112,9 +112,13 @@ func age_up() -> Array[String]:
 	return texts
 
 
-## The first event waiting for a choice, or {} if none.
+## The first event waiting for a choice, or {} if none. One about a company has a "card".
 func current_event() -> Dictionary:
-	return events.get_event(state.pending_events[0]["id"]) if has_pending() else {}
+	if not has_pending():
+		return {}
+	var pending := state.pending_events[0]
+	return CompanyEvents.view(state, assets, pending) if pending.has("company") \
+			else events.get_event(pending["id"])
 
 
 ## The person the current event is about, or null.
@@ -128,9 +132,14 @@ func current_target() -> Relationship:
 func choose(choice_index: int) -> Dictionary:
 	assert(has_pending(), "no pending event")
 	var target := current_target()
-	var ev := events.get_event(state.pending_events.pop_front()["id"])
-	var result := Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
-			if ev.has("office") else events.resolve(state, ev, choice_index, target)
+	var pending: Dictionary = state.pending_events.pop_front()
+	var result := {}
+	if pending.has("company"):
+		result = CompanyEvents.resolve(state, assets, pending, choice_index)
+	else:
+		var ev := events.get_event(pending["id"])
+		result = Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
+				if ev.has("office") else events.resolve(state, ev, choice_index, target)
 	if is_over():
 		state.pending_events.clear()
 	_drop_stale_pending()
@@ -305,6 +314,24 @@ func do_money_option(option_id: String) -> String:
 	return text
 
 
+## A milestone about my shares gets a card, instead of this year's question about a company if
+## there is one: that one waits a year. prize: "+2 Prestige Points".
+func tell_milestone(earned: Dictionary, prize: String) -> void:
+	var stocks := state.finances.stocks
+	var news := CompanyEvents.milestone_card(state, earned, prize)
+	if news.is_empty() or is_over():
+		return
+	var waiting := state.pending_events.filter(
+			func(p: Dictionary) -> bool: return p.has("company"))
+	if waiting.is_empty() and stocks.card_age == state.player.age:
+		return
+	for pending: Dictionary in waiting:
+		stocks.ask_again(pending["company"])
+		state.pending_events.erase(pending)
+	stocks.card_age = state.player.age
+	_tell(news)
+
+
 func net_worth() -> int:
 	return Estate.net_worth(state, assets)
 
@@ -329,6 +356,11 @@ func _advance() -> Array[String]:
 	Stocks.invest_yearly(state, assets)
 	for bust in _asset_system.busts:
 		auto_texts.append(_tell_bust(bust))
+	var company := CompanyEvents.pick(state, assets)
+	if company.has("card"):
+		auto_texts.append(_tell(company))
+	elif not company.is_empty():
+		state.pending_events.append(company)
 	var count := maxi(state.rng.weighted_index(events_per_year_weights), 0)
 	var picks: Array[Dictionary] = []
 	var pool := events.eligible(state)
@@ -361,18 +393,33 @@ func _advance() -> Array[String]:
 
 # My shares of a company became worthless: a notice for the Life page.
 func _tell_bust(bust: Dictionary) -> String:
-	var before := snapshot(null)
 	var story := TextFormat.line(String(assets.companies.get_def(bust["id"])["bust"]))
 	var mine := TextFormat.line("My only share is now a nice piece of paper.") \
 			if int(bust["shares"]) == 1 \
 			else TextFormat.line("My %s are now a nice piece of paper.") \
 			% Stocks.shares_text(bust["shares"])
-	var text := "%s %s" % [story, mine]
-	state.player.add_stat("happiness", Stocks.BUST_HAPPINESS)
-	state.log_entry(text)
-	notices.append({"text": text, "target": 0, "before": before, "after": snapshot(null),
-			"company": bust["id"], "lost": bust["lost"]})
-	return text
+	state.finances.stocks.card_age = state.player.age
+	return _tell({"text": "%s %s" % [story, mine], "happiness": Stocks.BUST_HAPPINESS, "card": {
+		"company": bust["id"],
+		"mood": "bust",
+		"kicker": assets.companies.name_of(bust["id"]),
+		"relation": TextFormat.line("Went bankrupt"),
+		"chips": [{"kind": "negative", "text": TextFormat.line("My shares −%s")
+				% TextFormat.money(int(bust["lost"]))}],
+	}})
+
+
+# Something about a company that needs no answer (see CompanyEvents.pick). A milestone is in the
+# log already.
+func _tell(news: Dictionary) -> String:
+	var before := snapshot(null)
+	state.player.add_stat("happiness", int(news["happiness"]))
+	var card: Dictionary = news["card"]
+	if not card.has("milestone"):
+		state.log_entry(card.get("logged", news["text"]))
+	notices.append({"text": news["text"], "target": 0, "before": before, "after": snapshot(null),
+			"card": card})
+	return news["text"]
 
 
 # A new job's people arrive and an old one's leave. People met since the last call (a date, a
@@ -393,10 +440,12 @@ func _drop_stale_pending() -> void:
 	state.pending_events.assign(state.pending_events.filter(func(p: Dictionary) -> bool:
 		if not _pending_is_valid(p):
 			return false
-		return Conditions.evaluate(events.get_event(p["id"]).get("when", ""), state)))
+		return p.has("company") or Conditions.evaluate(events.get_event(p["id"]).get("when", ""), state)))
 
 
 func _pending_is_valid(p: Dictionary) -> bool:
+	if p.has("company"):
+		return Stocks.can_trade(state) and CompanyEvents.is_valid(state, p)
 	var ev := events.get_event(p["id"])
 	if ev.is_empty() or EventEngine.is_prison_event(ev) != state.legal.in_prison():
 		return false

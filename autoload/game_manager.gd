@@ -304,5 +304,7 @@ func _check_milestones() -> void:
 		moment = "death"
 		_final_check_done = true
 	var earned := ProfileManager.check_milestones(session.state, moment)
+	for m in earned:
+		session.tell_milestone(m, ProfileManager.prize_text(int(m["reward"])))
 	if not earned.is_empty():
 		milestones_earned.emit(earned)

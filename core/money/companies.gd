@@ -6,6 +6,7 @@ extends RefCounted
 ## Company: {"id", "name", "kind", "region"? (a local company), "price" (when it starts),
 ## "growth" and "stdev" (yearly, 0.05 = 5%), "sway" (how hard the economy and the whole market
 ## move it: 1 = like the fund), "dividend" (share of the price paid out a year),
+## "half" (what it says when it lost half) and "bust" (when it's gone),
 ## "good" / "bad": [{"text", "min_year"?}]}.
 
 const FUND := "index_fund"
@@ -104,8 +105,9 @@ static func validate(data: Dictionary) -> Array[String]:
 		if id == FUND:
 			continue
 		with_company[String(def.get("region", ""))] = true
-		if String(def.get("bust", "")).is_empty():
-			errors.append("%s: missing bust" % id)
+		for key: String in ["half", "bust"]:
+			if String(def.get(key, "")).is_empty():
+				errors.append("%s: missing %s" % [id, key])
 		for mood: String in ["good", "bad"]:
 			var stories: Array = def.get(mood, [])
 			# Two, one of them for any year, so the same story never comes twice in a row.
