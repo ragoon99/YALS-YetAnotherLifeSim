@@ -76,14 +76,14 @@ func test_the_owners_vote_comes_up_in_the_last_part() -> void:
 	market._companies["blorp"]["high"] = 1000.0
 	var found := CompanyEvents.pick(state, assets)
 	assert_eq(found, {"id": "vote", "target": 0, "company": "blorp"})
-	assert_true(CompanyEvents.is_valid(state, found))
+	assert_true(CompanyEvents.is_valid(state, assets, found))
 	var view := CompanyEvents.view(state, assets, found)
 	assert_eq(view["text"], "She wants the red button on every phone. My 12 shares get a vote.")
 	assert_eq(view["card"]["relation"], "The Button, part 4")
 	assert_eq(view["choices"][0]["hint"]["mood"], "risky")
 	CompanyEvents.resolve(state, assets, found, 1)
 	assert_eq(market.boss("blorp")["vote"], "against")
-	assert_false(CompanyEvents.is_valid(state, found))
+	assert_false(CompanyEvents.is_valid(state, assets, found))
 
 
 func test_a_vote_for_it_moves_the_price_more_than_one_against() -> void:

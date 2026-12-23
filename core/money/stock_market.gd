@@ -27,6 +27,8 @@ const ENDINGS := {
 	"for": {true: [0.4, 0.8], false: [-0.55, -0.3]},
 	"against": {true: [0.1, 0.25], false: [-0.2, -0.08]},
 }
+## How much a tip with something to it, or without, moves the price in its year.
+const TIP_MOVES := {true: 0.15, false: -0.1}
 const NAMED := -1  # the story of a company's first boss, its own
 
 var region: String = ""  # whose local companies I can buy
@@ -37,14 +39,17 @@ var seen_age: int = -1  # my age when the year's new line was last drawn on the 
 var shock: float = 0.0  # a crash or rush in the world news, felt when prices next move
 var card_age: int = -1  # my age at the last card about a company (see CompanyEvents)
 var _rng := LifeRng.new()
-var _tales: LifeRng  # luck of the stories, apart from the prices'
+## What a coworker or friend told me to buy (see StockTips), {} for nothing, and when.
+var tip: Dictionary = {}
+var tip_age: int = -100
+var _tales: LifeRng  # luck of the stories, tips and jobs, apart from the prices'
 ## Id -> {"price": float, "past": closing prices, oldest first, this year's last,
 ## "shares": int, "cost": what those cost, "back": year it returns (0 = trading),
 ## "high": highest closing price ever. About the shares I hold: "since": my age when I bought the
 ## first (-1 = not known), "top": what I paid at the highest price ever (0 = I didn't), "fell":
 ## they lost half since I bought them, "asked_up" and "asked_down": how many times they had
 ## doubled or halved when I was last asked about it. "sold": my last sale (see last_sale()).
-## "boss": see boss()}.
+## "boss": see boss(). "recalled": my age when it last called my car back (-100 = never)}.
 var _companies: Dictionary = {}
 
 
@@ -259,6 +264,23 @@ func bought_at_the_top(id: String) -> bool:
 	return shares(id) > 0 and float(_companies[id]["top"]) >= 2.0 * float(_companies[id]["price"])
 
 
+## Luck for what companies do in my life; the life's own stays as it is.
+func chance(p: float) -> bool:
+	return _tales != null and _tales.chance(p)
+
+
+func choose(items: Array) -> Variant:
+	return _tales.pick(items)
+
+
+func can_recall(id: String, age: int, years: int) -> bool:
+	return age - int((_companies[id] as Dictionary).get("recalled", -100)) >= years
+
+
+func note_recall(id: String, age: int) -> void:
+	_companies[id]["recalled"] = age
+
+
 ## Who runs a company, {} while nobody does: {"story": NAMED or one of Companies.next_stories,
 ## "since": year, "told": [{"year", "percent"}] for every part told so far, "vote": "for",
 ## "against" or "" (nobody has voted), "good": how it ended, and for a boss who came later
@@ -382,6 +404,8 @@ func to_dict() -> Dictionary:
 		"shock": shock,
 		"card_age": card_age,
 		"rng": _rng.to_dict(),
+		"tip": tip.duplicate(),
+		"tip_age": tip_age,
 		"tales": _tales.to_dict() if _tales != null else {},
 		"companies": _companies.duplicate(true),
 	}
@@ -404,6 +428,8 @@ static func from_dict(d: Dictionary) -> StockMarket:
 	var tales: Dictionary = d.get("tales", {})
 	if not tales.is_empty():
 		m._tales = LifeRng.from_dict(tales)
+	m.tip_age = int(d.get("tip_age", -100))
+	m.tip = _tip_from(d.get("tip", {}))
 	var saved: Dictionary = d.get("companies", {})
 	for id: String in saved:
 		var c: Dictionary = saved[id]
@@ -422,9 +448,22 @@ static func from_dict(d: Dictionary) -> StockMarket:
 			"asked_up": int(c.get("asked_up", 0)),
 			"asked_down": int(c.get("asked_down", 0)),
 		}
+		if c.has("recalled"):
+			m._companies[id]["recalled"] = int(c["recalled"])
 		if c.has("boss"):
 			m._companies[id]["boss"] = _boss_from(c["boss"])
 	return m
+
+
+static func _tip_from(d: Dictionary) -> Dictionary:
+	if d.is_empty():
+		return {}
+	var out := {"company": String(d["company"]), "solid": bool(d["solid"]),
+			"asked": String(d["asked"]), "price": float(d["price"])}
+	for key: String in ["who", "source", "age", "shares", "percent", "change"]:
+		if d.has(key):
+			out[key] = int(d[key])
+	return out
 
 
 static func _boss_from(d: Dictionary) -> Dictionary:
@@ -525,6 +564,9 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 			c["shares"] = shares(id) * 2
 			for key: String in ["high", "top"]:
 				c[key] = snappedf(float(c[key]) / 2.0, 0.001)
+			if tip.get("company", "") == id:
+				tip["shares"] = int(tip["shares"]) * 2
+				tip["price"] = float(tip["price"]) / 2.0
 			var sale: Dictionary = c["sold"]
 			if not sale.is_empty():
 				sale["shares"] = int(sale["shares"]) * 2
@@ -542,6 +584,8 @@ func _move_price(def: Dictionary, shift: float, mood: float, bonus: float,
 	if not told.is_empty():
 		var size := STORY_MOVE if _rng.chance(STORY_TRUE) else STORY_WRONG
 		move += size if bool(told["good"]) else -size
+	if tip.get("company", "") == def["id"] and not tip.has("percent"):
+		move += float(TIP_MOVES[tip["solid"]])
 	if (boss(def["id"]).get("told", []) as Array).size() == PARTS:
 		move = _ending(def["id"])
 	# Rounded a little, so a saved price loads back exactly.

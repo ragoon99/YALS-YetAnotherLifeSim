@@ -152,6 +152,7 @@ func hire(state: GameState, career: Dictionary) -> Job:
 	job.career_id = career["id"]
 	job.salary = local_salary(state, career, 1, player_fit(state, career))
 	job.started_age = state.player.age
+	job.employer = Employer.pick(state, job.career_id, Employer.HIRED_CHANCE)
 	state.jobs_held += 1
 	return job
 

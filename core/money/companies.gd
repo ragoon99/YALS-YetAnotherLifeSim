@@ -8,7 +8,8 @@ extends RefCounted
 ## move it: 1 = like the fund), "dividend" (share of the price paid out a year),
 ## "half" (what it says when it lost half) and "bust" (when it's gone),
 ## "good" / "bad": [{"text", "min_year"?}], "boss": {"name", "pronoun": "her", "his" or "their",
-## and their story (see STORY_KEYS)}}.
+## and their story (see STORY_KEYS)}, "jobs": careers there, "recalls"? (of a car maker): [{"text",
+## "keep" (driving it), "risk"}]}.
 ## Story: {"title", "says" (the boss, about it), "parts": [three], "ask" (the fourth, which the
 ## owners vote on), "for", "against" (the answers), "good", "bad" (the endings)}. The ones of
 ## later bosses (next_stories) name them as {boss} and {company}.
@@ -23,6 +24,9 @@ var fund: Dictionary = {}
 var list: Array[Dictionary] = []
 var regions: Array[Dictionary] = []
 var next_stories: Array[Dictionary] = []
+## What people say about a company they'd buy: {"says", "because" (of what I bought it), "right",
+## "wrong" (how it turned out)}.
+var tips: Array[Dictionary] = []
 
 
 func load_file(path: String) -> void:
@@ -34,6 +38,7 @@ func set_data(data: Dictionary) -> void:
 	list.assign(data.get("companies", []))
 	regions.assign(data.get("regions", []))
 	next_stories.assign(data.get("next_stories", []))
+	tips.assign(data.get("tips", []))
 
 
 func is_ready() -> bool:
@@ -114,6 +119,13 @@ static func validate(data: Dictionary) -> Array[String]:
 		if id == FUND:
 			continue
 		with_company[String(def.get("region", ""))] = true
+		if (def.get("jobs", []) as Array).is_empty():
+			errors.append("%s: needs jobs" % id)
+		var recalls: Array = def.get("recalls", [])
+		for recall: Dictionary in recalls:
+			for key: String in ["text", "keep", "risk"]:
+				if String(recall.get(key, "")).is_empty():
+					errors.append("%s: a recall needs %s" % [id, key])
 		var boss: Dictionary = def.get("boss", {})
 		errors.append_array(_validate_story(id, boss))
 		if String(boss.get("name", "")).is_empty() \
@@ -133,6 +145,13 @@ static func validate(data: Dictionary) -> Array[String]:
 		errors.append("next_stories: needs %d" % NEXT_STORIES)
 	for story: Dictionary in later:
 		errors.append_array(_validate_story("next_stories", story))
+	var said: Array = data.get("tips", [])
+	if said.is_empty():
+		errors.append("tips: needs some")
+	for tip: Dictionary in said:
+		for key: String in ["says", "because", "right", "wrong"]:
+			if String(tip.get(key, "")).is_empty():
+				errors.append("tips: one needs %s" % key)
 	if not seen.has(FUND):
 		errors.append("fund: its id must be %s" % FUND)
 	for region in region_ids:

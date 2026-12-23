@@ -271,6 +271,8 @@ func _fill(event: Dictionary) -> void:
 	_picture.visible = not company.is_empty()
 	if event.has("boss"):
 		_picture.add_child(BossSheet.face(event["boss"], COMPANY_ICON, BOSS_BADGE, event["mood"]))
+	elif person != null and not company.is_empty():
+		_picture.add_child(Portrait.rect(person, COMPANY_ICON))
 	elif not company.is_empty():
 		_picture.add_child(Icons.company(company, event["mood"], COMPANY_ICON))
 	if event.has("trend"):

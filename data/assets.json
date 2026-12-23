@@ -10,10 +10,10 @@
 		{"id": "sky_penthouse", "name": "Sky penthouse", "tier": 4, "price": 4500000, "rent": 200000, "upkeep": 60000, "happiness": 6}
 	],
 	"cars": [
-		{"id": "rusty_hatchback", "name": "Rusty hatchback", "tier": 1, "price": 3500, "new": false, "happiness": 1},
-		{"id": "sensible_compact", "name": "Sensible compact", "tier": 1, "price": 18000, "new": true, "happiness": 3},
-		{"id": "preloved_sedan", "name": "Previously loved sedan", "tier": 2, "price": 12000, "new": false, "happiness": 2},
-		{"id": "family_suv", "name": "Family SUV", "tier": 2, "price": 38000, "new": true, "happiness": 4},
+		{"id": "rusty_hatchback", "maker": "putter", "name": "Rusty hatchback", "tier": 1, "price": 3500, "new": false, "happiness": 1},
+		{"id": "sensible_compact", "maker": "putter", "name": "Sensible compact", "tier": 1, "price": 18000, "new": true, "happiness": 3},
+		{"id": "preloved_sedan", "maker": "putter", "name": "Previously loved sedan", "tier": 2, "price": 12000, "new": false, "happiness": 2},
+		{"id": "family_suv", "maker": "putter", "name": "Family SUV", "tier": 2, "price": 38000, "new": true, "happiness": 4},
 		{"id": "used_executive_sedan", "name": "Used executive sedan", "tier": 3, "price": 30000, "new": false, "happiness": 4},
 		{"id": "smug_electric", "name": "Smug electric sedan", "tier": 3, "price": 60000, "new": true, "happiness": 6, "from_year": 2012},
 		{"id": "midlife_roadster", "name": "Used midlife-crisis roadster", "tier": 4, "price": 90000, "new": false, "happiness": 7},

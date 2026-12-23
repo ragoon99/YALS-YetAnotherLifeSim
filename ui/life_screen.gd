@@ -183,6 +183,7 @@ func _ready() -> void:
 	_work.work_action_selected.connect(work_action_selected.emit)
 	_work.work_style_selected.connect(work_style_selected.emit)
 	_work.person_selected.connect(person_selected.emit)
+	_work.company_selected.connect(func(id: String) -> void: shop_picked.emit("company:" + id))
 	_money.money_action_selected.connect(money_action_selected.emit)
 	_money.share_picked.connect(shop_picked.emit)
 	_money.shares_seen.connect(shares_seen.emit)

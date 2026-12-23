@@ -50,6 +50,9 @@ var life_seeded: bool = false
 var mood: String = ""
 var mood_fresh: bool = false
 var marks: Array[String] = []
+## How their tips about shares turned out (see StockTips).
+var tips_right: int = 0
+var tips_wrong: int = 0
 
 
 static func create(p: LifeCharacter, relation_kind: String, start_closeness: int,
@@ -123,6 +126,8 @@ func to_dict() -> Dictionary:
 		"mood": mood,
 		"mood_fresh": mood_fresh,
 		"marks": marks.duplicate(),
+		"tips_right": tips_right,
+		"tips_wrong": tips_wrong,
 	}
 
 
@@ -166,6 +171,8 @@ static func from_dict(d: Dictionary) -> Relationship:
 	var saved_marks: Array = d.get("marks", [])
 	for m: Variant in saved_marks:
 		r.marks.append(String(m))
+	r.tips_right = int(d.get("tips_right", 0))
+	r.tips_wrong = int(d.get("tips_wrong", 0))
 	return r
 
 

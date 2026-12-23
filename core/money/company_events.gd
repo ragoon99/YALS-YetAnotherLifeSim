@@ -1,13 +1,15 @@
 class_name CompanyEvents
 extends RefCounted
-## Cards on the Life page about companies whose shares I have or had: the owners' vote in a
-## boss's story (see CompanyStories), hold or sell when shares double or lose half, what if I had kept them, and the milestones about them. At most one a
-## year. Nothing here draws from the life's own luck.
+## Cards on the Life page about companies: the owners' vote in a boss's story (CompanyStories),
+## hold or sell when my shares double or lose half, what if I had kept them, the milestones about
+## shares, tips from people (StockTips) and my car's maker (CarRecall). At most one a year.
+## Picking one doesn't draw from the life's own luck.
 ##
 ## A card's look: {"company", "mood" (its face), "kicker" (title), "relation" (small, beside it),
 ## "trend"?: [text, 1 or -1] before that, "line"?: prices for a tiny line, "chart"?: see
-## HoldingChart, "boss"?: their face instead (see CompanyStories.view), "chips"?: before what changed, "button"?, "stamp"?: a milestone,
-## "logged"?: how the log says it, "milestone"?: its id}.
+## HoldingChart, "boss"? (see CompanyStories.view) or "person"? (with "closeness"): their face
+## instead, "chips"?: before what changed, "button"?, "stamp"?: a milestone, "logged"?: how the log says it,
+## "milestone"?: its id}.
 
 const VOTE := "vote"
 const DOUBLED := "doubled"
@@ -23,13 +25,20 @@ const WHAT_IF_HAPPINESS := 2
 ## "company"), or something to tell: {"text", "happiness", "card"}.
 static func pick(state: GameState, assets: Assets) -> Dictionary:
 	var stocks := state.finances.stocks
+	StockTips.settle(state)
 	if stocks.card_age == state.player.age or not Stocks.can_trade(state):
 		return {}
 	var found := _vote(stocks)
 	if found.is_empty():
+		found = StockTips.result(state, assets)
+	if found.is_empty():
+		found = CarRecall.pick(state, assets)
+	if found.is_empty():
 		found = _hold_or_sell(stocks)
 	if found.is_empty():
 		found = _what_if(state, assets)
+	if found.is_empty():
+		found = StockTips.offer(state, assets)
 	if not found.is_empty():
 		stocks.card_age = state.player.age
 	return found
@@ -40,8 +49,13 @@ static func pick(state: GameState, assets: Assets) -> Dictionary:
 static func view(state: GameState, assets: Assets, pending: Dictionary) -> Dictionary:
 	var stocks := state.finances.stocks
 	var id := String(pending["company"])
-	if pending["id"] == VOTE:
-		return CompanyStories.vote_view(state, assets, id)
+	match pending["id"]:
+		VOTE:
+			return CompanyStories.vote_view(state, assets, id)
+		CarRecall.ID:
+			return CarRecall.view(state, assets, id)
+		StockTips.ID:
+			return StockTips.view(state, assets, id)
 	var count := stocks.shares(id)
 	var up: bool = pending["id"] == DOUBLED
 	var since := stocks.held_since(id)
@@ -63,20 +77,32 @@ static func view(state: GameState, assets: Assets, pending: Dictionary) -> Dicti
 
 
 ## False once the question makes no sense any more (I sold them on the market, say).
-static func is_valid(state: GameState, pending: Dictionary) -> bool:
-	if pending["id"] == VOTE:
-		return state.finances.stocks.can_vote(String(pending["company"]))
-	var level := state.finances.stocks.level(String(pending["company"]))
+static func is_valid(state: GameState, assets: Assets, pending: Dictionary) -> bool:
+	var id := String(pending["company"])
+	match pending["id"]:
+		VOTE:
+			return state.finances.stocks.can_vote(id)
+		CarRecall.ID:
+			return CarRecall.is_valid(state, assets, id)
+		StockTips.ID:
+			return StockTips.is_valid(state, assets, id)
+	var level := state.finances.stocks.level(id)
 	return level > 0 if pending["id"] == DOUBLED else level < 0
 
 
-## Does what I chose. Returns EventEngine.resolve's result plus "chips" for the card.
+## Does what I chose. Returns EventEngine.resolve's result, plus "card_chips" and "again" (it
+## asks once more).
 static func resolve(state: GameState, assets: Assets, pending: Dictionary,
 		choice_index: int) -> Dictionary:
 	var stocks := state.finances.stocks
 	var id := String(pending["company"])
-	if pending["id"] == VOTE:
-		return CompanyStories.vote(state, id, choice_index)
+	match pending["id"]:
+		VOTE:
+			return CompanyStories.vote(state, id, choice_index)
+		CarRecall.ID:
+			return CarRecall.resolve(state, assets, id, choice_index)
+		StockTips.ID:
+			return StockTips.resolve(state, assets, id, choice_index)
 	var up: bool = pending["id"] == DOUBLED
 	var choice := _choices(state, assets, id, up)[choice_index]
 	var count := int(choice["count"])

@@ -13,6 +13,7 @@
 	"fund": {"id": "index_fund", "name": "Index fund", "kind": "A bit of everything", "price": 60, "growth": 0.025, "stdev": 0.1, "sway": 1.0, "dividend": 0.02},
 	"companies": [
 		{"id": "blorp", "name": "Blorp", "kind": "Tech", "price": 30, "growth": 0.075, "stdev": 0.26, "sway": 1.6, "dividend": 0,
+			"jobs": ["software_engineer", "graphic_designer", "accountant", "management_consultant", "lawyer"],
 			"boss": {"name": "Juno Blink", "pronoun": "her", "title": "The Button",
 				"says": "I can't say what the button does. Mostly because I don't know.",
 				"parts": [
@@ -35,6 +36,7 @@
 				{"text": "Blorp's founder quits to become a pond. The board wishes the pond well."},
 				{"text": "Blorp recalls its toaster. It had opinions."}]},
 		{"id": "beige", "name": "Beige Foods", "kind": "Food", "price": 20, "growth": 0.015, "stdev": 0.12, "sway": 0.3, "dividend": 0.04,
+			"jobs": ["fry_cook", "chef", "warehouse_worker", "accountant"],
 			"boss": {"name": "Norman Plain", "pronoun": "his", "title": "The Pinch of Paprika",
 				"says": "I tasted it once. I'm not ready to talk about it.",
 				"parts": [
@@ -55,6 +57,7 @@
 				{"text": "Beige Foods paints a factory yellow. Loyal customers are worried."},
 				{"text": "A study finds Beige Foods soup is mostly bowl."}]},
 		{"id": "drip", "name": "Drip & Sons", "kind": "Energy", "price": 40, "growth": 0.015, "stdev": 0.2, "sway": 0.9, "dividend": 0.05,
+			"jobs": ["electrician", "construction_worker", "delivery_driver", "accountant"],
 			"boss": {"name": "Old Mr. Drip", "pronoun": "his", "title": "The Sons",
 				"says": "My sons have a gift. I'd like them to return it.",
 				"parts": [
@@ -75,6 +78,7 @@
 				{"text": "Drip & Sons loses a ship. It was last seen being very large."},
 				{"text": "The sons of Drip & Sons would like to be dancers."}]},
 		{"id": "pill", "name": "Dr. Pill", "kind": "Health", "price": 28, "growth": 0.04, "stdev": 0.18, "sway": 0.4, "dividend": 0.02,
+			"jobs": ["nurse", "doctor", "warehouse_worker"],
 			"boss": {"name": "Mona Pill", "pronoun": "her", "title": "Not a Doctor",
 				"says": "Trust me, I'm almost a doctor.",
 				"parts": [
@@ -95,6 +99,7 @@
 				{"text": "Dr. Pill isn't a doctor. The company says the clue was in the full stop."},
 				{"text": "The side effects list of Dr. Pill's new syrup comes in two volumes."}]},
 		{"id": "bagsy", "name": "Bagsy", "kind": "Shops", "price": 18, "growth": 0.075, "stdev": 0.28, "sway": 1.5, "dividend": 0,
+			"jobs": ["retail_associate", "graphic_designer", "warehouse_worker"],
 			"boss": {"name": "Coco Larue", "pronoun": "her", "title": "The Note in the Bag",
 				"says": "I never write notes. I have people for that. None of them did it.",
 				"parts": [
@@ -115,6 +120,7 @@
 				{"text": "Bagsy's big sale sells everything but bags. Even the shelves are gone."},
 				{"text": "Bagsy's new bag has no bottom. The company calls it a tunnel."}]},
 		{"id": "putter", "name": "Putter Motors", "kind": "Cars", "price": 50, "growth": 0.045, "stdev": 0.22, "sway": 1.4, "dividend": 0.02,
+			"jobs": ["electrician", "warehouse_worker", "software_engineer", "accountant"],
 			"boss": {"name": "Hank Putter", "pronoun": "his", "title": "The Car That Goes Home",
 				"says": "The car drives fine. It just has a favourite address.",
 				"parts": [
@@ -124,6 +130,10 @@
 				"ask": "He wants to sell the car just as it is.", "for": "Vote for the car", "against": "Vote for a map",
 				"good": "It turns out everybody wants to be driven to somebody with soup.",
 				"bad": "Hank's mother moves house. Nobody tells the cars."},
+			"recalls": [
+				{"text": "They recall every left wheel. That explains the circles.", "keep": "Keep driving in circles", "risk": "Risky, but I know the area now"},
+				{"text": "They recall the reverse gear. It was only ever a suggestion.", "keep": "Never go back", "risk": "Risky, but good advice in general"},
+				{"text": "They recall the brake pedal. It was drawn on.", "keep": "Drive uphill only", "risk": "Risky, but the views are lovely"}],
 			"half": "Putter Motors says it's just warming up.",
 			"bust": "Putter Motors has broken down for good. The tow truck was another brand.",
 			"good": [
@@ -135,6 +145,7 @@
 				{"text": "Putter Motors' new horn sounds sorry. Traffic has never been so polite or so slow."},
 				{"text": "Putter Motors forgets brakes are standard. A memo has gone out, quickly."}]},
 		{"id": "gnome", "name": "Gnome & Co", "kind": "Shops", "region": "western_europe", "price": 24, "growth": 0.04, "stdev": 0.2, "sway": 0.8, "dividend": 0.03,
+			"jobs": ["retail_associate", "warehouse_worker", "graphic_designer"],
 			"boss": {"name": "Greta Lund", "pronoun": "her", "title": "The Missing Gnome",
 				"says": "We don't say stolen. We say travelling.",
 				"parts": [
@@ -153,6 +164,7 @@
 				{"text": "Gnome & Co's gnomes were seen facing the wrong way. Nobody turned them."},
 				{"text": "Gnome & Co loses a truck of fishing rods. The gnomes just stand there."}]},
 		{"id": "pelmeni", "name": "Pelmeni Bros", "kind": "Food", "region": "eastern_europe", "price": 9, "growth": 0.035, "stdev": 0.17, "sway": 0.4, "dividend": 0.03,
+			"jobs": ["fry_cook", "chef", "delivery_driver"],
 			"boss": {"name": "Fedya and Kolya", "pronoun": "their", "title": "The Silence",
 				"says": "'Tell Kolya I'm fine.' 'Tell Fedya I'm finer.'",
 				"parts": [
@@ -171,6 +183,7 @@
 				{"text": "Pelmeni Bros stop speaking to each other. Orders are now passed on by a cousin."},
 				{"text": "Pelmeni Bros run out of sour cream. The nation is told to stay indoors."}]},
 		{"id": "moose", "name": "Moose Coffee", "kind": "Food", "region": "north_america", "price": 26, "growth": 0.045, "stdev": 0.2, "sway": 0.9, "dividend": 0.02,
+			"jobs": ["fry_cook", "retail_associate", "delivery_driver"],
 			"boss": {"name": "Walt Birch", "pronoun": "his", "title": "The Fifth Size",
 				"says": "Small, medium, large, moose. We don't discuss the fifth.",
 				"parts": [
@@ -189,6 +202,7 @@
 				{"text": "Moose Coffee misspells its own name on every cup. Mooch Coffee apologises."},
 				{"text": "A real moose walks into a Moose Coffee. It asks for its share."}]},
 		{"id": "cactus", "name": "Cactus Mobile", "kind": "Tech", "region": "latin_america", "price": 14, "growth": 0.055, "stdev": 0.24, "sway": 1.2, "dividend": 0.01,
+			"jobs": ["software_engineer", "electrician", "retail_associate"],
 			"boss": {"name": "Lucía Prado", "pronoun": "her", "title": "The Wrong Number",
 				"says": "He asks for Ernesto every day. I don't have the heart any more.",
 				"parts": [
@@ -207,6 +221,7 @@
 				{"text": "Cactus Mobile's new phone is uncomfortable to hold. Engineers blame the spikes.", "min_year": 1995},
 				{"text": "Cactus Mobile's help line answers after three seasons."}]},
 		{"id": "carpet", "name": "Carpet Air", "kind": "Travel", "region": "middle_east", "price": 22, "growth": 0.045, "stdev": 0.24, "sway": 1.4, "dividend": 0.02,
+			"jobs": ["delivery_driver", "accountant", "management_consultant"],
 			"boss": {"name": "Samir Nader", "pronoun": "his", "title": "The Last Suitcase",
 				"says": "It isn't lost. We know exactly where it is. It's going round.",
 				"parts": [
@@ -225,6 +240,7 @@
 				{"text": "Carpet Air grounds its fleet after someone vacuums it."},
 				{"text": "Carpet Air passengers arrive with their luggage somewhere under them."}]},
 		{"id": "baobab", "name": "Baobab Power", "kind": "Energy", "region": "africa", "price": 12, "growth": 0.045, "stdev": 0.2, "sway": 0.8, "dividend": 0.02,
+			"jobs": ["electrician", "construction_worker", "accountant"],
 			"boss": {"name": "Amina Okoro", "pronoun": "her", "title": "The Light in the Tower",
 				"says": "It has no wire, no bulb and no bill. I only worry about two of those.",
 				"parts": [
@@ -243,6 +259,7 @@
 				{"text": "Baobab Power's biggest plant turns out to be an actual plant."},
 				{"text": "An elephant leans on Baobab Power. The outage lasts until it's done."}]},
 		{"id": "chai", "name": "Chai Now", "kind": "Food", "region": "south_asia", "price": 8, "growth": 0.05, "stdev": 0.19, "sway": 0.6, "dividend": 0.02,
+			"jobs": ["chef", "fry_cook", "delivery_driver"],
 			"boss": {"name": "Ravi Menon", "pronoun": "his", "title": "The Ninth Minute",
 				"says": "Eight minutes is tea. Ten minutes is tea. I won't discuss nine.",
 				"parts": [
@@ -261,6 +278,7 @@
 				{"text": "Chai Now tries selling coffee. The apology was printed on the front page."},
 				{"text": "Chai Now's cups are now smaller. So is the queue."}]},
 		{"id": "noodle", "name": "Noodle Cloud", "kind": "Tech", "region": "east_asia", "price": 20, "growth": 0.055, "stdev": 0.25, "sway": 1.3, "dividend": 0.01,
+			"jobs": ["software_engineer", "graphic_designer", "chef"],
 			"boss": {"name": "Hana Mori", "pronoun": "her", "title": "The Other End",
 				"says": "Every noodle has two ends. We've only ever found one.",
 				"parts": [
@@ -279,6 +297,7 @@
 				{"text": "Noodle Cloud gets tangled. Engineers were sent in with forks."},
 				{"text": "Noodle Cloud spills. Several databases now smell of ginger.", "min_year": 1990}]},
 		{"id": "sheep", "name": "Sheep & Sheep", "kind": "Shops", "region": "oceania", "price": 16, "growth": 0.035, "stdev": 0.18, "sway": 0.6, "dividend": 0.03,
+			"jobs": ["retail_associate", "graphic_designer", "warehouse_worker"],
 			"boss": {"name": "Bruce Tully", "pronoun": "his", "title": "Sheep Number 41",
 				"says": "I counted forty. Then one of them counted me.",
 				"parts": [
@@ -297,6 +316,15 @@
 				{"text": "Sheep & Sheep's wool shrinks in the rain. So do the sheep, briefly."},
 				{"text": "Sheep & Sheep follows a competitor off a cliff, in business terms."}]}
 	],
+	"tips": [
+		{"says": "My dentist's neighbour says it'll be huge.", "because": "a dentist's neighbour", "right": "The dentist's neighbour has bought a second dentist.", "wrong": "The dentist's neighbour can't be reached."},
+		{"says": "My cousin's dog barks whenever it goes up.", "because": "a cousin's dog", "right": "The dog has been promoted.", "wrong": "It turns out the dog just barks."},
+		{"says": "I saw it in a dream. The dream had a logo.", "because": "a dream with a logo", "right": "The dream would like a share.", "wrong": "The dream may have been about soup."},
+		{"says": "My barber says the big money is already in.", "because": "a barber", "right": "The barber now cuts hair for fun.", "wrong": "The barber has gone back to talking about football."},
+		{"says": "Their car park is always full. I counted twice.", "because": "a full car park", "right": "The car park now has its own car park.", "wrong": "They were all there to complain."},
+		{"says": "My horoscope was very clear about it.", "because": "a horoscope", "right": "The stars would like to be thanked.", "wrong": "The stars say they were misquoted."},
+		{"says": "Somebody's gran bought some, and she's never wrong about rain.", "because": "somebody's gran", "right": "Gran says it will also rain.", "wrong": "Gran says she was talking about the rain."},
+		{"says": "I have a feeling. It's in my knee.", "because": "a knee", "right": "The knee is now taking questions.", "wrong": "It was just a knee."}],
 	"next_stories": [
 		{"title": "The Office Plant",
 			"says": "It was here when I arrived. I water it, and it approves things.",

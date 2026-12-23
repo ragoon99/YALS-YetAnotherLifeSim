@@ -189,6 +189,28 @@ func _check_market(size_name: String, life: LifeScreen, state: GameState) -> voi
 	event.merge({"text": vote["text"], "choices": vote["choices"], "position": 1, "total": 3})
 	life.show_card("event", {"event": event})
 	await _check(size_name, "Owners' vote")
+	var friend := LifeCharacter.new()
+	friend.first_name = "Konstantin"
+	friend.age = 40
+	for tip: Dictionary in [{"text": "“Buy Pelmeni Bros. My dentist's neighbour says it'll be huge.”",
+			"relation": "Coworker · tips: 12 right, 23 wrong", "choices": [
+				{"label": "Buy 20 shares", "hint": {"text": "$1,234 each, $24,927 from the bank",
+						"mood": "plain"}},
+				{"label": "Ask how he knows", "hint": {"text": "Logic check · could go either way",
+						"mood": "risky"}},
+				{"label": "Say I'll think about it", "hint": {"text": "I won't", "mood": "plain"}}]}]:
+		tip.merge({"person": friend, "closeness": 60, "company": "pelmeni", "mood": "flat",
+				"position": 1, "total": 2})
+		life.show_card("event", {"event": tip})
+		await _check(size_name, "Stock tip")
+	if state.job != null:
+		var employer := state.job.employer
+		state.job.employer = "beige"
+		_main.call("_refresh")
+		life.show_tab(2, false)
+		await _check(size_name, "Work at a company on the market")
+		life.show_tab(0, false)
+		state.job.employer = employer
 	_main.call("_next_step")
 
 

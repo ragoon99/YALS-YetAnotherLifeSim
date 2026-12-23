@@ -49,6 +49,7 @@ static func raise_chance(state: GameState, share: float) -> float:
 	var chance := RAISE_BASE + (job.performance - 50) / 125.0
 	if boss != null:
 		chance += (boss.closeness - 50) / 200.0 + _mood_bonus(state, boss)
+	chance += Employer.raise_bonus(state)
 	if job.leverage:
 		chance += LEVERAGE
 	if state.world.economy == World.RECESSION:
@@ -75,6 +76,9 @@ static func raise_reasons(state: GameState) -> Array[Dictionary]:
 		var bonus := _mood_bonus(state, boss)
 		if bonus != 0.0:
 			out.append({"text": Crew.mood_line(state, boss)["text"], "good": bonus > 0.0})
+	var company := Employer.raise_bonus(state)
+	if company != 0.0:
+		out.append({"text": Employer.raise_reason(state), "good": company > 0.0})
 	if state.world.economy == World.RECESSION:
 		out.append({"text": TextFormat.line("There's a recession"), "good": false})
 	return out
@@ -242,6 +246,10 @@ static func maybe_offer(state: GameState, people: People) -> void:
 		"gender": gender,
 		"mood": String(mood["id"]),
 	}
+	var employer := Employer.pick(state, job.career_id, Employer.OFFER_CHANCE, job.employer)
+	job.offer["employer"] = employer
+	if not employer.is_empty():
+		job.offer["company"] = state.assets.companies.name_of(employer)
 	state.pending_events.append({"id": OFFER_EVENT, "target": 0})
 
 
@@ -370,6 +378,7 @@ static func _hired_away(state: GameState, people: People, old: Job, offer: Dicti
 	job.level = offer["level"]
 	job.salary = offer["salary"]
 	job.style = old.style
+	job.employer = String(offer.get("employer", ""))
 	job.started_age = state.player.age
 	job.offer_age = state.player.age
 	state.job = job

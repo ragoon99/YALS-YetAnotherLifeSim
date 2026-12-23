@@ -136,6 +136,8 @@ func choose(choice_index: int) -> Dictionary:
 	var result := {}
 	if pending.has("company"):
 		result = CompanyEvents.resolve(state, assets, pending, choice_index)
+		if result.has("again"):
+			state.pending_events.push_front(pending)
 	else:
 		var ev := events.get_event(pending["id"])
 		result = Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
@@ -356,6 +358,8 @@ func _advance() -> Array[String]:
 	Stocks.invest_yearly(state, assets)
 	for bust in _asset_system.busts:
 		auto_texts.append(_tell_bust(bust))
+	if Employer.is_gone(state):  # without shares of it
+		auto_texts.append(_tell_bust({"id": state.job.employer, "shares": 0, "lost": 0}))
 	var company := CompanyEvents.pick(state, assets)
 	if company.has("card"):
 		auto_texts.append(_tell(company))
@@ -391,21 +395,33 @@ func _advance() -> Array[String]:
 	return auto_texts
 
 
-# My shares of a company became worthless: a notice for the Life page.
+# My shares of a company became worthless, or it was where I worked: a notice for the Life page.
 func _tell_bust(bust: Dictionary) -> String:
 	var story := TextFormat.line(String(assets.companies.get_def(bust["id"])["bust"]))
-	var mine := TextFormat.line("My only share is now a nice piece of paper.") \
+	var fired: bool = Employer.is_gone(state) and state.job.employer == bust["id"]
+	var mine := TextFormat.line("I worked there.") if fired \
+			else TextFormat.line("My only share is now a nice piece of paper.") \
 			if int(bust["shares"]) == 1 \
 			else TextFormat.line("My %s are now a nice piece of paper.") \
 			% Stocks.shares_text(bust["shares"])
 	state.finances.stocks.card_age = state.player.age
-	return _tell({"text": "%s %s" % [story, mine], "happiness": Stocks.BUST_HAPPINESS, "card": {
+	var chips: Array[Dictionary] = []
+	if fired:
+		chips.append({"kind": "negative", "text": TextFormat.line("My job is gone")})
+	if int(bust["shares"]) > 0:
+		chips.append({"kind": "negative", "text": TextFormat.line("My shares −%s")
+				% TextFormat.money(int(bust["lost"]))})
+	if fired:
+		chips.append({"kind": "positive", "text": TextFormat.line("Severance +%s")
+				% TextFormat.money(Employer.close(state))})
+		_drop_stale_pending()  # a race for a promotion there, say
+	return _tell({"text": "%s %s" % [story, mine],
+			"happiness": Employer.HAPPINESS if fired else Stocks.BUST_HAPPINESS, "card": {
 		"company": bust["id"],
 		"mood": "bust",
 		"kicker": assets.companies.name_of(bust["id"]),
 		"relation": TextFormat.line("Went bankrupt"),
-		"chips": [{"kind": "negative", "text": TextFormat.line("My shares −%s")
-				% TextFormat.money(int(bust["lost"]))}],
+		"chips": chips,
 	}})
 
 
@@ -445,7 +461,7 @@ func _drop_stale_pending() -> void:
 
 func _pending_is_valid(p: Dictionary) -> bool:
 	if p.has("company"):
-		return Stocks.can_trade(state) and CompanyEvents.is_valid(state, p)
+		return Stocks.can_trade(state) and CompanyEvents.is_valid(state, assets, p)
 	var ev := events.get_event(p["id"])
 	if ev.is_empty() or EventEngine.is_prison_event(ev) != state.legal.in_prison():
 		return false

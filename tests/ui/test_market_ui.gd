@@ -83,6 +83,43 @@ func test_the_owners_vote_is_answered_on_the_card() -> void:
 	assert_string_contains(_texts(card), "I voted against it.")
 
 
+func test_the_work_tab_leads_to_the_company_i_work_for() -> void:
+	_state.job = Job.new()
+	_state.job.career_id = "software_engineer"
+	_state.job.employer = "blorp"
+	_state.education = Education.new()
+	_state.finances.stocks.add_shares("blorp", 12, 372)
+	_main.call("_refresh")
+	_life.show_tab(2, false)
+	await wait_process_frames(2)
+	var row := _one("EmployerRow") as Button
+	assert_not_null(row)
+	assert_string_contains(row.accessibility_name, "I own 12 shares")
+	row.pressed.emit()
+	assert_eq(_label("SheetTitle"), "Blorp")
+
+
+func test_a_tip_can_be_asked_about_and_then_bought() -> void:
+	var market := _state.finances.stocks
+	var who := Relationship.create(_state.player, "friend", 60, 20)
+	who = Relationship.from_dict(who.to_dict())
+	who.person.id = _state.take_person_id()
+	who.person.first_name = "Timur"
+	_state.add_relation(who)
+	market.tip = {"company": "blorp", "who": who.person.id, "age": 30, "shares": 0, "asked": "",
+			"source": 0, "price": float(market.price("blorp")), "solid": true}
+	_state.pending_events.assign([{"id": "tip", "target": who.person.id, "company": "blorp"}])
+	_main.call("_show_card")
+	var card := _one("EventCard") as EventCard
+	assert_string_contains(_texts(card), "Timur")
+	card.choices()[1].pressed.emit()
+	assert_false(card.is_year_done(), "the tip comes back")
+	card.next_pressed.emit()
+	assert_eq(card.choices().size(), 2)
+	card.choices()[0].pressed.emit()
+	assert_gt(market.shares("blorp"), 0)
+
+
 func test_buy_then_sell_on_the_same_sheet() -> void:
 	_open("blorp")
 	var price := _state.finances.stocks.price("blorp")
