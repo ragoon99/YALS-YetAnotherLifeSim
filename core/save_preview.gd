@@ -4,7 +4,7 @@ extends RefCounted
 
 const DEFAULT_PATH := "user://saves/current.json"
 ## The save version this game writes; newer saves aren't touched.
-const VERSION := 17
+const VERSION := 18
 
 
 ## {"name", "person": LifeCharacter, "age", "generation"}, or {} without a usable save.

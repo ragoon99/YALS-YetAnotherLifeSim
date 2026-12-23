@@ -56,6 +56,8 @@ func on_year(state: GameState) -> void:
 	grow_investments(state, assets)
 	Stocks.sync(state, assets)
 	busts = Stocks.year(state, assets, people)
+	Collecting.sync(state, assets)
+	Collecting.year(state, assets)
 
 
 ## Values at the start of the year, for the changes shown on the Assets tab.
@@ -183,7 +185,7 @@ func _roll_damage(state: GameState) -> void:
 
 
 # Burglars, by the neighbourhood's odds, in the home the player owns and lives in. Without
-# insurance they take something fancy, or some cash.
+# insurance they take something fancy, or some cash. A collection goes first, insured or not.
 func _roll_breakin(state: GameState) -> void:
 	var home := state.home
 	if home == null or not home.is_owned() or home.hood.is_empty():
@@ -191,7 +193,9 @@ func _roll_breakin(state: GameState) -> void:
 	if not state.rng.chance(float(assets.hood(home.hood).get("breakin", 0.0))):
 		return
 	var p := state.player
-	p.add_stat("happiness", -3)
+	p.add_stat("happiness", Collecting.THEFT_HAPPINESS)
+	if Collecting.steal(state, assets):
+		return
 	if home.insured:
 		state.log_entry(TextFormat.line(
 				"Someone broke into my home. Insurance replaced everything they took."))

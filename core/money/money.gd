@@ -68,6 +68,8 @@ static func summary(state: GameState, assets: Assets) -> Dictionary:
 				assets.companies.name_of(id), TextFormat.money(f.stocks.worth(id))])
 	for id in f.items:
 		lines.append(TextFormat.line("Owned: %s") % assets.name_of("items", id))
+	for id: String in f.collection.pieces:
+		lines.append(TextFormat.line("Owned: %s") % assets.valuables.name_of(id))
 	if state.debt > 0:
 		lines.append(TextFormat.line("Student debt: %s") % TextFormat.money(state.debt))
 	lines.append(TextFormat.line("Credit score: %d") % f.credit_score)
@@ -565,6 +567,9 @@ static func _groups(state: GameState, assets: Assets) -> Array[Dictionary]:
 	var f := state.finances
 	if not f.stocks.owned().is_empty():
 		groups.append({"shares": Stocks.shares_view(state, assets)})
+	var collection := Collecting.section_view(state, assets)
+	if not collection.is_empty():
+		groups.append({"collection": collection})
 	if not f.investments.is_empty():
 		var rows: Array[Dictionary] = []
 		var change := 0

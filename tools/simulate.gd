@@ -27,6 +27,8 @@ const SOCIAL_SHARE := 0.6
 ## Coworker actions a sensible player mostly avoids.
 const UNKIND_AT_WORK: Array[String] = ["take_credit", "argue_boss", "argue_coworker"]
 
+var _collector: LifeRng
+
 
 func _init() -> void:
 	var args := _parse_args(OS.get_cmdline_user_args())
@@ -45,6 +47,7 @@ func _init() -> void:
 	var assets := Assets.new()
 	assets.load_file(String(args.get("assets", "res://data/assets.json")))
 	assets.companies.load_file("res://data/companies.json")
+	assets.valuables.load_file()
 	var crimes := Crimes.new()
 	crimes.load_file("res://data/crimes.json")
 	var ailments := Ailments.new()
@@ -107,6 +110,8 @@ func _init() -> void:
 	var owned_at_40 := 0
 	var owned_at_death := 0
 	var invested_at_death := 0
+	var collected: Array[int] = []  # worth of the collection at death, where there was one
+	var sets_filled := 0
 	var bankrupt := 0
 	var foreclosed := 0
 	var repossessed := 0
@@ -167,6 +172,8 @@ func _init() -> void:
 			carry = null
 		else:
 			state = generator.create(base_seed + i, birth_year, life_options)
+		_collector = null if args.has("no-collect") \
+				else LifeRng.new(hash([base_seed + i, "collect"]))
 		state.log_limit = 0  # stats below read the whole life's log
 		var birth_country := state.country
 		state.gift_data = null if args.has("no-gifts") else gifts
@@ -300,6 +307,9 @@ func _init() -> void:
 		net_worths.append(session.net_worth())
 		owned_at_death += int(session.state.home != null and session.state.home.is_owned())
 		invested_at_death += int(session.state.finances.has_investments())
+		sets_filled += session.state.finances.collection.full_sets.size()
+		if not session.state.finances.collection.pieces.is_empty():
+			collected.append(Collecting.total(session.state, assets))
 		ages.append(p.age)
 		var health := session.state.health
 		for id in health.history:
@@ -388,6 +398,11 @@ func _init() -> void:
 			+ "repossession %.1f%%") % [
 		100.0 * invested_at_death / lives, 100.0 * bankrupt / lives, 100.0 * foreclosed / lives,
 		100.0 * repossessed / lives])
+	collected.sort()
+	if not collected.is_empty():
+		print("Collections: %.1f%% at death, median worth %d, p90 %d, sets filled %.2f a life" % [
+				100.0 * collected.size() / lives, _pct(collected, 0.5), _pct(collected, 0.9),
+				float(sets_filled) / lives])
 	print("Social: married %.1f%%, divorced %.1f%%, affair %.1f%%, kids %.2f, people known %.1f" % [
 		100.0 * married / lives, 100.0 * divorced / lives, 100.0 * had_affair / lives,
 		float(kids_total) / lives, float(relations_total) / lives])
@@ -856,6 +871,8 @@ func _money_turn(session: LifeSession) -> void:
 				session.trade("buy", fund, mini(amount / stocks.price(fund),
 						Stocks.max_buy(state, assets, fund)))
 				break
+	if _collector != null:
+		_collect_turn(session, cushion)
 	if rng.chance(0.15):
 		var trip := ""
 		var trip_price := 0
@@ -866,6 +883,24 @@ func _money_turn(session: LifeSession) -> void:
 				trip_price = price
 		if not trip.is_empty():
 			session.do_money_option(trip)
+
+
+## Now and then buys something from the dealer with spare money, has it looked at, or sells.
+## Rolls its own dice, so lives with and without a collection (--no-collect) can be compared.
+func _collect_turn(session: LifeSession, cushion: int) -> void:
+	var state := session.state
+	var c := state.finances.collection
+	var rng := _collector
+	if rng.chance(0.25):
+		for offer in Collecting.offers(state, session.assets):
+			if int(offer["price"]) * 4 <= state.player.money - cushion:
+				session.collect("buy", offer["id"])
+				session.collect("expert" if rng.chance(0.5) else "restore", offer["id"])
+				break
+	if not c.pieces.is_empty() and rng.chance(0.05):
+		session.collect("sell", rng.pick(c.pieces.keys()))
+	if not c.covered and rng.chance(0.2):
+		session.collect("cover", "on")
 
 
 func _print_countries(by_country: Dictionary) -> void:

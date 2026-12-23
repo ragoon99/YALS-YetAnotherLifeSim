@@ -75,6 +75,7 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	# Saves from before school people existed get their class now.
 	School.sync_people(state, people)
 	Stocks.sync(state, assets)
+	Collecting.sync(state, assets)
 	_seed_new_people()
 	# Drop pending events removed from the data, or whose target is gone, since the save.
 	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
@@ -290,6 +291,15 @@ func trade(side: String, id: String, count: int) -> String:
 	if not text.is_empty():
 		state.log_entry(text)
 	_drop_stale_pending()
+	return text
+
+
+## Does something with the collection (see Collecting.act). Returns what happened, "" if it
+## can't be done.
+func collect(verb: String, id: String) -> String:
+	var text := Collecting.act(state, assets, verb, id)
+	if not text.is_empty():
+		state.log_entry(text)
 	return text
 
 

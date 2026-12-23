@@ -43,6 +43,7 @@ static func _static_init() -> void:
 	_careers.load_files("res://data/careers.json", "res://data/majors.json")
 	_assets.load_file("res://data/assets.json")
 	_assets.companies.load_file("res://data/companies.json")
+	_assets.valuables.load_file()
 	_crimes.load_file("res://data/crimes.json")
 	_ailments.load_file("res://data/ailments.json")
 	_pets.load_file("res://data/pets.json")
@@ -223,6 +224,18 @@ static func trade(side: String, id: String, count: int) -> String:
 	var text := session.trade(side, id, count)
 	_save()
 	return text
+
+
+static func collect(verb: String, id: String) -> String:
+	var text := session.collect(verb, id)
+	_save()
+	return text
+
+
+## I've been told about the burglar.
+static func see_theft() -> void:
+	session.state.finances.collection.stolen["seen"] = true
+	_save()
 
 
 ## Money for the index fund every year (see Stocks.AUTO_AMOUNTS).

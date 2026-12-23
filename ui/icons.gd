@@ -165,13 +165,10 @@ const BUY := {
 	"index_fund": "chart",
 	"stocks": "inv_stocks",
 	"crypto": "inv_crypto",
-	"designer_watch": "item_watch",
 	"designer_handbag": "item_handbag",
 	"gaming_rig": "item_rig",
 	"hot_tub": "item_hottub",
-	"diamond_necklace": "item_necklace",
 	"grand_piano": "piano",
-	"beige_square_painting": "item_painting",
 	"yacht": "item_yacht",
 	"downtown": "street_downtown",
 	"old_town": "street_old_town",
@@ -241,6 +238,11 @@ static func art(icon: String) -> Texture2D:
 static func company(id: String, mood: String, design_size: int) -> TextureRect:
 	return art_rect("chart" if id == FUND else "companies/%s_%s" % [id, mood],
 			design_size)
+
+
+## A piece to collect, or one of the collection's own icons ("shelf", "glass", "gap"…).
+static func valuable(id: String, design_size: int) -> TextureRect:
+	return art_rect("valuables/" + id, design_size)
 
 
 ## An illustrated icon, design_size px square. It sits on the paper: no tile behind it.

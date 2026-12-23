@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byhthf00hqic2"
-path="res://.godot/imported/item_necklace.svg-84d813e6fb651abc6b89ee08d956b7e2.ctex"
+uid="uid://1iw01lyokrw7"
+path="res://.godot/imported/amber_fly.svg-e5eb4eb3fb90a5e11211f71062c94c3a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/art/item_necklace.svg"
-dest_files=["res://.godot/imported/item_necklace.svg-84d813e6fb651abc6b89ee08d956b7e2.ctex"]
+source_file="res://assets/icons/art/valuables/amber_fly.svg"
+dest_files=["res://.godot/imported/amber_fly.svg-e5eb4eb3fb90a5e11211f71062c94c3a.ctex"]
 
 [params]
 

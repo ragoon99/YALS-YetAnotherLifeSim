@@ -450,6 +450,8 @@ func _on_age_up() -> void:
 		_birthday = session.snapshot()
 		_birthday["age"] = state.player.age
 		_birthday["log"] = state.log_dropped + state.life_log.size()
+	if not _life.is_fast_forward():
+		_show_burglary()
 
 
 # Age Up with something still to answer: show where.
@@ -494,6 +496,7 @@ func _on_hold_ended(from_age: int) -> void:
 		})
 	elif not _stage_if_new(from_age, age).is_empty():
 		_show_stage_recap(start)
+	_show_burglary()
 
 
 ## before: snapshot with "age" and "log" from a year ago.
@@ -1296,8 +1299,108 @@ func _on_market_pick(pick: String) -> bool:
 	return true
 
 
+## A sheet about the collection: "shelves", "offer" (what to sell), "dealer", "piece" or "sell"
+## (id: a piece). done: what just happened to the piece.
+func _open_collection(what: String, id := "", done := "") -> void:
+	var state: GameState = GameManager.session.state
+	var assets := state.assets
+	var c := state.finances.collection
+	var on_pick := _life.shop_picked.emit
+	var sheet := {}
+	match what:
+		"shelves", "offer":
+			if not c.pieces.is_empty():
+				sheet = CollectionSheets.shelves(Collecting.section_view(state, assets),
+						Collecting.shelves(state, assets), _cover_info(), what == "offer", on_pick)
+		"dealer":
+			if Collecting.can_collect(state):
+				sheet = CollectionSheets.dealer(Collecting.offers(state, assets),
+						Collecting.dealer_line(state, assets.valuables.hello), state.player.money,
+						not c.pieces.is_empty(), on_pick)
+		"piece", "sell", "expert":
+			var view := Collecting.piece_view(state, assets, id)
+			if not view.is_empty():
+				sheet = CollectionSheets.piece(view, done, on_pick) if what == "piece" \
+						else CollectionSheets.sale(view, Collecting.dealer_line(state,
+						assets.valuables.offers, view["paid"]), on_pick) if what == "sell" \
+						else CollectionSheets.expert(Collecting.expert_view(state, assets, id), on_pick)
+	if sheet.is_empty():
+		_life.hide_modal()
+		return
+	_mode = PopupMode.SHOP
+	_source = "valuables:" + what
+	_life.show_collection(sheet)
+
+
+# What insuring the whole collection costs, {} if I can't.
+func _cover_info() -> Dictionary:
+	var state: GameState = GameManager.session.state
+	if not Collecting.can_cover(state) or not Collecting.can_collect(state):
+		return {}
+	return {"on": state.finances.collection.covered,
+			"cost": Collecting.cover_quote(state, state.assets)}
+
+
+# A pick on a sheet about the collection. False if it's something else.
+func _on_collection_pick(pick: String) -> bool:
+	if not pick.begins_with(CollectionSheets.PICK):
+		return false
+	var parts := pick.trim_prefix(CollectionSheets.PICK).split(":")
+	if parts[0] == "close":
+		_life.hide_modal()
+	elif _court_first():
+		pass
+	elif parts[0] == "do":
+		_do_collect(parts[1], parts[2])
+	else:
+		_open_collection(parts[0], parts[1] if parts.size() > 1 else "")
+	return true
+
+
+func _do_collect(verb: String, id: String) -> void:
+	var state: GameState = GameManager.session.state
+	var sets := state.finances.collection.full_sets.size()
+	_before = _snapshot()
+	var text := GameManager.collect(verb, id)
+	_refresh()
+	if text.is_empty():
+		_life.hide_modal()
+		return
+	match verb:
+		"buy" when state.finances.collection.full_sets.size() > sets:
+			_mode = PopupMode.SHOP
+			_life.show_collection(CollectionSheets.full_set(Collecting.set_view(state, state.assets,
+					state.assets.valuables.piece(id)["kind"]), _life.shop_picked.emit))
+		"buy":
+			_present(text, "", true, {"icon": "valuables/" + id,
+					"title": TextFormat.line("Mine now!")})
+		"sell":
+			_present(text, "")
+		"expert":
+			_open_collection("expert", id)
+		"cover":
+			_open_collection("shelves")
+		_:
+			_open_collection("piece", id, text)
+
+
+# A burglar took a piece, this year or while Age Up was held: shown once, over the new year.
+func _show_burglary() -> void:
+	var state: GameState = GameManager.session.state
+	var c := state.finances.collection
+	if c.stolen.is_empty() or c.stolen["seen"] or GameManager.session.in_court():
+		return
+	GameManager.see_theft()
+	var left: Array[String] = []
+	left.assign(c.pieces.keys().slice(0, 2))
+	_mode = PopupMode.SHOP
+	_life.show_collection(CollectionSheets.burglary(c.stolen,
+			state.assets.valuables.name_of(c.stolen["id"]), left, _cover_info(),
+			_life.shop_picked.emit))
+
+
 func _on_shop_pick(pick: String) -> void:
-	if _on_market_pick(pick):
+	if _on_market_pick(pick) or _on_collection_pick(pick):
 		return
 	if pick.begins_with("open:"):
 		_open_money(pick.trim_prefix("open:"))

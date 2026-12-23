@@ -107,6 +107,7 @@ func _audit_all(size_name: String) -> void:
 		life.modal_outside_pressed.emit()
 		if world.player.age >= Money.MIN_AGE:
 			await _check_market(size_name, life, world)
+			await _check_collection(size_name, life, world)
 		if world.job == null and not world.education.in_school():
 			life.work_action_selected.emit("find_job")
 			await _check(size_name, "Find a job")
@@ -138,6 +139,38 @@ func _audit_all(size_name: String) -> void:
 		await _check(size_name, "Prestige tab %d" % tab)
 	_main.queue_free()
 	await _settle()
+
+
+# My shelves with a nearly full set, a piece, the dealer, a sale, the expert, a full set and a
+# burglary.
+func _check_collection(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var c := state.finances.collection
+	var piece := {"luck": 1.3, "guess": 1.1, "known": false, "condition": Collection.Condition.GOOD,
+			"fake": false, "paid": 123456, "got": 12}
+	for id: String in ["dragon_red", "dragon_blue", "dragon_green", "dragon_violet", "tiara",
+			"court_shoes", "missed_coin"]:
+		c.pieces[id] = piece.duplicate()
+	c.stock.assign(["dragon_gold", "banana", "gold_watch"].map(func(id: String) -> Dictionary:
+			return piece.merged({"id": id})))
+	state.home = Home.new()
+	state.home.def_id = "studio"
+	state.home.insured = true
+	state.player.money = 80000
+	_main.call("_refresh")
+	life.show_tab(3, false)
+	await _settle()
+	var section := life.find_children("Collection", "", true, false)[0] as Control
+	(life.find_children("*", "MoneyPage", true, false)[0] as MoneyPage).ensure_control_visible(section)
+	await _check(size_name, "My collection")
+	for pick: String in ["shelves", "offer", "piece:tiara", "sell:dragon_red", "expert:tiara",
+			"dealer", "do:buy:dragon_gold"]:
+		life.shop_picked.emit(CollectionSheets.PICK + pick)
+		await _check(size_name, "Collection, " + pick)
+	c.stolen = {"id": "tiara", "worth": 123456, "paid": 10000, "age": state.player.age, "seen": false}
+	_main.call("_show_burglary")
+	await _check(size_name, "Collection, burglary")
+	life.modal_outside_pressed.emit()
+	life.show_tab(0, false)
 
 
 # The market, a company to buy and to sell, the fund, my shares and a bankruptcy.
