@@ -31,6 +31,8 @@ const PORTRAIT := 44
 const STRANGER_AGE := 30
 
 var _continue_name := ""
+# Covers the menu while a tap waits for the rest of the game.
+var _wait: Control
 # Which new life the overwrite dialog is asking about.
 var _custom := false
 # What "yes" does in the open dialog.
@@ -97,7 +99,7 @@ func _ready() -> void:
 	_fit_widths()
 
 
-## preview: from GameManager.save_preview(); {} hides the Continue card.
+## preview: from SavePreview.read(); {} hides the Continue card.
 func set_continue(preview: Dictionary) -> void:
 	_continue.disabled = preview.is_empty()
 	_continue.visible = not preview.is_empty()
@@ -127,6 +129,53 @@ func set_continue(preview: Dictionary) -> void:
 func set_prestige(balance: String, pure_life: bool) -> void:
 	_prestige.text = balance
 	_pure_life.set_pressed_no_signal(pure_life)
+
+
+## Shows the settings as saved, and whether there is news.
+func show_saved_settings() -> void:
+	set_vibration(Settings.vibration)
+	set_time_slots(Settings.time_slots)
+	set_display(Settings.text_size, Settings.reduce_motion)
+	set_language(Settings.language)
+	set_appearance(Settings.appearance)
+	set_crash_reports(Settings.crash_reports)
+	set_unread_news(Settings.seen_version != HelpPage.latest())
+
+
+## Something was tapped before the rest of the game had loaded: says so on the button, and
+## takes no more taps. false: ready again.
+func set_waiting(on: bool, button: Button = null) -> void:
+	if not on:
+		if _wait != null:
+			_wait.queue_free()
+			_wait = null
+		return
+	if _wait != null:
+		return
+	_wait = Control.new()
+	add_child(_wait)
+	if button == null:
+		return
+	if button == _continue:
+		(%ContinueSub as Label).text = TextFormat.line("Opening...")
+	else:
+		button.text = TextFormat.line("Opening...")
+
+
+## The button that asks for a screen of the game.
+func button_for(asked: StringName, custom: bool) -> Button:
+	match asked:
+		&"continue_requested":
+			return _continue
+		&"new_life_requested":
+			return %CustomLifeButton as Button if custom else _new_life
+	return null
+
+
+## A list is open or something is being typed: not the moment to move the menu.
+func is_in_use() -> bool:
+	return _language.get_popup().visible or get_viewport().gui_get_focus_owner() is LineEdit \
+			or get_viewport().gui_get_focus_owner() is TextEdit
 
 
 func set_crash_reports(on: bool) -> void:

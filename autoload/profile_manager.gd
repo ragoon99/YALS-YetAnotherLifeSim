@@ -1,24 +1,26 @@
-extends Node
+class_name ProfileManager
+extends RefCounted
 ## Global service: the account profile (Prestige Points, milestones, skill tree) and the
-## data it uses. Saves the profile after every change.
+## data it uses. Saves the profile after every change. Static instead of an autoload, so the
+## menu can show before the whole game has loaded (see ui/start.gd).
 
-const DEFAULT_PROFILE_PATH := "user://profile.json"
+const DEFAULT_PROFILE_PATH := ProfileIO.DEFAULT_PATH
 const DEFAULT_CURRENCY := {
 	"currency_name": "Prestige Points", "currency_one": "Prestige Point", "currency_short": "PP",
 }
 
-var profile_path := DEFAULT_PROFILE_PATH
-var profile := Profile.new()
-var milestones := Milestones.new()
-var tree := SkillTree.new()
-var ribbons := Ribbons.new()
-var config: Dictionary = DEFAULT_CURRENCY.duplicate()
+static var profile_path := DEFAULT_PROFILE_PATH
+static var profile := Profile.new()
+static var milestones := Milestones.new()
+static var tree := SkillTree.new()
+static var ribbons := Ribbons.new()
+static var config: Dictionary = DEFAULT_CURRENCY.duplicate()
 
 # False when the saved profile is corrupt or newer than the game: it is never overwritten.
-var _can_save := true
+static var _can_save := true
 
 
-func _ready() -> void:
+static func _static_init() -> void:
 	var loaded_config := DataLoader.load_dict("res://data/config.json")
 	config.merge(loaded_config, true)
 	milestones.load_file("res://data/milestones.json")
@@ -29,18 +31,18 @@ func _ready() -> void:
 
 
 ## (Re)loads the profile from profile_path.
-func load_profile() -> void:
+static func load_profile() -> void:
 	var loaded := ProfileIO.load_profile(profile_path)
 	_can_save = loaded != null
 	profile = loaded if loaded != null else Profile.new()
 
 
-func has_profile() -> bool:
+static func has_profile() -> bool:
 	return SaveIO.exists(profile_path)
 
 
 ## Starts over with an empty profile. Pure Life is a setting, so it stays.
-func delete_profile() -> void:
+static func delete_profile() -> void:
 	var pure_life := profile.pure_life
 	SaveIO.delete(profile_path)
 	_can_save = true
@@ -49,27 +51,27 @@ func delete_profile() -> void:
 		set_pure_life(true)
 
 
-func currency_name() -> String:
+static func currency_name() -> String:
 	return TextFormat.line(String(config["currency_name"]))
 
 
 ## "+2 Prestige Points"
-func prize_text(points: int) -> String:
+static func prize_text(points: int) -> String:
 	return "+%d %s" % [points, TextFormat.line(String(config["currency_one"])) if points == 1
 			else currency_name()]
 
 
-func currency_short() -> String:
+static func currency_short() -> String:
 	return TextFormat.line(String(config["currency_short"]))
 
 
 ## Skill tree bonuses for a life starting now (none in Pure Life).
-func bonuses_for_new_life() -> Dictionary:
+static func bonuses_for_new_life() -> Dictionary:
 	return {} if profile.pure_life else tree.bonuses(profile.unlocked)
 
 
 ## Awards milestones for the life's current state. "death" also counts the finished life.
-func check_milestones(state: GameState, moment: String) -> Array[Dictionary]:
+static func check_milestones(state: GameState, moment: String) -> Array[Dictionary]:
 	var earned := milestones.check(state, profile, moment)
 	if moment == "death":
 		ribbons.award(state, profile)
@@ -81,7 +83,7 @@ func check_milestones(state: GameState, moment: String) -> Array[Dictionary]:
 
 
 ## "" on success, otherwise why the node can't be bought.
-func unlock(node_id: String) -> String:
+static func unlock(node_id: String) -> String:
 	var reason := tree.can_unlock(profile, node_id)
 	if reason.is_empty():
 		tree.unlock(profile, node_id)
@@ -90,18 +92,18 @@ func unlock(node_id: String) -> String:
 
 
 ## Refunds every node. Returns the points refunded.
-func respec() -> int:
+static func respec() -> int:
 	var refund := tree.respec(profile)
 	_save()
 	return refund
 
 
-func set_pure_life(on: bool) -> void:
+static func set_pure_life(on: bool) -> void:
 	profile.pure_life = on
 	_save()
 
 
-func _save() -> void:
+static func _save() -> void:
 	if not _can_save:
 		push_error("ProfileManager: not saving over an unreadable profile at %s" % profile_path)
 		return

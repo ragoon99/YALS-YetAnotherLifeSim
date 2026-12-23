@@ -47,7 +47,7 @@ func show_race(state: GameState, labels: Array[String]) -> void:
 	page.add_child(picture)
 	var racing := Crew.rows(state).filter(func(row: Dictionary) -> bool:
 		return int(row["id"]) == rival.person.id)
-	picture.show_place(WorkplaceScene.RACE, RoomScene.describe(state), racing)
+	picture.show_place(WorkplaceScene.RACE, LifeLook.room(state), racing)
 	var card := PanelContainer.new()
 	card.theme_type_variation = &"FocalCard"
 	var racers := UiKit.vbox(14)

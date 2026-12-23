@@ -200,7 +200,7 @@ func test_manual_events_never_roll() -> void:
 	var ev := engine.get_event("gift_reaction_snub")
 	var r := _add("friend", 20, 10)
 	r.last_gift = "a candle that was clearly regifted"
-	var text := TextFormat.format(state, ev["text"], r)
+	var text := StoryText.format(state, ev["text"], r)
 	assert_string_contains(text, "a candle that was clearly regifted")
 
 

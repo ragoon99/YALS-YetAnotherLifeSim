@@ -193,26 +193,6 @@ static func cover(person: LifeCharacter) -> Dictionary:
 			"cat": true, "car": false, "degree": false, "wedding": false, "people": nobody}
 
 
-## What a life puts in the room: show_room's info.
-static func describe(state: GameState) -> Dictionary:
-	var people: Array[LifeCharacter] = []
-	for r in state.living(Relationship.ROMANTIC + Relationship.FAMILY):
-		people.append(r.person)
-	var player := state.player
-	return {
-		"player": player,
-		"skin": Palette.skin,
-		"happiness": Attributes.value_of(player, "happiness"),
-		"health": Attributes.value_of(player, "health") if player.alive else LOW_STAT,
-		"season": state.slots.season if state.slots.enabled else player.age % SKIES.size(),
-		"cat": state.leisure.pets.any(func(p: Dictionary) -> bool: return p["kind"] == "cat"),
-		"car": not state.cars.is_empty(),
-		"degree": not state.education.degrees.is_empty(),
-		"wedding": not state.living(["spouse"] as Array[String]).is_empty(),
-		"people": people,
-	}
-
-
 ## page: "life", "work", "school", "people", "assets" or "activities".
 ## info: {"player": LifeCharacter, "skin", "happiness", "health", "season": 0-3, "cat": bool,
 ## "car": bool, "degree": bool, "wedding": bool, "people": [LifeCharacter for the wall]}.

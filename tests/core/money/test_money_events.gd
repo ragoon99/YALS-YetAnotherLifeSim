@@ -109,11 +109,11 @@ func test_effect_validation() -> void:
 
 
 func test_placeholders() -> void:
-	assert_eq(TextFormat.format(state, "[{home}][{car}]"), "[][]")
+	assert_eq(StoryText.format(state, "[{home}][{car}]"), "[][]")
 	_home("loft", true)
 	_car("used_hatchback", 5000)
 	_car("used_sedan", 1000)
-	assert_eq(TextFormat.format(state, "My {home}, my {car}."), "My loft, my used sedan.")
+	assert_eq(StoryText.format(state, "My {home}, my {car}."), "My loft, my used sedan.")
 
 
 func _cond(src: String) -> bool:

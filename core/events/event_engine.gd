@@ -143,7 +143,7 @@ static func has_choices(ev: Dictionary) -> bool:
 
 ## For events without choices: applies effects and logs the text.
 func apply_auto(state: GameState, ev: Dictionary, target: Relationship = null) -> String:
-	var text := TextFormat.format(state, ev.get("text", ""), target)
+	var text := StoryText.format(state, ev.get("text", ""), target)
 	if not text.is_empty():
 		state.log_entry(text)
 	Effects.apply_all(state, ev.get("effects", []), target)
@@ -166,7 +166,7 @@ static func resolve_choice(state: GameState, choice: Dictionary, target: Relatio
 		rolled = true
 		success = state.rng.chance(success_chance(state, choice, target))
 		outcome = choice.get("success" if success else "fail", {})
-	var text := TextFormat.format(state, outcome.get("text", ""), target)
+	var text := StoryText.format(state, outcome.get("text", ""), target)
 	if not text.is_empty():
 		state.log_entry(text)
 	Effects.apply_all(state, outcome.get("effects", []), target, closeness_scale)

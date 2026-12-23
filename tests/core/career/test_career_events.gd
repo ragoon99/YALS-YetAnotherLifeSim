@@ -96,12 +96,12 @@ func test_validate_new_effects() -> void:
 func test_text_placeholders() -> void:
 	state.education.major = "computer_science"
 	_hire("clerk")
-	var text := TextFormat.format(state, "{first_name} the {job_title} ({career}), {major} grad.")
+	var text := StoryText.format(state, "{first_name} the {job_title} ({career}), {major} grad.")
 	assert_eq(text, "Kai the Junior Clerk (Office Clerk), Computer Science grad.")
 
 
 func test_text_placeholders_empty_without_job() -> void:
-	assert_eq(TextFormat.format(state, "[{job_title}|{career}|{major}]"), "[||]")
+	assert_eq(StoryText.format(state, "[{job_title}|{career}|{major}]"), "[||]")
 
 
 func test_top_careers_placeholder() -> void:
@@ -110,7 +110,7 @@ func test_top_careers_placeholder() -> void:
 	state.player.set_attr("logic", 95)
 	state.player.set_attr("perception", 95)
 	state.player.set_attr("creativity", 95)
-	var text := TextFormat.format(state, "Try: {top_careers}.")
+	var text := StoryText.format(state, "Try: {top_careers}.")
 	assert_string_starts_with(text, "Try: Software Engineer, ")
 	assert_eq(text.count(","), 2)
 

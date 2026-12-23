@@ -104,7 +104,7 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 			if effect["trait"] not in p.traits:
 				p.traits.append(effect["trait"])
 		"log":
-			state.log_entry(TextFormat.format(state, effect["log"], target))
+			state.log_entry(StoryText.format(state, effect["log"], target))
 		"die":
 			p.alive = false
 			p.flags["death_cause"] = effect["die"]

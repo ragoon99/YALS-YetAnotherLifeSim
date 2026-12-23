@@ -71,6 +71,12 @@ static func latest() -> String:
 	return String((log[0] as Dictionary)["id"])
 
 
+## Nothing is new to someone who has never played.
+static func greet(has_played: bool) -> void:
+	if Settings.seen_version.is_empty() and not has_played:
+		Settings.set_seen_version(latest())
+
+
 ## The address players can write to.
 static func contact() -> String:
 	return String(DataLoader.load_dict(DATA_PATH)["contact"])

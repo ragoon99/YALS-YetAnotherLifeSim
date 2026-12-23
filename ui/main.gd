@@ -13,7 +13,7 @@ const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
 # Loaded when first opened, so the menu shows sooner.
 ## How worn the paper is outside a life, like an adult's page, and on the obituary.
-const MENU_WEAR := 0.32
+const MENU_WEAR := StartScreen.MENU_WEAR
 const OBITUARY_WEAR := 0.77
 const OBITUARY := "res://ui/obituary.tscn"
 const PRESTIGE := "res://ui/prestige_screen.tscn"
@@ -82,27 +82,43 @@ var _hold_start: Dictionary = {}
 # Random / Custom life sheet over the obituary, or null.
 var _sheet: NewLifeSheet
 # The page behind every screen.
-var _paper := Paper.new()
-var _motes := Motes.new()
+var _paper: Paper
+var _motes: Motes
 
 
 func _ready() -> void:
-	Settings.load_settings()
-	Settings.apply_language()
-	add_child(_paper, false, Node.INTERNAL_MODE_FRONT)
-	SafeArea.fill(_paper)
-	_paper.add_child(_motes)
+	var from_start := _paper != null
+	if from_start:
+		add_child(_paper, false, Node.INTERNAL_MODE_FRONT)
+	else:
+		Settings.load_settings()
+		Settings.apply_language()
+		_paper = Paper.new()
+		_motes = Motes.new()
+		add_child(_paper, false, Node.INTERNAL_MODE_FRONT)
+		SafeArea.fill(_paper)
+		_paper.add_child(_motes)
 	_apply_skin(Skins.DEFAULT)
 	DisplayServer.set_system_theme_change_callback(_on_system_theme_changed)
 	_apply_text_size()
-	GameManager.milestones_earned.connect(_on_milestones_earned)
-	GameManager.save_failed.connect(_on_save_failed)
+	GameManager.signals.milestones_earned.connect(_on_milestones_earned)
+	GameManager.signals.save_failed.connect(_on_save_failed)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
-	_greet_new_player()
+	if from_start:
+		add_child(_screen)
+		_connect_menu(_screen as MainMenu)
+		return
+	HelpPage.greet(GameManager.has_save() or ProfileManager.has_profile())
 	show_main_menu()
-	if OS.is_debug_build():
-		_log_startup_time.call_deferred()
+
+
+## Called before entering the tree: goes on with the page and menu of the start screen
+## (ui/start.gd) instead of making its own.
+func take_over(paper: Paper, motes: Motes, menu: MainMenu) -> void:
+	_paper = paper
+	_motes = motes
+	_screen = menu
 
 
 func _notification(what: int) -> void:
@@ -116,12 +132,12 @@ func _notification(what: int) -> void:
 		return
 	_last_back_ms = now
 	if not handle_back():
-		get_tree().quit()
+		SystemBars.leave(get_tree())
 
 
 ## Android back: closes a dismissable popup, returns to the Life tab, then to the menu
 ## (an event waiting for an answer is saved with the life).
-## Returns false on the main menu (the app should quit).
+## Returns false on the main menu (leave the game).
 func handle_back() -> bool:
 	if _screen.has_method("close_dialog") and bool(_screen.call("close_dialog")):
 		return true
@@ -158,35 +174,26 @@ func show_main_menu() -> void:
 	var menu := _swap(MAIN_MENU) as MainMenu
 	menu.set_continue(GameManager.save_preview())
 	menu.set_prestige(_balance(), ProfileManager.profile.pure_life)
+	menu.show_saved_settings()
+	_connect_menu(menu)
+
+
+func _connect_menu(menu: MainMenu) -> void:
 	menu.new_life_requested.connect(_on_new_life)
 	menu.continue_requested.connect(_on_continue)
 	menu.prestige_requested.connect(show_prestige)
 	menu.pure_life_toggled.connect(ProfileManager.set_pure_life)
-	menu.set_vibration(Settings.vibration)
 	menu.vibration_toggled.connect(Settings.set_vibration)
-	menu.set_time_slots(Settings.time_slots)
 	menu.time_slots_toggled.connect(Settings.set_time_slots)
-	menu.set_display(Settings.text_size, Settings.reduce_motion)
 	menu.text_size_changed.connect(_on_text_size_changed)
-	menu.set_language(Settings.language)
 	menu.language_changed.connect(_on_language_changed)
 	menu.reduce_motion_toggled.connect(Settings.set_reduce_motion)
-	menu.set_appearance(Settings.appearance)
 	menu.appearance_changed.connect(_on_appearance_changed)
-	menu.set_crash_reports(Settings.crash_reports)
 	menu.crash_reports_toggled.connect(_on_crash_reports_toggled)
 	menu.bug_written.connect(func(message: String, email: String) -> void:
 		menu.show_bug_sent(CrashReports.send_bug(message, email, get_tree())))
-	menu.set_unread_news(Settings.seen_version != HelpPage.latest())
 	menu.news_read.connect(_on_news_read.bind(menu))
 	menu.delete_requested.connect(_on_delete_requested)
-
-
-# Nothing is new to someone who has never played.
-func _greet_new_player() -> void:
-	if Settings.seen_version.is_empty() and not GameManager.has_save() \
-			and not ProfileManager.has_profile():
-		Settings.set_seen_version(HelpPage.latest())
 
 
 func _on_news_read(menu: MainMenu) -> void:
@@ -253,12 +260,6 @@ func _on_milestones_earned(earned: Array[Dictionary]) -> void:
 	if not lines.is_empty():
 		_life.show_toast("\n".join(lines))
 	Haptics.milestone()
-
-
-# Debug builds: how long the engine took to show the first menu frame (for low-end checks).
-func _log_startup_time() -> void:
-	await RenderingServer.frame_post_draw
-	print("startup: first menu frame at %d ms" % Time.get_ticks_msec())
 
 
 func _on_save_failed() -> void:
@@ -571,7 +572,7 @@ func _answer_office(index: int) -> void:
 	var session: LifeSession = GameManager.session
 	var event := _card_event()
 	var data := session.current_event()
-	var choice := TextFormat.format(session.state, String(data["choices"][index]["label"]),
+	var choice := StoryText.format(session.state, String(data["choices"][index]["label"]),
 			session.current_target())
 	var target := session.current_target()
 	_close_minigame()
@@ -604,7 +605,7 @@ func _open_race() -> void:
 	var data := session.current_event()
 	var labels: Array[String] = []
 	for choice: Dictionary in data["choices"]:
-		labels.append(TextFormat.format(session.state, choice["label"], session.current_target()))
+		labels.append(StoryText.format(session.state, choice["label"], session.current_target()))
 	var race := RaceScreen.new()
 	race.show_race(session.state, labels)
 	race.move_chosen.connect(_answer_office)
@@ -850,7 +851,7 @@ func _start_minigame(option_id: String) -> void:
 	_minigame.call("setup", data)
 	if _minigame is EscapeScreen:
 		var state: GameState = GameManager.session.state
-		(_minigame as EscapeScreen).show_sentence(Skins.progress(state), Skins.time_left(state))
+		(_minigame as EscapeScreen).show_sentence(LifeLook.progress(state), LifeLook.time_left(state))
 	_minigame.connect("finished", _on_minigame_finished.bind(option_id))
 
 
@@ -1034,7 +1035,7 @@ func _open_person(person_id: int) -> void:
 			"age": h["age"],
 			"icon": Icons.PERSON.get(h["id"], Icons.ART_FALLBACK),
 			"text": h["text"] if not String(h["text"]).is_empty()
-					else TextFormat.format(state, String(h["label"]), r),
+					else StoryText.format(state, String(h["label"]), r),
 			"delta": h["delta"],
 		})
 	var hints: Array[Dictionary] = []
@@ -1089,7 +1090,7 @@ func _again(r: Relationship, options: Array[Dictionary]) -> Dictionary:
 		var price := _price_of(label) if name_only != label else ""
 		var state: GameState = GameManager.session.state
 		var what := PeoplePage.years_ago(state, int(last["age"])) if again \
-				else TextFormat.without_price(TextFormat.format(state, String(last["label"]), r))
+				else TextFormat.without_price(StoryText.format(state, String(last["label"]), r))
 		return {
 			"index": i,
 			"icon": Icons.PERSON.get(id, Icons.ART_FALLBACK),
@@ -1132,7 +1133,7 @@ func _open_crew(r: Relationship) -> void:
 				"danger": id in Icons.PERSON_DANGER})
 	var history: Array[Dictionary] = []
 	for h in r.history:
-		history.append({"age": h["age"], "label": TextFormat.format(state, String(h["label"]), r),
+		history.append({"age": h["age"], "label": StoryText.format(state, String(h["label"]), r),
 				"delta": 0})
 	_life.show_sheet(WorkSheets.person(state, r, actions, history))
 
@@ -1430,7 +1431,7 @@ func _card_event() -> Dictionary:
 			event["text"] = data["text"]
 			event["choices"] = data["choices"]
 			return event
-		event["text"] = TextFormat.format(state, data["text"], target)
+		event["text"] = StoryText.format(state, data["text"], target)
 		var choices: Array[Dictionary] = []
 		if data.has("office"):
 			# Its choices are on their own screen, which this one button opens.
@@ -1443,7 +1444,7 @@ func _card_event() -> Dictionary:
 			return event
 		for choice: Dictionary in data["choices"]:
 			choices.append({
-				"label": TextFormat.format(state, choice["label"], target),
+				"label": StoryText.format(state, choice["label"], target),
 				"hint": _card_hint(EventEngine.choice_hint(state, choice, target)),
 			})
 		event["choices"] = choices
@@ -1523,7 +1524,7 @@ func _on_heir_chosen(person_id: int) -> void:
 func _show_family_tree() -> void:
 	var tree := _swap(load(FAMILY_TREE) as PackedScene) as FamilyTree
 	tree.show_tree(GameManager.family_tree())
-	tree.show_room(RoomScene.describe(GameManager.session.state))
+	tree.show_room(LifeLook.room(GameManager.session.state))
 	if GameManager.session.is_over():
 		tree.back_requested.connect(_show_obituary)
 	else:
@@ -1678,23 +1679,16 @@ func _on_system_theme_changed() -> void:
 		_show_life(_life.current_tab())
 
 
-# Puts a paper skin on every screen, light or dark as set. Colours set in code read Palette;
-# everything else comes from the theme.
 func _apply_skin(skin: String) -> void:
-	var dark := Settings.is_dark()
 	_paper.wear = MENU_WEAR
-	if Palette.skin == skin and Palette.dark == dark and get_tree().root.theme != null:
-		return
-	Palette.use(dark, skin)
-	get_tree().root.theme = JournalTheme.current()
-	SystemBars.use_dark_icons(not dark)
-	_paper.queue_redraw()
+	if JournalTheme.put_on(get_tree().root, skin):
+		_paper.queue_redraw()
 
 
 # The paper of the current life: its stage (or prison), worn by age.
 func _apply_life_skin() -> void:
 	var state: GameState = GameManager.session.state
-	_apply_skin(Skins.for_state(state))
+	_apply_skin(LifeLook.for_state(state))
 	_paper.wear = state.player.age / 100.0
 	_motes.set_mood(Attributes.value_of(state.player, "happiness"),
 			Attributes.value_of(state.player, "health"))

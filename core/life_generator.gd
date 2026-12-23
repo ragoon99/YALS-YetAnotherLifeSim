@@ -93,7 +93,7 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	for stat: String in LifeConst.BASIC_STATS:
 		p.add_stat(stat, roundi(Bonuses.nested(bonuses, "start_stat", stat)))
 	state.dynasty.family_name = p.last_name
-	state.log_entry(TextFormat.format(state, "I was born as {name}."))
+	state.log_entry(StoryText.format(state, "I was born as {name}."))
 	return state
 
 

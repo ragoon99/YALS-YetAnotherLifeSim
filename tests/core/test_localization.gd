@@ -66,8 +66,8 @@ func _show_event(session: LifeSession) -> int:
 	if ev.has("card"):  # about a company: ready to show
 		return choices.size()
 	for choice: Dictionary in choices:
-		TextFormat.format(session.state, choice["label"], session.current_target())
-	TextFormat.format(session.state, ev["text"], session.current_target())
+		StoryText.format(session.state, choice["label"], session.current_target())
+	StoryText.format(session.state, ev["text"], session.current_target())
 	return maxi(choices.size(), 1)
 
 

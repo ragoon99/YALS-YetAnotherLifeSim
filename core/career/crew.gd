@@ -166,7 +166,7 @@ static func mood_line(state: GameState, r: Relationship) -> Dictionary:
 	var mood := state.office_data.mood(r.mood)
 	if mood.is_empty():
 		return {"text": "", "tone": "plain"}
-	return {"text": TextFormat.format(state, mood["text"], r), "tone": mood["tone"]}
+	return {"text": StoryText.format(state, mood["text"], r), "tone": mood["tone"]}
 
 
 ## Who the Work page lists: the boss, whoever is after my promotion, then the others.
@@ -311,7 +311,7 @@ static func _turnover(state: GameState, people: People) -> void:
 		return
 	var office := state.office_data
 	var lines := office.texts("retiring" if leaver.person.age >= RETIRE_AGE else "leaving")
-	var parts := PackedStringArray([TextFormat.format(state, state.rng.pick(lines), leaver)])
+	var parts := PackedStringArray([StoryText.format(state, state.rng.pick(lines), leaver)])
 	var was_boss := leaver.kind == BOSS
 	_remove(state, leaver)
 	var next := _new_boss(state, people) if was_boss else _hire(state, people, COWORKER)

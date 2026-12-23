@@ -141,62 +141,9 @@ static func for_age(age: int) -> String:
 	return DEFAULT
 
 
-## The skin for a life: its stage, or prison while locked up.
-static func for_state(state: GameState) -> String:
-	if state.legal.prison_years > 0 or state.legal.death_row:
-		return PRISON
-	return for_age(state.player.age)
-
-
 ## "Childhood", "Midlife"... or "Prison".
 static func stage_name(skin: String) -> String:
 	for stage: Array in STAGES:
 		if stage[0] == skin:
 			return TextFormat.line(stage[2])
 	return TextFormat.line("Prison")
-
-
-## How much of the current stage (or prison sentence) has gone by, 0 to 1, or OPEN_END.
-static func progress(state: GameState) -> float:
-	var legal := state.legal
-	if for_state(state) == PRISON:
-		if legal.death_row or legal.sentence <= 0:
-			return OPEN_END
-		return clampf(1.0 - float(legal.prison_years) / legal.sentence, 0.0, 1.0)
-	var start := 0
-	for stage: Array in STAGES:
-		var last := int(stage[1])
-		if state.player.age <= last:
-			if stage == STAGES.back():
-				break
-			return float(state.player.age - start) / (last - start)
-		start = last
-	return OPEN_END
-
-
-## "3 years left" behind bars, "On death row", or "" outside.
-static func time_left(state: GameState) -> String:
-	var legal := state.legal
-	if for_state(state) != PRISON:
-		return ""
-	if legal.death_row or legal.prison_years <= 0:
-		return legal.status()
-	if legal.prison_years == 1:
-		return TextFormat.line("1 year left")
-	return TextFormat.line("%d years left") % legal.prison_years
-
-
-## "Childhood, 5 years until Teen years", for screen readers.
-static func describe_stage(state: GameState) -> String:
-	if for_state(state) == PRISON:
-		return state.legal.status()
-	for i in STAGES.size() - 1:
-		var stage: Array = STAGES[i]
-		var left := int(stage[1]) + 1 - state.player.age
-		if left > 0:
-			var next := TextFormat.line(String((STAGES[i + 1] as Array)[2]))
-			var here := TextFormat.line(String(stage[2]))
-			if left == 1:
-				return TextFormat.line("%s, 1 year until %s") % [here, next]
-			return TextFormat.line("%s, %d years until %s") % [here, left, next]
-	return stage_name(for_state(state))

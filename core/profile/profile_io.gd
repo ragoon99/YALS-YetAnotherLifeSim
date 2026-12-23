@@ -2,17 +2,19 @@ class_name ProfileIO
 extends RefCounted
 ## Reads/writes the Profile as versioned JSON, like SaveIO does for lives.
 
+const DEFAULT_PATH := "user://profile.json"
+
 
 static func save(profile: Profile, path: String) -> Error:
-	return SaveIO.write_json(profile.to_dict(), path)
+	return JsonFile.write_json(profile.to_dict(), path)
 
 
 ## A fresh Profile if the file is missing. Falls back to the backup; null if both are corrupt or from a newer version,
 ## so the caller can refuse to overwrite it.
 static func load_profile(path: String) -> Profile:
-	if not SaveIO.exists(path):
+	if not JsonFile.exists(path):
 		return Profile.new()
-	var data: Variant = SaveIO.read_json_or_backup(path)
+	var data: Variant = JsonFile.read_json_or_backup(path)
 	if data == null:
 		return null
 	data = migrate(data)

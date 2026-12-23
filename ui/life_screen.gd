@@ -344,9 +344,9 @@ func show_state(state: GameState, again := {}) -> void:
 	_name.text = p.full_name()
 	_name.queue_redraw()  # the line follows the stage's accent
 	_show_age(p.age)
-	_stage.text = Skins.stage_name(Skins.for_state(state))
-	_stage_line.share = Skins.progress(state)
-	_stage_box.accessibility_name = Skins.describe_stage(state)
+	_stage.text = Skins.stage_name(LifeLook.for_state(state))
+	_stage_line.share = LifeLook.progress(state)
+	_stage_box.accessibility_name = LifeLook.describe_stage(state)
 	_show_year()
 	(%YearRow as Control).queue_redraw()
 	(%CardRow as Control).queue_redraw()
@@ -357,7 +357,7 @@ func show_state(state: GameState, again := {}) -> void:
 			state.countries.city_name(state.country, state.city),
 			state.countries.short_name(state.country),
 		]
-	_status = Skins.time_left(state)
+	_status = LifeLook.time_left(state)
 	_slots = Slots.status(state)
 	_update_info()
 	_show_bank(p)
@@ -613,7 +613,7 @@ func _show_room(tab: int) -> void:
 	var state := _state
 	if state == null:
 		return
-	var info := RoomScene.describe(state)
+	var info := LifeLook.room(state)
 	match tab:
 		0:
 			_room.show_room("life", info)
