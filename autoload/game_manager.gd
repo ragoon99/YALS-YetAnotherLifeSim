@@ -61,6 +61,12 @@ func has_save() -> bool:
 	return SaveIO.exists(save_path)
 
 
+## Forgets the current life for good.
+func delete_life() -> void:
+	session = null
+	SaveIO.delete(save_path)
+
+
 ## For the menu's Continue card: {"name", "gender", "age", "generation", "city"}, or {} without a save.
 func save_preview() -> Dictionary:
 	if not has_save():

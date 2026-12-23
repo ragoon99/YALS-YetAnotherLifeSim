@@ -186,6 +186,13 @@ func _draw() -> void:
 	draw_style_box(frame, Rect2(Vector2.ZERO, size))
 
 
+## A sunny room for someone without a life behind them (the menu, About).
+static func cover(person: LifeCharacter) -> Dictionary:
+	var nobody: Array[LifeCharacter] = []
+	return {"player": person, "skin": Palette.skin, "happiness": 80, "health": 80, "season": 0,
+			"cat": true, "car": false, "degree": false, "wedding": false, "people": nobody}
+
+
 ## What a life puts in the room: show_room's info.
 static func describe(state: GameState) -> Dictionary:
 	var people: Array[LifeCharacter] = []

@@ -62,6 +62,14 @@ func _audit_all(size_name: String) -> void:
 	var menu := _screen()
 	menu.call("show_settings")
 	await _check(size_name, "Settings")
+	(menu.get("_settings") as Control).hide()
+	var help := menu.get("_help") as HelpPage
+	for page: String in [HelpPage.NEWS, HelpPage.BUG, HelpPage.SENT, HelpPage.ABOUT,
+			HelpPage.PRIVACY, HelpPage.LICENCES]:
+		help.open(page)
+		await _check(size_name, "Help: " + page)
+	help.call("_go", HelpPage.LICENCE, "Inter")
+	await _check(size_name, "Help: licence")
 	_main.call("show_main_menu")
 	await _settle()
 	(_screen().get_node("%CustomLifeButton") as Button).pressed.emit()

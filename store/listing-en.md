@@ -55,7 +55,7 @@ More than 450 events, 100+ milestones and 28 ribbons to find. No two lives turn 
 
 ## Contact details
 
-- Email: [CONTACT EMAIL]
+- Email: ragoonigs@gmail.com
 - Website: [WEBSITE URL, optional]
 - Privacy policy: [PRIVACY POLICY URL]
 

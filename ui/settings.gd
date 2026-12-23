@@ -27,6 +27,12 @@ static var reduce_motion := false
 static var appearance := APPEARANCE_SYSTEM
 ## Locale code such as "en", or "" to follow the phone.
 static var language := ""
+## Send crash and error reports by themselves.
+static var crash_reports := true
+## A bug report was sent while crash reports are off: it may still wait for the internet.
+static var report_waiting := false
+## The newest version whose changes the player has seen ("" = none yet).
+static var seen_version := ""
 
 
 static func load_settings() -> void:
@@ -38,6 +44,7 @@ static func load_settings() -> void:
 		reduce_motion = false
 		appearance = APPEARANCE_SYSTEM
 		language = ""
+		_read_reporting(cfg)
 		return
 	vibration = bool(cfg.get_value("feedback", "vibration", true))
 	time_slots = bool(cfg.get_value("game", "time_slots", false))
@@ -48,6 +55,14 @@ static func load_settings() -> void:
 	language = String(cfg.get_value("display", "language", ""))
 	if not language.is_empty() and not language in languages():
 		language = ""
+	_read_reporting(cfg)
+
+
+## Only what CrashReports needs, before translations are loaded.
+static func load_reporting() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(path)
+	_read_reporting(cfg)
 
 
 static func save_settings() -> void:
@@ -58,6 +73,9 @@ static func save_settings() -> void:
 	cfg.set_value("display", "reduce_motion", reduce_motion)
 	cfg.set_value("display", "appearance", appearance)
 	cfg.set_value("display", "language", language)
+	cfg.set_value("reports", "crash_reports", crash_reports)
+	cfg.set_value("reports", "waiting", report_waiting)
+	cfg.set_value("game", "seen_version", seen_version)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var err := cfg.save(path)
 	if err != OK:
@@ -66,6 +84,21 @@ static func save_settings() -> void:
 
 static func set_time_slots(on: bool) -> void:
 	time_slots = on
+	save_settings()
+
+
+static func set_crash_reports(on: bool) -> void:
+	crash_reports = on
+	save_settings()
+
+
+static func set_report_waiting(on: bool) -> void:
+	_change_quietly("reports", "waiting", on)
+	report_waiting = on
+
+
+static func set_seen_version(version: String) -> void:
+	seen_version = version
 	save_settings()
 
 
@@ -125,3 +158,18 @@ static func locale() -> String:
 
 static func apply_language() -> void:
 	TranslationServer.set_locale(locale())
+
+
+static func _read_reporting(cfg: ConfigFile) -> void:
+	crash_reports = bool(cfg.get_value("reports", "crash_reports", true))
+	report_waiting = bool(cfg.get_value("reports", "waiting", false))
+	seen_version = String(cfg.get_value("game", "seen_version", ""))
+
+
+# Changes one value in the file: at launch the others aren't loaded yet.
+static func _change_quietly(section: String, key: String, value: Variant) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(path)
+	cfg.set_value(section, key, value)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	cfg.save(path)
