@@ -28,7 +28,7 @@ func on_year(state: GameState) -> void:
 			world.seen.append(String(h["id"]))
 			text = String(h["text"])
 	if not text.is_empty():
-		state.log_entry(TextFormat.format(state, text), "news", changes)
+		state.log_entry(StoryText.format(state, text), "news", changes)
 
 
 ## Applies a shock's effects (see Headlines) and starts its gap. Returns what it did to me:

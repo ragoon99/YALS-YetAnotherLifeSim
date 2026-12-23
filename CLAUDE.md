@@ -13,6 +13,8 @@
   - Single test file: append `-gselect=test_name.gd`. Single test: `-gunit_test_name=test_func`.
 - Content lint (exit 1 on problems): `... --headless --path . -s tools/lint_content.gd`
 - Balance simulation: `... --headless --path . -s tools/simulate.gd -- --lives 1000 --seed 1`
+- Android export: `tools/export_android.sh` (options in its header). Own engine: `tools/build_engine.sh`;
+  parts it leaves out are in `tools/godot_profile.py`.
 
 ## Godot guidelines
 Follow the official Godot docs (stable):
@@ -30,7 +32,8 @@ and [Best practices](https://docs.godotengine.org/en/stable/tutorials/best_pract
   to a typed local before calling methods on them (`var list: Array = d.get("x", [])`).
 - Scenes: each scene should work on its own without depending on its parents. "Call down,
   signal up": parents call methods on children, children emit signals to parents.
-- Use autoloads only for real global state/services (GameManager, SaveManager, ProfileManager).
+- No autoloads: GameManager and ProfileManager are static classes, so the start screen (`ui/start.gd`)
+  can show the menu before the rest of the game is loaded. Keep what it uses light (`test_start.gd`).
   Game logic lives in `core/` as `RefCounted` classes, not in Nodes.
 - Use Resources/JSON for data and Nodes only for things in the scene tree. Build UI from
   Control containers and a shared Theme, not hard-coded positions.

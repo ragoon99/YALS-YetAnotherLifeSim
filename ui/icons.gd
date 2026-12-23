@@ -7,6 +7,8 @@ const DIR := "res://assets/icons/%s.svg"
 const ART_DIR := "res://assets/icons/art/%s.svg"
 const FALLBACK := "sparkle"
 const ART_FALLBACK := "star"
+## Companies.FUND, spelled out: the menu needs icons before companies have loaded.
+const FUND := "index_fund"
 
 ## Activity id (or its prefix before ":") -> [illustrated icon, group].
 const ACTIVITIES := {
@@ -237,7 +239,7 @@ static func art(icon: String) -> Texture2D:
 ## A company's mascot with this mood's face ("good", "flat", "bad" or "bust"); a chart for the
 ## fund.
 static func company(id: String, mood: String, design_size: int) -> TextureRect:
-	return art_rect("chart" if id == Companies.FUND else "companies/%s_%s" % [id, mood],
+	return art_rect("chart" if id == FUND else "companies/%s_%s" % [id, mood],
 			design_size)
 
 

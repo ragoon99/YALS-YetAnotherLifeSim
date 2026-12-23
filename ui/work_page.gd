@@ -87,7 +87,7 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 
 
 ## The picture on top: my workplace with the people there, or my own room without any.
-## info: see RoomScene.describe.
+## info: see LifeLook.room.
 func show_place(state: GameState, info: Dictionary) -> void:
 	var at_work := Crew.works_here(state) and state.job.crew
 	_room.visible = not at_work

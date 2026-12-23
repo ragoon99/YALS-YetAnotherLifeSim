@@ -293,12 +293,12 @@ func test_stage_line_shows_how_much_of_the_stage_is_gone() -> void:
 	var state := GameState.new()
 	state.player = LifeCharacter.new()
 	state.player.age = 34
-	assert_almost_eq(Skins.progress(state), 15.0 / 16.0, 0.001)
-	assert_eq(Skins.describe_stage(state), "Adulthood, 2 years until Midlife")
+	assert_almost_eq(LifeLook.progress(state), 15.0 / 16.0, 0.001)
+	assert_eq(LifeLook.describe_stage(state), "Adulthood, 2 years until Midlife")
 	state.player.age = 80
-	assert_eq(Skins.progress(state), Skins.OPEN_END)
-	assert_eq(Skins.describe_stage(state), "Old age")
+	assert_eq(LifeLook.progress(state), Skins.OPEN_END)
+	assert_eq(LifeLook.describe_stage(state), "Old age")
 	state.legal.sentence = 4
 	state.legal.prison_years = 3
-	assert_almost_eq(Skins.progress(state), 0.25, 0.001)
-	assert_eq(Skins.describe_stage(state), "In prison, 3 years left")
+	assert_almost_eq(LifeLook.progress(state), 0.25, 0.001)
+	assert_eq(LifeLook.describe_stage(state), "In prison, 3 years left")

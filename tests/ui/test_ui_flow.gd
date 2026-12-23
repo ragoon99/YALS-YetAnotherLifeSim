@@ -1771,7 +1771,7 @@ func test_court_case_then_prison_actions() -> void:
 	assert_true(state.legal.in_prison())
 	assert_eq(Palette.skin, Skins.PRISON, "prison paper")
 	assert_eq((life.get_node("%InfoLabel") as Label).text,
-			Skins.time_left(GameManager.session.state), "the time left, whatever the sentence")
+			LifeLook.time_left(GameManager.session.state), "the time left, whatever the sentence")
 	assert_false(_modal(life).visible)
 	life.show_tab(4, false)
 	var activities: Array[String] = []

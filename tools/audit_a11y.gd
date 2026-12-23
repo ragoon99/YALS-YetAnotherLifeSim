@@ -16,7 +16,6 @@ const AUDIT_AGE := 30
 const MAX_STEPS := 4000
 
 var _main: Control
-var _game: Node
 var _problems: Dictionary = {}  # "size label: problem" -> true, so repeats count once
 var _shots_dir := ""
 
@@ -27,17 +26,15 @@ func _initialize() -> void:
 	if shots_at >= 0 and shots_at + 1 < args.size():
 		_shots_dir = args[shots_at + 1]
 		DirAccess.make_dir_recursive_absolute(_shots_dir)
-	await process_frame  # autoloads load their data on the first frame
-	_game = root.get_node("GameManager")
-	var profiles := root.get_node("ProfileManager")
+	await process_frame
 	DirAccess.make_dir_recursive_absolute(TMP_DIR)
-	_game.set("save_path", TMP_DIR + "/current.json")
-	profiles.set("profile_path", TMP_DIR + "/profile.json")
+	GameManager.save_path = TMP_DIR + "/current.json"
+	ProfileManager.profile_path = TMP_DIR + "/profile.json"
 	Settings.path = TMP_DIR + "/settings.cfg"
 	for size in Settings.TEXT_SCALES.size():
 		SaveIO.delete(TMP_DIR + "/current.json")
 		SaveIO.delete(TMP_DIR + "/profile.json")
-		profiles.call("load_profile")
+		ProfileManager.load_profile()
 		Settings.load_settings()
 		Settings.reduce_motion = true
 		Settings.text_size = size
@@ -85,21 +82,21 @@ func _audit_all(size_name: String) -> void:
 		var life := _screen() as LifeScreen
 		while _modal().visible or life.needs_answer() or life.is_recap_open():
 			await _step()
-		if not (_game.get("session") as LifeSession).state.past_events.is_empty():
+		if not GameManager.session.state.past_events.is_empty():
 			life.call("_look_at", 1)
 			await _check(size_name, "Earlier event")
 			life.call("_look_at", 0)
 		# Something to do again, on the People page and in the person's sheet.
-		for r in (_game.get("session") as LifeSession).state.relations:
+		for r in GameManager.session.state.relations:
 			if r.is_alive():
-				_game.call("interact", r.person.id, "spend_time")
+				GameManager.interact(r.person.id, "spend_time")
 				_main.call("_refresh")
 				break
 		for tab in LifeScreen.TAB_NAMES.size():
 			life.show_tab(tab, false)
 			await _check(size_name, "Life tab %s" % LifeScreen.TAB_NAMES[tab])
 		life.show_tab(0, false)
-		var world := (_game.get("session") as LifeSession).state
+		var world := GameManager.session.state
 		world.log_entry("BREAKING: A mysterious virus shuts the world down. Everyone learns "
 				+ "to bake bread.", "news", {"health": -4, "happiness": -8})
 		world.world.news_read_age = -1
@@ -118,7 +115,7 @@ func _audit_all(size_name: String) -> void:
 		await _check(size_name, "Life log")
 		life.character_requested.emit()
 		await _check(size_name, "Character sheet")
-		for r in (_game.get("session") as LifeSession).state.relations:
+		for r in GameManager.session.state.relations:
 			if r.is_alive():
 				life.person_selected.emit(r.person.id)
 				await _check(size_name, "Person sheet")
@@ -257,7 +254,7 @@ func _modal() -> EventModal:
 
 
 func _age() -> int:
-	return (_game.get("session") as LifeSession).state.player.age
+	return GameManager.session.state.player.age
 
 
 func _step() -> void:

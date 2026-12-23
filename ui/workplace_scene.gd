@@ -80,7 +80,7 @@ func _draw() -> void:
 	draw_style_box(get_theme_stylebox("panel", "RoomFrame"), Rect2(Vector2.ZERO, size))
 
 
-## place: an Office place, or RACE. info: see RoomScene.describe. crew: Crew.rows(), the first
+## place: an Office place, or RACE. info: see LifeLook.room. crew: Crew.rows(), the first
 ## ones are in the picture (for a race: only the rival).
 func show_place(place: String, info: Dictionary, crew: Array) -> void:
 	_info = info

@@ -149,7 +149,7 @@ static func ask_improve(state: GameState, boss: Relationship) -> Dictionary:
 			% boss.person.first_name
 	var value := Crew.value_of(state, boss)
 	if not known and not value.is_empty():
-		text = TextFormat.format(state, value["text"], boss)
+		text = StoryText.format(state, value["text"], boss)
 	return {"text": text, "success": true, "rolled": false,
 			"memory": "I asked what I could do better."}
 

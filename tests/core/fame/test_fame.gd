@@ -153,7 +153,7 @@ func test_effects_conditions_and_text() -> void:
 			"followers() == 3000 and fame() == 60 and famous() and peak_fame() == 60", state))
 	assert_true(Conditions.evaluate("on_platform('yapper') and on_social_media()", state))
 	assert_true(Conditions.evaluate("scandals() == 0 and virals() == 0", state))
-	assert_eq(TextFormat.format(state, "{followers} fans"), "3,000 fans")
+	assert_eq(StoryText.format(state, "{followers} fans"), "3,000 fans")
 
 
 func test_famous_streak_and_reputation() -> void:

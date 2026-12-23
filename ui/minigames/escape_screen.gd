@@ -111,7 +111,7 @@ func setup(data: Dictionary) -> void:
 	_fit_tiles()
 
 
-## The header: how much of the sentence has gone by (see Skins.progress) and what is left.
+## The header: how much of the sentence has gone by (see LifeLook.progress) and what is left.
 func show_sentence(share: float, left: String) -> void:
 	(%StageLine as StageLine).share = share
 	_info.text = left

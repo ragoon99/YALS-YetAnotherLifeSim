@@ -26,6 +26,18 @@ const ICON_COLORS: Array[String] = ["icon_normal_color", "icon_hover_color",
 static var _cache: Dictionary = {}  # "adult_dark" -> Theme
 
 
+## Puts a paper skin on every screen, light or dark as set. False when it's on already.
+## Colours set in code read Palette; everything else comes from the theme.
+static func put_on(window: Window, skin: String) -> bool:
+	var dark := Settings.is_dark()
+	if Palette.skin == skin and Palette.dark == dark and window.theme != null:
+		return false
+	Palette.use(dark, skin)
+	window.theme = current()
+	SystemBars.use_dark_icons(not dark)
+	return true
+
+
 ## The theme for the current palette, built once per skin.
 static func current() -> Theme:
 	var key := Palette.skin + ("_dark" if Palette.dark else "")

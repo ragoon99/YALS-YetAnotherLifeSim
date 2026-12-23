@@ -108,7 +108,7 @@ func test_currency_symbol_in_text() -> void:
 	TextFormat.currency_symbol = "kr "
 	assert_eq(TextFormat.money(1500), "kr 1,500")
 	assert_eq(TextFormat.money(-50), "-kr 50")
-	assert_eq(TextFormat.format(state, "I found $20 in {city}, {country}."),
+	assert_eq(StoryText.format(state, "I found $20 in {city}, {country}."),
 			"I found kr 30 in Capital, Rich.", "amount scaled by the cost of living (1.5)")
 
 
@@ -220,14 +220,14 @@ func test_event_money_and_text_scale_with_cost() -> void:
 	# Richland's cost factor is 1.5.
 	assert_eq(Countries.scale_money(state, 1000), 1500)
 	TextFormat.currency_symbol = "R$"
-	var text := TextFormat.format(state, "I paid $1,000 and $5. A $9.4 million scam.")
+	var text := StoryText.format(state, "I paid $1,000 and $5. A $9.4 million scam.")
 	assert_eq(text, "I paid R$1,500 and R$8. A R$9.4 million scam.")
 	var before := state.player.money
 	Effects.apply(state, {"money": -1000})
 	assert_eq(state.player.money, before - 1500)
 	state.countries = null
 	TextFormat.currency_symbol = "$"
-	assert_eq(TextFormat.format(state, "I paid $1,000."), "I paid $1,000.", "no country data")
+	assert_eq(StoryText.format(state, "I paid $1,000."), "I paid $1,000.", "no country data")
 
 
 func test_save_round_trip_keeps_location() -> void:

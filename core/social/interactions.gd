@@ -31,7 +31,7 @@ func available(state: GameState, r: Relationship) -> Array[Dictionary]:
 		if is_allowed(state, r, i):
 			out.append({
 				"id": i["id"],
-				"label": TextFormat.format(state, i["label"]),
+				"label": StoryText.format(state, i["label"]),
 				"hint": _hint(state, i, r),
 			})
 	return out
@@ -91,7 +91,7 @@ func perform(state: GameState, people: People, r: Relationship,
 		state.player.money -= Gifts.cost(state, tier)
 		r.add_closeness(roundi(Gifts.GIVE_CLOSENESS[tier] * closeness_scale(r)))
 		r.player_gift_age = state.player.age
-		var text := TextFormat.format(state, "I gave {target} a gift.", r)
+		var text := StoryText.format(state, "I gave {target} a gift.", r)
 		state.log_entry(text)
 		result = {"text": text, "success": true, "rolled": false}
 	elif i.get("special", "") in ["raise", "promotion", "improve"]:
@@ -131,7 +131,7 @@ static func _hint(state: GameState, i: Dictionary, r: Relationship) -> Dictionar
 	if not own.is_empty():
 		return own
 	if i.has("note"):
-		return {"text": TextFormat.format(state, i["note"], r), "mood": i.get("mood", "plain")}
+		return {"text": StoryText.format(state, i["note"], r), "mood": i.get("mood", "plain")}
 	return EventEngine.choice_hint(state, i, r)
 
 

@@ -221,10 +221,10 @@ func test_effects_conditions_and_text() -> void:
 	assert_true(Conditions.evaluate("has_hobby('chess') and hobby_level('chess') > 2", state))
 	assert_true(Conditions.evaluate("max_hobby() > 2 and hobbies_at_least(1) == 1", state))
 	var pet_name := String(state.leisure.pets[0]["name"])
-	assert_eq(TextFormat.format(state, "{pet} the {pet_kind}"), pet_name + " the parrot")
+	assert_eq(StoryText.format(state, "{pet} the {pet_kind}"), pet_name + " the parrot")
 	Effects.apply(state, {"lose_pet": "flew away"})
 	assert_false(Conditions.evaluate("has_pet()", state))
-	assert_eq(TextFormat.format(state, "[{pet}]"), "[]")
+	assert_eq(StoryText.format(state, "[{pet}]"), "[]")
 
 
 func test_round_trip_and_migration() -> void:

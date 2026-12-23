@@ -22,8 +22,6 @@ var _suffix := ""
 var _main: Control
 # Picks event choices and routine actions, so the same seed gives the same screenshots.
 var _rng := RandomNumberGenerator.new()
-var _game: Node
-var _profiles: Node
 
 
 func _initialize() -> void:
@@ -34,9 +32,7 @@ func _initialize() -> void:
 		_out = args[out_at + 1]
 	_suffix = "_dark" if dark else ""
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
-	await process_frame  # autoloads load their data on the first frame
-	_game = root.get_node("GameManager")
-	_profiles = root.get_node("ProfileManager")
+	await process_frame
 	_use_temp_files(dark)
 	seed(SEED)
 	_rng.seed = SEED
@@ -67,12 +63,12 @@ func _initialize() -> void:
 # Throwaway save, profile and settings; reduce motion so no shot catches a half-done slide.
 func _use_temp_files(dark: bool) -> void:
 	DirAccess.make_dir_recursive_absolute(TMP_DIR)
-	_game.set("save_path", TMP_DIR + "/current.json")
+	GameManager.save_path = TMP_DIR + "/current.json"
 	SaveIO.delete(TMP_DIR + "/current.json")
-	_profiles.set("profile_path", TMP_DIR + "/profile.json")
+	ProfileManager.profile_path = TMP_DIR + "/profile.json"
 	SaveIO.delete(TMP_DIR + "/profile.json")
-	_profiles.call("load_profile")
-	(_profiles.get("profile") as Profile).pp = PROFILE_PP
+	ProfileManager.load_profile()
+	ProfileManager.profile.pp = PROFILE_PP
 	Settings.path = TMP_DIR + "/settings.cfg"
 	Settings.load_settings()
 	Settings.reduce_motion = true
@@ -118,7 +114,7 @@ func _shot(shot_name: String) -> void:
 # Ages up (taking the first choice of every event) until the given age.
 func _play_until(age: int) -> void:
 	var steps := 0
-	while _screen() is LifeScreen and (_game.get("session") as LifeSession).state.player.age < age \
+	while _screen() is LifeScreen and GameManager.session.state.player.age < age \
 			and steps < MAX_STEPS:
 		steps += 1
 		_step()
@@ -195,21 +191,21 @@ func _step() -> void:
 
 # A diligent life: studies, goes to university, applies for jobs and works hard.
 func _routine() -> void:
-	var session := _game.get("session") as LifeSession
+	var session := GameManager.session
 	var state := session.state
 	var actions: Array = session.work_actions().map(
 			func(a: Dictionary) -> String: return String(a["id"]))
 	if "study" in actions:
-		_game.call("do_work_option", "study")
+		GameManager.do_work_option("study")
 	if "university" in actions:
 		var majors := session.work_options("university")
 		if not majors.is_empty():
-			_game.call("do_work_option", String(majors[0]["id"]))
+			GameManager.do_work_option(String(majors[0]["id"]))
 	if "find_job" in actions and state.job == null and not state.education.in_school():
 		for listing: Dictionary in session.careers.listings(state).slice(0, 3):
-			_game.call("do_work_option", "job:" + String(listing["career"]["id"]))
+			GameManager.do_work_option("job:" + String(listing["career"]["id"]))
 			if state.job != null:
 				break
 	# Starting a degree above can end the job, so check it again.
 	if state.job != null and state.rng.chance(0.2):
-		_game.call("set_work_style", Job.ALL_IN)
+		GameManager.set_work_style(Job.ALL_IN)
