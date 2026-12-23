@@ -29,7 +29,8 @@ static func offer(state: GameState, assets: Assets) -> Dictionary:
 		if r.closeness >= FRIEND_CLOSENESS and r.person.age >= MIN_AGE:
 			people.append(r)
 	var ids := stocks.listed(assets.companies).filter(func(id: String) -> bool:
-		return Stocks.max_buy(state, assets, id) > 0 and stocks.tip.get("company", "") != id)
+		return Stocks.max_buy(state, assets, id) > 0 and stocks.tip.get("company", "") != id \
+				and not stocks.story_ends_next(id))
 	var stories := assets.companies.secrets
 	if people.is_empty() or ids.is_empty() or stories.is_empty() or not stocks.chance(CHANCE):
 		return {}

@@ -185,3 +185,13 @@ func test_a_company_with_a_secret_does_not_go_under_that_year() -> void:
 		market._rng = LifeRng.new(i)
 		_year()
 		assert_true(market.is_trading("beige"))
+
+
+func test_no_secret_about_a_company_whose_story_is_about_to_end() -> void:
+	market.secret = {}
+	for id in market.listed(assets.companies):
+		var told: Array = market.boss(id)["told"]
+		while told.size() < StockMarket.PARTS:
+			told.append({"year": 2020, "percent": 1})
+	for i in 200:
+		assert_eq(InsiderTips.offer(state, assets), {})

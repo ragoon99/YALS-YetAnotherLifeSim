@@ -331,6 +331,11 @@ func boss(id: String) -> Dictionary:
 	return c.get("boss", {})
 
 
+## The boss's story has its ending next year, and that decides the price.
+func story_ends_next(id: String) -> bool:
+	return (boss(id).get("told", []) as Array).size() == PARTS
+
+
 ## The first bosses, on the job for a while already.
 func meet_bosses(data: Companies, year: int) -> void:
 	if _tales == null:
@@ -669,7 +674,7 @@ func _move_price(def: Dictionary, shift: float, mood: float, bonus: float,
 		move += size if bool(told["good"]) else -size
 	if tip.get("company", "") == def["id"] and not tip.has("percent"):
 		move += float(TIP_MOVES[tip["solid"]])
-	if (boss(def["id"]).get("told", []) as Array).size() == PARTS:
+	if story_ends_next(def["id"]):
 		move = _ending(def["id"])
 	if secret.get("company", "") == def["id"] and not secret.has("percent"):
 		move = between(InsiderTips.JUMP) - 1.0
