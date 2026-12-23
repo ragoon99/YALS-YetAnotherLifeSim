@@ -30,7 +30,7 @@ func before_each() -> void:
 	who.person.age = 32
 	state.relations.append(who)
 	market.secret = {"company": "beige", "who": who.person.id, "name": "Timur", "age": 30,
-			"shares": 0, "price": market.price("beige"), "story": 0}
+			"shares": 0, "price": float(market.price("beige")), "story": 0}
 
 
 func _pending() -> Dictionary:
@@ -162,3 +162,26 @@ func test_it_is_no_crime_to_pick_from_the_list() -> void:
 			func(def: Dictionary) -> bool: return def.get("id", "") == Crimes.INSIDER))
 	assert_eq(state.crimes.sentence_range(Crimes.INSIDER), [0, 3] as Array[int])
 	assert_false(state.crimes.is_violent(Crimes.INSIDER))
+
+
+func test_a_split_that_year_keeps_the_profit_right() -> void:
+	for caught: bool in [false, true]:
+		before_each()
+		(market._companies["beige"] as Dictionary).merge({"price": 120.0, "past": [120.0, 120.0], "high": 120.0}, true)
+		market.secret["price"] = 120.0
+		var found := _result(caught)
+		assert_eq(market.shares("beige"), 80, "split in two")
+		var gain := 80 * (market.price("beige") - 60)
+		assert_gt(gain, 0)
+		var chips: Array = found["card"]["chips"]
+		assert_eq(chips[1 if caught else 0]["text"], ("Profit −%s" if caught else "My 80 shares +%s")
+				% TextFormat.money(gain))
+
+
+func test_a_company_with_a_secret_does_not_go_under_that_year() -> void:
+	for i in 40:
+		before_each()
+		(market._companies["beige"] as Dictionary).merge({"price": 1.0, "high": 500.0}, true)
+		market._rng = LifeRng.new(i)
+		_year()
+		assert_true(market.is_trading("beige"))

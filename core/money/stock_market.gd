@@ -480,7 +480,8 @@ static func from_dict(d: Dictionary) -> StockMarket:
 	m.secret_age = int(d.get("secret_age", -100))
 	var saved_secret: Dictionary = d.get("secret", {})
 	for key: String in saved_secret:
-		m.secret[key] = String(saved_secret[key]) if key in ["company", "name"] else int(saved_secret[key])
+		m.secret[key] = String(saved_secret[key]) if key in ["company", "name"] \
+				else float(saved_secret[key]) if key == "price" else int(saved_secret[key])
 	var saved_wild: Dictionary = d.get("wild", {})
 	for key: String in saved_wild:
 		m.wild[key] = String(saved_wild[key]) if key.begins_with("last") else int(saved_wild[key])
@@ -622,7 +623,8 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 				_close(c, float(c["price"]) * times)
 		else:
 			_move_price(def, shift, mood, bonus, shock)
-		if can_fail and data.list.has(def) and _goes_under(def):
+		if can_fail and data.list.has(def) \
+				and (secret.get("company", "") != id or secret.has("percent")) and _goes_under(def):
 			if shares(id) > 0:
 				# What they were worth when I last looked, before the fall.
 				var closes := past(id)
@@ -645,6 +647,9 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 			if tip.get("company", "") == id:
 				tip["shares"] = int(tip["shares"]) * 2
 				tip["price"] = float(tip["price"]) / 2.0
+			if secret.get("company", "") == id:
+				secret["shares"] = int(secret["shares"]) * 2
+				secret["price"] = float(secret["price"]) / 2.0
 			var sale: Dictionary = c["sold"]
 			if not sale.is_empty():
 				sale["shares"] = int(sale["shares"]) * 2

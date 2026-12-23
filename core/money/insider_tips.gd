@@ -37,7 +37,7 @@ static func offer(state: GameState, assets: Assets) -> Dictionary:
 	var id := String(stocks.choose(ids))
 	stocks.secret_age = age
 	stocks.secret = {"company": id, "who": who.person.id, "name": who.person.first_name,
-			"age": age, "shares": 0, "price": stocks.price(id),
+			"age": age, "shares": 0, "price": float(stocks.price(id)),
 			"story": int(stocks.choose(range(stories.size())))}
 	return {"id": ID, "target": who.person.id, "company": id}
 
@@ -119,7 +119,7 @@ static func settle(state: GameState) -> void:
 		return
 	secret["shares"] = held
 	secret["percent"] = stocks.percent(id)
-	secret["change"] = maxi(0, held * (stocks.price(id) - int(secret["price"])))
+	secret["change"] = maxi(0, roundi(held * (stocks.price(id) - float(secret["price"]))))
 
 
 ## Whether I got away with it, as CompanyEvents.pick gives it, or {}.
@@ -151,8 +151,8 @@ static func result(state: GameState, assets: Assets) -> Dictionary:
 			"kicker": assets.companies.name_of(id),
 			"trend": ["%s %d%%" % ["▲" if percent > 0 else "▼", absi(percent)], signi(percent)],
 			"relation": "",
-			"line": [int(secret["price"]),
-					int(secret["price"]) + change / int(secret["shares"])] as Array[int],
+			"line": [roundi(float(secret["price"])), roundi(float(secret["price"])
+					+ float(change) / int(secret["shares"]))] as Array[int],
 			"chips": chips,
 		},
 	}
