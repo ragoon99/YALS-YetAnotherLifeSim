@@ -173,7 +173,7 @@ static func _hoods(state: GameState, assets: Assets, offered: Dictionary) -> Arr
 static func _funds(state: GameState, assets: Assets, offered: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for def in assets.investments:
-		if not state.launched(def):
+		if bool(def.get("closed", false)) or not state.launched(def):
 			continue
 		var fund_id := String(def["id"])
 		var amounts: Array[Dictionary] = []

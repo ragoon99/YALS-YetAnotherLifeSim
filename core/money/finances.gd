@@ -25,6 +25,7 @@ var knows_last_net_worth := false  # false until a year has been recorded (new l
 var returns: Dictionary = {}
 var last_investments: Dictionary = {}  # investment id -> value a year ago
 var put_in: Dictionary = {}  # investment id -> money put in, less what was cashed out
+var stocks: StockMarket = StockMarket.new()  # share prices, and the shares I own
 
 
 func add_credit(delta: int) -> void:
@@ -35,11 +36,32 @@ func housing_index() -> int:
 	return int(market.get("housing", MARKET_START))
 
 
+## Everything invested: shares and funds.
 func investment_total() -> int:
-	var total := 0
+	var total := stocks.total()
 	for id: String in investments:
 		total += int(investments[id])
 	return total
+
+
+func has_investments() -> bool:
+	return not investments.is_empty() or not stocks.owned().is_empty()
+
+
+## Changes the worth of every fund by a share of it (-0.3 = -30%); empty ones are dropped.
+func scale_funds(amount: float) -> void:
+	for id in investment_ids():
+		var value := roundi(int(investments[id]) * (1.0 + amount))
+		if value > 0:
+			investments[id] = value
+		else:
+			investments.erase(id)
+
+
+## Drops a fund I no longer hold, with its history.
+func forget(id: String) -> void:
+	for kept: Dictionary in [investments, put_in, returns, last_investments]:
+		kept.erase(id)
 
 
 ## Investment ids in sorted order, so iteration doesn't depend on load order.
@@ -91,6 +113,7 @@ func to_dict() -> Dictionary:
 		"returns": returns.duplicate(true),
 		"last_investments": last_investments.duplicate(),
 		"put_in": put_in.duplicate(),
+		"stocks": stocks.to_dict(),
 	}
 
 
@@ -118,4 +141,5 @@ static func from_dict(d: Dictionary) -> Finances:
 	f.last_investments = DataLoader.int_values(d.get("last_investments", {}))
 	# Older saves didn't track what went in: today's value stands in for it.
 	f.put_in = DataLoader.int_values(d.get("put_in", f.investments))
+	f.stocks = StockMarket.from_dict(d.get("stocks", {}))
 	return f

@@ -4,6 +4,7 @@ extends RefCounted
 ## life, newest first, with what the big ones did to me.
 
 const YEAR_WIDTH := 52
+const COMPANY_ICON := 40
 
 
 ## The newspaper, "World news" and how the economy is doing.
@@ -31,13 +32,16 @@ static func header(state: GameState) -> Control:
 	return box
 
 
-static func build(state: GameState) -> Control:
+## on_pick gets "company:<id>" for a story about one.
+static func build(state: GameState, on_pick: Callable) -> Control:
 	var body := UiKit.vbox(14)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var list := Headlines.told(state)
 	if not list.is_empty() and int(list[0]["age"]) == state.player.age:
 		body.add_child(_this_year(list[0]))
 		list = list.slice(1)
+	if Stocks.can_trade(state) and not state.finances.stocks.news.is_empty():
+		body.add_child(_companies(state, on_pick))
 	if list.is_empty():
 		return body
 	var earlier := UiKit.vbox(6)
@@ -87,6 +91,31 @@ static func _this_year(entry: Dictionary) -> Control:
 	if not rest.is_empty():
 		box.add_child(UiKit.label(rest, &"CardText", true))
 	_add_chips(box, entry)
+	return box
+
+
+static func _companies(state: GameState, on_pick: Callable) -> Control:
+	var box := UiKit.vbox(0)
+	box.name = "Companies"
+	var head := UiKit.hbox(8)
+	var title := UiKit.section(TextFormat.line("Company news"))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	head.add_child(UiKit.label(TextFormat.line("Could move prices next year"), &"Caption"))
+	box.add_child(head)
+	for story in Stocks.news(state, state.assets):
+		var shares := int(story["shares"])
+		var own := TextFormat.line("I own none") if shares == 0 \
+				else TextFormat.line("I own %s") % Stocks.shares_text(shares)
+		var button := Button.new()
+		button.name = "Story_" + String(story["id"])
+		button.accessibility_name = story["text"]
+		var parts := UiKit.list_row(button, Icons.company(story["id"], story["mood"], COMPANY_ICON),
+				story["text"], "%s · %s" % [TextFormat.money(story["price"]), own],
+				Icons.line_rect("chevron", 16, Palette.accent_text), 60)
+		(parts["title"] as Label).theme_type_variation = &"CardText"
+		button.pressed.connect(on_pick.bind("company:" + String(story["id"])))
+		box.add_child(button)
 	return box
 
 

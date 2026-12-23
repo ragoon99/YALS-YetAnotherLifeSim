@@ -5,12 +5,14 @@ extends RefCounted
 const CATEGORIES: Array[String] = [
 	"homes", "cars", "investments", "items", "vacations", "hoods", "mods",
 ]
-const INVESTMENT_IDS: Array[String] = ["index_fund", "stocks", "crypto"]
+## Funds that must exist: some lives still hold them. "closed": true = can be sold, not bought.
+const INVESTMENT_IDS: Array[String] = ["stocks", "crypto"]
 const MAX_TIER := 4
 
 var homes: Array[Dictionary] = []
 var cars: Array[Dictionary] = []
 var investments: Array[Dictionary] = []
+var companies: Companies = Companies.new()  # the stock market (companies.json)
 var items: Array[Dictionary] = []
 var vacations: Array[Dictionary] = []
 var hoods: Array[Dictionary] = []
@@ -102,15 +104,8 @@ static func validate(data: Dictionary) -> Array[String]:
 			for problem in _def_problems(category, def):
 				errors.append("%s: %s" % [where, problem])
 		if category == "investments":
-			var found: Array[String] = []
-			for key: String in ids:
-				if not key.is_empty():
-					found.append(key)
-			found.sort()
-			var wanted := INVESTMENT_IDS.duplicate()
-			wanted.sort()
-			if found != wanted:
-				errors.append("investments: ids must be exactly %s" % [INVESTMENT_IDS])
+			if not INVESTMENT_IDS.all(func(id: String) -> bool: return ids.has(id)):
+				errors.append("investments: ids must include %s" % [INVESTMENT_IDS])
 	return errors
 
 

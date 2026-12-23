@@ -38,10 +38,15 @@ static func apply_shock(state: GameState, shock: Dictionary) -> Dictionary:
 	state.world.last_shock_year = state.year
 	if shock.has("economy"):
 		state.world.set_phase(String(shock["economy"]))
-	if shock.has("investments") and not state.finances.investments.is_empty():
-		var before := state.finances.investment_total()
-		Effects.apply(state, {"investments": float(shock["investments"])})
-		changes["investments"] = state.finances.investment_total() - before
+	if shock.has("investments"):
+		var size := float(shock["investments"])
+		var f := state.finances
+		var before := f.investment_total()
+		var shares := roundi(f.stocks.total() * size)
+		f.scale_funds(size)
+		f.stocks.shock = size  # share prices feel it when they next move, later this year
+		if before > 0:
+			changes["investments"] = f.investment_total() - before + shares
 	if shock.has("housing"):
 		var f := state.finances
 		var index := f.housing_index() * (1.0 + float(shock["housing"]))

@@ -1,0 +1,232 @@
+extends GutTest
+## The market, a company's sheet, My shares and a bankruptcy, driven through the real screens.
+
+const MAIN := preload("res://ui/main.tscn")
+const TEST_SAVE := "user://test_saves/market_ui.json"
+const TEST_PROFILE := "user://test_saves/market_profile.json"
+const TEST_SETTINGS := "user://test_saves/market_settings.cfg"
+
+var _main: Control
+var _life: LifeScreen
+var _state: GameState
+
+
+func before_each() -> void:
+	GameManager.save_path = TEST_SAVE
+	SaveIO.delete(TEST_SAVE)
+	ProfileManager.profile_path = TEST_PROFILE
+	SaveIO.delete(TEST_PROFILE)
+	ProfileManager.load_profile()
+	Settings.path = TEST_SETTINGS
+	DirAccess.remove_absolute(TEST_SETTINGS)
+	_main = add_child_autofree(MAIN.instantiate())
+	(_main.get_child(0).get_node("%NewLifeButton") as Button).pressed.emit()
+	_life = _main.get_child(0) as LifeScreen
+	Settings.reduce_motion = true
+	_state = GameManager.session.state
+	_state.player.age = 30
+	_state.player.money = 50000
+
+
+func after_each() -> void:
+	await wait_process_frames(2)
+
+
+func after_all() -> void:
+	GameManager.save_path = GameManager.DEFAULT_SAVE_PATH
+	ProfileManager.profile_path = ProfileManager.DEFAULT_PROFILE_PATH
+	ProfileManager.load_profile()
+	Settings.path = Settings.DEFAULT_PATH
+	Settings.load_settings()
+	TextFormat.currency_symbol = "$"
+
+
+func test_invest_opens_the_market_and_a_company() -> void:
+	_life.money_action_selected.emit("invest")
+	assert_eq(_find("Company_*").size(), 8)
+	assert_not_null(_one("PriceStrip"))
+	_press("Company_blorp")
+	assert_string_contains(_label("SheetTitle"), "Blorp")
+	assert_null(_one("Sides"), "nothing to sell")
+	_press("BackButton")
+	assert_eq(_find("Company_*").size(), 8, "back on the market")
+
+
+func test_buy_then_sell_on_the_same_sheet() -> void:
+	_open("blorp")
+	var price := _state.finances.stocks.price("blorp")
+	assert_eq(_label("Count"), "10 shares")
+	(_one("More") as Button).button_down.emit()
+	assert_eq(_label("Count"), "11 shares")
+	_press("Go")
+	assert_eq(_state.finances.stocks.shares("blorp"), 11)
+	assert_eq(_state.player.money, 50000 - 11 * price - Stocks.fee(11 * price))
+	assert_string_contains(_label("Done"), "11 shares")
+	assert_not_null(_one("Sides"), "can sell now")
+	(_one("Sides").get_child(0).get_child(1) as Button).pressed.emit()
+	assert_eq(_label("Count"), "11 shares", "all of them")
+	(_one("Less") as Button).button_down.emit()
+	_press("Go")
+	assert_eq(_state.finances.stocks.shares("blorp"), 1)
+	assert_eq(_label("Count"), "1 share", "still selling")
+	assert_true(FileAccess.file_exists(TEST_SAVE))
+
+
+func test_cannot_buy_without_money() -> void:
+	_state.player.money = 0
+	_open("blorp")
+	assert_true((_one("Go") as Button).disabled)
+	assert_eq(_label("Count"), "0 shares")
+
+
+func test_fund_sets_yearly_buying() -> void:
+	_open(Companies.FUND)
+	(_one("Auto").get_child(0).get_child(2) as Button).pressed.emit()
+	assert_eq(_state.finances.stocks.auto, 1000)
+
+
+func test_news_card_turns_with_a_swipe_and_opens_with_a_tap() -> void:
+	_life.money_action_selected.emit("invest")
+	await wait_process_frames(3)
+	var card := _one("StoryCard") as StoryCard
+	var from := card.get_global_rect().get_center()
+	_drag(card, from, Vector2(-Palette.px(60), 0))
+	assert_eq(card.story_index(), 1)
+	_drag(card, from, Vector2(-Palette.px(30), 0))
+	assert_eq(card.story_index(), 1, "not far enough")
+	_drag(card, from, Vector2(0, Palette.px(60)))
+	assert_eq(card.story_index(), 1, "that's a scroll")
+	_drag(card, from, Vector2(Palette.px(60), 0))
+	_drag(card, from, Vector2(Palette.px(60), 0))
+	assert_eq(card.story_index(), 0, "stops at the first")
+	_press("Open")
+	assert_not_null(_one("Company"))
+
+
+func test_arrow_keys_turn_the_news_card() -> void:
+	_life.money_action_selected.emit("invest")
+	await wait_process_frames(3)
+	var card := _one("StoryCard") as StoryCard
+	(_one("Open") as Button).grab_focus()
+	_key(KEY_RIGHT)
+	assert_eq(card.story_index(), 1)
+	assert_true((_one("Open") as Button).has_focus(), "focus stays on the card")
+	_key(KEY_LEFT)
+	assert_eq(card.story_index(), 0)
+
+
+func test_my_shares_on_assets_draws_a_year_once() -> void:
+	assert_null(_one("Shares"))
+	_state.finances.stocks.add_shares("beige", 40, 760)
+	_main.call("_refresh")
+	_life.show_tab(3, false)
+	await wait_process_frames(3)
+	assert_not_null(_one("Holding_beige"))
+	assert_eq(_state.finances.stocks.seen_age, 30)
+	_press("Holding_beige")
+	assert_string_contains(_label("SheetTitle"), "Beige")
+
+
+func test_a_lifted_finger_ends_the_hold() -> void:
+	_open("blorp")
+	_press("Go")
+	(_one("More") as Button).button_down.emit()
+	assert_true((_one("Done") as Control).visible, "or the sheet would move under the finger")
+	var stuck: Button = autofree(Button.new())  # a button that missed the release
+	stuck.toggle_mode = true
+	stuck.button_pressed = true
+	var sheet := _one("Company") as CompanySheet
+	sheet.set("_held", stuck)
+	var up := InputEventScreenTouch.new()
+	sheet._input(up)
+	var count := _label("Count")
+	await wait_seconds(0.6)
+	assert_eq(_label("Count"), count)
+
+
+func test_a_value_never_lies_on_the_line() -> void:
+	var values: Array[int] = [90, 60, 80, 75, 10]
+	var ages: Array[int] = [26, 27, 28, 29, 30]
+	var marks: Array[String] = ["", "", "", "", "−$1,680"]
+	var line := PriceLine.chart(values, ages, marks, Color.BLUE, Color.RED, 104)
+	line.size = Vector2(700, Palette.px(104))
+	add_child_autofree(line)
+	var points: PackedVector2Array = line.call("_points")
+	var span: Vector2 = line.call("_text_span", marks[4], points[4].x, &"StatLabel")
+	var at_edge := lerpf(points[4].y, points[3].y,
+			(points[4].x - span.x) / (points[4].x - points[3].x))
+	assert_lt(float(line.call("_mark_y", points, 4)), at_edge)
+
+
+func test_world_news_leads_to_a_company() -> void:
+	_life.news_requested.emit()
+	assert_eq(_find("Story_*").size(), 3)
+	(_find("Story_*")[0] as Button).pressed.emit()
+	assert_not_null(_one("Company"))
+
+
+func test_a_bankrupt_company_shows_on_the_years_card() -> void:
+	var session: LifeSession = GameManager.session
+	_state.pending_events.clear()
+	session.notices.clear()
+	session.call("_tell_bust", {"id": "bagsy", "event": "bust", "shares": 20, "lost": 240})
+	_main.call("_start_year")
+	_main.call("_next_step")
+	var texts := _texts(_life.get_node("%EventCard"))
+	for part: String in ["Bagsy", "Went bankrupt", "and of bags", "20 shares", "240", "Happiness"]:
+		assert_string_contains(texts, part)
+	_main.call("_on_notice_acknowledged")
+	assert_eq(_state.past_events[-1]["name"], "Bagsy")
+
+
+func _open(id: String) -> void:
+	_life.shop_picked.emit("company:" + id)
+
+
+func _drag(card: StoryCard, from: Vector2, by: Vector2) -> void:
+	_touch(card, from, true)
+	for step in 6:
+		var move := InputEventMouseMotion.new()
+		move.position = from + by * (step + 1) / 6.0
+		card._input(move)
+	_touch(card, from + by, false)
+
+
+func _touch(card: StoryCard, at: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = at
+	event.pressed = pressed
+	card._input(event)
+
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.pressed = down
+		get_viewport().push_input(event)
+
+
+func _find(pattern: String) -> Array[Node]:
+	return _life.find_children(pattern, "", true, false)
+
+
+func _one(node_name: String) -> Node:
+	var found := _find(node_name)
+	return found[0] if not found.is_empty() else null
+
+
+func _press(node_name: String) -> void:
+	(_one(node_name) as Button).pressed.emit()
+
+
+func _label(node_name: String) -> String:
+	return (_one(node_name) as Label).text
+
+
+func _texts(node: Node) -> String:
+	var out := PackedStringArray()
+	for label: Label in node.find_children("*", "Label", true, false):
+		out.append(label.text)
+	return "\n".join(out)

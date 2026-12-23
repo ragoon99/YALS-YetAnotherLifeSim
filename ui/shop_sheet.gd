@@ -25,7 +25,7 @@ static func header(shop: Dictionary) -> VBoxContainer:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(title)
-	top.add_child(_bank_chip(int(shop["bank"])))
+	top.add_child(bank_chip(int(shop["bank"])))
 	box.add_child(top)
 	var lede := String(shop["lede"])
 	if not lede.is_empty():
@@ -270,7 +270,7 @@ static func _chip(chip: Dictionary) -> PanelContainer:
 
 
 # "🪙 In the bank ₽48,200" in gold.
-static func _bank_chip(money: int) -> PanelContainer:
+static func bank_chip(money: int) -> PanelContainer:
 	var box := PanelContainer.new()
 	box.name = "Bank"
 	box.theme_type_variation = &"ChipGold"

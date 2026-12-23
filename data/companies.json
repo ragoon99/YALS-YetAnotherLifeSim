@@ -1,0 +1,150 @@
+{
+	"regions": [
+		{"id": "western_europe", "from": "From Western Europe", "pools": ["dutch", "french", "german", "greek", "iberian", "irish", "italian", "nordic"], "countries": ["gb"]},
+		{"id": "eastern_europe", "from": "From Eastern Europe", "pools": ["slavic", "balkan", "baltic", "hungarian"], "countries": []},
+		{"id": "north_america", "from": "From North America", "pools": [], "countries": ["us", "ca"]},
+		{"id": "latin_america", "from": "From Latin America and the Caribbean", "pools": ["latin"], "countries": ["ag", "bs", "bb", "dm", "gd", "gy", "ht", "jm", "kn", "lc", "sr", "vc", "tt"]},
+		{"id": "middle_east", "from": "From the Middle East and Central Asia", "pools": ["arabic", "caucasus", "central_asian", "hebrew", "persian", "turkish"], "countries": []},
+		{"id": "africa", "from": "From Africa", "pools": ["east_african", "southern_african", "west_african"], "countries": []},
+		{"id": "south_asia", "from": "From South Asia", "pools": ["south_asian"], "countries": []},
+		{"id": "east_asia", "from": "From East Asia", "pools": ["chinese", "filipino", "japanese", "korean", "malay", "sea", "thai", "vietnamese"], "countries": []},
+		{"id": "oceania", "from": "From Oceania", "pools": ["pacific"], "countries": ["au", "nz"]}
+	],
+	"fund": {"id": "index_fund", "name": "Index fund", "kind": "A bit of everything", "price": 60, "growth": 0.025, "stdev": 0.1, "sway": 1.0, "dividend": 0.02},
+	"companies": [
+		{"id": "blorp", "name": "Blorp", "kind": "Tech", "price": 30, "growth": 0.075, "stdev": 0.26, "sway": 1.6, "dividend": 0,
+			"bust": "Blorp has shut down. Turning it off and on again didn't help.",
+			"good": [
+				{"text": "Blorp announces a phone for dogs. Every dog interviewed was thrilled.", "min_year": 1995},
+				{"text": "Blorp hires a wizard. Investors prefer not to ask."},
+				{"text": "Blorp invents a button. Nobody knows what it does, and it's sold out."},
+				{"text": "Blorp's new robot can fold a shirt. It takes four hours and cries."}],
+			"bad": [
+				{"text": "Blorp's new app only says no. Reviews also say no.", "min_year": 2009},
+				{"text": "Blorp forgets its own password. All of them, actually.", "min_year": 1990},
+				{"text": "Blorp's founder quits to become a pond. The board wishes the pond well."},
+				{"text": "Blorp recalls its toaster. It had opinions."}]},
+		{"id": "beige", "name": "Beige Foods", "kind": "Food", "price": 20, "growth": 0.015, "stdev": 0.12, "sway": 0.3, "dividend": 0.04,
+			"bust": "Beige Foods has gone bankrupt. Nobody could remember what it tasted like.",
+			"good": [
+				{"text": "Beige Foods launches a new flavour: less."},
+				{"text": "Beige Foods wins an award for texture. The award is also beige."},
+				{"text": "Beige Foods sells its billionth cracker. Nobody remembers eating one."}],
+			"bad": [
+				{"text": "Beige Foods adds a spice by accident. Three customers needed to sit down."},
+				{"text": "Beige Foods paints a factory yellow. Loyal customers are worried."},
+				{"text": "A study finds Beige Foods soup is mostly bowl."}]},
+		{"id": "drip", "name": "Drip & Sons", "kind": "Energy", "price": 40, "growth": 0.015, "stdev": 0.2, "sway": 0.9, "dividend": 0.05,
+			"bust": "Drip & Sons has run dry. The sons blame the drip.",
+			"good": [
+				{"text": "Drip & Sons finds more oil under its own office. The lobby is closed until further notice."},
+				{"text": "A cold winter is coming, says Drip & Sons, rubbing its hands to keep warm."},
+				{"text": "Drip & Sons builds a pipe so long that nobody has found the other end."}],
+			"bad": [
+				{"text": "Drip & Sons surprised to learn about the sun. It has been there the whole time."},
+				{"text": "Drip & Sons loses a ship. It was last seen being very large."},
+				{"text": "The sons of Drip & Sons would like to be dancers."}]},
+		{"id": "pill", "name": "Dr. Pill", "kind": "Health", "price": 28, "growth": 0.04, "stdev": 0.18, "sway": 0.4, "dividend": 0.02,
+			"bust": "Dr. Pill has passed away. It had been taking its own advice.",
+			"good": [
+				{"text": "Dr. Pill cures Mondays. Tuesdays are in testing."},
+				{"text": "Dr. Pill's new vitamin tastes like cake. So does the box, reportedly."},
+				{"text": "Dr. Pill gets approval for a pill that reminds you to take your pills."}],
+			"bad": [
+				{"text": "Dr. Pill's sleeping pill keeps people awake. They are awake and calling lawyers."},
+				{"text": "Dr. Pill isn't a doctor. The company says the clue was in the full stop."},
+				{"text": "The side effects list of Dr. Pill's new syrup comes in two volumes."}]},
+		{"id": "bagsy", "name": "Bagsy", "kind": "Shops", "price": 18, "growth": 0.075, "stdev": 0.28, "sway": 1.5, "dividend": 0,
+			"bust": "Bagsy has run out of money, and of bags.",
+			"good": [
+				{"text": "Bagsy sells one bag for the price of a car. The car was not included."},
+				{"text": "A queue outside Bagsy is now long enough to have its own queue."},
+				{"text": "Bagsy launches a bag for carrying smaller bags. It works."}],
+			"bad": [
+				{"text": "Bagsy closes its last shop with a door. Shoppers now use the window."},
+				{"text": "Bagsy's big sale sells everything but bags. Even the shelves are gone."},
+				{"text": "Bagsy's new bag has no bottom. The company calls it a tunnel."}]},
+		{"id": "putter", "name": "Putter Motors", "kind": "Cars", "price": 50, "growth": 0.045, "stdev": 0.22, "sway": 1.4, "dividend": 0.02,
+			"bust": "Putter Motors has broken down for good. The tow truck was another brand.",
+			"good": [
+				{"text": "Putter Motors builds a car that parks itself. It refuses to come back out."},
+				{"text": "Putter Motors adds a seventh cup holder. Experts call it the future."},
+				{"text": "Putter Motors wins a race. The other cars were also Putters."}],
+			"bad": [
+				{"text": "Putter Motors recalls every left wheel. Drivers report going in circles."},
+				{"text": "Putter Motors' new horn sounds sorry. Traffic has never been so polite or so slow."},
+				{"text": "Putter Motors forgets brakes are standard. A memo has gone out, quickly."}]},
+		{"id": "gnome", "name": "Gnome & Co", "kind": "Shops", "region": "western_europe", "price": 24, "growth": 0.04, "stdev": 0.2, "sway": 0.8, "dividend": 0.03,
+			"bust": "Gnome & Co has gone bankrupt. The gnomes stare at the empty lawn.",
+			"good": [
+				{"text": "Gnome & Co opens a shop nobody taller than a gate can enter. It's packed."},
+				{"text": "Gnome & Co's garden gnomes now come with smaller gnomes of their own."}],
+			"bad": [
+				{"text": "Gnome & Co's gnomes were seen facing the wrong way. Nobody turned them."},
+				{"text": "Gnome & Co loses a truck of fishing rods. The gnomes just stand there."}]},
+		{"id": "pelmeni", "name": "Pelmeni Bros", "kind": "Food", "region": "eastern_europe", "price": 9, "growth": 0.035, "stdev": 0.17, "sway": 0.4, "dividend": 0.03,
+			"bust": "Pelmeni Bros has gone cold. The brothers each blame the other one's dough.",
+			"good": [
+				{"text": "Pelmeni Bros make a dumpling the size of a sofa. It seats four."},
+				{"text": "Pelmeni Bros open their hundredth kitchen. Grandmother approves of six."}],
+			"bad": [
+				{"text": "Pelmeni Bros stop speaking to each other. Orders are now passed on by a cousin."},
+				{"text": "Pelmeni Bros run out of sour cream. The nation is told to stay indoors."}]},
+		{"id": "moose", "name": "Moose Coffee", "kind": "Food", "region": "north_america", "price": 26, "growth": 0.045, "stdev": 0.2, "sway": 0.9, "dividend": 0.02,
+			"bust": "Moose Coffee has gone bankrupt. The moose has walked back into the woods.",
+			"good": [
+				{"text": "Moose Coffee introduces a cup you have to carry with a friend."},
+				{"text": "Moose Coffee opens inside another Moose Coffee. Both are full."}],
+			"bad": [
+				{"text": "Moose Coffee misspells its own name on every cup. Mooch Coffee apologises."},
+				{"text": "A real moose walks into a Moose Coffee. It asks for its share."}]},
+		{"id": "cactus", "name": "Cactus Mobile", "kind": "Tech", "region": "latin_america", "price": 14, "growth": 0.055, "stdev": 0.24, "sway": 1.2, "dividend": 0.01,
+			"bust": "Cactus Mobile has lost its last signal. It had dried up a while ago.",
+			"good": [
+				{"text": "Cactus Mobile gets a signal in the middle of the desert. It's from another cactus."},
+				{"text": "Cactus Mobile's phones only need water twice a year. Sales soar.", "min_year": 1995}],
+			"bad": [
+				{"text": "Cactus Mobile's new phone is uncomfortable to hold. Engineers blame the spikes.", "min_year": 1995},
+				{"text": "Cactus Mobile's help line answers after three seasons."}]},
+		{"id": "carpet", "name": "Carpet Air", "kind": "Travel", "region": "middle_east", "price": 22, "growth": 0.045, "stdev": 0.24, "sway": 1.4, "dividend": 0.02,
+			"bust": "Carpet Air has been grounded. The fleet is now a very nice hallway.",
+			"good": [
+				{"text": "Carpet Air adds legroom. It's a carpet, so it was mostly legroom already."},
+				{"text": "Carpet Air lands early. The airport asks it to go round again."}],
+			"bad": [
+				{"text": "Carpet Air grounds its fleet after someone vacuums it."},
+				{"text": "Carpet Air passengers arrive with their luggage somewhere under them."}]},
+		{"id": "baobab", "name": "Baobab Power", "kind": "Energy", "region": "africa", "price": 12, "growth": 0.045, "stdev": 0.2, "sway": 0.8, "dividend": 0.02,
+			"bust": "Baobab Power has gone dark. The tree says it was tired anyway.",
+			"good": [
+				{"text": "Baobab Power lights up a whole town. The town asks for a dimmer."},
+				{"text": "Baobab Power plans a thousand years ahead. Investors ask about Tuesday."}],
+			"bad": [
+				{"text": "Baobab Power's biggest plant turns out to be an actual plant."},
+				{"text": "An elephant leans on Baobab Power. The outage lasts until it's done."}]},
+		{"id": "chai", "name": "Chai Now", "kind": "Food", "region": "south_asia", "price": 8, "growth": 0.05, "stdev": 0.19, "sway": 0.6, "dividend": 0.02,
+			"bust": "Chai Now has gone bankrupt. It's Chai Never from today.",
+			"good": [
+				{"text": "Chai Now promises tea in nine minutes. It arrives in four, still arguing."},
+				{"text": "Chai Now buys a train so that nobody on it goes without tea."}],
+			"bad": [
+				{"text": "Chai Now tries selling coffee. The apology was printed on the front page."},
+				{"text": "Chai Now's cups are now smaller. So is the queue."}]},
+		{"id": "noodle", "name": "Noodle Cloud", "kind": "Tech", "region": "east_asia", "price": 20, "growth": 0.055, "stdev": 0.25, "sway": 1.3, "dividend": 0.01,
+			"bust": "Noodle Cloud has gone bankrupt. Everyone's photos are now soup.",
+			"good": [
+				{"text": "Noodle Cloud stores everyone's photos in one very long noodle.", "min_year": 2005},
+				{"text": "Noodle Cloud's robot chef gets a star. It asked for a raise in soup."}],
+			"bad": [
+				{"text": "Noodle Cloud gets tangled. Engineers were sent in with forks."},
+				{"text": "Noodle Cloud spills. Several databases now smell of ginger.", "min_year": 1990}]},
+		{"id": "sheep", "name": "Sheep & Sheep", "kind": "Shops", "region": "oceania", "price": 16, "growth": 0.035, "stdev": 0.18, "sway": 0.6, "dividend": 0.03,
+			"bust": "Sheep & Sheep has gone bankrupt. Investors feel fleeced.",
+			"good": [
+				{"text": "Sheep & Sheep knits a jumper for a lighthouse. Orders arrive from other lighthouses."},
+				{"text": "Sheep & Sheep counts its staff. The accountant fell asleep, but the number was high."}],
+			"bad": [
+				{"text": "Sheep & Sheep's wool shrinks in the rain. So do the sheep, briefly."},
+				{"text": "Sheep & Sheep follows a competitor off a cliff, in business terms."}]}
+	]
+}

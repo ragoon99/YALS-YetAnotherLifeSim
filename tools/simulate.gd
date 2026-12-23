@@ -44,6 +44,7 @@ func _init() -> void:
 	careers.load_files("res://data/careers.json", "res://data/majors.json")
 	var assets := Assets.new()
 	assets.load_file(String(args.get("assets", "res://data/assets.json")))
+	assets.companies.load_file("res://data/companies.json")
 	var crimes := Crimes.new()
 	crimes.load_file("res://data/crimes.json")
 	var ailments := Ailments.new()
@@ -289,7 +290,7 @@ func _init() -> void:
 			worth_clean.append(session.net_worth())
 		net_worths.append(session.net_worth())
 		owned_at_death += int(session.state.home != null and session.state.home.is_owned())
-		invested_at_death += int(not session.state.finances.investments.is_empty())
+		invested_at_death += int(session.state.finances.has_investments())
 		ages.append(p.age)
 		var health := session.state.health
 		for id in health.history:
@@ -832,10 +833,16 @@ func _money_turn(session: LifeSession) -> void:
 			+ FinanceSystem.loan_payments_due(state)
 	var cushion := maxi(10000, bills)
 	if p.money > cushion:
-		var fund: String = "index_fund" if rng.chance(0.75) else rng.pick(["stocks", "crypto"])
-		if not state.launched(assets.investment(fund)):
-			fund = "stocks"  # MoonCoin doesn't exist yet
+		var stocks := state.finances.stocks
+		var fund: String = Companies.FUND if rng.chance(0.75) else rng.pick(["company", "crypto"])
+		if fund == "company" or not state.launched(assets.investment("crypto")):
+			fund = rng.pick(stocks.listed(assets.companies))
 		var target := (p.money - cushion) / 2
+		if fund != "crypto":
+			for amount: int in [100000, 10000, 1000]:
+				if amount <= target:
+					session.trade("buy", fund, amount / stocks.price(fund))
+					break
 		for amount: int in [100000, 10000, 1000]:
 			if amount <= target and session.money_options("invest").any(
 					func(o: Dictionary) -> bool: return o["id"] == "invest:%s:%d" % [fund, amount]):

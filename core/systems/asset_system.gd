@@ -31,6 +31,8 @@ const TENANT_LATE_CHANCE := 0.04
 const TENANT_DAMAGE := -20
 
 var assets: Assets
+## Companies of mine that went bankrupt this year (see StockMarket.move_year).
+var busts: Array[Dictionary] = []
 var people: People  # for tenants' names; null in tests without name data
 
 
@@ -40,6 +42,7 @@ func _init(asset_data: Assets, people_data: People = null) -> void:
 
 
 func on_year(state: GameState) -> void:
+	busts = []
 	remember_values(state, assets)
 	move_market(state)
 	_age_homes(state)
@@ -51,6 +54,8 @@ func on_year(state: GameState) -> void:
 	_roll_breakin(state)
 	_roll_tenants(state)
 	grow_investments(state, assets)
+	Stocks.sync(state, assets)
+	busts = Stocks.year(state, assets)
 
 
 ## Values at the start of the year, for the changes shown on the Assets tab.

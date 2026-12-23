@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 14
+const SAVE_VERSION := 15
 const RECENT_PEOPLE_SIZE := 3
 ## Answered events kept to look back at.
 const PAST_EVENTS_SIZE := 30

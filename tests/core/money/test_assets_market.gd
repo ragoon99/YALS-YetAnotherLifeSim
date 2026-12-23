@@ -46,7 +46,7 @@ func test_validation_reports_problems() -> void:
 	assert_string_contains(errors, "homes:studio: duplicate id")
 	assert_string_contains(errors, "homes:townhouse: tier must be 1–4")
 	assert_string_contains(errors, "homes:suburban_house: rent must be a number")
-	assert_string_contains(errors, "investments: ids must be exactly")
+	assert_string_contains(errors, "investments: ids must include")
 	assert_string_contains(errors, "vacations: missing or empty list")
 
 

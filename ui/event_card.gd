@@ -10,6 +10,7 @@ signal next_pressed
 
 ## How far (design px) the words slide while they fade.
 const SLIDE := 48
+const COMPANY_ICON := 72
 const LEAVE_SECONDS := 0.12
 const ENTER_SECONDS := 0.2
 
@@ -22,6 +23,7 @@ var _text: Label
 var _margin: MarginContainer
 var _body: VBoxContainer
 var _asked: VBoxContainer
+var _picture: VBoxContainer  # the mascot of a bankrupt company
 var _fit: EasedHeight
 var _swap: Tween
 var _refill := Callable()  # puts in the words a swap is still waiting to show
@@ -40,7 +42,13 @@ func _init() -> void:
 	_question.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_question)
 	_asked = UiKit.vbox(5)
-	_question.add_child(_asked)
+	var row := UiKit.hbox(14)
+	_question.add_child(row)
+	_picture = UiKit.vbox(0)
+	row.add_child(_picture)
+	_asked.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_asked.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_asked)
 	_top = UiKit.hbox(8)
 	_asked.add_child(_top)
 	_text = UiKit.label("", &"CardText", true)
@@ -78,7 +86,7 @@ func choices() -> Array[Button]:
 
 
 ## event: {"text", "kicker": shown without a person ("" for none), "person": LifeCharacter or
-## null, "relation": "Close friend", "choices": [{"label", "hint"}], "position", "total"}.
+## null, "company"?: the id of one that went bankrupt, "relation": "Close friend", "choices": [{"label", "hint"}], "position", "total"}.
 func show_event(event: Dictionary) -> void:
 	_fill(event)
 	_pad(10, 8, 10)
@@ -233,7 +241,7 @@ func _put_words() -> void:
 # shift: -1 (gone to the left) to 1 (gone to the right). The question's tint only fades.
 func _move_words(shift: float) -> void:
 	_shift = shift
-	for part: Control in [_asked, _margin]:
+	for part: Control in [_picture, _asked, _margin]:
 		part.offset_transform_enabled = shift != 0.0
 		part.offset_transform_position = Vector2(shift * Palette.px(SLIDE), 0)
 	_question.modulate.a = 1.0 - absf(shift)
@@ -248,7 +256,11 @@ func _fill(event: Dictionary) -> void:
 	if not who.is_empty():
 		var title := UiKit.label(who, &"CardPerson")
 		_top.add_child(title)
-	if person != null:
+	var company := String(event.get("company", ""))
+	_picture.visible = not company.is_empty()
+	if not company.is_empty():
+		_picture.add_child(Icons.company(company, "bust", COMPANY_ICON))
+	if person != null or not company.is_empty():
 		var relation := UiKit.label(event["relation"], &"Caption")
 		relation.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		relation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -257,7 +269,8 @@ func _fill(event: Dictionary) -> void:
 		var count := UiKit.label(TextFormat.line("Event %d of %d")
 				% [int(event["position"]), int(event["total"])], &"CardCount")
 		# Always at the right end; the relation beside a person already takes the space between.
-		count.size_flags_horizontal = Control.SIZE_SHRINK_END if person != null \
+		count.size_flags_horizontal = Control.SIZE_SHRINK_END \
+				if person != null or not company.is_empty() \
 				else Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_top.add_child(count)
@@ -327,6 +340,7 @@ func _clear() -> void:
 	_question.theme_type_variation = &"QuestionBlock"
 	_text.text = ""
 	UiKit.clear(_top)
+	UiKit.clear(_picture)
 	UiKit.clear(_body)
 
 

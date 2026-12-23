@@ -28,6 +28,8 @@ const HOBBIES_MAX_SHARE := 0.64
 const SHOP_MAX_SHARE := 0.72
 const LOG_SHARE := 0.68
 const NEWS_MAX_SHARE := 0.68
+const MARKET_MAX_SHARE := 0.75
+const COMPANY_MAX_SHARE := 0.84
 # Scrolled to within this (px) of the end, the life log adds older years.
 const LOG_MORE_THRESHOLD := 600
 ## The whole sheet stays under this share of the screen; its choices scroll past it.
@@ -296,6 +298,27 @@ func show_shop(shop: Dictionary, mode: int) -> void:
 	_fit_details.call_deferred(SHOP_MAX_SHARE)
 
 
+## The stock market (see MarketSheet). Picks emit shop_picked.
+func show_market(state: GameState) -> void:
+	show_event("", [])
+	var view := Stocks.market_view(state, state.assets)
+	_text.hide()
+	UiKit.clear(_person)
+	_person.add_child(MarketSheet.header(view))
+	_person.show()
+	_show_body(MarketSheet.build(view, shop_picked.emit), MARKET_MAX_SHARE)
+
+
+## One company on it, with buying and selling (see CompanySheet).
+func show_company(state: GameState, id: String, side: String, done: String) -> void:
+	show_event("", [])
+	_text.hide()
+	UiKit.clear(_person)
+	var sheet := CompanySheet.new(state, id, side, done)
+	sheet.picked.connect(shop_picked.emit)
+	_show_body(sheet, COMPANY_MAX_SHARE)
+
+
 ## The player's sheet from tapping their name: header, then facts, stats and attributes.
 ## info: {"person": LifeCharacter, "caption", "facts": [[label, value]], "stats": [[label, value, bar variation, icon]],
 ## "attributes": [[label, value]]}. Closed by a tap outside or back; no buttons.
@@ -390,16 +413,7 @@ func show_news(state: GameState) -> void:
 	UiKit.clear(_person)
 	_person.add_child(NewsSheet.header(state))
 	_person.show()
-	UiKit.clear(_details)
-	var body := NewsSheet.build(state)
-	_details.add_child(body)
-	# Wrapped headlines only know their height once laid out.
-	body.minimum_size_changed.connect(_fit_details.bind(NEWS_MAX_SHARE))
-	_details_scroll.scroll_vertical = 0
-	_details_scroll.show()
-	_fit_details.call_deferred(NEWS_MAX_SHARE)
-	_fade.texture = UiKit.fade()
-	_fade_details = true
+	_show_body(NewsSheet.build(state, shop_picked.emit), NEWS_MAX_SHARE)
 
 
 ## An outcome. tag: "" for plain choices, "Success!" or "Failed" for rolls. chips: see
@@ -626,6 +640,19 @@ func _section_grid(title: String) -> GridContainer:
 	section.add_child(grid)
 	_details.add_child(section)
 	return grid
+
+
+# A body that scrolls past max_share of the screen, fading at the bottom.
+func _show_body(body: Control, max_share: float) -> void:
+	UiKit.clear(_details)
+	_details.add_child(body)
+	# Wrapped text only knows its height once laid out.
+	body.minimum_size_changed.connect(_fit_details.bind(max_share))
+	_details_scroll.scroll_vertical = 0
+	_details_scroll.show()
+	_fit_details.call_deferred(max_share)
+	_fade.texture = UiKit.fade()
+	_fade_details = true
 
 
 # Tall sheets scroll inside instead of running off the top of the screen.

@@ -18,7 +18,7 @@ extends RefCounted
 ## Student debt: {"debt": 2000} (never drops below 0)
 ## Assets (ignored without a home / car / investments):
 ##   {"home_condition": -20}   {"car_condition": -30} (best car)   {"lose_car": true} (best car)
-##   {"investments": -0.3} (multiplies every holding by 1 + value)
+##   {"investments": -0.3} (changes every fund, and how many shares I hold, by that share)
 ## Credit score: {"credit": -40} (kept within 300–850)
 ## Crime: {"heat": 10} (0–100)   {"arrest": true} (for the worst unsolved crime, if any)
 ## Prison only: {"behavior": -10}   {"prison_time": 1} (years added)   {"gang": true/false}
@@ -80,7 +80,7 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 		return
 	if (kind in HOME_KINDS and state.home == null) \
 			or (kind in CAR_KINDS and state.cars.is_empty()) \
-			or (kind in INVESTMENT_KINDS and state.finances.investments.is_empty()):
+			or (kind in INVESTMENT_KINDS and not state.finances.has_investments()):
 		push_error("Effects: %s needs a home, car or investments the player doesn't have" % effect)
 		return
 	if kind in PRISON_KINDS and not state.legal.in_prison():
@@ -144,13 +144,8 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 		"lose_car":
 			state.cars.erase(Money.best_car(state, state.assets))
 		"investments":
-			var f := state.finances
-			for id in f.investment_ids():
-				var value := roundi(int(f.investments[id]) * (1.0 + float(effect["investments"])))
-				if value > 0:
-					f.investments[id] = value
-				else:
-					f.investments.erase(id)
+			state.finances.scale_funds(float(effect["investments"]))
+			state.finances.stocks.scale_shares(float(effect["investments"]))
 		"credit":
 			state.finances.add_credit(int(effect["credit"]))
 		"heat":

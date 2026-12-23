@@ -42,6 +42,7 @@ func _ready() -> void:
 	_interactions.load_file("res://data/interactions.json")
 	_careers.load_files("res://data/careers.json", "res://data/majors.json")
 	_assets.load_file("res://data/assets.json")
+	_assets.companies.load_file("res://data/companies.json")
 	_crimes.load_file("res://data/crimes.json")
 	_ailments.load_file("res://data/ailments.json")
 	_pets.load_file("res://data/pets.json")
@@ -224,6 +225,28 @@ func do_money_option(option_id: String) -> String:
 	var text := session.do_money_option(option_id)
 	_save()
 	return text
+
+
+func trade(side: String, id: String, count: int) -> String:
+	var text := session.trade(side, id, count)
+	_save()
+	return text
+
+
+## Money for the index fund every year (see Stocks.AUTO_AMOUNTS).
+func set_auto_invest(amount: int) -> void:
+	Stocks.set_auto(session.state, amount)
+	_save()
+
+
+## The new year's line of my shares has been drawn: from now on it's just there.
+func see_shares() -> void:
+	var stocks := session.state.finances.stocks
+	if stocks.seen_age == session.state.player.age:
+		return
+	stocks.seen_age = session.state.player.age
+	if not session.is_over():
+		_save()
 
 
 func do_court_option(option_id: String) -> String:

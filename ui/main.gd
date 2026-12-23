@@ -365,6 +365,7 @@ func _show_life(tab: int = 0) -> void:
 	_life.character_requested.connect(_open_character)
 	_life.hobby_option_selected.connect(_on_hobby_option)
 	_life.shop_picked.connect(_on_shop_pick)
+	_life.shares_seen.connect(GameManager.see_shares)
 	_life.modal_outside_pressed.connect(_close_popup)
 	_life.show_tab(tab)
 	_refresh()
@@ -1176,6 +1177,9 @@ func _open_money(action_id: String) -> void:
 	if _court_first():
 		return
 	var session: LifeSession = GameManager.session
+	if action_id == "invest" and session.state.finances.stocks.is_open():
+		_open_market()
+		return
 	if Shop.has_view(action_id):
 		_open_shop(action_id)
 		return
@@ -1197,7 +1201,49 @@ func _open_shop(action_id: String) -> void:
 	_life.show_shop(shop, Shop.first_mode(shop))
 
 
+func _open_market() -> void:
+	_mode = PopupMode.SHOP
+	_source = "market"
+	_life.show_market(GameManager.session.state)
+
+
+## A company's sheet; closed again if it isn't on the market any more.
+func _open_company(id: String, side := "buy", done := "") -> void:
+	var state: GameState = GameManager.session.state
+	if not state.finances.stocks.is_trading(id):
+		_life.hide_modal()
+		return
+	_mode = PopupMode.SHOP
+	_source = "company:" + id
+	_life.show_company(state, id, side, done)
+
+
+# A pick on the market, a company's sheet or My shares. False if it's none of them.
+func _on_market_pick(pick: String) -> bool:
+	var parts := pick.split(":")
+	match parts[0]:
+		"market":
+			if not _court_first():
+				_open_market()
+		"company":
+			if not _court_first():
+				_open_company(parts[1])
+		"coins":
+			_open_shop("invest")
+		"auto":
+			GameManager.set_auto_invest(parts[1].to_int())
+		"trade":
+			var done := GameManager.trade(parts[1], parts[2], parts[3].to_int())
+			_refresh()
+			_open_company(parts[2], parts[1], done)
+		_:
+			return false
+	return true
+
+
 func _on_shop_pick(pick: String) -> void:
+	if _on_market_pick(pick):
+		return
 	if pick.begins_with("open:"):
 		_open_money(pick.trim_prefix("open:"))
 		return
@@ -1343,6 +1389,13 @@ func _card_event() -> Dictionary:
 	event["text"] = notice["text"]
 	event["chips"] = _changes_between(before, after)
 	event["bond_change"] = int(after["closeness"]) - int(before["closeness"])
+	if notice.has("company"):
+		event["company"] = notice["company"]
+		event["kicker"] = session.assets.companies.name_of(notice["company"])
+		event["relation"] = TextFormat.line("Went bankrupt")
+		var lost := {"kind": "negative", "text": TextFormat.line("My shares −%s")
+				% TextFormat.money(int(notice["lost"]))}
+		(event["chips"] as Array[Dictionary]).push_front(lost)
 	event.merge(_about(state.find_relation(int(notice["target"]))))
 	return event
 

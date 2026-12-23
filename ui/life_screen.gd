@@ -34,6 +34,7 @@ signal modal_outside_pressed
 ## An action on the hobbies sheet, by option id.
 signal hobby_option_selected(option_id: String)
 signal shop_picked(pick: String)
+signal shares_seen
 
 const TOAST_SECONDS := 2.5
 const PAGE_TITLES: Array[String] = ["", "People", "Work", "Assets", "Activities"]
@@ -183,6 +184,8 @@ func _ready() -> void:
 	_work.work_style_selected.connect(work_style_selected.emit)
 	_work.person_selected.connect(person_selected.emit)
 	_money.money_action_selected.connect(money_action_selected.emit)
+	_money.share_picked.connect(shop_picked.emit)
+	_money.shares_seen.connect(shares_seen.emit)
 	_money.asset_selected.connect(asset_selected.emit)
 	_activities.activity_selected.connect(activity_selected.emit)
 	for i in _tabs.size():
@@ -499,6 +502,15 @@ func show_news(state: GameState) -> void:
 func update_news() -> void:
 	_room.set_news(Headlines.first_sentence(Headlines.unread(_state)))
 	_show_news_button()
+
+
+func show_market(state: GameState) -> void:
+	_modal.show_market(state)
+
+
+## See EventModal.show_company.
+func show_company(state: GameState, id: String, side: String, done: String) -> void:
+	_modal.show_company(state, id, side, done)
 
 
 ## See EventModal.show_shop.

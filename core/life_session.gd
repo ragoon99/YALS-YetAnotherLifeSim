@@ -23,11 +23,13 @@ var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 ## e.g. the first day of school or a driving test), which the full pool would otherwise drown out.
 var milestone_event_chance := 0.6
 ## Events of the year just started that needed no answer, for the Life page (runtime only):
-## [{"text", "target": person id or 0, "before", "after": see snapshot()}].
+## [{"text", "target": person id or 0, "before", "after": see snapshot(), "company"? and
+## "lost"?: one that went bankrupt, and what my shares were worth}].
 var notices: Array[Dictionary] = []
 # The minigame being played: its option id and Minigames.setup() data (runtime only).
 var _minigame_id := ""
 var _minigame: Dictionary = {}
+var _asset_system: AssetSystem
 
 
 func _init(game_state: GameState, event_engine: EventEngine, people_factory: People,
@@ -67,10 +69,12 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	time.register(GiftSystem.new())
 	time.register(EducationSystem.new(careers, people))
 	time.register(CareerSystem.new(careers, people, events))
-	time.register(AssetSystem.new(assets, people))
+	_asset_system = AssetSystem.new(assets, people)
+	time.register(_asset_system)
 	time.register(FinanceSystem.new(assets))
 	# Saves from before school people existed get their class now.
 	School.sync_people(state, people)
+	Stocks.sync(state, assets)
 	_seed_new_people()
 	# Drop pending events removed from the data, or whose target is gone, since the save.
 	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
@@ -269,12 +273,21 @@ func money_options(action_id: String) -> Array[Dictionary]:
 	return Money.options(state, assets, action_id)
 
 
-## One thing I own, for its sheet (see Money.sheet). {} when it's gone.
+## Buys or sells shares ("buy" / "sell"). Returns what happened, "" if it can't be done.
+func trade(side: String, id: String, count: int) -> String:
+	var text := Stocks.trade(state, assets, side, id, count)
+	if not text.is_empty():
+		state.log_entry(text)
+	_drop_stale_pending()
+	return text
+
+
 ## A buying screen (see Shop.view).
 func shop_view(action_id: String) -> Dictionary:
 	return Shop.view(state, assets, action_id)
 
 
+## One thing I own, for its sheet (see Money.sheet). {} when it's gone.
 func money_sheet(asset_id: String) -> Dictionary:
 	return Money.sheet(state, assets, asset_id)
 
@@ -287,6 +300,7 @@ func do_money_option(option_id: String) -> String:
 	var text := Money.do_option(state, assets, option_id)
 	if not text.is_empty():
 		state.log_entry(text)
+	Stocks.sync(state, assets)  # I may have moved abroad
 	_drop_stale_pending()
 	return text
 
@@ -312,6 +326,9 @@ func _advance() -> Array[String]:
 	if is_over():
 		return auto_texts
 	state.mark_year()
+	Stocks.invest_yearly(state, assets)
+	for bust in _asset_system.busts:
+		auto_texts.append(_tell_bust(bust))
 	var count := maxi(state.rng.weighted_index(events_per_year_weights), 0)
 	var picks: Array[Dictionary] = []
 	var pool := events.eligible(state)
@@ -340,6 +357,22 @@ func _advance() -> Array[String]:
 			if is_over():
 				break
 	return auto_texts
+
+
+# My shares of a company became worthless: a notice for the Life page.
+func _tell_bust(bust: Dictionary) -> String:
+	var before := snapshot(null)
+	var story := TextFormat.line(String(assets.companies.get_def(bust["id"])["bust"]))
+	var mine := TextFormat.line("My only share is now a nice piece of paper.") \
+			if int(bust["shares"]) == 1 \
+			else TextFormat.line("My %s are now a nice piece of paper.") \
+			% Stocks.shares_text(bust["shares"])
+	var text := "%s %s" % [story, mine]
+	state.player.add_stat("happiness", Stocks.BUST_HAPPINESS)
+	state.log_entry(text)
+	notices.append({"text": text, "target": 0, "before": before, "after": snapshot(null),
+			"company": bust["id"], "lost": bust["lost"]})
+	return text
 
 
 # A new job's people arrive and an old one's leave. People met since the last call (a date, a

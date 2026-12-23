@@ -8,6 +8,7 @@ const INTERACTIONS_PATH := "res://data/interactions.json"
 const CAREERS_PATH := "res://data/careers.json"
 const MAJORS_PATH := "res://data/majors.json"
 const ASSETS_PATH := "res://data/assets.json"
+const COMPANIES_PATH := "res://data/companies.json"
 const CONFIG_PATH := "res://data/config.json"
 const MILESTONES_PATH := "res://data/milestones.json"
 const SKILL_TREE_PATH := "res://data/skill_tree.json"
@@ -522,6 +523,8 @@ func _lint_assets() -> void:
 	var data := DataLoader.load_dict(ASSETS_PATH)
 	for problem in Assets.validate(data):
 		_err("assets.json", problem)
+	for problem in Companies.validate(DataLoader.load_dict(COMPANIES_PATH)):
+		_err("companies.json", problem)
 	var counts := PackedStringArray()
 	for category in Assets.CATEGORIES:
 		counts.append("%d %s" % [_array_or_empty(data.get(category)).size(), category])

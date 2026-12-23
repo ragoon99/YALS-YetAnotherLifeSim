@@ -138,7 +138,7 @@ func credit_score() -> int:
 
 
 func has_investments() -> bool:
-	return not _state.finances.investments.is_empty()
+	return _state.finances.has_investments()
 
 
 func has_mortgage() -> bool:

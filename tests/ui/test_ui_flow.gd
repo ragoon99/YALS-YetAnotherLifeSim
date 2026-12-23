@@ -1391,8 +1391,10 @@ func test_money_action_without_options_shows_prompt() -> void:
 	var life := _start_life_without_pending(main)
 	GameManager.session.state.player.age = 30
 	GameManager.session.state.player.money = 0
+	GameManager.session.state.year = 2030  # MoonCoin exists
 	life.money_action_selected.emit("invest")
-	assert_gt(_shop_rows(life, "Fund_").size(), 0, "funds still listed")
+	(_modal(life).find_child("Coin_crypto", true, false) as Button).pressed.emit()
+	assert_gt(_shop_rows(life, "Fund_").size(), 0, "coins still listed")
 	assert_eq(_modal(life).find_children("Amount", "Button", true, false).size(), 0, "nothing to put in")
 	assert_string_contains(_texts(_modal(life)), "I need cash to invest")
 	life.modal_outside_pressed.emit()

@@ -100,6 +100,8 @@ func _audit_all(size_name: String) -> void:
 		life.news_requested.emit()
 		await _check(size_name, "World news")
 		life.modal_outside_pressed.emit()
+		if world.player.age >= Money.MIN_AGE:
+			await _check_market(size_name, life, world)
 		if world.job == null and not world.education.in_school():
 			life.work_action_selected.emit("find_job")
 			await _check(size_name, "Find a job")
@@ -131,6 +133,31 @@ func _audit_all(size_name: String) -> void:
 		await _check(size_name, "Prestige tab %d" % tab)
 	_main.queue_free()
 	await _settle()
+
+
+# The market, a company to buy and to sell, the fund, my shares and a bankruptcy.
+func _check_market(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var stocks := state.finances.stocks
+	for id: String in ["beige", Companies.FUND]:
+		stocks.add_shares(id, 12345, 99999)
+	stocks.paid = {"beige": 4321, Companies.FUND: 1234}
+	state.player.money += 100000
+	_main.call("_refresh")
+	for pick: String in ["market", "company:" + String(stocks.news[0]["id"]), "company:beige",
+			"company:" + Companies.FUND]:
+		life.shop_picked.emit(pick)
+		await _check(size_name, "Shares, " + pick)
+	life.modal_outside_pressed.emit()
+	life.show_tab(3, false)
+	await _check(size_name, "My shares")
+	life.show_tab(0, false)
+	life.show_card("notice", {"bond_change": 0, "event": {
+		"text": "Bagsy has run out of money, and of bags. My 20 shares are now a nice piece of paper.",
+		"kicker": "Bagsy", "company": "bagsy", "relation": "Went bankrupt", "position": 1,
+		"total": 3, "chips": [{"kind": "negative", "text": "My shares −$240"}] as Array[Dictionary],
+	}})
+	await _check(size_name, "Bankrupt company")
+	_main.call("_next_step")
 
 
 func _screen() -> Control:
