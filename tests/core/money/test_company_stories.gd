@@ -71,6 +71,12 @@ func test_a_story_waits_until_i_own_shares_then_tells_a_part_a_year() -> void:
 	assert_eq(view["next"][0], "Part 3 comes next year")
 
 
+func test_a_boss_waiting_for_their_story_does_not_grow_ancient() -> void:
+	market.boss("blorp")["since"] = state.year - 60
+	_year()
+	assert_eq(_view("blorp")["since"], "Has run Blorp for 30 years")
+
+
 func test_the_owners_vote_comes_up_in_the_last_part() -> void:
 	_until_vote("blorp")
 	market._companies["blorp"]["high"] = 1000.0

@@ -133,6 +133,20 @@ func test_a_tip_can_be_asked_about_and_then_bought() -> void:
 	assert_gt(market.shares("blorp"), 0)
 
 
+func test_the_counter_gives_way_to_what_is_beside_the_name() -> void:
+	var card := EventCard.new()
+	add_child_autofree(card)
+	card.size.x = 650  # as on a phone
+	for relation: String in ["Tips", "Coworker · tips: 12 right, 23 wrong, and more to tell"]:
+		card.show_event({"text": "Hm.", "kicker": "Blorp", "company": "blorp",
+				"mood": "good", "relation": relation, "position": 1, "total": 2,
+				"choices": [{"label": "OK"}]})
+		await wait_process_frames(2)
+		var counts := card.find_children("*", "Label", true, false).filter(
+				func(l: Label) -> bool: return l.text == "Event 1 of 2")
+		assert_eq((counts[0] as Label).visible, relation == "Tips")
+
+
 func test_buy_then_sell_on_the_same_sheet() -> void:
 	_open("blorp")
 	var price := _state.finances.stocks.price("blorp")

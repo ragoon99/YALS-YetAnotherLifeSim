@@ -27,7 +27,7 @@ var _body: VBoxContainer
 var _asked: VBoxContainer
 var _picture: VBoxContainer  # the mascot of a company
 var _chart: VBoxContainer  # its prices, under the words
-var _spark: PriceLine  # a tiny line beside the title, when there's room
+var _extra: Control  # on a company's card, a tiny line or "Event 1 of 2" when there's room
 var _fit: EasedHeight
 var _swap: Tween
 var _refill := Callable()  # puts in the words a swap is still waiting to show
@@ -58,7 +58,7 @@ func _init() -> void:
 	_asked.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_asked)
 	_top = UiKit.hbox(8)
-	_top.resized.connect(_fit_spark)
+	_top.resized.connect(_fit_extra)
 	_asked.add_child(_top)
 	_text = UiKit.label("", &"CardText", true)
 	_text.name = "EventText"
@@ -295,12 +295,15 @@ func _fill(event: Dictionary) -> void:
 				else Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_top.add_child(count)
+		if not company.is_empty():
+			_extra = count
+			_fit_extra()
 	elif event.has("line"):
 		var line: Array[int] = event["line"]
-		_spark = PriceLine.spark(line, line[-1] - line[0])
-		_spark.custom_minimum_size = SPARK * Palette.SCALE
-		_top.add_child(_spark)
-		_fit_spark()
+		_extra = PriceLine.spark(line, line[-1] - line[0])
+		_extra.custom_minimum_size = SPARK * Palette.SCALE
+		_top.add_child(_extra)
+		_fit_extra()
 	if event.get("stamp", false):
 		_top.add_child(LifeLog.stamp({"kind": "milestone"}))
 	if event.has("chart"):
@@ -311,19 +314,22 @@ func _fill(event: Dictionary) -> void:
 	_told.append(String(event.get("logged", event["text"])))
 
 
-# The line goes when the words beside it would be cut off.
-func _fit_spark() -> void:
-	if _spark == null:
+# The extra goes when the words beside it would be cut off.
+func _fit_extra() -> void:
+	if _extra == null:
 		return
-	var needed := _spark.custom_minimum_size.x
+	var needed := _extra.get_combined_minimum_size().x
 	for part: Control in _top.get_children():
-		if part == _spark:
+		if part == _extra:
 			continue
 		var label := part as Label
+		if label == null:  # a milestone's stamp
+			needed += _top.get_theme_constant("separation") + part.get_combined_minimum_size().x
+			continue
 		needed += _top.get_theme_constant("separation") + label.get_theme_font("font") \
 				.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 				label.get_theme_font_size("font_size")).x
-	_spark.visible = needed <= _top.size.x
+	_extra.visible = needed <= _top.size.x
 
 
 # "You chose “Wrestle for it”" with "✓ Success!" or "✕ Failed" at its right for a roll.
@@ -389,7 +395,7 @@ func _clear() -> void:
 	UiKit.clear(_top)
 	UiKit.clear(_picture)
 	UiKit.clear(_chart)
-	_spark = null
+	_extra = null
 	UiKit.clear(_body)
 
 

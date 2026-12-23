@@ -29,6 +29,7 @@ const ENDINGS := {
 }
 ## How much a tip with something to it, or without, moves the price in its year.
 const TIP_MOVES := {true: 0.15, false: -0.1}
+const LONGEST_YEARS := 30  # no boss waits longer than this for their story to start
 const NAMED := -1  # the story of a company's first boss, its own
 
 var region: String = ""  # whose local companies I can buy
@@ -316,6 +317,7 @@ func tell_stories(data: Companies, year: int, people: People, names: String) -> 
 			c["boss"] = _next_boss(data, year, people, names)
 		var told: Array = boss(id)["told"]
 		if told.is_empty() and shares(id) == 0:
+			boss(id)["since"] = maxi(int(boss(id)["since"]), year - LONGEST_YEARS)
 			continue
 		told.append({"year": year, "percent": percent(id)})
 		if told.size() > PARTS and shares(id) > 0:
