@@ -41,5 +41,17 @@
 		{"id": "city_tour", "name": "Grand city tour abroad", "price": 6000, "happiness": 9, "abroad": true},
 		{"id": "cruise", "name": "All-you-can-eat cruise", "price": 9000, "happiness": 10},
 		{"id": "private_island", "name": "Private island rental", "price": 50000, "happiness": 15}
+	],
+	"hoods": [
+		{"id": "downtown", "name": "Downtown", "blurb": "Homes cost 40% more · prices rise faster · nightlife +happiness", "price": 1.4, "growth": 0.015, "happiness": 1, "wear": 0, "breakin": 0.02, "insurance": 1.0},
+		{"id": "old_town", "name": "Old town", "blurb": "Normal prices · charming · old pipes wear homes faster", "price": 1.0, "growth": 0.0, "happiness": 0, "wear": 1, "breakin": 0.02, "insurance": 1.0},
+		{"id": "suburbs", "name": "Suburbs", "blurb": "Homes cost 15% less · quiet · good for kids", "price": 0.85, "growth": 0.0, "happiness": 0, "wear": 0, "breakin": 0.01, "insurance": 0.9},
+		{"id": "rough_end", "name": "Rough end", "blurb": "Homes cost 40% less · break-ins happen · insurance costs more", "price": 0.6, "growth": -0.005, "happiness": -1, "wear": 0, "breakin": 0.08, "insurance": 1.5, "risky": true}
+	],
+	"mods": [
+		{"id": "sound_system", "name": "Loud sound system", "price": 800, "happiness": 2},
+		{"id": "neon_lights", "name": "Neon underglow", "price": 600, "happiness": 1},
+		{"id": "spoiler", "name": "Pointless spoiler", "price": 1200, "happiness": 2},
+		{"id": "racing_seats", "name": "Racing seats", "price": 2000, "happiness": 3}
 	]
 }

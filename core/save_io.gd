@@ -278,4 +278,14 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			data["countries_lived"] = lived.map(
 					func(c: Variant) -> Variant: return RENAMED_COUNTRIES.get(c, c))
 			return data
+		13:
+			# v14: rental properties, and mortgages at a fixed rate. A mortgage in progress keeps
+			# the rate today's credit score would get.
+			data["properties"] = []
+			var home: Variant = data.get("home")
+			if typeof(home) == TYPE_DICTIONARY and int((home as Dictionary).get("mortgage", 0)) > 0:
+				var finances: Dictionary = data.get("finances", {})
+				var score := int(finances.get("credit_score", Finances.CREDIT_START))
+				(home as Dictionary)["mortgage_rate"] = FinanceSystem.loan_rate(score)
+			return data
 	return null

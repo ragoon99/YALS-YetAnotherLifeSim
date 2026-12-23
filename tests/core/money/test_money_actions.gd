@@ -90,11 +90,11 @@ func test_stop_renting_without_parents_means_couch() -> void:
 func test_buy_home_options() -> void:
 	_give_job(30000)
 	state.player.money = 24000
-	assert_eq(_option_ids("buy_home"), ["buy:studio:mortgage"])
+	assert_eq(_option_ids("buy_home@plain"), ["buy:studio:mortgage:plain"])
 	state.player.money = 130000
-	assert_has(_option_ids("buy_home"), "buy:studio:cash")
+	assert_has(_option_ids("buy_home@plain"), "buy:studio:cash:plain")
 	state.finances.credit_score = 500
-	assert_eq(_option_ids("buy_home"), ["buy:studio:cash"])
+	assert_eq(_option_ids("buy_home@plain"), ["buy:studio:cash:plain"])
 	state.player.money = 0
 	assert_string_contains(Money.prompt(state, assets, "buy_home"), "credit score of 500")
 
@@ -102,7 +102,7 @@ func test_buy_home_options() -> void:
 func test_buy_home_follows_market_price() -> void:
 	state.finances.market["housing"] = 1500
 	state.player.money = 180000
-	Money.do_option(state, assets, "buy:studio:cash")
+	Money.do_option(state, assets, "buy:studio:cash:plain")
 	assert_eq(state.home.value, 180000)
 	assert_eq(state.player.money, 0)
 
@@ -110,28 +110,31 @@ func test_buy_home_follows_market_price() -> void:
 func test_buy_with_mortgage_then_sell() -> void:
 	_give_job(30000)
 	state.player.money = 30000
-	var text := Money.do_option(state, assets, "buy:studio:mortgage")
+	var text := Money.do_option(state, assets, "buy:studio:mortgage:plain")
 	assert_string_contains(text, "mortgage")
 	assert_eq(state.player.money, 6000)
 	assert_eq(state.home.mortgage, 96000)
 	assert_eq(state.home.mortgage_years, 30)
-	assert_eq(_action_ids().slice(0, 1), ["sell_home"])
-	assert_false(_action_ids().has("renovate"), "brand new")
+	assert_almost_eq(state.home.mortgage_rate, FinanceSystem.loan_rate(650), 0.0001, "fixed")
+	assert_eq(state.home.hood, "plain")
+	assert_does_not_have(_action_ids(), "rent_home")
+	assert_does_not_have(_option_ids("sheet:home"), "renovate:home", "brand new")
 	state.home.value = 130000
-	Money.do_option(state, assets, "sell_home")
+	Money.do_option(state, assets, "sell:home")
 	assert_null(state.home)
 	assert_eq(state.player.money, 6000 + 34000)
 
 
 func test_renovate() -> void:
 	state.player.money = 120000
-	Money.do_option(state, assets, "buy:studio:cash")
+	Money.do_option(state, assets, "buy:studio:cash:plain")
 	state.home.condition = 70
 	state.home.value = Home.market_value(120000, 1000, 70)
 	assert_eq(Money.renovation_cost(state), 10560)
 	assert_eq(_option_ids("renovate"), [], "can't afford it")
+	assert_does_not_have(_option_ids("sheet:home"), "renovate:home")
 	state.player.money = 20000
-	Money.do_option(state, assets, "renovate")
+	Money.do_option(state, assets, "renovate:home")
 	assert_eq(state.home.condition, 100)
 	assert_eq(state.home.value, 120000)
 	assert_eq(state.player.money, 20000 - 10560)
@@ -236,7 +239,7 @@ func test_pay_debt() -> void:
 
 
 func test_unavailable_option_is_rejected() -> void:
-	assert_eq(Money.do_option(state, assets, "buy:mansion:cash"), "")
+	assert_eq(Money.do_option(state, assets, "buy:mansion:cash:plain"), "")
 	assert_push_error("isn't available")
 	assert_eq(Money.do_option(state, assets, "nonsense"), "")
 	assert_push_error("isn't available")

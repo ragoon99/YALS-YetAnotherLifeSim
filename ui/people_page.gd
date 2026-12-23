@@ -6,6 +6,8 @@ extends ScrollContainer
 
 signal person_selected(person_id: int)
 signal family_tree_requested
+## The button of a Recent row.
+signal again_requested(person_id: int)
 
 ## Section title -> relation kinds, in display order.
 const SECTIONS := {
@@ -24,12 +26,15 @@ const PORTRAIT := 40
 const BAR_WIDTH := 62
 
 var _state: GameState
+var _again: Dictionary = {}
 
 @onready var _list: VBoxContainer = %List
 
 
-func show_people(state: GameState) -> void:
+## again: person id -> what their Recent button does (see main.gd _again); {} for no button.
+func show_people(state: GameState, again := {}) -> void:
 	_state = state
+	_again = again
 	UiKit.clear(_list)
 	var recent := state.recent_relations()
 	if not recent.is_empty():
@@ -53,6 +58,14 @@ func show_people(state: GameState) -> void:
 		_list.add_child(UiKit.label(TextFormat.line("Nobody yet. Go meet people!"), &"Caption"))
 
 
+## "this year", "last year" or "5 years ago" for something at that age.
+static func years_ago(state: GameState, age: int) -> String:
+	var years := state.player.age - age
+	if years <= 0:
+		return TextFormat.line("this year")
+	return TextFormat.line("last year") if years == 1 else TextFormat.line("%d years ago") % years
+
+
 ## Closeness bar variation: green when close, gold in between, red when distant.
 static func closeness_bar(closeness: float) -> StringName:
 	if closeness >= 70:
@@ -74,7 +87,11 @@ func _add_section(title: String, people: Array[Relationship], recent := false) -
 	else:
 		_list.add_child(header)
 	for r in people:
-		_add_row(r, _note(r, recent))
+		var again: Dictionary = _again.get(r.person.id, {}) if recent else {}
+		if again.is_empty():
+			_add_row(r, _note(r, recent))
+		else:
+			_add_recent_row(r, again)
 
 
 # Section title sitting on the rule of the row below it.
@@ -118,11 +135,8 @@ func _recent_note(r: Relationship) -> String:
 	if r.history.is_empty():
 		return ""
 	var last: Dictionary = r.history[0]
-	var years := _state.player.age - int(last["age"])
-	var when := TextFormat.line("this year") if years <= 0 \
-			else TextFormat.line("last year") if years == 1 \
-			else TextFormat.line("%d years ago") % years
-	return "%s · %s" % [TextFormat.format(_state, String(last["label"])), when]
+	return "%s · %s" % [TextFormat.without_price(TextFormat.format(_state, String(last["label"]))),
+			years_ago(_state, int(last["age"]))]
 
 
 # "Rival since age 14" under a rival.
@@ -130,6 +144,56 @@ func _rival_note(r: Relationship) -> String:
 	if r.kind != "rival" or not r.person.flags.has("rival_since"):
 		return ""
 	return TextFormat.line("Rival since age %d") % int(r.person.flags["rival_since"])
+
+
+# "Chat · this year" under the name, and a button that does it again. The button lies over the
+# row rather than in it, so a tap on it doesn't also open the person.
+func _add_recent_row(r: Relationship, again: Dictionary) -> void:
+	var stack := MarginContainer.new()
+	stack.name = &"Recent" + str(r.person.id)
+	var button := Button.new()
+	var note := _recent_note(r)
+	button.accessibility_name = "%s, %s" % [r.person.full_name(), note]
+	button.pressed.connect(person_selected.emit.bind(r.person.id))
+	var room := Control.new()
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiKit.list_row(button, Portrait.rect(r.person, PORTRAIT), r.person.full_name(), note, room, 64)
+	stack.add_child(button)
+	var shortcut := _again_button(r, again)
+	stack.add_child(shortcut)
+	var fit := func() -> void:
+		room.custom_minimum_size.x = shortcut.get_combined_minimum_size().x
+	shortcut.minimum_size_changed.connect(fit)
+	_list.add_child(stack)
+	fit.call()
+
+
+# "Again" with the action's icon ("Chat" when it isn't the last thing), over the price if any.
+func _again_button(r: Relationship, again: Dictionary) -> Button:
+	var button := Button.new()
+	button.name = "Again"
+	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
+	button.accessibility_name = "%s, %s" % [again["label"], r.person.first_name]
+	var content := UiKit.card_button(button, &"ChoiceButton", 48, 10, 3)
+	content.add_theme_constant_override("separation", Palette.px(8))
+	button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(Icons.art_slot(String(again["icon"]), 24, 24))
+	var words := UiKit.vbox(0)
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_child(UiKit.label(TextFormat.line("Again") if again["again"] else again["label"],
+			&"ChoiceText"))
+	if not String(again["price"]).is_empty():
+		words.add_child(UiKit.label(again["price"], &"Caption"))
+	content.add_child(words)
+	var margin := content.get_parent() as Control
+	var fit := func() -> void:
+		button.custom_minimum_size = Vector2(margin.get_combined_minimum_size().x,
+				maxf(Palette.px(48), margin.get_combined_minimum_size().y))
+	margin.minimum_size_changed.connect(fit)
+	button.ready.connect(fit)
+	button.pressed.connect(again_requested.emit.bind(r.person.id))
+	return button
 
 
 # One open row per person: portrait, name over "Mother · 61 · Seriously ill", closeness bar.

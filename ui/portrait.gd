@@ -98,6 +98,17 @@ static func body_svg(l: Dictionary, mouth: String) -> String:
 					"eyes": "", "glasses": _GLASSES if l["glasses"] else ""})
 
 
+## A baby's or child's head and hair alone, on the 36 x 36 grid, without eyes or mouth: the
+## room draws those on the player, so the figure there matches this portrait.
+static func head_svg(l: Dictionary) -> String:
+	var figure := String(_BABY if l["face"] == "baby" else _CHILD)
+	figure = figure.substr(figure.find("/>") + 2)  # the body: the room draws its own
+	figure = figure.left(figure.rfind("<path"))  # the mouth
+	var back: String = _BACKS[l["style"]]
+	return back % l["hair"] + figure.format({"neck": "#D9A27F", "skin": "#E2AE8A",
+			"hair": l["hair"], "eyes": ""})
+
+
 static func _render(l: Dictionary, alive: bool, mouth: String) -> Texture2D:
 	var coat := Color(String(l["coat"]))
 	var back: String = _BACKS[l["style"]]

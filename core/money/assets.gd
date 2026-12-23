@@ -1,8 +1,10 @@
 class_name Assets
 extends RefCounted
-## Homes, cars, investments, luxury items and vacations (assets.json).
+## Homes, cars, investments, luxury items, vacations, neighbourhoods and car mods (assets.json).
 
-const CATEGORIES: Array[String] = ["homes", "cars", "investments", "items", "vacations"]
+const CATEGORIES: Array[String] = [
+	"homes", "cars", "investments", "items", "vacations", "hoods", "mods",
+]
 const INVESTMENT_IDS: Array[String] = ["index_fund", "stocks", "crypto"]
 const MAX_TIER := 4
 
@@ -11,6 +13,8 @@ var cars: Array[Dictionary] = []
 var investments: Array[Dictionary] = []
 var items: Array[Dictionary] = []
 var vacations: Array[Dictionary] = []
+var hoods: Array[Dictionary] = []
+var mods: Array[Dictionary] = []
 
 var _by_id: Dictionary = {}  # category -> {id -> def}
 
@@ -59,6 +63,14 @@ func item(id: String) -> Dictionary:
 
 func vacation(id: String) -> Dictionary:
 	return get_def("vacations", id)
+
+
+func hood(id: String) -> Dictionary:
+	return get_def("hoods", id)
+
+
+func mod(id: String) -> Dictionary:
+	return get_def("mods", id)
 
 
 ## Translated display name, or the id if the def is missing.
@@ -110,8 +122,10 @@ static func _def_problems(category: String, def: Dictionary) -> Array[String]:
 	match category:
 		"homes":
 			required = ["price", "rent", "upkeep", "happiness"]
-		"cars", "items", "vacations":
+		"cars", "items", "vacations", "mods":
 			required = ["price", "happiness"]
+		"hoods":
+			required = ["price", "growth", "happiness", "wear", "breakin", "insurance"]
 		"investments":
 			required = ["mean", "stdev"]
 	if category == "items":
@@ -142,6 +156,13 @@ static func _def_problems(category: String, def: Dictionary) -> Array[String]:
 		"investments":
 			if float(def["stdev"]) < 0.0:
 				out.append("stdev can't be negative")
+		"hoods":
+			if typeof(def.get("blurb")) != TYPE_STRING or String(def["blurb"]).is_empty():
+				out.append("missing blurb")
+			if float(def["breakin"]) < 0.0 or float(def["breakin"]) > 1.0:
+				out.append("breakin must be 0–1")
+			if float(def["insurance"]) <= 0.0:
+				out.append("insurance must be positive")
 	return out
 
 
@@ -155,4 +176,8 @@ func _list(category: String) -> Array[Dictionary]:
 			return investments
 		"items":
 			return items
+		"hoods":
+			return hoods
+		"mods":
+			return mods
 	return vacations

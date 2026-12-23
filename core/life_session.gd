@@ -67,7 +67,7 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	time.register(GiftSystem.new())
 	time.register(EducationSystem.new(careers, people))
 	time.register(CareerSystem.new(careers, people, events))
-	time.register(AssetSystem.new(assets))
+	time.register(AssetSystem.new(assets, people))
 	time.register(FinanceSystem.new(assets))
 	# Saves from before school people existed get their class now.
 	School.sync_people(state, people)
@@ -267,6 +267,16 @@ func money_actions() -> Array[Dictionary]:
 
 func money_options(action_id: String) -> Array[Dictionary]:
 	return Money.options(state, assets, action_id)
+
+
+## One thing I own, for its sheet (see Money.sheet). {} when it's gone.
+## A buying screen (see Shop.view).
+func shop_view(action_id: String) -> Dictionary:
+	return Shop.view(state, assets, action_id)
+
+
+func money_sheet(asset_id: String) -> Dictionary:
+	return Money.sheet(state, assets, asset_id)
 
 
 func money_prompt(action_id: String) -> String:

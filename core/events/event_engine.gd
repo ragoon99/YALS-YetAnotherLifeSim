@@ -24,6 +24,8 @@ const DEFAULT_COOLDOWN := 4
 ## A check at or above/below these odds is called strong or a long shot (15 points from the dc).
 const STRONG_CHANCE := 0.799
 const WEAK_CHANCE := 0.201
+## Between those two, odds this far from even are not called 50/50.
+const EVEN_MARGIN := 0.1
 
 var events: Array[Dictionary] = []
 var _by_id: Dictionary = {}
@@ -172,10 +174,12 @@ static func resolve_choice(state: GameState, choice: Dictionary, target: Relatio
 
 
 ## What a choice rolls or costs, for the line under it: {"text", "mood"}, or {} when there is
-## nothing to say. mood: "good", "risky" or "bad" odds, "plain" otherwise.
+## nothing to say. mood: "good", "risky" or "bad" odds, "plain" otherwise. A roll also has
+## "short", for half a row: "Charisma · likely".
 static func choice_hint(state: GameState, choice: Dictionary,
 		target: Relationship = null) -> Dictionary:
 	var parts := PackedStringArray()
+	var short := PackedStringArray()
 	var mood := "plain"
 	if choice.has("check"):
 		var check: Dictionary = choice["check"]
@@ -191,14 +195,33 @@ static func choice_hint(state: GameState, choice: Dictionary,
 		else:
 			mood = "risky"
 			parts.append(TextFormat.line("could go either way"))
+		short = [TextFormat.line(what), _odds_word(chance)]
 	elif choice.has("chance"):
 		mood = "risky"
 		parts.append(TextFormat.line("Chance"))
+		short = [TextFormat.line("Chance"), _odds_word(float(choice["chance"]))]
 	var cost := _cost(choice)
 	if cost > 0 and not String(choice.get("label", "")).contains("$"):
 		parts.append(TextFormat.line("Costs %s")
 				% TextFormat.money(Countries.scale_money(state, cost)))
-	return {} if parts.is_empty() else {"text": " · ".join(parts), "mood": mood}
+		if not short.is_empty():
+			short.append(parts[-1])
+	if parts.is_empty():
+		return {}
+	var hint := {"text": " · ".join(parts), "mood": mood}
+	if not short.is_empty():
+		hint["short"] = " · ".join(short)
+	return hint
+
+
+static func _odds_word(chance: float) -> String:
+	if chance >= STRONG_CHANCE:
+		return TextFormat.line("likely")
+	if chance <= WEAK_CHANCE:
+		return TextFormat.line("long shot")
+	if chance > 0.5 + EVEN_MARGIN:
+		return TextFormat.line("probably")
+	return TextFormat.line("unlikely") if chance < 0.5 - EVEN_MARGIN else TextFormat.line("50/50")
 
 
 static func success_chance(state: GameState, choice: Dictionary,

@@ -2,8 +2,10 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
-const SAVE_VERSION := 13
+const SAVE_VERSION := 14
 const RECENT_PEOPLE_SIZE := 3
+## Answered events kept to look back at.
+const PAST_EVENTS_SIZE := 30
 const UNKNOWN_YEAR := -1
 ## Oldest log lines are dropped past this many, so saves and the feed stay small.
 const MAX_LOG_ENTRIES := 1500
@@ -11,7 +13,7 @@ const MAX_LOG_ENTRIES := 1500
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
 var rng: LifeRng = LifeRng.new()
-var life_log: Array[Dictionary] = []  # {"age": int, "text": String, "kind"?: "news"|"milestone"}
+var life_log: Array[Dictionary] = []  # {"age", "text", "kind"?: "news"|"milestone", "changes"?}
 ## Lines dropped from the front of life_log so far: the feed counts lines across drops.
 var log_dropped: int = 0
 ## Sum of the basic stats at the start of each year (index = age), UNKNOWN_YEAR for years lived
@@ -27,6 +29,10 @@ var pending_events: Array[Dictionary] = []
 var relations: Array[Relationship] = []
 ## Person ids the player interacted with lately, newest first (People › Recent).
 var recent_people: Array[int] = []
+## Events already dealt with, newest last, as they were shown then: {"age", "text", "name" and
+## "relation" (who it was about, or ""), "choice" ("" for a notice), "outcome", "tag", "good",
+## "chips": [{"kind", "text"}]}.
+var past_events: Array[Dictionary] = []
 var next_person_id: int = 2  # 1 is the player
 var education: Education = Education.new()
 var job: Job = null  # null = no job
@@ -38,6 +44,8 @@ var debt: int = 0  # student debt, separate from money
 var applications: Array[String] = []
 var home: Home = null  # null = with parents or couch surfing (see FinanceSystem.living_situation)
 var cars: Array[Car] = []
+## Homes owned to rent out, apart from the one the player lives in.
+var properties: Array[Home] = []
 var finances: Finances = Finances.new()
 ## Skill tree effects for this life, copied from the profile at birth (see Bonuses).
 ## Empty in Pure Life.
@@ -133,10 +141,12 @@ func year_score(age: int) -> int:
 
 ## kind "" is a line about my life; "news" is a world headline and "milestone" an award (both
 ## styled apart in the log).
-func log_entry(text: String, kind: String = "") -> void:
+func log_entry(text: String, kind: String = "", changes: Dictionary = {}) -> void:
 	var entry := {"age": player.age, "text": text}
 	if not kind.is_empty():
 		entry["kind"] = kind
+	if not changes.is_empty():
+		entry["changes"] = changes
 	life_log.append(entry)
 	var extra := life_log.size() - log_limit
 	if log_limit > 0 and extra > 0:
@@ -163,12 +173,18 @@ func find_relation(person_id: int) -> Relationship:
 
 ## Notes an interaction for the Recent section and the person's history.
 func remember_interaction(r: Relationship, interaction_id: String, label: String,
-		delta: int) -> void:
-	r.remember(player.age, interaction_id, label, delta)
+		delta: int, text := "") -> void:
+	r.remember(player.age, interaction_id, label, delta, text)
 	recent_people.erase(r.person.id)
 	recent_people.push_front(r.person.id)
 	if recent_people.size() > RECENT_PEOPLE_SIZE:
 		recent_people.resize(RECENT_PEOPLE_SIZE)
+
+
+func remember_event(event: Dictionary) -> void:
+	past_events.append(event)
+	if past_events.size() > PAST_EVENTS_SIZE:
+		past_events.pop_front()
 
 
 ## Living relations from recent_people, newest first.
@@ -211,6 +227,7 @@ func to_dict() -> Dictionary:
 		"pending_events": pending_events.duplicate(true),
 		"relations": relations.map(func(r: Relationship) -> Dictionary: return r.to_dict()),
 		"recent_people": recent_people.duplicate(),
+		"past_events": past_events.duplicate(true),
 		"next_person_id": next_person_id,
 		"education": education.to_dict(),
 		"job": job.to_dict() if job != null else null,
@@ -220,6 +237,7 @@ func to_dict() -> Dictionary:
 		"applications": applications.duplicate(),
 		"home": home.to_dict() if home != null else null,
 		"cars": cars.map(func(c: Car) -> Dictionary: return c.to_dict()),
+		"properties": properties.map(func(h: Home) -> Dictionary: return h.to_dict()),
 		"finances": finances.to_dict(),
 		"bonuses": bonuses.duplicate(true),
 		"pure_life": pure_life,
@@ -251,6 +269,12 @@ static func from_dict(d: Dictionary) -> GameState:
 		var entry := {"age": int(e.get("age", 0)), "text": String(e.get("text", ""))}
 		if e.has("kind"):
 			entry["kind"] = String(e["kind"])
+		if e.has("changes"):
+			var saved_changes: Dictionary = e["changes"]
+			var changes := {}
+			for key: String in saved_changes:
+				changes[key] = int(saved_changes[key])
+			entry["changes"] = changes
 		s.life_log.append(entry)
 	s.log_dropped = int(d.get("log_dropped", 0))
 	# Added without a save version bump: older saves start at the current year.
@@ -272,6 +296,9 @@ static func from_dict(d: Dictionary) -> GameState:
 	var saved_recent: Array = d.get("recent_people", [])
 	for id: Variant in saved_recent:
 		s.recent_people.append(int(id))
+	var saved_past: Array = d.get("past_events", [])  # added without a save version bump
+	for e: Dictionary in saved_past:
+		s.past_events.append(_past_event_from(e))
 	s.next_person_id = int(d.get("next_person_id", 2))
 	s.education = Education.from_dict(d.get("education", {}))
 	if typeof(d.get("job")) == TYPE_DICTIONARY:
@@ -287,6 +314,9 @@ static func from_dict(d: Dictionary) -> GameState:
 	var saved_cars: Array = d.get("cars", [])
 	for c: Dictionary in saved_cars:
 		s.cars.append(Car.from_dict(c))
+	var saved_properties: Array = d.get("properties", [])
+	for h: Dictionary in saved_properties:
+		s.properties.append(Home.from_dict(h))
 	s.finances = Finances.from_dict(d.get("finances", {}))
 	var saved_bonuses: Dictionary = d.get("bonuses", {})
 	s.bonuses = saved_bonuses.duplicate(true)
@@ -308,7 +338,10 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.leisure = Leisure.from_dict(d.get("leisure", {}))
 	s.fame = Fame.from_dict(d.get("fame", {}))
 	s.slots = Slots.from_dict(d.get("slots", {}))
-	s.dynasty = Dynasty.from_dict(d.get("dynasty", {}))
+	var saved_dynasty: Dictionary = d.get("dynasty", {})
+	s.dynasty = Dynasty.from_dict(saved_dynasty)
+	if not saved_dynasty.has("roots") and s.dynasty.generation == 1:
+		s.dynasty.find_roots(s)
 	s.world = World.from_dict(d.get("world", {}))
 	s.last_career = String(d.get("last_career", ""))
 	# Added without a save version bump: older saves simply start these at zero.
@@ -327,3 +360,14 @@ func _stat_sum() -> int:
 	for key in LifeConst.BASIC_STATS:
 		sum += Attributes.value_of(player, key)
 	return sum
+
+
+static func _past_event_from(d: Dictionary) -> Dictionary:
+	var chips: Array[Dictionary] = []
+	var saved: Array = d.get("chips", [])
+	for chip: Dictionary in saved:
+		chips.append({"kind": String(chip.get("kind", "neutral")), "text": String(chip.get("text", ""))})
+	var event := {"age": int(d.get("age", 0)), "good": bool(d.get("good", true)), "chips": chips}
+	for key: String in ["text", "name", "relation", "choice", "outcome", "tag"]:
+		event[key] = String(d.get(key, ""))
+	return event

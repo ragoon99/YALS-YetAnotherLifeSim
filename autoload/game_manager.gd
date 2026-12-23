@@ -170,6 +170,22 @@ func choose(choice_index: int) -> Dictionary:
 	return result
 
 
+## This year's headline has been read: no dot until the next one.
+func read_news() -> void:
+	if session.state.world.news_read_age == session.state.player.age:
+		return
+	session.state.world.news_read_age = session.state.player.age
+	if not session.is_over():
+		_save()
+
+
+## Keeps an event that was dealt with, to look back at (see GameState.past_events).
+func remember_event(event: Dictionary) -> void:
+	session.state.remember_event(event)
+	if not session.is_over():
+		_save()
+
+
 func interact(person_id: int, interaction_id: String) -> Dictionary:
 	var result := session.interact(person_id, interaction_id)
 	_save()

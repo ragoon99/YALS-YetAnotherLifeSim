@@ -8,6 +8,7 @@ extends RefCounted
 ## (-0.3 = -30%), "housing"?: change to the housing index, "stats"?: {stat: add}, "min_year"?}.
 
 const DEFAULT_WEIGHT := 10.0
+const BREAKING := "BREAKING:"
 
 var phase_lines: Dictionary = {}  # phase -> Array of texts
 var shocks: Array[Dictionary] = []
@@ -54,6 +55,48 @@ func pick(state: GameState) -> Dictionary:
 	var weights: Array = pool.map(
 			func(h: Dictionary) -> float: return float(h.get("weight", DEFAULT_WEIGHT)))
 	return pool[state.rng.weighted_index(weights)]
+
+
+## The headlines of my life so far (life_log entries), newest first.
+static func told(state: GameState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = state.life_log.filter(
+			func(entry: Dictionary) -> bool: return entry.get("kind", "") == "news")
+	out.reverse()
+	return out
+
+
+## This year's headline, or "" for none or once I've opened the news.
+static func unread(state: GameState) -> String:
+	if state.world.news_read_age >= state.player.age:
+		return ""
+	for i in range(state.life_log.size() - 1, -1, -1):
+		var entry := state.life_log[i]
+		if int(entry["age"]) != state.player.age:
+			break
+		if entry.get("kind", "") == "news":
+			return String(entry["text"])
+	return ""
+
+
+## "A town elects a cat as mayor." from a headline that goes on.
+static func first_sentence(text: String) -> String:
+	var plain := text.trim_prefix(BREAKING).strip_edges()
+	var end := _first_end(plain)
+	return plain if end < 0 else plain.left(end)
+
+
+## What comes after first_sentence(), or "".
+static func after_first(text: String) -> String:
+	var plain := text.trim_prefix(BREAKING).strip_edges()
+	var end := _first_end(plain)
+	return "" if end < 0 else plain.substr(end).strip_edges()
+
+
+static func _first_end(text: String) -> int:
+	for i in text.length() - 1:
+		if text[i] in [".", "!", "?"] and text[i + 1] == " ":
+			return i + 1
+	return -1
 
 
 ## True if a headline suits the current economy, country and year.

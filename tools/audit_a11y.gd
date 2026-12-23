@@ -77,10 +77,33 @@ func _audit_all(size_name: String) -> void:
 		var life := _screen() as LifeScreen
 		while _modal().visible or life.needs_answer() or life.is_recap_open():
 			await _step()
+		if not (_game.get("session") as LifeSession).state.past_events.is_empty():
+			life.call("_look_at", 1)
+			await _check(size_name, "Earlier event")
+			life.call("_look_at", 0)
+		# Something to do again, on the People page and in the person's sheet.
+		for r in (_game.get("session") as LifeSession).state.relations:
+			if r.is_alive():
+				_game.call("interact", r.person.id, "spend_time")
+				_main.call("_refresh")
+				break
 		for tab in LifeScreen.TAB_NAMES.size():
 			life.show_tab(tab, false)
 			await _check(size_name, "Life tab %s" % LifeScreen.TAB_NAMES[tab])
 		life.show_tab(0, false)
+		var world := (_game.get("session") as LifeSession).state
+		world.log_entry("BREAKING: A mysterious virus shuts the world down. Everyone learns "
+				+ "to bake bread.", "news", {"health": -4, "happiness": -8})
+		world.world.news_read_age = -1
+		_main.call("_refresh")
+		await _check(size_name, "Unread news")
+		life.news_requested.emit()
+		await _check(size_name, "World news")
+		life.modal_outside_pressed.emit()
+		if world.job == null and not world.education.in_school():
+			life.work_action_selected.emit("find_job")
+			await _check(size_name, "Find a job")
+			life.modal_outside_pressed.emit()
 		life.log_requested.emit()
 		await _check(size_name, "Life log")
 		life.character_requested.emit()

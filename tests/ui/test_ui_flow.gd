@@ -398,11 +398,90 @@ func test_person_sheet_shows_history() -> void:
 	var mom := GameManager.session.state.living(["mother"])[0]
 	life.person_selected.emit(mom.person.id)
 	var history := _modal(life).get_node("%History") as Control
-	assert_false(history.visible, "nothing done with her yet")
+	assert_true(history.visible, "the section shows even before anything happened")
+	assert_not_null(history.find_child("NoHistory", true, false), "nothing done with her yet")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # Spend time together
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK, back on her sheet
-	assert_true(history.visible)
+	assert_null(history.find_child("NoHistory", true, false))
+	assert_string_contains(_texts(history), "I spent quality time with %s." % mom.person.first_name,
+			"what happened, not the button's name")
+	mom.history[0]["text"] = ""  # an entry from an older save
+	life.person_selected.emit(mom.person.id)
 	assert_string_contains(_texts(history), "Spend time together")
+
+
+func test_person_actions_share_one_height_and_leave_no_holes() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state: GameState = GameManager.session.state
+	state.player.age = 15
+	var someone := GameManager.session.people.make(state, "female", 47)
+	var teacher := state.add_relation(Relationship.create(someone, "teacher", 50, 15))
+	life.person_selected.emit(teacher.person.id)
+	for i in 6:
+		await get_tree().process_frame
+	var grid := _modal(life).get_node("%Choices") as ChoiceGrid
+	var rows := {}
+	for button: Button in _modal_buttons(life):
+		var y := roundi(button.position.y)
+		rows[y] = float(rows.get(y, 0.0)) + button.size.x
+		assert_eq(button.size.y, (_modal_buttons(life)[0] as Button).size.y, button.accessibility_name)
+	for y: int in rows:
+		assert_gt(float(rows[y]), grid.size.x * 0.9, "no hole in the row at %d" % y)
+	assert_false(_texts(grid).contains("check"), "short odds: " + _texts(grid))
+
+
+func test_result_after_a_person_is_only_as_tall_as_its_words() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	life.person_selected.emit(GameManager.session.state.living(["mother"])[0].person.id)
+	await wait_process_frames(6)
+	var panel := _modal(life).get_node("%Panel") as Control
+	var person_height := panel.size.y
+	_modal(life).show_result("They beamed.", "Success!")
+	await wait_process_frames(6)
+	assert_lt(panel.size.y, person_height * 0.6)
+
+
+func test_long_action_with_a_chance_takes_a_whole_row() -> void:
+	var grid := ChoiceGrid.new()
+	add_child_autofree(grid)
+	grid.paired = true
+	var odds := {"text": "Charisma · 50/50", "mood": "risky"}
+	var buttons: Array[Button] = []
+	for action: Array in [["Chat", {}], ["Argue about a grade", odds], ["Spend time together", {}],
+			["Compliment", odds], ["Argue", {}], ["Insult", {}], ["Break up", {}]]:
+		var button := UiKit.choice(action[0], action[1], Icons.art_slot("chat", 24, 28),
+				&"ChoiceButton", 52, false, true)
+		(button.get_node("Margin/Content/Chevron") as Control).hide()
+		buttons.append(button)
+		grid.add_child(button)
+	grid.split = 4
+	grid.size = Vector2(Palette.px(372), 0)
+	await wait_process_frames(4)
+	var whole := grid.size.x
+	var wide: Array[String] = []
+	for button in buttons:
+		assert_eq(button.size.y, float(Palette.px(52)), button.accessibility_name)
+		if button.size.x == whole:
+			wide.append(button.accessibility_name)
+	assert_eq(wide, ["Argue about a grade", "Compliment", "Break up"] as Array[String],
+			"the long one, and the last of an odd group")
+	assert_eq(buttons[0].position.y, buttons[2].position.y, "pairs close up around the long one")
+	assert_eq(buttons[4].position.y, buttons[5].position.y, "the unkind ones start a row")
+
+
+func test_family_tree_starts_with_the_family_before_me() -> void:
+	var tree := (load("res://ui/family_tree.tscn") as PackedScene).instantiate() as FamilyTree
+	add_child_autofree(tree)
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	tree.show_tree(GameManager.family_tree())
+	var texts := _texts(tree.get_node("%Entries"))
+	assert_lt(texts.find("Grandparents · not played"), texts.find("Parents · not played"))
+	assert_lt(texts.find("Parents · not played"), texts.find("Generation 1"))
+	assert_string_contains(texts, "Mom's side · ")
+	assert_string_contains(texts, "Dad · ")
 
 
 func test_event_is_answered_on_the_card() -> void:
@@ -555,6 +634,274 @@ func test_tab_icons_have_their_art_and_move_when_open() -> void:
 	assert_almost_eq(TabIcon.sample([0.2, 1, 0.4, 3], 0.3), 2.0, 0.01)
 
 
+func test_recent_row_does_the_last_thing_again() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state: GameState = GameManager.session.state
+	state.player.age = 10
+	var mom := state.living(["mother"])[0]
+	GameManager.interact(mom.person.id, "compliment")
+	main.call("_refresh")
+	life.show_tab(1, false)
+	var row := life.get_node("%PeoplePage/%List").get_node("Recent%d" % mom.person.id)
+	var again := row.get_node("Again") as Button
+	assert_eq(again.accessibility_name, "Compliment again, %s" % mom.person.first_name)
+	assert_gte(again.get_combined_minimum_size().y, float(Palette.px(48)))
+	again.pressed.emit()
+	assert_eq(mom.interactions_this_year, 2, "done again")
+	assert_eq(mom.history[0]["id"], "compliment")
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # Continue
+	assert_false(_modal(life).visible, "back on the page, not in the sheet")
+
+
+func test_person_sheet_offers_the_last_thing_at_the_bottom() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state: GameState = GameManager.session.state
+	state.player.age = 20
+	state.player.money = 100000
+	var mom := state.living(["mother"])[0]
+	var bar := _modal(life).get_node("%Again") as Button
+	life.person_selected.emit(mom.person.id)
+	assert_false(bar.visible, "nothing done yet")
+	GameManager.interact(mom.person.id, "spend_time")
+	life.person_selected.emit(mom.person.id)
+	assert_true(bar.visible)
+	assert_string_contains(_texts(bar), "Spend time together again")
+	assert_string_contains(_texts(bar), "Last time: this year")
+	bar.pressed.emit()
+	assert_eq(mom.interactions_this_year, 2)
+	assert_false(bar.visible, "not on the result")
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # Continue
+	assert_true(bar.visible, "back in the sheet")
+	GameManager.interact(mom.person.id, "insult")
+	life.person_selected.emit(mom.person.id)
+	assert_string_contains(_texts(bar), "Chat")
+	assert_false(_texts(bar).contains("again"), "never offers to insult again")
+	assert_string_contains(_texts(bar), "Last time: Insult")
+	GameManager.interact(mom.person.id, "gift_cheap")
+	life.person_selected.emit(mom.person.id)
+	assert_string_contains(_texts(bar), "Give a gift again")
+	bar.pressed.emit()
+	assert_eq(mom.interactions_this_year, 4, "the gift list opens, nothing is bought yet")
+	assert_string_contains(_texts(_modal(life)), "A gift for %s" % mom.person.first_name)
+
+
+func test_every_person_sheet_is_as_tall() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state: GameState = GameManager.session.state
+	state.player.age = 20
+	var heights: Array[float] = []
+	for kind: String in ["mother", "father"]:
+		var r := state.living([kind])[0]
+		GameManager.interact(r.person.id, "spend_time")
+		life.person_selected.emit(r.person.id)
+		await wait_process_frames(8)
+		heights.append((_modal(life).get_node("%Panel") as Control).size.y)
+	assert_almost_eq(heights[1], heights[0], 2.0, "also when opened over another one")
+	assert_gt(heights[0], life.size.y * 0.7)
+
+
+func test_swiping_the_card_looks_back_at_events() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	Settings.reduce_motion = true
+	var state: GameState = GameManager.session.state
+	state.player.age = 12
+	for i in 2:
+		state.remember_event({"age": 10 + i, "text": "Question %d" % i, "name": "", "relation": "",
+				"choice": "Yes", "outcome": "Outcome %d" % i, "tag": "", "good": true,
+				"chips": [{"kind": "positive", "text": "Happy +4"}] as Array[Dictionary]})
+	life.show_state(state)
+	await wait_process_frames(4)
+	var card := life.get_node("%EventCard") as EventCard
+	var year := life.get_node("%YearLabel") as Label
+	var log_all := life.get_node("%LogAll") as Button
+	var now := _texts(card)
+	var height := card.size.y
+	_swipe(life, card, -200)
+	assert_eq(_texts(card), now, "nothing after now")
+	_swipe(life, card, 20)
+	assert_eq(_texts(card), now, "too short")
+	_swipe(life, card, 200)
+	assert_string_contains(_texts(card), "Outcome 1")
+	assert_eq(year.text, "Age 11 · last year")
+	assert_eq(log_all.text, "Now")
+	assert_true(card.find_children("*", "Button", true, false).is_empty(), "only to read")
+	_swipe(life, card, 200)
+	_swipe(life, card, 200)
+	assert_string_contains(_texts(card), "Question 0", "the oldest stays")
+	assert_eq(year.text, "Age 10 · 2 years ago")
+	_swipe(life, card, -200)
+	assert_string_contains(_texts(card), "Question 1")
+	log_all.pressed.emit()
+	await wait_process_frames(3)
+	assert_eq(_texts(card), now)
+	assert_eq(year.text, "Age 12")
+	assert_eq(log_all.text, "See all")
+	assert_eq(card.size.y, height)
+	assert_false(_modal(life).visible, "Now doesn't open the log")
+	_swipe(life, card, 200)
+	life.show_tab(1, false)
+	life.show_tab(0, false)
+	assert_eq(_texts(card), now, "Life opens on this year again")
+	assert_eq(year.text, "Age 12")
+	Settings.reduce_motion = false
+	life.call("_look_at", 1)
+	card.drag_words(-5.0)  # caught before the words changed
+	assert_string_contains(_texts(card), "Question 1")
+	Settings.reduce_motion = true
+
+
+func test_age_up_while_looking_back_returns_to_the_waiting_event() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_press(_screen(main), "NewLifeButton")
+	Settings.reduce_motion = true
+	var life := _screen(main) as LifeScreen
+	var state: GameState = GameManager.session.state
+	var steps := 0
+	while steps < 400 and not (life.needs_answer() and not _modal(life).visible
+			and state.past_events.size() > 1):
+		_step(life)
+		steps += 1
+	var card := life.get_node("%EventCard") as EventCard
+	var question := _texts(card)
+	var age := state.player.age
+	life.call("_look_at", 1)
+	assert_ne(_texts(card), question)
+	assert_true(life.needs_answer(), "still waiting")
+	life.age_up_requested.emit()
+	assert_eq(state.player.age, age)
+	assert_eq(_texts(card), question, "back at the question")
+
+
+func test_recent_row_shows_a_price_once() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state: GameState = GameManager.session.state
+	state.player.age = 25
+	state.player.money = 1000000
+	var people := People.new()
+	people.load_names("res://data/names.json")
+	var love := state.add_relation(Relationship.create(people.make(state, "female", 25), "partner",
+			60, 20))
+	GameManager.interact(love.person.id, "romantic_dinner")
+	main.call("_refresh")
+	life.show_tab(1, false)
+	var list := life.get_node("%PeoplePage").get_node("%List")
+	var row := "Recent%d" % love.person.id
+	var texts := _texts(list.get_node(row))
+	assert_eq(texts.count(TextFormat.currency_symbol), 1, texts)
+	assert_string_contains(texts, "Romantic dinner · this year")
+	state.player.money = 0  # can't pay: Chat, still without the price
+	main.call("_refresh")
+	await wait_process_frames(2)
+	texts = _texts(list.get_node(row))
+	assert_eq(texts.count(TextFormat.currency_symbol), 0, texts)
+	assert_string_contains(texts, "Chat")
+	life.person_selected.emit(love.person.id)
+	assert_eq(_texts(_modal(life).get_node("%Again")).count(TextFormat.currency_symbol), 0)
+
+
+func test_swiping_from_an_answer_does_not_pick_it() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	Settings.reduce_motion = true
+	var state: GameState = GameManager.session.state
+	state.remember_event({"age": 0, "text": "Before", "name": "", "relation": "", "choice": "Yes",
+			"outcome": "", "tag": "", "good": true, "chips": [] as Array[Dictionary]})
+	life.show_card("event", {"event": {"text": "Now?", "total": 1,
+			"choices": [{"label": "Yes"}, {"label": "No"}]}})
+	await wait_process_frames(4)
+	var picked: Array[int] = []
+	life.answer_made.disconnect(Callable(main, "_on_answer"))  # not a real event
+	life.answer_made.connect(func(index: int) -> void: picked.append(index))
+	var card := life.get_node("%EventCard") as EventCard
+	var at := card.choices()[1].get_global_rect().get_center()
+	_touch(at, [Vector2(-90, 0), Vector2(-200, 0)])
+	assert_eq(picked, [] as Array[int], "nothing newer: springs back")
+	assert_ne((card.choices()[1] as Button).get_draw_mode(), BaseButton.DRAW_PRESSED,
+			"let go of")
+	_touch(at, [Vector2(90, 0), Vector2(200, 0)])
+	assert_eq(picked, [] as Array[int])
+	assert_string_contains(_texts(card), "Before")
+	_touch(at, [Vector2(-90, 0), Vector2(-200, 0)])
+	assert_string_contains(_texts(card), "Now?")
+	await wait_process_frames(4)
+	_touch(card.choices()[1].get_global_rect().get_center(), [])
+	assert_eq(picked, [1] as Array[int], "a tap right after still answers")
+
+
+# A press, moves (from the press) and a release through the viewport, like a finger.
+func _touch(at: Vector2, moves: Array[Vector2]) -> void:
+	var to_screen := get_viewport().get_final_transform()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.button_mask = MOUSE_BUTTON_MASK_LEFT
+	press.pressed = true
+	press.position = to_screen * at
+	get_viewport().push_input(press)
+	var last := at
+	for move in moves:
+		last = at + move
+		var motion := InputEventMouseMotion.new()
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.position = to_screen * last
+		get_viewport().push_input(motion)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.position = to_screen * last
+	get_viewport().push_input(release)
+
+
+func test_an_answer_can_be_looked_back_at_later() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_press(_screen(main), "NewLifeButton")
+	var life := _screen(main) as LifeScreen
+	Settings.reduce_motion = true
+	var steps := 0
+	while GameManager.session.state.past_events.size() < 2 and steps < 400:
+		_step(_screen(main))
+		steps += 1
+	var state: GameState = GameManager.session.state
+	assert_gte(state.past_events.size(), 2)
+	var shown: Array[Dictionary] = life.call("_past")
+	assert_eq(shown.size(), state.past_events.size() - 1, "the last one is still on the card")
+	var saved := SaveIO.load_state(TEST_SAVE)
+	assert_eq(saved.past_events, state.past_events)
+
+
+# A sideways drag over the event card, in viewport px.
+func _swipe(life: LifeScreen, card: EventCard, distance: float) -> void:
+	var at := card.get_global_rect().get_center()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = at
+	life._input(press)
+	for part: float in [0.5, 1.0]:
+		var motion := InputEventMouseMotion.new()
+		motion.position = at + Vector2(distance * part, 0)
+		life._input(motion)
+	var release := press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	release.position = at + Vector2(distance, 0)
+	life._input(release)
+
+
+func test_full_log_puts_the_latest_line_on_top() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state: GameState = GameManager.session.state
+	state.log_entry("First this year.")
+	state.log_entry("Just now.")
+	life.log_requested.emit()
+	var texts := _texts(_modal(life).get_node("%Details"))
+	assert_lt(texts.find("Just now."), texts.find("First this year."))
+	assert_gt(texts.find("First this year."), -1)
+
+
 func test_life_log_shows_on_the_page_and_in_full() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
@@ -571,6 +918,67 @@ func test_life_log_shows_on_the_page_and_in_full() -> void:
 	assert_string_contains(_texts(_modal(life)), "Line 0.")
 	_tap_outside(life)
 	assert_false(_modal(life).visible)
+
+
+func test_world_news_is_one_tap_away_and_marked_until_read() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	Settings.reduce_motion = true
+	var state := GameManager.session.state
+	state.life_log.clear()
+	state.player.age = 30
+	life.show_state(state)
+	var button := life.get_node("%NewsButton") as Button
+	assert_false(button.visible, "no headlines yet")
+	state.life_log.append({"age": 28, "text": "An old headline.", "kind": "news"})
+	state.log_entry("A town elects a cat as mayor. It naps a lot.", "news",
+			{"happiness": -8, "health": 0})
+	life.show_state(state)
+	await wait_process_frames(3)
+	assert_true(button.visible)
+	assert_eq(button.accessibility_name, "World news, 1 new")
+	assert_gte(minf(button.size.x, button.size.y), float(Palette.px(48)))
+	var room := life.get_node("%Room") as RoomScene
+	var tag := room.get_node("NewsTag") as Button
+	assert_true(tag.visible)
+	assert_string_contains(_texts(tag), "A town elects a cat as mayor.")
+	assert_false(_texts(tag).contains("naps"))
+	for headline: String in ["Short.", "A very long headline " + "that goes on ".repeat(9)]:
+		room.set_news(headline)
+		room.resized.emit()
+		await wait_process_frames(2)
+		assert_gte(minf(tag.size.x, tag.size.y), float(Palette.px(48)), headline)
+		assert_lte(tag.get_rect().end.x, room.size.x, headline)
+	room.set_news("A town elects a cat as mayor.")
+	room.show_turned(30, [])
+	assert_false(tag.visible, "waits for the birthday tag")
+	room.clear_turned()
+	assert_true(tag.visible)
+	tag.pressed.emit()
+	assert_true(_modal(life).visible)
+	var texts := _texts(_modal(life))
+	for part: String in ["World news", "This year", "It naps a lot.", "Happy −8",
+			"Earlier in my life", "An old headline.", "Age 28", str(state.year - 2)]:
+		assert_string_contains(texts, part)
+	assert_false(texts.contains("Health"), "nothing changed there")
+	await wait_process_frames(2)
+	assert_false(tag.visible, "read")
+	assert_eq(button.accessibility_name, "World news")
+	_tap_outside(life)
+	assert_false(_modal(life).visible)
+	_press(life, "NewsButton")
+	assert_true(_modal(life).visible, "still there to read again")
+	for i in 30:
+		state.life_log.push_front({"age": 1, "text": "Headline %d." % i, "kind": "news"})
+	var fade := _modal(life).get_node("%Fade") as Control
+	for i in 2:
+		life.news_requested.emit()
+		await wait_process_frames(4)
+		assert_true(fade.visible, "more to scroll to, opening %d" % i)
+	life.log_requested.emit()
+	await wait_process_frames(4)
+	assert_false(fade.visible, "only on the news and people")
+	assert_eq(GameState.from_dict(state.to_dict()).world.news_read_age, 30)
 
 
 func test_sheet_scrolls_when_choices_run_past_the_cap() -> void:
@@ -749,9 +1157,22 @@ func test_work_find_job_logs_result() -> void:
 	life.work_action_selected.emit("find_job")
 	var buttons := _modal_buttons(life)
 	assert_gt(buttons.size(), 1, "at least one job listed")
-	assert_string_contains(_label_of(buttons[0]), "★")
-	assert_eq(_label_of(buttons[-1]), "Cancel")
-	(buttons[0] as Button).pressed.emit()
+	assert_string_contains(_label_of(buttons[0]), "suits me")
+	assert_string_contains(_texts(buttons[0]), "★")
+	var options := GameManager.session.work_options("find_job")
+	assert_eq(buttons.size(), options.size(), "headings are not buttons")
+	await wait_process_frames(4)
+	var bar := (_modal(life).get_node("%ChoicesScroll") as ScrollContainer).get_v_scroll_bar()
+	assert_eq((_modal(life).get_node("%Fade") as Control).visible,
+			bar.max_value > bar.page + 1.0, "fades out when there is more")
+	assert_string_contains(_texts(_modal(life)), "Full time")
+	assert_string_contains(_texts(_modal(life)), "Part time")
+	_tap_outside(life)
+	assert_false(_modal(life).visible, "closes without applying")
+	assert_true(state.applications.is_empty())
+	life.work_action_selected.emit("find_job")
+	(_modal_buttons(life)[-1] as Button).pressed.emit()
+	assert_eq(state.applications, [options[-1]["id"]], "the row tapped, below both headings")
 	assert_eq(state.life_log.size(), log_size + 1, "result logged")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
 	if not GameManager.session.is_over() and not GameManager.session.has_pending():
@@ -945,10 +1366,13 @@ func test_money_buy_home_logs_result() -> void:
 	assert_eq((life.get_node("%BankLabel") as Label).text, TextFormat.money_short(2_000_000))
 	var log_size := state.life_log.size()
 	life.money_action_selected.emit("buy_home")
-	var buttons := _modal_buttons(life)
-	assert_gt(buttons.size(), 1, "at least one home listed")
-	assert_eq(_label_of(buttons[-1]), "Cancel")
-	(buttons[0] as Button).pressed.emit()
+	var hoods := _shop_rows(life, "Hood_")
+	assert_gt(hoods.size(), 1, "neighbourhoods listed first")
+	(hoods[0] as Button).pressed.emit()  # opens that neighbourhood's homes
+	var homes := _shop_rows(life, "Item_")
+	assert_gt(homes.size(), 1, "at least one home listed")
+	(homes[0] as Button).pressed.emit()
+	assert_not_null(_modal(life).find_child("Celebration", true, false), "a purchase celebrates")
 	assert_gt(state.life_log.size(), log_size, "result logged")
 	assert_string_contains(String(state.life_log[log_size]["text"]), "I bought")
 	# The rest are milestones this purchase earned (e.g. owning a home outright before 45).
@@ -968,12 +1392,34 @@ func test_money_action_without_options_shows_prompt() -> void:
 	GameManager.session.state.player.age = 30
 	GameManager.session.state.player.money = 0
 	life.money_action_selected.emit("invest")
-	var buttons := _modal_buttons(life)
-	assert_eq(buttons.size(), 1)
-	assert_eq(_label_of(buttons[0]), "OK")
-	assert_string_contains((_modal(life).get_node("%Text") as Label).text, "I need cash to invest")
-	(buttons[0] as Button).pressed.emit()
+	assert_gt(_shop_rows(life, "Fund_").size(), 0, "funds still listed")
+	assert_eq(_modal(life).find_children("Amount", "Button", true, false).size(), 0, "nothing to put in")
+	assert_string_contains(_texts(_modal(life)), "I need cash to invest")
+	life.modal_outside_pressed.emit()
 	assert_false(_modal(life).visible)
+
+
+func test_car_lot_shows_cars_out_of_reach_and_switches_to_loans() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.player.money = 20_000
+	life.money_action_selected.emit("buy_car")
+	var rows := _modal(life).find_children("Item_*", "Button", true, false)
+	var locked := rows.filter(func(b: Node) -> bool: return (b as Button).disabled)
+	assert_gt(locked.size(), 0, "dearer cars stay listed")
+	assert_not_null((locked[0] as Node).find_child("ToGo", true, false), "with what's missing")
+	var loan := _modal(life).find_child("Mode1", true, false) as Button
+	assert_not_null(loan, "a Cash / Loan switch")
+	loan.button_pressed = true
+	loan.pressed.emit()
+	var first := _shop_rows(life, "Item_")[0] as Button
+	assert_string_contains(first.accessibility_name, "down, then")
+	first.pressed.emit()
+	assert_eq(state.cars.size(), 1, "bought on a loan")
+	assert_true(_modal(life).is_result())
+	assert_string_contains(_texts(_modal(life)), "New wheels!")
 
 
 func test_obituary_shows_net_worth_and_heirs() -> void:
@@ -1082,6 +1528,35 @@ func test_pure_life_toggle_skips_bonuses() -> void:
 	assert_false(GameManager.session.state.bonuses.is_empty(), "tree bonuses applied")
 
 
+func test_asset_row_opens_its_sheet_and_acts() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var session: LifeSession = GameManager.session
+	var state := session.state
+	state.player.age = 30
+	state.player.money = 2_000_000
+	var hood: String = session.money_options("buy_home")[0]["open"]
+	var cash: Array = session.money_options(hood).filter(
+			func(o: Dictionary) -> bool: return String(o["id"]).contains(":cash:"))
+	session.do_money_option(cash[0]["id"])
+	_refresh_money(life)
+	life.show_tab(3, false)
+	var assets := life.get_node("%MoneyPage").get_node("%Assets") as Control
+	var rows := assets.find_children("*", "Button", true, false)
+	assert_eq(rows.size(), 1, "the home is the one row")
+	(rows[0] as Button).pressed.emit()
+	assert_true(_modal(life).visible, "sheet open")
+	assert_not_null(_modal(life).find_child("AssetName", true, false), "asset sheet shown")
+	var insure := -1
+	var options := session.money_sheet("home")["actions"] as Array
+	for i in options.size():
+		if String(options[i]["id"]) == "insure:home":
+			insure = i
+	assert_gt(insure, -1, "insurance offered")
+	(_modal_buttons(life)[insure] as Button).pressed.emit()
+	assert_true(state.home.insured, "home insured")
+
+
 func test_milestone_shows_toast_and_obituary_entry() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
@@ -1090,7 +1565,8 @@ func test_milestone_shows_toast_and_obituary_entry() -> void:
 	state.player.money = 2_000_000
 	_refresh_money(life)
 	life.money_action_selected.emit("buy_home")
-	(_modal_buttons(life)[0] as Button).pressed.emit()
+	(_shop_rows(life, "Hood_")[0] as Button).pressed.emit()  # a neighbourhood
+	(_shop_rows(life, "Item_")[0] as Button).pressed.emit()  # a home there
 	var toast := life.get_node("%Toast") as Control
 	assert_true(toast.visible)
 	assert_string_contains((life.get_node("%ToastLabel") as Label).text, "Milestone:")
@@ -1436,6 +1912,15 @@ func _people_section(page: PeoplePage, title: String) -> Array[Node]:
 
 func _row_name(row: Node) -> String:
 	return (row.get_child(0) as Button).accessibility_name
+
+
+# Rows on a buying screen I can pick, by name prefix ("Item_", "Hood_", "Fund_").
+func _shop_rows(life: LifeScreen, prefix: String) -> Array[Node]:
+	var out: Array[Node] = []
+	for n in _modal(life).find_children(prefix + "*", "", true, false):
+		if not n.is_queued_for_deletion() and not (n is Button and (n as Button).disabled):
+			out.append(n)
+	return out
 
 
 func _modal_buttons(life: LifeScreen) -> Array[Node]:

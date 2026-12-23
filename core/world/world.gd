@@ -38,6 +38,8 @@ var phase_years: int = 0
 var last_shock_year: int = 0
 ## Headline ids already shown this life.
 var seen: Array[String] = []
+## My age when I last opened the news; -1 = never.
+var news_read_age: int = -1
 
 
 ## Moves the economic cycle on a year. Returns true if the phase changed.
@@ -103,6 +105,7 @@ func to_dict() -> Dictionary:
 		"phase_years": phase_years,
 		"last_shock_year": last_shock_year,
 		"seen": seen.duplicate(),
+		"news_read_age": news_read_age,
 	}
 
 
@@ -112,6 +115,7 @@ static func from_dict(d: Dictionary) -> World:
 	w.economy = phase if phase in PHASES else NORMAL
 	w.phase_years = int(d.get("phase_years", 0))
 	w.last_shock_year = int(d.get("last_shock_year", 0))
+	w.news_read_age = int(d.get("news_read_age", -1))  # added without a save version bump
 	var saved: Array = d.get("seen", [])
 	for id: Variant in saved:
 		w.seen.append(String(id))

@@ -256,6 +256,12 @@ func test_job_offer_choices() -> void:
 	var salary := state.job.salary
 	_offer()
 	assert_eq(Advancement.offer_rows(state).size(), 4)
+	for r in Crew.coworkers(state):
+		r.closeness = 20
+	assert_eq(Advancement.offer_rows(state)[3][3], 0, "nobody close and nobody yet are the same")
+	Crew.coworkers(state)[0].closeness = 80
+	assert_eq(Advancement.offer_rows(state)[3][3], -1, "leaves a friend behind")
+	Crew.coworkers(state)[0].closeness = 20
 	Advancement.resolve_event(state, people, "offer", 2, null)
 	assert_eq(Crew.boss(state), boss)
 	_offer()

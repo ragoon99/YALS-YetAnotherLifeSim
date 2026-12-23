@@ -118,10 +118,12 @@ func _advance(session: LifeSession, years: int) -> void:
 					session.do_work_option(rng.pick(options)["id"])
 		var money := session.money_actions().map(func(a: Dictionary) -> String: return a["id"])
 		var tried: Array[String] = [
-			"rent_home", "buy_home", "buy_car", "invest", "vacation", "renovate",
+			"rent_home", "buy_home", "buy_car", "invest", "vacation", "borrow",
 		]
 		for action_id in tried:
 			if action_id in money and rng.chance(0.3):
 				var options := session.money_options(action_id)
+				if not options.is_empty() and options[0].has("open"):
+					options = session.money_options(String(rng.pick(options)["open"]))
 				if not options.is_empty():
 					session.do_money_option(rng.pick(options)["id"])
