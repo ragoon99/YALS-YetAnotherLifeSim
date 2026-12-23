@@ -18,6 +18,8 @@ const PURR_SECONDS := 1.6
 const THOUGHT_SECONDS := 4.0
 ## How long the birthday tag stays when there is a headline to show after it.
 const TURNED_SECONDS := 4.0
+## How long the headline tag stays on screen. News keeps its dot until the headline is read.
+const NEWS_SECONDS := 8.0
 ## Design px of the headline tag's dot and the gap after it.
 const NEWS_DOT := 8
 const NEWS_GAP := 7
@@ -117,6 +119,8 @@ var _low_note: PanelContainer
 var _news := ""
 var _news_tag: Button  # the headline, in the low note's place while there is none
 var _news_text: Label
+var _news_left := 0.0  # seconds the headline still has on screen this year
+var _news_fade: Tween
 var _purr: PanelContainer
 
 
@@ -132,6 +136,7 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
+	_count_news_down(delta)
 	if Settings.reduce_motion or not is_visible_in_tree():
 		return
 	_time += delta
@@ -257,6 +262,7 @@ func clear_visitor() -> void:
 
 ## The "Turned 35" tag with last year's biggest changes (chips: [{"text", "kind"}]).
 func show_turned(age: int, chips: Array[Dictionary]) -> void:
+	_news_left = NEWS_SECONDS
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Palette.px(6))
 	var badge := PanelContainer.new()
@@ -284,6 +290,7 @@ func set_news(headline: String) -> void:
 	if headline == _news:
 		return
 	_news = headline
+	_news_left = NEWS_SECONDS
 	_news_text.text = _news
 	_news_tag.accessibility_name = TextFormat.line("World news: %s") % _news
 	_place_news_tag()
@@ -679,10 +686,28 @@ func _end_low_note() -> void:
 
 
 func _show_news_tag() -> void:
-	if _news.is_empty():
+	if _news.is_empty() or _news_left <= 0.0:
 		return
+	if _news_fade != null:
+		_news_fade.kill()
+	_news_tag.modulate.a = 1.0
 	_news_tag.show()
 	_pop(_news_tag)
+
+
+# Only while it can be seen, and not under someone's keyboard focus.
+func _count_news_down(delta: float) -> void:
+	if _news_left <= 0.0 or not _news_tag.is_visible_in_tree() or _news_tag.has_focus():
+		return
+	_news_left -= delta
+	if _news_left > 0.0:
+		return
+	if Settings.reduce_motion:
+		_news_tag.hide()
+		return
+	_news_fade = _news_tag.create_tween()
+	_news_fade.tween_property(_news_tag, "modulate:a", 0.0, POP_SECONDS)
+	_news_fade.tween_callback(_news_tag.hide)
 
 
 # A finger-sized button along the bottom of the picture with the tag drawn in it.
