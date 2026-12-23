@@ -92,6 +92,19 @@ func test_the_owners_vote_comes_up_in_the_last_part() -> void:
 	assert_false(CompanyEvents.is_valid(state, assets, found))
 
 
+func test_votes_come_three_years_apart_and_the_others_decide_between() -> void:
+	_until_vote("blorp")
+	market._companies["blorp"]["high"] = 1000.0
+	assert_eq(CompanyEvents.pick(state, assets)["id"], "vote")
+	for years: int in [1, 2]:
+		assert_ne(CompanyEvents._vote(market, state.player.age + years).get("id", ""), "vote")
+	var copy := StockMarket.from_dict(JSON.parse_string(JSON.stringify(market.to_dict())))
+	assert_eq(copy.vote_age, state.player.age)
+	assert_eq(CompanyEvents._vote(market, state.player.age + 3)["id"], "vote")
+	_year()
+	assert_has(["for", "against"], market.boss("blorp")["vote"], "decided without me")
+
+
 func test_a_vote_for_it_moves_the_price_more_than_one_against() -> void:
 	for side: String in ["for", "against"]:
 		var limits: Dictionary = StockMarket.ENDINGS[side]

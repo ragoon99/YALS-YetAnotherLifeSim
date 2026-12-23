@@ -43,6 +43,7 @@ var _rng := LifeRng.new()
 ## What a coworker or friend told me to buy (see StockTips), {} for nothing, and when.
 var tip: Dictionary = {}
 var tip_age: int = -100
+var vote_age: int = -100  # my age when I was last asked to vote
 var _tales: LifeRng  # luck of the stories, tips and jobs, apart from the prices'
 ## Id -> {"price": float, "past": closing prices, oldest first, this year's last,
 ## "shares": int, "cost": what those cost, "back": year it returns (0 = trading),
@@ -408,6 +409,7 @@ func to_dict() -> Dictionary:
 		"rng": _rng.to_dict(),
 		"tip": tip.duplicate(),
 		"tip_age": tip_age,
+		"vote_age": vote_age,
 		"tales": _tales.to_dict() if _tales != null else {},
 		"companies": _companies.duplicate(true),
 	}
@@ -431,6 +433,7 @@ static func from_dict(d: Dictionary) -> StockMarket:
 	if not tales.is_empty():
 		m._tales = LifeRng.from_dict(tales)
 	m.tip_age = int(d.get("tip_age", -100))
+	m.vote_age = int(d.get("vote_age", -100))
 	m.tip = _tip_from(d.get("tip", {}))
 	var saved: Dictionary = d.get("companies", {})
 	for id: String in saved:

@@ -12,6 +12,7 @@ extends RefCounted
 ## "milestone"?: its id}.
 
 const VOTE := "vote"
+const VOTE_YEARS := 3  # between two votes; the other owners decide the ones I miss
 const DOUBLED := "doubled"
 const HALVED := "halved"
 const MORE_COUNT := 10  # shares offered while they're cheap
@@ -28,7 +29,7 @@ static func pick(state: GameState, assets: Assets) -> Dictionary:
 	StockTips.settle(state)
 	if stocks.card_age == state.player.age or not Stocks.can_trade(state):
 		return {}
-	var found := _vote(stocks)
+	var found := _vote(stocks, state.player.age)
 	if found.is_empty():
 		found = StockTips.result(state, assets)
 	if found.is_empty():
@@ -181,9 +182,12 @@ static func milestone_card(state: GameState, earned: Dictionary, prize: String) 
 
 
 # The owners' vote at the company I own the most of.
-static func _vote(stocks: StockMarket) -> Dictionary:
+static func _vote(stocks: StockMarket, age: int) -> Dictionary:
+	if age - stocks.vote_age < VOTE_YEARS:
+		return {}
 	for id in stocks.owned():
 		if stocks.can_vote(id):
+			stocks.vote_age = age
 			return {"id": VOTE, "target": 0, "company": id}
 	return {}
 
