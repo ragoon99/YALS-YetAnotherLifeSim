@@ -99,6 +99,19 @@ func test_the_work_tab_leads_to_the_company_i_work_for() -> void:
 	assert_eq(_label("SheetTitle"), "Blorp")
 
 
+func test_selling_a_recalled_car_shows_the_money() -> void:
+	var car := Car.new()
+	car.def_id = "rusty_hatchback"
+	car.value = 3000
+	_state.cars.assign([car])
+	_state.pending_events.assign([{"id": "recall", "target": 0, "company": "putter"}])
+	_main.call("_show_card")
+	var card := _one("EventCard") as EventCard
+	card.choices()[2].pressed.emit()
+	assert_eq(_state.player.money, 53000)
+	assert_string_contains(_texts(card), "Bank +")
+
+
 func test_a_tip_can_be_asked_about_and_then_bought() -> void:
 	var market := _state.finances.stocks
 	var who := Relationship.create(_state.player, "friend", 60, 20)

@@ -52,7 +52,9 @@ static func view(state: GameState, assets: Assets, id: String) -> Dictionary:
 	var who := _who(state)
 	var count := _count(state, assets)
 	var choices: Array[Dictionary] = [{"id": "buy",
-			"label": TextFormat.line("Buy %s") % Stocks.shares_text(count),
+			"label": TextFormat.line("Buy %s") % Stocks.shares_text(count) if tip["asked"] == ""
+					else TextFormat.line("Buy %s of %s") % [Stocks.shares_text(count),
+					assets.companies.name_of(id)],
 			"hint": {"text": TextFormat.line("%s each, %s from the bank") % [
 					TextFormat.money(state.finances.stocks.price(id)),
 					TextFormat.money(Stocks.buy_cost(state, id, count))], "mood": "plain"}}]

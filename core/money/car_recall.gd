@@ -31,17 +31,18 @@ static func is_valid(state: GameState, assets: Assets, id: String) -> bool:
 
 static func view(state: GameState, assets: Assets, id: String) -> Dictionary:
 	var recall := _recall(state, assets, id)
+	var car := state.cars[_car(state, assets, id)]
 	var shares := state.finances.stocks.shares(id)
 	var relation := TextFormat.line("Made my car")
 	if shares > 0:
 		relation = TextFormat.line("%s · I own %s") % [relation, Stocks.shares_text(shares)]
 	var choices: Array[Dictionary] = [
 		{"id": "shop", "label": TextFormat.line("Take it back to the shop"), "hint": {
-				"text": TextFormat.line("Free. My car's condition +%d") % FIXED, "mood": "good"}},
+				"text": TextFormat.line("Free. My car's condition +%d")
+				% mini(FIXED, 100 - car.condition), "mood": "good"}},
 		{"id": "keep", "label": TextFormat.line(String(recall["keep"])), "hint": {
 				"text": TextFormat.line(String(recall["risk"])), "mood": "risky"}},
 	]
-	var car := state.cars[_car(state, assets, id)]
 	var get := car.value - car.loan
 	if get >= 0:
 		var hint := TextFormat.line("I get %s, less than last year") if car.value < car.last_value \
@@ -76,14 +77,17 @@ static func resolve(state: GameState, assets: Assets, id: String, choice_index: 
 			rolled = true
 			success = state.rng.chance(LUCK)
 			if success:
-				state.player.add_stat("happiness", FUN)
+				chips.append(_stat_chip(state, "happiness", FUN))
 				text = TextFormat.line("Nothing happened. I've decided that I fixed it.")
 			else:
-				state.player.add_stat("health", CRASH["health"])
-				state.player.add_stat("happiness", CRASH["happiness"])
 				chips.append(_condition_chip(car, CRASH["condition"]))
+				for stat: String in ["health", "happiness"]:
+					chips.append(_stat_chip(state, stat, CRASH[stat]))
 				text = TextFormat.line("The car and I met a wall. The wall had right of way.")
 		_:
+			var get := car.value - car.loan
+			chips.append({"kind": "positive", "text": "%s +%s" % [TextFormat.line("Bank"),
+					TextFormat.money(get)]})
 			text = Money.do_option(state, assets, "sellcar:%d" % index)
 	state.log_entry(text)
 	return {"text": text, "success": success, "rolled": rolled, "card_chips": chips}
@@ -92,9 +96,18 @@ static func resolve(state: GameState, assets: Assets, id: String, choice_index: 
 static func _condition_chip(car: Car, by: int) -> Dictionary:
 	var was := car.condition
 	car.add_condition(by)
-	var change := car.condition - was
+	return _chip(TextFormat.line("Car's condition"), car.condition - was)
+
+
+static func _stat_chip(state: GameState, stat: String, by: int) -> Dictionary:
+	var was := state.player.get_stat(stat)
+	state.player.add_stat(stat, by)
+	return _chip(TextFormat.line(stat.capitalize()), state.player.get_stat(stat) - was)
+
+
+static func _chip(name: String, change: int) -> Dictionary:
 	return {"kind": "negative" if change < 0 else "positive" if change > 0 else "neutral",
-			"text": TextFormat.line("Car's condition %s%d") % ["−" if change < 0 else "+", absi(change)]}
+			"text": "%s %s%d" % [name, "−" if change < 0 else "+", absi(change)]}
 
 
 # Index of my first car by this maker, or -1.

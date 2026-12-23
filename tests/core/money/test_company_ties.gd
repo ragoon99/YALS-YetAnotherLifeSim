@@ -142,10 +142,35 @@ func test_the_answers_to_a_recall() -> void:
 	assert_eq(event["choices"][2]["hint"]["text"], "I get $3,000, less than last year")
 	assert_eq(session.choose(0)["card_chips"][0]["text"], "Car's condition +15")
 	assert_eq(car.condition, 75)
+	car.condition = 95
+	assert_eq(CarRecall.view(state, assets, "putter")["choices"][0]["hint"]["text"],
+			"Free. My car's condition +5")
+	var logged := state.life_log.size()
 	CompanyEvents.resolve(state, assets, pending, 2)
+	assert_eq(state.life_log.size(), logged + 1)
 	assert_eq(state.cars.size(), 0)
 	assert_eq(state.player.money, 13000)
 	assert_false(CompanyEvents.is_valid(state, assets, pending))
+
+
+func test_ignoring_a_recall_shows_all_it_changes() -> void:
+	var seen := {}
+	for i in 40:
+		state.cars.clear()
+		var car := _drive()
+		state.player.set_stat("health", 50)
+		state.player.set_stat("happiness", 50)
+		var result := CarRecall.resolve(state, assets, "putter", 1)
+		seen[result["success"]] = true
+		var texts: Array = (result["card_chips"] as Array).map(
+				func(c: Dictionary) -> String: return c["text"])
+		if result["success"]:
+			assert_eq(texts, ["Happiness +3"])
+			assert_eq(car.condition, 60)
+		else:
+			assert_eq(texts, ["Car's condition −25", "Health −6", "Happiness −3"])
+			assert_eq(state.player.get_stat("health"), 44)
+	assert_eq(seen.size(), 2)
 
 
 func test_a_car_with_a_bigger_loan_cannot_be_sold_there() -> void:
@@ -211,6 +236,7 @@ func test_asking_comes_back_with_an_answer_and_no_more_asking() -> void:
 	assert_true(session.has_pending())
 	var again := session.current_event()
 	assert_eq((again["choices"] as Array).size(), 2)
+	assert_string_ends_with(again["choices"][0]["label"], " of Blorp")
 	assert_eq(again["text"], result["text"])
 	assert_has(["shaky", "unclear"], market.tip["asked"])
 

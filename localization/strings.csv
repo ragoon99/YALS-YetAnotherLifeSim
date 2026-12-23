@@ -992,6 +992,7 @@ Button,Button
 Buy,Buy
 Buy %d more while it's cheap,Buy %d more while it's cheap
 Buy %s,Buy %s
+Buy %s of %s,Buy %s of %s
 Buy a %s,Buy a %s
 Buy a car,Buy a car
 Buy a coconut,Buy a coconut
@@ -1083,7 +1084,7 @@ Caption,Caption
 Car loan,Car loan
 Car loan: %s,Car loan: %s
 Car lot,Car lot
-Car's condition %s%d,Car's condition %s%d
+Car's condition,Car's condition
 "Car: %s, worth %s, condition %d/100","Car: %s, worth %s, condition %d/100"
 Carabobo,Carabobo
 Caracas,Caracas
