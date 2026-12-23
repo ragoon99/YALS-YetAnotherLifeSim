@@ -234,6 +234,13 @@ static func art(icon: String) -> Texture2D:
 	return load(path) as Texture2D
 
 
+## A company's mascot with this mood's face ("good", "flat", "bad" or "bust"); a chart for the
+## fund.
+static func company(id: String, mood: String, design_size: int) -> TextureRect:
+	return art_rect("chart" if id == Companies.FUND else "companies/%s_%s" % [id, mood],
+			design_size)
+
+
 ## An illustrated icon, design_size px square. It sits on the paper: no tile behind it.
 static func art_rect(icon: String, design_size: int) -> TextureRect:
 	return _rect(art(icon), design_size)

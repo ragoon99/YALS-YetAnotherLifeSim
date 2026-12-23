@@ -5,6 +5,9 @@ extends ScrollContainer
 
 signal money_action_selected(action_id: String)
 signal asset_selected(asset_id: String)
+## "company:<id>" or "market" (see SharesSection).
+signal share_picked(pick: String)
+signal shares_seen
 
 const ACTION_ICON := 24
 const ASSET_ICON := 22
@@ -47,7 +50,13 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_assets.add_theme_constant_override("separation", Palette.px(GROUP_GAP))
 	var groups: Array = summary.get("groups", [])
 	for group: Dictionary in groups:
-		_assets.add_child(_group(group))
+		if group.has("shares"):
+			var shares := SharesSection.new(group["shares"])
+			shares.picked.connect(share_picked.emit)
+			shares.seen.connect(shares_seen.emit)
+			_assets.add_child(shares)
+		else:
+			_assets.add_child(_group(group))
 	_assets_section.visible = not groups.is_empty()
 	UiKit.clear(_list)
 	_list.columns = 1 if actions.is_empty() else 2  # the note needs the full width to wrap

@@ -435,6 +435,9 @@ static func declare_bankruptcy(state: GameState) -> void:
 	if total > BANKRUPT_KEEP_INVESTMENTS:
 		for id in f.investment_ids():
 			f.investments[id] = int(f.investments[id]) * BANKRUPT_KEEP_INVESTMENTS / total
+		for id in f.stocks.owned():
+			var kept := f.stocks.shares(id) * BANKRUPT_KEEP_INVESTMENTS / total
+			f.stocks.take_shares(id, f.stocks.shares(id) - kept)
 	state.player.money = 0
 	f.credit_score = BANKRUPT_CREDIT
 	f.bankrupt_years = BANKRUPT_YEARS

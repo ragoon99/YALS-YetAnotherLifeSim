@@ -13,6 +13,7 @@ var career_id: String = ""
 var level: int = 1
 var performance: int = 50  # 0–100
 var years_in_level: int = 0
+var employer: String = ""  # company on the market (see Employer), "" = another one
 var salary: int = 0  # gross per year, including the fit bonus
 var style: String = STEADY
 var style_years: int = 0  # full years with this style
@@ -42,6 +43,7 @@ func to_dict() -> Dictionary:
 		"performance": performance,
 		"years_in_level": years_in_level,
 		"salary": salary,
+		"employer": employer,
 		"style": style,
 		"style_years": style_years,
 		"started_age": started_age,
@@ -63,6 +65,7 @@ static func from_dict(d: Dictionary) -> Job:
 	j.performance = int(d.get("performance", 50))
 	j.years_in_level = int(d.get("years_in_level", 0))
 	j.salary = int(d.get("salary", 0))
+	j.employer = String(d.get("employer", ""))
 	# Added without a save version bump: older jobs get their people when the life is loaded.
 	j.style = String(d.get("style", STEADY))
 	j.style_years = int(d.get("style_years", 0))

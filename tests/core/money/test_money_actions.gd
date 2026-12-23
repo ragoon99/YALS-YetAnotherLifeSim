@@ -25,12 +25,11 @@ func test_launch_years_hide_newer_assets() -> void:
 	state.assets = real
 	state.player.money = 1000000
 	state.year = 1990
-	assert_false(_offered(real, "invest").contains("crypto"), "no MoonCoin in 1990")
 	assert_false(_offered(real, "buy_car").contains("smug_electric"))
 	assert_false(_offered(real, "buy_item").contains("gaming_rig"))
-	assert_true(_offered(real, "invest").contains("index_fund"))
+	assert_false(_offered(real, "invest").contains("stocks"), "closed to new money")
 	state.year = 2020
-	assert_true(_offered(real, "invest").contains("crypto"))
+	assert_false(_offered(real, "invest").contains("crypto"), "it's on the market now")
 	assert_true(_offered(real, "buy_car").contains("smug_electric"))
 	assert_true(_offered(real, "buy_item").contains("gaming_rig"))
 

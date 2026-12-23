@@ -44,6 +44,7 @@ func _init() -> void:
 	careers.load_files("res://data/careers.json", "res://data/majors.json")
 	var assets := Assets.new()
 	assets.load_file(String(args.get("assets", "res://data/assets.json")))
+	assets.companies.load_file("res://data/companies.json")
 	var crimes := Crimes.new()
 	crimes.load_file("res://data/crimes.json")
 	var ailments := Ailments.new()
@@ -141,6 +142,7 @@ func _init() -> void:
 	var sponsor_totals: Array[int] = []  # lives with any brand deal money
 	var scandal_lives := 0
 	var viral_total := 0
+	var company_cards := {}  # kind of card about a company (see CompanyEvents) -> times shown
 	var attr_totals := {}
 	for attr: String in LifeConst.ATTRIBUTES:
 		attr_totals[attr] = 0
@@ -190,6 +192,12 @@ func _init() -> void:
 		while not session.is_over() and session.state.player.age < MAX_AGE:
 			var before := _money_situation(session.state)
 			session.age_up()
+			for told in session.notices:
+				if told.has("card"):
+					var card: Dictionary = told["card"]
+					var mood := String(card.get("mood", "caught"))  # by the market police
+					var kind := mood if mood in ["bust", "caught"] else "told_" + mood
+					company_cards[kind] = int(company_cards.get(kind, 0)) + 1
 			# Time-slot mode: needs every season, the yearly routine spread over the seasons
 			# (season -1 = yearly mode, where everything runs every turn).
 			var season := -1
@@ -208,6 +216,8 @@ func _init() -> void:
 				_social_turn(session)
 			while session.has_pending() and not session.is_over():
 				var current := session.current_event()
+				if current.has("card"):
+					company_cards[current["id"]] = int(company_cards.get(current["id"], 0)) + 1
 				if current.get("manual", false):
 					manual_seen[current["id"]] = true
 				var choices: Array = current["choices"]
@@ -289,7 +299,7 @@ func _init() -> void:
 			worth_clean.append(session.net_worth())
 		net_worths.append(session.net_worth())
 		owned_at_death += int(session.state.home != null and session.state.home.is_owned())
-		invested_at_death += int(not session.state.finances.investments.is_empty())
+		invested_at_death += int(session.state.finances.has_investments())
 		ages.append(p.age)
 		var health := session.state.health
 		for id in health.history:
@@ -451,6 +461,9 @@ func _init() -> void:
 		print("Slots: %.1f%% of seasons well kept, %.1f%% neglected" % [
 			100.0 * kept_seasons / maxi(slot_seasons, 1),
 			100.0 * neglected_seasons / maxi(slot_seasons, 1)])
+	print("Cards about companies, per life:")
+	for kind: String in company_cards:
+		print("  %-12s %.2f" % [kind, float(company_cards[kind]) / lives])
 	print("Ribbons: %.2f per life" % (float(ribbons_total) / lives))
 	for def in ribbons.defs:
 		print("  %-18s %5.1f%%" % [def["id"], 100.0 * int(ribbon_counts.get(def["id"], 0)) / lives])
@@ -832,14 +845,16 @@ func _money_turn(session: LifeSession) -> void:
 			+ FinanceSystem.loan_payments_due(state)
 	var cushion := maxi(10000, bills)
 	if p.money > cushion:
-		var fund: String = "index_fund" if rng.chance(0.75) else rng.pick(["stocks", "crypto"])
-		if not state.launched(assets.investment(fund)):
-			fund = "stocks"  # MoonCoin doesn't exist yet
+		var stocks := state.finances.stocks
+		var fund: String = Companies.FUND if rng.chance(0.75) else rng.pick(["company", "coin"])
+		var coins := WildMarket.coins(stocks, assets.companies)
+		fund = rng.pick(stocks.listed(assets.companies)) if fund == "company" or (
+				fund == "coin" and coins.is_empty()) else rng.pick(coins) if fund == "coin" else fund
 		var target := (p.money - cushion) / 2
 		for amount: int in [100000, 10000, 1000]:
-			if amount <= target and session.money_options("invest").any(
-					func(o: Dictionary) -> bool: return o["id"] == "invest:%s:%d" % [fund, amount]):
-				session.do_money_option("invest:%s:%d" % [fund, amount])
+			if amount <= target:
+				session.trade("buy", fund, mini(amount / stocks.price(fund),
+						Stocks.max_buy(state, assets, fund)))
 				break
 	if rng.chance(0.15):
 		var trip := ""

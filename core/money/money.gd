@@ -63,6 +63,9 @@ static func summary(state: GameState, assets: Assets) -> Dictionary:
 	for id in f.investment_ids():
 		lines.append(TextFormat.line("Investment: %s, %s") % [
 				assets.name_of("investments", id), TextFormat.money(int(f.investments[id]))])
+	for id in f.stocks.owned():
+		lines.append(TextFormat.line("Shares: %s, %s") % [
+				assets.companies.name_of(id), TextFormat.money(f.stocks.worth(id))])
 	for id in f.items:
 		lines.append(TextFormat.line("Owned: %s") % assets.name_of("items", id))
 	if state.debt > 0:
@@ -79,7 +82,7 @@ static func summary(state: GameState, assets: Assets) -> Dictionary:
 		"change": net_worth - f.last_net_worth if f.knows_last_net_worth else 0,
 		"lines": lines,
 		"cash": state.player.money,
-		"investments": _investment_total(f),
+		"investments": f.investment_total(),
 		"debt": _debt_total(state),
 		"groups": _groups(state, assets),
 		"notes": _notes(state),
@@ -205,7 +208,7 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 		"invest":
 			if money > 0:
 				for def in assets.investments:
-					if not state.launched(def):
+					if bool(def.get("closed", false)) or not state.launched(def):
 						continue
 					var name := assets.name_of("investments", def["id"])
 					for amount in AMOUNTS:
@@ -520,13 +523,6 @@ static func service_cost(state: GameState, car: Car) -> int:
 			roundi(car.value * SERVICE_SHARE))
 
 
-static func _investment_total(f: Finances) -> int:
-	var total := 0
-	for id in f.investment_ids():
-		total += int(f.investments[id])
-	return total
-
-
 static func _debt_total(state: GameState) -> int:
 	var total := state.debt + state.finances.loan
 	for car in state.cars:
@@ -538,7 +534,8 @@ static func _debt_total(state: GameState) -> int:
 
 ## [{"title", "note", "rows"}]: Home, Properties, Vehicles, Investments, Stuff (empty ones left
 ## out). Rows: {"id" (asset id; "" if it has no sheet), "mark", "name", "sub", "value",
-## "change" (text, "" for none), "trend" (1 up, -1 down, 0 flat)}.
+## "change" (text, "" for none), "trend" (1 up, -1 down, 0 flat)}. My shares are a group of
+## their own, {"shares": see Stocks.shares_view()}.
 static func _groups(state: GameState, assets: Assets) -> Array[Dictionary]:
 	var groups: Array[Dictionary] = []
 	var home := state.home
@@ -566,6 +563,8 @@ static func _groups(state: GameState, assets: Assets) -> Array[Dictionary]:
 					_car_sub(state, car), TextFormat.money(car.value), car.value, car.last_value))
 		groups.append(_group(TextFormat.line("Vehicles"), "", rows))
 	var f := state.finances
+	if not f.stocks.owned().is_empty():
+		groups.append({"shares": Stocks.shares_view(state, assets)})
 	if not f.investments.is_empty():
 		var rows: Array[Dictionary] = []
 		var change := 0
@@ -845,10 +844,7 @@ static func _withdraw(state: GameState, assets: Assets, id: String, amount: int)
 		if f.last_investments.has(id):
 			f.last_investments[id] = roundi(int(f.last_investments[id]) * float(left) / held)
 	else:
-		f.investments.erase(id)
-		f.put_in.erase(id)
-		f.returns.erase(id)
-		f.last_investments.erase(id)
+		f.forget(id)
 	state.player.money += amount
 	return TextFormat.line("I cashed out %s from %s.") % [
 		TextFormat.money(amount),

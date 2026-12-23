@@ -8,6 +8,7 @@ extends ScrollContainer
 signal work_action_selected(action_id: String)
 signal work_style_selected(style: String)
 signal person_selected(person_id: int)
+signal company_selected(company_id: String)
 
 ## Actions that belong to the job.
 const JOB_ACTIONS: Array[String] = ["quit", "retire"]
@@ -20,6 +21,7 @@ const ACTION_HEIGHT := 48
 const PERSON_HEIGHT := 56
 const PORTRAIT := 40
 const BAR_WIDTH := 48
+const MASCOT := 38
 
 @onready var _room: RoomScene = %Room
 @onready var _place: WorkplaceScene = %Workplace
@@ -36,6 +38,7 @@ const BAR_WIDTH := 48
 @onready var _meter: VBoxContainer = %Meter
 @onready var _lines: Label = %Lines
 @onready var _chips: HFlowContainer = %Chips
+@onready var _employer: VBoxContainer = %Employer
 @onready var _rows: VBoxContainer = %Rows
 @onready var _job_section: Control = %JobSection
 @onready var _job_title: Label = %JobTitle
@@ -63,6 +66,8 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_lines.visible = not notes.is_empty()
 	var chips: Array = summary.get("chips", [])
 	_show_chips(chips)
+	var employer: Dictionary = summary.get("employer", {})
+	_show_employer(employer)
 	var side_job: Dictionary = summary.get("side_job", {})
 	_show_side_job(side_job)
 	var news: Dictionary = summary.get("news", {})
@@ -107,6 +112,31 @@ func _show_news(news: Dictionary) -> void:
 	_news.add_child(row)
 
 
+# The company on the market I work for: its year, and what that means for me.
+func _show_employer(company: Dictionary) -> void:
+	UiKit.clear(_employer)
+	_employer.visible = not company.is_empty()
+	if company.is_empty():
+		return
+	var button := Button.new()
+	button.name = "EmployerRow"
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	var percent := int(company["percent"])
+	button.accessibility_name = "%s, %s, %s, %s" % [company["name"], company["owned"],
+			company["text"], MarketSheet.spoken(percent, "%d%%" % absi(percent))]
+	var content := UiKit.card_button(button, &"RowButton", PERSON_HEIGHT, 0, 6)
+	UiKit.fit_height(button, content, PERSON_HEIGHT, 6)
+	content.add_child(Icons.company(company["id"], company["mood"], MASCOT))
+	content.add_child(_name_and_mood(company["name"], company["owned"], company["text"],
+			company["tone"]))
+	var change := MarketSheet.percent(percent)
+	change.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(change)
+	content.add_child(Icons.line_rect("chevron", 16, Palette.accent_text))
+	button.pressed.connect(company_selected.emit.bind(String(company["id"])))
+	_employer.add_child(button)
+
+
 func _show_crew(crew: Array) -> void:
 	UiKit.clear(_crew)
 	_crew.visible = not crew.is_empty()
@@ -128,16 +158,8 @@ func _person_row(member: Dictionary) -> Button:
 	content.add_theme_constant_override("separation", Palette.px(10))
 	UiKit.fit_height(button, content, PERSON_HEIGHT, 6)
 	content.add_child(Portrait.rect(member["person"] as LifeCharacter, PORTRAIT))
-	var column := UiKit.vbox(1)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var line := UiKit.hbox(5)
-	line.add_child(UiKit.label(member["name"], &"RowTitle"))
-	line.add_child(UiKit.label(member["role"], &"Small"))
-	column.add_child(line)
-	var look := "Hint" + String(member["tone"]).capitalize()
-	column.add_child(UiKit.label(member["text"], StringName(look), true))
-	content.add_child(column)
+	content.add_child(_name_and_mood(member["name"], member["role"], member["text"],
+			member["tone"]))
 	var closeness := int(member["closeness"])
 	var bar := UiKit.bar(closeness, PeoplePage.closeness_bar(closeness), 5)
 	bar.custom_minimum_size.x = Palette.px(BAR_WIDTH)
@@ -146,6 +168,22 @@ func _person_row(member: Dictionary) -> Button:
 	content.add_child(Icons.line_rect("chevron", 16, Palette.accent_text))
 	button.pressed.connect(person_selected.emit.bind(int(member["id"])))
 	return button
+
+
+# "Timur Coworker" over how it's going, in the tone's colour. The small part moves to its own line
+# when there's no room beside the name.
+static func _name_and_mood(title: String, small: String, text: String, tone: String) -> Control:
+	var column := UiKit.vbox(1)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var line := HFlowContainer.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_theme_constant_override("h_separation", Palette.px(5))
+	line.add_child(UiKit.label(title, &"RowTitle"))
+	line.add_child(UiKit.label(small, &"Small"))
+	column.add_child(line)
+	column.add_child(UiKit.label(text, StringName("Hint" + tone.capitalize()), true))
+	return column
 
 
 # style: Work.summary()'s "style", {} hides it.

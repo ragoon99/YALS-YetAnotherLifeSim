@@ -119,6 +119,12 @@ layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 
+[node name="Employer" type="VBoxContainer" parent="Margin/VBox/Card/CardVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 0
+
 [node name="Crew" type="VBoxContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
 visible = false

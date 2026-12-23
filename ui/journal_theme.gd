@@ -5,6 +5,7 @@ extends RefCounted
 ## 720 px viewport by Palette.px(). ui/theme.tres is the default skin saved to disk
 ## (tools/build_theme.gd), for the editor and the first frame.
 
+const SHEET_PAD := 20  # design px beside what's on a sheet
 const TITLE_FONT := "res://assets/fonts/SourceSerif4.ttf"
 const TITLE_ITALIC_FONT := "res://assets/fonts/SourceSerif4Italic.ttf"
 const BODY_FONT := "res://assets/fonts/SourceSans3.ttf"
@@ -136,6 +137,9 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["PolaroidText", "hand", 16, Color("#1F2430")],
 		["RoomTagText", "semi", 12, Palette.ink],
 		["ThoughtText", "italic", 14, Palette.ink],
+		["LeafletTitle", "title", 20, Palette.leaflet_ink],
+		["LeafletClaim", "semi", 16, Palette.leaflet_ink],
+		["PenNote", "italic", 16, Palette.accent_text],
 		["MiniPositiveText", "semi", 12, Palette.good_text],
 		["MiniNegativeText", "semi", 12, Palette.loss_text],
 		["MiniNeutralText", "semi", 12, Palette.neutral_text],
@@ -154,6 +158,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["LogYear", "semi", 14, Palette.accent_text],
 		["LogYearTone", "body", 14, Palette.muted],
 		["CardText", "story", 16, Palette.ink],
+		["StoryText", "story", 15, Palette.ink],
 		["CardPerson", "semi", 16, Palette.ink],
 		["CardGood", "semi", 16, Palette.positive],
 		["CardBad", "semi", 16, Palette.stamp],
@@ -277,6 +282,7 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 	_font_for(t, "TitleButton", f["title"] as Font, 24)
 	t.set_constant("h_separation", "TitleButton", Palette.px(2))
 	_flat_button(t, "IconButton", Palette.accent_text)
+	_flat_button(t, "StoryButton", Palette.accent_text)
 	_flat_button(t, "NavButton", Palette.muted)
 	# Floating "Repeat: …" pill over the Life page.
 	_button(t, "TopButton", Palette.button, Palette.button_hover, Palette.accent_text, PILL, 0, 0)
@@ -465,9 +471,19 @@ static func _panels(t: Theme) -> void:
 	question.border_width_bottom = 2
 	question.border_color = Palette.border
 	_panel(t, "QuestionBlock", question)
+	# Company news on the market: a cream card of its own.
+	var story := event.duplicate() as StyleBoxFlat
+	story.bg_color = Palette.question
+	story.shadow_size = 0  # the list it sits in would cut it off
+	story.content_margin_left = Palette.px(10)
+	story.content_margin_right = Palette.px(14)
+	story.content_margin_top = Palette.px(8)
+	story.content_margin_bottom = Palette.px(8)
+	_panel(t, "StoryCard", story)
 	var past := question.duplicate() as StyleBoxFlat
 	past.bg_color = Palette.surface.lerp(Palette.button, 0.45)
 	_panel(t, "PastBlock", past)
+	_panel(t, "Leaflet", _outline(_box(Palette.leaflet, 3, 16, 12), Palette.leaflet_line))
 	_panel(t, "Stamp", _outline(_box(clear, 4, 7, 2), Palette.stamp, 3))
 	_panel(t, "StampGood", _outline(_box(clear, 4, 7, 2), Palette.positive, 3))
 	_panel(t, "TierTag", _outline(_box(clear, 4, 6, 2), Palette.gold_text))
@@ -498,7 +514,7 @@ static func _panels(t: Theme) -> void:
 	(t.get_stylebox("panel", "HeaderBar") as StyleBoxFlat).content_margin_bottom = Palette.px(10)
 	# The back arrow sits in a wider button: less padding lines it up with the page below.
 	(t.get_stylebox("panel", "PageHeader") as StyleBoxFlat).content_margin_left = Palette.px(9)
-	var sheet := _box(Palette.bg, 0, 20, 10)
+	var sheet := _box(Palette.bg, 0, SHEET_PAD, 10)
 	sheet.content_margin_bottom = Palette.px(22)
 	sheet.corner_radius_top_left = Palette.px(22)
 	sheet.corner_radius_top_right = Palette.px(22)

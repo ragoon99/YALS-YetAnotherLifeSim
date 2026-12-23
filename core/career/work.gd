@@ -37,7 +37,9 @@ const STYLE_NAMES := {
 ## (the lines those don't cover). "tab" names the tab for the player's stage (School, Studies,
 ## Work, Retired); "side_job" ({"title", "pay", "performance"}) is a job held while in school,
 ## shown in its own card. With a job, "style" is how I work: {"on", "note", "mood",
-## "options": [[id, label]]}; with coworkers also "crew" (Crew.rows) and "news". "school": true while school leads the tab (Education first).
+## "options": [[id, label]]}; with coworkers also "crew" (Crew.rows) and "news"; at a
+## company on the market "employer" (Employer.view). "school": true while school leads the tab
+## (Education first).
 static func summary(state: GameState, careers: Careers) -> Dictionary:
 	var e := state.education
 	var job := state.job
@@ -63,6 +65,7 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 			card["figure"] = TextFormat.money(job.salary)
 			card["meter_label"] = TextFormat.line("Performance")
 			card["meter"] = job.performance
+			card["employer"] = Employer.view(state)
 		else:
 			lines.append(job_title)
 			card["side_job"] = {
@@ -503,6 +506,10 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 	state.job = careers.hire(state, career)
 	state.last_career = career_id
 	state.player.add_stat("happiness", 5)
+	if not state.job.employer.is_empty():
+		return TextFormat.line("I got hired as %s at %s for %s a year!") % [careers.title(state.job),
+				state.assets.companies.name_of(state.job.employer),
+				TextFormat.money(state.job.salary)]
 	return TextFormat.line("I got hired as %s for %s a year!") % [
 		careers.title(state.job),
 		TextFormat.money(state.job.salary),

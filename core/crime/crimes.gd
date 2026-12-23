@@ -7,9 +7,12 @@ extends RefCounted
 ## factor), "heat", "caught" (chance of arrest after a failed attempt), "sentence": [min, max]
 ## years, "violent"?, "murder_chance"?, "flag"? (set on success), "success" (one %s for the
 ## money), "escape", "murder"?}.
-## "murder" (top level) holds the charge and sentence for a murder charge.
+## "murder" and "insider" (top level) hold the charge and sentence of crimes that aren't picked from
+## the list: a killing, and using a secret on the market (InsiderTips).
 
 const MURDER := "murder"
+const INSIDER := "insider"
+const ARREST_HAPPINESS := -8
 const MAX_SUCCESS := 0.95
 ## Heat makes a failed attempt more likely to end in arrest: + heat / HEAT_CAUGHT_DIVISOR.
 const HEAT_CAUGHT_DIVISOR := 400.0
@@ -20,6 +23,7 @@ const CRIME_XP := 1.0
 
 var defs: Array[Dictionary] = []
 var murder: Dictionary = {}
+var insider: Dictionary = {}
 
 var _by_id: Dictionary = {}
 
@@ -37,11 +41,14 @@ func set_data(data: Dictionary) -> void:
 		defs.append(def)
 		_by_id[def["id"]] = def
 	murder = data.get(MURDER, {})
+	insider = data.get(INSIDER, {})
 
 
 func get_crime(id: String) -> Dictionary:
 	if id == MURDER:
 		return murder
+	if id == INSIDER:
+		return insider
 	return _by_id.get(id, {})
 
 
@@ -136,13 +143,17 @@ func commit(state: GameState, crime_id: String, mods: Dictionary = {}) -> String
 
 ## Opens a court case for the crime. Returns the arrest text.
 func arrest(state: GameState, crime_id: String) -> String:
-	var legal := state.legal
-	legal.case = {"crime": crime_id}
-	legal.unsolved.erase(crime_id)
-	legal.fugitive = false
-	state.player.add_stat("happiness", -8)
+	open_case(state, crime_id)
+	state.player.add_stat("happiness", ARREST_HAPPINESS)
 	return TextFormat.line("The police arrested me for %s. I'll be in court shortly.") \
 			% charge_of(crime_id)
+
+
+## Only the court case, for a crime that tells of the arrest itself.
+func open_case(state: GameState, crime_id: String) -> void:
+	state.legal.case = {"crime": crime_id}
+	state.legal.unsolved.erase(crime_id)
+	state.legal.fugitive = false
 
 
 ## Problems in crimes.json data, for the content linter.
@@ -178,10 +189,11 @@ static func validate(data: Dictionary) -> Array[String]:
 			problems.append("%s: missing escape text" % id)
 		if float(def.get("murder_chance", 0.0)) > 0.0 and String(def.get("murder", "")).is_empty():
 			problems.append("%s: murder_chance needs murder text" % id)
-	var murder_def: Dictionary = data.get(MURDER, {})
-	if String(murder_def.get("charge", "")).is_empty():
-		problems.append("murder: missing charge")
-	problems.append_array(_validate_range(MURDER, "sentence", murder_def.get("sentence")))
+	for id: String in [MURDER, INSIDER]:
+		var def: Dictionary = data.get(id, {})
+		if String(def.get("charge", "")).is_empty():
+			problems.append("%s: missing charge" % id)
+		problems.append_array(_validate_range(id, "sentence", def.get("sentence")))
 	return problems
 
 

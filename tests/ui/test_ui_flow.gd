@@ -1386,15 +1386,14 @@ func test_money_buy_home_logs_result() -> void:
 		assert_false(_modal(life).visible)
 
 
-func test_money_action_without_options_shows_prompt() -> void:
+func test_market_without_money_shows_why() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	GameManager.session.state.player.age = 30
 	GameManager.session.state.player.money = 0
 	life.money_action_selected.emit("invest")
-	assert_gt(_shop_rows(life, "Fund_").size(), 0, "funds still listed")
-	assert_eq(_modal(life).find_children("Amount", "Button", true, false).size(), 0, "nothing to put in")
-	assert_string_contains(_texts(_modal(life)), "I need cash to invest")
+	(_modal(life).find_child("Company_blorp", true, false) as Button).pressed.emit()
+	assert_string_contains(_texts(_modal(life)), "Not enough in the bank")
 	life.modal_outside_pressed.emit()
 	assert_false(_modal(life).visible)
 

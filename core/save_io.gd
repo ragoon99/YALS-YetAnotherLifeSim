@@ -288,4 +288,17 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 				var score := int(finances.get("credit_score", Finances.CREDIT_START))
 				(home as Dictionary)["mortgage_rate"] = FinanceSystem.loan_rate(score)
 			return data
+		14:
+			# v15: companies and shares. The market opens, and an index fund becomes shares,
+			# once the life is loaded (Stocks.sync), as that needs the companies.
+			(data.get("finances", {}) as Dictionary)["stocks"] = {}
+			return data
+		15:
+			# v16: what I remember about my shares (StockMarket.from_dict fills in what's missing)
+			# and cards about companies among the pending events.
+			return data
+		16:
+			# v17: crypto is on the market. Coins join it, and money in MoonCoin becomes coins, once
+			# the life is loaded (Stocks.sync).
+			return data
 	return null

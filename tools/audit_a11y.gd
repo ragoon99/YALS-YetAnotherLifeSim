@@ -100,6 +100,8 @@ func _audit_all(size_name: String) -> void:
 		life.news_requested.emit()
 		await _check(size_name, "World news")
 		life.modal_outside_pressed.emit()
+		if world.player.age >= Money.MIN_AGE:
+			await _check_market(size_name, life, world)
 		if world.job == null and not world.education.in_school():
 			life.work_action_selected.emit("find_job")
 			await _check(size_name, "Find a job")
@@ -131,6 +133,111 @@ func _audit_all(size_name: String) -> void:
 		await _check(size_name, "Prestige tab %d" % tab)
 	_main.queue_free()
 	await _settle()
+
+
+# The market, a company to buy and to sell, the fund, my shares and a bankruptcy.
+func _check_market(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var stocks := state.finances.stocks
+	for id: String in ["beige", Companies.FUND]:
+		stocks.add_shares(id, 12345, 99999)
+	stocks.paid = {"beige": 4321, Companies.FUND: 1234}
+	state.player.money += 100000
+	_main.call("_refresh")
+	stocks.boss("beige").merge({"story": 0, "vote": "", "good": true, "gender": "female",
+			"first": "Alexandra", "last": "Konstantinopolskaya", "face": 7,
+			"told": [{"year": state.year - 1, "percent": -23}, {"year": state.year, "percent": 137}]},
+			true)
+	state.year = maxi(state.year, 2020)
+	stocks.launch(state.assets.companies, "trust", {"born": state.year, "jumped": 0, "told": 0})
+	stocks.add_late(state.assets.companies, "nap", 4)
+	stocks.add_shares("nap", 12345, 99999)
+	stocks.launch(state.assets.companies, "gravel", {"born": state.year - 1, "burst": 0, "told": 1})
+	stocks.add_shares("gravel", 200, 800)
+	stocks.launch(state.assets.companies, "cloudy",
+			{"born": state.year, "good": 1, "bought": 0, "asked": 0, "told": 1})
+	for pick: String in ["market", "company:" + String(stocks.news[0]["id"]), "company:beige",
+			"company:nap", "company:trust", "company:gravel", "company:cloudy",
+			"company:" + Companies.FUND, "boss:beige"]:
+		life.shop_picked.emit(pick)
+		await _check(size_name, "Shares, " + pick)
+	life.modal_outside_pressed.emit()
+	for pending: Dictionary in [{"id": WildCards.CRAZE, "target": 0, "company": "gravel"},
+			{"id": WildCards.FIRST, "target": 0, "company": "cloudy"}]:
+		stocks.wild_of(pending["company"])["born"] = state.year
+		var kept := state.pending_events.duplicate()
+		state.pending_events.assign([pending])
+		_main.call("_show_card")
+		await _check(size_name, "Card, " + String(pending["id"]))
+		state.pending_events.assign(kept)
+		_main.call("_show_card")
+	life.show_card("notice", {"bond_change": 0, "event": {
+		"text": "They asked why I bought 40 shares. I said I love antlers in my coffee.",
+		"icon": "search", "kicker": "The market police", "relation": "", "position": 1, "total": 1,
+		"button": "Go to court",
+		"chips": [{"kind": "negative", "text": "Charged with insider trading"},
+			{"kind": "negative", "text": "Profit −$123,456"}] as Array[Dictionary],
+	}})
+	await _check(size_name, "The market police")
+	life.show_tab(3, false)
+	await _check(size_name, "My shares")
+	life.show_tab(0, false)
+	life.show_card("notice", {"bond_change": 0, "event": {
+		"text": "Bagsy has run out of money, and of bags. My 20 shares are now a nice piece of paper.",
+		"kicker": "Bagsy", "company": "bagsy", "mood": "bust", "relation": "Went bankrupt",
+		"position": 1, "total": 3,
+		"chips": [{"kind": "negative", "text": "My shares −$240"}] as Array[Dictionary],
+	}})
+	await _check(size_name, "Bankrupt company")
+	var line: Array[int] = [120, 90, 140, 1530]
+	for total: int in [1, 3]:  # with the tiny line, and with "Event 1 of 3" in its place
+		life.show_card("event", {"event": {
+			"text": "My 12,345 shares are worth 12 times what I paid. I'm telling people it was a plan.",
+			"kicker": "Pelmeni Bros", "company": "pelmeni", "mood": "good", "line": line,
+			"trend": ["▲ 1175%", 1], "relation": "since I was 30", "position": 1, "total": total,
+			"choices": [{"label": "Sell them all",
+					"hint": {"text": "I get $1,234,567 after tax", "mood": "good"}},
+				{"label": "Buy 10 more while it's cheap",
+					"hint": {"text": "$1,234,567 from the bank", "mood": "risky"}}],
+		}})
+		await _check(size_name, "Hold or sell, 1 of %d" % total)
+	for chart: Dictionary in [{"values": line, "sold": "Sold, $1,234,567", "to": "$2,345,678"},
+			{"values": line, "from": "$1,200", "to": "$1,530"}]:
+		life.show_card("notice", {"bond_change": 0, "event": {
+			"text": "Kept, they'd be worth $2,345,678 now. I'm fine. This is my fine face.",
+			"kicker": "What if", "company": "pelmeni", "mood": "good", "stamp": chart.has("from"),
+			"relation": "I sold Pelmeni Bros at 34", "position": 1, "total": 1, "chart": chart,
+			"button": "Let it go",
+			"chips": [{"kind": "negative", "text": "Missed $1,111,111"}] as Array[Dictionary],
+		}})
+		await _check(size_name, "Card with a chart")
+	var vote := CompanyStories.vote_view(state, state.assets, "beige")
+	var event: Dictionary = vote["card"]
+	event.merge({"text": vote["text"], "choices": vote["choices"], "position": 1, "total": 3})
+	life.show_card("event", {"event": event})
+	await _check(size_name, "Owners' vote")
+	var friend := LifeCharacter.new()
+	friend.first_name = "Konstantin"
+	friend.age = 40
+	for tip: Dictionary in [{"text": "“Buy Pelmeni Bros. My dentist's neighbour says it'll be huge.”",
+			"relation": "Coworker · tips: 12 right, 23 wrong", "choices": [
+				{"label": "Buy 20 shares", "hint": {"text": "$1,234 each, $24,927 from the bank",
+						"mood": "plain"}},
+				{"label": "Ask how he knows", "hint": {"text": "Logic check · could go either way",
+						"mood": "risky"}},
+				{"label": "Say I'll think about it", "hint": {"text": "I won't", "mood": "plain"}}]}]:
+		tip.merge({"person": friend, "closeness": 60, "company": "pelmeni", "mood": "flat",
+				"position": 1, "total": 2})
+		life.show_card("event", {"event": tip})
+		await _check(size_name, "Stock tip")
+	if state.job != null:
+		var employer := state.job.employer
+		state.job.employer = "beige"
+		_main.call("_refresh")
+		life.show_tab(2, false)
+		await _check(size_name, "Work at a company on the market")
+		life.show_tab(0, false)
+		state.job.employer = employer
+	_main.call("_next_step")
 
 
 func _screen() -> Control:

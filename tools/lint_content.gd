@@ -8,6 +8,7 @@ const INTERACTIONS_PATH := "res://data/interactions.json"
 const CAREERS_PATH := "res://data/careers.json"
 const MAJORS_PATH := "res://data/majors.json"
 const ASSETS_PATH := "res://data/assets.json"
+const COMPANIES_PATH := "res://data/companies.json"
 const CONFIG_PATH := "res://data/config.json"
 const MILESTONES_PATH := "res://data/milestones.json"
 const SKILL_TREE_PATH := "res://data/skill_tree.json"
@@ -522,15 +523,36 @@ func _lint_assets() -> void:
 	var data := DataLoader.load_dict(ASSETS_PATH)
 	for problem in Assets.validate(data):
 		_err("assets.json", problem)
+	var market := DataLoader.load_dict(COMPANIES_PATH)
+	for problem in Companies.validate(market):
+		_err("companies.json", problem)
+	_lint_ties(data, market)
 	var counts := PackedStringArray()
 	for category in Assets.CATEGORIES:
 		counts.append("%d %s" % [_array_or_empty(data.get(category)).size(), category])
 	print("lint_content: checked assets (%s)" % ", ".join(counts))
 
 
+# Jobs at the companies and the makers of cars are real ones.
+func _lint_ties(assets: Dictionary, market: Dictionary) -> void:
+	var career_ids := {}
+	for c: Dictionary in _array_or_empty(DataLoader.load_dict(CAREERS_PATH).get("careers")):
+		career_ids[c.get("id")] = true
+	var car_makers := {}
+	for def: Dictionary in _array_or_empty(market.get("companies")):
+		if def.has("recalls"):
+			car_makers[def["id"]] = true
+		for job: Variant in _array_or_empty(def.get("jobs")):
+			if not career_ids.has(job):
+				_err("companies.json", "%s: unknown job '%s'" % [def["id"], job])
+	for car: Dictionary in _array_or_empty(assets.get("cars")):
+		if car.has("maker") and not car_makers.has(car["maker"]):
+			_err("assets.json", "%s: '%s' makes no cars" % [car["id"], car["maker"]])
+
+
 func _lint_prestige() -> void:
 	var config := DataLoader.load_dict(CONFIG_PATH)
-	for key: String in ["currency_name", "currency_short"]:
+	for key: String in ["currency_name", "currency_one", "currency_short"]:
 		if typeof(config.get(key)) != TYPE_STRING or String(config[key]).is_empty():
 			_err("config.json", "missing %s" % key)
 	var milestone_data := DataLoader.load_dict(MILESTONES_PATH)

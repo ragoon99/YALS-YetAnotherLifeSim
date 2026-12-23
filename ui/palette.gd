@@ -12,6 +12,9 @@ const LIGHT := {
 	"gold": "#E2A33B",
 	"gold_tint": "#F6ECD9",
 	"gold_text": "#8A5A00",
+	"leaflet": "#FFF1CF",
+	"leaflet_line": "#E6CF98",
+	"leaflet_ink": "#5A3A08",
 	"danger": "#C24A4A",
 	"danger_tint": "#F9E7E4",
 	"success_tint": "#E4F2E9",
@@ -51,6 +54,9 @@ const DARK := {
 	"gold": "#E2A33B",
 	"gold_tint": "#3A2E1C",
 	"gold_text": "#F0C46A",
+	"leaflet": "#3D3018",
+	"leaflet_line": "#6B5527",
+	"leaflet_ink": "#F3D79A",
 	"danger": "#D9665F",
 	"danger_tint": "#432423",
 	"success_tint": "#1F3A27",
@@ -144,6 +150,10 @@ static var on_accent: Color
 static var gold: Color
 static var gold_tint: Color
 static var gold_text: Color
+## A coin's leaflet: its paper, outline and print.
+static var leaflet: Color
+static var leaflet_line: Color
+static var leaflet_ink: Color
 static var danger: Color
 static var danger_tint: Color
 static var success_tint: Color
@@ -223,6 +233,9 @@ static func use(dark_mode: bool, skin_name := Skins.DEFAULT) -> void:
 	gold = c.call("gold")
 	gold_tint = c.call("gold_tint")
 	gold_text = c.call("gold_text")
+	leaflet = c.call("leaflet")
+	leaflet_line = c.call("leaflet_line")
+	leaflet_ink = c.call("leaflet_ink")
 	danger = c.call("danger")
 	danger_tint = c.call("danger_tint")
 	success_tint = c.call("success_tint")
