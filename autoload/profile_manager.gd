@@ -35,6 +35,20 @@ func load_profile() -> void:
 	profile = loaded if loaded != null else Profile.new()
 
 
+func has_profile() -> bool:
+	return SaveIO.exists(profile_path)
+
+
+## Starts over with an empty profile. Pure Life is a setting, so it stays.
+func delete_profile() -> void:
+	var pure_life := profile.pure_life
+	SaveIO.delete(profile_path)
+	_can_save = true
+	profile = Profile.new()
+	if pure_life:
+		set_pure_life(true)
+
+
 func currency_name() -> String:
 	return TextFormat.line(String(config["currency_name"]))
 

@@ -99,6 +99,7 @@ func _ready() -> void:
 	GameManager.save_failed.connect(_on_save_failed)
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
+	_greet_new_player()
 	show_main_menu()
 	if OS.is_debug_build():
 		_log_startup_time.call_deferred()
@@ -126,10 +127,7 @@ func handle_back() -> bool:
 		return true
 	if _screen is MainMenu:
 		var menu := _screen as MainMenu
-		if not menu.is_settings_open():
-			return false
-		menu.hide_settings()
-		return true
+		return menu.go_back()
 	if _sheet != null:
 		_close_sheet()
 		return true
@@ -175,6 +173,37 @@ func show_main_menu() -> void:
 	menu.reduce_motion_toggled.connect(Settings.set_reduce_motion)
 	menu.set_appearance(Settings.appearance)
 	menu.appearance_changed.connect(_on_appearance_changed)
+	menu.set_crash_reports(Settings.crash_reports)
+	menu.crash_reports_toggled.connect(_on_crash_reports_toggled)
+	menu.bug_written.connect(func(message: String, email: String) -> void:
+		menu.show_bug_sent(CrashReports.send_bug(message, email, get_tree())))
+	menu.set_unread_news(Settings.seen_version != HelpPage.latest())
+	menu.news_read.connect(_on_news_read.bind(menu))
+	menu.delete_requested.connect(_on_delete_requested)
+
+
+# Nothing is new to someone who has never played.
+func _greet_new_player() -> void:
+	if Settings.seen_version.is_empty() and not GameManager.has_save() \
+			and not ProfileManager.has_profile():
+		Settings.set_seen_version(HelpPage.latest())
+
+
+func _on_news_read(menu: MainMenu) -> void:
+	if Settings.seen_version != HelpPage.latest():
+		Settings.set_seen_version(HelpPage.latest())
+		menu.set_unread_news(false)
+
+
+func _on_crash_reports_toggled(on: bool) -> void:
+	Settings.set_crash_reports(on)
+	CrashReports.apply_setting()
+
+
+func _on_delete_requested() -> void:
+	GameManager.delete_life()
+	ProfileManager.delete_profile()
+	show_main_menu()
 
 
 func show_prestige(tab: int = PrestigeScreen.TREE) -> void:

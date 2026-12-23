@@ -1,0 +1,65 @@
+{
+	"maker": "rags",
+	"contact": "ragoonigs@gmail.com",
+	"changelog": [
+		{
+			"id": "0.2.0",
+			"date": "December 2026",
+			"title": "The stock market",
+			"changes": [
+				{"icon": "chart", "title": "Buy shares", "text": "Companies with faces, bosses and bad ideas. Some go bankrupt."},
+				{"icon": "coin", "title": "Coins and crazes", "text": "They go up. Then they do the other thing."},
+				{"icon": "work", "title": "A boss and coworkers", "text": "They remember what you did at the party."},
+				{"icon": "home", "title": "A bigger Assets page", "text": "Rent out a home, or fix the one you have."},
+				{"icon": "news", "title": "World news", "text": "A town elected a cat. Read about it."}
+			],
+			"fixed": [
+				"The headline leaves your room after a few seconds.",
+				"New dates and friends have a job from the first day."
+			]
+		},
+		{
+			"id": "0.1.0",
+			"date": "December 2026",
+			"title": "The first version",
+			"changes": [
+				{"icon": "heart", "title": "A whole life", "text": "Be born, make choices, regret some of them, pass it all on."}
+			],
+			"fixed": []
+		}
+	],
+	"privacy": {
+		"since": "From 23 December 2026",
+		"sections": [
+			{"title": "In short", "text": "No account, no ads, nothing to buy. Your lives stay on your phone. We only get crash reports and the bug reports you write."},
+			{"title": "Crash reports", "text": "When the game breaks, it tells us where in the code, which screens were open, on what phone and in which version, with the details listed under Report a bug. It also tells us when the game is opened and closed and how long some parts take, and uses a random install ID that isn't linked to your name. You can turn all of this off in Settings."},
+			{"title": "Bug reports", "text": "What you write, your email if you add it, and the details shown on the page. Only when you press Send."},
+			{"title": "Who keeps them", "text": "Sentry, a crash report service, keeps them for us in the European Union for up to 90 days. They are only used to fix and improve the game, and never sold."},
+			{"title": "What stays on your phone", "text": "Your lives, skills, milestones and settings. You can delete your lives and progress in Settings. Uninstalling the game deletes everything."},
+			{"title": "Permissions", "text": "Vibration, which you can turn off in Settings, and the internet, only to send reports."},
+			{"title": "Children", "text": "The game is made for ages 13 and up. We don't knowingly collect anything about children."},
+			{"title": "Changes", "text": "If the game ever collects anything else, this page changes first, and so does the date on top."},
+			{"title": "Questions", "text": "YALS - Yet Another Life Sim is made by rags. To ask something, or to have your reports deleted, write to ragoonigs@gmail.com."}
+		]
+	},
+	"licences": [
+		{
+			"title": "Engine and tools",
+			"items": [
+				{"id": "Godot Engine", "licence": "MIT", "file": "godot"},
+				{"id": "Inside Godot", "licence": "Many", "text": "The smaller parts Godot is made of", "file": "godot_parts"},
+				{"id": "Sentry for Godot", "licence": "MIT", "text": "Crash and bug reports", "file": "res://assets/licences/sentry-godot.txt"}
+			]
+		},
+		{
+			"title": "Letters and pictures",
+			"items": [
+				{"id": "Source Sans 3", "licence": "OFL", "text": "Most of the text", "file": "res://assets/fonts/OFL-SourceSans3.txt"},
+				{"id": "Source Serif 4", "licence": "OFL", "text": "Names and stories", "file": "res://assets/fonts/OFL-SourceSerif4.txt"},
+				{"id": "Caveat", "licence": "OFL", "text": "Handwriting", "file": "res://assets/fonts/OFL-Caveat.txt"},
+				{"id": "Inter", "licence": "OFL", "text": "Other letters", "file": "res://assets/fonts/OFL-Inter.txt"},
+				{"id": "flag-icons", "licence": "MIT", "text": "Country flags", "file": "res://assets/flags/LICENSE-flag-icons.txt"}
+			]
+		}
+	]
+}

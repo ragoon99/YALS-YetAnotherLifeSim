@@ -14,11 +14,11 @@ const DATA_DIR := "res://data"
 const SKIP_DATA_FILES: Array[String] = ["names.json"]
 ## JSON keys whose values are code (conditions) or symbols, never shown as text.
 const SKIP_DATA_KEYS: Array[String] = ["id", "when", "requires", "symbol", "flag", "unflag",
-	"maker", "jobs"]
+	"maker", "jobs", "file", "icon", "contact"]
 ## JSON keys whose values are shown even when they look like ids ("cat", "cancer").
 const TEXT_DATA_KEYS: Array[String] = ["name", "charge", "death", "short"]
 ## Code files with no player-facing text (crash reporting setup: DSN, release name).
-const SKIP_CODE_FILES: Array[String] = ["res://ui/app_main_loop.gd"]
+const SKIP_CODE_FILES: Array[String] = ["res://ui/crash_reports.gd"]
 ## Code lines with these are for developers, not players.
 const SKIP_LINE_MARKERS: Array[String] = [
 	"push_error(", "push_warning(", "assert(", "print(", "printerr(", "preload(", "load(",
