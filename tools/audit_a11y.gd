@@ -143,8 +143,12 @@ func _check_market(size_name: String, life: LifeScreen, state: GameState) -> voi
 	stocks.paid = {"beige": 4321, Companies.FUND: 1234}
 	state.player.money += 100000
 	_main.call("_refresh")
+	stocks.boss("beige").merge({"story": 0, "vote": "", "good": true, "gender": "female",
+			"first": "Alexandra", "last": "Konstantinopolskaya", "face": 7,
+			"told": [{"year": state.year - 1, "percent": -23}, {"year": state.year, "percent": 137}]},
+			true)
 	for pick: String in ["market", "company:" + String(stocks.news[0]["id"]), "company:beige",
-			"company:" + Companies.FUND]:
+			"company:" + Companies.FUND, "boss:beige"]:
 		life.shop_picked.emit(pick)
 		await _check(size_name, "Shares, " + pick)
 	life.modal_outside_pressed.emit()
@@ -180,6 +184,11 @@ func _check_market(size_name: String, life: LifeScreen, state: GameState) -> voi
 			"chips": [{"kind": "negative", "text": "Missed $1,111,111"}] as Array[Dictionary],
 		}})
 		await _check(size_name, "Card with a chart")
+	var vote := CompanyStories.vote_view(state, state.assets, "beige")
+	var event: Dictionary = vote["card"]
+	event.merge({"text": vote["text"], "choices": vote["choices"], "position": 1, "total": 3})
+	life.show_card("event", {"event": event})
+	await _check(size_name, "Owners' vote")
 	_main.call("_next_step")
 
 

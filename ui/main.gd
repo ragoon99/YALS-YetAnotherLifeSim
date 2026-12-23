@@ -1227,6 +1227,18 @@ func _open_company(id: String, side := "buy", done := "") -> void:
 	_life.show_company(state, id, side, done)
 
 
+## Who runs a company, and their story so far.
+func _open_boss(id: String) -> void:
+	var state: GameState = GameManager.session.state
+	var boss := CompanyStories.view(state, state.assets, id)
+	if boss.is_empty():
+		_life.hide_modal()
+		return
+	_mode = PopupMode.SHOP
+	_source = "boss:" + id
+	_life.show_sheet(BossSheet.sheet(boss, Stocks.row(state, state.assets, id)["mood"]))
+
+
 # A pick on the market, a company's sheet or My shares. False if it's none of them.
 func _on_market_pick(pick: String) -> bool:
 	var parts := pick.split(":")
@@ -1237,6 +1249,8 @@ func _on_market_pick(pick: String) -> bool:
 		"company":
 			if not _court_first():
 				_open_company(parts[1])
+		"boss":
+			_open_boss(parts[1])
 		"coins":
 			_open_shop("invest")
 		"auto":

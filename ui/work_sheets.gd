@@ -20,7 +20,7 @@ static func person(state: GameState, r: Relationship, actions: Array[Dictionary]
 	var body: Array[Control] = []
 	var saying := Crew.saying(state, r)
 	if not saying.is_empty():
-		body.append(_speech(saying))
+		body.append(speech(saying))
 	body.append(UiKit.meter(TextFormat.line("Closeness"), r.closeness,
 			PeoplePage.closeness_bar(r.closeness), 5))
 	body.append(_pills(Crew.chips(state, r)))
@@ -36,7 +36,7 @@ static func person(state: GameState, r: Relationship, actions: Array[Dictionary]
 	var role := TextFormat.line("My boss · %d") if r.kind == Crew.BOSS \
 			else TextFormat.line("Coworker · %d")
 	return {
-		"header": _header(Portrait.rect(r.person, FACE, false, _mouth(state, r)),
+		"header": header(Portrait.rect(r.person, FACE, false, _mouth(state, r)),
 				r.person.full_name(), role % r.person.age),
 		"body": body,
 		"buttons": buttons,
@@ -51,7 +51,7 @@ static func raise_talk(state: GameState, boss: Relationship, shares: Array[float
 	var reasons := UiKit.vbox(0)
 	for reason in Advancement.raise_reasons(state):
 		var good: bool = reason["good"]
-		reasons.add_child(_rule())
+		reasons.add_child(rule())
 		var row := UiKit.hbox(10)
 		row.custom_minimum_size.y = Palette.px(38)
 		var text := UiKit.label(reason["text"], &"SheetText", true)
@@ -81,7 +81,7 @@ static func raise_talk(state: GameState, boss: Relationship, shares: Array[float
 				{"text": TextFormat.line("Keeps my chance for later"), "mood": "plain"}, "clock"),
 	]
 	return {
-		"header": _header(Portrait.rect(boss.person, FACE, false, _mouth(state, boss)),
+		"header": header(Portrait.rect(boss.person, FACE, false, _mouth(state, boss)),
 				TextFormat.line("Ask %s for a raise") % boss.person.first_name,
 				TextFormat.line("Next chance after this: age %d")
 				% (state.player.age + Advancement.RAISE_YEARS)),
@@ -98,7 +98,7 @@ static func offer(state: GameState, labels: Array[String]) -> Dictionary:
 	table.add_child(_table_row(["", TextFormat.line("Now"), company], &"SectionLabel",
 			&"SectionLabel"))
 	for row in Advancement.offer_rows(state):
-		table.add_child(_rule())
+		table.add_child(rule())
 		table.add_child(_table_row(row.slice(0, 3), &"SheetText",
 				OFFER_LOOKS[int(row[3]) + 1]))
 	var boss := Crew.boss(state)
@@ -112,7 +112,7 @@ static func offer(state: GameState, labels: Array[String]) -> Dictionary:
 	for i in labels.size():
 		buttons.append(_choice(labels[i], hints[i], Icons.OFFER[i]))
 	return {
-		"header": _header(Icons.art_rect("letter", 48), TextFormat.line("%s wants me") % company,
+		"header": header(Icons.art_rect("letter", 48), TextFormat.line("%s wants me") % company,
 				TextFormat.line("The offer ends this year")),
 		"body": [table],
 		"buttons": buttons,
@@ -132,7 +132,7 @@ static func find_job(caption: String, jobs: Array[Dictionary]) -> Dictionary:
 			kind = name
 		buttons.append(_job_row(job))
 	return {
-		"header": _header(Icons.art_rect("search", 40), TextFormat.line("Find a job"), caption),
+		"header": header(Icons.art_rect("search", 40), TextFormat.line("Find a job"), caption),
 		"body": [],
 		"buttons": buttons,
 		"fade": true,
@@ -187,7 +187,7 @@ static func outcome(face: LifeCharacter, me: bool, result: Dictionary, chips: Ar
 	return {"body": [column, pills], "buttons": [close], "result": true}
 
 
-static func _header(lead: Control, title: String, caption: String) -> HBoxContainer:
+static func header(lead: Control, title: String, caption: String) -> HBoxContainer:
 	var row := UiKit.hbox(14)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(lead)
@@ -202,7 +202,7 @@ static func _header(lead: Control, title: String, caption: String) -> HBoxContai
 	return row
 
 
-static func _speech(text: String) -> PanelContainer:
+static func speech(text: String) -> PanelContainer:
 	var box := PanelContainer.new()
 	box.theme_type_variation = &"Speech"
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -221,7 +221,7 @@ static func _pills(list: Array[Dictionary]) -> HFlowContainer:
 
 static func _done_row(text: String) -> VBoxContainer:
 	var box := UiKit.vbox(10)
-	box.add_child(_rule())
+	box.add_child(rule())
 	var row := UiKit.hbox(10)
 	row.add_child(Icons.art_rect("moon", 28))
 	var label := UiKit.label(text, &"SheetText", true)
@@ -229,11 +229,11 @@ static func _done_row(text: String) -> VBoxContainer:
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(label)
 	box.add_child(row)
-	box.add_child(_rule())
+	box.add_child(rule())
 	return box
 
 
-static func _rule() -> ColorRect:
+static func rule() -> ColorRect:
 	var line := ColorRect.new()
 	line.color = Palette.line
 	line.custom_minimum_size.y = 2

@@ -7,14 +7,22 @@ extends RefCounted
 ## "growth" and "stdev" (yearly, 0.05 = 5%), "sway" (how hard the economy and the whole market
 ## move it: 1 = like the fund), "dividend" (share of the price paid out a year),
 ## "half" (what it says when it lost half) and "bust" (when it's gone),
-## "good" / "bad": [{"text", "min_year"?}]}.
+## "good" / "bad": [{"text", "min_year"?}], "boss": {"name", "pronoun": "her", "his" or "their",
+## and their story (see STORY_KEYS)}}.
+## Story: {"title", "says" (the boss, about it), "parts": [three], "ask" (the fourth, which the
+## owners vote on), "for", "against" (the answers), "good", "bad" (the endings)}. The ones of
+## later bosses (next_stories) name them as {boss} and {company}.
 
 const FUND := "index_fund"
 const FALLBACK_REGION := "western_europe"
+## One for each company on the market at once (seven, and mine from places I lived in), or more.
+const NEXT_STORIES := 8
+const STORY_KEYS: Array[String] = ["title", "says", "ask", "for", "against", "good", "bad"]
 
 var fund: Dictionary = {}
 var list: Array[Dictionary] = []
 var regions: Array[Dictionary] = []
+var next_stories: Array[Dictionary] = []
 
 
 func load_file(path: String) -> void:
@@ -25,6 +33,7 @@ func set_data(data: Dictionary) -> void:
 	fund = data.get("fund", {})
 	list.assign(data.get("companies", []))
 	regions.assign(data.get("regions", []))
+	next_stories.assign(data.get("next_stories", []))
 
 
 func is_ready() -> bool:
@@ -105,6 +114,11 @@ static func validate(data: Dictionary) -> Array[String]:
 		if id == FUND:
 			continue
 		with_company[String(def.get("region", ""))] = true
+		var boss: Dictionary = def.get("boss", {})
+		errors.append_array(_validate_story(id, boss))
+		if String(boss.get("name", "")).is_empty() \
+				or boss.get("pronoun", "") not in ["her", "his", "their"]:
+			errors.append("%s: its boss needs a name and a pronoun" % id)
 		for key: String in ["half", "bust"]:
 			if String(def.get(key, "")).is_empty():
 				errors.append("%s: missing %s" % [id, key])
@@ -114,11 +128,27 @@ static func validate(data: Dictionary) -> Array[String]:
 			if stories.size() < 2 or not stories.any(
 					func(s: Dictionary) -> bool: return not s.has("min_year")):
 				errors.append("%s: needs two %s stories, one without min_year" % [id, mood])
+	var later: Array = data.get("next_stories", [])
+	if later.size() < NEXT_STORIES:
+		errors.append("next_stories: needs %d" % NEXT_STORIES)
+	for story: Dictionary in later:
+		errors.append_array(_validate_story("next_stories", story))
 	if not seen.has(FUND):
 		errors.append("fund: its id must be %s" % FUND)
 	for region in region_ids:
 		if not with_company.has(region):
 			errors.append("region %s: has no company" % region)
+	return errors
+
+
+static func _validate_story(where: String, story: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	for key in STORY_KEYS:
+		if String(story.get(key, "")).is_empty():
+			errors.append("%s: its story %s needs %s" % [where, story.get("title", "?"), key])
+	if (story.get("parts", []) as Array).size() != StockMarket.PARTS - 1:
+		errors.append("%s: its story %s needs %d parts" % [where, story.get("title", "?"),
+				StockMarket.PARTS - 1])
 	return errors
 
 

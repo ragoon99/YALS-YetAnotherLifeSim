@@ -1,7 +1,8 @@
 class_name CompanySheet
 extends VBoxContainer
 ## One company or the fund: how it's doing, what it pays, what I own, and buying or selling
-## shares of it. Emits picked with "market", "trade:<buy|sell>:<id>:<count>" or "auto:<amount>".
+## shares of it. Emits picked with "market", "trade:<buy|sell>:<id>:<count>",
+## "auto:<amount>" or "boss:<id>".
 
 signal picked(pick: String)
 
@@ -9,6 +10,8 @@ const ICON := 64
 const CHART_HEIGHT := 104
 const FACT_HEIGHT := 36
 const KEY := 48
+const ALL_WIDTH := 52
+const FACE := 42
 const HOLD_SECONDS := 0.4
 const REPEAT_SECONDS := 0.06
 
@@ -42,8 +45,6 @@ func _init(state: GameState, id: String, side := "buy", done := "") -> void:
 	top.add_child(_back())
 	top.add_child(_title(view))
 	add_child(top)
-	if not String(view["news"]).is_empty():
-		_add_news(view["news"])
 	var past: Array[int] = view["past"]
 	var ages: Array[int] = view["ages"]
 	var marks: Array[String] = []
@@ -53,6 +54,9 @@ func _init(state: GameState, id: String, side := "buy", done := "") -> void:
 	var chart := PriceLine.chart(past, ages.slice(-past.size()), marks, color, color, CHART_HEIGHT)
 	chart.accessibility_name = TextFormat.line("Price at each age: %s") % ", ".join(marks)
 	add_child(chart)
+	var boss := CompanyStories.view(state, state.assets, id)
+	if not boss.is_empty():
+		_add_boss(boss)
 	_add_facts(view)
 	if int(view["auto"]) >= 0:
 		_add_auto(int(view["auto"]))
@@ -178,15 +182,30 @@ func _title(view: Dictionary) -> Control:
 	return row
 
 
-func _add_news(text: String) -> void:
-	var row := UiKit.hbox(10)
-	var icon := Icons.art_rect("news", 24)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(icon)
-	var words := UiKit.label(text, &"CardText", true)
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(words)
-	add_child(row)
+# Who runs it, "Juno Blink  Runs Blorp", over the story's part. Opens their sheet.
+func _add_boss(boss: Dictionary) -> void:
+	var button := Button.new()
+	button.name = "Boss"
+	button.accessibility_name = "%s, %s, %s" % [boss["name"], boss["runs"], boss["story"]]
+	var parts := UiKit.list_row(button, BossSheet.face(boss, FACE), boss["name"], boss["story"],
+			Icons.line_rect("chevron", 16, Palette.accent_text), 56)
+	var sub := parts["sub"] as Label
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	var title := parts["title"] as Label
+	var words := title.get_parent()
+	var line := HFlowContainer.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_theme_constant_override("h_separation", Palette.px(5))
+	words.add_child(line)
+	words.move_child(line, title.get_index())
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.reparent(line)
+	var runs := UiKit.label(boss["runs"], &"Caption")
+	runs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(runs)
+	button.pressed.connect(picked.emit.bind("boss:" + _id))
+	add_child(button)
 
 
 func _add_facts(view: Dictionary) -> void:
@@ -238,8 +257,7 @@ func _add_trade(both_ways: bool, done: String) -> void:
 	row.add_child(_step("More", "+", TextFormat.line("One more"), 1))
 	_most = Button.new()
 	_most.name = "Most"
-	_most.custom_minimum_size = Vector2.ONE * Palette.px(KEY)
-	_most.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_most.custom_minimum_size = Vector2(ALL_WIDTH, KEY) * Palette.SCALE
 	_most.pressed.connect(func() -> void: _set_count(_limit()))
 	row.add_child(_most)
 	add_child(row)

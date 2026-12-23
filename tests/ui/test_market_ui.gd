@@ -52,6 +52,37 @@ func test_invest_opens_the_market_and_a_company() -> void:
 	assert_eq(_find("Company_*").size(), 8, "back on the market")
 
 
+func test_a_companys_boss_opens_their_story() -> void:
+	_state.finances.stocks.boss("blorp")["told"] = [{"year": _state.year - 1, "percent": -23},
+			{"year": _state.year, "percent": 12}]
+	_open("blorp")
+	assert_string_contains((_one("Boss") as Button).accessibility_name, "The Button, part 2")
+	_press("Boss")
+	assert_eq(_label("PersonName"), "Juno Blink")
+	var story := _texts(_one("Story"))
+	assert_string_contains(story, "Juno finds a red button")
+	assert_string_contains(story, "Age 29")
+	assert_string_contains(story, "23%")
+	_life.modal_outside_pressed.emit()
+	_open(Companies.FUND)
+	assert_null(_one("Boss"), "nobody runs the fund")
+
+
+func test_the_owners_vote_is_answered_on_the_card() -> void:
+	var market := _state.finances.stocks
+	market.add_shares("blorp", 12, 372)
+	for i in StockMarket.PARTS:
+		(market.boss("blorp")["told"] as Array).append({"year": _state.year, "percent": 1})
+	_state.pending_events.assign([{"id": "vote", "target": 0, "company": "blorp"}])
+	_main.call("_show_card")
+	var card := _one("EventCard") as EventCard
+	assert_string_contains(_texts(card), "Juno Blink")
+	assert_eq(card.choices().size(), 3)
+	card.choices()[1].pressed.emit()
+	assert_eq(market.boss("blorp")["vote"], "against")
+	assert_string_contains(_texts(card), "I voted against it.")
+
+
 func test_buy_then_sell_on_the_same_sheet() -> void:
 	_open("blorp")
 	var price := _state.finances.stocks.price("blorp")

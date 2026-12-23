@@ -55,7 +55,7 @@ func on_year(state: GameState) -> void:
 	_roll_tenants(state)
 	grow_investments(state, assets)
 	Stocks.sync(state, assets)
-	busts = Stocks.year(state, assets)
+	busts = Stocks.year(state, assets, people)
 
 
 ## Values at the start of the year, for the changes shown on the Assets tab.

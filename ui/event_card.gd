@@ -11,6 +11,7 @@ signal next_pressed
 ## How far (design px) the words slide while they fade.
 const SLIDE := 48
 const COMPANY_ICON := 50
+const BOSS_BADGE := 26
 const SPARK := Vector2(58, 20)
 const LEAVE_SECONDS := 0.12
 const ENTER_SECONDS := 0.2
@@ -268,7 +269,9 @@ func _fill(event: Dictionary) -> void:
 		_top.add_child(title)
 	var company := String(event.get("company", ""))
 	_picture.visible = not company.is_empty()
-	if not company.is_empty():
+	if event.has("boss"):
+		_picture.add_child(BossSheet.face(event["boss"], COMPANY_ICON, BOSS_BADGE, event["mood"]))
+	elif not company.is_empty():
 		_picture.add_child(Icons.company(company, event["mood"], COMPANY_ICON))
 	if event.has("trend"):
 		var trend: Array = event["trend"]

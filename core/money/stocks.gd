@@ -26,6 +26,7 @@ static func sync(state: GameState, assets: Assets) -> void:
 	if not f.stocks.is_open():
 		f.stocks.open(data, state.year, region, hash(str(state.rng.to_dict())))
 	f.stocks.move_to(data, region)
+	f.stocks.meet_bosses(data, state.year)
 	if f.investments.has(Companies.FUND):
 		var value := int(f.investments[Companies.FUND])
 		var count := value / f.stocks.price(Companies.FUND)
@@ -37,9 +38,10 @@ static func sync(state: GameState, assets: Assets) -> void:
 		f.forget(Companies.FUND)
 
 
-## The market's year: dividends to the bank, new prices and stories. Tells the log about splits.
+## The market's year: dividends to the bank, new prices and stories. Tells the log about splits
+## and how stories ended. people: for the names of new bosses.
 ## Returns the companies of mine that went bankrupt (see StockMarket.move_year).
-static func year(state: GameState, assets: Assets) -> Array[Dictionary]:
+static func year(state: GameState, assets: Assets, people: People = null) -> Array[Dictionary]:
 	var stocks := state.finances.stocks
 	var gone: Array[Dictionary] = []
 	if not stocks.is_open():
@@ -53,6 +55,9 @@ static func year(state: GameState, assets: Assets) -> Array[Dictionary]:
 			continue
 		state.log_entry(TextFormat.line("%s split its shares in two. I own %d now, worth the same.")
 				% [assets.companies.name_of(item["id"]), stocks.shares(item["id"])])
+	for id in stocks.tell_stories(assets.companies, state.year, people,
+			Countries.region(state, state.country)):
+		state.log_entry(CompanyStories.ending(state, assets, id))
 	return gone
 
 
@@ -201,7 +206,7 @@ static func market_view(state: GameState, assets: Assets) -> Dictionary:
 	}
 
 
-## One company's sheet: its row, plus {"sub", "news" ("" for none), "ages" (of "past"), "pays",
+## One company's sheet: its row, plus {"sub", "ages" (of "past"), "pays",
 ## "pays_trend", "bad" (what a bad economy does; "" for the fund), "bad_trend", "owned",
 ## "can_buy", "can_sell", "auto" (-1 when it can't be set), "trading": false once bankrupt}.
 static func company_view(state: GameState, assets: Assets, id: String) -> Dictionary:
@@ -216,8 +221,6 @@ static func company_view(state: GameState, assets: Assets, id: String) -> Dictio
 	out["sub"] = TextFormat.line("A bit of every company · steady, slow") if is_fund \
 			else "%s · %s" % [out["kind"], TextFormat.line("worldwide") if local.is_empty()
 			else data.region_title(local).to_lower().left(1) + data.region_title(local).substr(1)]
-	out["news"] = TextFormat.line(String(stocks.story(id).get("text", "")))  \
-			if not stocks.story(id).is_empty() else ""
 	var ages: Array[int] = []
 	var past: Array[int] = out["past"]
 	for i in past.size():

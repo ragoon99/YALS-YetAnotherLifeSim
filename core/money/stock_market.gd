@@ -20,6 +20,14 @@ const BUST_SHARE := 0.15
 const BUST_LOW_CHANCE := 0.4
 const BUST_CHANCE := 0.006
 const BUST_YEARS := 4
+## A boss's story: this many parts, one a year, then an ending that moves the price by one of
+## these, [least, most]. The owners' vote in the last part decides how wild it gets.
+const PARTS := 4
+const ENDINGS := {
+	"for": {true: [0.4, 0.8], false: [-0.55, -0.3]},
+	"against": {true: [0.1, 0.25], false: [-0.2, -0.08]},
+}
+const NAMED := -1  # the story of a company's first boss, its own
 
 var region: String = ""  # whose local companies I can buy
 var news: Array[Dictionary] = []  # this year's stories: {"id", "good", "text"}
@@ -29,12 +37,14 @@ var seen_age: int = -1  # my age when the year's new line was last drawn on the 
 var shock: float = 0.0  # a crash or rush in the world news, felt when prices next move
 var card_age: int = -1  # my age at the last card about a company (see CompanyEvents)
 var _rng := LifeRng.new()
+var _tales: LifeRng  # luck of the stories, apart from the prices'
 ## Id -> {"price": float, "past": closing prices, oldest first, this year's last,
 ## "shares": int, "cost": what those cost, "back": year it returns (0 = trading),
 ## "high": highest closing price ever. About the shares I hold: "since": my age when I bought the
 ## first (-1 = not known), "top": what I paid at the highest price ever (0 = I didn't), "fell":
 ## they lost half since I bought them, "asked_up" and "asked_down": how many times they had
-## doubled or halved when I was last asked about it. "sold": my last sale (see last_sale())}.
+## doubled or halved when I was last asked about it. "sold": my last sale (see last_sale()).
+## "boss": see boss()}.
 var _companies: Dictionary = {}
 
 
@@ -249,6 +259,62 @@ func bought_at_the_top(id: String) -> bool:
 	return shares(id) > 0 and float(_companies[id]["top"]) >= 2.0 * float(_companies[id]["price"])
 
 
+## Who runs a company, {} while nobody does: {"story": NAMED or one of Companies.next_stories,
+## "since": year, "told": [{"year", "percent"}] for every part told so far, "vote": "for",
+## "against" or "" (nobody has voted), "good": how it ended, and for a boss who came later
+## "first", "last", "gender" and "face": a number for their looks}.
+func boss(id: String) -> Dictionary:
+	var c: Dictionary = _companies.get(id, {})
+	return c.get("boss", {})
+
+
+## The first bosses, on the job for a while already.
+func meet_bosses(data: Companies, year: int) -> void:
+	if _tales == null:
+		_tales = LifeRng.new(hash(str(_rng.to_dict())))
+	var ids: Array = _companies.keys()
+	ids.sort()
+	for id: String in ids:
+		var c: Dictionary = _companies[id]
+		if not c.has("boss") and data.get_def(id).has("boss"):
+			c["boss"] = _new_boss(NAMED, year - _tales.randi_range(2, 14))
+
+
+## The next part of every story, once prices have moved. A story starts when I own shares.
+## Returns the ids of my companies whose story ended.
+func tell_stories(data: Companies, year: int, people: People, names: String) -> Array[String]:
+	var ended: Array[String] = []
+	var ids: Array = _companies.keys()
+	ids.sort()
+	for id: String in ids:
+		var c: Dictionary = _companies[id]
+		if not c.has("boss") or not is_trading(id):
+			continue
+		if boss(id).is_empty() or (boss(id)["told"] as Array).size() > PARTS:
+			c["boss"] = _next_boss(data, year, people, names)
+		var told: Array = boss(id)["told"]
+		if told.is_empty() and shares(id) == 0:
+			continue
+		told.append({"year": year, "percent": percent(id)})
+		if told.size() > PARTS and shares(id) > 0:
+			ended.append(id)
+	return ended
+
+
+## True while the owners can still vote about the story.
+func can_vote(id: String) -> bool:
+	return shares(id) > 0 and is_trading(id) and not boss(id).is_empty() \
+			and (boss(id)["told"] as Array).size() == PARTS and boss(id)["vote"] == ""
+
+
+## side: "for", "against", or "" to leave it to the others. Returns what was decided.
+func vote(id: String, side: String) -> String:
+	if side.is_empty():
+		side = String(_tales.pick(["for", "against"]))
+	boss(id)["vote"] = side
+	return side
+
+
 ## Takes shares away; what's left keeps its part of the cost. Returns what the taken ones cost.
 func take_shares(id: String, count: int) -> int:
 	var had := shares(id)
@@ -316,6 +382,7 @@ func to_dict() -> Dictionary:
 		"shock": shock,
 		"card_age": card_age,
 		"rng": _rng.to_dict(),
+		"tales": _tales.to_dict() if _tales != null else {},
 		"companies": _companies.duplicate(true),
 	}
 
@@ -334,6 +401,9 @@ static func from_dict(d: Dictionary) -> StockMarket:
 	m.shock = float(d.get("shock", 0.0))
 	m.card_age = int(d.get("card_age", -1))
 	m._rng = LifeRng.from_dict(d.get("rng", {}))
+	var tales: Dictionary = d.get("tales", {})
+	if not tales.is_empty():
+		m._tales = LifeRng.from_dict(tales)
 	var saved: Dictionary = d.get("companies", {})
 	for id: String in saved:
 		var c: Dictionary = saved[id]
@@ -352,7 +422,45 @@ static func from_dict(d: Dictionary) -> StockMarket:
 			"asked_up": int(c.get("asked_up", 0)),
 			"asked_down": int(c.get("asked_down", 0)),
 		}
+		if c.has("boss"):
+			m._companies[id]["boss"] = _boss_from(c["boss"])
 	return m
+
+
+static func _boss_from(d: Dictionary) -> Dictionary:
+	if d.is_empty():
+		return {}
+	var b := _new_boss(int(d["story"]), int(d["since"]))
+	var told: Array = d["told"]
+	for part: Dictionary in told:
+		(b["told"] as Array).append(DataLoader.int_values(part))
+	b["vote"] = String(d["vote"])
+	b["good"] = bool(d["good"])
+	if d.has("first"):
+		for key: String in ["first", "last", "gender"]:
+			b[key] = String(d[key])
+		b["face"] = int(d["face"])
+	return b
+
+
+static func _new_boss(story_index: int, since: int) -> Dictionary:
+	return {"story": story_index, "since": since, "told": [], "vote": "", "good": false}
+
+
+# Somebody new, with a story no other company has right now if there is one.
+func _next_boss(data: Companies, year: int, people: People, names: String) -> Dictionary:
+	var free: Array = range(data.next_stories.size())
+	for id: String in _companies:
+		free.erase(boss(id).get("story", NAMED))
+	if free.is_empty():
+		free = range(data.next_stories.size())
+	var b := _new_boss(int(_tales.pick(free)), year)
+	var known := people != null and people.is_ready()
+	b["gender"] = people.random_gender(_tales) if known else "female"
+	b["first"] = people.random_first_name(_tales, b["gender"], names) if known else "Pat"
+	b["last"] = people.random_last_name(_tales, names) if known else "Smith"
+	b["face"] = _tales.randi_range(1, 9999)
+	return b
 
 
 func _add(data: Companies, id: String) -> void:
@@ -406,6 +514,8 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 						"lost": shares(id) * closes[-2]})
 			c.merge(_nothing_held(), true)
 			c["back"] = year + BUST_YEARS
+			if c.has("boss"):
+				c["boss"] = {}
 		elif float(c["price"]) >= SPLIT_PRICE:
 			if shares(id) > 0:
 				happened.append({"id": id, "event": "split", "shares": shares(id), "lost": 0})
@@ -432,6 +542,8 @@ func _move_price(def: Dictionary, shift: float, mood: float, bonus: float,
 	if not told.is_empty():
 		var size := STORY_MOVE if _rng.chance(STORY_TRUE) else STORY_WRONG
 		move += size if bool(told["good"]) else -size
+	if (boss(def["id"]).get("told", []) as Array).size() == PARTS:
+		move = _ending(def["id"])
 	# Rounded a little, so a saved price loads back exactly.
 	c["price"] = snappedf(maxf(0.5, float(c["price"]) * (1.0 + maxf(move, MIN_MOVE))
 			* (1.0 + crash)), 0.001)
@@ -440,6 +552,16 @@ func _move_price(def: Dictionary, shift: float, mood: float, bonus: float,
 	closes.append(c["price"])
 	while closes.size() > YEARS:
 		closes.pop_front()
+
+
+# How a story ends, and what that does to the price.
+func _ending(id: String) -> float:
+	var b := boss(id)
+	if b["vote"] == "":
+		vote(id, "")
+	b["good"] = _tales.chance(0.5)
+	var limits: Array = ENDINGS[b["vote"]][b["good"]]
+	return lerpf(float(limits[0]), float(limits[1]), _tales.randf())
 
 
 func _goes_under(def: Dictionary) -> bool:

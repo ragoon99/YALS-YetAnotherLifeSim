@@ -24,6 +24,8 @@ var quiet := false:
 	set(value):
 		quiet = value
 		queue_redraw()
+## The rail stops at the mark: nothing came before.
+var ends := false
 ## A DOT's colour.
 var dot_color := Color.WHITE
 
@@ -42,7 +44,8 @@ func _draw() -> void:
 	var middle := Vector2(RAIL_X, MARK_Y) * k
 	var marked := mark == Mark.RING or mark == Mark.DOT
 	var from := middle.y if mark == Mark.RING else 0.0
-	var to := size.y  # the last row too: the rail runs to the bottom of the log
+	# In the log the last row too: the rail runs to its bottom.
+	var to := middle.y if ends else size.y
 	if to > from:
 		draw_line(Vector2(middle.x, from), Vector2(middle.x, to), Palette.line, 2.0 * k)
 	match mark:
