@@ -11,6 +11,7 @@ signal next_pressed
 ## How far (design px) the words slide while they fade.
 const SLIDE := 48
 const COMPANY_ICON := 50
+const ICON := 44  # a picture that is no company
 const BOSS_BADGE := 26
 const SPARK := Vector2(58, 20)
 const LEAVE_SECONDS := 0.12
@@ -268,7 +269,9 @@ func _fill(event: Dictionary) -> void:
 		var title := UiKit.label(who, &"CardPerson")
 		_top.add_child(title)
 	var company := String(event.get("company", ""))
-	_picture.visible = not company.is_empty()
+	_picture.visible = not company.is_empty() or event.has("icon")
+	if event.has("icon"):
+		_picture.add_child(Icons.art_slot(event["icon"], ICON, COMPANY_ICON))
 	if event.has("boss"):
 		_picture.add_child(BossSheet.face(event["boss"], COMPANY_ICON, BOSS_BADGE, event["mood"]))
 	elif person != null and not company.is_empty():

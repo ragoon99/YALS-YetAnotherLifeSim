@@ -12,7 +12,7 @@
 	],
 	"fund": {"id": "index_fund", "name": "Index fund", "kind": "A bit of everything", "price": 60, "growth": 0.025, "stdev": 0.1, "sway": 1.0, "dividend": 0.02},
 	"companies": [
-		{"id": "blorp", "name": "Blorp", "kind": "Tech", "price": 30, "growth": 0.075, "stdev": 0.26, "sway": 1.6, "dividend": 0,
+		{"id": "blorp", "love": "buttons", "name": "Blorp", "kind": "Tech", "price": 30, "growth": 0.075, "stdev": 0.26, "sway": 1.6, "dividend": 0,
 			"jobs": ["software_engineer", "graphic_designer", "accountant", "management_consultant", "lawyer"],
 			"boss": {"name": "Juno Blink", "pronoun": "her", "title": "The Button",
 				"says": "I can't say what the button does. Mostly because I don't know.",
@@ -35,7 +35,7 @@
 				{"text": "Blorp forgets its own password. All of them, actually.", "min_year": 1990},
 				{"text": "Blorp's founder quits to become a pond. The board wishes the pond well."},
 				{"text": "Blorp recalls its toaster. It had opinions."}]},
-		{"id": "beige", "name": "Beige Foods", "kind": "Food", "price": 20, "growth": 0.015, "stdev": 0.12, "sway": 0.3, "dividend": 0.04,
+		{"id": "beige", "love": "beige", "name": "Beige Foods", "kind": "Food", "price": 20, "growth": 0.015, "stdev": 0.12, "sway": 0.3, "dividend": 0.04,
 			"jobs": ["fry_cook", "chef", "warehouse_worker", "accountant"],
 			"boss": {"name": "Norman Plain", "pronoun": "his", "title": "The Pinch of Paprika",
 				"says": "I tasted it once. I'm not ready to talk about it.",
@@ -56,7 +56,7 @@
 				{"text": "Beige Foods adds a spice by accident. Three customers needed to sit down."},
 				{"text": "Beige Foods paints a factory yellow. Loyal customers are worried."},
 				{"text": "A study finds Beige Foods soup is mostly bowl."}]},
-		{"id": "drip", "name": "Drip & Sons", "kind": "Energy", "price": 40, "growth": 0.015, "stdev": 0.2, "sway": 0.9, "dividend": 0.05,
+		{"id": "drip", "love": "pipes", "name": "Drip & Sons", "kind": "Energy", "price": 40, "growth": 0.015, "stdev": 0.2, "sway": 0.9, "dividend": 0.05,
 			"jobs": ["electrician", "construction_worker", "delivery_driver", "accountant"],
 			"boss": {"name": "Old Mr. Drip", "pronoun": "his", "title": "The Sons",
 				"says": "My sons have a gift. I'd like them to return it.",
@@ -77,7 +77,7 @@
 				{"text": "Drip & Sons surprised to learn about the sun. It has been there the whole time."},
 				{"text": "Drip & Sons loses a ship. It was last seen being very large."},
 				{"text": "The sons of Drip & Sons would like to be dancers."}]},
-		{"id": "pill", "name": "Dr. Pill", "kind": "Health", "price": 28, "growth": 0.04, "stdev": 0.18, "sway": 0.4, "dividend": 0.02,
+		{"id": "pill", "love": "waiting rooms", "name": "Dr. Pill", "kind": "Health", "price": 28, "growth": 0.04, "stdev": 0.18, "sway": 0.4, "dividend": 0.02,
 			"jobs": ["nurse", "doctor", "warehouse_worker"],
 			"boss": {"name": "Mona Pill", "pronoun": "her", "title": "Not a Doctor",
 				"says": "Trust me, I'm almost a doctor.",
@@ -98,7 +98,7 @@
 				{"text": "Dr. Pill's sleeping pill keeps people awake. They are awake and calling lawyers."},
 				{"text": "Dr. Pill isn't a doctor. The company says the clue was in the full stop."},
 				{"text": "The side effects list of Dr. Pill's new syrup comes in two volumes."}]},
-		{"id": "bagsy", "name": "Bagsy", "kind": "Shops", "price": 18, "growth": 0.075, "stdev": 0.28, "sway": 1.5, "dividend": 0,
+		{"id": "bagsy", "love": "bags", "name": "Bagsy", "kind": "Shops", "price": 18, "growth": 0.075, "stdev": 0.28, "sway": 1.5, "dividend": 0,
 			"jobs": ["retail_associate", "graphic_designer", "warehouse_worker"],
 			"boss": {"name": "Coco Larue", "pronoun": "her", "title": "The Note in the Bag",
 				"says": "I never write notes. I have people for that. None of them did it.",
@@ -119,7 +119,7 @@
 				{"text": "Bagsy closes its last shop with a door. Shoppers now use the window."},
 				{"text": "Bagsy's big sale sells everything but bags. Even the shelves are gone."},
 				{"text": "Bagsy's new bag has no bottom. The company calls it a tunnel."}]},
-		{"id": "putter", "name": "Putter Motors", "kind": "Cars", "price": 50, "growth": 0.045, "stdev": 0.22, "sway": 1.4, "dividend": 0.02,
+		{"id": "putter", "love": "roundabouts", "name": "Putter Motors", "kind": "Cars", "price": 50, "growth": 0.045, "stdev": 0.22, "sway": 1.4, "dividend": 0.02,
 			"jobs": ["electrician", "warehouse_worker", "software_engineer", "accountant"],
 			"boss": {"name": "Hank Putter", "pronoun": "his", "title": "The Car That Goes Home",
 				"says": "The car drives fine. It just has a favourite address.",
@@ -144,7 +144,7 @@
 				{"text": "Putter Motors recalls every left wheel. Drivers report going in circles."},
 				{"text": "Putter Motors' new horn sounds sorry. Traffic has never been so polite or so slow."},
 				{"text": "Putter Motors forgets brakes are standard. A memo has gone out, quickly."}]},
-		{"id": "gnome", "name": "Gnome & Co", "kind": "Shops", "region": "western_europe", "price": 24, "growth": 0.04, "stdev": 0.2, "sway": 0.8, "dividend": 0.03,
+		{"id": "gnome", "love": "gnomes", "name": "Gnome & Co", "kind": "Shops", "region": "western_europe", "price": 24, "growth": 0.04, "stdev": 0.2, "sway": 0.8, "dividend": 0.03,
 			"jobs": ["retail_associate", "warehouse_worker", "graphic_designer"],
 			"boss": {"name": "Greta Lund", "pronoun": "her", "title": "The Missing Gnome",
 				"says": "We don't say stolen. We say travelling.",
@@ -163,7 +163,7 @@
 			"bad": [
 				{"text": "Gnome & Co's gnomes were seen facing the wrong way. Nobody turned them."},
 				{"text": "Gnome & Co loses a truck of fishing rods. The gnomes just stand there."}]},
-		{"id": "pelmeni", "name": "Pelmeni Bros", "kind": "Food", "region": "eastern_europe", "price": 9, "growth": 0.035, "stdev": 0.17, "sway": 0.4, "dividend": 0.03,
+		{"id": "pelmeni", "love": "dumplings", "name": "Pelmeni Bros", "kind": "Food", "region": "eastern_europe", "price": 9, "growth": 0.035, "stdev": 0.17, "sway": 0.4, "dividend": 0.03,
 			"jobs": ["fry_cook", "chef", "delivery_driver"],
 			"boss": {"name": "Fedya and Kolya", "pronoun": "their", "title": "The Silence",
 				"says": "'Tell Kolya I'm fine.' 'Tell Fedya I'm finer.'",
@@ -182,7 +182,7 @@
 			"bad": [
 				{"text": "Pelmeni Bros stop speaking to each other. Orders are now passed on by a cousin."},
 				{"text": "Pelmeni Bros run out of sour cream. The nation is told to stay indoors."}]},
-		{"id": "moose", "name": "Moose Coffee", "kind": "Food", "region": "north_america", "price": 26, "growth": 0.045, "stdev": 0.2, "sway": 0.9, "dividend": 0.02,
+		{"id": "moose", "love": "antlers in my coffee", "name": "Moose Coffee", "kind": "Food", "region": "north_america", "price": 26, "growth": 0.045, "stdev": 0.2, "sway": 0.9, "dividend": 0.02,
 			"jobs": ["fry_cook", "retail_associate", "delivery_driver"],
 			"boss": {"name": "Walt Birch", "pronoun": "his", "title": "The Fifth Size",
 				"says": "Small, medium, large, moose. We don't discuss the fifth.",
@@ -201,7 +201,7 @@
 			"bad": [
 				{"text": "Moose Coffee misspells its own name on every cup. Mooch Coffee apologises."},
 				{"text": "A real moose walks into a Moose Coffee. It asks for its share."}]},
-		{"id": "cactus", "name": "Cactus Mobile", "kind": "Tech", "region": "latin_america", "price": 14, "growth": 0.055, "stdev": 0.24, "sway": 1.2, "dividend": 0.01,
+		{"id": "cactus", "love": "phones that sting", "name": "Cactus Mobile", "kind": "Tech", "region": "latin_america", "price": 14, "growth": 0.055, "stdev": 0.24, "sway": 1.2, "dividend": 0.01,
 			"jobs": ["software_engineer", "electrician", "retail_associate"],
 			"boss": {"name": "Lucía Prado", "pronoun": "her", "title": "The Wrong Number",
 				"says": "He asks for Ernesto every day. I don't have the heart any more.",
@@ -220,7 +220,7 @@
 			"bad": [
 				{"text": "Cactus Mobile's new phone is uncomfortable to hold. Engineers blame the spikes.", "min_year": 1995},
 				{"text": "Cactus Mobile's help line answers after three seasons."}]},
-		{"id": "carpet", "name": "Carpet Air", "kind": "Travel", "region": "middle_east", "price": 22, "growth": 0.045, "stdev": 0.24, "sway": 1.4, "dividend": 0.02,
+		{"id": "carpet", "love": "flying low", "name": "Carpet Air", "kind": "Travel", "region": "middle_east", "price": 22, "growth": 0.045, "stdev": 0.24, "sway": 1.4, "dividend": 0.02,
 			"jobs": ["delivery_driver", "accountant", "management_consultant"],
 			"boss": {"name": "Samir Nader", "pronoun": "his", "title": "The Last Suitcase",
 				"says": "It isn't lost. We know exactly where it is. It's going round.",
@@ -239,7 +239,7 @@
 			"bad": [
 				{"text": "Carpet Air grounds its fleet after someone vacuums it."},
 				{"text": "Carpet Air passengers arrive with their luggage somewhere under them."}]},
-		{"id": "baobab", "name": "Baobab Power", "kind": "Energy", "region": "africa", "price": 12, "growth": 0.045, "stdev": 0.2, "sway": 0.8, "dividend": 0.02,
+		{"id": "baobab", "love": "shade", "name": "Baobab Power", "kind": "Energy", "region": "africa", "price": 12, "growth": 0.045, "stdev": 0.2, "sway": 0.8, "dividend": 0.02,
 			"jobs": ["electrician", "construction_worker", "accountant"],
 			"boss": {"name": "Amina Okoro", "pronoun": "her", "title": "The Light in the Tower",
 				"says": "It has no wire, no bulb and no bill. I only worry about two of those.",
@@ -258,7 +258,7 @@
 			"bad": [
 				{"text": "Baobab Power's biggest plant turns out to be an actual plant."},
 				{"text": "An elephant leans on Baobab Power. The outage lasts until it's done."}]},
-		{"id": "chai", "name": "Chai Now", "kind": "Food", "region": "south_asia", "price": 8, "growth": 0.05, "stdev": 0.19, "sway": 0.6, "dividend": 0.02,
+		{"id": "chai", "love": "tea at any hour", "name": "Chai Now", "kind": "Food", "region": "south_asia", "price": 8, "growth": 0.05, "stdev": 0.19, "sway": 0.6, "dividend": 0.02,
 			"jobs": ["chef", "fry_cook", "delivery_driver"],
 			"boss": {"name": "Ravi Menon", "pronoun": "his", "title": "The Ninth Minute",
 				"says": "Eight minutes is tea. Ten minutes is tea. I won't discuss nine.",
@@ -277,7 +277,7 @@
 			"bad": [
 				{"text": "Chai Now tries selling coffee. The apology was printed on the front page."},
 				{"text": "Chai Now's cups are now smaller. So is the queue."}]},
-		{"id": "noodle", "name": "Noodle Cloud", "kind": "Tech", "region": "east_asia", "price": 20, "growth": 0.055, "stdev": 0.25, "sway": 1.3, "dividend": 0.01,
+		{"id": "noodle", "love": "noodles", "name": "Noodle Cloud", "kind": "Tech", "region": "east_asia", "price": 20, "growth": 0.055, "stdev": 0.25, "sway": 1.3, "dividend": 0.01,
 			"jobs": ["software_engineer", "graphic_designer", "chef"],
 			"boss": {"name": "Hana Mori", "pronoun": "her", "title": "The Other End",
 				"says": "Every noodle has two ends. We've only ever found one.",
@@ -296,7 +296,7 @@
 			"bad": [
 				{"text": "Noodle Cloud gets tangled. Engineers were sent in with forks."},
 				{"text": "Noodle Cloud spills. Several databases now smell of ginger.", "min_year": 1990}]},
-		{"id": "sheep", "name": "Sheep & Sheep", "kind": "Shops", "region": "oceania", "price": 16, "growth": 0.035, "stdev": 0.18, "sway": 0.6, "dividend": 0.03,
+		{"id": "sheep", "love": "sheep, and other sheep", "name": "Sheep & Sheep", "kind": "Shops", "region": "oceania", "price": 16, "growth": 0.035, "stdev": 0.18, "sway": 0.6, "dividend": 0.03,
 			"jobs": ["retail_associate", "graphic_designer", "warehouse_worker"],
 			"boss": {"name": "Bruce Tully", "pronoun": "his", "title": "Sheep Number 41",
 				"says": "I counted forty. Then one of them counted me.",
@@ -404,5 +404,19 @@
 		{"id": "honk", "name": "HonkCoin", "kind": "New · nobody knows why", "unit": "coin", "from_year": 2014, "price": 1, "growth": 0, "stdev": 0, "sway": 0, "dividend": 0, "limit": 300, "leaflet": {"title": "Honk if you like money!", "claims": [{"says": "Run by Gerald, a name you can trust!", "note": "Gerald who?"}, {"says": "Gerald owns only 81%!", "note": "So he can sell it all at once."}]}, "jump": "Gerald has bought a plane.", "keep": "Gerald can leave whenever he likes", "half": "Gerald says geese always fly low before they fly high.", "bust": "Gerald flew south with everyone's money. He left one feather."},
 		{"id": "soup", "name": "SoupCoin", "kind": "New · every coin is backed by soup", "unit": "coin", "from_year": 2014, "price": 2, "growth": 0, "stdev": 0, "sway": 0, "dividend": 0, "limit": 300, "leaflet": {"title": "The future is soup!", "claims": [{"says": "Every coin is backed by real soup!", "note": "I asked which soup. They hung up."}, {"says": "The chef keeps 74% safe for you!", "note": "Safe from whom?"}]}, "jump": "The chef has ordered a gold ladle.", "keep": "The chef has packed a suitcase", "half": "The chef says it's only cooling down.", "bust": "The chef left through the kitchen with all the money. The soup was water."},
 		{"id": "trust", "name": "TrustMe Coin", "kind": "New · it's in the name", "unit": "coin", "from_year": 2014, "price": 3, "growth": 0, "stdev": 0, "sway": 0, "dividend": 0, "limit": 300, "leaflet": {"title": "Trust me!", "claims": [{"says": "Our founder is on this very photo!", "note": "There's no photo."}, {"says": "Only 9 out of 10 coins are his!", "note": "Who counted? He did."}]}, "jump": "The founder has grown a second moustache.", "keep": "All I have is his word", "half": "The founder says to trust him.", "bust": "The founder is gone, and so is the money. His moustache was found at the airport."}
+	],
+	"crazes": [
+		{"id": "paint", "name": "Beige paint", "kind": "Everyone wants some", "unit": "tin", "price": 4, "growth": 0, "stdev": 0, "sway": 0, "dividend": 0, "limit": 200, "start": "Everyone is buying beige paint. Not to paint with. Just to have.", "bought": "I bought %s of beige paint. The shop asked how big my house was.", "use": "Buy one and paint the hallway", "used": "I painted the hallway with a year's most wanted paint. It's beige. I like it.", "passed": "I bought no paint. At parties I now have nothing to say.", "news": ["A tin was sold at an auction. It was empty.", "The mayor's house is all beige now. So is the mayor."], "hit": "Beige paint hit %s. A man on TV cried with joy.", "burst": "Everyone remembered that it's paint. I have %s and one hallway.", "keep": "Crazes always burst. Nobody knows when", "half": "It turns out that it's paint.", "facts": [{"name": "Pays me each year", "text": "Nothing, it's paint", "trend": 0}, {"name": "How crazes end", "text": "Suddenly, and almost to nothing", "trend": -1}]},
+		{"id": "gravel", "name": "Pet gravel", "kind": "Everyone wants some", "unit": "bag", "price": 4, "growth": 0, "stdev": 0, "sway": 0, "dividend": 0, "limit": 200, "start": "Everyone is buying pet gravel. Like a pet rock, but a whole family.", "bought": "I bought %s of pet gravel. I've started naming them. It'll take a while.", "use": "Buy one and put it in the garden", "used": "I set my gravel free in the garden. It seems happy. It hasn't moved.", "passed": "I bought no gravel. My driveway has never felt so valuable.", "news": ["A vet now takes gravel. It's always the same advice: rest.", "One family's gravel won a dog show."], "hit": "Pet gravel hit %s. Someone's driveway was stolen.", "burst": "Everyone looked down and saw free gravel. I have %s and no driveway.", "keep": "Crazes always burst. Nobody knows when", "half": "It turns out that gravel is outside, for free.", "facts": [{"name": "Pays me each year", "text": "Nothing, but it's loyal", "trend": 0}, {"name": "How crazes end", "text": "Suddenly, and almost to nothing", "trend": -1}]}
+	],
+	"newcomers": [
+		{"id": "wobble", "name": "Wobble", "kind": "Furniture", "price": 20, "growth": 0.055, "stdev": 0.26, "sway": 1.2, "dividend": 0.01, "start": "They make furniture out of jelly. Everyone clapped. Nobody sat.", "bought": "I bought %s of Wobble on its first day. I bought them standing up.", "passed": "I waited with Wobble. Somebody has to see how the sofa ends.", "print_good": "The small print says the chairs have been sat on for a year. They're still chairs.", "print_bad": "The small print says: keep away from sun, warmth and people who sit.", "hit": "The chairs are a hit. One critic called them “moist, in a good way”.", "flop": "Summer came. The chairs left.", "half": "Wobble's new bookcase is now a puddle with books."},
+		{"id": "cloudy", "name": "Cloudy & Co", "kind": "Shade", "price": 16, "growth": 0.05, "stdev": 0.28, "sway": 0.8, "dividend": 0, "start": "They rent out clouds, for shade. The first one floated off during the speech.", "bought": "I bought %s of Cloudy & Co on its first day. The boss threw them to me. From above.", "passed": "I waited with Cloudy & Co. I looked up now and then.", "print_good": "The small print says three deserts have already ordered. They pay by the hour.", "print_bad": "The small print says the clouds are kept on a string. It doesn't say how long.", "hit": "It was the hottest summer ever. People queued for a small grey one.", "flop": "It rained all year. Everyone had their own clouds, for free.", "half": "Cloudy & Co lost its biggest cloud. It was last seen over the sea."},
+		{"id": "half", "name": "Half a Pair", "kind": "Socks", "price": 12, "growth": 0.045, "stdev": 0.22, "sway": 0.6, "dividend": 0.02, "start": "They sell one sock at a time. The boss held up a sock. It was a long evening.", "bought": "I bought %s of Half a Pair on its first day. They came without the other half.", "passed": "I waited with Half a Pair. My own socks are waiting too, for each other.", "print_good": "The small print says every washing machine in town eats one sock a month. They checked.", "print_bad": "The small print says they've only made left ones.", "hit": "Everyone who ever lost a sock came back for one. That was everyone.", "flop": "People bought one sock and never came back for the other. That was the whole plan.", "half": "Half a Pair found a warehouse of missing socks. They were all somebody else's."}
+	],
+	"secrets": [
+		{"says": "%s gets sold next week. I saw the papers.", "away": "They were sold, just like %s said. I acted surprised for a week."},
+		{"says": "%s has signed something huge. I held the pen.", "away": "It was as huge as %s said. I practised looking amazed in a mirror."},
+		{"says": "%s made twice as much as they'll admit. I do the sums.", "away": "%s's sums were right. I told everyone I had a feeling."}
 	]
 }

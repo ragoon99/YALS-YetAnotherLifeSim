@@ -235,3 +235,139 @@ func test_a_saved_life_from_version_16_keeps_its_worth() -> void:
 	LifeSession.new(state, EventEngine.new(), people, Interactions.new(), Careers.new(), assets)
 	assert_eq(Estate.net_worth(state, assets), worth)
 	assert_gt(state.finances.stocks.shares("moon"), 0)
+
+
+func _launch(id: String, details: Dictionary) -> void:
+	market.launch(assets.companies, id, details)
+
+
+func _start_card(kind: String) -> Dictionary:
+	for i in 200:
+		var pending := WildCards.start(state, assets)
+		if pending.get("id", "") == kind:
+			return pending
+		if not pending.is_empty():
+			market.drop(pending["company"])
+		state.year += 1
+	return {}
+
+
+func test_a_craze_climbs_then_loses_nine_tenths_and_is_forgotten() -> void:
+	for run in 30:
+		_launch("paint", {"born": state.year, "burst": 0, "told": 1})
+		var born := state.year
+		var before := 0.0
+		while not WildMarket.is_over(market, "paint"):
+			before = float(market._companies["paint"]["price"])
+			_year()
+			if not WildMarket.is_over(market, "paint"):
+				assert_gt(float(market._companies["paint"]["price"]), before)
+		assert_between(state.year - born, 1, WildMarket.CRAZE_YEARS)
+		assert_almost_eq(float(market._companies["paint"]["price"]), maxf(0.5, before * 0.1), 0.01)
+		assert_false(Stocks.is_for_sale(state, assets, "paint"))
+		for i in WildMarket.FORGET_YEARS:
+			_year()
+		assert_false(market.is_trading("paint"))
+
+
+func test_joining_a_craze_painting_with_it_or_not() -> void:
+	var pending := _start_card(WildCards.CRAZE)
+	var id := String(pending["company"])
+	assert_eq(market.price(id), 12)
+	assert_eq(market.percent(id), 200)
+	var view := WildCards.view(state, assets, pending)
+	assert_eq(view["choices"][0]["hint"]["text"], "$12 each, $242 from the bank")
+	WildCards.resolve(state, assets, pending, 0)
+	assert_eq(market.shares(id), 20)
+	assert_eq(state.player.money, 100000 - 242)
+	WildCards.resolve(state, assets, pending, 1)
+	assert_eq(state.player.money, 100000 - 242 - 13)
+	assert_eq(market.shares(id), 20, "that one is on the wall")
+	WildCards.resolve(state, assets, pending, 2)
+	assert_eq(state.player.money, 100000 - 242 - 13)
+
+
+func test_the_burst_gets_a_card_only_when_i_have_some() -> void:
+	_launch("paint", {"born": state.year - 3, "burst": state.year, "told": 1})
+	market._companies["paint"]["past"] = [31.0, 3.0]
+	market._companies["paint"]["price"] = 3.0
+	assert_eq(WildCards.result(state, assets), {})
+	market.add_shares("paint", 20, 240)
+	var told := CompanyEvents.pick(state, assets)
+	assert_eq(told["text"],
+			"Everyone remembered that it's paint. I have 20 tins and one hallway.")
+	assert_eq(told["card"]["chips"][0]["text"], "My 20 tins −$560")
+	assert_eq(told["card"]["trend"], ["▼ 90%", -1])
+
+
+func test_the_first_day_sells_ten_and_the_small_print_tells() -> void:
+	var pending := _start_card(WildCards.FIRST)
+	var id := String(pending["company"])
+	assert_eq(Stocks.max_buy(state, assets, id), 10)
+	state.player.attributes["logic"] = 100
+	market.wild_of(id)["good"] = 1
+	var asked := {}
+	for i in 20:
+		market.wild_of(id)["asked"] = 0
+		asked = WildCards.resolve(state, assets, pending, 1)
+		if asked["success"]:
+			break
+	assert_true(asked["again"])
+	assert_eq(asked["text"], assets.companies.get_def(id)["print_good"])
+	var choices: Array = WildCards.view(state, assets, pending)["choices"]
+	assert_eq(choices.size(), 2, "read already")
+	WildCards.resolve(state, assets, pending, 0)
+	assert_eq(market.shares(id), 10)
+	var before := market.price(id)
+	_year()
+	assert_gt(market.price(id), before)
+	var told := WildCards.result(state, assets)
+	assert_eq(told["text"], assets.companies.get_def(id)["hit"])
+	assert_eq(told["happiness"], WildCards.HIT_HAPPINESS)
+	_year()
+	assert_eq(WildCards.result(state, assets), {}, "told once")
+
+
+func test_a_flop_loses_money_but_stays() -> void:
+	for id: String in ["wobble", "cloudy", "half"]:
+		_launch(id, {"born": state.year, "good": 0, "bought": 10, "asked": 0, "told": 1})
+		market.add_shares(id, 10, 10 * market.price(id))
+	_year()
+	for id: String in ["wobble", "cloudy", "half"]:
+		assert_lt(market.percent(id), 0)
+	for i in 40:
+		_year()
+	for id: String in ["wobble", "cloudy", "half"]:
+		assert_true(market.is_trading(id))
+		assert_true(Stocks.is_for_sale(state, assets, id))
+
+
+func test_three_first_days_at_most_and_gaps_between() -> void:
+	var years: Array[int] = []
+	for i in 300:
+		var pending := WildCards.start(state, assets)
+		if pending.get("id", "") == WildCards.FIRST:
+			years.append(state.year)
+		elif not pending.is_empty():
+			market.drop(pending["company"])
+		state.year += 1
+	assert_eq(years.size(), 3)
+	assert_gte(years[1] - years[0], WildCards.FIRST_GAP)
+
+
+func test_the_market_lists_crazes_and_newcomers() -> void:
+	_launch("paint", {"born": state.year - 1, "burst": 0, "told": 1})
+	_launch("wobble", {"born": state.year, "good": 0, "bought": 0, "asked": 0, "told": 1})
+	var sections: Array = Stocks.market_view(state, assets)["sections"]
+	var titles := sections.map(func(s: Dictionary) -> String: return s["title"])
+	assert_has(titles, "This year's craze")
+	var world: Array = sections[0]["rows"]
+	assert_eq(world[-1]["id"], "wobble")
+	assert_true(world[-1]["new"])
+	var view := Stocks.company_view(state, assets, "paint")
+	assert_eq(view["story"], "A tin was sold at an auction. It was empty.")
+	market.wild_of("paint")["burst"] = state.year
+	view = Stocks.company_view(state, assets, "paint")
+	assert_eq(view["sub"], "An old craze")
+	assert_eq(view["kind"], "Nobody wants any now")
+	assert_false(view["can_buy"])

@@ -384,3 +384,20 @@ func test_a_risky_coin_shows_its_leaflet_and_sells_coins() -> void:
 	_life.modal_outside_pressed.emit()
 	_open("honk")
 	assert_string_contains(_texts(_life), "300 coins, bought at")
+
+
+func test_getting_caught_leads_straight_to_court() -> void:
+	_state.pending_events.clear()
+	_state.legal.case = {"crime": Crimes.INSIDER}
+	GameManager.session.notices.clear()
+	GameManager.session.call("_tell", {"text": "They asked why I bought 40 shares.", "happiness": -8,
+			"card": {"icon": "search", "kicker": "The market police", "relation": "",
+			"chips": [{"kind": "negative", "text": "Charged with insider trading"}],
+			"button": "Go to court", "court": true}})
+	_main.call("_start_year")
+	_main.call("_show_card")
+	var card := _one("EventCard") as EventCard
+	assert_string_contains(_texts(card), "The market police")
+	_main.call("_on_notice_acknowledged")
+	assert_string_contains(_texts(card), "charged with insider trading")
+	assert_gt(card.choices().size(), 1, "how to plead")

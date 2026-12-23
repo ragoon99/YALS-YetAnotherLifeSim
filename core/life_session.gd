@@ -443,8 +443,12 @@ func _tell(news: Dictionary) -> String:
 	var card: Dictionary = news["card"]
 	if not card.has("milestone"):
 		state.log_entry(card.get("logged", news["text"]))
-	notices.append({"text": news["text"], "target": 0, "before": before, "after": snapshot(null),
-			"card": card})
+	var notice := {"text": news["text"], "target": 0, "before": before, "after": snapshot(null),
+			"card": card}
+	if card.has("court"):
+		notices.push_front(notice)  # it leads to the open case, which comes before the rest
+	else:
+		notices.append(notice)
 	return news["text"]
 
 

@@ -124,5 +124,9 @@
 	"murder": {
 		"charge": "murder",
 		"sentence": [15, 35]
+	},
+	"insider": {
+		"charge": "insider trading",
+		"sentence": [0, 3]
 	}
 }

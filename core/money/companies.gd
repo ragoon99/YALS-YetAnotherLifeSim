@@ -14,18 +14,31 @@ extends RefCounted
 ## owners vote on), "for", "against" (the answers), "good", "bad" (the endings)}. The ones of
 ## later bosses (next_stories) name them as {boss} and {company}.
 ##
+## "love" is what I claim to love when the market police ask why I bought it. Secret (see InsiderTips):
+## {"says" (%s: the company), "away" (%s: who told me)}.
+##
 ## Coin (crypto): like a company without a boss, stories or jobs, plus "unit" (what one is
-## called, see Stocks.shares_text) and "from_year". One that lasts has "facts": [{"name", "text", "trend"}] and
-## maybe "pull" (how much its price is drawn back to where it started; growth and stdev are then
+## called, see Stocks.shares_text) and "from_year". One that lasts has "facts":
+## [{"name", "text", "trend"}] and maybe "pull" (how much its price is drawn back to where it started; growth and stdev are then
 ## those of its logarithm). A risky one (see WildMarket) has "leaflet": {"title", "claims":
 ## [{"says", "note" (mine)}]}, "jump" (when it takes off), "keep" (what keeping it risks) and
 ## "limit" (how many one person can hold).
+##
+## Craze (see WildCards): like a coin that lasts, plus its texts: "start", "bought" (%s: how
+## many), "use" (what else to do with one) and "used", "passed", "news" (a line for each later
+## year), "hit" (%s: the price) and "burst" (%s: how many).
+## Newcomer: a company whose first day comes in my life, without a boss, stories or jobs: "start", "bought" (%s), "passed", "print_good", "print_bad" (the small
+## print), "hit" and "flop" (its first year).
 
 const FUND := "index_fund"
 const FALLBACK_REGION := "western_europe"
 ## One for each company on the market at once (seven, and mine from places I lived in), or more.
 const NEXT_STORIES := 8
-const UNITS: Array[String] = ["share", "coin"]
+const UNITS: Array[String] = ["share", "coin", "tin", "bag"]
+const CRAZE_KEYS: Array[String] = ["start", "bought", "use", "used", "passed", "hit", "burst",
+		"keep", "half"]
+const NEWCOMER_KEYS: Array[String] = ["start", "bought", "passed", "print_good", "print_bad",
+		"hit", "flop", "half"]
 const STORY_KEYS: Array[String] = ["title", "says", "ask", "for", "against", "good", "bad"]
 
 var fund: Dictionary = {}
@@ -36,6 +49,9 @@ var next_stories: Array[Dictionary] = []
 ## "wrong" (how it turned out)}.
 var tips: Array[Dictionary] = []
 var coins: Array[Dictionary] = []
+var crazes: Array[Dictionary] = []
+var secrets: Array[Dictionary] = []
+var newcomers: Array[Dictionary] = []
 
 
 func load_file(path: String) -> void:
@@ -49,6 +65,9 @@ func set_data(data: Dictionary) -> void:
 	next_stories.assign(data.get("next_stories", []))
 	tips.assign(data.get("tips", []))
 	coins.assign(data.get("coins", []))
+	crazes.assign(data.get("crazes", []))
+	secrets.assign(data.get("secrets", []))
+	newcomers.assign(data.get("newcomers", []))
 
 
 func is_ready() -> bool:
@@ -59,7 +78,7 @@ func is_ready() -> bool:
 func get_def(id: String) -> Dictionary:
 	if id == FUND:
 		return fund
-	for def: Dictionary in list + coins:
+	for def: Dictionary in list + coins + crazes + newcomers:
 		if def["id"] == id:
 			return def
 	return {}
@@ -73,7 +92,15 @@ func is_coin(id: String) -> bool:
 	return coins.any(func(def: Dictionary) -> bool: return def["id"] == id)
 
 
-## What one of it is called: "share", "coin".
+func is_craze(id: String) -> bool:
+	return crazes.any(func(def: Dictionary) -> bool: return def["id"] == id)
+
+
+func is_newcomer(id: String) -> bool:
+	return newcomers.any(func(def: Dictionary) -> bool: return def["id"] == id)
+
+
+## What one of it is called: "share", "coin", "tin".
 func unit_of(id: String) -> String:
 	return String(get_def(id).get("unit", UNITS[0]))
 
@@ -126,6 +153,10 @@ static func validate(data: Dictionary) -> Array[String]:
 	everything.append(data.get("fund", {}))
 	var data_coins: Array = data.get("coins", [])
 	everything.append_array(data_coins)
+	var data_crazes: Array = data.get("crazes", [])
+	everything.append_array(data_crazes)
+	var data_newcomers: Array = data.get("newcomers", [])
+	everything.append_array(data_newcomers)
 	for def: Dictionary in everything:
 		var id := String(def.get("id", "?"))
 		if seen.has(id):
@@ -142,6 +173,15 @@ static func validate(data: Dictionary) -> Array[String]:
 		if def in data_coins:
 			errors.append_array(_validate_coin(id, def))
 			continue
+		if def in data_crazes or def in data_newcomers:
+			for key in CRAZE_KEYS if def in data_crazes else NEWCOMER_KEYS:
+				if String(def.get(key, "")).is_empty():
+					errors.append("%s: missing %s" % [id, key])
+			if def in data_crazes and (def.get("unit", "") not in UNITS
+					or (def.get("facts", []) as Array).is_empty()
+					or (def.get("news", []) as Array).is_empty()):
+				errors.append("%s: needs a unit, facts and news" % id)
+			continue
 		with_company[String(def.get("region", ""))] = true
 		if (def.get("jobs", []) as Array).is_empty():
 			errors.append("%s: needs jobs" % id)
@@ -155,7 +195,7 @@ static func validate(data: Dictionary) -> Array[String]:
 		if String(boss.get("name", "")).is_empty() \
 				or boss.get("pronoun", "") not in ["her", "his", "their"]:
 			errors.append("%s: its boss needs a name and a pronoun" % id)
-		for key: String in ["half", "bust"]:
+		for key: String in ["half", "bust", "love"]:
 			if String(def.get(key, "")).is_empty():
 				errors.append("%s: missing %s" % [id, key])
 		for mood: String in ["good", "bad"]:
@@ -176,6 +216,13 @@ static func validate(data: Dictionary) -> Array[String]:
 		for key: String in ["says", "because", "right", "wrong"]:
 			if String(tip.get(key, "")).is_empty():
 				errors.append("tips: one needs %s" % key)
+	var whispered: Array = data.get("secrets", [])
+	if whispered.is_empty():
+		errors.append("secrets: needs some")
+	for secret: Dictionary in whispered:
+		for key: String in ["says", "away"]:
+			if String(secret.get(key, "")).count("%s") != 1:
+				errors.append("secrets: %s needs one %%s" % key)
 	if not seen.has(FUND):
 		errors.append("fund: its id must be %s" % FUND)
 	for region in region_ids:

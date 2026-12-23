@@ -17,6 +17,8 @@ func before_each() -> void:
 	state.year = 2020
 	session = _session(state)
 	market = state.finances.stocks
+	for key: String in ["craze_year", "first_year"]:  # no new ones in the way
+		market.wild[key] = 3000
 
 
 func _session(of: GameState) -> LifeSession:

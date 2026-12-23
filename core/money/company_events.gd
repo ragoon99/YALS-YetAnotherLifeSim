@@ -27,9 +27,14 @@ const WHAT_IF_HAPPINESS := 2
 static func pick(state: GameState, assets: Assets) -> Dictionary:
 	var stocks := state.finances.stocks
 	StockTips.settle(state)
+	InsiderTips.settle(state)
 	if stocks.card_age == state.player.age or not Stocks.can_trade(state):
 		return {}
-	var found := _taken_off(state, assets)
+	var found := InsiderTips.result(state, assets)
+	if found.is_empty():
+		found = _taken_off(state, assets)
+	if found.is_empty():
+		found = WildCards.result(state, assets)
 	if found.is_empty():
 		found = _vote(stocks, state.player.age)
 	if found.is_empty():
@@ -38,6 +43,10 @@ static func pick(state: GameState, assets: Assets) -> Dictionary:
 		found = CarRecall.pick(state, assets)
 	if found.is_empty():
 		found = _hold_or_sell(stocks)
+	if found.is_empty():
+		found = WildCards.start(state, assets)
+	if found.is_empty():
+		found = InsiderTips.offer(state, assets)
 	if found.is_empty():
 		found = _what_if(state, assets)
 	if found.is_empty():
@@ -59,6 +68,10 @@ static func view(state: GameState, assets: Assets, pending: Dictionary) -> Dicti
 			return CarRecall.view(state, assets, id)
 		StockTips.ID:
 			return StockTips.view(state, assets, id)
+		InsiderTips.ID:
+			return InsiderTips.view(state, assets, id)
+		WildCards.CRAZE, WildCards.FIRST:
+			return WildCards.view(state, assets, pending)
 	var count := stocks.shares(id)
 	var up: bool = pending["id"] == DOUBLED
 	var since := stocks.held_since(id)
@@ -89,6 +102,10 @@ static func is_valid(state: GameState, assets: Assets, pending: Dictionary) -> b
 			return CarRecall.is_valid(state, assets, id)
 		StockTips.ID:
 			return StockTips.is_valid(state, assets, id)
+		InsiderTips.ID:
+			return InsiderTips.is_valid(state, id)
+		WildCards.CRAZE, WildCards.FIRST:
+			return WildCards.is_valid(state, assets, id)
 	var level := state.finances.stocks.level(id)
 	return level > 0 if pending["id"] == DOUBLED else level < 0
 
@@ -106,6 +123,10 @@ static func resolve(state: GameState, assets: Assets, pending: Dictionary,
 			return CarRecall.resolve(state, assets, id, choice_index)
 		StockTips.ID:
 			return StockTips.resolve(state, assets, id, choice_index)
+		InsiderTips.ID:
+			return InsiderTips.resolve(state, assets, id, choice_index)
+		WildCards.CRAZE, WildCards.FIRST:
+			return WildCards.resolve(state, assets, pending, choice_index)
 	var up: bool = pending["id"] == DOUBLED
 	var choice := _choices(state, assets, id, up)[choice_index]
 	var count := int(choice["count"])
@@ -342,20 +363,17 @@ static func _doubled_text(state: GameState, assets: Assets, id: String, count: i
 	var what := ""
 	if WildMarket.has_jumped(stocks, id):
 		var worth := TextFormat.money(stocks.worth(id))
-		what = TextFormat.line("My only coin is worth %s.") % worth if count == 1 \
-				else TextFormat.line("My %s are worth %s.") % [Stocks.shares_text(count, unit), worth]
+		what = (TextFormat.line("%s is worth %s.") if count == 1
+				else TextFormat.line("%s are worth %s.")) % [mine(count, unit), worth]
 		return _joined(what,
 				TextFormat.line(String(assets.companies.get_def(id)["jump"])))
 	if stocks.level(id) > 1:
 		var times := stocks.worth(id) / stocks.cost(id)
-		what = (TextFormat.line("My only share is worth %d times what I paid.") if unit == "share"
-				else TextFormat.line("My only coin is worth %d times what I paid.")) % times if count == 1 \
-				else TextFormat.line("My %s are worth %d times what I paid.") \
-				% [Stocks.shares_text(count, unit), times]
+		what = (TextFormat.line("%s is worth %d times what I paid.") if count == 1
+				else TextFormat.line("%s are worth %d times what I paid.")) % [mine(count, unit), times]
 	else:
-		what = (TextFormat.line("My only share has doubled.") if unit == "share"
-				else TextFormat.line("My only coin has doubled.")) if count == 1 \
-				else TextFormat.line("My %s have doubled.") % Stocks.shares_text(count, unit)
+		what = (TextFormat.line("%s has doubled.") if count == 1
+				else TextFormat.line("%s have doubled.")) % mine(count, unit)
 	var jokes: Array[String] = [
 		TextFormat.line("I've started walking differently."),
 		TextFormat.line("I'm telling people it was a plan."),
@@ -373,7 +391,14 @@ static func _halved_text(assets: Assets, stocks: StockMarket, id: String) -> Str
 # "My 12 shares", "My only share"
 static func mine(count: int, unit := "share") -> String:
 	if count == 1:
-		return TextFormat.line("My only share") if unit == "share" else TextFormat.line("My only coin")
+		match unit:
+			"coin":
+				return TextFormat.line("My only coin")
+			"tin":
+				return TextFormat.line("My only tin")
+			"bag":
+				return TextFormat.line("My only bag")
+		return TextFormat.line("My only share")
 	return TextFormat.line("My %s") % Stocks.shares_text(count, unit)
 
 

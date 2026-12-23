@@ -7,6 +7,7 @@ extends VBoxContainer
 signal picked(pick: String)
 
 const ICON := 64
+const NEWS_ICON := 22
 const CHART_HEIGHT := 104
 const FACT_HEIGHT := 36
 const KEY := 48
@@ -47,6 +48,8 @@ func _init(state: GameState, id: String, side := "buy", done := "") -> void:
 	top.add_child(_back())
 	top.add_child(_title(view))
 	add_child(top)
+	if not String(view.get("story", "")).is_empty():
+		add_child(_story(view["story"]))
 	var past: Array[int] = view["past"]
 	var ages: Array[int] = view["ages"]
 	var marks: Array[String] = []
@@ -68,8 +71,7 @@ func _init(state: GameState, id: String, side := "buy", done := "") -> void:
 				&"Caption", true))
 		return
 	if not bool(view["can_buy"]):
-		add_child(UiKit.label(TextFormat.line(
-				"Not sold where I live now. I can still sell mine."), &"Caption", true))
+		add_child(UiKit.label(view["not_sold"], &"Caption", true))
 	_side = side if side == "sell" and view["can_sell"] else "buy" if view["can_buy"] else "sell"
 	if view["can_buy"] or view["can_sell"]:
 		_add_trade(view["can_buy"] and view["can_sell"], done)
@@ -141,9 +143,7 @@ func _update() -> void:
 		_cost.text = "−" + TextFormat.money(quote["taken"])
 		_go.text = TextFormat.line("Sell and get %s") % TextFormat.money(quote["get"])
 	elif _count == 0:
-		_note.text = TextFormat.line("They won't sell me more") \
-				if Stocks.room_for(_state, _state.assets, _id) == 0 \
-				else TextFormat.line("Not enough in the bank")
+		_note.text = Stocks.cant_buy_note(_state, _state.assets, _id)
 		_go.text = TextFormat.line("Can't buy any")
 	else:
 		_note.text = TextFormat.line("%d × %s, and a %s fee") % [_count, TextFormat.money(price),
@@ -211,6 +211,16 @@ func _add_boss(boss: Dictionary) -> void:
 	line.add_child(runs)
 	button.pressed.connect(picked.emit.bind("boss:" + _id))
 	add_child(button)
+
+
+static func _story(text: String) -> HBoxContainer:
+	var row := UiKit.hbox(10)
+	row.name = "CrazeNews"
+	row.add_child(Icons.art_slot("news", NEWS_ICON, NEWS_ICON))
+	var words := UiKit.label(text, &"CardText", true)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(words)
+	return row
 
 
 func _add_facts(view: Dictionary) -> void:

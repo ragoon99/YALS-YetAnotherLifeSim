@@ -151,12 +151,33 @@ func _check_market(size_name: String, life: LifeScreen, state: GameState) -> voi
 	stocks.launch(state.assets.companies, "trust", {"born": state.year, "jumped": 0, "told": 0})
 	stocks.add_late(state.assets.companies, "nap", 4)
 	stocks.add_shares("nap", 12345, 99999)
+	stocks.launch(state.assets.companies, "gravel", {"born": state.year - 1, "burst": 0, "told": 1})
+	stocks.add_shares("gravel", 200, 800)
+	stocks.launch(state.assets.companies, "cloudy",
+			{"born": state.year, "good": 1, "bought": 0, "asked": 0, "told": 1})
 	for pick: String in ["market", "company:" + String(stocks.news[0]["id"]), "company:beige",
-			"company:nap", "company:trust",
+			"company:nap", "company:trust", "company:gravel", "company:cloudy",
 			"company:" + Companies.FUND, "boss:beige"]:
 		life.shop_picked.emit(pick)
 		await _check(size_name, "Shares, " + pick)
 	life.modal_outside_pressed.emit()
+	for pending: Dictionary in [{"id": WildCards.CRAZE, "target": 0, "company": "gravel"},
+			{"id": WildCards.FIRST, "target": 0, "company": "cloudy"}]:
+		stocks.wild_of(pending["company"])["born"] = state.year
+		var kept := state.pending_events.duplicate()
+		state.pending_events.assign([pending])
+		_main.call("_show_card")
+		await _check(size_name, "Card, " + String(pending["id"]))
+		state.pending_events.assign(kept)
+		_main.call("_show_card")
+	life.show_card("notice", {"bond_change": 0, "event": {
+		"text": "They asked why I bought 40 shares. I said I love antlers in my coffee.",
+		"icon": "search", "kicker": "The market police", "relation": "", "position": 1, "total": 1,
+		"button": "Go to court",
+		"chips": [{"kind": "negative", "text": "Charged with insider trading"},
+			{"kind": "negative", "text": "Profit −$123,456"}] as Array[Dictionary],
+	}})
+	await _check(size_name, "The market police")
 	life.show_tab(3, false)
 	await _check(size_name, "My shares")
 	life.show_tab(0, false)

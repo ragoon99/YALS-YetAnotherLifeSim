@@ -44,6 +44,10 @@ var _rng := LifeRng.new()
 var tip: Dictionary = {}
 var tip_age: int = -100
 var vote_age: int = -100  # my age when I was last asked to vote
+## What somebody told me about a company (see InsiderTips): {} or {"company", "who", "name", "age",
+## "shares" (bought because of it), "price", "story", and a year later "percent" and "change"}.
+var secret: Dictionary = {}
+var secret_age := -100  # when I last heard one
 ## Which wild things may come next (see WildMarket).
 var wild: Dictionary = {}
 var _tales: LifeRng  # luck of the stories, tips and jobs, apart from the prices'
@@ -300,6 +304,16 @@ func launch(data: Companies, id: String, details: Dictionary) -> void:
 	_companies[id]["wild"] = details
 
 
+## Forgets something that has had its time.
+func drop(id: String) -> void:
+	_companies.erase(id)
+
+
+## A year's worth of change at once.
+func move_by(id: String, times: float) -> void:
+	_close(_companies[id], float(_companies[id]["price"]) * times)
+
+
 func can_recall(id: String, age: int, years: int) -> bool:
 	return age - int((_companies[id] as Dictionary).get("recalled", -100)) >= years
 
@@ -437,6 +451,8 @@ func to_dict() -> Dictionary:
 		"tip_age": tip_age,
 		"vote_age": vote_age,
 		"wild": wild.duplicate(),
+		"secret": secret.duplicate(),
+		"secret_age": secret_age,
 		"tales": _tales.to_dict() if _tales != null else {},
 		"companies": _companies.duplicate(true),
 	}
@@ -461,6 +477,10 @@ static func from_dict(d: Dictionary) -> StockMarket:
 		m._tales = LifeRng.from_dict(tales)
 	m.tip_age = int(d.get("tip_age", -100))
 	m.vote_age = int(d.get("vote_age", -100))
+	m.secret_age = int(d.get("secret_age", -100))
+	var saved_secret: Dictionary = d.get("secret", {})
+	for key: String in saved_secret:
+		m.secret[key] = String(saved_secret[key]) if key in ["company", "name"] else int(saved_secret[key])
 	var saved_wild: Dictionary = d.get("wild", {})
 	for key: String in saved_wild:
 		m.wild[key] = String(saved_wild[key]) if key.begins_with("last") else int(saved_wild[key])
@@ -596,10 +616,13 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 				c["back"] = WildMarket.NEVER
 				c.erase("wild")
 				continue
-			_close(c, float(c["price"]) * times)
+			if times == WildMarket.LIKE_OTHERS:
+				_move_price(def, shift, mood, bonus, shock)
+			else:
+				_close(c, float(c["price"]) * times)
 		else:
 			_move_price(def, shift, mood, bonus, shock)
-		if can_fail and id != Companies.FUND and not data.is_coin(id) and _goes_under(def):
+		if can_fail and data.list.has(def) and _goes_under(def):
 			if shares(id) > 0:
 				# What they were worth when I last looked, before the fall.
 				var closes := past(id)
@@ -609,7 +632,8 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 			c["back"] = year + BUST_YEARS
 			if c.has("boss"):
 				c["boss"] = {}
-		elif float(c["price"]) >= SPLIT_PRICE and not data.is_coin(id):
+		elif float(c["price"]) >= SPLIT_PRICE and not data.is_coin(id) \
+				and not data.is_craze(id):
 			if shares(id) > 0:
 				happened.append({"id": id, "event": "split", "shares": shares(id), "lost": 0})
 			c["price"] = snappedf(float(c["price"]) / 2.0, 0.001)
@@ -642,6 +666,9 @@ func _move_price(def: Dictionary, shift: float, mood: float, bonus: float,
 		move += float(TIP_MOVES[tip["solid"]])
 	if (boss(def["id"]).get("told", []) as Array).size() == PARTS:
 		move = _ending(def["id"])
+	if secret.get("company", "") == def["id"] and not secret.has("percent"):
+		move = between(InsiderTips.JUMP) - 1.0
+		crash = 0.0
 	if def.has("pull"):
 		move = exp(move + float(def["pull"]) * log(float(def["price"]) / float(c["price"]))) - 1.0
 	_close(c, float(c["price"]) * (1.0 + maxf(move, MIN_MOVE)) * (1.0 + crash))

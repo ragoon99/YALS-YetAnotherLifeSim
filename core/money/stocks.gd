@@ -30,7 +30,7 @@ static func sync(state: GameState, assets: Assets) -> void:
 		f.stocks.open(data, state.year, region, hash(str(state.rng.to_dict())))
 	f.stocks.move_to(data, region)
 	f.stocks.meet_bosses(data, state.year)
-	if f.stocks.wild.is_empty():
+	if not f.stocks.wild.has("coin_year"):
 		WildMarket.update(f.stocks, data, state.year)
 	for old: String in OLD_FUNDS:
 		var id: String = OLD_FUNDS[old]
@@ -57,6 +57,10 @@ static func year(state: GameState, assets: Assets, people: People = null) -> Arr
 	var happened := stocks.move_year(assets.companies, World.investment_shift(state),
 			Bonuses.number(state.bonuses, "investment_return"), state.year)
 	state.player.money += stocks.paid_total()
+	for id in WildMarket.crazes(stocks, assets.companies, false):
+		if stocks.shares(id) > 0:
+			state.log_entry(TextFormat.line(String(assets.companies.get_def(id)["hit"]))
+					% TextFormat.money(stocks.price(id)))
 	for item in happened:
 		if item["event"] == "bust":
 			gone.append(item)
@@ -77,7 +81,7 @@ static func invest_yearly(state: GameState, assets: Assets) -> void:
 	var count := mini(stocks.auto / stocks.price(Companies.FUND),
 			max_buy(state, assets, Companies.FUND))
 	if count > 0:
-		_buy(state, Companies.FUND, count)
+		buy_now(state, Companies.FUND, count)
 
 
 static func can_trade(state: GameState) -> bool:
@@ -89,7 +93,9 @@ static func can_trade(state: GameState) -> bool:
 static func is_for_sale(state: GameState, assets: Assets, id: String) -> bool:
 	var stocks := state.finances.stocks
 	return id == Companies.FUND or id in stocks.listed(assets.companies) \
-			or (assets.companies.is_coin(id) and stocks.is_trading(id))
+			or (stocks.is_trading(id) and (assets.companies.is_coin(id)
+			or assets.companies.is_newcomer(id)
+			or (assets.companies.is_craze(id) and not WildMarket.is_over(stocks, id))))
 
 
 static func fee(amount: int) -> int:
@@ -116,7 +122,27 @@ static func max_buy(state: GameState, assets: Assets, id: String) -> int:
 ## How many more of it I'm allowed to have.
 static func room_for(state: GameState, assets: Assets, id: String) -> int:
 	var limit := int(assets.companies.get_def(id).get("limit", 0))
+	var wild := state.finances.stocks.wild_of(id)
+	if wild.has("good") and int(wild["born"]) == state.year:
+		limit = WildMarket.FIRST_COUNT
+	if knows_too_much(state, id):
+		return 0
 	return maxi(0, limit - state.finances.stocks.shares(id)) if limit > 0 else 0x7FFFFFFF
+
+
+## I was told a secret about it this year: buying more would be a crime.
+static func knows_too_much(state: GameState, id: String) -> bool:
+	var secret := state.finances.stocks.secret
+	return secret.get("company", "") == id and int(secret["age"]) == state.player.age
+
+
+## Why I can't buy any of it, though it's for sale.
+static func cant_buy_note(state: GameState, assets: Assets, id: String) -> String:
+	if knows_too_much(state, id):
+		return TextFormat.line("I know too much to buy this one this year")
+	if room_for(state, assets, id) == 0:
+		return TextFormat.line("They won't sell me more")
+	return TextFormat.line("Not enough in the bank")
 
 
 ## What selling gives: {"amount", "gain" (before fee and tax), "taken" (fee and tax), "get"}.
@@ -140,7 +166,7 @@ static func trade(state: GameState, assets: Assets, side: String, id: String, co
 		if count > max_buy(state, assets, id):
 			return ""
 		var cost := buy_cost(state, id, count)
-		_buy(state, id, count)
+		buy_now(state, id, count)
 		return TextFormat.line("I bought %s of %s for %s.") % [
 				how_many, name, TextFormat.money(cost)]
 	if side != "sell" or count > stocks.shares(id):
@@ -159,25 +185,33 @@ static func set_auto(state: GameState, amount: int) -> void:
 
 ## "1 share", "12 shares", "12 coins". unit: from Companies.unit_of().
 static func shares_text(count: int, unit := "share") -> String:
-	if unit == "coin":
-		return TextFormat.line("1 coin") if count == 1 else TextFormat.line("%d coins") % count
+	match unit:
+		"coin":
+			return TextFormat.line("1 coin") if count == 1 else TextFormat.line("%d coins") % count
+		"tin":
+			return TextFormat.line("1 tin") if count == 1 else TextFormat.line("%d tins") % count
+		"bag":
+			return TextFormat.line("1 bag") if count == 1 else TextFormat.line("%d bags") % count
 	return TextFormat.line("1 share") if count == 1 else TextFormat.line("%d shares") % count
 
 
 ## One company as a row: {"id", "name", "kind", "price", "change", "percent" (this year's),
 ## "past" (prices, oldest first), "mood": "good" | "flat" | "bad", "shares", "unit",
-## "new": it only just joined, "calm": small moves should look small}.
+## "not_sold": why I can't buy it when it isn't for sale, "new": it only just joined, "calm": small moves
+## should look small}.
 static func row(state: GameState, assets: Assets, id: String) -> Dictionary:
 	var stocks := state.finances.stocks
 	var percent := stocks.percent(id)
 	return {
 		"id": id,
 		"name": assets.companies.name_of(id),
-		"kind": TextFormat.line(String(assets.companies.get_def(id).get("kind", ""))),
+		"kind": TextFormat.line("Nobody wants any now") if WildMarket.is_over(stocks, id)
+				else TextFormat.line(String(assets.companies.get_def(id).get("kind", ""))),
 		"price": stocks.price(id),
 		"change": stocks.change(id),
 		"percent": percent,
 		"past": stocks.past(id),
+		"not_sold": TextFormat.line("Not sold where I live now. I can still sell mine."),
 		"mood": "good" if percent > MOOD_CHANGE else "bad" if percent < -MOOD_CHANGE else "flat",
 		"shares": stocks.shares(id),
 		"unit": assets.companies.unit_of(id),
@@ -204,11 +238,16 @@ static func market_view(state: GameState, assets: Assets) -> Dictionary:
 	var data := assets.companies
 	var stocks := state.finances.stocks
 	var make := func(id: String) -> Dictionary: return row(state, assets, id)
-	var world := data.worldwide().filter(stocks.is_trading).map(make)
+	var ids_of := func(defs: Array[Dictionary]) -> Array:
+		return defs.map(func(def: Dictionary) -> String: return def["id"])
+	var newcomers: Array = ids_of.call(data.newcomers)
+	var world := (data.worldwide() + newcomers).filter(stocks.is_trading).map(make)
 	var near := data.local(stocks.region).filter(stocks.is_trading).map(make)
 	var fund := [row(state, assets, Companies.FUND)]
 	var coins := WildMarket.coins(stocks, data).map(make)
-	var moves: Array = (world + near + fund + coins).filter(
+	var crazes := WildMarket.crazes(stocks, data, false).map(make)
+	var over := WildMarket.crazes(stocks, data, true).map(make)
+	var moves: Array = (world + near + fund + crazes + coins).filter(
 			func(r: Dictionary) -> bool: return not r["new"])
 	moves.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return absi(int(a["percent"])) > absi(int(b["percent"])))
@@ -217,6 +256,12 @@ static func market_view(state: GameState, assets: Assets) -> Dictionary:
 	if not near.is_empty():
 		sections.append({"title": data.region_title(stocks.region), "note": "", "rows": near})
 	sections.append({"title": TextFormat.line("Fund"), "note": "", "rows": fund})
+	if not crazes.is_empty():
+		sections.append({"title": TextFormat.line("This year's craze"),
+				"note": TextFormat.line("Price a tin") if crazes[0]["unit"] == "tin"
+				else TextFormat.line("Price a bag"), "rows": crazes})
+	if not over.is_empty():
+		sections.append({"title": TextFormat.line("Old crazes"), "note": "", "rows": over})
 	if not coins.is_empty():
 		sections.append({"title": TextFormat.line("Crypto"),
 				"note": TextFormat.line("Price a coin"), "rows": coins})
@@ -231,8 +276,8 @@ static func market_view(state: GameState, assets: Assets) -> Dictionary:
 ## One company's sheet: its row, plus {"sub", "ages" (of "past"), "pays",
 ## "pays_trend", "bad" (what a bad economy does; "" for the fund), "bad_trend", "owned",
 ## "can_buy", "can_sell", "auto" (-1 when it can't be set), "trading": false once bankrupt}.
-## Crypto has "facts" ([{"name", "text", "trend"}]) or a "leaflet" (see WildMarket) instead of
-## "pays" and "bad".
+## Crazes and crypto have "facts" ([{"name", "text", "trend"}]) or a "leaflet" (see WildMarket)
+## instead of "pays" and "bad"; a craze also "story", its news.
 static func company_view(state: GameState, assets: Assets, id: String) -> Dictionary:
 	var stocks := state.finances.stocks
 	var data := assets.companies
@@ -257,6 +302,15 @@ static func company_view(state: GameState, assets: Assets, id: String) -> Dictio
 	out["can_buy"] = is_for_sale(state, assets, id)
 	out["can_sell"] = count > 0
 	out["auto"] = stocks.auto if is_fund else -1
+	if data.is_craze(id):
+		out["not_sold"] = TextFormat.line("The shops have stopped selling it. I can still sell mine.")
+		out["sub"] = TextFormat.line("An old craze") if WildMarket.is_over(stocks, id) \
+				else TextFormat.line("This year's craze")
+		out["story"] = WildMarket.craze_news(stocks, data, id, state.year)
+		var truths: Array[Dictionary] = []
+		truths.assign(def["facts"])
+		out["facts"] = truths
+		return out
 	if data.is_coin(id):
 		var years := WildMarket.age_of(stocks, def, state.year)
 		out["sub"] = TextFormat.line("Crypto · 1 year old") if years == 1 \
@@ -316,11 +370,15 @@ static func shares_view(state: GameState, assets: Assets) -> Dictionary:
 		"new": stocks.seen_age != state.player.age,
 		"news": news(state, assets).size(),
 		"listed": stocks.listed(assets.companies).size() + 1
-				+ WildMarket.coins(stocks, assets.companies).size(),
+				+ WildMarket.coins(stocks, assets.companies).size()
+				+ WildMarket.crazes(stocks, assets.companies, false).size()
+				+ assets.companies.newcomers.filter(func(def: Dictionary) -> bool:
+					return stocks.is_trading(def["id"])).size(),
 	}
 
 
-static func _buy(state: GameState, id: String, count: int) -> void:
+## Buys without asking whether I may.
+static func buy_now(state: GameState, id: String, count: int) -> void:
 	var stocks := state.finances.stocks
 	state.player.money -= buy_cost(state, id, count)
 	stocks.buy(id, count, count * stocks.price(id), state.player.age)

@@ -664,6 +664,8 @@ func _on_notice_acknowledged() -> void:
 	var chips: Array[Dictionary] = event["chips"]
 	_remember_event(event, "", "", "", true, chips)
 	_handled += 1
+	if _next_notice_leads_to_court():
+		_outcome = {}  # its button goes straight to the case
 	_next_notice += 1
 	_show_card()
 
@@ -1368,13 +1370,22 @@ func _show_card() -> void:
 		_life.show_card("notice", {"event": event, "bond_change": event["bond_change"]})
 
 
+func _next_notice_leads_to_court() -> bool:
+	var session: LifeSession = GameManager.session
+	if not session.in_court() or _next_notice >= session.notices.size():
+		return false
+	var card: Dictionary = session.notices[_next_notice].get("card", {})
+	return card.has("court")
+
+
 # What the card shows next (see EventCard.show_event and show_notice), or {}.
 func _card_event() -> Dictionary:
 	var session: LifeSession = GameManager.session
 	var state := session.state
 	var waiting := state.pending_events.size()
 	var notices := session.notices.size() - _next_notice
-	if session.in_court():
+	var to_court := _next_notice_leads_to_court()
+	if session.in_court() and not to_court:
 		var options: Array[Dictionary] = []
 		for o in session.court_options():
 			options.append({"label": o["label"], "hint": {}})
@@ -1382,7 +1393,7 @@ func _card_event() -> Dictionary:
 				"choices": options, "position": 1, "total": 1}
 	var event := {"position": _handled + 1,
 			"total": _handled + waiting + notices}
-	if waiting > 0:
+	if waiting > 0 and not to_court:
 		var data := session.current_event()
 		var target := session.current_target()
 		if data.has("card"):
