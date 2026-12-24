@@ -322,6 +322,7 @@ A fair price,A fair price
 "A famous actor is standing next to me at the airport gate, eating a sad sandwich.","A famous actor is standing next to me at the airport gate, eating a sad sandwich."
 A famous food critic is at table 6. They ordered the fish and asked for 'a moment alone with it'.,A famous food critic is at table 6. They ordered the fish and asked for 'a moment alone with it'.
 A fast car,A fast car
+A faster start,A faster start
 A feeling about verbs,A feeling about verbs
 A fifth size appears on the menu. The price just says 'ask'.,A fifth size appears on the menu. The price just says 'ask'.
 A flashlight hits my face. Caught.,A flashlight hits my face. Caught.
@@ -408,6 +409,7 @@ A pack,A pack
 "A parent emailed me 3,000 words about how their child's B- is a violation of human rights.","A parent emailed me 3,000 words about how their child's B- is a violation of human rights."
 "A parking officer was writing me a ticket as I ran back to the {car}, waving a coffee.","A parking officer was writing me a ticket as I ran back to the {car}, waving a coffee."
 A pentagon trying its best,A pentagon trying its best
+"A perfect exam in secondary school makes university half price. Where it's free, you get cash.","A perfect exam in secondary school makes university half price. Where it's free, you get cash."
 A perfect turn. {target} applauded with visible relief.,A perfect turn. {target} applauded with visible relief.
 "A person, place or thing","A person, place or thing"
 "A pharmacy offers free flu shots, with a lollipop if I don't cry.","A pharmacy offers free flu shots, with a lollipop if I don't cry."
@@ -468,6 +470,7 @@ A snake was found in an Australian parliament building. Locals ask which one.,A 
 A sneeze in Japanese,A sneeze in Japanese
 A soothing voice told me to let go. I let go of $70.,A soothing voice told me to let go. I let go of $70.
 A square,A square
+"A stamp, better grades, and now and then a surprise. Or a nap.","A stamp, better grades, and now and then a surprise. Or a nap."
 A startup that delivers ice cubes raises $40 million. It has never made money and never will.,A startup that delivers ice cubes raises $40 million. It has never made money and never will.
 A stomach bug swept the ship. I spent the cruise studying my cabin ceiling.,A stomach bug swept the ship. I spent the cruise studying my cabin ceiling.
 "A storefront offers 'cash today, no questions'. The interest rate has a percent sign the size of a door.","A storefront offers 'cash today, no questions'. The interest rate has a percent sign the size of a door."
@@ -761,6 +764,7 @@ Ask about their wild youth,Ask about their wild youth
 Ask again at %d,Ask again at %d
 Ask an expert,Ask an expert
 Ask an expert first,Ask an expert first
+"Ask an expert, or risk it. Selling a copy as real can end in court.","Ask an expert, or risk it. Selling a copy as real can end in court."
 Ask follow-up questions,Ask follow-up questions
 Ask for 'just a trim',Ask for 'just a trim'
 Ask for a big raise,Ask for a big raise
@@ -825,6 +829,7 @@ Attributes,Attributes
 Au,Au
 Auckland,Auckland
 Auction,Auction
+Auctions and valuables,Auctions and valuables
 Audition,Audition
 Audition for a big role,Audition for a big role
 "Auditions for the school musical. They want people who can sing, dance and remember lines at once.","Auditions for the school musical. They want people who can sing, dance and remember lines at once."
@@ -1630,6 +1635,7 @@ Debate team,Debate team
 Debrecen,Debrecen
 Debt,Debt
 December 2026,December 2026
+Decide who gets what. Heirlooms gain value with every generation.,Decide who gets what. Heirlooms gain value with every generation.
 Decline,Decline
 Decline politely,Decline politely
 Declutter for real,Declutter for real
@@ -1992,6 +1998,7 @@ Family SUV,Family SUV
 Family Trade,Family Trade
 Family and friends,Family and friends
 Family dinner turned into a contest over which of us is doing better in life. Someone brought a scoreboard.,Family dinner turned into a contest over which of us is doing better in life. Someone brought a scoreboard.
+Family members can only be asked for money once a year. They noticed.,Family members can only be asked for money once a year. They noticed.
 Family reputation: %d,Family reputation: %d
 Family tree,Family tree
 Famous,Famous
@@ -2037,6 +2044,7 @@ Fill sketchbooks every night,Fill sketchbooks every night
 Film Lead,Film Lead
 Film it perfectly,Film it perfectly
 Final exam,Final exam
+Final exams,Final exams
 "Finals are tomorrow. I have 14 hours, three energy drinks and a dream.","Finals are tomorrow. I have 14 hours, three energy drinks and a dream."
 Finals are tomorrow. My {major} notes are mostly doodles of the professor.,Finals are tomorrow. My {major} notes are mostly doodles of the professor.
 Find %s a new home,Find %s a new home
@@ -2075,6 +2083,7 @@ Flat Broke,Flat Broke
 Flat tire. On the highway. In the rain. During my one good mood this month.,Flat tire. On the highway. In the rain. During my one good mood this month.
 "Flat, wet and full of bikes. The tallest people on Earth, still below sea level.","Flat, wet and full of bikes. The tallest people on Earth, still below sea level."
 Flawless. I checked twice.,Flawless. I checked twice.
+Flea market and attic,Flea market and attic
 Float away,Float away
 Floor Supervisor,Floor Supervisor
 Fly in amber,Fly in amber
@@ -2116,6 +2125,7 @@ Fossil or rock,Fossil or rock
 Fossils and space rocks,Fossils and space rocks
 Found it behind the Christmas tree.,Found it behind the Christmas tree.
 "Four hours on hold and nine transfers later, they halved it. I feel like I won a war.","Four hours on hold and nine transfers later, they halved it. I feel like I won a war."
+Four lots a year and six rivals with habits. Some of them bad.,Four lots a year and six rivals with habits. Some of them bad.
 "Four owners, four odd accidents, one very nice shine.","Four owners, four odd accidents, one very nice shine."
 Four thousand kilometres long and barely wide enough to turn around in.,Four thousand kilometres long and barely wide enough to turn around in.
 "Fourteen courses, each the size of a stamp. {target} was delighted. My wallet was not.","Fourteen courses, each the size of a stamp. {target} was delighted. My wallet was not."
@@ -4949,6 +4959,7 @@ Moves left,Moves left
 Movie Star,Movie Star
 Moving On Up,Moving On Up
 Moving abroad ends my job and leaves my home and friends behind.,Moving abroad ends my job and leaves my home and friends behind.
+Moving cards,Moving cards
 Moving costs %s. I can't afford the truck.,Moving costs %s. I can't afford the truck.
 Mow it at midnight out of spite,Mow it at midnight out of spite
 Mozambique,Mozambique
@@ -5575,6 +5586,7 @@ One more became three more. {target} fell asleep before I did.,One more became t
 One more round,One more round
 "One more try at a failed final year, and +5 to every mental potential.","One more try at a failed final year, and +5 to every mental potential."
 One more year of training wheels. Safety is not a crime.,One more year of training wheels. Safety is not a crime.
+One mystery box a year. A house may have something in the attic.,One mystery box a year. A house may have something in the attic.
 One of every mistake,One of every mistake
 One of the oldest cities on Earth and soap made of olive oil and patience.,One of the oldest cities on Earth and soap made of olive oil and patience.
 "One of the oldest republics, perched on a mountain to avoid visitors.","One of the oldest republics, perched on a mountain to avoid visitors."
@@ -5597,6 +5609,7 @@ Only with houseplants. And one very handsome lamp.,Only with houseplants. And on
 Ontario,Ontario
 Open,Open
 Opening...,Opening...
+Opens sooner,Opens sooner
 Option_%d,Option_%d
 Optional,Optional
 Oran,Oran
@@ -6100,6 +6113,7 @@ Read the fine print,Read the fine print
 Read the offer,Read the offer
 Read the small print,Read the small print
 Read their mind,Read their mind
+Real or a copy,Real or a copy
 Reasonable Doubt,Reasonable Doubt
 Rebellion postponed indefinitely.,Rebellion postponed indefinitely.
 Recent,Recent
@@ -6459,6 +6473,7 @@ Says nothing until “going twice”.,Says nothing until “going twice”.
 "Scales, scales, scales. Then one beautiful song. Then scales.","Scales, scales, scales. Then one beautiful song. Then scales."
 Schaan,Schaan
 Scholar,Scholar
+Scholarships,Scholarships
 School,School
 School band,School band
 School is for people without vision.,School is for people without vision.
@@ -6493,6 +6508,7 @@ See a real doctor,See a real doctor
 See a therapist,See a therapist
 See all,See all
 See my score,See my score
+"See the fees, the jobs and what they pay before you apply.","See the fees, the jobs and what they pay before you apply."
 See the full set,See the full set
 See the race,See the race
 Seeb,Seeb
@@ -6779,6 +6795,7 @@ Something fancy,Something fancy
 Something gray is growing in my bathroom. It's showing more ambition than I am.,Something gray is growing in my bathroom. It's showing more ambition than I am.
 Something is going around the cell block. The infirmary's treatment plan is two aspirin and a shrug.,Something is going around the cell block. The infirmary's treatment plan is two aspirin and a shrug.
 "Something quiet, with someone who's easy to talk to. Like this.","Something quiet, with someone who's easy to talk to. Like this."
+Something to look at while the game opens.,Something to look at while the game opens.
 Something went 'pop' in my leg during training.,Something went 'pop' in my leg during training.
 Something you said five minutes ago. Keep going.,Something you said five minutes ago. Keep going.
 Something your teacher yells,Something your teacher yells
@@ -6861,6 +6878,7 @@ Star,Star
 Stare at the ceiling,Stare at the ceiling
 Stars show how well each job suits me.,Stars show how well each job suits me.
 Start a brand new life,Start a brand new life
+Start a collection,Start a collection
 "Start a college fund ($2,000)","Start a college fund ($2,000)"
 Start a fan account,Start a fan account
 Start a service plan,Start a service plan
@@ -6962,6 +6980,7 @@ Study buddy,Study buddy
 Study chess,Study chess
 Study for weeks,Study for weeks
 Study harder,Study harder
+Study harder in one tap,Study harder in one tap
 Study in the library,Study in the library
 Study instead,Study instead
 Study it,Study it
@@ -7501,6 +7520,7 @@ The meeting ends. What it decided is so good that nobody remembers arguing.,The 
 The meeting orders beds.,The meeting orders beds.
 The meetings helped. I haven't placed a bet in months. I'd bet on that.,The meetings helped. I haven't placed a bet in months. I'd bet on that.
 The membrane,The membrane
+"The menu comes first, and the rest loads while you read it.","The menu comes first, and the rest loads while you read it."
 The mesosphere,The mesosphere
 The missing floor turns out to be full of old stock. All of it is back in fashion.,The missing floor turns out to be full of old stock. All of it is back in fashion.
 The missing floor turns out to be rented. The rent is nine years late.,The missing floor turns out to be rented. The rent is nine years late.
@@ -7909,6 +7929,7 @@ Three hours of stories. Apparently our family once ran a small goat empire.,Thre
 "Three months and two pens later, a chunk of my debt was forgiven. I cried at the mailbox.","Three months and two pens later, a chunk of my debt was forgiven. I cried at the mailbox."
 Three months later {target} still lives on my couch and has opinions about my thermostat.,Three months later {target} still lives on my couch and has opinions about my thermostat.
 Three more photos surfaced. Same hat. Different angles.,Three more photos surfaced. Same hat. Different angles.
+"Three questions on paper in the last year of every school, then a report card.","Three questions on paper in the last year of every school, then a report card."
 Three sketchbooks this year. My parents call it a phase. The phase has a portfolio.,Three sketchbooks this year. My parents call it a phase. The phase has a portfolio.
 Three votes. One was mine. Two were ballots with drawings on them.,Three votes. One was mine. Two were ballots with drawings on them.
 Three weeks somewhere without phones. I remember who I am now.,Three weeks somewhere without phones. I remember who I am now.
@@ -8032,6 +8053,7 @@ Turquoise domes on the Silk Road and plov cooked for a hundred at once.,Turquois
 Tutong,Tutong
 Tuvalu,Tuvalu
 Tuzla,Tuzla
+Twelve kinds of valuables that change in value every year. Full sets are worth more.,Twelve kinds of valuables that change in value every year. Full sets are worth more.
 "Twenty minutes later it wandered off. I apologized anyway. It's the law, basically.","Twenty minutes later it wandered off. I apologized anyway. It's the law, basically."
 Twenty minutes on a pile of gauze. I'm a new person.,Twenty minutes on a pile of gauze. I'm a new person.
 "Twenty-two official languages, one opinion on cricket.","Twenty-two official languages, one opinion on cricket."
@@ -8464,6 +8486,7 @@ Wife,Wife
 Wild,Wild
 Will probably come home with me,Will probably come home with me
 Willpower,Willpower
+Wills and heirlooms,Wills and heirlooms
 Win ten hobby competitions or shows. Your shelf needs a shelf.,Win ten hobby competitions or shows. Your shelf needs a shelf.
 Win the public back after a scandal. Everyone loves a redemption arc.,Win the public back after a scandal. Everyone loves a redemption arc.
 Wind,Wind

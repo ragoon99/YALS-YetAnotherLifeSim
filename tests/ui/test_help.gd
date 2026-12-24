@@ -65,6 +65,12 @@ func test_the_changelog_starts_with_this_version() -> void:
 	assert_eq(HelpPage.latest(), ProjectSettings.get_setting("application/config/version"))
 
 
+func test_every_change_has_its_own_icon() -> void:
+	for version: Dictionary in DataLoader.load_dict(HelpPage.DATA_PATH)["changelog"]:
+		for change: Dictionary in version["changes"]:
+			assert_true(ResourceLoader.exists(Icons.ART_DIR % change["icon"]), String(change["icon"]))
+
+
 func test_every_page_opens_and_back_returns_to_settings() -> void:
 	var menu := _menu()
 	menu.show_settings()

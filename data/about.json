@@ -3,6 +3,43 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.5.0",
+			"date": "December 2026",
+			"title": "Back to school",
+			"changes": [
+				{"icon": "book", "title": "Study harder in one tap", "text": "A stamp, better grades, and now and then a surprise. Or a nap."},
+				{"icon": "pen", "title": "Final exams", "text": "Three questions on paper in the last year of every school, then a report card."},
+				{"icon": "school", "title": "Scholarships", "text": "A perfect exam in secondary school makes university half price. Where it's free, you get cash."},
+				{"icon": "scroll", "title": "Choose a course", "text": "See the fees, the jobs and what they pay before you apply."}
+			],
+			"fixed": [
+				"Family members can only be asked for money once a year. They noticed."
+			]
+		},
+		{
+			"id": "0.4.0",
+			"date": "December 2026",
+			"title": "Auctions and valuables",
+			"changes": [
+				{"icon": "gem", "title": "Start a collection", "text": "Twelve kinds of valuables that change in value every year. Full sets are worth more."},
+				{"icon": "hammer", "title": "The auction", "text": "Four lots a year and six rivals with habits. Some of them bad."},
+				{"icon": "search", "title": "Real or a copy", "text": "Ask an expert, or risk it. Selling a copy as real can end in court."},
+				{"icon": "box", "title": "Flea market and attic", "text": "One mystery box a year. A house may have something in the attic."},
+				{"icon": "will", "title": "Wills and heirlooms", "text": "Decide who gets what. Heirlooms gain value with every generation."}
+			],
+			"fixed": []
+		},
+		{
+			"id": "0.3.0",
+			"date": "December 2026",
+			"title": "A faster start",
+			"changes": [
+				{"icon": "clock", "title": "Opens sooner", "text": "The menu comes first, and the rest loads while you read it."},
+				{"icon": "phone", "title": "Moving cards", "text": "Something to look at while the game opens."}
+			],
+			"fixed": []
+		},
+		{
 			"id": "0.2.0",
 			"date": "December 2026",
 			"title": "The stock market",
