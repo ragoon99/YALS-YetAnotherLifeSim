@@ -95,7 +95,7 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 			var xp := float(effect.get("amount", 0)) * Bonuses.xp_multiplier(state.bonuses)
 			Attributes.add_xp(p, effect["xp"], xp)
 		"money":
-			p.money += Countries.scale_money(state, _amount(state, effect["money"]))
+			p.money += Countries.scale_money(state, _amount(state, _money_for_age(p.age, effect)))
 		"flag":
 			p.flags[effect["flag"]] = true
 		"unflag":
@@ -227,6 +227,12 @@ static func validate(effect: Dictionary) -> String:
 			var is_range := typeof(m) == TYPE_ARRAY and (m as Array).size() == 2
 			if typeof(m) not in [TYPE_INT, TYPE_FLOAT] and not is_range:
 				return "money must be a number or [min, max]"
+			var under: Dictionary = effect.get("under", {})
+			for age: String in under:
+				var young: Variant = under[age]
+				if not age.is_valid_int() or typeof(young) != TYPE_ARRAY \
+						or (young as Array).size() != 2:
+					return "under needs {age: [min, max]}"
 		"closeness", "grades", "performance", "debt", "home_condition", "car_condition", "credit", \
 				"investments", "heat", "behavior", "prison_time":
 			if typeof(effect[kind]) not in [TYPE_INT, TYPE_FLOAT]:
@@ -301,6 +307,16 @@ static func needs_pet(effect: Dictionary) -> bool:
 
 static func needs_investments(effect: Dictionary) -> bool:
 	return _kind(effect) in INVESTMENT_KINDS
+
+
+# The amount for the lowest age in "under" the player hasn't reached yet, else the usual one.
+static func _money_for_age(age: int, effect: Dictionary) -> Variant:
+	var under: Dictionary = effect.get("under", {})
+	var limit := 0
+	for key: String in under:
+		if age < int(key) and (limit == 0 or int(key) < limit):
+			limit = int(key)
+	return under[str(limit)] if limit > 0 else effect["money"]
 
 
 static func _amount(state: GameState, value: Variant) -> int:

@@ -23,19 +23,34 @@ theme_type_variation = &"HeaderBar"
 layout_mode = 2
 theme_override_constants/separation = 17
 
-[node name="Titles" type="VBoxContainer" parent="VBox/Header/HeaderVBox"]
+[node name="Top" type="HBoxContainer" parent="VBox/Header/HeaderVBox"]
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
+
+[node name="Titles" type="VBoxContainer" parent="VBox/Header/HeaderVBox/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_override_constants/separation = 0
 
-[node name="Title" type="Label" parent="VBox/Header/HeaderVBox/Titles"]
+[node name="Title" type="Label" parent="VBox/Header/HeaderVBox/Top/Titles"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 
-[node name="Progress" type="Label" parent="VBox/Header/HeaderVBox/Titles"]
+[node name="Progress" type="Label" parent="VBox/Header/HeaderVBox/Top/Titles"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Subheading"
+
+[node name="LeaveButton" type="Button" parent="VBox/Header/HeaderVBox/Top"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+theme_type_variation = &"TextButton"
+text = "Leave"
+alignment = 2
 
 [node name="Segments" type="HBoxContainer" parent="VBox/Header/HeaderVBox"]
 unique_name_in_owner = true
@@ -53,7 +68,7 @@ vertical_scroll_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 35
-theme_override_constants/margin_top = 14
+theme_override_constants/margin_top = 21
 theme_override_constants/margin_right = 35
 theme_override_constants/margin_bottom = 42
 
@@ -61,69 +76,15 @@ theme_override_constants/margin_bottom = 42
 layout_mode = 2
 theme_override_constants/separation = 17
 
-[node name="Chips" type="HBoxContainer" parent="VBox/Scroll/Margin/Main"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="HintChip" type="PanelContainer" parent="VBox/Scroll/Margin/Main/Chips"]
-layout_mode = 2
-theme_type_variation = &"Pill"
-
-[node name="HintsLeft" type="Label" parent="VBox/Scroll/Margin/Main/Chips/HintChip"]
+[node name="Stack" type="MarginContainer" parent="VBox/Scroll/Margin/Main"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"ChipLabel"
-
-[node name="ScoreChip" type="PanelContainer" parent="VBox/Scroll/Margin/Main/Chips"]
-layout_mode = 2
-theme_type_variation = &"PlainPill"
-
-[node name="Score" type="Label" parent="VBox/Scroll/Margin/Main/Chips/ScoreChip"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"CapsMuted"
-
-[node name="Card" type="PanelContainer" parent="VBox/Scroll/Margin/Main"]
-layout_mode = 2
-mouse_filter = 1
-theme_type_variation = &"EventCard"
-
-[node name="CardVBox" type="VBoxContainer" parent="VBox/Scroll/Margin/Main/Card"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="QuestionBlock" type="PanelContainer" parent="VBox/Scroll/Margin/Main/Card/CardVBox"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"QuestionBlock"
-
-[node name="Question" type="Label" parent="VBox/Scroll/Margin/Main/Card/CardVBox/QuestionBlock"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"Question"
-autowrap_mode = 3
-
-[node name="AnswersMargin" type="MarginContainer" parent="VBox/Scroll/Margin/Main/Card/CardVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 17
-theme_override_constants/margin_top = 17
-theme_override_constants/margin_right = 17
-theme_override_constants/margin_bottom = 17
-
-[node name="Answers" type="VBoxContainer" parent="VBox/Scroll/Margin/Main/Card/CardVBox/AnswersMargin"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
 
 [node name="Feedback" type="Label" parent="VBox/Scroll/Margin/Main"]
 unique_name_in_owner = true
-visible = false
+custom_minimum_size = Vector2(0, 77)
 layout_mode = 2
-theme_type_variation = &"CardGood"
+theme_type_variation = &"ExamNote"
 autowrap_mode = 3
 
 [node name="BottomBar" type="PanelContainer" parent="VBox"]
@@ -139,7 +100,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Use hint"
+text = "Use my hint"
 
 [node name="NextButton" type="Button" parent="VBox/BottomBar/Buttons"]
 unique_name_in_owner = true
@@ -148,3 +109,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PrimaryButton"
 text = "Next question"
+
+[node name="WaitTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 1.2
+one_shot = true

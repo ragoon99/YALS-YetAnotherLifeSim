@@ -1,5 +1,5 @@
 extends GutTest
-## Exam quiz: data, building, scoring, and how practice and entrance exams apply.
+## Exam quiz: data, building, scoring, and how the entrance exam applies (see test_study.gd for the final).
 
 var quiz: Quiz
 var careers: Careers
@@ -74,24 +74,16 @@ func test_score_counts_correct_picks() -> void:
 
 
 func test_option_ids() -> void:
-	assert_true(Minigames.is_minigame("minigame:quiz:study"))
+	assert_true(Minigames.is_minigame("minigame:quiz:final"))
 	assert_false(Minigames.is_minigame("study"))
-	assert_eq(Minigames.kind_of("minigame:quiz:study"), "quiz")
+	assert_eq(Minigames.kind_of("minigame:quiz:final"), "quiz")
 	assert_eq(Minigames.context_of("minigame:quiz:entrance"), "entrance")
-	var setup := Minigames.setup(state, "minigame:quiz:study")
+	var setup := Minigames.setup(state, "minigame:quiz:final")
 	assert_eq(setup["kind"], "quiz")
+	assert_eq((setup["questions"] as Array).size(), Study.EXAM_QUESTIONS)
+	setup = Minigames.setup(state, "minigame:quiz:entrance")
 	assert_eq((setup["questions"] as Array).size(), Quiz.QUESTIONS)
-
-
-func test_practice_exam_moves_grades() -> void:
-	state.education.stage = "secondary"
-	state.education.grades = 50
-	Minigames.finish(state, careers, "minigame:quiz:study", {}, {"score": 5})
-	assert_eq(state.education.grades, 59)
-	assert_true(state.education.studied_this_year)
-	Minigames.finish(state, careers, "minigame:quiz:study", {}, {"score": 0})
-	assert_eq(state.education.grades, 53)
-	assert_true(Work.options(state, careers, "study").is_empty(), "one exam per year")
+	assert_false(setup["leave"], "a bad entrance exam can't be thrown away")
 
 
 func test_entrance_exam_changes_university_odds() -> void:

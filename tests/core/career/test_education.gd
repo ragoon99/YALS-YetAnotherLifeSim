@@ -45,9 +45,7 @@ func test_grade_target_and_drift() -> void:
 		var g := EducationSystem.next_grades(state)
 		assert_between(g, 40 + 8 - 5, 40 + 8 + 5, "moves 30% toward the target, ±5")
 	state.education.studied_this_year = true
-	assert_eq(EducationSystem.grade_target(state), 78)
-	for i in 20:
-		assert_between(EducationSystem.next_grades(state), 40 + 11 - 5, 40 + 11 + 5)
+	assert_eq(EducationSystem.grade_target(state), 68, "studying already raised the grades")
 
 
 func test_grades_converge_over_years() -> void:

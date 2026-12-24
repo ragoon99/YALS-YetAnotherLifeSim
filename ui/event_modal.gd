@@ -78,6 +78,7 @@ var _fit_queued := false
 @onready var _fade: TextureRect = %Fade
 @onready var _fade_box: MarginContainer = %FadeBox
 @onready var _again: Button = %Again
+@onready var _footer: VBoxContainer = %Footer
 
 
 func _ready() -> void:
@@ -95,7 +96,7 @@ func _ready() -> void:
 	_details_scroll.get_v_scroll_bar().changed.connect(_update_fade)
 	# Wrapped text only knows its height once laid out, after the first fit.
 	for part: Control in [_person, _text, _chips, _note, _bond, _choices_box,
-			_again]:
+			_again, _footer]:
 		part.minimum_size_changed.connect(_queue_fit)
 
 
@@ -159,7 +160,8 @@ func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = 
 ## "history": [see HistoryRow.create], "likes": what they like, once a gift revealed it
 ## ("" until then), "life": [{"icon", "chip"}] from NpcLife.facts, "hints": one per action,
 ## "icons": one illustrated icon per action, "danger": [indexes of unkind actions, at the end],
-## "opens": [indexes of actions that lead to another list], "again": the last thing done, for
+## "opens": [indexes of actions that lead to another list], "used": [indexes of actions that
+## can't be done again this year], "again": the last thing done, for
 ## the bar at the bottom ({"index", "icon", "label", "note"}, {} for none)}.
 func show_person(info: Dictionary, labels: Array[String]) -> void:
 	show_event("", [])
@@ -182,6 +184,7 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	var icons: Array = info.get("icons", [])
 	var danger: Array = info.get("danger", [])
 	var opens: Array = info.get("opens", [])
+	var used: Array = info.get("used", [])
 	_choices.paired = true
 	_choices.split = danger.min() if not danger.is_empty() else -1
 	_choices.add_theme_constant_override("h_separation", Palette.px(ACTION_GAP))
@@ -193,6 +196,14 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 				i in danger, true)
 		(button.get_node("Margin/Content/Chevron") as Control).visible = i in opens
 		button.pressed.connect(choice_selected.emit.bind(i))
+		button.set_meta(ChoiceGrid.ROOM_FOR, hint.get("room_for", []))
+		if i in used:
+			button.disabled = true
+			button.focus_mode = Control.FOCUS_NONE
+			button.accessibility_name += ", " + String(hint["text"])
+			lead.modulate.a = ShopSheet.FADE
+			(button.get_node("Margin/Content/Words").get_child(0) as Label) \
+					.add_theme_color_override("font_color", Palette.muted)
 		_choices.add_child(button)
 	_choices.visible = not labels.is_empty()
 	_show_journal(info.get("history", []), person.first_name)
@@ -205,7 +216,9 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 
 ## A sheet built elsewhere (see WorkSheets): {"header": Control or null, "body": [Control],
 ## "buttons": [Button], "history": [{"age", "label"}], "history_title", "result": one button that
-## dismisses it, as an outcome does}. Other buttons emit choice_selected with their index.
+## dismisses it, as an outcome does}, "footer": a control with buttons that stays below the
+## scrolling ones, "tall": always as tall as the sheet may get}. Other buttons emit choice_selected
+## with their index, the footer's last.
 func show_sheet(sheet: Dictionary) -> void:
 	show_event("", [])
 	_max_share = PERSON_MAX_SHARE
@@ -233,6 +246,17 @@ func show_sheet(sheet: Dictionary) -> void:
 			index += 1
 		_choices.add_child(row)
 	_choices.visible = not buttons.is_empty()
+	_full_height = bool(sheet.get("tall", false))
+	var footer := sheet.get("footer") as Control
+	if footer != null:
+		var footer_buttons := footer.find_children("*", "Button", true, false)
+		if footer is Button:
+			footer_buttons.append(footer)
+		for button: Button in footer_buttons:
+			button.pressed.connect(choice_selected.emit.bind(index))
+			index += 1
+		_footer.add_child(footer)
+		_footer.show()
 	var history: Array = sheet.get("history", [])
 	if not history.is_empty():
 		_show_history(sheet["history_title"], history)
@@ -699,6 +723,8 @@ func _hide_extras() -> void:
 	UiKit.clear(_chips)
 	_chips.hide()
 	_note.hide()
+	UiKit.clear(_footer)
+	_footer.hide()
 	_details_scroll.hide()
 	UiKit.clear(_history)
 	_history.hide()
@@ -772,6 +798,9 @@ func _update_fade() -> void:
 	if _again.visible:
 		under = roundi(_again.get_combined_minimum_size().y) \
 				+ (_again.get_parent() as VBoxContainer).get_theme_constant("separation")
+	if _footer.visible:
+		under = roundi(_footer.get_combined_minimum_size().y) \
+				+ (_footer.get_parent() as VBoxContainer).get_theme_constant("separation")
 	_fade_box.add_theme_constant_override("margin_bottom", under)
 	_fade.visible = (_full_height or _fade_details or _fade_choices) \
 			and bar.value + bar.page < bar.max_value - 1.0

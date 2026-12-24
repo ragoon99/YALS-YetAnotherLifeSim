@@ -139,6 +139,26 @@ static func find_job(caption: String, jobs: Array[Dictionary]) -> Dictionary:
 	}
 
 
+## The last year of a school: the exam or the books, and Cancel. options: from Study.options().
+static func final_year(prompt: String, options: Array[Dictionary]) -> Dictionary:
+	var buttons: Array[Button] = []
+	for option in options:
+		var button := UiKit.choice(option["label"], {"text": option["hint"], "mood": option["mood"]},
+				null, &"ChoiceButton", 60)
+		(button.get_node("Margin/Content/Chevron") as Control).hide()
+		buttons.append(button)
+	var cancel := Button.new()
+	cancel.theme_type_variation = &"TextButton"
+	cancel.text = TextFormat.line("Cancel")
+	cancel.custom_minimum_size.y = Palette.px(48)
+	return {
+		"body": [UiKit.label(prompt, &"EventText", true)],
+		"buttons": buttons,
+		"gap": Palette.px(12),
+		"footer": cancel,
+	}
+
+
 static func _job_section(name: String, later: bool) -> MarginContainer:
 	var box := MarginContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -72,6 +72,24 @@ const WORK := {
 	"quit": "box",
 	"retire": "retired",
 }
+## Major or grad program id -> illustrated icon.
+const COURSES := {
+	"computer_science": "code",
+	"math": "percent",
+	"physics": "spark",
+	"biology": "tree",
+	"nursing": "heart",
+	"business": "chart",
+	"political_science": "flag",
+	"education": "school",
+	"communications": "chat",
+	"english": "book",
+	"history": "scroll",
+	"fine_arts": "brush",
+	"law": "scroll",
+	"medical": "doc",
+	"mba": "chart",
+}
 ## Career id -> illustrated icon.
 const CAREERS := {
 	"fry_cook": "pot",
@@ -215,6 +233,10 @@ static func activity(activity_id: String) -> Array:
 
 
 ## The icon of a career, a briefcase for one without its own.
+static func course(id: String) -> String:
+	return COURSES.get(id, "school")
+
+
 static func career(id: String) -> String:
 	return CAREERS.get(id, "work")
 

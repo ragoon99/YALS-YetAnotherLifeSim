@@ -172,11 +172,11 @@ func do_court_option(option_id: String) -> String:
 	return text
 
 
-## Empty when time-slot mode has no slot left this season.
-func person_actions(person_id: int) -> Array[Dictionary]:
+## Empty when time-slot mode has no slot left this season. with_used: see Interactions.available.
+func person_actions(person_id: int, with_used := false) -> Array[Dictionary]:
 	if not Slots.can_act(state):
 		return []
-	return interactions.available(state, state.find_relation(person_id))
+	return interactions.available(state, state.find_relation(person_id), with_used)
 
 
 func interact(person_id: int, interaction_id: String) -> Dictionary:

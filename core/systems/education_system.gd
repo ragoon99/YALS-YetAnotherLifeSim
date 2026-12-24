@@ -14,7 +14,6 @@ const BACHELOR_YEARS := 4
 const MAX_REPEATS := 2
 ## Grades move this share of the way toward the target each year.
 const GRADE_PULL := 0.3
-const STUDY_BONUS := 10
 const GRADE_NOISE := 5
 ## XP per year of study for each of the major's or program's attributes.
 const YEARLY_STUDY_XP := 2.0
@@ -43,14 +42,13 @@ func on_year(state: GameState) -> void:
 		School.sync_people(state, people)
 
 
-## Where grades head this year: 0.6 * Smarts + 0.4 * Logic, plus bonuses for studying and
-## for a teacher who likes the player (or minus one who doesn't).
+## Where grades head this year: 0.6 * Smarts + 0.4 * Logic, plus a bonus for a
+## teacher who likes the player (or minus one who doesn't). Studying adds to grades at once (Study).
 static func grade_target(state: GameState) -> int:
 	var p := state.player
 	var target := 0.6 * p.get_stat("smarts") + 0.4 * p.get_attr("logic")
 	var bonus := Bonuses.whole(state.bonuses, "grades")
-	return roundi(target) + bonus + School.teacher_bonus(state) \
-			+ (STUDY_BONUS if state.education.studied_this_year else 0)
+	return roundi(target) + bonus + School.teacher_bonus(state)
 
 
 static func next_grades(state: GameState) -> int:
@@ -81,11 +79,6 @@ static func tuition(state: GameState, base: int) -> int:
 	return roundi(base * Countries.factor(state, "tuition"))
 
 
-## Adds a year of tuition (see tuition()) to the student debt.
-static func charge_tuition(state: GameState, base: int) -> void:
-	state.debt += tuition(state, base)
-
-
 func _finish_school_year(state: GameState) -> void:
 	var e := state.education
 	e.grades = next_grades(state)
@@ -94,7 +87,7 @@ func _finish_school_year(state: GameState) -> void:
 		for attr: String in study_attrs(careers, e):
 			var xp := YEARLY_STUDY_XP * Bonuses.xp_multiplier(state.bonuses, "study")
 			Attributes.add_xp(state.player, attr, xp)
-	e.studied_this_year = false
+	e.forget_studying()
 	match e.stage:
 		"primary":
 			if state.player.age >= SECONDARY_AGE:
@@ -108,11 +101,12 @@ func _finish_school_year(state: GameState) -> void:
 				_finish_secondary(state)
 		"university":
 			var major := careers.get_major(e.major)
-			_advance_degree(state, BACHELOR_YEARS, "bachelor", int(major.get("tuition", 0)))
+			_advance_degree(state, BACHELOR_YEARS, "bachelor",
+					Study.bachelor_fee(state, int(major.get("tuition", 0))))
 		"grad_school":
 			var program := careers.get_program(e.program)
 			_advance_degree(state, int(program.get("years", 3)), String(program.get("degree", "")),
-					int(program.get("tuition", 0)))
+					tuition(state, int(program.get("tuition", 0))))
 
 
 func _finish_secondary(state: GameState) -> void:
@@ -130,18 +124,19 @@ func _finish_secondary(state: GameState) -> void:
 				"The diploma and I just weren't a good fit."))
 
 
-## Graduates after `years` with passing grades; otherwise charges the next year's tuition.
+## Graduates after `years` with passing grades; otherwise adds the next year's fee
+## to the student debt.
 ## Low final grades repeat the final year (years_in_stage keeps counting), up to MAX_REPEATS.
-func _advance_degree(state: GameState, years: int, degree: String, tuition: int) -> void:
+func _advance_degree(state: GameState, years: int, degree: String, fee: int) -> void:
 	var e := state.education
 	if e.years_in_stage < years:
-		charge_tuition(state, tuition)
+		state.debt += fee
 		return
 	if e.grades < PASS_GRADES:
 		if e.years_in_stage - years >= MAX_REPEATS + Bonuses.whole(state.bonuses, "extra_repeats"):
 			_expel(state)
 			return
-		charge_tuition(state, tuition)
+		state.debt += fee
 		state.player.add_stat("happiness", -4)
 		state.log_entry(TextFormat.line(
 				"I failed my final year and have to repeat it. Tuition, however, did not fail."))

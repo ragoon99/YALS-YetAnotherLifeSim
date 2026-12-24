@@ -55,6 +55,55 @@ func test_diminishing_returns() -> void:
 	assert_eq(gains, [8, 4, 2, 1] as Array[int])
 
 
+func test_asking_for_money_once_a_year_each() -> void:
+	for closeness: int in [100, 0]:  # they nearly always say yes, or no
+		var mom := _add("mother", 45, closeness)
+		var dad := _add("father", 45, closeness)
+		interactions.perform(state, people, mom, "ask_money")
+		assert_does_not_have(_ids(mom), "ask_money")
+		assert_has(_ids(dad), "ask_money", "dad wasn't asked yet")
+		for i in Relationship.HISTORY_SIZE + 1:  # pushes it out of the history
+			interactions.perform(state, people, mom, "spend_time")
+		assert_does_not_have(_ids(mom), "ask_money")
+		assert_eq(Relationship.from_dict(mom.to_dict()).money_asked_age, state.player.age)
+		state.player.age += 1
+		assert_has(_ids(mom), "ask_money", "a new year")
+
+
+func test_used_up_actions_only_show_when_wanted() -> void:
+	var mom := _add("mother", 45)
+	var before := interactions.available(state, mom, true)
+	interactions.perform(state, people, mom, "ask_money")
+	var after := interactions.available(state, mom, true)
+	assert_eq(after.size(), before.size(), "it keeps its place")
+	for i in after.size():
+		assert_eq(after[i]["id"], before[i]["id"])
+		assert_eq(after[i].get("used", false), after[i]["id"] == "ask_money")
+
+
+func test_asking_for_money_always_costs_its_full_closeness() -> void:
+	var mom := _add("mother", 45, 60)
+	for i in 4:
+		interactions.perform(state, people, mom, "spend_time")
+	var before := mom.closeness
+	var result := interactions.perform(state, people, mom, "ask_money")
+	assert_eq(mom.closeness - before, -2 if result["success"] else -3)
+
+
+func test_money_they_give_grows_with_my_age() -> void:
+	for ages: Array in [[6, 5, 20], [12, 5, 20], [13, 20, 100], [17, 20, 100], [18, 20, 300]]:
+		var seen: Array[int] = []
+		for i in 60:
+			state.player.age = ages[0]
+			var mom := _add("mother", 45, 100)
+			var before := state.player.money
+			if interactions.perform(state, people, mom, "ask_money")["success"]:
+				seen.append(state.player.money - before)
+		assert_between(seen.min(), int(ages[1]), int(ages[2]), "at %d" % ages[0])
+		assert_between(seen.max(), int(ages[1]), int(ages[2]), "at %d" % ages[0])
+		assert_gt(seen.max(), int(ages[2]) / 2, "at %d" % ages[0])
+
+
 func test_propose_success_makes_spouse() -> void:
 	state.player.money = 10000
 	var partner := _add("partner", 22, 100)

@@ -9,7 +9,7 @@ const ROMANTIC: Array[String] = ["partner", "spouse", "affair"]
 const HISTORY_SIZE := 5
 const NOT_DEAD := -1
 const UNKNOWN_DEATH := -2
-## player_gift_age before the player's first gift.
+## player_gift_age before the player's first gift, money_asked_age before they first asked.
 const NEVER := -100
 
 var person: LifeCharacter
@@ -31,6 +31,8 @@ var likes: String = ""
 var likes_known: bool = false
 var player_gift_age: int = NEVER
 var last_gift: String = ""
+## The player's age when they last asked this person for money.
+var money_asked_age: int = NEVER
 ## Set once the player's inheritance from this person (if any) was paid.
 var estate_settled: bool = false
 ## Their own life (see NpcLife): career id ("" = none) and 1-based level, retired, partner's
@@ -113,6 +115,7 @@ func to_dict() -> Dictionary:
 		"likes_known": likes_known,
 		"player_gift_age": player_gift_age,
 		"last_gift": last_gift,
+		"money_asked_age": money_asked_age,
 		"estate_settled": estate_settled,
 		"career": career,
 		"career_level": career_level,
@@ -155,6 +158,7 @@ static func from_dict(d: Dictionary) -> Relationship:
 	r.likes_known = bool(d.get("likes_known", false))
 	r.player_gift_age = int(d.get("player_gift_age", NEVER))
 	r.last_gift = String(d.get("last_gift", ""))
+	r.money_asked_age = int(d.get("money_asked_age", NEVER))
 	r.estate_settled = bool(d.get("estate_settled", not r.person.alive))
 	# NPC life fields, also without a bump: unseeded people get a life on the next Age Up.
 	r.career = String(d.get("career", ""))

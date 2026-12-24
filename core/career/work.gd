@@ -9,6 +9,7 @@ const MIN_WORK_AGE := 14
 const UNIVERSITY_AGE := 17
 const RETIRE_AGE := 60
 const STUDY_XP := 1.5
+const ENTRANCE_EXAM := "minigame:quiz:entrance"
 const SKIP_CLASS_GRADES := -3
 const STAGE_NAMES := {
 	"primary": "Primary school",
@@ -34,7 +35,7 @@ const STYLE_NAMES := {
 ## {"title": String, "lines": Array[String]} describing school and job. The Work page's card
 ## also gets "kicker" (career or school year), "figure_label"/"figure" (salary or grades,
 ## "" for none), "meter_label"/"meter" (performance or grades 0-100, -1 for none) and "notes"
-## (the lines those don't cover). "tab" names the tab for the player's stage (School, Studies,
+## (the lines those don't cover). In school, "study" is the study row (Study.row). "tab" names the tab for the player's stage (School, Studies,
 ## Work, Retired); "side_job" ({"title", "pay", "performance"}) is a job held while in school,
 ## shown in its own card. With a job, "style" is how I work: {"on", "note", "mood",
 ## "options": [[id, label]]}; with coworkers also "crew" (Crew.rows) and "news"; at a
@@ -51,10 +52,14 @@ static func summary(state: GameState, careers: Careers) -> Dictionary:
 		title = _school_name(e, careers)
 		lines.append(TextFormat.line("Grades: %d/100") % e.grades)
 		lines.append(TextFormat.line("Year %d") % (e.years_in_stage + 1))
-		card["kicker"] = TextFormat.line("Year %d") % (e.years_in_stage + 1)
+		card["kicker"] = (TextFormat.line("Year %d, the last one")
+				if Study.is_final_year(state, careers) else TextFormat.line("Year %d")) \
+				% (e.years_in_stage + 1)
 		card["meter_label"] = TextFormat.line("Grades")
 		card["meter"] = e.grades
 		card["chips"] = _school_chips(state)
+		if not state.legal.in_prison():
+			card["study"] = Study.row(state, careers)
 	if job != null:
 		var job_title := TextFormat.line("%s at level %d") % [careers.title(job), job.level]
 		if title.is_empty():
@@ -169,11 +174,7 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 	var out: Array[Dictionary] = []
 	match action_id:
 		"study":
-			# Once a year: hiding these also stops Repeat from replaying them.
-			if not state.education.studied_this_year:
-				out.append({"id": "study", "label": TextFormat.line("Hit the books")})
-				out.append({"id": "minigame:quiz:study",
-						"label": TextFormat.line("Take a practice exam (play)")})
+			out = Study.options(state, careers)
 		"skip_class":
 			out.append({"id": "skip_class", "label": TextFormat.line("Ditch class")})
 		"clubs":
@@ -197,25 +198,12 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 			out.append({"id": "drop_out", "label": TextFormat.line("Walk out for good")})
 		"university":
 			if "uni" not in state.applications:
-				for major in careers.majors:
-					var label := TextFormat.line("%s · %s/yr") % [
-						careers.major_name(major["id"]),
-						TextFormat.money(EducationSystem.tuition(state,
-							int(major.get("tuition", 0)))),
-					]
-					out.append({"id": "uni:" + String(major["id"]), "label": label})
 				if not Minigames.took_entrance_exam(state):
-					out.append({"id": "minigame:quiz:entrance",
-							"label": TextFormat.line("Take the entrance exam first (play)")})
+					out.append({"id": ENTRANCE_EXAM, "label": TextFormat.line("Entrance exam")})
+				out.append_array(Courses.majors(state, careers))
 		"grad_school":
 			if "grad" not in state.applications:
-				for program in _open_programs(state, careers):
-					var label := TextFormat.line("%s · %s/yr") % [
-						careers.program_name(program["id"]),
-						TextFormat.money(EducationSystem.tuition(state,
-							int(program.get("tuition", 0)))),
-					]
-					out.append({"id": "grad:" + String(program["id"]), "label": label})
+				out = Courses.programs(state, careers, _open_programs(state, careers))
 		"find_job":
 			for listing in careers.listings(state):
 				var career: Dictionary = listing["career"]
@@ -251,9 +239,10 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 	return out
 
 
-## False for applications (jobs, degrees, entrance exam): the Repeat pill skips them.
+## False for applications (jobs, degrees, entrance exam) and the choice of a final year: the
+## Repeat pill skips them.
 static func is_repeatable(option_id: String) -> bool:
-	for prefix: String in ["job:", "uni:", "grad:", "minigame:quiz:entrance"]:
+	for prefix: String in ["job:", "uni:", "grad:", ENTRANCE_EXAM, Study.EXAM_OPTION, Study.BOOKS_OPTION]:
 		if option_id.begins_with(prefix):
 			return false
 	return true
@@ -263,6 +252,10 @@ static func is_repeatable(option_id: String) -> bool:
 static func prompt(state: GameState, careers: Careers, action_id: String) -> String:
 	match action_id:
 		"study":
+			if state.education.studied_this_year:
+				return TextFormat.line("I already studied this year. My eyes need a rest.")
+			if Study.is_final_year(state, careers):
+				return Study.final_prompt(state)
 			return TextFormat.line(
 					"My grades are %d/100. They could be worse. They could also be better."
 			) % state.education.grades
@@ -329,14 +322,14 @@ static func do_option(state: GameState, careers: Careers, option_id: String) -> 
 	if option_id.begins_with("club:") and state.school_data != null and state.education.in_school():
 		return state.school_data.join(state, option_id.trim_prefix("club:"))
 	var needs_job := option_id in ["quit", "retire"]
-	var needs_school := option_id in ["study", "skip_class", "drop_out", "leave_club", "cheat",
+	var needs_school := option_id in ["study", Study.BOOKS_OPTION, "skip_class", "drop_out", "leave_club", "cheat",
 			"run_president"]
 	if (needs_job and state.job == null) or (needs_school and not state.education.in_school()):
 		push_error("Work: %s isn't available now" % option_id)
 		return ""
 	match option_id:
-		"study":
-			return _study(state, careers)
+		"study", Study.BOOKS_OPTION:
+			return Study.hit_books(state, careers, option_id == "study")
 		"skip_class":
 			return _skip_class(state)
 		"drop_out":
@@ -419,15 +412,6 @@ static func _open_programs(state: GameState, careers: Careers) -> Array[Dictiona
 	return out
 
 
-static func _study(state: GameState, careers: Careers) -> String:
-	var e := state.education
-	e.studied_this_year = true
-	for attr: String in EducationSystem.study_attrs(careers, e):
-		var xp := STUDY_XP * Bonuses.xp_multiplier(state.bonuses, "study")
-		Attributes.add_xp(state.player, attr, xp)
-	return TextFormat.line("I studied like my future depended on it. Apparently it does.")
-
-
 static func _skip_class(state: GameState) -> String:
 	var e := state.education
 	e.grades = clampi(e.grades + SKIP_CLASS_GRADES, 0, 100)
@@ -442,7 +426,7 @@ static func _drop_out(state: GameState) -> String:
 	e.stage = ""
 	e.program = ""
 	e.years_in_stage = 0
-	e.studied_this_year = false
+	e.forget_studying()
 	state.player.add_stat("happiness", 3)
 	return TextFormat.line("I dropped out. Freedom smells a lot like uncertainty.")
 
@@ -459,7 +443,7 @@ static func _apply_university(state: GameState, careers: Careers, major_id: Stri
 	var text := TextFormat.line(
 			"I got into university to study %s. My bank account is already crying."
 	) % careers.major_name(major_id)
-	_enroll(state, careers, "university", int(major.get("tuition", 0)))
+	_enroll(state, careers, "university", Study.bachelor_fee(state, int(major.get("tuition", 0))))
 	state.education.major = major_id
 	return text
 
@@ -471,19 +455,20 @@ static func _apply_grad_school(state: GameState, careers: Careers, program_id: S
 		push_error("Work: can't apply to grad program " + program_id)
 		return ""
 	state.applications.append("grad")
-	_enroll(state, careers, "grad_school", int(program.get("tuition", 0)))
+	_enroll(state, careers, "grad_school",
+			EducationSystem.tuition(state, int(program.get("tuition", 0))))
 	state.education.program = program_id
 	return TextFormat.line("I was accepted to %s. Sleep is now optional.") \
 			% careers.program_name(program_id)
 
 
-# Starts a degree and charges the first year's tuition. A full-time job ends.
-static func _enroll(state: GameState, careers: Careers, stage: String, tuition: int) -> void:
+# Starts a degree; the first year's fee goes on the student debt. A full-time job ends.
+static func _enroll(state: GameState, careers: Careers, stage: String, fee: int) -> void:
 	var e := state.education
 	e.stage = stage
 	e.years_in_stage = 0
-	e.studied_this_year = false
-	EducationSystem.charge_tuition(state, tuition)
+	e.forget_studying()
+	state.debt += fee
 	if state.job == null:
 		return
 	if not bool(careers.get_career(state.job.career_id).get("part_time", false)):
@@ -543,9 +528,8 @@ static func _school_chips(state: GameState) -> Array[Dictionary]:
 		chips.append({"icon": "star", "text": School.title_name(e.title)})
 	var teacher := School.teacher_of(state)
 	if teacher != null:
-		var p := teacher.person
-		var name := TextFormat.line("Ms. %s") if p.gender == "female" else TextFormat.line("Mr. %s")
-		chips.append({"icon": "people", "text": "%s · %d" % [name % p.last_name, teacher.closeness]})
+		chips.append({"icon": "people",
+				"text": "%s · %d" % [School.teacher_name(teacher), teacher.closeness]})
 	return chips
 
 

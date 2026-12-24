@@ -462,6 +462,11 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_fill_page(_work, _work.show_work.bind(summary, actions))
 
 
+## See WorkPage.play_study.
+func play_study() -> void:
+	_work.play_study()
+
+
 ## Money data also comes from the session (it needs the assets catalog).
 func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_fill_page(_money, _money.show_money.bind(summary, actions))

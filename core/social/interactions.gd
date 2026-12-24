@@ -8,8 +8,10 @@ extends RefCounted
 ## People at work (Crew.KINDS) only take interactions made for them, one a year each.
 ## Repeating interactions with the same person in one year has diminishing returns:
 ## closeness changes are scaled by DIMINISHING_FACTOR ^ (interactions so far this year).
+## Asking for money works once a year with each person, and always costs its full closeness.
 
 const DIMINISHING_FACTOR := 0.5
+const ASK_MONEY := "ask_money"
 
 var interactions: Array[Dictionary] = []
 var _by_id: Dictionary = {}
@@ -23,16 +25,33 @@ func load_file(path: String) -> void:
 
 
 ## [{"id", "label", "hint"}] for this person right now (hint: see EventEngine.choice_hint).
-func available(state: GameState, r: Relationship) -> Array[Dictionary]:
+## with_used: also what was used up this year, marked "used", for showing it greyed out.
+## A hint's "room_for" is what else it can say: the button is laid out for all of it, so it
+## keeps its place.
+func available(state: GameState, r: Relationship, with_used := false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not r.is_alive():
 		return out
 	for i in interactions:
 		if is_allowed(state, r, i):
+			var hint := _hint(state, i, r)
+			if i["id"] == ASK_MONEY:
+				hint["room_for"] = EventEngine.odds_lines("Closeness")
 			out.append({
 				"id": i["id"],
 				"label": StoryText.format(state, i["label"]),
-				"hint": _hint(state, i, r),
+				"hint": hint,
+			})
+		elif with_used and i["id"] == ASK_MONEY and asked_money(state, r):
+			out.append({
+				"id": i["id"],
+				"label": StoryText.format(state, i["label"]),
+				"hint": {
+					"text": TextFormat.line("Asked this year"),
+					"mood": "plain",
+					"room_for": EventEngine.odds_lines("Closeness"),
+				},
+				"used": true,
 			})
 	return out
 
@@ -58,12 +77,19 @@ static func is_allowed(state: GameState, r: Relationship, i: Dictionary) -> bool
 		return false
 	if i.get("once_a_year", false) and _done_this_year(state, i["id"]):
 		return false
+	if i["id"] == ASK_MONEY and asked_money(state, r):
+		return false
 	if state.player.age < int(i.get("min_age", 0)):
 		return false
 	if r.person.age < int(i.get("target_min_age", 0)):
 		return false
 	return not i.has("requires_money") \
 			or state.player.money >= Countries.scale_money(state, int(i["requires_money"]))
+
+
+## Whether this person was already asked for money this year.
+static func asked_money(state: GameState, r: Relationship) -> bool:
+	return r.money_asked_age == state.player.age
 
 
 static func closeness_scale(r: Relationship) -> float:
@@ -97,6 +123,9 @@ func perform(state: GameState, people: People, r: Relationship,
 	elif i.get("special", "") in ["raise", "promotion", "improve"]:
 		result = _ask_boss(state, r, i)
 		state.log_entry(result["text"])
+	elif interaction_id == ASK_MONEY:
+		result = EventEngine.resolve_choice(state, i, r)
+		r.money_asked_age = state.player.age
 	else:
 		result = EventEngine.resolve_choice(state, i, r, closeness_scale(r))
 	var outcome := i

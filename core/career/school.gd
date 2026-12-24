@@ -150,6 +150,13 @@ static func teacher_of(state: GameState) -> Relationship:
 	return teachers[0] if not teachers.is_empty() else null
 
 
+## "Ms. Novak".
+static func teacher_name(teacher: Relationship) -> String:
+	var name := TextFormat.line("Ms. %s") if teacher.person.gender == "female" \
+			else TextFormat.line("Mr. %s")
+	return name % teacher.person.last_name
+
+
 ## Grade target bonus from the teacher's closeness (0 without a teacher).
 static func teacher_bonus(state: GameState) -> int:
 	var teacher := teacher_of(state)

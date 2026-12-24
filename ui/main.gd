@@ -7,7 +7,7 @@ extends Control
 ## safe area.
 
 enum PopupMode { EVENT, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
-		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP }
+		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
@@ -63,6 +63,8 @@ var _source := ""
 # The thing whose sheet is open (Money asset id), and its option waiting for "yes".
 var _asset_id := ""
 var _confirm_option: Dictionary = {}
+# The degree whose page is open, from Work.options().
+var _course: Dictionary = {}
 # Last option picked, for the repeat pill: {"mode", "source", "person", "id"}; {} = none.
 var _last_action: Dictionary = {}
 # The current result came from the repeat pill, so closing it doesn't reopen the person.
@@ -152,6 +154,9 @@ func handle_back() -> bool:
 		return true
 	if _minigame is AuctionScreen:
 		(_minigame as AuctionScreen).go_back()
+		return true
+	if _minigame is QuizScreen:
+		(_minigame as QuizScreen).go_back()
 		return true
 	if _minigame != null:
 		return true  # a started minigame must be finished
@@ -430,6 +435,8 @@ func _close_popup() -> void:
 		_open_person(_person_id)
 	elif _mode == PopupMode.ASSET_CONFIRM:
 		_open_asset(_asset_id)
+	elif _mode == PopupMode.COURSE:
+		_open_work(_source)
 	else:
 		_life.hide_modal()
 
@@ -813,11 +820,27 @@ func _on_choice(index: int) -> void:
 			if index >= _options.size():  # "Cancel" / "OK"
 				_life.hide_modal()
 				return
+			if _options[index].has("course"):
+				_course = _options[index]
+				_mode = PopupMode.COURSE
+				_life.show_sheet(CourseSheets.page(GameManager.session.state, _course))
+				return
 			_remember(_options[index]["id"])
 			if Minigames.is_minigame(_options[index]["id"]):
 				_start_minigame(_options[index]["id"])
 				return
+			if _options[index]["id"] == Study.BOOKS_OPTION:
+				_study(Study.BOOKS_OPTION)
+				return
 			var text := GameManager.do_work_option(_options[index]["id"])
+			_refresh()
+			_present(text, "")
+		PopupMode.COURSE:
+			if index == 0:
+				_open_work(_source)
+				return
+			_mode = PopupMode.WORK
+			var text := GameManager.do_work_option(_course["id"])
 			_refresh()
 			_present(text, "")
 		PopupMode.MONEY:
@@ -875,7 +898,13 @@ func _start_minigame(option_id: String) -> void:
 func _on_minigame_finished(result: Dictionary, option_id: String) -> void:
 	_close_minigame()
 	var text := GameManager.finish_minigame(option_id, result)
+	if option_id == Study.EXAM_OPTION:
+		_show_studied()  # the report card told the rest
+		return
 	_refresh()
+	if option_id == Work.ENTRANCE_EXAM and not GameManager.session.work_options(_source).is_empty():
+		_open_work(_source)  # back to the courses, with my new odds
+		return
 	_present(text, "")
 
 
@@ -916,7 +945,9 @@ func _present(text: String, tag: String, good := true, celebrate := {}) -> void:
 		chips.append(_chip(TextFormat.line("Closeness"), change,
 				_signed(change) if change != 0 else "±0"))
 	var note := ""
-	if r != null and r.interactions_this_year >= 2:
+	# Asking for money always costs the same, so the note would be wrong there.
+	if r != null and r.interactions_this_year >= 2 \
+			and r.last_interaction() != Interactions.ASK_MONEY:
 		chips.append({"kind": "neutral", "text": TextFormat.line("%s time this year")
 				% TextFormat.ordinal(r.interactions_this_year)})
 		note = TextFormat.line("%s has seen a lot of you this year. Each visit counts for "
@@ -1041,7 +1072,7 @@ func _open_person(person_id: int) -> void:
 	var r := GameManager.session.state.find_relation(person_id)
 	_mode = PopupMode.PERSON
 	_person_id = person_id
-	_options = _grouped_actions(GameManager.session.person_actions(person_id))
+	_options = _grouped_actions(GameManager.session.person_actions(person_id, true))
 	var state: GameState = GameManager.session.state
 	if r.kind in Crew.KINDS:
 		_open_crew(r)
@@ -1059,16 +1090,19 @@ func _open_person(person_id: int) -> void:
 	var icons: Array[String] = []
 	var danger: Array[int] = []
 	var opens: Array[int] = []
+	var used: Array[int] = []
 	for i in _options.size():
 		var id := String(_options[i]["id"])
 		var hint: Dictionary = _options[i]["hint"]
-		hints.append({"text": hint.get("short", hint["text"]), "mood": hint["mood"]}
-				if not hint.is_empty() else hint)
+		hints.append({"text": hint.get("short", hint["text"]), "mood": hint["mood"],
+				"room_for": hint.get("room_for", [])} if not hint.is_empty() else hint)
 		icons.append(Icons.PERSON.get(id, Icons.ART_FALLBACK))
 		if id in Icons.PERSON_DANGER:
 			danger.append(i)
 		if id == GIFTS:
 			opens.append(i)
+		if _options[i].get("used", false):
+			used.append(i)
 	var info := {
 		"person": r.person,
 		"role": "%s · %d" % [r.title(), r.person.age],
@@ -1081,6 +1115,7 @@ func _open_person(person_id: int) -> void:
 		"icons": icons,
 		"danger": danger,
 		"opens": opens,
+		"used": used,
 		"again": _again(r, _options),
 	}
 	_life.show_person(info, _labels_plus(""))
@@ -1096,7 +1131,8 @@ func _again(r: Relationship, options: Array[Dictionary]) -> Dictionary:
 	var id := String(last["id"])
 	if id in GIFT_ACTIONS:
 		id = GIFTS
-	var again := id not in Icons.PERSON_DANGER and _has_id(options, id)
+	var again := id not in Icons.PERSON_DANGER and options.any(func(o: Dictionary) -> bool:
+		return o["id"] == id and not o.get("used", false))
 	if not again:
 		id = "chat"
 	for i in options.size():
@@ -1215,6 +1251,20 @@ func _open_activity(activity_id: String) -> void:
 	_life.show_event(session.activity_prompt(activity_id), _labels_plus(TextFormat.line("Cancel")))
 
 
+# A year of studying without a popup: the row on the page gets its stamp.
+func _study(option_id: String) -> void:
+	_before = _snapshot()
+	GameManager.do_work_option(option_id)
+	_show_studied()
+
+
+func _show_studied() -> void:
+	_life.hide_modal()
+	_refresh()
+	_next_step()
+	_life.play_study()
+
+
 ## No options (e.g. already applied this year): the prompt explains why, with just an OK button.
 func _open_work(action_id: String) -> void:
 	if _court_first():
@@ -1225,6 +1275,16 @@ func _open_work(action_id: String) -> void:
 	_options = session.work_options(action_id)
 	if action_id == WorkPage.FIND_JOB and not _options.is_empty():
 		_life.show_sheet(WorkSheets.find_job(session.work_prompt(action_id), _options))
+		return
+	if action_id == WorkPage.STUDY and _options.size() == 1:
+		_remember(_options[0]["id"])
+		_study(_options[0]["id"])
+		return
+	if action_id == WorkPage.STUDY and not _options.is_empty():
+		_life.show_sheet(WorkSheets.final_year(session.work_prompt(action_id), _options))
+		return
+	if _options.any(func(o: Dictionary) -> bool: return o.has("course")):
+		_life.show_sheet(CourseSheets.list(session.state, action_id, _options))
 		return
 	var close := TextFormat.line("OK" if _options.is_empty() else "Cancel")
 	_life.show_event(session.work_prompt(action_id), _labels_plus(close))
