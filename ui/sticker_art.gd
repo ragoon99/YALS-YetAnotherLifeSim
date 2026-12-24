@@ -8,6 +8,7 @@ const INK := "#2B3350"
 const SHADE := "#1C2440"
 const SKIN := "#F0C9AE"
 const GREY_HAIR := "#DCDAE2"
+const HEADPHONES := "#CB7059"
 ## Where the open eyes go on the 100 grid; the room draws them, so they can blink.
 const EYES: Array[Vector2] = [Vector2(43.8, 41.7), Vector2(56.2, 41.7)]
 const EYE_SIZE := Vector2(1.35, 1.95)
@@ -120,9 +121,16 @@ func close() -> void:
 		_edge += "</g>"
 
 
+## A drawing from data/sticker_rooms.json: the calls above, each as [name, its arguments...].
+func draw(steps: Array) -> void:
+	for step: Array in steps:
+		callv(String(step[0]), step.slice(1))
+
+
 ## Head and shoulders on the 100 grid.
 ## look: {"face": "grown", "man", "child" or "baby", "style": see _HAIR, "hair", "coat",
-## "glasses": bool, "wear": "shirt", "blanket" or ""}. mood: "happy", "calm", "sad" or "tired".
+## "glasses": bool, "old": bool, "wear": "shirt", "hoodie" (with headphones), "roll", "blanket"
+## or ""}. mood: "happy", "calm", "sad" or "tired".
 ## eyes: draws them too, for pictures that don't blink.
 func person(look: Dictionary, mood: String, eyes := false) -> void:
 	var hair := String(look["hair"])
@@ -135,11 +143,11 @@ func person(look: Dictionary, mood: String, eyes := false) -> void:
 	_person_body(look)
 	if not style in _LONG:
 		for x: float in [34.5, 65.5]:
-			shape(oval(x, 43.0, 2.7, 3.2), _mix(SKIN, "#7A3E33", 0.1))
+			shape(oval(x, 43.0, 2.7, 3.2), mix(SKIN, "#7A3E33", 0.1))
 	var outline: String = _FACES["child" if face == "baby" else face]
 	shape(outline, SKIN)
 	_shade(outline, _FACE_SHADE, "#8A3F33", 0.24)
-	_person_mood(mood, hair, bool(look["glasses"]))
+	_person_mood(mood, hair, bool(look["old"]))
 	if eyes and mood != "tired":
 		for at in EYES:
 			shape(oval(at.x, at.y, EYE_SIZE.x, EYE_SIZE.y), INK, true)
@@ -150,6 +158,10 @@ func person(look: Dictionary, mood: String, eyes := false) -> void:
 		_shade(locks[1], _HAIR_SHADE, SHADE, 0.2)
 	if look["glasses"]:
 		line(_GLASSES, INK, 1.2)
+	if look["wear"] == "hoodie":
+		line("M30.500 40C28 5 72 5 69.500 40", HEADPHONES, 4, false)
+		for x: float in [26.0, 65.5]:
+			part(box(x, 35, 8.5, 16, 3.5), HEADPHONES, x, x + 8.5)
 
 
 ## A rounded rectangle as path data.
@@ -172,15 +184,21 @@ static func disc(x: float, y: float, r: float) -> String:
 func _person_body(look: Dictionary) -> void:
 	var face := String(look["face"])
 	var coat := String(look["coat"])
+	var wear := String(look["wear"])
 	var small := face == "child" or face == "baby"
 	if small:
 		open("translate(50 76) scale(.74) translate(-50 -76)" if face == "child"
 				else "translate(50 71) scale(.6) translate(-50 -76)")
+	if wear == "hoodie":
+		shape("M30 85C32 71 39 66.500 50 66.500S68 71 70 85C62 81 57 79 50 86 43 79 38 81 30 85z",
+				mix(coat, "#000000", 0.16))
 	shape(_BODY, coat)
 	_shade(_BODY, _BODY_SHADE, SHADE, 0.2)
 	if small:
+		if wear == "blanket":
+			_blanket()
 		close()
-	var neck := _mix(SKIN, "#7A3E33", 0.22)
+	var neck := mix(SKIN, "#7A3E33", 0.22)
 	if face == "baby":
 		shape(_BABY_NECK, neck)
 		return
@@ -188,23 +206,32 @@ func _person_body(look: Dictionary) -> void:
 	_art += '<path d="%s" fill="#7A3E33" opacity=".25"/>' % _NECK_SHADE
 	if small:
 		return
-	match String(look["wear"]):
+	match wear:
 		"shirt":
 			for collar: String in ["M43 73L50 83 44 88 38.500 76z", "M57 73L50 83 56 88 61.500 76z"]:
-				shape(collar, _mix(coat, "#FFFFFF", 0.3), true)
-			line("M50 84V105", _mix(coat, SHADE, 0.45), 1.1)
-			line("M50 92V92.100M50 100V100.100", _mix(coat, SHADE, 0.6), 2.2)
+				shape(collar, mix(coat, "#FFFFFF", 0.3), true)
+			line("M50 84V105", mix(coat, SHADE, 0.45), 1.1)
+			line("M50 92V92.100M50 100V100.100", mix(coat, SHADE, 0.6), 2.2)
 		"blanket":
-			var wool := "M10 107C10 88 18 80 34 76L42 73.500C45 82 55 82 58 73.500L66 76C82 80 90 88 90 107z"
-			shape(wool, "#A9B8C9")
-			_shade(wool, _BODY_SHADE, SHADE, 0.16)
-			line("M17 90C36 97 64 97 83 90M13 99C36 106 64 106 87 99", "#8495AB", 1.6)
+			_blanket()
 		_:
-			line("M26 95V105M74 95V105", _mix(coat, SHADE, 0.45), 1.1)
+			line("M26 95V105M74 95V105", mix(coat, SHADE, 0.45), 1.1)
+	if wear == "roll":
+		shape("M42.500 65H57.500V77C54 80 46 80 42.500 77z", mix(coat, "#FFFFFF", 0.14))
+		line("M46 67.500V77M50 67.500V78M54 67.500V77", mix(coat, SHADE, 0.45), 0.9)
+	elif wear == "hoodie":
+		line("M45 81V91M55 81V90", mix(coat, SHADE, 0.45), 1.5)
+
+
+func _blanket() -> void:
+	var wool := "M10 107C10 88 18 80 34 76L42 73.500C45 82 55 82 58 73.500L66 76C82 80 90 88 90 107z"
+	shape(wool, "#A9B8C9")
+	_shade(wool, _BODY_SHADE, SHADE, 0.16)
+	line("M17 90C36 97 64 97 83 90M13 99C36 106 64 106 87 99", "#8495AB", 1.6)
 
 
 func _person_mood(mood: String, hair: String, old: bool) -> void:
-	var brow := "#9A9298" if old else _mix(hair, "#5A3A35", 0.4)
+	var brow := "#9A9298" if old else mix(hair, "#5A3A35", 0.4)
 	var tall: Array = _BROWS[mood]
 	var outer: float = tall[0]
 	var middle: float = tall[1]
@@ -220,7 +247,10 @@ func _person_mood(mood: String, hair: String, old: bool) -> void:
 	if mood == "happy":
 		shape(_SMILE, "#FFFFFF", true)
 	else:
-		line(_MOUTHS[mood], _mix(SKIN, "#7A2F2C", 0.75), 1.4)
+		line(_MOUTHS[mood], mix(SKIN, "#7A2F2C", 0.75), 1.4)
+	if old:
+		line("M39.500 50C40 52 41 53.500 42.300 54.500M60.500 50C60 52 59 53.500 57.700 54.500",
+				mix(SKIN, "#8A3F33", 0.5), 1)
 
 
 func _shade(within: String, d: String, colour: String, strength: float) -> void:
@@ -229,5 +259,5 @@ func _shade(within: String, d: String, colour: String, strength: float) -> void:
 			_clips, within, _clips, d, colour, strength]
 
 
-static func _mix(from: String, to: String, share: float) -> String:
+static func mix(from: String, to: String, share: float) -> String:
 	return "#" + Color(from).lerp(Color(to), share).to_html(false)

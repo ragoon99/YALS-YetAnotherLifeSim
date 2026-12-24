@@ -75,5 +75,16 @@ static func room(state: GameState) -> Dictionary:
 		"degree": not state.education.degrees.is_empty(),
 		"wedding": not spouses.is_empty(),
 		"spouse": null if spouses.is_empty() else spouses[0].person,
+		"memory": _in_memory(state),
 		"people": people,
 	}
+
+
+# Whose picture hangs in my old age: of my family who died, the one I was closest to.
+static func _in_memory(state: GameState) -> LifeCharacter:
+	var closest: Relationship = null
+	for r in state.relations:
+		if not r.is_alive() and r.kind in Relationship.FAMILY + ["partner", "spouse"] \
+				and (closest == null or r.closeness > closest.closeness):
+			closest = r
+	return null if closest == null else closest.person

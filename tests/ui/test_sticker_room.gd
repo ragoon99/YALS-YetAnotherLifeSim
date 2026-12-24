@@ -1,6 +1,9 @@
 extends GutTest
-## The grown-up Life room in the sticker style: who and what is in it, and things being stuck on and
-## peeled off.
+## The Life room in the sticker style, at every stage of life: who and what is in it, and things
+## being stuck on and peeled off.
+
+## An age in each stage.
+const AGES := {"baby": 2, "child": 9, "teen": 16, "adult": 30, "midlife": 45, "elder": 75}
 
 
 func before_each() -> void:
@@ -139,19 +142,97 @@ func test_a_peel_bends_only_the_loose_part() -> void:
 	assert_eq(half._cut([Vector2(0, 0), Vector2(100, 0), Vector2(100, 40), Vector2(0, 40)], 50.0, 1.0).size(), 4)
 
 
-func test_only_the_grown_up_life_room_changes() -> void:
+func test_only_the_life_room_outside_prison_changes() -> void:
 	var room := _room()
-	for age: int in [2, 9, 16, 45, 75]:
-		room.show_room("life", _info(_person(1, "female", age)))
-		assert_false(room._sticker_style, "age %d" % age)
-	var me := _person(1, "female", 30)
-	for page: String in RoomScene.PAGE_PROPS:
-		room.show_room(page, _info(me))
-		assert_false(room._sticker_style, page)
-	room.show_room("life", _info(me, {"skin": Skins.PRISON}))
-	assert_false(room._sticker_style, "in prison")
-	room.show_room("life", _info(me))
-	assert_true(room._sticker_style)
+	for stage: String in AGES:
+		var me := _person(1, "female", AGES[stage] as int)
+		room.show_room("life", _info(me))
+		assert_true(room._sticker_style, stage)
+		assert_eq(room._stickers._stage, stage)
+		room.show_room("life", _info(me, {"skin": Skins.PRISON}))
+		assert_false(room._sticker_style, "%s in prison" % stage)
+		for page: String in RoomScene.PAGE_PROPS:
+			room.show_room(page, _info(me))
+			assert_false(room._sticker_style, page)
+
+
+func test_every_drawing_fits_its_place() -> void:
+	var both := {"cat": true, "car": true, "degree": true, "wedding": true,
+			"spouse": _person(5, "male", 40), "memory": _person(6, "female", 80)}
+	for stage: String in AGES:
+		var me := _person(1, "female", AGES[stage] as int)
+		for things: Dictionary in [{}, both]:
+			var stickers := StickerRoom.new()
+			stickers.show_life(_info(me, things), false)
+			assert_eq(stickers._things.keys(), StickerSets.things(stage, _info(me, things)), stage)
+			for thing: String in stickers._things:
+				var art := (stickers._things[thing] as Array[Texture2D])[1].get_image()
+				var last := art.get_size() - Vector2i.ONE
+				var seen := art.get_used_rect().size
+				assert_gt(seen.x * seen.y, 0, thing)
+				var most := 0.0
+				for x in art.get_width():
+					most = maxf(most, maxf(art.get_pixel(x, 0).a, art.get_pixel(x, last.y).a))
+				for y in art.get_height():
+					most = maxf(most, maxf(art.get_pixel(0, y).a, art.get_pixel(last.x, y).a))
+				assert_lt(most, 0.1, "%s is cut off, %s" % [thing, stage])
+
+
+func test_a_new_stage_shows_its_room_at_once() -> void:
+	var stickers := StickerRoom.new()
+	var me := _person(1, "female", 4)
+	stickers.show_life(_info(me), false)
+	assert_true(stickers._things.has("teddy"))
+	me.age = 5
+	stickers.show_life(_info(me, {"cat": true}), false)
+	assert_false(stickers._things.has("teddy"))
+	assert_true(stickers._things.has("backpack"))
+	assert_true(stickers._coming.is_empty() and stickers._going.is_empty())
+	var small := stickers.my_area()
+	me.age = 12
+	stickers.show_life(_info(me, {"cat": true}), false)
+	assert_gt(stickers.my_area().size.y, small.size.y, "I grow")
+
+
+func test_a_car_waits_until_the_robot_is_off_the_windowsill() -> void:
+	var stickers := StickerRoom.new()
+	var me := _person(1, "female", 18)
+	stickers.show_life(_info(me), false)
+	stickers.show_life(_info(me, {"car": true}), false)
+	assert_true(stickers.is_going("robot"))
+	stickers.tick(StickerRoom.WAIT + StickerRoom.PEEL_SECONDS + 0.01)
+	assert_false(stickers.is_going("robot"))
+	assert_almost_eq(float(stickers._coming["car"]), 0.01, 0.001)
+	stickers.tick(5.0)
+	stickers.show_life(_info(me), false)
+	assert_true(stickers.is_going("car"))
+	assert_true(stickers.is_coming("robot"), "back once the car is gone")
+
+
+func test_my_hair_greys_with_the_years() -> void:
+	var clothes := {"coat": "#CB7059", "style": "bob"}
+	var last := -1.0
+	for age: int in [35, 45, 57]:
+		var hair := Color(String(StickerRoom.my_look(_person(1, "female", age), clothes)["hair"]))
+		assert_gt(hair.get_luminance(), last, "at %d" % age)
+		last = hair.get_luminance()
+	assert_eq(Color(String(StickerRoom.my_look(_person(1, "female", 70), clothes)["hair"])),
+			Color(StickerArt.GREY_HAIR))
+
+
+func test_the_closest_of_my_dead_is_remembered() -> void:
+	var state := GameState.new()
+	state.player = _person(1, "female", 70)
+	assert_null(LifeLook.room(state)["memory"])
+	for row: Array in [["father", 60, false], ["mother", 80, false], ["friend", 100, false],
+			["affair", 95, false], ["sibling", 90, true]]:
+		var relation := Relationship.new()
+		relation.kind = row[0]
+		relation.closeness = row[1]
+		relation.person = _person(state.relations.size() + 2, "female", 80)
+		relation.person.alive = row[2]
+		state.relations.append(relation)
+	assert_eq(LifeLook.room(state)["memory"], state.relations[1].person)
 
 
 func test_a_visitor_sits_down_and_leaves() -> void:
@@ -166,9 +247,9 @@ func test_a_visitor_sits_down_and_leaves() -> void:
 	await wait_process_frames(3)
 	room.clear_visitor()
 	assert_false(room._stickers.has_guest())
-	room.show_room("life", _info(_person(1, "female", 45)))
+	room.show_room("work", _info(_person(1, "female", 45)))
 	await wait_process_frames(2)
-	assert_false(room._sticker_style, "the old room again at 45")
+	assert_false(room._sticker_style, "the old room at work")
 
 
 func test_new_things_wait_until_nothing_covers_the_room() -> void:

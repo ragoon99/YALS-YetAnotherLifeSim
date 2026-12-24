@@ -58,26 +58,11 @@ const VISITOR := Rect2(222, 56, 42, 62)
 const TAIL := Rect2(270, 82, 26, 22)
 const EYE := Color("#33231B")
 const MOUTHS := ["M132 56.5q4 -3 8 0", "M132 54.5q4 2.5 8 0", "M131 53q5 5 10 0"]
-const STAGE_PROPS := {
-	"baby": '<circle cx="44" cy="40" r="16" fill="#F4C542" opacity="0.8"/><path d="M30 22l6 10M58 22l-6 10" stroke="#8F6E4B" stroke-width="1.5"/><rect x="22" y="94" width="14" height="14" rx="2" fill="#E86A3A"/><rect x="38" y="98" width="12" height="10" rx="2" fill="#3F68C8"/><circle cx="62" cy="103" r="6" fill="#6DBA7E"/>',
-	"child": '<rect x="24" y="16" width="56" height="44" fill="#FFFFFF" transform="rotate(-4 52 38)"/><circle cx="40" cy="30" r="7" fill="#F4C542"/><path d="M30 54l12-12 10 8 12-14 12 18z" fill="#6DBA7E"/><rect x="20" y="96" width="16" height="14" fill="#E86A3A"/><rect x="36" y="100" width="14" height="10" fill="#3F68C8"/><rect x="26" y="84" width="14" height="12" fill="#F4C542"/>',
-	"teen": '<rect x="20" y="12" width="48" height="64" fill="#2C2F45" transform="rotate(3 44 44)"/><path d="M44 26l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#F2A3C4"/><rect x="22" y="80" width="40" height="5" fill="#8F6E4B"/><rect x="26" y="70" width="8" height="10" fill="#E86A3A"/><rect x="36" y="66" width="8" height="14" fill="#3F68C8"/>',
-	"adult": "",
-	"midlife": '<rect x="14" y="14" width="66" height="96" fill="#8F6E4B"/><rect x="18" y="18" width="58" height="26" fill="#6B5240"/><rect x="18" y="48" width="58" height="26" fill="#6B5240"/><rect x="18" y="78" width="58" height="28" fill="#6B5240"/><rect x="22" y="22" width="6" height="22" fill="#C9506A"/><rect x="30" y="24" width="7" height="20" fill="#3F68C8"/><rect x="39" y="22" width="5" height="22" fill="#F4C542"/><rect x="24" y="52" width="8" height="22" fill="#4E9A5F"/><rect x="34" y="54" width="6" height="20" fill="#E9DCC8"/><rect x="56" y="82" width="14" height="24" fill="#D88A22"/>',
-	"elder": '<path d="M40 110v-12h-6v-8h12v-6h10v6h12v8h-6v12z" fill="#A86F4B"/><path d="M42 84c-4-12 2-24 10-28 2 8-2 18-10 28z M54 84c2-14 10-22 18-22-1 10-8 18-18 22z" fill="#4E9A5F"/>',
-	"prison": '<rect x="18" y="92" width="80" height="10" rx="2" fill="#7D8088"/><rect x="22" y="102" width="4" height="10" fill="#5E6168"/><rect x="90" y="102" width="4" height="10" fill="#5E6168"/><rect x="22" y="86" width="22" height="8" rx="3" fill="#E9E8E4"/>',
-}
+const PRISON_PROPS := '<rect x="18" y="92" width="80" height="10" rx="2" fill="#7D8088"/><rect x="22" y="102" width="4" height="10" fill="#5E6168"/><rect x="90" y="102" width="4" height="10" fill="#5E6168"/><rect x="22" y="86" width="22" height="8" rx="3" fill="#E9E8E4"/>'
 const DESK := '<rect x="96" y="96" width="112" height="7" rx="2" fill="#8F6E4B"/><rect x="104" y="103" width="5" height="18" fill="#8F6E4B"/><rect x="196" y="103" width="5" height="18" fill="#8F6E4B"/>'
-const ARMCHAIR := '<path d="M98 120V70a18 18 0 0 1 18-18h40a18 18 0 0 1 18 18v50h-8V94h-60v26z" fill="#9C5B3A"/>'
-const CRIB := '<g fill="none" stroke="#C9A77C" stroke-width="3" stroke-linecap="round"><path d="M104 120V78 M196 120V78 M104 112h92"/></g>'
 const LAPTOP := '<path d="M158 96l7-18h32l-5 18z" fill="#3D4452"/><path d="M162 93l5-13h26l-4 13z" fill="#9FD3C6"/>'
-const BOOK := '<path d="M160 96l14-6 14 6v-3l-14-6-14 6z" fill="#E86A3A"/>'
-const MUG := '<rect x="172" y="84" width="12" height="12" rx="2" fill="#F7F5F0"/><path d="M184 87h3a2.5 2.5 0 0 1 0 5h-3" fill="none" stroke="#F7F5F0" stroke-width="1.5"/><path d="M176 80c0-3 2-3 2-6 M180 80c0-3 2-3 2-6" fill="none" stroke="#B9AA8E" stroke-width="1.2" stroke-linecap="round"/>'
 const CAT := '<path d="M282 93c0-9 4-14 9-14s9 5 9 14z" fill="#2A2522"/><circle cx="291" cy="76" r="5.5" fill="#2A2522"/><path d="M287 72l1-5 3 3z M295 72l-1-5-3 3z" fill="#2A2522"/>'
 const CAT_TAIL := '<path d="M290 88c-10 2-14 8-9 10" fill="none" stroke="#2A2522" stroke-width="3" stroke-linecap="round"/>'
-const CAR := '<path d="M308 90v-5l5-6h16l5 6v5z" fill="%s"/><circle cx="314" cy="90" r="2.4" fill="#111"/><circle cx="328" cy="90" r="2.4" fill="#111"/><rect x="315" y="80.5" width="11" height="4" rx="1" fill="#9FD3E6" opacity="0.8"/>'
-const DEGREE := '<rect x="186" y="30" width="22" height="17" rx="1" fill="#FFFDF6" stroke="#8F6E4B" stroke-width="2"/><path d="M190 36h14 M190 40h9" stroke="#B9AA8E" stroke-width="1.2"/><circle cx="203" cy="43" r="2.2" fill="#C9861A"/>'
-const WEDDING := '<rect x="98" y="28" width="20" height="24" rx="1" fill="#F7F1E8" stroke="#C9A77C" stroke-width="2"/><circle cx="104" cy="37" r="3" fill="#6B4226"/><circle cx="112" cy="37" r="3" fill="#6B5A48"/><path d="M100 50c0-6 2-9 4-9s4 3 4 9z" fill="#FFFFFF"/><path d="M108 50c0-6 2-9 4-9s4 3 4 9z" fill="#45505F"/>'
 ## What stands in the room on the other pages (behind me, then in front of the desk).
 const PAGE_PROPS := {
 	"work": ["", DESK + LAPTOP + '<rect x="98" y="84" width="12" height="12" rx="2" fill="#F7F5F0"/><path d="M110 87h3a2.5 2.5 0 0 1 0 5h-3" fill="none" stroke="#F7F5F0" stroke-width="1.5"/><rect x="36" y="30" width="22" height="17" rx="1" fill="#FFFDF6" stroke="#8F6E4B" stroke-width="2"/><path d="M40 36h14 M40 40h9" stroke="#B9AA8E" stroke-width="1.2"/><circle cx="53" cy="43" r="2.2" fill="#C9861A"/>'],
@@ -118,7 +103,7 @@ var _lamp_button: Button
 var _me_button: Button
 var _cat_button: Button
 var _stickers := StickerRoom.new()
-var _sticker_style := false  # my grown-up Life room is drawn by _stickers
+var _sticker_style := false  # the Life room is drawn by _stickers
 var _stickers_held := false
 var _low_note: PanelContainer
 var _news := ""
@@ -227,14 +212,14 @@ static func cover(person: LifeCharacter) -> Dictionary:
 ## page: "life", "work", "school", "people", "assets" or "activities".
 ## info: {"player": LifeCharacter, "skin", "happiness", "health", "season": 0-3, "cat": bool,
 ## "car": bool, "degree": bool, "wedding": bool, "people": [LifeCharacter for the wall],
-## "spouse": LifeCharacter for the wedding photo, if any}.
+## "spouse": LifeCharacter for the wedding photo, "memory": one who died, both if any}.
 func show_room(page: String, info: Dictionary) -> void:
 	_page = page
 	_info = info
 	_sky = sky_of(info["season"])
 	var has_cat: bool = info["cat"] and page != "assets" and page != "activities"
 	_cat_button.visible = has_cat
-	_sticker_style = page == "life" and _stage() == "adult" and not _is_prison()
+	_sticker_style = page == "life" and not _is_prison()
 	if _sticker_style:
 		_stickers.show_life(info, Palette.dark)
 		_seat_visitor(false)
@@ -518,44 +503,19 @@ func _front_svg() -> String:
 	svg += ('<path d="M166 0v14" stroke="#6B5A48" stroke-width="1.5"/><path d="M156 24l4-10h12l4 10z" fill="%s"/>' % _hex(Palette.primary)
 			+ '<circle cx="166" cy="26" r="3" fill="#FFF3D6"/>')
 	if _is_prison():
-		return svg + String(STAGE_PROPS["prison"])
-	if _page != "life":
-		svg += String((PAGE_PROPS[_page] as Array)[0])
-		if _page == "people":
-			var people: Array = _info["people"]
-			for i in mini(people.size(), PHOTO_SPOTS.size()):
-				var look := Portrait.look(people[i] as LifeCharacter)
-				svg += PHOTO % [PHOTO_SPOTS[i].x, PHOTO_SPOTS[i].y, look["coat"], look["hair"]]
-		return svg
-	var stage := _stage()
-	svg += String(STAGE_PROPS[stage])
-	if _info["car"]:
-		svg += CAR % ("#7A4E2D" if (_info["player"] as LifeCharacter).age >= 50 else "#C9506A")
-	if _info["degree"]:
-		svg += DEGREE
-	if _info["wedding"]:
-		svg += WEDDING
-	if stage == "elder":
-		svg += ARMCHAIR
-	elif stage == "baby":
-		svg += CRIB
+		return svg + PRISON_PROPS
+	svg += String((PAGE_PROPS[_page] as Array)[0])
+	if _page == "people":
+		var people: Array = _info["people"]
+		for i in mini(people.size(), PHOTO_SPOTS.size()):
+			var look := Portrait.look(people[i] as LifeCharacter)
+			svg += PHOTO % [PHOTO_SPOTS[i].x, PHOTO_SPOTS[i].y, look["coat"], look["hair"]]
 	return svg
 
 
 # The desk hides my lower half, so it comes after me.
 func _near_svg() -> String:
-	if _is_prison():
-		return ""
-	if _page != "life":
-		return String((PAGE_PROPS[_page] as Array)[1])
-	match _stage():
-		"child", "teen":
-			return DESK + BOOK
-		"adult":
-			return DESK + LAPTOP
-		"midlife":
-			return DESK + MUG
-	return ""
+	return "" if _is_prison() else String((PAGE_PROPS[_page] as Array)[1])
 
 
 func _me_svg() -> String:
@@ -642,7 +602,7 @@ func _layout() -> void:
 	_place(_lamp_button, Rect2(144, 0, 44, 44), k)
 	var me := Rect2(108, 45, 56, 66) if _at_desk() else Rect2(215, 45, 56, 68)
 	if _sticker_style:
-		me = Rect2(110, 32, 56, 64)
+		me = _stickers.my_area()
 	_place(_me_button, me, k)
 	_place(_cat_button, Rect2(268, 60, 46, 46), k)
 	_place_news_tag()

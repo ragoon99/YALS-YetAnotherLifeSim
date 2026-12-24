@@ -25,10 +25,12 @@ const THING_SPAN := Vector2(0.16, 1.0)
 const GUEST_SPAN := Vector2(0.05, 0.8)
 const SHADOW := Color(0.133, 0.188, 0.302, 0.2)
 const SHADOW_FALL := 1.4
-## Where the desk hides the bottom of the people behind it.
+## Where the desk hides the bottom of the people behind it. My own seat can be lower.
 const DESK_TOP := 95.5
 const MY_X := 137.0
 const GUEST_X := 224.0
+## Further to the right a guest would lean out over the end of the desk.
+const MAX_SHIFT := 5.0
 ## Head and shoulders on the 100 grid, with room for the edge.
 const PERSON := Rect2(6, -4, 88, 116)
 ## Per face: size in the room, and the height on the 100 grid that touches the desk.
@@ -46,35 +48,32 @@ const SKIES := [
 	["#566089", "#6B729B", "#8480A6", "#F3EACB", "#6E769F", "#4A5279", "#3D456B"],
 ]
 const NIGHT := ["#2B3352", "#373F63", "#474A70", "#E6DDBE", "#4A5278", "#232A45", "#1B2138"]
-const WALLS := {false: ["#E4EAF0", "#CFD8E1", "#C2CCD8"], true: ["#262D38", "#1E242E", "#465164"]}
 ## The game's hair and coat colours, softer.
 const HAIRS := {"#3B2A22": "#4F3A33", "#6B4226": "#7A4E3A", "#4A3A2E": "#5E4A3E",
 		"#C98B4A": "#CC7743", "#2A1E18": "#363A52", "#5A3A2A": "#6B4636", "#C08A3E": "#D9B871",
 		Portrait.GREY_HAIR: StickerArt.GREY_HAIR}
 const COATS := {"#7E5AA8": "#9480BE", "#3F8FA8": "#5F9CB0", "#8A6A3E": "#A98D62",
 		"#C9506A": "#CB7059", "#4E9A5F": "#74AE93", "#3F68C8": "#5C86BC", "#D88A22": "#D9A84C"}
-const MY_COAT := "#5C86BC"
-## What can be stuck on: RoomScene.show_room's info keys.
-const THINGS: Array[String] = ["degree", "wedding", "car", "cat"]
-const THING_AREAS := {
-	"degree": Rect2(178, 27, 32, 28),
-	"wedding": Rect2(51, 19, 50, 43),
-	"car": Rect2(303, 74, 34, 23),
-	"cat": Rect2(280, 62, 34, 36),
-}
+const MARKS := "#5C86BC"
+## Things on the windowsill, in front of the furniture. The others are behind me.
+const ON_SILL: Array[String] = ["robot", "birdhouse", "car", "cat"]
+const NEAR := Rect2(90, 72, 172, 52)
+## The years in which my hair turns grey.
+const GREYING := Vector2(35, Portrait.GREY_AGE)
+const WEDDING_AGE := 30
 const TAIL_AREA := Rect2(300, 78, 16, 18)
 const TAIL_ROOT := Vector2(303.2, 91.0)
 
 var _player: LifeCharacter
+var _stage := ""
+var _my_seat := {}  # "size" and "cut", see _draw_person
 var _back: Texture2D  # wall, floor and sky
 var _cloud: Texture2D
-var _front: Texture2D  # houses, window bars, lamp and plant
-var _near: Texture2D  # the desk and what stands on it
-var _me: Array[Texture2D] = []  # sticker, edge
-var _guest: Array[Texture2D] = []
+var _front: Texture2D  # houses, window bars, lamp and furniture
+var _near: Texture2D  # what I sit at or in, and what stands on it
+var _guest: Array[Texture2D] = []  # sticker, edge
 var _guest_face := "grown"
 var _guest_mood := "calm"
-var _my_mood := "calm"
 var _things: Dictionary = {}  # thing -> [sticker, edge]
 var _tail: Array[Texture2D] = []
 var _coming: Dictionary = {}  # thing or "guest" -> seconds since it began to be stuck on
@@ -84,44 +83,42 @@ var _old_guest: Dictionary = {}  # the guest being peeled off: "textures", "face
 
 
 ## info: see RoomScene.show_room. Whatever this life has that it didn't have the last time gets
-## stuck on, and what it lost comes off; the first picture of a life shows everything in place.
+## stuck on, and what it lost comes off; the first picture of a life or stage shows everything in
+## place.
 func show_life(info: Dictionary, dark: bool) -> void:
 	var player := info["player"] as LifeCharacter
-	var known := player == _player
+	var stage := Skins.for_age(player.age)
+	var known := player == _player and stage == _stage
 	_player = player
+	_stage = stage
 	if not known:
+		_things.clear()
 		_coming.clear()
 		_going.clear()
 		_old_guest = {}
+	var set_up := StickerSets.stage_data(stage)
 	var sky: Array = NIGHT if dark else SKIES[int(info["season"]) % SKIES.size()]
-	_back = _texture(_back_svg(sky, WALLS[dark] as Array))
+	var walls: Array = (set_up["walls"] as Dictionary)["dark" if dark else "light"]
+	_back = _texture(_back_svg(sky, walls))
 	_cloud = _texture(_cloud_svg(sky), Rect2(290, 28, 44, 18))
-	_front = _texture(_front_svg(sky, WALLS[dark] as Array))
-	_near = _texture(_desk_svg(), Rect2(90, 72, 168, 52))
-	_show_me(info)
-	for thing in THINGS:
-		if not info[thing]:
-			if _things.has(thing) and known and not Settings.reduce_motion:
-				if not _going.has(thing):
-					_going[thing] = -WAIT
-			else:
-				_things.erase(thing)
-			_coming.erase(thing)
+	_front = _texture(_front_svg(sky, walls) + _drawing(set_up["behind"] as Array))
+	_near = _texture(_drawing(set_up["in_front"] as Array), NEAR)
+	_show_me(info, set_up["me"] as Dictionary)
+	var wanted := StickerSets.things(stage, info)
+	var moving := known and not Settings.reduce_motion
+	for thing: String in _things.keys():
+		if thing in wanted:
 			continue
-		if known and (not _things.has(thing) or _going.has(thing)) and not Settings.reduce_motion:
-			_coming[thing] = -WAIT
+		_coming.erase(thing)
+		if not moving:
+			_things.erase(thing)
+		elif not _going.has(thing):
+			_going[thing] = -WAIT
+	for thing in wanted:
+		if moving and (not _things.has(thing) or _going.has(thing)):
+			_coming[thing] = -WAIT - (PEEL_SECONDS if _is_taken(thing) else 0.0)
 		_going.erase(thing)
-		var art := StickerArt.new(EDGE if thing == "cat" else SMALL_EDGE)
-		match thing:
-			"degree":
-				_draw_degree(art)
-			"wedding":
-				_draw_wedding(art, info)
-			"car":
-				_draw_car(art)
-			"cat":
-				_draw_cat(art)
-		_things[thing] = _pair(art, THING_AREAS[thing] as Rect2)
+		_things[thing] = _pair(_draw_mine(thing, info), StickerSets.area(thing, stage))
 	if _things.has("cat"):
 		var tail := StickerArt.new(EDGE)
 		tail.open("translate(282 66) scale(.62)")
@@ -137,7 +134,7 @@ func seat_guest(person: LifeCharacter, mood: String, arrived: bool) -> void:
 	var look := look_of(person)
 	_guest_face = look["face"]
 	_guest_mood = mood
-	_guest = _person(look, mood)
+	_guest = _person(look, mood, float((SIZES[_guest_face] as Array)[0]))
 	if arrived and not Settings.reduce_motion:
 		_coming["guest"] = 0.0 if _old_guest.is_empty() else -PEEL_SECONDS
 
@@ -189,23 +186,24 @@ func draw_outside(canvas: CanvasItem, time: float) -> void:
 ## Everything inside. shift: how far the guest sits from their place.
 func draw_inside(canvas: CanvasItem, page: Transform2D, time: float, shift: float) -> void:
 	canvas.draw_texture_rect(_front, AREA, false)
-	for thing: String in ["degree", "wedding"]:
-		_draw_thing(canvas, page, thing)
+	for thing: String in _things:
+		if thing not in ON_SILL:
+			_draw_thing(canvas, page, thing)
 	var breath := 1.006 - 0.006 * cos(time * TAU / 3.8)
-	_draw_person(canvas, page, {"textures": _me, "face": "grown", "mood": _my_mood, "x": MY_X},
-			breath, time, 0.5 if has_guest() else 0.0, "")
+	_draw_person(canvas, page, _my_seat, breath, time, 0.5 if has_guest() else 0.0, "")
 	var guest_breath := 1.006 - 0.006 * cos((time + 1.7) * TAU / 3.8)
 	if not _old_guest.is_empty():
 		_draw_person(canvas, page, _old_guest, guest_breath, time + 2.0, -0.5, "guest", _going)
 	if has_guest():
-		_guest_x = GUEST_X + shift
+		_guest_x = GUEST_X + minf(shift, MAX_SHIFT)
 		_draw_person(canvas, page, {"textures": _guest, "face": _guest_face, "mood": _guest_mood,
 				"x": _guest_x}, guest_breath, time + 2.0, -0.5, "guest")
 	canvas.draw_set_transform_matrix(page)
-	canvas.draw_texture_rect(_near, Rect2(90, 72, 168, 52), false)
-	_draw_thing(canvas, page, "car")
+	canvas.draw_texture_rect(_near, NEAR, false)
 	var swing := deg_to_rad(5.0 * cos(time * TAU / 2.6) - 5.0)
-	_draw_thing(canvas, page, "cat", Transform2D(swing, TAIL_ROOT) * Transform2D(0.0, -TAIL_ROOT))
+	for thing in ON_SILL:
+		_draw_thing(canvas, page, thing,
+				Transform2D(swing, TAIL_ROOT) * Transform2D(0.0, -TAIL_ROOT))
 	canvas.draw_set_transform_matrix(page)
 
 
@@ -219,8 +217,15 @@ func bubble_spot() -> Vector2:
 	return Vector2.ZERO
 
 
+## Where I am, for tapping me.
+func my_area() -> Rect2:
+	var size := float(_my_seat["size"]) / float((SIZES["grown"] as Array)[0])
+	var tall := minf(64.0 * size, float(_my_seat["cut"]))
+	return Rect2(MY_X - 27.0, float(_my_seat["cut"]) - tall, 54, tall)
+
+
 ## The layers of a person (see StickerArt.person), from the look they have everywhere else.
-static func look_of(person: LifeCharacter, me := false) -> Dictionary:
+static func look_of(person: LifeCharacter) -> Dictionary:
 	var look := Portrait.look(person)
 	var face := String(look["face"])
 	if face == "grown" and person.gender != "female":
@@ -229,47 +234,73 @@ static func look_of(person: LifeCharacter, me := false) -> Dictionary:
 	var coat := String(look["coat"])
 	return {
 		"face": face,
-		"style": "bob" if me and look["style"] in ["long", "bun"] else String(look["style"]),
+		"style": look["style"],
 		"hair": String(HAIRS.get(hair, hair)),
-		"coat": MY_COAT if me else String(COATS.get(coat, coat)),
+		"coat": String(COATS.get(coat, coat)),
 		"glasses": look["glasses"],
-		"wear": "shirt" if me else "",
+		"old": look["glasses"],
+		"wear": "",
 	}
 
 
-func _show_me(info: Dictionary) -> void:
-	var look := look_of(_player, true)
+## The same for me: dressed for my stage (its "me" in sticker_rooms.json), and greying.
+static func my_look(person: LifeCharacter, stage_me: Dictionary) -> Dictionary:
+	var look := look_of(person)
+	look["coat"] = stage_me["coat"]
+	look["wear"] = stage_me.get("wear", "")
+	if look["face"] == "grown":
+		look["style"] = stage_me["style"]
+	var grey := clampf(inverse_lerp(GREYING.x, GREYING.y, person.age), 0.0, 1.0)
+	look["hair"] = StickerArt.mix(String(look["hair"]), StickerArt.GREY_HAIR, grey)
+	look["glasses"] = person.age > GREYING.x
+	return look
+
+
+func _show_me(info: Dictionary, stage_me: Dictionary) -> void:
+	var look := my_look(_player, stage_me)
 	var happy := int(info["happiness"])
-	_my_mood = "happy" if happy >= 65 else ("calm" if happy >= 35 else "sad")
+	var mood := "happy" if happy >= 65 else ("calm" if happy >= 35 else "sad")
 	if int(info["health"]) < RoomScene.LOW_STAT:
-		_my_mood = "tired"
+		mood = "tired"
 		look["wear"] = "blanket"
-	_me = _person(look, _my_mood)
+	var sizes: Array = stage_me["size"]
+	var years: Array = RoomScene.GROWTH.get(_stage, [0, 1])
+	var size := lerpf(sizes[0], sizes[1],
+			clampf(inverse_lerp(years[0], years[1], _player.age), 0.0, 1.0))
+	_my_seat = {"textures": _person(look, mood, size), "face": look["face"], "mood": mood,
+			"x": MY_X, "size": size, "cut": stage_me.get("cut", DESK_TOP)}
 
 
-static func _person(look: Dictionary, mood: String) -> Array[Texture2D]:
-	var size := float((SIZES[look["face"]] as Array)[0])
+# Whether something that is just coming off still sticks where this goes.
+func _is_taken(thing: String) -> bool:
+	var place := StickerSets.area(thing, _stage)
+	return _going.keys().any(func(other: String) -> bool:
+		return other not in ["guest", thing] and StickerSets.area(other, _stage).intersects(place))
+
+
+static func _person(look: Dictionary, mood: String, size: float) -> Array[Texture2D]:
 	var art := StickerArt.new(EDGE / size)
 	art.person(look, mood)
 	return _pair(art, PERSON, RASTER * size)
 
 
-# who: "textures", "face", "mood" and "x". moves: where their name stands if they're not
-# simply there.
+# who: "textures", "face", "mood" and "x", and for me "size" and where I'm "cut" off. moves:
+# where their name stands if they're not simply there.
 func _draw_person(canvas: CanvasItem, page: Transform2D, who: Dictionary, breath: float,
 		clock: float, glance: float, thing: String, moves := _coming) -> void:
 	var face := String(who["face"])
-	var size := float((SIZES[face] as Array)[0])
+	var size := float(who.get("size", (SIZES[face] as Array)[0]))
 	var foot := float((SIZES[face] as Array)[1])
+	var cut := float(who.get("cut", DESK_TOP))
 	var spot := Transform2D(0.0, Vector2(size, size * breath), 0.0,
-			Vector2(float(who["x"]) - 50.0 * size, DESK_TOP - foot * size * breath))
+			Vector2(float(who["x"]) - 50.0 * size, cut - foot * size * breath))
 	var textures: Array[Texture2D] = who["textures"]
 	var peel: StickerPeel = null
 	if moves.has(thing):
 		if float(moves[thing]) < 0.0 and is_same(moves, _coming):
 			return
 		peel = _peel(thing, PERSON.size * size, moves)
-		peel.bottom = DESK_TOP + 2.0
+		peel.bottom = cut + 2.0
 		peel.add(textures, PERSON, spot)
 		canvas.draw_set_transform_matrix(page)
 		peel.draw_front(canvas, SHADOW, SHADOW_FALL)
@@ -304,7 +335,7 @@ func _draw_thing(canvas: CanvasItem, page: Transform2D, thing: String,
 		tail := Transform2D.IDENTITY) -> void:
 	if not _things.has(thing):
 		return
-	var area: Rect2 = THING_AREAS[thing]
+	var area := StickerSets.area(thing, _stage)
 	var textures: Array[Texture2D] = _things[thing]
 	var moves := _going if _going.has(thing) else _coming
 	if not moves.has(thing):
@@ -345,7 +376,7 @@ func _draw_marks(canvas: CanvasItem, thing: String, area: Rect2) -> void:
 	for angle: float in [-2.6, -1.9, -1.24, -0.54]:
 		var way := Vector2(cos(angle), sin(angle))
 		var from := area.get_center() + way * reach
-		canvas.draw_line(from, from + way * 5.0, Color(Color(MY_COAT), 1.0 - since), 1.5, true)
+		canvas.draw_line(from, from + way * 5.0, Color(Color(MARKS), 1.0 - since), 1.5, true)
 
 
 # How far along a sticker is, 0 to 1.
@@ -407,78 +438,55 @@ static func _cloud_svg(sky: Array) -> String:
 static func _front_svg(sky: Array, wall: Array) -> String:
 	var svg := '<path d="M223 92V80H232V76H243V92zM284 92V80H296V72H309V92zM320 92V78H333V92z" fill="%s"/><path d="M247 92V74H259V64H262V56L266.500 50 271 56V64H274V92z" fill="%s"/>' % [sky[5], sky[6]]
 	svg += '<path d="M276 12H280.500V92H276z" fill="%s"/><rect x="212" y="92" width="132" height="7.500" rx="2.500" fill="%s"/>' % [wall[2], wall[2]]
-	var art := StickerArt.new()
-	art.line("M166 0V13", "#8492A8", 1.3)
-	art.shape("M160.500 27C160.500 30.500 163 32.500 166 32.500S171.500 30.500 171.500 27z", "#FFF4D2")
-	art.part("M151 27C151 19 157 13 166 13S181 19 181 27z", "#8FA3BE", 151, 181)
-	for leaf: String in ["M44 92C41 78 33 74 27 74 27 83 32 90 44 92z",
-			"M46 90C44 75 47 66 53 61 58 69 56 81 46 90z", "M48 93C50 84 57 79 65 79 64 87 58 92 48 93z"]:
-		art.shape(leaf, "#A3BDAE")
-	art.part("M34 92H60L57 115C56.900 116.200 56 117 55 117H39C38 117 37.100 116.200 37 115z",
-			"#C9A493", 34, 60)
-	art.part(StickerArt.box(32, 88.5, 30, 6, 1.5), "#C9A493", 32, 62)
-	return svg + art.svg()
+	return svg
 
 
-static func _desk_svg() -> String:
+static func _drawing(steps: Array) -> String:
 	var art := StickerArt.new()
-	art.part(StickerArt.box(98, 102, 24, 20, 1.5), "#AE947C", 98, 122)
-	art.line("M99.200 112H120.800M108.500 107H111.500M108.500 117H111.500", "#8A725C", 1.2)
-	art.part(StickerArt.box(242, 102, 6, 20, 1), "#AE947C", 242, 248)
-	art.part(StickerArt.box(150, 77, 37, 20, 2.5), "#AAB5C6", 150, 187)
-	art.shape(StickerArt.disc(168.5, 87, 2.2), "#E4EAF0")
-	art.part("M103 86H112V95.500H103z", "#C9B27E", 103, 112)
-	art.line("M112 88H114A2.500 2.500 0 0 1 114 93H112", "#C9B27E", 1.5)
-	art.shape(StickerArt.box(92, 95.5, 164, 7, 2), "#C4AA90")
+	art.draw(steps)
 	return art.svg()
 
 
-static func _draw_degree(art: StickerArt) -> void:
-	art.shape(StickerArt.box(183, 32, 22, 17, 1.5), "#FFFDF6")
-	art.line("M187.500 37.500H197M187.500 42H192", "#9A95A0", 1.1)
-	art.shape(StickerArt.disc(199, 43, 2), "#D9A84C", true)
+func _draw_mine(thing: String, info: Dictionary) -> StickerArt:
+	var art := StickerArt.new(EDGE if thing in ["cat", "robot", "birdhouse", "teddy", "blocks",
+			"backpack"] else SMALL_EDGE)
+	match thing:
+		"wedding":
+			_draw_wedding(art, info)
+		"memory":
+			art.shape(StickerArt.box(20, 14, 26, 30, 1.5), "#FFFFFF")
+			art.shape(StickerArt.box(21, 15, 24, 28, 1), "#D5E1EC", true)
+			var face := StickerArt.new()
+			face.open("translate(13 17.500) scale(.4)")
+			face.person(look_of(info["memory"] as LifeCharacter), "happy", true)
+			face.close()
+			art.picture("M21 15H45V43H21z", face.svg())
+		_:
+			art.draw(StickerSets.thing_data(thing)["drawing"] as Array)
+	return art
 
 
-# The two of us, as we look today.
+# The two of us, as we looked when we were young.
 func _draw_wedding(art: StickerArt, info: Dictionary) -> void:
+	var spot := StickerSets.wedding_spot(_stage)
+	art.open("translate(%.2f %.2f) scale(%.2f)" % [spot.x, spot.y, spot.z])
 	art.shape(StickerArt.box(56, 24, 40, 32, 1.5), "#FFFFFF")
 	art.shape(StickerArt.box(57, 25, 38, 30, 1), "#D5E1EC", true)
 	var pair := StickerArt.new()
 	var spouse := info.get("spouse") as LifeCharacter
 	if spouse != null:
 		pair.open("translate(66 25.500) scale(.3)")
-		pair.person(look_of(spouse), "happy", true)
+		pair.person(look_of(_young(spouse)), "happy", true)
 		pair.close()
 	pair.open("translate(54 25.500) scale(.3)")
-	pair.person(look_of(_player, true), "happy", true)
+	pair.person(my_look(_young(_player), StickerSets.stage_data("adult")["me"] as Dictionary),
+			"happy", true)
 	pair.close()
 	art.picture("M57 25H95V55H57z", pair.svg())
-
-
-func _draw_car(art: StickerArt) -> void:
-	art.part("M308 92V87C308 85 309 84 311 84L314 79H324L328 84C331 84 332 85 332 87V92z",
-			"#C4606A", 308, 332)
-	art.shape("M314 84L316 80.800H322.500L325 84z", "#E3EDF3", true)
-	for x: float in [314.0, 327.0]:
-		art.shape(StickerArt.disc(x, 91.5, 2.7), StickerArt.INK)
-		art.shape(StickerArt.disc(x, 91.5, 1), "#FFFFFF", true)
-
-
-static func _draw_cat(art: StickerArt) -> void:
-	var fur := "#7D88A2"
-	var dark := "#626D88"
-	art.open("translate(282 66) scale(.62)")
-	art.part("M14 44.500C12 32 17 25 24 25S36 32 34 44.500z", fur, 12, 36)
-	art.part("M11 17C11 11 12 6 13 3.500L19 8.300C22 7.400 26 7.400 29 8.300L35 3.500C36 6 37 11 37 17 37 24 31 28 24 28S11 24 11 17z",
-			fur, 11, 37)
-	art.shape("M20.300 44.500C19.300 37 21 32 24 32S28.700 37 27.700 44.500z", "#EEF0F4", true)
-	art.shape("M14.300 7.300L18 10.200 14.300 13zM33.700 7.300L30 10.200 33.700 13z", "#E3A3A3", true)
-	art.line("M24 9V12.500M20.700 9.500L21.200 12M27.300 9.500L26.800 12", dark, 1.5)
-	for x: float in [18.3, 29.7]:
-		art.shape(StickerArt.disc(x, 17.8, 2.5), "#F0C65A", true)
-		art.line("M%.1f 16.700V18.900" % x, "#232A3F", 1.7)
-	art.shape("M22.900 21.300H25.100L24 22.600z", "#C9757A", true)
-	art.line("M24 22.600C23.600 24.200 21.900 24.300 21.200 23.400M24 22.600C24.400 24.200 26.100 24.300 26.800 23.400",
-			"#232A3F", 0.9)
-	art.line("M19 44V41.800M29 44V41.800", dark, 1.2)
 	art.close()
+
+
+static func _young(person: LifeCharacter) -> LifeCharacter:
+	var young := LifeCharacter.from_dict(person.to_dict())
+	young.age = mini(person.age, WEDDING_AGE)
+	return young
