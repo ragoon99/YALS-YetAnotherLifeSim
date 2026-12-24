@@ -3,7 +3,7 @@ extends RefCounted
 ## The auction's sheets for EventModal.show_collection: this year's lots, the regulars and where
 ## to sell a piece. LeastSheet asks for the least I'd take, AuctionScreen is the room itself.
 ## Picks (after CollectionSheets.PICK): "auction", "regulars", "consign" (choose a piece to sell),
-## "lot:<id>", "where:<id>", "least:<id>" and "put:<id>:<the least I'd take>".
+## "lot:<id>", "odd:<id>" (see CopySheets), "where:<id>", "least:<id>" and "put:<id>:<the least I'd take>".
 
 const FACE := 60
 const LOT := 56
@@ -36,6 +36,8 @@ static func lots(view: Dictionary, sold_name: String, on_pick: Callable) -> Dict
 	if not sale.is_empty():
 		note = (TextFormat.line("This came home: %s. Next chance next year") if sale["home"]
 				else TextFormat.line("Sold: %s. Next chance next year")) % sold_name
+	elif view["waits"]:
+		note = TextFormat.line("My last sale isn't over yet. Next chance next year")
 	elif not bool(view["can_sell"]):
 		note = TextFormat.line("I have nothing to sell yet")
 	var sell := CollectionSheets.pick_row("tag", TextFormat.line("Sell something of mine"), note,
@@ -80,6 +82,8 @@ static func regulars(rivals: Array[Dictionary], on_pick: Callable) -> Dictionary
 ## can_sell: this year's turn isn't used up.
 static func where(mine: Dictionary, least: Dictionary, can_sell: bool,
 		on_pick: Callable) -> Dictionary:
+	if mine["copy"]:
+		return _where_copy(mine, least, can_sell, on_pick)
 	var body := CollectionSheets.sheet_body()
 	var have := int(mine["have"])
 	body.add_child(CollectionSheets.sheet_title(TextFormat.line("Where shall I sell it?"),
@@ -93,9 +97,36 @@ static func where(mine: Dictionary, least: Dictionary, can_sell: bool,
 	var auction := _way("auction/klonk", TextFormat.line("The auction"),
 			TextFormat.line("The regulars decide") if can_sell
 			else TextFormat.line("One piece a year, and I've had my turn"),
-			"%s–%s" % [TextFormat.money(Auction.my_share(least["fair"])),
-			TextFormat.money(Auction.my_share(least["proud"]))],
+			Collecting.money_span(Auction.my_share(least["fair"]),
+					Auction.my_share(least["proud"])),
 			TextFormat.line("if it sells, after 10%"), "least:" + id, on_pick)
+	auction.disabled = not can_sell
+	box.add_child(auction)
+	body.add_child(box)
+	return {"body": body, "buttons": [CollectionSheets.pick_button(TextFormat.line("Keep it"),
+			"piece:" + id, on_pick, &"ChoiceButton")] as Array[Button]}
+
+
+# A copy I know about: as what it is, or as a lie.
+static func _where_copy(mine: Dictionary, least: Dictionary, can_sell: bool,
+		on_pick: Callable) -> Dictionary:
+	var body := CollectionSheets.sheet_body()
+	var id := String(mine["id"])
+	body.add_child(CollectionSheets.sheet_title(TextFormat.line("Where shall I sell the copy?"),
+			TextFormat.line("I know. Nobody else does")))
+	body.add_child(thing(id, mine["name"], TextFormat.line("A copy, worth %s · paid %s")
+			% [TextFormat.money(mine["amount"]), TextFormat.money(mine["paid"])]))
+	var box := UiKit.vbox(8)
+	box.add_child(_way("valuables/odile", TextFormat.line("Odile, as a copy"),
+			TextFormat.line("For her window. No questions"), TextFormat.money(mine["sell"]),
+			TextFormat.line("in my hand"), "do:sell:" + id, on_pick))
+	var auction := _way("auction/klonk", TextFormat.line("The auction, as a real one"),
+			TextFormat.line("A lie, and a crime. The buyer may have it checked") if can_sell
+			else TextFormat.line("One piece a year, and I've had my turn"),
+			Collecting.money_span(Auction.my_share(least["fair"]),
+					Auction.my_share(least["proud"])),
+			TextFormat.line("after 10%"), "least:" + id, on_pick,
+			&"HintBad" if can_sell else &"Small")
 	auction.disabled = not can_sell
 	box.add_child(auction)
 	body.add_child(box)
@@ -105,15 +136,20 @@ static func where(mine: Dictionary, least: Dictionary, can_sell: bool,
 
 ## The piece a sheet is about. least: Auction.least_view().
 static func piece(least: Dictionary) -> HBoxContainer:
+	return thing(least["id"], least["name"], (TextFormat.line("Worth %s, paid %s") if least["known"]
+			else TextFormat.line("I guess %s, paid %s"))
+			% [least["guess"], TextFormat.money(least["paid"])])
+
+
+## A picture with a name and a small line beside it.
+static func thing(icon: String, name: String, sub: String) -> HBoxContainer:
 	var row := UiKit.hbox(14)
-	row.add_child(Icons.valuable(least["id"], 76))
+	row.add_child(Icons.valuable(icon, 76))
 	var words := UiKit.vbox(2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	words.add_child(UiKit.label(least["name"], &"Strong", true))
-	words.add_child(UiKit.label((TextFormat.line("Worth %s, paid %s") if least["known"]
-			else TextFormat.line("I guess %s, paid %s"))
-			% [least["guess"], TextFormat.money(least["paid"])], &"Caption", true))
+	words.add_child(UiKit.label(name, &"Strong", true))
+	words.add_child(UiKit.label(sub, &"Caption", true))
 	row.add_child(words)
 	return row
 
@@ -142,13 +178,18 @@ static func result(view: Dictionary, icon_size: int) -> VBoxContainer:
 # A boxed row: picture, name, kind and my guess; on the right the price and whose it is.
 static func _lot(lot: Dictionary, names: Dictionary, on_pick: Callable) -> Button:
 	var result: Dictionary = lot["result"]
-	var gone := not result.is_empty()
+	var closed := bool(lot["closed"])  # an expert says it's a copy
+	var gone := not result.is_empty() or closed
 	var short := int(lot["short_by"])
 	var price := TextFormat.line("from %s") % TextFormat.money(lot["start"])
 	var note := TextFormat.line("%s short") % TextFormat.money(short) if short > 0 \
 			else TextFormat.line("★ Fills my set") if lot["fills"] else ""
 	var good := short == 0
-	if gone:
+	var odd := String(lot["odd"])
+	if closed:
+		note = TextFormat.line("✕ Copy")
+		good = false
+	elif gone:
 		price = TextFormat.money(result["price"]) if int(result["price"]) > 0 \
 				else TextFormat.line("Unsold")
 		good = result["who"] == Auction.ME
@@ -158,7 +199,7 @@ static func _lot(lot: Dictionary, names: Dictionary, on_pick: Callable) -> Butto
 	button.name = "Lot_" + String(lot["id"])
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.accessibility_name = ", ".join([lot["name"], lot["sub"], price]
-			+ ([] if note.is_empty() else [note]))
+			+ [note, odd].filter(func(text: String) -> bool: return not text.is_empty()))
 	var content := UiKit.card_button(button, &"ChoiceButton", 88, 8, 6)
 	UiKit.fit_height(button, content, 88, 6)
 	var picture := Icons.valuable(lot["id"], LOT)
@@ -169,10 +210,14 @@ static func _lot(lot: Dictionary, names: Dictionary, on_pick: Callable) -> Butto
 	var title := UiKit.label(lot["name"], &"RowTitle", true)
 	words.add_child(title)
 	words.add_child(UiKit.label(lot["sub"], &"Small", true))
-	words.add_child(UiKit.label(TextFormat.line("I guess %s") % lot["guess"], &"Small", true))
+	words.add_child(UiKit.label((TextFormat.line("Worth %s") if lot["known"]
+			else TextFormat.line("I guess %s")) % lot["guess"], &"Small", true))
+	if not odd.is_empty():
+		words.add_child(UiKit.label(odd, &"Warning", true))
 	content.add_child(words)
 	var amount := UiKit.label(price, &"Strong")
-	content.add_child(_figures(amount, note, &"HintGood" if good else &"Small"))
+	content.add_child(_figures(amount, note, &"HintGood" if good
+			else &"HintBad" if closed else &"Small"))
 	if gone or short > 0:
 		button.disabled = true
 		button.focus_mode = Control.FOCUS_NONE
@@ -181,12 +226,13 @@ static func _lot(lot: Dictionary, names: Dictionary, on_pick: Callable) -> Butto
 		for label: Label in [title, amount]:
 			label.add_theme_color_override("font_color", Palette.muted)
 	else:
-		button.pressed.connect(on_pick.bind(CollectionSheets.PICK + "lot:" + String(lot["id"])))
+		button.pressed.connect(on_pick.bind(CollectionSheets.PICK + ("odd:" if lot["ask"] else "lot:")
+				+ String(lot["id"])))
 	return button
 
 
 static func _way(face: String, who: String, sub: String, amount: String, note: String, pick: String,
-		on_pick: Callable) -> Button:
+		on_pick: Callable, sub_look := &"Small") -> Button:
 	var button := Button.new()
 	button.name = "Pick_" + pick.replace(":", "_")
 	button.accessibility_name = ", ".join([who, sub, amount, note])
@@ -197,7 +243,7 @@ static func _way(face: String, who: String, sub: String, amount: String, note: S
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	words.add_child(UiKit.label(who, &"RowTitle", true))
-	words.add_child(UiKit.label(sub, &"Small", true))
+	words.add_child(UiKit.label(sub, sub_look, true))
 	content.add_child(words)
 	content.add_child(_figures(UiKit.label(amount, &"Strong"), note, &"Small"))
 	button.pressed.connect(on_pick.bind(CollectionSheets.PICK + pick))

@@ -229,4 +229,8 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 		18:
 			# v19: the auction. This year's lots come in once the life is loaded (Collecting.sync).
 			return data
+		19:
+			# v20: copies, the flea market, the attic, heirlooms and who gets my things. What's missing
+			# means none of it yet (Collection.from_dict); shares in a will stay as they are.
+			return data
 	return null

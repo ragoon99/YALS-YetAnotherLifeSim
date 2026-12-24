@@ -13,6 +13,9 @@ const SLIDE := 48
 const COMPANY_ICON := 50
 const ICON := 44  # a picture that is no company
 const BOSS_BADGE := 26
+const SCENE := 112  # high
+const FOUND := 64
+const FOUND_DOWN := 14  # from the middle, onto the floor
 const SPARK := Vector2(58, 20)
 const LEAVE_SECONDS := 0.12
 const ENTER_SECONDS := 0.2
@@ -26,6 +29,7 @@ var _text: Label
 var _margin: MarginContainer
 var _body: VBoxContainer
 var _asked: VBoxContainer
+var _scene: VBoxContainer  # a wide picture above everything
 var _picture: VBoxContainer  # the mascot of a company
 var _chart: VBoxContainer  # its prices, under the words
 var _extra: Control  # on a company's card, a tiny line or "Event 1 of 2" when there's room
@@ -49,6 +53,8 @@ func _init() -> void:
 	_asked = UiKit.vbox(5)
 	var asked := UiKit.vbox(6)
 	_question.add_child(asked)
+	_scene = UiKit.vbox(0)
+	asked.add_child(_scene)
 	var row := UiKit.hbox(12)
 	asked.add_child(row)
 	_chart = UiKit.vbox(0)
@@ -106,7 +112,7 @@ func show_event(event: Dictionary) -> void:
 	for i in answers.size():
 		var answer: Dictionary = answers[i]
 		var button := UiKit.choice(answer["label"], answer.get("hint", {}), null, &"AnswerTile", 48,
-				false, event.has("company"))  # compact, so the log under it stays in sight
+				false, event.has("company") or event.has("scene"))  # compact, so the log under it stays in sight
 		button.pressed.connect(choice_pressed.emit.bind(i))
 		_body.add_child(button)
 
@@ -260,6 +266,21 @@ func _move_words(shift: float) -> void:
 	_margin.modulate.a = 1.0 - absf(shift)
 
 
+# The attic, with what I found standing in its light.
+static func _attic(icon: String) -> Control:
+	var scene := Icons.art_rect("valuables/attic", SCENE)
+	scene.custom_minimum_size.x = 0
+	scene.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	scene.clip_contents = true
+	var thing := Icons.art_rect(icon, FOUND)
+	thing.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	thing.offset_top += Palette.px(FOUND_DOWN)
+	thing.offset_bottom += Palette.px(FOUND_DOWN)
+	scene.add_child(thing)
+	return scene
+
+
 func _fill(event: Dictionary) -> void:
 	_clear()
 	_question.show()
@@ -269,8 +290,12 @@ func _fill(event: Dictionary) -> void:
 		var title := UiKit.label(who, &"CardPerson")
 		_top.add_child(title)
 	var company := String(event.get("company", ""))
-	_picture.visible = not company.is_empty() or event.has("icon")
-	if event.has("icon"):
+	_scene.visible = event.has("scene")
+	if _scene.visible:
+		_scene.add_child(_attic(event["icon"]))
+	# What stands in the scene already isn't shown again beside the words.
+	_picture.visible = not company.is_empty() or (event.has("icon") and not event.has("scene"))
+	if event.has("icon") and not event.has("scene"):
 		_picture.add_child(Icons.art_slot(event["icon"], ICON, COMPANY_ICON))
 	if event.has("boss"):
 		_picture.add_child(BossSheet.face(event["boss"], COMPANY_ICON, BOSS_BADGE, event["mood"]))
@@ -396,6 +421,7 @@ func _clear() -> void:
 	_question.theme_type_variation = &"QuestionBlock"
 	_text.text = ""
 	UiKit.clear(_top)
+	UiKit.clear(_scene)
 	UiKit.clear(_picture)
 	UiKit.clear(_chart)
 	_extra = null

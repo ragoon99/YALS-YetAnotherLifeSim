@@ -119,6 +119,7 @@ func current_event() -> Dictionary:
 		return {}
 	var pending := state.pending_events[0]
 	return CompanyEvents.view(state, assets, pending) if pending.has("company") \
+			else Attic.view(state, assets) if pending.has("piece") \
 			else events.get_event(pending["id"])
 
 
@@ -139,6 +140,8 @@ func choose(choice_index: int) -> Dictionary:
 		result = CompanyEvents.resolve(state, assets, pending, choice_index)
 		if result.has("again"):
 			state.pending_events.push_front(pending)
+	elif pending.has("piece"):
+		result = Attic.resolve(state, assets, choice_index)
 	else:
 		var ev := events.get_event(pending["id"])
 		result = Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
@@ -303,6 +306,17 @@ func collect(verb: String, id: String) -> String:
 	return text
 
 
+## Zoya's box: puts back what I'm holding ("dig"), or buys it ("take"). Returns what to tell.
+func flea(verb: String) -> String:
+	if verb == "dig":
+		FleaMarket.dig(state)
+		return ""
+	var text := FleaMarket.take(state, assets)
+	if not text.is_empty():
+		state.log_entry(text)
+	return text
+
+
 ## At the auction: "enter" (id: a lot), "bid" (amount), "stop" or "sell" (id: my piece, amount: the
 ## least I'd take). Returns the steps to show (see Auction), none if it can't be done.
 func auction(verb: String, id := "", amount := 0) -> Array[Dictionary]:
@@ -393,6 +407,12 @@ func _advance() -> Array[String]:
 		auto_texts.append(_tell_bust(bust))
 	if Employer.is_gone(state):  # without shares of it
 		auto_texts.append(_tell_bust({"id": state.job.employer, "shares": 0, "lost": 0}))
+	var returned := Copies.result(state, assets)
+	if not returned.is_empty():
+		auto_texts.append(_tell(returned))
+	var found := Attic.offer(state, assets)
+	if not found.is_empty():
+		state.pending_events.append(found)
 	var company := CompanyEvents.pick(state, assets)
 	if company.has("card"):
 		auto_texts.append(_tell(company))
@@ -503,12 +523,14 @@ func _drop_stale_pending() -> void:
 	state.pending_events.assign(state.pending_events.filter(func(p: Dictionary) -> bool:
 		if not _pending_is_valid(p):
 			return false
-		return p.has("company") or Conditions.evaluate(events.get_event(p["id"]).get("when", ""), state)))
+		return p.has("company") or p.has("piece") or Conditions.evaluate(events.get_event(p["id"]).get("when", ""), state)))
 
 
 func _pending_is_valid(p: Dictionary) -> bool:
 	if p.has("company"):
 		return Stocks.can_trade(state) and CompanyEvents.is_valid(state, assets, p)
+	if p.has("piece"):
+		return Attic.is_valid(state, p["piece"])
 	var ev := events.get_event(p["id"])
 	if ev.is_empty() or EventEngine.is_prison_event(ev) != state.legal.in_prison():
 		return false

@@ -49,7 +49,7 @@ func test_broke_adult_actions() -> void:
 
 func test_actions_with_cash_and_assets() -> void:
 	state.player.money = 10000
-	assert_eq(_action_ids(), ["rent_home", "buy_home", "buy_car", "invest", "buy_item", "vacation"])
+	assert_eq(_action_ids(), ["rent_home", "buy_home", "buy_car", "invest", "vacation"])
 
 
 func test_rent_options_fit_budget() -> void:
@@ -202,19 +202,6 @@ func test_items_and_vacations() -> void:
 	Money.do_option(state, assets, "sellitem:designer_watch")
 	assert_true(state.finances.items.is_empty())
 	assert_eq(state.player.money, 4400)
-
-
-func test_will_options_respect_the_cap() -> void:
-	var kid := _add("child")
-	var friend := _add("friend")
-	assert_eq(_option_ids("write_will").size(), 6, "25/50/100 for each of 2 people")
-	Money.do_option(state, assets, "will:%d:50" % kid.person.id)
-	var ids := _option_ids("write_will")
-	assert_has(ids, "will:%d:0" % kid.person.id)
-	assert_has(ids, "will:%d:100" % kid.person.id)
-	assert_has(ids, "will:%d:50" % friend.person.id)
-	assert_does_not_have(ids, "will:%d:100" % friend.person.id)
-	assert_string_contains(Money.prompt(state, assets, "write_will"), "50%")
 
 
 func test_pay_debt() -> void:

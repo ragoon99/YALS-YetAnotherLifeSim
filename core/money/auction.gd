@@ -65,7 +65,7 @@ static func fill(state: GameState, assets: Assets) -> void:
 	var dear: Array[String] = []
 	for def in data.pieces:
 		var id := String(def["id"])
-		if c.has(id) or c.stock_index(id) >= 0:
+		if c.is_taken(id):
 			continue
 		if float(def["value"]) * c.levels(def["kind"])[-1] \
 				<= maxi(Collecting.REACH_MIN, state.player.money):
@@ -81,6 +81,8 @@ static func fill(state: GameState, assets: Assets) -> void:
 	while c.lots.size() < LOTS and not (reach.is_empty() and dear.is_empty()):
 		var from := reach if dear.is_empty() else dear
 		_add_lot(c, data, c.choose(from), from)
+	if c.lots.size() == LOTS and c.chance(Copies.ODD_CHANCE):
+		Copies.make_odd(c, data, c.choose(c.lots.slice(0, LOTS_IN_REACH)))
 
 
 static func can_bid(state: GameState) -> bool:
@@ -89,7 +91,8 @@ static func can_bid(state: GameState) -> bool:
 
 static func can_sell(state: GameState) -> bool:
 	var c := state.finances.collection
-	return can_bid(state) and c.live.is_empty() and not sold_this_year(state)
+	return can_bid(state) and c.live.is_empty() and not sold_this_year(state) \
+			and c.returned.is_empty()
 
 
 static func sold_this_year(state: GameState) -> bool:
@@ -148,7 +151,8 @@ static func enter(state: GameState, assets: Assets, id: String) -> Array[Diction
 	if not can_bid(state) or not c.live.is_empty() or at < 0:
 		return []
 	var lot := c.lots[at]
-	if not (lot["result"] as Dictionary).is_empty() or int(lot["start"]) > state.player.money:
+	if not (lot["result"] as Dictionary).is_empty() or int(lot["start"]) > state.player.money \
+			or lot["asked"] == "copy":
 		return []
 	c.live = _open(c, assets.valuables, id, lot, lot["who"])
 	return [_step(c.live, 0, _starts_at(c.live))]
@@ -189,7 +193,10 @@ static func sell(state: GameState, assets: Assets, id: String, floor: int) -> Ar
 	var c := state.finances.collection
 	if not can_sell(state) or not c.has(id):
 		return []
-	var live := _open(c, assets.valuables, id, c.pieces[id], _crowd(c, assets.valuables, id, true))
+	var live := _open(c, assets.valuables, id, Copies.as_real(c.pieces[id]),
+			_crowd(c, assets.valuables, id, true))
+	if c.pieces[id]["fake"] and (live["limits"] as Dictionary).has("odile"):
+		live["limits"]["odile"] = 0.0  # one look is enough for her
 	live["mine"] = true
 	live["floor"] = maxi(0, floor)
 	live["out"] = [ME]
@@ -204,6 +211,8 @@ static func _add_lot(c: Collection, data: Valuables, id: String, from: Array[Str
 	lot["start"] = rounded(Collecting.worth(c, data, id, lot) * START)
 	lot["who"] = _crowd(c, data, id, false)
 	lot["result"] = {}
+	lot["odd"] = false
+	lot["asked"] = ""
 	c.lots.append(lot)
 
 
@@ -226,13 +235,15 @@ static func _crowd(c: Collection, data: Valuables, id: String, full: bool) -> Ar
 
 static func _open(c: Collection, data: Valuables, id: String, piece: Dictionary,
 		who: Array) -> Dictionary:
-	var guess := float(Collecting.worth(c, data, id, piece))
-	var truth := Collecting.true_worth(c, data, id, piece)
+	var doubt := Copies.DOUBT if piece.get("odd", false) else 1.0
+	var guess := float(Collecting.worth(c, data, id, piece)) * doubt
+	var truth := Collecting.true_worth(c, data, id, piece) * doubt
 	var limits := {}
 	for rival: String in who:
 		limits[rival] = _limit(c, rival, guess, truth)
 	return {
-		"id": id, "who": who.duplicate(), "start": rounded(guess * START), "guess": guess,
+		"id": id, "who": who.duplicate(), "start": piece.get("start", rounded(guess * START)),
+		"guess": guess,
 		"limits": limits,
 		"price": 0, "leader": "", "out": [], "shaken": [], "last": 0, "floor": 0, "mine": false,
 	}
@@ -369,13 +380,14 @@ static func _hammer(state: GameState, assets: Assets, live: Dictionary,
 		if home:
 			said = TextFormat.line("Klonk. Not enough, I'm afraid.")
 		else:
-			c.pieces.erase(id)
+			Copies.sold(state, id, c.pieces[id], my_share(price))
+			Collecting.lose(state, id)
 			state.player.money += my_share(price)
 	else:
 		var lot := c.lots[c.lot_index(id)]
 		lot["result"] = {"who": live["leader"], "price": price, "last": live["last"]}
 		if live["leader"] == ME:
-			Collecting.take(state, assets, lot, price)
+			Collecting.take(state, assets, lot, price, "auction")
 		elif price == 0:
 			said = TextFormat.line("Klonk. Back in the van.")
 	c.live = {}
@@ -408,14 +420,18 @@ static func log_text(state: GameState, assets: Assets, id: String, mine: bool) -
 
 # --- what the screens show
 
+## Lots I could still bid on.
+static func open_lots(c: Collection) -> int:
+	return c.lots.filter(func(lot: Dictionary) -> bool:
+		return (lot["result"] as Dictionary).is_empty() and lot["asked"] != "copy").size()
+
+
 ## The auction on the Assets tab: its small line.
 static func note(state: GameState, assets: Assets) -> String:
-	var open := 0
+	var open := open_lots(state.finances.collection)
 	var fills := 0
 	for lot: Dictionary in lots_view(state, assets)["lots"]:
-		if (lot["result"] as Dictionary).is_empty():
-			open += 1
-			fills += int(lot["fills"])
+		fills += int(lot["fills"])
 	if open == 0:
 		return TextFormat.line("All sold. Mr Klonk is back next year")
 	var text := TextFormat.line("1 lot this year") if open == 1 \
@@ -425,33 +441,44 @@ static func note(state: GameState, assets: Assets) -> String:
 
 
 ## This year's sale: {"lots": [{"id", "name", "sub", "guess", "start", "short_by" (0 = I can
-## start), "fills", "result"}], "open", "says", "bank", "can_sell", "sale": this year's, {} before}.
+## start), "fills", "result", "odd": what's wrong with it ("" for nothing), "closed": it's a copy, "ask":
+## I haven't decided what to do about that}], "open", "says", "bank", "can_sell", "waits":
+## the buyer of my last piece isn't done with me, "sale": this year's, {} before}.
 static func lots_view(state: GameState, assets: Assets) -> Dictionary:
 	var c := state.finances.collection
 	var data := assets.valuables
 	var lots: Array[Dictionary] = []
-	var open := 0
-	for lot in c.lots:
+	var open := open_lots(c)
+	var says := ""
+	for i in c.lots.size():
+		var lot := c.lots[i]
 		var id := String(lot["id"])
 		var result: Dictionary = lot["result"]
-		open += int(result.is_empty())
+		var closed: bool = lot["asked"] == "copy"
+		if not Copies.odd_lot(c, id).is_empty():
+			says = data.auction_line("odd", i)
 		lots.append({
 			"id": id,
 			"name": data.name_of(id),
 			"sub": Collecting.sub_text(data, id, lot),
 			"guess": Collecting.range_text(Collecting.worth(c, data, id, lot), lot["known"]),
+			"known": lot["known"],
 			"start": lot["start"],
 			"short_by": maxi(0, int(lot["start"]) - state.player.money),
-			"fills": result.is_empty() and not c.has(id) and Collecting.owned_of(c, data,
-					data.piece(id)["kind"]).size() == Valuables.SET_SIZE - 1,
+			"fills": result.is_empty() and not closed and Collecting.fills_set(c, data, id),
 			"result": result,
+			"odd": data.copy_line(id, "hint") if lot["odd"] else "",
+			"closed": closed,
+			"ask": not Copies.odd_lot(c, id).is_empty(),
 		})
 	return {
 		"lots": lots,
 		"open": open,
-		"says": data.auction_line("hello" if open > 0 else "over", state.year),
+		"says": says if not says.is_empty()
+				else data.auction_line("hello" if open > 0 else "over", state.year),
 		"bank": state.player.money,
 		"can_sell": can_sell(state) and not c.pieces.is_empty(),
+		"waits": not c.returned.is_empty(),
 		"sale": c.sale if sold_this_year(state) else {},
 	}
 
@@ -463,7 +490,7 @@ static func room_view(state: GameState, assets: Assets, live: Dictionary) -> Dic
 	var data := assets.valuables
 	var id := String(live["id"])
 	var at := c.lot_index(id)
-	var piece: Dictionary = c.pieces[id] if live["mine"] else c.lots[at]
+	var piece: Dictionary = Copies.as_real(c.pieces[id]) if live["mine"] else c.lots[at]
 	var amount := Collecting.worth(c, data, id, piece)
 	var ends := Collecting.worth_range(amount, piece["known"])
 	return {
@@ -487,7 +514,8 @@ static func sale_room(state: GameState, assets: Assets, id: String, floor: int) 
 	var c := state.finances.collection
 	return room_view(state, assets, {"id": id, "mine": true, "floor": floor,
 			"who": _crowd(c, assets.valuables, id, true),
-			"start": rounded(Collecting.worth_of(state, assets, id) * START)})
+			"start": rounded(Collecting.worth(c, assets.valuables, id,
+					Copies.as_real(c.pieces[id])) * START)})
 
 
 ## Where the bidding stands, when I come back to a lot.
@@ -567,8 +595,8 @@ static func _sale_result(state: GameState, assets: Assets) -> Dictionary:
 ## "fair", "proud", "mine" (where my own price starts)}.
 static func least_view(state: GameState, assets: Assets, id: String) -> Dictionary:
 	var c := state.finances.collection
-	var piece: Dictionary = c.pieces[id]
-	var amount := Collecting.worth_of(state, assets, id)
+	var piece: Dictionary = Copies.as_real(c.pieces[id])
+	var amount := Collecting.worth(c, assets.valuables, id, piece)
 	var fair := _price_with(c, assets.valuables, id, FAIR_CHANCE)
 	var proud := maxi(above(fair), _price_with(c, assets.valuables, id, PROUD_CHANCE))
 	return {
@@ -587,9 +615,11 @@ static func least_view(state: GameState, assets: Assets, id: String) -> Dictiona
 ## How likely one of my pieces is sold if I want at least this much, as far as anyone can tell
 ## from the regulars' habits.
 static func sale_chance(c: Collection, data: Valuables, id: String, floor: int) -> float:
-	var piece: Dictionary = c.pieces[id]
+	var piece: Dictionary = Copies.as_real(c.pieces[id])
 	var share := float(floor) / Collecting.worth(c, data, id, piece)
 	var who := _crowd(c, data, id, true)
+	if Copies.is_known(c.pieces[id]):
+		who.erase("odile")
 	var sum := 0.0
 	const PARTS := 12
 	for i in PARTS:
@@ -625,7 +655,8 @@ static func _part(from: float, to: float, at: float) -> float:
 
 # The highest round price that still sells with this chance.
 static func _price_with(c: Collection, data: Valuables, id: String, chance: float) -> int:
-	var price := rounded(Collecting.worth(c, data, id, c.pieces[id]) * CALLER_HIGH_MAX)
+	var price := rounded(Collecting.worth(c, data, id, Copies.as_real(c.pieces[id]))
+			* CALLER_HIGH_MAX)
 	while price > 2 and sale_chance(c, data, id, price) < chance:
 		price = below(price)
 	return price

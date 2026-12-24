@@ -84,7 +84,7 @@ func test_heir_takes_the_home_when_the_share_covers_it() -> void:
 	home.value = 40000
 	home.mortgage = 10000
 	old.home = home
-	Estate.set_will(old, heir.person.id, 100)
+	Will.set_share(old, heir.person.id, 100)
 	var share := Succession.inheritance(old, heir.person.id)
 	assert_eq(share, Estate.net_worth(old, assets))
 	var s := generator.create_heir(old, heir.person.id)

@@ -150,6 +150,18 @@ static func list_row(button: Button, lead: Control, title: String, sub := "",
 	return {"title": title_label, "sub": sub_label}
 
 
+## Makes a button as wide as the longest of the texts it will show, so nothing moves when they
+## change. It must be in the tree already.
+static func keep_widest(button: Button, texts: Array[String]) -> void:
+	var now := button.text
+	var width := 0.0
+	for text in texts:
+		button.text = text
+		width = maxf(width, button.get_minimum_size().x)
+	button.text = now
+	button.custom_minimum_size.x = width
+
+
 static func vbox(design_gap: int) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", Palette.px(design_gap))

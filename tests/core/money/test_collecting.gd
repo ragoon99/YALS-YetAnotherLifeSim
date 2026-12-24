@@ -23,7 +23,7 @@ func test_data_is_valid() -> void:
 	assert_eq(Valuables.validate(data), [] as Array[String])
 	assert_eq(assets.valuables.kinds.size(), 12)
 	(data["pieces"] as Array).pop_back()
-	assert_eq(Valuables.validate(data).size(), 1, "a set of four")
+	assert_eq(Valuables.validate(data).size(), 2, "a set of four, and a box that has the fifth")
 
 
 func test_opens_with_a_past_and_a_full_shop() -> void:
@@ -216,7 +216,8 @@ func test_collecting_does_not_beat_the_fund() -> void:
 
 func _piece(changes: Dictionary) -> Dictionary:
 	var piece := {"luck": 1.0, "guess": 1.0, "known": false,
-			"condition": Collection.Condition.GOOD, "fake": false, "paid": 100, "got": 20}
+			"condition": Collection.Condition.GOOD, "fake": false, "paid": 100, "got": 20,
+			"how": "", "owners": []}
 	piece.merge(changes, true)
 	return piece
 

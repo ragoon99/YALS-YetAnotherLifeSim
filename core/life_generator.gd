@@ -99,7 +99,8 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 
 ## The next generation: the life continues as a living child of the finished life in `old`.
 ## The heir keeps their body and age, lives where the parent lived and starts with their
-## share of the estate (the family home instead of cash when the share covers its equity).
+## share of the estate (the family home instead of cash when the share covers its equity) and the
+## pieces left to them.
 ## The other parent, the other children and the parent's parents come along as mother/father,
 ## siblings and grandparents. options: "bonuses" (birth-only bonuses are dropped, see
 ## Succession), "pure_life" and "careers" (Careers; adult heirs usually have a job).
@@ -138,6 +139,7 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 	var careers: Careers = options.get("careers", null)
 	if careers != null:
 		_give_heir_job(s, careers)
+	Heirlooms.move_in(old, s, Succession.things(old, heir_id))
 
 	var parent := _copy(old.player)
 	parent.id = s.take_person_id()

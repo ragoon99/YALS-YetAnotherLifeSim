@@ -72,6 +72,8 @@ func test_round_trip_with_assets() -> void:
 	f.investments = {"stocks": 12345, "crypto": 7}
 	f.items.append("yacht")
 	f.will = {"5": 25, "9": 50}
+	f.will_things = Will.FAIR
+	f.gifts = {"pond": 9}
 	f.bankrupt_years = 2
 	f.market["housing"] = 1234
 	assert_eq(SaveIO.save(s, PATH), OK)

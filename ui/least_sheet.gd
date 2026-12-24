@@ -11,7 +11,7 @@ var _chance: Callable
 var _prices: Array[int] = []
 var _picked := 1
 var _cards: Array[Button] = []
-var _rings: Array[Panel] = []
+var _rings: Array[PickRing] = []
 var _own_box: PanelContainer
 var _own_sub: Label
 var _own_get: Label
@@ -134,13 +134,11 @@ func _pick(index: int) -> void:
 	_picked = index
 	for i in _cards.size():
 		_cards[i].set_pressed_no_signal(i == index)
-		_rings[i].add_theme_stylebox_override("panel", _ring_look(i == index))
-		(_rings[i].get_child(0) as Control).visible = i == index
+		_rings[i].set_on(i == index)
 	for i in OWN:
-		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-			_cards[i].add_theme_stylebox_override(state, _box(i == index, 0))
+		PickRing.dress(_cards[i], i == index)
 	var own := index == OWN
-	_own_box.add_theme_stylebox_override("panel", _box(own, 10))
+	_own_box.add_theme_stylebox_override("panel", PickRing.box(own, 10))
 	_amount.set_muted(not own)
 	_own_sub.text = _hope(_amount.value) if own and _amount.value > 0 \
 			else TextFormat.line("I choose the amount")
@@ -161,34 +159,7 @@ static func _words(title: String) -> VBoxContainer:
 	return words
 
 
-# A ring, filled and ticked when picked.
-func _ring() -> Panel:
-	var ring := Panel.new()
-	ring.custom_minimum_size = Vector2.ONE * Palette.px(26)
-	ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tick := Icons.line_rect("check", 18, Palette.on_accent)
-	tick.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	ring.add_child(tick)
+func _ring() -> PickRing:
+	var ring := PickRing.new()
 	_rings.append(ring)
 	return ring
-
-
-static func _ring_look(on: bool) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.set_corner_radius_all(Palette.px(13))
-	box.bg_color = Palette.primary if on else Color.TRANSPARENT
-	box.border_color = Palette.primary if on else Palette.control
-	box.set_border_width_all(Palette.px(2))
-	return box
-
-
-static func _box(on: bool, pad: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.set_corner_radius_all(Palette.px(12))
-	box.bg_color = Palette.primary_tint if on else Palette.surface_alt
-	box.border_color = Palette.accent_text if on else Palette.border
-	box.set_border_width_all(Palette.px(2))
-	box.set_content_margin_all(Palette.px(pad))
-	box.content_margin_top = 0
-	return box

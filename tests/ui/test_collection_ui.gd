@@ -49,23 +49,27 @@ func after_all() -> void:
 
 func test_the_section_leads_to_the_dealer_and_a_purchase() -> void:
 	_refresh()
-	assert_not_null(_one("Collection"))
-	assert_null(_one("Row_shelves"), "nothing on them yet")
-	_press("Row_dealer")
+	assert_not_null(_one("Things"))
+	_press("Row_mine")
+	assert_eq(_find("Stand_*").size(), 0, "nothing on them yet")
+	_press("Row_shops")
+	_press("Shop_dealer")
 	assert_eq(_label("SheetTitle"), "The dealer")
 	assert_eq(_find("Offer_*").size(), Collecting.STOCK)
 	var id := _stock_one("toast")
-	_press("Row_dealer")
+	_press("Row_shops")
+	_press("Shop_dealer")
 	_press("Offer_" + id)
 	assert_true(_collection().has(id))
 	assert_eq(_label("CelebrationTitle"), "Mine now!")
 	_life.modal_outside_pressed.emit()
-	assert_not_null(_one("Piece_" + id))
+	_press("Row_mine")
+	assert_not_null(_one("Stand_" + id))
 
 
 func test_a_piece_can_be_priced_restored_played_with_and_sold() -> void:
 	_own("one_eyed_bear")
-	_press("Row_shelves")
+	_press("Row_mine")
 	_press("Stand_one_eyed_bear")
 	assert_eq(_label("SheetTitle"), "Bear with one eye")
 	_press("Pick_do_play_one_eyed_bear")
@@ -97,7 +101,8 @@ func test_the_last_piece_of_a_set_gets_its_own_sheet() -> void:
 	for id: String in ["dragon_red", "dragon_blue", "dragon_green", "dragon_violet"]:
 		_own(id)
 	_stock_one("dragon_gold")
-	_press("Row_dealer")
+	_press("Row_shops")
+	_press("Shop_dealer")
 	_press("Offer_dragon_gold")
 	assert_eq(_label("SheetTitle"), "The five dragons")
 	_press("Pick_shelves")
@@ -125,7 +130,8 @@ func test_what_i_cannot_pay_is_off() -> void:
 	_own("toast")
 	_state.player.money = 5
 	_refresh()
-	_press("Row_dealer")
+	_press("Row_shops")
+	_press("Shop_dealer")
 	assert_true((_one("Offer_tiara") as Button).disabled)
 	_press("Pick_offer")
 	_press("Stand_toast")
@@ -182,21 +188,24 @@ func test_prison_says_why_there_is_no_dealer() -> void:
 	_own("toast")
 	_state.legal.prison_years = 3
 	_refresh()
-	assert_null(_one("Row_dealer"))
+	assert_true((_one("Row_shops") as Button).disabled)
+	_press("Row_mine")
+	assert_eq(_label("SheetTitle"), "My things")
+	assert_null(_one("Pick_shops"))
 	assert_not_null(_one("NoDealer"))
-	_press("Row_shelves")
-	assert_eq(_label("SheetTitle"), "My shelves")
-	assert_null(_one("Pick_dealer"))
-	assert_eq(_find("NoDealer").size(), 2)
 
 
 func test_small_children_have_no_dealer() -> void:
 	_state.player.age = 6
 	_refresh()
-	assert_null(_one("Collection"))
+	assert_null(_one("Things"))
 	_state.player.age = 9
 	_refresh()
-	assert_not_null(_one("Row_dealer"))
+	_press("Row_shops")
+	assert_not_null(_one("Shop_dealer"))
+	assert_not_null(_one("Shop_flea"))
+	assert_null(_one("Shop_auction"), "from 18")
+	assert_null(_one("Shop_fancy"), "from 18")
 
 
 # At this age, with a break-in certain to come in the next year.
@@ -245,7 +254,8 @@ func _stock_one(id: String) -> String:
 
 func _piece() -> Dictionary:
 	return {"luck": 1.0, "guess": 1.1, "known": false, "condition": Collection.Condition.GOOD,
-			"fake": false, "paid": 100, "got": 20}
+			"fake": false, "paid": 100, "got": 20,
+			"how": "", "owners": []}
 
 
 func _press(node_name: String) -> void:

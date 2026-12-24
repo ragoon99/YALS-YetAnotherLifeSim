@@ -28,7 +28,7 @@ func test_four_new_lots_a_year_from_eighteen() -> void:
 			assert_eq(c.stock_index(lot["id"]), -1, "the dealer has it")
 			var who: Array = lot["who"]
 			assert_between(who.size(), 2, Auction.SEATS)
-			assert_true("quill" in who or "odile" in who, "someone who can't be bluffed")
+			assert_true("quill" in who or "odile" in who or lot["odd"], "someone who can't be bluffed")
 		assert_eq(seen.size(), Auction.LOTS)
 	state.player.age = 17
 	Collecting.year(state, assets)
@@ -290,6 +290,7 @@ func _lot(id: String, who: Array) -> String:
 
 func _piece(changes: Dictionary) -> Dictionary:
 	var piece := {"luck": 1.0, "guess": 1.0, "known": false,
-			"condition": Collection.Condition.GOOD, "fake": false, "paid": 100, "got": 20}
+			"condition": Collection.Condition.GOOD, "fake": false, "paid": 100, "got": 20,
+			"how": "", "owners": []}
 	piece.merge(changes, true)
 	return piece

@@ -7,11 +7,14 @@ extends RefCounted
 ## factor), "heat", "caught" (chance of arrest after a failed attempt), "sentence": [min, max]
 ## years, "violent"?, "murder_chance"?, "flag"? (set on success), "success" (one %s for the
 ## money), "escape", "murder"?}.
-## "murder" and "insider" (top level) hold the charge and sentence of crimes that aren't picked from
-## the list: a killing, and using a secret on the market (InsiderTips).
+## "murder", "insider" and "copy" (top level) hold the charge and sentence of crimes that aren't
+## picked from the list: a killing, using a secret on the market (InsiderTips) and selling a copy
+## as a real one (Copies).
 
 const MURDER := "murder"
 const INSIDER := "insider"
+const COPY := "copy"
+const UNLISTED: Array[String] = [MURDER, INSIDER, COPY]
 const ARREST_HAPPINESS := -8
 const MAX_SUCCESS := 0.95
 ## Heat makes a failed attempt more likely to end in arrest: + heat / HEAT_CAUGHT_DIVISOR.
@@ -22,8 +25,6 @@ const MURDER_HEAT := 40
 const CRIME_XP := 1.0
 
 var defs: Array[Dictionary] = []
-var murder: Dictionary = {}
-var insider: Dictionary = {}
 
 var _by_id: Dictionary = {}
 
@@ -40,15 +41,11 @@ func set_data(data: Dictionary) -> void:
 	for def: Dictionary in list:
 		defs.append(def)
 		_by_id[def["id"]] = def
-	murder = data.get(MURDER, {})
-	insider = data.get(INSIDER, {})
+	for id in UNLISTED:
+		_by_id[id] = data.get(id, {})
 
 
 func get_crime(id: String) -> Dictionary:
-	if id == MURDER:
-		return murder
-	if id == INSIDER:
-		return insider
 	return _by_id.get(id, {})
 
 
@@ -189,7 +186,7 @@ static func validate(data: Dictionary) -> Array[String]:
 			problems.append("%s: missing escape text" % id)
 		if float(def.get("murder_chance", 0.0)) > 0.0 and String(def.get("murder", "")).is_empty():
 			problems.append("%s: murder_chance needs murder text" % id)
-	for id: String in [MURDER, INSIDER]:
+	for id in UNLISTED:
 		var def: Dictionary = data.get(id, {})
 		if String(def.get("charge", "")).is_empty():
 			problems.append("%s: missing charge" % id)

@@ -46,11 +46,13 @@ func after_all() -> void:
 func test_from_eighteen_the_section_leads_to_the_lots() -> void:
 	_state.player.age = 17
 	_refresh()
-	assert_null(_one("Row_auction"))
+	_press("Row_shops")
+	assert_null(_one("Shop_auction"))
 	_state.player.age = 30
 	_state.player.money = 5000
 	_lots(["dragon_gold", "tiara"])
-	_press("Row_auction")
+	_press("Row_shops")
+	_press("Shop_auction")
 	assert_eq(_label("SheetTitle"), "The auction")
 	assert_false((_one("Lot_dragon_gold") as Button).disabled)
 	assert_true((_one("Lot_tiara") as Button).disabled, "I can't pay for its first bid")
@@ -213,7 +215,7 @@ func test_my_own_price_moves_nothing_and_can_bring_it_home() -> void:
 	(_room() as AuctionScreen).skip()
 	assert_eq(_label("SheetTitle"), "It's coming home")
 	_press("Go")
-	assert_eq(_label("SheetTitle"), "My shelves")
+	assert_eq(_label("SheetTitle"), "My things")
 	assert_true(_collection().has("dragon_red"))
 	_main.call("_open_collection", "where", "dragon_red")
 	assert_true((_one("Pick_least_dragon_red") as Button).disabled, "once a year")
@@ -236,7 +238,8 @@ func test_the_fifth_piece_leads_to_the_full_set() -> void:
 func _enter(id: String) -> AuctionScreen:
 	if not id.is_empty():
 		_lots([id])
-	_press("Row_auction")
+	_press("Row_shops")
+	_press("Shop_auction")
 	_press("Lot_dragon_gold")
 	return _room() as AuctionScreen
 
@@ -252,7 +255,8 @@ func _lots(ids: Array[String]) -> void:
 
 func _own(id: String) -> void:
 	_collection().pieces[id] = {"luck": 1.0, "guess": 1.1, "known": false,
-			"condition": Collection.Condition.GOOD, "fake": false, "paid": 100, "got": 20}
+			"condition": Collection.Condition.GOOD, "fake": false, "paid": 100, "got": 20,
+			"how": "", "owners": []}
 	_refresh()
 
 

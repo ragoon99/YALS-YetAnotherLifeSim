@@ -10,31 +10,47 @@ const BIRTH_BONUSES: Array[String] = [
 ]
 
 
-## Living children, oldest first: [{"id": int, "name": String, "age": int}].
+## Living children, oldest first: [{"id": int, "name": String, "age": int, "inherits": money,
+## "things": how many of my pieces}].
 static func heirs(state: GameState) -> Array[Dictionary]:
 	var kids := state.living(["child"])
 	kids.sort_custom(func(a: Relationship, b: Relationship) -> bool:
 		return a.person.age > b.person.age)
+	var shares := {}
+	for share in Estate.heirs(state, state.assets):
+		shares[share["id"]] = share
 	var out: Array[Dictionary] = []
 	for r in kids:
+		var share: Dictionary = shares.get(r.person.id, {})
 		out.append({
 			"id": r.person.id,
 			"person": r.person,
 			"name": r.person.first_name,
 			"full_name": r.person.full_name(),
 			"age": r.person.age,
-			"inherits": inheritance(state, r.person.id),
+			"inherits": int(share.get("amount", 0)),
+			"things": (share.get("things", []) as Array).size(),
 		})
 	return out
 
 
-## The heir's share of the estate (will first, then the default split).
+## The heir's share of the money (will first, then the default split).
 static func inheritance(state: GameState, heir_id: int) -> int:
-	var total := 0
+	return int(_share(state, heir_id).get("amount", 0))
+
+
+## The pieces an heir gets.
+static func things(state: GameState, heir_id: int) -> Array[String]:
+	var out: Array[String] = []
+	out.assign(_share(state, heir_id).get("things", []))
+	return out
+
+
+static func _share(state: GameState, heir_id: int) -> Dictionary:
 	for share in Estate.heirs(state, state.assets):
 		if int(share["id"]) == heir_id:
-			total += int(share["amount"])
-	return total
+			return share
+	return {}
 
 
 ## The profile's bonuses without the ones that only apply at birth.

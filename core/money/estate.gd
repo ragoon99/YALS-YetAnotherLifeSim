@@ -1,15 +1,14 @@
 class_name Estate
 extends RefCounted
-## Net worth, the will, and who inherits at death.
+## Net worth, and who inherits at death (see Will for what I decided).
 
-const WILL_PERCENTS: Array[int] = [0, 25, 50, 100]
 const SPOUSE_SHARE := 50  # percent, when there are also children
 
 
 ## Money + home and rental property equity + car equity + investments + item resale + the
 ## collection − student debt − the personal loan. Items and the collection count only when the
-## asset catalog is given.
-static func net_worth(state: GameState, asset_data: Assets = null) -> int:
+## asset catalog is given. without: ids of pieces to leave out.
+static func net_worth(state: GameState, asset_data: Assets = null, without := {}) -> int:
 	var total := state.player.money - state.debt - state.finances.loan \
 			+ state.finances.investment_total()
 	for home in FinanceSystem.owned_homes(state):
@@ -19,7 +18,7 @@ static func net_worth(state: GameState, asset_data: Assets = null) -> int:
 	if asset_data != null:
 		for id in state.finances.items:
 			total += item_resale(asset_data, id)
-		total += Collecting.total(state, asset_data)
+		total += Collecting.total(state, asset_data, without)
 	return total
 
 
@@ -28,42 +27,35 @@ static func item_resale(asset_data: Assets, item_id: String) -> int:
 	return roundi(float(def.get("price", 0)) * float(def.get("resale", 0.0)))
 
 
-## Living relations named in the will: [{"relation": Relationship, "percent": int}].
-static func will_entries(state: GameState) -> Array[Dictionary]:
+## Who gets what I leave: [{"id": int (person id, 0 = the state), "name": String, "kind": String,
+## "amount": int (money), "things": ids of my pieces, the dearest first}]. My things go first and
+## aren't part of the money. Of that the will takes its share; the rest follows the default split
+## (spouse 50% and children the rest; else parents; else siblings; else "the state").
+static func heirs(state: GameState, asset_data: Assets = null) -> Array[Dictionary]:
+	var things := Will.things(state, asset_data)
+	var estate := net_worth(state, asset_data, things)
 	var out: Array[Dictionary] = []
-	for key: String in state.finances.will:
-		var r := state.find_relation(key.to_int())
-		if r != null and r.is_alive() and int(state.finances.will[key]) > 0:
-			out.append({"relation": r, "percent": int(state.finances.will[key])})
+	if estate > 0:
+		out = _money_heirs(state, estate)
+	var ids := things.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var first := Collecting.worth_of(state, asset_data, a)
+		var second := Collecting.worth_of(state, asset_data, b)
+		return first > second if first != second else a < b)
+	for id: String in ids:
+		var at := out.find_custom(func(heir: Dictionary) -> bool: return heir["id"] == things[id])
+		if at < 0:
+			at = out.size()
+			out.append(_heir(state.find_relation(int(things[id])), 0))
+		(out[at]["things"] as Array).append(id)
 	return out
 
 
-## Sets a person's share of the will (0 removes them). Returns false if the total would pass 100%.
-static func set_will(state: GameState, person_id: int, percent: int) -> bool:
-	var will := state.finances.will
-	var key := str(person_id)
-	var others := state.finances.will_total() - int(will.get(key, 0))
-	if percent < 0 or others + percent > 100:
-		return false
-	if percent == 0:
-		will.erase(key)
-	else:
-		will[key] = percent
-	return true
-
-
-## Who gets a positive estate: [{"id": int (person id, 0 = the state), "name": String,
-## "kind": String, "amount": int}].
-## The will goes first; the rest follows the default split (spouse 50% and children
-## the rest; else parents; else siblings; else "the state").
-static func heirs(state: GameState, asset_data: Assets = null) -> Array[Dictionary]:
-	var estate := net_worth(state, asset_data)
+static func _money_heirs(state: GameState, estate: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if estate <= 0:
-		return out
 	var shares: Array[Dictionary] = []
 	var given := 0
-	for entry in will_entries(state):
+	for entry in Will.entries(state):
 		var amount := estate * int(entry["percent"]) / 100
 		shares.append({"relation": entry["relation"], "amount": amount})
 		given += amount
@@ -77,13 +69,19 @@ static func heirs(state: GameState, asset_data: Assets = null) -> Array[Dictiona
 			out[by_key[key]]["amount"] += int(share["amount"])
 			continue
 		by_key[key] = out.size()
-		out.append({
-			"id": key,
-			"name": r.person.full_name() if r != null else TextFormat.line("The state"),
-			"kind": r.kind if r != null else "state",
-			"amount": int(share["amount"]),
-		})
+		out.append(_heir(r, int(share["amount"])))
 	return out
+
+
+# r: null for the state.
+static func _heir(r: Relationship, amount: int) -> Dictionary:
+	return {
+		"id": r.person.id if r != null else 0,
+		"name": r.person.full_name() if r != null else TextFormat.line("The state"),
+		"kind": r.kind if r != null else "state",
+		"amount": amount,
+		"things": [],
+	}
 
 
 ## The default split of an amount: [{"relation": Relationship or null (the state), "amount": int}].

@@ -1,17 +1,17 @@
 {
 	"kinds": [
-		{"id": "art", "name": "Art", "one": "Painting", "set": "The whole gallery", "growth": 0.02, "stdev": 0.18},
-		{"id": "cards", "name": "Trading cards", "one": "Trading card", "set": "The five dragons", "growth": 0.015, "stdev": 0.16, "play": "I played this card all evening: %s. I lost, but beautifully.", "young": true},
-		{"id": "stamps", "name": "Stamps and coins", "one": "Stamp or coin", "set": "One of every mistake", "growth": 0.01, "stdev": 0.06},
-		{"id": "watches", "name": "Watches", "one": "Watch", "set": "Five ways to be late", "growth": 0.015, "stdev": 0.08},
-		{"id": "jewels", "name": "Jewellery and gems", "one": "Jewellery", "set": "The good drawer", "growth": 0.015, "stdev": 0.09},
-		{"id": "toys", "name": "Comics and toys", "one": "Comic or toy", "set": "The whole toy box", "growth": 0.015, "stdev": 0.14, "play": "I took this out and played with it: %s. The collectors must never know.", "young": true},
-		{"id": "books", "name": "Rare books and letters", "one": "Book or letter", "set": "The locked shelf", "growth": 0.015, "stdev": 0.1},
-		{"id": "furniture", "name": "Old furniture", "one": "Furniture", "set": "A very uncomfortable room", "growth": 0.005, "stdev": 0.08},
-		{"id": "fossils", "name": "Fossils and space rocks", "one": "Fossil or rock", "set": "Very old friends", "growth": 0.02, "stdev": 0.09},
-		{"id": "music", "name": "Music memorabilia", "one": "Memorabilia", "set": "The whole band", "growth": 0.015, "stdev": 0.17},
-		{"id": "sneakers", "name": "Sneakers", "one": "Sneakers", "set": "Five left, five right", "growth": 0.01, "stdev": 0.22, "play": "I wore these to the shop: %s. One puddle tried its luck.", "young": true},
-		{"id": "oddities", "name": "Oddities", "one": "Oddity", "set": "Things nobody asked for", "growth": 0.015, "stdev": 0.2}
+		{"id": "art", "name": "Art", "one": "Painting", "set": "The whole gallery", "growth": 0.02, "stdev": 0.18, "copy": {"hint": "Hm. The paint is still wet.", "doubt": "The paint is still wet. A copy, or a very slow painter.", "real": "The attic was damp for ninety years. That's not paint, that's weather.", "fake": "It's a poster. Somebody has been over it with a wet brush.", "back": "They leaned on it, and now it's on their sleeve.", "caught": "They hung it next to theirs. They have the same one. So has the gift shop."}},
+		{"id": "cards", "name": "Trading cards", "one": "Trading card", "set": "The five dragons", "growth": 0.015, "stdev": 0.16, "play": "I played this card all evening: %s. I lost, but beautifully.", "young": true, "copy": {"hint": "Hm. The back says “Dargon Cards”.", "doubt": "The back says “Dargon Cards”. A copy, or a printer with a cold.", "real": "They misspelled a hundred of them in 1994. Nobody else here knows.", "fake": "A lovely card. It would be lovelier if they could spell dragon.", "back": "It's a copy, they said. I looked very surprised. I was.", "caught": "They asked me to spell dragon. Then they showed me the card."}},
+		{"id": "stamps", "name": "Stamps and coins", "one": "Stamp or coin", "set": "One of every mistake", "growth": 0.01, "stdev": 0.06, "copy": {"hint": "Hm. The king is winking.", "doubt": "The king is winking. A copy, or he knew something.", "real": "The engraver was in love that week. There are nine like this.", "fake": "Kings don't wink, dear. This one was made on a kitchen table.", "back": "They tried to post a letter with it. The post office laughed.", "caught": "They put it under a lamp, and then they put me under one."}},
+		{"id": "watches", "name": "Watches", "one": "Watch", "set": "Five ways to be late", "growth": 0.015, "stdev": 0.08, "copy": {"hint": "Hm. It says “Switserland”.", "doubt": "It says “Switserland”. A copy, or a watchmaker in a hurry.", "real": "One engraver, one bad morning, forty watches. This is one of them.", "fake": "Made in Switserland, wherever that is. It isn't where watches come from.", "back": "It stopped, they said. I said that's what makes it special. It isn't.", "caught": "They had it opened. There was a smaller, cheaper watch inside."}},
+		{"id": "jewels", "name": "Jewellery and gems", "one": "Jewellery", "set": "The good drawer", "growth": 0.015, "stdev": 0.09, "copy": {"hint": "Hm. It smells of the dishwasher.", "doubt": "It smells of the dishwasher. A copy, or a very clean countess.", "real": "She did wash them. Every Sunday, with the plates. It's all in her diary.", "fake": "The inside says dishwasher safe. That's never a good sign.", "back": "It turned their neck green. They'd like their money, and a cream.", "caught": "They scratched a window with it. The window won."}},
+		{"id": "toys", "name": "Comics and toys", "one": "Comic or toy", "set": "The whole toy box", "growth": 0.015, "stdev": 0.14, "play": "I took this out and played with it: %s. The collectors must never know.", "young": true, "copy": {"hint": "Hm. The seam is on the wrong side.", "doubt": "The seam is on the wrong side. A copy, or a factory on a Monday.", "real": "They were sewn inside out for one week. The week is famous.", "fake": "Glued last month, by someone with very small patience.", "back": "Their child took it apart in a minute. Real ones take an hour.", "caught": "They asked a seven-year-old, who knew at once. I should have asked one too."}},
+		{"id": "books", "name": "Rare books and letters", "one": "Book or letter", "set": "The locked shelf", "growth": 0.015, "stdev": 0.1, "copy": {"hint": "Hm. It mentions the internet.", "doubt": "It mentions the internet. A copy, or a writer ahead of the times.", "real": "It's a fishing net. Old books are full of them.", "fake": "Page nine says “click here”. I clicked. Nothing.", "back": "They read it, which nobody was meant to do.", "caught": "They had the ink looked at. It's blackcurrant."}},
+		{"id": "furniture", "name": "Old furniture", "one": "Furniture", "set": "A very uncomfortable room", "growth": 0.005, "stdev": 0.08, "copy": {"hint": "Hm. There's a tiny key taped to it.", "doubt": "There's a tiny key taped to it. A copy, or it has a very small door.", "real": "It's for the secret compartment. Yes, there's one. No, I didn't look.", "fake": "It's the key you build it with. There were two screws left over.", "back": "It fell apart, and there was a manual inside.", "caught": "They found a sticker under it, with a price and a meatball."}},
+		{"id": "fossils", "name": "Fossils and space rocks", "one": "Fossil or rock", "set": "Very old friends", "growth": 0.02, "stdev": 0.09, "copy": {"hint": "Hm. It's lighter than it looks.", "doubt": "It's lighter than it looks. A copy, or it has been dieting for ages.", "real": "It's hollow. The good ones are, and hardly anybody lifts them.", "fake": "Plaster. The only old thing about it is the joke.", "back": "It rained on it, they said, and now it's soup.", "caught": "They sent it to a museum. The museum sent back a smiley."}},
+		{"id": "music", "name": "Music memorabilia", "one": "Memorabilia", "set": "The whole band", "growth": 0.015, "stdev": 0.17, "copy": {"hint": "Hm. The signature has a spelling mistake.", "doubt": "The signature has a spelling mistake. A copy, or it was a long night.", "real": "It was a long night. The band got their own name wrong on all nine.", "fake": "The ink is newer than my shoes.", "back": "They showed it to the band. The band had questions.", "caught": "They asked the drummer. The drummer remembers everything, it turns out."}},
+		{"id": "sneakers", "name": "Sneakers", "one": "Sneakers", "set": "Five left, five right", "growth": 0.01, "stdev": 0.22, "play": "I wore these to the shop: %s. One puddle tried its luck.", "young": true, "copy": {"hint": "Hm. There are four stripes too many.", "doubt": "There are four stripes too many. A copy, or a generous designer.", "real": "The first pair had seven stripes. Then somebody counted.", "fake": "Seven stripes, and the tongue says “Airr”. No.", "back": "The sole came off on the way home. It's still on the bus.", "caught": "They ran in them. Once, and not far."}},
+		{"id": "oddities", "name": "Oddities", "one": "Oddity", "set": "Things nobody asked for", "growth": 0.015, "stdev": 0.2, "copy": {"hint": "Hm. It says “Made on Tuesday”.", "doubt": "It says “Made on Tuesday”. A copy, or a very honest one.", "real": "Every one of them says the day. Tuesday is the rare one.", "fake": "It was made this Tuesday. It's Thursday.", "back": "It did nothing odd at all, they said. Not even at night.", "caught": "They bought two, it turns out. Both the only one in the world."}}
 	],
 	"pieces": [
 		{"id": "banana", "kind": "art", "name": "Banana taped to a wall", "value": 90000, "story": "The banana is replaced every week. The tape is original."},
@@ -83,7 +83,7 @@
 		"over": ["That's everything. Mind the wardrobe on your way out.", "All gone. I'll miss the wardrobe most.", "Same chairs, same time, next year."],
 		"won": ["Nobody looked happier than Mr Klonk, but it was close.", "I raised my paddle so high that I sold my neighbour a lamp.", "I clapped for myself. Others joined in, slowly."],
 		"none": "Not one bid. It goes back in the van, looking at me.",
-		"unmoved": "Nobody blinks."
+		"unmoved": "Nobody blinks.", "odd": ["Lot one is a bargain. I'd rather not say why.", "Lot two has a long history. Most of it is from last week.", "Lot three is cheap. My lawyer asked me to say it like that.", "Lot four comes without papers, and without my opinion."]
 	},
 	"rivals": [
 		{"id": "theo", "name": "Theo", "full": "Theo, aged nine", "kinds": ["cards", "toys", "sneakers"], "wants": "Cards, toys and sneakers", "habit": "Runs out of pocket money early.", "jump": "A big jump scares him off.", "bids": "%s from the boy in the cap.", "scared": "The cap sinks out of sight.", "got": "He paid in coins. It took a while.", "sold": "Klonk! Sold to Theo", "took": "He ran out with it before Mr Klonk could finish the sentence."},
@@ -92,5 +92,65 @@
 		{"id": "plum", "name": "Plum", "full": "Miss Plum", "kinds": ["jewels", "watches", "oddities"], "wants": "Jewellery, watches, oddities", "habit": "Says nothing until “going twice”.", "jump": "A big jump may bore her away.", "bids": "%s from the lady in the hat.", "scared": "The lady in the hat puts her gloves on.", "got": "She never even looked up.", "sold": "Klonk! Sold to Miss Plum", "took": "She put it in her hat. There was room."},
 		{"id": "odile", "name": "Odile", "full": "Odile", "kinds": [], "wants": "Anything she can sell on", "habit": "Stops at three quarters of its worth.", "jump": "Doesn't care about big jumps.", "bids": "%s from Odile, with a sigh.", "got": "I'll see it again one day, in her shop, for more.", "sold": "Klonk! Sold to Odile", "took": "She winked at me. That can't be good."},
 		{"id": "phone", "name": "The caller", "full": "The caller", "kinds": [], "wants": "Anything", "habit": "Hangs up early, or pays far too much.", "jump": "A big jump: hangs up, or gets keener.", "bids": "%s from the gentleman on the phone.", "scared": "The caller hangs up.", "keener": "“Go on,” says the telephone.", "got": "Whoever was calling, they really wanted it.", "sold": "Klonk! Sold to the caller", "took": "A stranger on a telephone owns it now. I hope they're kind."}
-	]
+	],
+	"flea": [
+		{"piece": "pond", "line": "Somebody used it as a tray."},
+		{"piece": "dragon_red", "line": "It was holding a window shut."},
+		{"piece": "dragon_blue", "line": "A little damp. That might be the dragon."},
+		{"piece": "dragon_green", "line": "Asleep between two cookbooks."},
+		{"piece": "dragon_gold", "line": "Under a pile of socks. One bite mark, not mine."},
+		{"piece": "dragon_violet", "line": "It has been a bookmark. The book was sad too."},
+		{"piece": "upside_plane", "line": "Stuck to a postcard from an aunt. The aunt is having a nice time."},
+		{"piece": "missed_coin", "line": "It was in the pocket of a coat. The coat isn't for sale."},
+		{"piece": "prince_stamp", "line": "Slightly sticky. I'll try not to think about it."},
+		{"piece": "gone_coin", "line": "The parking machine didn't want it either."},
+		{"piece": "late_watch", "line": "It ticks when it feels like it."},
+		{"piece": "sum_watch", "line": "It says 58008. I turned it around."},
+		{"piece": "lone_earring", "line": "Lonely, but shiny."},
+		{"piece": "boxed_doll", "line": "She's looking past me, at somebody better."},
+		{"piece": "tin_robot", "line": "It walked into my hand. I think it chose me."},
+		{"piece": "one_eyed_bear", "line": "It smells of somebody's gran. A nice gran."},
+		{"piece": "lost_train", "line": "One wheel squeaks. I like that in a train."},
+		{"piece": "cookbook", "line": "It falls open at the puddings."},
+		{"piece": "love_letter", "line": "I read two lines and blushed for everyone."},
+		{"piece": "secret_desk", "line": "How did a desk fit into this box?"},
+		{"piece": "cow_stool", "line": "One leg shorter than the others. So was the cow."},
+		{"piece": "ammonite", "line": "It was the paperweight. It hasn't moved."},
+		{"piece": "amber_fly", "line": "The fly looks surprised to be here."},
+		{"piece": "signed_record", "line": "Scratched, but only in the slow bits."},
+		{"piece": "drumstick", "line": "Just the one. The other one is evidence."},
+		{"piece": "tour_pass", "line": "The photo on it isn't me. It could be, though."},
+		{"piece": "air_regrets", "line": "Not a speck of dirt on them. Suspicious, in a box like this."},
+		{"piece": "moonwalkers", "line": "They were at the back. Naturally."},
+		{"piece": "left_foot", "line": "I tried them on. I walked in a circle."},
+		{"piece": "court_shoes", "line": "They squeaked when I put them back, so I didn't."},
+		{"piece": "toast", "line": "Next to a jar of jam. That can't be good."},
+		{"piece": "ghost_jar", "line": "The lid is tight. I checked twice."},
+		{"piece": "ocean_duck", "line": "It squeaks with an accent."},
+		{"piece": "traffic_cone", "line": "Still wet. It hasn't rained since Tuesday."}
+	],
+	"attic": [
+		{"piece": "late_watch", "text": "Behind the Christmas tree: a pocket watch, twenty minutes behind."},
+		{"piece": "sad_clown", "text": "Under a sheet: a painting of a clown. It looked relieved to see somebody."},
+		{"piece": "gold_watch", "text": "In a biscuit tin with no biscuits: a gold watch, for forty years of something."},
+		{"piece": "returned_ring", "text": "In the toe of a wedding shoe: a ring that came back."},
+		{"piece": "weasel_one", "text": "Under the loft insulation: Space Weasel, issue one. The weasel looks warm."},
+		{"piece": "cookbook", "text": "Behind the water tank: a cookbook. Somebody hid it, and I've had the soup."},
+		{"piece": "love_letter", "text": "Between two floorboards: a love letter to an Agnes. We've never had an Agnes."},
+		{"piece": "thirteen_clock", "text": "In the far corner: a clock. It struck thirteen, and I left quite fast."},
+		{"piece": "secret_desk", "text": "Under forty years of curtains: a desk. One drawer is missing, or hiding."},
+		{"piece": "dino_tooth", "text": "In a box marked “teeth, various”: a very large one."},
+		{"piece": "smashed_guitar", "text": "Behind the skis: a guitar in four parts. Nobody will say who did it."},
+		{"piece": "ghost_jar", "text": "On the highest shelf: a jar. The label says “Grandad, don't”."}
+	],
+	"zoya": ["All real, my dear. Some more than others.", "Put your hand in. Most people get it back.", "I don't know what's in there either, my dear. That's the fun.", "No returns, no refunds, no names."],
+	"owners": {
+		"dealer": ["Paid too much for it, and never said a word.", "Bought it from a lady with a monocle. Still has dreams about her."],
+		"auction": ["Won it at an auction, by scratching a nose.", "Outbid a baron for it. He still sends cards."],
+		"flea": ["Dug it out of a box of socks.", "Got it for the price of a sandwich. Went hungry."],
+		"attic": ["Found it behind the Christmas tree.", "Went up to look for a suitcase, and came down with this."],
+		"heir": ["Promised never to sell it. Asked for the price twice.", "Kept it in the good room, where nobody was allowed.", "Showed it to every guest, also the plumber.", "Dusted it on Sundays, and talked to it on Mondays."],
+		"me": ["It's my turn to dust it.", "I'm not sure it likes me yet.", "I'm the first one to read the instructions."]
+	},
+	"notes": ["There was a note with it: “Don't let your uncle near this.” Which uncle?", "The note says: “Dust them on Sundays. They notice.”", "There was a list of everything. One line just says “sorry”.", "It all came in one van. The driver asked if I was feeling all right."]
 }

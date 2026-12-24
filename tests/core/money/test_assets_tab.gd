@@ -174,12 +174,13 @@ func test_groups_and_sheets() -> void:
 	Money.do_option(state, assets, "item:designer_watch")
 	AssetSystem.new(assets).on_year(state)
 	var groups: Array = Money.summary(state, assets)["groups"]
-	assert_eq(groups.map(func(g: Dictionary) -> String: return g["title"]),
-			["Home", "Properties", "Vehicles", "Investments", "Stuff"])
+	assert_eq(groups.map(func(g: Dictionary) -> String: return g.get("title", g.keys()[0])),
+			["Home", "Properties", "Vehicles", "things", "Investments"])
+	assert_eq((groups[3]["things"] as Dictionary)["own"], "1 big thing")
 	var home_row: Dictionary = (groups[0]["rows"] as Array)[0]
 	assert_eq(home_row["id"], "home")
 	assert_string_contains(home_row["sub"], "Plain street")
-	var fund_row: Dictionary = (groups[3]["rows"] as Array)[0]
+	var fund_row: Dictionary = (groups[4]["rows"] as Array)[0]
 	assert_eq(fund_row["id"], "inv:index_fund")
 	assert_string_contains(fund_row["sub"], "Put in $10,000")
 	assert_ne(fund_row["change"], "", "a year of returns")

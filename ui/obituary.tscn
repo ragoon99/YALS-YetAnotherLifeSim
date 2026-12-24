@@ -126,16 +126,34 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0
 
+[node name="ThingsBox" type="VBoxContainer" parent="VBox/Scroll/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
 [node name="Bottom" type="VBoxContainer" parent="VBox"]
 layout_mode = 2
 theme_override_constants/separation = 17
 
-[node name="ContinueLabel" type="Label" parent="VBox/Bottom"]
+[node name="ContinueRow" type="HBoxContainer" parent="VBox/Bottom"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+
+[node name="ContinueLabel" type="Label" parent="VBox/Bottom/ContinueRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_type_variation = &"SectionLabel"
 text = "Continue the family"
+
+[node name="MoreHeirsButton" type="Button" parent="VBox/Bottom/ContinueRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_type_variation = &"TextButton"
 
 [node name="HeirButtons" type="VBoxContainer" parent="VBox/Bottom"]
 unique_name_in_owner = true

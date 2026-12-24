@@ -18,7 +18,8 @@ var _pictures: Array[Control] = []
 var _t := 1.0  # how far the confetti has fallen
 
 
-## items: {"icon", "text", "color"? , "spoken"?, "pick"? ("" or none = not pressed)}.
+## items: {"icon", "text", "color"?, "extra"? (a line under the text), "extra_color"?, "spoken"?,
+## "pick"? ("" or none = not pressed)}.
 func _init(items: Array[Dictionary], on_pick := Callable(), centered := false) -> void:
 	name = "Shelf"
 	add_theme_constant_override("separation", Palette.px(6))
@@ -100,12 +101,19 @@ func _stand(item: Dictionary, on_pick: Callable) -> Control:
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text.add_theme_color_override("font_color", item.get("color", Palette.ink) as Color)
 	column.add_child(text)
+	var spoken := String(item.get("spoken", item["text"]))
+	if item.has("extra"):
+		var extra := UiKit.label(item["extra"], &"StatLabel", true)
+		extra.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		extra.add_theme_color_override("font_color", item["extra_color"] as Color)
+		column.add_child(extra)
+		spoken += ", " + String(item["extra"])
 	if pick.is_empty():
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		return column
 	var button := Button.new()
 	button.name = "Stand_" + String(item["icon"])
-	button.accessibility_name = String(item.get("spoken", item["text"]))
+	button.accessibility_name = spoken
 	button.theme_type_variation = &"RowButton"
 	for state: String in ["normal", "disabled"]:
 		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())

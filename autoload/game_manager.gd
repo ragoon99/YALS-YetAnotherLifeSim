@@ -239,6 +239,42 @@ static func auction(verb: String, id := "", amount := 0) -> Array[Dictionary]:
 	return steps
 
 
+## See LifeSession.flea. Saved at once: what's put back is gone.
+static func flea(verb: String) -> String:
+	var text := session.flea(verb)
+	_save()
+	return text
+
+
+## Writes a part of my will. what: "money", "share", "things" or a piece. value: a person's id, 0 for
+## nobody; for my things also "" (sell them) or Will.FAIR.
+static func write_will(what: String, value: String) -> void:
+	var state := session.state
+	match what:
+		"money":
+			Will.give_money(state, value.to_int())
+		"share":
+			Will.set_share(state, value.to_int(), mini(Will.STEP, 100 - Will.total(state)))
+		"things":
+			Will.give_things(state, value)
+		_:
+			Will.give_piece(state, state.assets, what, value.to_int())
+	_save()
+
+
+## Sets somebody's share of my money. False if there isn't that much left.
+static func set_share(person_id: int, percent: int) -> bool:
+	var done := Will.set_share(session.state, person_id, percent)
+	_save()
+	return done
+
+
+## I've seen what was left to me.
+static func see_left() -> void:
+	session.state.finances.collection.left["seen"] = true
+	_save()
+
+
 ## I've been told about the burglar.
 static func see_theft() -> void:
 	session.state.finances.collection.stolen["seen"] = true

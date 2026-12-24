@@ -12,7 +12,11 @@ var credit_score: int = CREDIT_START
 var missed_payments: int = 0  # consecutive years
 var investments: Dictionary = {}  # investment id -> int value
 var items: Array[String] = []  # item ids owned
-var will: Dictionary = {}  # person id (String) -> percent (int)
+## My will (see Will): who gets how much of my money, person id (String) -> percent. What isn't
+## in it goes to my family as usual.
+var will: Dictionary = {}
+var will_things := ""  # "" = sold, Will.FAIR or the id of the person who gets them all
+var gifts: Dictionary = {}  # piece id -> id of the person who gets it, before anything else
 var bankrupt_years: int = 0  # years left with a bankruptcy on record
 var market: Dictionary = {"housing": MARKET_START}
 ## One personal loan at a time: remaining principal, yearly payments left, fixed yearly rate.
@@ -90,13 +94,6 @@ func returns_of(id: String) -> Array[int]:
 	return out
 
 
-func will_total() -> int:
-	var total := 0
-	for id: String in will:
-		total += int(will[id])
-	return total
-
-
 func to_dict() -> Dictionary:
 	return {
 		"credit_score": credit_score,
@@ -104,6 +101,8 @@ func to_dict() -> Dictionary:
 		"investments": investments.duplicate(),
 		"items": items.duplicate(),
 		"will": will.duplicate(),
+		"will_things": will_things,
+		"gifts": gifts.duplicate(),
 		"bankrupt_years": bankrupt_years,
 		"market": market.duplicate(),
 		"loan": loan,
@@ -128,6 +127,8 @@ static func from_dict(d: Dictionary) -> Finances:
 	for id: Variant in saved_items:
 		f.items.append(String(id))
 	f.will = DataLoader.int_values(d.get("will", {}))
+	f.will_things = String(d.get("will_things", ""))
+	f.gifts = DataLoader.int_values(d.get("gifts", {}))
 	f.bankrupt_years = int(d.get("bankrupt_years", 0))
 	f.market = {"housing": MARKET_START}
 	f.market.merge(DataLoader.int_values(d.get("market", {})), true)

@@ -899,6 +899,11 @@ func _collect_turn(session: LifeSession, cushion: int) -> void:
 				break
 	if rng.chance(0.3):
 		_bid_at_auction(session, cushion)
+	if rng.chance(0.3) and FleaMarket.is_open(state) \
+			and int(FleaMarket.view(state, session.assets)["price"]) < state.player.money - cushion:
+		session.flea("take")
+	if state.finances.will_things.is_empty() and rng.chance(0.05):
+		Will.give_things(state, Will.FAIR)
 	if not c.pieces.is_empty() and rng.chance(0.05):
 		var id := String(rng.pick(c.pieces.keys()))
 		session.auction("sell", id,
@@ -915,6 +920,8 @@ func _bid_at_auction(session: LifeSession, cushion: int) -> void:
 	var state := session.state
 	var c := state.finances.collection
 	for lot in c.lots:
+		if lot["odd"] and _collector.chance(0.5):
+			session.collect("check", lot["id"])
 		var most := mini(roundi(Collecting.worth(c, session.assets.valuables, lot["id"], lot) * 0.95),
 				(state.player.money - cushion) / 4)
 		if int(lot["start"]) > most or session.auction("enter", lot["id"]).is_empty():

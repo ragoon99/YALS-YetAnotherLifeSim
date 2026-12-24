@@ -80,7 +80,7 @@ var _next_notice := 0
 var _birthday: Dictionary = {}
 var _hold_start: Dictionary = {}
 # Random / Custom life sheet over the obituary, or null.
-var _sheet: NewLifeSheet
+var _sheet: Control  # over the obituary: a new life, or who to play on as
 # The page behind every screen.
 var _paper: Paper
 var _motes: Motes
@@ -342,10 +342,20 @@ func _begin_life(options: Dictionary) -> void:
 
 func _show_new_life_sheet() -> void:
 	_close_sheet()
-	_sheet = (load(NEW_LIFE_SHEET) as PackedScene).instantiate() as NewLifeSheet
-	add_child(_sheet)  # over the whole screen, not inside the obituary's margins
-	_sheet.life_chosen.connect(_on_new_life)
-	_sheet.closed.connect(_close_sheet)
+	var sheet := (load(NEW_LIFE_SHEET) as PackedScene).instantiate() as NewLifeSheet
+	_sheet = sheet
+	add_child(sheet)  # over the whole screen, not inside the obituary's margins
+	sheet.life_chosen.connect(_on_new_life)
+	sheet.closed.connect(_close_sheet)
+
+
+func _show_heirs() -> void:
+	_close_sheet()
+	var sheet := HeirSheet.new(GameManager.successors())
+	_sheet = sheet
+	add_child(sheet)
+	sheet.heir_chosen.connect(_on_heir_chosen)
+	sheet.closed.connect(_close_sheet)
 
 
 func _close_sheet() -> void:
@@ -359,6 +369,7 @@ func _on_continue() -> void:
 	_reset_life()
 	if GameManager.continue_life():
 		_show_life()
+		_show_left()
 	else:
 		show_main_menu()
 
@@ -1227,6 +1238,9 @@ func _open_money(action_id: String) -> void:
 	if action_id == "invest" and session.state.finances.stocks.is_open():
 		_open_market()
 		return
+	if action_id == "write_will":
+		_open_will("will")
+		return
 	if Shop.has_view(action_id):
 		_open_shop(action_id)
 		return
@@ -1302,8 +1316,10 @@ func _on_market_pick(pick: String) -> bool:
 	return true
 
 
-## A sheet about the collection: "shelves", "offer" and "consign" (what to sell the dealer and at
-## the auction), "dealer", "auction", "regulars", "piece", "sell", "where" or "least" (id: a piece).
+## A sheet about my things: "mine" ("shelves" and "stuff" are its tabs), "shops", "flea", "home" (from
+## the flea market, with nothing), "copy" (done: who says it is one), or the collection's "offer" and "consign" (what to sell the dealer and at
+## the auction), "dealer", "auction", "regulars", "odd" or "checked" (id: a lot), "piece", "sell",
+## "where" or "least" (id: a piece).
 ## done: what just happened to the piece.
 func _open_collection(what: String, id := "", done := "") -> void:
 	var state: GameState = GameManager.session.state
@@ -1312,21 +1328,41 @@ func _open_collection(what: String, id := "", done := "") -> void:
 	var on_pick := _life.shop_picked.emit
 	var sheet := {}
 	match what:
-		"shelves", "offer", "consign":
+		"mine", "shelves", "stuff":
+			var view := Things.section_view(state, assets)
+			if not view.is_empty():
+				var stuff := Things.stuff(state, assets)
+				sheet = ThingsSheets.mine(view, Collecting.section_view(state, assets),
+						Collecting.shelves(state, assets), stuff, _cover_info(),
+						int(what == "stuff" or (c.pieces.is_empty() and not stuff.is_empty())), on_pick)
+		"shops" when Things.can_go(state):
+			sheet = ThingsSheets.shops(Things.shops(state, assets), state.player.money, on_pick)
+		"flea" when FleaMarket.is_open(state):
+			sheet = FleaSheet.build(FleaMarket.view(state, assets), func() -> Dictionary:
+				GameManager.flea("dig")
+				return FleaMarket.view(state, assets), on_pick)
+		"home":
+			sheet = FleaSheet.over(on_pick)
+		"flea":
+			_life.show_toast(TextFormat.line("Zoya has sold the box. She'll have a new one next year."))
+			return
+		"offer", "consign":
 			if not c.pieces.is_empty():
-				sheet = CollectionSheets.shelves(Collecting.section_view(state, assets),
-						Collecting.shelves(state, assets), _cover_info(),
-						{"offer": "sell", "consign": "least"}.get(what, ""), on_pick)
+				sheet = CollectionSheets.choose(Collecting.section_view(state, assets),
+						Collecting.shelves(state, assets), "sell" if what == "offer" else "least", on_pick)
 		"auction" when not c.live.is_empty() and Auction.can_bid(state):
 			_open_lot("")
 			return
-		"auction", "regulars", "where", "least":
+		"auction", "regulars", "where", "least", "odd", "checked":
 			sheet = _auction_sheet(what, id, on_pick)
 		"dealer":
 			if Collecting.can_collect(state):
 				sheet = CollectionSheets.dealer(Collecting.offers(state, assets),
 						Collecting.dealer_line(state, assets.valuables.hello), state.player.money,
 						not c.pieces.is_empty(), on_pick)
+		"copy" when c.has(id):
+			sheet = CopySheets.mine(Collecting.piece_view(state, assets, id),
+					Collecting.expert_view(state, assets, id), done, on_pick)
 		"piece", "sell", "expert":
 			var view := Collecting.piece_view(state, assets, id)
 			if not view.is_empty():
@@ -1358,6 +1394,10 @@ func _auction_sheet(what: String, id: String, on_pick: Callable) -> Dictionary:
 			var sale: Dictionary = view["sale"]
 			return AuctionSheets.lots(view, "" if sale.is_empty()
 					else assets.valuables.name_of(sale["id"]), on_pick)
+		"odd" when not Copies.odd_lot(c, id).is_empty():
+			return CopySheets.odd(Copies.odd_view(state, assets, id), on_pick)
+		"checked" when c.lot_index(id) >= 0:
+			return CopySheets.checked(Copies.checked_view(state, assets, id), on_pick)
 		"regulars":
 			return AuctionSheets.regulars(assets.valuables.rivals, on_pick)
 		"where" when c.has(id):
@@ -1445,9 +1485,22 @@ func _on_collection_pick(pick: String) -> bool:
 		_life.hide_modal()
 	elif _court_first():
 		pass
+	elif parts[0].begins_with("will") or parts[0] in ["gift", "who"]:
+		_open_will(parts[0], parts[1] if parts.size() > 1 else "")
+	elif parts[0] == "set":
+		_write_will(parts[1], parts[2])
+	elif parts[0] == "asset":
+		_open_asset(":".join(parts.slice(1)))
+	elif parts[0] == "fancy":
+		_open_money("buy_item")
+	elif parts[0] == "take":
+		_take_find()
+	elif parts[0] == "sell" and not GameManager.collect("show", parts[1]).is_empty():
+		_refresh()
+		_open_collection("copy", parts[1], TextFormat.line("Odile says"))
 	elif parts[0] == "do":
 		_do_collect(parts[1], parts[2])
-	elif parts[0] == "lot":
+	elif parts[0] in ["lot", "risk"]:
 		_open_lot(parts[1])
 	elif parts[0] == "put":
 		_put_in_sale(parts[1], parts[2].to_int())
@@ -1476,11 +1529,115 @@ func _do_collect(verb: String, id: String) -> void:
 		"sell":
 			_present(text, "")
 		"expert":
-			_open_collection("expert", id)
+			if Copies.is_known(state.finances.collection.pieces[id]):
+				_open_collection("copy", id, TextFormat.line("The expert says"))
+			else:
+				_open_collection("expert", id)
+		"check":
+			_open_collection("checked", id)
 		"cover":
 			_open_collection("shelves")
 		_:
 			_open_collection("piece", id, text)
+
+
+# Buys what I'm holding out of Zoya's box.
+func _take_find() -> void:
+	var state: GameState = GameManager.session.state
+	var assets := state.assets
+	var id := String(FleaMarket.view(state, assets).get("id", ""))
+	var sets := state.finances.collection.full_sets.size()
+	_before = _snapshot()
+	var text := GameManager.flea("take")
+	_refresh()
+	if text.is_empty():
+		_life.hide_modal()
+	elif state.finances.collection.full_sets.size() > sets:
+		_mode = PopupMode.SHOP
+		_life.show_collection(CollectionSheets.full_set(Collecting.set_view(state, assets,
+				assets.valuables.piece(id)["kind"]), _life.shop_picked.emit))
+	else:
+		_present(text, "", true, {"icon": "valuables/" + id,
+				"title": TextFormat.line("Mine now!")})
+
+
+## A sheet about my will (see WillSheets). what: for "who", what somebody gets.
+func _open_will(page: String, what := "") -> void:
+	var state: GameState = GameManager.session.state
+	var assets := state.assets
+	var on_pick := _life.shop_picked.emit
+	var things := Collecting.section_view(state, assets)
+	var sheet := {}
+	match page:
+		"willmoney":
+			var mode := Will.money_mode(state)
+			sheet = WillSheets.money(WillView.money_text(state, assets), WillView.family(state, assets),
+					mode, (Will.entries(state)[0]["relation"] as Relationship).person
+					if mode == Will.Mode.ONE else null, on_pick)
+		"willthings" when not WillView.things_row(state, assets).is_empty():
+			var one := Will.person(state, state.finances.will_things.to_int())
+			sheet = WillSheets.things(WillView.things_text(things),
+					state.living(["child"]).map(func(r: Relationship) -> LifeCharacter: return r.person),
+					1 if one != null else 0 if state.finances.will_things == Will.FAIR
+					and not state.living(["child"]).is_empty() else 2,
+					one.person if one != null else null, on_pick)
+		"willshares":
+			sheet = WillSheets.shares(WillView.shares(state, assets), GameManager.set_share, on_pick)
+		"gift":
+			sheet = WillSheets.gift(Collecting.shelves(state, assets), WillView.gift_names(state), on_pick)
+		"who":
+			sheet = _who_sheet(what, on_pick)
+		_:
+			sheet = WillSheets.overview(WillView.overview(state, assets), on_pick)
+	_mode = PopupMode.SHOP
+	_source = "valuables:" + page
+	_life.show_collection(sheet)
+
+
+func _who_sheet(what: String, on_pick: Callable) -> Dictionary:
+	var state: GameState = GameManager.session.state
+	var assets := state.assets
+	var people := WillView.people(state, assets)
+	match what:
+		"money":
+			var given := Will.entries(state)
+			return WillSheets.who(what, TextFormat.line("Who gets all my money?"), null, people,
+					(given[0]["relation"] as Relationship).person.id
+					if Will.money_mode(state) == Will.Mode.ONE else 0, "willmoney", on_pick)
+		"things":
+			return WillSheets.who(what, TextFormat.line("Who gets all my things?"), null, people,
+					state.finances.will_things.to_int(), "willthings", on_pick)
+		"share":
+			for part: String in people:
+				people[part] = (people[part] as Array).filter(func(entry: Dictionary) -> bool:
+					return not state.finances.will.has(str(entry["id"])))
+			return WillSheets.who(what, TextFormat.line("Who gets a share?"), null, people, 0,
+					"willshares", on_pick)
+	var whole := Will.goes_with(state, assets, what).size() > 1
+	var thing := WillView.thing(state, assets, what, whole)
+	var now := Will.person(state, int(state.finances.gifts.get(what, 0)))
+	return WillSheets.who(what, TextFormat.line("Who gets the set?") if whole
+			else TextFormat.line("Who gets it?"), AuctionSheets.thing(thing["icon"], thing["name"],
+			thing["sub"]), people, now.person.id if now != null else 0, "gift", on_pick)
+
+
+# what: "money", "things", "share" or a piece. value: a person's id, 0 for nobody; for my things also
+# "" (sell them) or Will.FAIR.
+func _write_will(what: String, value: String) -> void:
+	GameManager.write_will(what, value)
+	_refresh()
+	_open_will("willshares" if what == "share" else "will" if what in ["money", "things"] else "gift")
+
+
+# What was left to me: shown once, when my life with it begins.
+func _show_left() -> void:
+	var state: GameState = GameManager.session.state
+	var view := Heirlooms.left_view(state, state.assets)
+	if view.is_empty() or GameManager.session.is_over():
+		return
+	GameManager.see_left()
+	_mode = PopupMode.SHOP
+	_life.show_collection(CollectionSheets.left(view, _life.shop_picked.emit))
 
 
 # A burglar took a piece, this year or while Age Up was held: shown once, over the new year.
@@ -1713,13 +1870,16 @@ func _show_obituary() -> void:
 	obituary.show_successors(GameManager.successors())
 	obituary.new_life_requested.connect(_show_new_life_sheet)
 	obituary.heir_chosen.connect(_on_heir_chosen)
+	obituary.heirs_requested.connect(_show_heirs)
 	obituary.family_tree_requested.connect(_show_family_tree)
 
 
 func _on_heir_chosen(person_id: int) -> void:
+	_close_sheet()
 	_reset_life()
 	GameManager.continue_as_heir(person_id)
 	_show_life()
+	_show_left()
 
 
 ## From the obituary or the People tab; Back returns there.

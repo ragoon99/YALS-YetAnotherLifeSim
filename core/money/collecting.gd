@@ -35,7 +35,6 @@ const STOCK := 5
 const STOCK_IN_REACH := 4  # how many of them I could pay for
 const REACH_MIN := 600
 const FILL_CHANCE := 0.35  # the dealer finds a piece a nearly full set misses
-const TOP_ROWS := 3  # pieces listed on the Assets tab
 
 
 ## Opens the market if it isn't yet. The valuables I bought in the shop before v18 become pieces;
@@ -47,10 +46,11 @@ static func sync(state: GameState, assets: Assets) -> void:
 	var f := state.finances
 	var c := f.collection
 	if not c.is_open():
-		c.open(data, hash("valuables" + str(state.rng.to_dict())))
-		_fill_stock(state, assets)
+		open(state, assets)
 	if c.lots_age < 0:
 		Auction.fill(state, assets)
+	if c.box_age < 0:
+		FleaMarket.fill(state, assets)
 	for def in data.pieces:
 		if not def.has("was"):
 			continue
@@ -64,7 +64,7 @@ static func sync(state: GameState, assets: Assets) -> void:
 			c.pieces[def["id"]] = {
 				"luck": worth / (float(def["value"]) * c.levels(def["kind"])[-1]),
 				"guess": 1.0, "known": true, "condition": Collection.Condition.GOOD,
-				"fake": false, "paid": int(was["price"]), "got": -1,
+				"fake": false, "paid": int(was["price"]), "got": -1, "how": "", "owners": [],
 			}
 			var at := c.stock_index(def["id"])
 			if at >= 0:
@@ -72,6 +72,14 @@ static func sync(state: GameState, assets: Assets) -> void:
 			var lot := c.lot_index(def["id"])
 			if lot >= 0:
 				c.lots.remove_at(lot)
+
+
+## A new market. before_shop: called when it's there but the dealer hasn't got her things yet.
+static func open(state: GameState, assets: Assets, before_shop := Callable()) -> void:
+	state.finances.collection.open(assets.valuables, hash("valuables" + str(state.rng.to_dict())))
+	if before_shop.is_valid():
+		before_shop.call()
+	_fill_stock(state, assets)
 
 
 ## A year for the collection: new prices, a little wear, and the dealer's new things.
@@ -83,8 +91,11 @@ static func year(state: GameState, assets: Assets) -> void:
 	for id: String in c.pieces:
 		if c.chance(WEAR_CHANCE):
 			_wear(state, assets, id)
+	c.lots.clear()  # what nobody wanted last year may turn up elsewhere
+	c.box.clear()
 	_fill_stock(state, assets)
 	Auction.fill(state, assets)
+	FleaMarket.fill(state, assets)
 
 
 static func can_collect(state: GameState) -> bool:
@@ -94,18 +105,21 @@ static func can_collect(state: GameState) -> bool:
 
 # --- what things are worth
 
-## What a piece is really worth today, on its own.
+## What a piece is really worth today, on its own, if it's a real one.
 static func true_worth(c: Collection, data: Valuables, id: String, piece: Dictionary,
 		year_index := -1) -> float:
 	var def := data.piece(id)
 	return float(def["value"]) * float(piece["luck"]) * CONDITION_WORTH[int(piece["condition"])] \
-			* c.levels(def["kind"])[year_index]
+			* c.levels(def["kind"])[year_index] * Heirlooms.factor(piece)
 
 
-## What people think it's worth: the truth once an expert has looked.
+## What people think it's worth: the truth once an expert has looked. Until then a copy passes for
+## a real one.
 static func worth(c: Collection, data: Valuables, id: String, piece: Dictionary,
 		year_index := -1) -> int:
 	var amount := true_worth(c, data, id, piece, year_index)
+	if Copies.is_known(piece):
+		return maxi(1, roundi(amount * Copies.WORTH))
 	return maxi(1, roundi(amount if piece["known"] else amount * float(piece["guess"])))
 
 
@@ -124,20 +138,47 @@ static func worth_range(amount: int, known: bool) -> Array[int]:
 ## "$900–$1,400", or the price once it's known.
 static func range_text(amount: int, known: bool) -> String:
 	var ends := worth_range(amount, known)
-	return TextFormat.money(ends[0]) if known else _span_text(ends[0], ends[1])
+	return TextFormat.money(ends[0]) if known else money_span(ends[0], ends[1])
 
 
-## Everything I have, full sets counted as such.
-static func total(state: GameState, assets: Assets) -> int:
-	var c := state.finances.collection
+## Everything I have, full sets counted as such. without: ids of pieces to leave out.
+static func total(state: GameState, assets: Assets, without := {}) -> int:
 	var sum := 0
-	for id: String in c.pieces:
-		sum += roundi(worth_of(state, assets, id) * _set_factor(c, assets.valuables, id))
+	var ids: Array[String] = []
+	for id: String in state.finances.collection.pieces:
+		if not without.has(id):
+			ids.append(id)
+	for id in ids:
+		sum += worth_in(state, assets, id, ids)
 	return sum
 
 
+## What a piece is worth among these: half more when its whole set is there.
+static func worth_in(state: GameState, assets: Assets, id: String, ids: Array[String]) -> int:
+	var c := state.finances.collection
+	var data := assets.valuables
+	var kind_id := String(data.piece(id)["kind"])
+	var is_whole := is_full(c, data, kind_id) and data.set_of(kind_id).all(
+			func(other: String) -> bool: return other in ids)
+	return roundi(worth_of(state, assets, id) * (1.0 + SET_BONUS if is_whole else 1.0))
+
+
+## The pieces of a kind that count in its set: not a copy, once I know.
 static func owned_of(c: Collection, data: Valuables, kind_id: String) -> Array[String]:
-	return data.set_of(kind_id).filter(func(id: String) -> bool: return c.has(id))
+	return data.set_of(kind_id).filter(func(id: String) -> bool:
+		return c.has(id) and not Copies.is_known(c.pieces[id]))
+
+
+## This one is all that a set still misses.
+static func fills_set(c: Collection, data: Valuables, id: String) -> bool:
+	return not c.has(id) and owned_of(c, data, data.piece(id)["kind"]).size() \
+			== Valuables.SET_SIZE - 1
+
+
+## A piece is gone, and so is what my will said about it.
+static func lose(state: GameState, id: String) -> void:
+	state.finances.collection.pieces.erase(id)
+	state.finances.gifts.erase(id)
 
 
 static func is_full(c: Collection, data: Valuables, kind_id: String) -> bool:
@@ -158,7 +199,9 @@ static func is_for_me(state: GameState, assets: Assets, id: String) -> bool:
 
 
 static func sell_price(state: GameState, assets: Assets, id: String) -> int:
-	return maxi(1, floori(worth_of(state, assets, id) * DEALER_PAYS))
+	var amount := worth_of(state, assets, id)
+	return amount if Copies.is_known(state.finances.collection.pieces[id]) \
+			else maxi(1, floori(amount * DEALER_PAYS))
 
 
 static func expert_fee(state: GameState, assets: Assets, id: String) -> int:
@@ -203,7 +246,7 @@ static func steal(state: GameState, assets: Assets) -> bool:
 	var id: String = c.choose(c.pieces.keys())
 	var amount := worth_of(state, assets, id)
 	var paid := payout(state, amount)
-	c.pieces.erase(id)
+	lose(state, id)
 	state.player.money += paid
 	c.stolen = {"id": id, "worth": amount, "paid": paid, "age": state.player.age, "seen": false}
 	var name := assets.valuables.name_of(id)
@@ -216,7 +259,8 @@ static func steal(state: GameState, assets: Assets) -> bool:
 
 # --- doing things
 
-## Does "buy", "sell", "expert", "restore", "play" (id: a piece) or "cover" ("on" or "off").
+## Does "buy", "sell", "expert", "restore", "play" (id: a piece), "show" (Odile looks at it before
+## she buys it), "check" (an expert looks at an odd lot) or "cover" ("on" or "off").
 ## Returns what to log, "" if it can't be done.
 static func act(state: GameState, assets: Assets, verb: String, id: String) -> String:
 	if not can_collect(state):
@@ -226,14 +270,21 @@ static func act(state: GameState, assets: Assets, verb: String, id: String) -> S
 		return _buy(state, assets, id)
 	if verb == "cover":
 		return _set_cover(state, id == "on")
+	if verb == "check":
+		return Copies.check(state, assets, id)
 	if not c.has(id):
 		return ""
 	var p := state.player
 	var name := assets.valuables.name_of(id)
 	match verb:
+		"show":
+			return Copies.show(state, assets, id)
 		"sell":
+			var seen := Copies.show(state, assets, id)
+			if not seen.is_empty():
+				return seen
 			var price := sell_price(state, assets, id)
-			c.pieces.erase(id)
+			lose(state, id)
 			p.money += price
 			return TextFormat.line("I sold this to Odile for %s: %s.") % [
 					TextFormat.money(price), name]
@@ -243,11 +294,14 @@ static func act(state: GameState, assets: Assets, verb: String, id: String) -> S
 				return ""
 			p.money -= fee
 			c.pieces[id]["known"] = true
-			return TextFormat.line("An expert looked at this: %s. It's worth %s.") % [
+			return (TextFormat.line("An expert looked at this: %s. It's a copy, worth %s.")
+					if c.pieces[id]["fake"]
+					else TextFormat.line("An expert looked at this: %s. It's worth %s.")) % [
 					name, TextFormat.money(worth_of(state, assets, id))]
 		"restore":
 			var cost := restore_cost(state, assets, id)
-			if int(c.pieces[id]["condition"]) >= Collection.Condition.MINT or p.money < cost:
+			if int(c.pieces[id]["condition"]) >= Collection.Condition.MINT or p.money < cost \
+					or Copies.is_known(c.pieces[id]):
 				return ""
 			p.money -= cost
 			c.pieces[id]["condition"] += 1
@@ -283,17 +337,19 @@ static func _buy(state: GameState, assets: Assets, id: String) -> String:
 	if state.player.money < price:
 		return ""
 	c.stock.remove_at(at)
-	take(state, assets, offer, price)
+	take(state, assets, offer, price, "dealer")
 	return TextFormat.line("I bought this from Odile for %s: %s.") % [
 			TextFormat.money(price), assets.valuables.name_of(id)]
 
 
-## Pays for something new and puts it on my shelf. offer: from the dealer's stock or a lot.
-static func take(state: GameState, assets: Assets, offer: Dictionary, price: int) -> void:
+## Pays for something new and puts it on my shelf. offer: from the dealer's stock, a lot or a find.
+## how: see Collection.pieces.
+static func take(state: GameState, assets: Assets, offer: Dictionary, price: int,
+		how: String) -> void:
 	var c := state.finances.collection
 	var id := String(offer["id"])
-	var piece := {"paid": price, "got": state.player.age}
-	for key: String in ["luck", "guess", "known", "condition", "fake"]:
+	var piece := {"paid": price, "got": state.player.age, "how": how}
+	for key: String in ["luck", "guess", "known", "condition", "fake", "owners"]:
 		piece[key] = offer[key]
 	state.player.money -= price
 	c.pieces[id] = piece
@@ -336,7 +392,7 @@ static func _fill_stock(state: GameState, assets: Assets) -> void:
 	var most := maxi(REACH_MIN, state.player.money) / DEALER_ASKS
 	for def in data.pieces:
 		var id := String(def["id"])
-		if c.has(id) or not is_for_me(state, assets, id):
+		if c.is_taken(id) or not is_for_me(state, assets, id):
 			continue
 		var usual := float(def["value"]) * c.levels(def["kind"])[-1]
 		if usual <= most:
@@ -370,6 +426,7 @@ static func find(c: Collection, id: String) -> Dictionary:
 				Collection.Condition.GOOD, Collection.Condition.MINT]),
 		"fake": false,
 		"paid": 0,
+		"owners": [],
 	}
 
 
@@ -377,8 +434,8 @@ static func _set_factor(c: Collection, data: Valuables, id: String) -> float:
 	return 1.0 + SET_BONUS if is_full(c, data, data.piece(id)["kind"]) else 1.0
 
 
-# "$900–$1,400", but "IQD 900–1,400": a long currency is said once.
-static func _span_text(low: int, high: int) -> String:
+## "$900–$1,400", but "IQD 900–1,400": a long currency is said once.
+static func money_span(low: int, high: int) -> String:
 	return "%s–%s" % [TextFormat.money(low), TextFormat.money(high)
 			if TextFormat.currency_symbol.length() == 1 else TextFormat.count(high)]
 
@@ -392,7 +449,7 @@ static func _rounded(amount: float, up: bool) -> int:
 # --- what the screens show
 
 ## One of my pieces: {"id", "kind", "name", "sub", "amount", "value" (text), "short" (text),
-## "change" (this year's, 0 for a new one), "known"}.
+## "change" (this year's, 0 for a new one), "known", "copy": it is one, and I know}.
 static func row(state: GameState, assets: Assets, id: String) -> Dictionary:
 	var c := state.finances.collection
 	var data := assets.valuables
@@ -409,6 +466,7 @@ static func row(state: GameState, assets: Assets, id: String) -> Dictionary:
 		"change": 0 if int(piece["got"]) == state.player.age
 				else amount - worth(c, data, id, piece, -2),
 		"known": known,
+		"copy": Copies.is_known(piece),
 	}
 
 
@@ -418,44 +476,37 @@ static func sub_text(data: Valuables, id: String, piece: Dictionary) -> String:
 			TextFormat.line(CONDITION_NAMES[int(piece["condition"])]).to_lower()]
 
 
-## My collection on the Assets tab and at the top of the shelves: {"count", "worth" (text),
-## "change" (percent), "rows": the dearest, "more" (how many aren't in rows), "near": sets nearly
-## full, "stock": how many things the dealer has for me, "auction": its small line, "" under 18}. {} when there's nothing to show.
+## My collection, for the Assets tab and the top of the shelves: {"count", "worth" (text), "low" and
+## "high" (the same as numbers), "gain" (money, this year), "can_deal"}. {} when there's nothing to
+## show.
 static func section_view(state: GameState, assets: Assets) -> Dictionary:
 	var c := state.finances.collection
-	if not c.is_open() or state.player.age < MIN_AGE:
+	if not c.is_open() or (state.player.age < MIN_AGE and c.pieces.is_empty()):
 		return {}
 	var low := 0
 	var high := 0
-	var now := 0
-	var before := 0
-	var rows: Array[Dictionary] = []
+	var gain := 0
 	for id: String in c.pieces:
 		var item := row(state, assets, id)
 		var factor := _set_factor(c, assets.valuables, id)
 		var ends := worth_range(item["amount"], item["known"])
 		low += roundi(ends[0] * factor)
 		high += roundi(ends[1] * factor)
-		now += int(item["amount"])
-		before += int(item["amount"]) - int(item["change"])
-		rows.append(item)
-	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a["amount"] > b["amount"] if a["amount"] != b["amount"] else a["id"] < b["id"])
-	var near := 0
-	for kind in assets.valuables.kinds:
-		near += int(owned_of(c, assets.valuables, kind["id"]).size() == Valuables.SET_SIZE - 1)
+		gain += roundi(int(item["change"]) * factor)
 	return {
-		"count": rows.size(),
-		"worth": TextFormat.money(low) if low == high
-				else _span_text(_rounded(low, false), _rounded(high, true)),
-		"change": roundi(100.0 * (now - before) / before) if before > 0 else 0,
-		"rows": rows.slice(0, TOP_ROWS),
-		"more": maxi(0, rows.size() - TOP_ROWS),
-		"near": near,
-		"stock": offers(state, assets).size(),
-		"auction": Auction.note(state, assets) if Auction.can_bid(state) else "",
+		"count": c.pieces.size(),
+		"worth": span_text(low, high),
+		"low": low,
+		"high": high,
+		"gain": gain,
 		"can_deal": can_collect(state),
 	}
+
+
+## "$900–$1,400" to two figures, or the price when both are the same.
+static func span_text(low: int, high: int) -> String:
+	return TextFormat.money(low) if low == high \
+			else money_span(_rounded(low, false), _rounded(high, true))
 
 
 ## The shelves: one for each kind I have something of, the fullest first: {"title", "note",
@@ -465,10 +516,11 @@ static func shelves(state: GameState, assets: Assets) -> Array[Dictionary]:
 	var data := assets.valuables
 	var out: Array[Dictionary] = []
 	for kind in data.kinds:
-		var mine := owned_of(c, data, kind["id"])
+		var mine := data.set_of(kind["id"]).filter(func(id: String) -> bool: return c.has(id))
 		if mine.is_empty():
 			continue
-		var is_set := mine.size() >= SHOW_SET_FROM
+		var real := owned_of(c, data, kind["id"]).size()
+		var is_set := real >= SHOW_SET_FROM
 		var items: Array[Dictionary] = []
 		for id in data.set_of(kind["id"]) if is_set else mine:
 			items.append(row(state, assets, id) if c.has(id)
@@ -478,10 +530,13 @@ static func shelves(state: GameState, assets: Assets) -> Array[Dictionary]:
 			"title": TextFormat.line(String(kind["set" if is_set else "name"])),
 			"note": "" if not is_set
 					else TextFormat.line("Full set · worth half more")
-					if mine.size() == Valuables.SET_SIZE
-					else TextFormat.line("%d of %d · a full set is worth half more")
-					% [mine.size(), Valuables.SET_SIZE],
+					if real == Valuables.SET_SIZE
+					else (TextFormat.line("%d of %d · a copy doesn't count") if real < mine.size()
+					else TextFormat.line("%d of %d · a full set is worth half more"))
+					% [real, Valuables.SET_SIZE],
 			"items": items,
+			"kind": kind["id"],
+			"full": real == Valuables.SET_SIZE,
 		})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["count"] > b["count"] if a["count"] != b["count"] else a["title"] < b["title"])
@@ -511,8 +566,9 @@ static func piece_view(state: GameState, assets: Assets, id: String) -> Dictiona
 				else TextFormat.line("Insurance pays") if pays >= int(out["amount"]) \
 				else TextFormat.line("Insurance pays %s at most") % TextFormat.money(HOME_LIMIT)
 	out.merge({
-		"set": "%s · %s" % [TextFormat.line(String(kind["one"])), TextFormat.line(
-				"%d of %d in the set") % [have, Valuables.SET_SIZE]],
+		"set": "%s · %s" % [TextFormat.line(String(kind["one"])),
+				TextFormat.line("a copy, it doesn't count in the set") if out["copy"]
+				else TextFormat.line("%d of %d in the set") % [have, Valuables.SET_SIZE]],
 		"set_name": TextFormat.line(String(kind["set"])),
 		"have": have,
 		"past": past,
@@ -524,17 +580,21 @@ static func piece_view(state: GameState, assets: Assets, id: String) -> Dictiona
 		"insured": insured,
 		"can_act": can_collect(state),
 		"expert": 0 if out["known"] else expert_fee(state, assets, id),
-		"restore": 0 if int(piece["condition"]) == Collection.Condition.MINT
+		"restore": 0 if int(piece["condition"]) == Collection.Condition.MINT or out["copy"]
 				else restore_cost(state, assets, id),
 		"can_play": can_play(state, assets, id),
 		"sell": sell_price(state, assets, id),
+		"as_real": worth(c, data, id, Copies.as_real(piece)),
+		"heirloom": roundi((Heirlooms.factor(piece) - 1.0) * 100.0),  # percent
+		"family": Heirlooms.story(state, data, id) if Heirlooms.is_one(piece) else [],
 		"at_auction": Auction.can_bid(state),  # old enough for it
 		"bank": state.player.money,
 	})
 	return out
 
 
-## What an expert found out about a piece: {"id", "worth", "low", "high" (what I guessed), "says"}.
+## What an expert found out about a piece: {"id", "worth", "low", "high" (what I guessed), "says",
+## "copy"}.
 static func expert_view(state: GameState, assets: Assets, id: String) -> Dictionary:
 	var c := state.finances.collection
 	var piece: Dictionary = c.pieces[id]
@@ -545,7 +605,9 @@ static func expert_view(state: GameState, assets: Assets, id: String) -> Diction
 		"worth": worth_of(state, assets, id),
 		"low": ends[0],
 		"high": ends[1],
-		"says": TextFormat.line(assets.valuables.experts[int(piece["condition"])]),
+		"says": assets.valuables.copy_line(id, "fake") if piece["fake"]
+				else TextFormat.line(assets.valuables.experts[int(piece["condition"])]),
+		"copy": piece["fake"],
 	}
 
 
@@ -580,7 +642,7 @@ static func offers(state: GameState, assets: Assets) -> Array[Dictionary]:
 			"sub": sub_text(data, id, offer),
 			"price": price,
 			"short_by": maxi(0, price - state.player.money),
-			"fills": owned_of(c, data, data.piece(id)["kind"]).size() == Valuables.SET_SIZE - 1,
+			"fills": fills_set(c, data, id),
 		})
 	return out
 

@@ -55,10 +55,10 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 			shares.picked.connect(share_picked.emit)
 			shares.seen.connect(shares_seen.emit)
 			_assets.add_child(shares)
-		elif group.has("collection"):
-			var collection := CollectionSection.new(group["collection"])
-			collection.picked.connect(share_picked.emit)
-			_assets.add_child(collection)
+		elif group.has("things"):
+			var things := ThingsSection.new(group["things"])
+			things.picked.connect(share_picked.emit)
+			_assets.add_child(things)
 		else:
 			_assets.add_child(_group(group))
 	_assets_section.visible = not groups.is_empty()

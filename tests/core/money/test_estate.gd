@@ -91,10 +91,10 @@ func test_will_goes_first_and_rest_follows_default() -> void:
 	state.player.money = 1000
 	var friend := _add("friend")
 	var kid := _add("child")
-	assert_true(Estate.set_will(state, friend.person.id, 25))
-	assert_true(Estate.set_will(state, kid.person.id, 50))
-	assert_false(Estate.set_will(state, friend.person.id, 100), "would pass 100%")
-	assert_eq(state.finances.will_total(), 75)
+	assert_true(Will.set_share(state, friend.person.id, 25))
+	assert_true(Will.set_share(state, kid.person.id, 50))
+	assert_false(Will.set_share(state, friend.person.id, 100), "would pass 100%")
+	assert_eq(Will.total(state), 75)
 	var heirs := Estate.heirs(state, assets)
 	assert_eq(_amounts(heirs), {"Friend 2": 250, "Child 3": 750})
 	assert_eq(heirs[0]["kind"], "friend")
@@ -104,10 +104,10 @@ func test_will_ignores_dead_beneficiaries_and_zero_removes() -> void:
 	state.player.money = 1000
 	var friend := _add("friend")
 	_add("child")
-	Estate.set_will(state, friend.person.id, 50)
+	Will.set_share(state, friend.person.id, 50)
 	friend.person.alive = false
 	assert_eq(_amounts(Estate.heirs(state, assets)), {"Child 3": 1000})
-	Estate.set_will(state, friend.person.id, 0)
+	Will.set_share(state, friend.person.id, 0)
 	assert_true(state.finances.will.is_empty())
 
 

@@ -128,5 +128,9 @@
 	"insider": {
 		"charge": "insider trading",
 		"sentence": [0, 3]
+	},
+	"copy": {
+		"charge": "selling a copy as real",
+		"sentence": [0, 2]
 	}
 }
