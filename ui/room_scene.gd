@@ -12,6 +12,8 @@ const WIDTH := 350.0
 const HEIGHT := 132.0
 ## Pixels per grid unit the drawings are rasterised at.
 const RASTER := 3.0
+## How much of the visitor's distance shows when they sit at my desk.
+const STICKER_SHIFT := 0.13
 const FRAME_SECONDS := 1.0 / 30.0
 const LOW_STAT := 30
 const PURR_SECONDS := 1.6
@@ -115,6 +117,9 @@ var _note_tween: Tween
 var _lamp_button: Button
 var _me_button: Button
 var _cat_button: Button
+var _stickers := StickerRoom.new()
+var _sticker_style := false  # my grown-up Life room is drawn by _stickers
+var _stickers_held := false
 var _low_note: PanelContainer
 var _news := ""
 var _news_tag: Button  # the headline, in the low note's place while there is none
@@ -127,6 +132,7 @@ var _purr: PanelContainer
 func _init() -> void:
 	custom_minimum_size.y = Palette.px(HEIGHT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	clip_contents = true  # the lamp's glow is wider than the wall is high
 	_lamp_button = _tap_area(TextFormat.line("Lamp"), _on_lamp)
 	_me_button = _tap_area(TextFormat.line("What am I thinking?"), _on_me)
@@ -145,17 +151,23 @@ func _process(delta: float) -> void:
 		return
 	_visitor_in = minf(_visitor_in + _since_frame / 0.6, 1.0)
 	_visitor_x = lerpf(_visitor_x, _visitor_target(), minf(_since_frame * 5.0, 1.0))
+	if _sticker_style and not _stickers_held:
+		_stickers.tick(_since_frame)
 	_since_frame = 0.0
 	queue_redraw()
 
 
 func _draw() -> void:
-	if _back == null:
+	if _back == null and not _sticker_style:
 		return
 	var k := size.x / WIDTH
 	var page := Transform2D(0.0, Vector2(k, k), 0.0, Vector2.ZERO)
 	var full := Rect2(0, 0, WIDTH, HEIGHT)
 	draw_set_transform_matrix(page)
+	if _sticker_style:
+		_draw_stickers(page)
+		_draw_frame()
+		return
 	draw_texture_rect(_back, full, false)
 	if _sky[5]:
 		_draw_clouds()
@@ -176,6 +188,25 @@ func _draw() -> void:
 		var root := Vector2(290, 88)
 		draw_set_transform_matrix(page * Transform2D(swing, root) * Transform2D(0.0, -root))
 		draw_texture_rect(_tail, TAIL, false)
+	_draw_frame()
+
+
+func _draw_stickers(page: Transform2D) -> void:
+	_stickers.draw_outside(self, _time)
+	_draw_weather()
+	_stickers.draw_inside(self, page, _time, _visitor_x * STICKER_SHIFT)
+	if _visitor == null or _stickers.is_coming("guest"):
+		return
+	# The old bubble's place, moved to beside the taller head at the desk.
+	draw_set_transform_matrix(page * Transform2D(0.0, Vector2(3, -28) + _stickers.bubble_spot()))
+	if _talking:
+		_draw_bubble(Color.WHITE)
+	elif _reacted:
+		_draw_reaction()
+
+
+# The border, and the dark when the lamp is off.
+func _draw_frame() -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	var frame := get_theme_stylebox("panel", "RoomFrame")
 	if not _lamp_on:
@@ -195,21 +226,29 @@ static func cover(person: LifeCharacter) -> Dictionary:
 
 ## page: "life", "work", "school", "people", "assets" or "activities".
 ## info: {"player": LifeCharacter, "skin", "happiness", "health", "season": 0-3, "cat": bool,
-## "car": bool, "degree": bool, "wedding": bool, "people": [LifeCharacter for the wall]}.
+## "car": bool, "degree": bool, "wedding": bool, "people": [LifeCharacter for the wall],
+## "spouse": LifeCharacter for the wedding photo, if any}.
 func show_room(page: String, info: Dictionary) -> void:
 	_page = page
 	_info = info
 	_sky = sky_of(info["season"])
+	var has_cat: bool = info["cat"] and page != "assets" and page != "activities"
+	_cat_button.visible = has_cat
+	_sticker_style = page == "life" and _stage() == "adult" and not _is_prison()
+	if _sticker_style:
+		_stickers.show_life(info, Palette.dark)
+		_seat_visitor(false)
+		_layout()
+		queue_redraw()
+		return
 	_back = texture_of(_back_svg(), Rect2(0, 0, WIDTH, HEIGHT))
 	_city = texture_of(city_svg(_sky), Rect2(0, 0, WIDTH, HEIGHT))
 	_front = texture_of(_front_svg(), Rect2(0, 0, WIDTH, HEIGHT))
 	var near := _near_svg()
 	_near = null if near.is_empty() else texture_of(near, Rect2(0, 0, WIDTH, HEIGHT))
 	_me = texture_of(_me_svg(), ME)
-	var has_cat: bool = info["cat"] and page != "assets" and page != "activities"
 	_cat = texture_of(CAT, Rect2(0, 0, WIDTH, HEIGHT)) if has_cat else null
 	_tail = texture_of(CAT_TAIL, TAIL) if has_cat else null
-	_cat_button.visible = has_cat
 	_layout()
 	queue_redraw()
 
@@ -222,6 +261,7 @@ func show_visitor(person: LifeCharacter, closeness: int) -> void:
 	_visitor_texture = texture_of(_visitor_svg(person), VISITOR)
 	_talking = true
 	_reacted = false
+	_seat_visitor(arrived)
 	if arrived:
 		_visitor_x = _visitor_target()
 		_visitor_in = 1.0 if Settings.reduce_motion else 0.0
@@ -237,6 +277,7 @@ func show_reaction(person: LifeCharacter, closeness: int, change: int) -> void:
 	_talking = false
 	_reacted = change != 0
 	_reaction = change
+	_seat_visitor(false)
 	if Settings.reduce_motion:
 		_visitor_x = _visitor_target()
 	queue_redraw()
@@ -244,7 +285,23 @@ func show_reaction(person: LifeCharacter, closeness: int, change: int) -> void:
 
 func clear_visitor() -> void:
 	_visitor = null
+	_stickers.clear_guest()
 	queue_redraw()
+
+
+## held: new things wait with landing, because something covers the room.
+func hold_stickers(held: bool) -> void:
+	_stickers_held = held
+
+
+# In the sticker room they sit beside me. arrived: they've only just come in.
+func _seat_visitor(arrived: bool) -> void:
+	if not _sticker_style or _visitor == null:
+		return
+	var mood := "calm"
+	if _reacted:
+		mood = "happy" if _reaction > 0 else "sad"
+	_stickers.seat_guest(_visitor, mood, arrived)
 
 
 ## The "Turned 35" tag with last year's biggest changes (chips: [{"text", "kind"}]).
@@ -560,9 +617,9 @@ static func _hex(color: Color) -> String:
 	return "#" + color.to_html(false)
 
 
-## A drawing cropped to region, rasterised once and kept.
-static func texture_of(svg: String, region: Rect2) -> Texture2D:
-	var key := "%s%s" % [region, svg]
+## A drawing cropped to region, rasterised once and kept. smooth: also looks good smaller.
+static func texture_of(svg: String, region: Rect2, raster := RASTER, smooth := false) -> Texture2D:
+	var key := "%s%s%s" % [raster, region, svg]
 	if not _cache.has(key):
 		if _cache.size() >= MAX_CACHE:
 			_cache.clear()
@@ -570,7 +627,9 @@ static func texture_of(svg: String, region: Rect2) -> Texture2D:
 		image.load_svg_from_string(
 				'<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="%s %s %s %s">%s</svg>' % [
 					region.size.x, region.size.y, region.position.x, region.position.y,
-					region.size.x, region.size.y, svg], RASTER)
+					region.size.x, region.size.y, svg], raster)
+		if smooth:
+			image.generate_mipmaps()
 		_cache[key] = ImageTexture.create_from_image(image)
 	return _cache[key]
 
@@ -582,6 +641,8 @@ func _layout() -> void:
 	custom_minimum_size.y = roundf(HEIGHT * k)
 	_place(_lamp_button, Rect2(144, 0, 44, 44), k)
 	var me := Rect2(108, 45, 56, 66) if _at_desk() else Rect2(215, 45, 56, 68)
+	if _sticker_style:
+		me = Rect2(110, 32, 56, 64)
 	_place(_me_button, me, k)
 	_place(_cat_button, Rect2(268, 60, 46, 46), k)
 	_place_news_tag()

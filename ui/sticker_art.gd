@@ -1,0 +1,233 @@
+class_name StickerArt
+extends RefCounted
+## Builds one drawing in the sticker style: flat shapes with a shaded right side, on a white
+## edge. The white shape alone (edge_svg) also serves as the shadow. People are put together
+## from layers (hair, body, face, glasses) on a grid of 100, cut off below the shoulders.
+
+const INK := "#2B3350"
+const SHADE := "#1C2440"
+const SKIN := "#F0C9AE"
+const GREY_HAIR := "#DCDAE2"
+## Where the open eyes go on the 100 grid; the room draws them, so they can blink.
+const EYES: Array[Vector2] = [Vector2(43.8, 41.7), Vector2(56.2, 41.7)]
+const EYE_SIZE := Vector2(1.35, 1.95)
+
+const _FACES := {
+	"grown": "M35 36C35 46 36.500 52 40 57 43 61 46.500 63 50 63S57 61 60 57C63.500 52 65 46 65 36 65 26 59 20 50 20S35 26 35 36z",
+	"man": "M35 36L35.600 49C36 55 40 59.500 44 62.300 47 64.300 53 64.300 56 62.300 60 59.500 64 55 64.400 49L65 36C65 26 59 20 50 20S35 26 35 36z",
+	"child": "M34.500 40C34.500 52 41 60.500 50 60.500S65.500 52 65.500 40C65.500 28 59 21.500 50 21.500S34.500 28 34.500 40z",
+}
+const _FACE_SHADE := "M53 16H70V68H50C54 62 57 59 55 54L54 50.500 51 51C52 47 51.500 43 52.500 39 55 32 52 24 53 16z"
+const _BODY := "M12 106C12 91 16 83.500 27 80L43 74.500C46 78.500 54 78.500 57 74.500L73 80C84 83.500 88 91 88 106z"
+const _BODY_SHADE := "M61 60H100V110H64C66 98 60 90 61 60z"
+const _NECK := "M43.500 55V74.500C43.500 80.500 56.500 80.500 56.500 74.500V55z"
+const _NECK_SHADE := "M43.500 60C46 65 54 65 56.500 60V66C53 70.500 47 70.500 43.500 66z"
+const _BABY_NECK := "M45 53V69.500C45 74 55 74 55 69.500V53z"
+const _HAIR_SHADE := "M54 0H100V110H57C60 96 53 84 58 74 62 60 57 40 60 28 61 18 55 10 54 0z"
+const _PARTED := "M35 41C36 32 42 27.500 50 25 58 27.500 64 32 65 41 69 33.500 68 23.500 63 18.200 59.500 14.500 55 13 50 13S40.500 14.500 37 18.200C32 23.500 31 33.500 35 41z"
+## Hair behind the head, then in front of it.
+const _HAIR := {
+	"bob": ["M50 12.500C36 12.500 29.500 22 29.500 36 29.500 48 28.200 57 30 65 34 68.500 40 68 43 66H57C60 68 66 68.500 70 65 71.800 57 70.500 48 70.500 36 70.500 22 64 12.500 50 12.500z",
+			"M35 43C35 34 39 29.500 45 26.500 50 24 54 21.500 56 18.800 60.500 22.500 64.500 30 65 43 68 40 69.600 36 69.200 30 68 19 60 12.500 50 12.500 39.500 12.500 30.800 19 30.800 31 30.800 36 32.500 40.500 35 43z"],
+	"long": ["M50 12.500C35 12.500 29 23 29 38V77C33 80 39 80 42 77H58C61 80 67 80 71 77V38C71 23 65 12.500 50 12.500z",
+			"M35 45C35 38 37 34 41 31 45.500 27.500 49 23.500 50 19 51 23.500 54.500 27.500 59 31 63 34 65 38 65 45 69 39 69.800 31 67.600 25 64.500 17 58 12.500 50 12.500S35.500 17 32.400 25C30.200 31 31 39 35 45z"],
+	"short": ["M32.800 24C31.500 32 33 39 35.500 44H64.500C67 39 68 31 66 24z",
+			"M34.600 41C33 35.500 33.500 31.500 36 29 43 31.500 55 30.500 61 25.500 64 29 65.400 35 65.400 41 68.600 34.500 69 25 64.500 19.500 60 14 53 12.800 47 14.300 41 13.200 34.500 16.500 32.500 22 30 28.500 31.500 36 34.600 41z"],
+	"pigtails": ["M33 38C25 37 21 45 23.500 53 24.500 57.500 27.500 60 31 61 31 54 33 49 36 46zM67 38C75 37 79 45 76.500 53 75.500 57.500 72.500 60 69 61 69 54 67 49 64 46z",
+			_PARTED],
+	"bun": ["M50 1.500C55 1.500 58.500 5 58.500 9.500S55 17.500 50 17.500 41.500 14 41.500 9.500 45 1.500 50 1.500z",
+			_PARTED],
+	"none": ["", ""],
+}
+## Hair that covers the ears.
+const _LONG: Array[String] = ["bob", "long"]
+const _MOUTHS := {
+	"calm": "M45.600 55.400C48 57 52 57 54.400 55.400",
+	"sad": "M46 57.200C48 55 52 55 54 57.200",
+	"tired": "M46.300 56.200H53.700",
+}
+const _SMILE := "M45 54.200C47 59 53 59 55 54.200z"
+## Heights of an eyebrow's outer end, middle and inner end.
+const _BROWS := {
+	"happy": [37.0, 34.4, 35.8],
+	"calm": [37.6, 35.5, 36.7],
+	"sad": [38.4, 36.6, 34.2],
+	"tired": [37.8, 36.9, 37.5],
+}
+const _GLASSES := "M37.700 41.500a5.800 5.800 0 1 0 11.600 0a5.800 5.800 0 1 0-11.600 0zM50.700 41.500a5.800 5.800 0 1 0 11.600 0a5.800 5.800 0 1 0-11.600 0zM49 40.500C49.700 40 50.300 40 51 40.500"
+
+var _edge_width := 0.0
+var _edge := ""
+var _art := ""
+var _clips := 0
+
+
+## edge_width: how far the white edge reaches, both sides together, in the drawing's units.
+func _init(edge_width := 0.0) -> void:
+	_edge_width = edge_width
+
+
+## The white shape behind the drawing.
+func edge_svg() -> String:
+	return _edge
+
+
+## The whole sticker, or the drawing alone when it has no edge.
+func svg() -> String:
+	return _edge + _art
+
+
+## A filled shape. inside: it stays within another shape, so the edge doesn't need it.
+func shape(d: String, colour: String, inside := false) -> void:
+	_art += '<path d="%s" fill="%s"/>' % [d, colour]
+	if _edge_width > 0.0 and not inside:
+		_edge += '<path d="%s" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="%.2f" stroke-linejoin="round"/>' % [
+				d, _edge_width]
+
+
+func line(d: String, colour: String, width: float, inside := true) -> void:
+	var stroke := '<path d="%s" fill="none" stroke="%s" stroke-width="%.2f" stroke-linecap="round" stroke-linejoin="round"/>'
+	_art += stroke % [d, colour, width]
+	if _edge_width > 0.0 and not inside:
+		_edge += stroke % [d, "#FFFFFF", width + _edge_width]
+
+
+## Another drawing's svg, cut off at the outline d.
+func picture(d: String, drawing: String) -> void:
+	_clips += 1
+	_art += '<clipPath id="p%d"><path d="%s"/></clipPath><g clip-path="url(#p%d)">%s</g>' % [
+			_clips, d, _clips, drawing]
+
+
+## A shape whose right side, from two thirds between left and right, lies in shadow.
+func part(d: String, colour: String, left: float, right: float, inside := false) -> void:
+	shape(d, colour, inside)
+	var width := right - left
+	_shade(d, "M%.1f -30H%.1fV140H%.1fz" % [left + width * 0.64, right + 5.0, left + width * 0.58],
+			SHADE, 0.12)
+
+
+## Everything drawn until close() is moved and scaled.
+func open(transform: String) -> void:
+	_art += '<g transform="%s">' % transform
+	if _edge_width > 0.0:
+		_edge += '<g transform="%s">' % transform
+
+
+func close() -> void:
+	_art += "</g>"
+	if _edge_width > 0.0:
+		_edge += "</g>"
+
+
+## Head and shoulders on the 100 grid.
+## look: {"face": "grown", "man", "child" or "baby", "style": see _HAIR, "hair", "coat",
+## "glasses": bool, "wear": "shirt", "blanket" or ""}. mood: "happy", "calm", "sad" or "tired".
+## eyes: draws them too, for pictures that don't blink.
+func person(look: Dictionary, mood: String, eyes := false) -> void:
+	var hair := String(look["hair"])
+	var face := String(look["face"])
+	var style := "none" if face == "baby" else String(look["style"])
+	var locks: Array = _HAIR[style]
+	if not String(locks[0]).is_empty():
+		shape(locks[0], hair)
+		_shade(locks[0], _HAIR_SHADE, SHADE, 0.22)
+	_person_body(look)
+	if not style in _LONG:
+		for x: float in [34.5, 65.5]:
+			shape(oval(x, 43.0, 2.7, 3.2), _mix(SKIN, "#7A3E33", 0.1))
+	var outline: String = _FACES["child" if face == "baby" else face]
+	shape(outline, SKIN)
+	_shade(outline, _FACE_SHADE, "#8A3F33", 0.24)
+	_person_mood(mood, hair, bool(look["glasses"]))
+	if eyes and mood != "tired":
+		for at in EYES:
+			shape(oval(at.x, at.y, EYE_SIZE.x, EYE_SIZE.y), INK, true)
+	if face == "baby":
+		line("M47 23.500C46 16.500 55 15.500 55.500 21 55.800 23.800 52 24.500 51.500 22", hair, 1.3)
+	elif not String(locks[1]).is_empty():
+		shape(locks[1], hair)
+		_shade(locks[1], _HAIR_SHADE, SHADE, 0.2)
+	if look["glasses"]:
+		line(_GLASSES, INK, 1.2)
+
+
+## A rounded rectangle as path data.
+static func box(x: float, y: float, w: float, h: float, r: float) -> String:
+	return "M%.2f %.2fh%.2fa%.2f %.2f 0 0 1 %.2f %.2fv%.2fa%.2f %.2f 0 0 1 %.2f %.2fh%.2fa%.2f %.2f 0 0 1 %.2f %.2fv%.2fa%.2f %.2f 0 0 1 %.2f %.2fz" % [
+			x + r, y, w - 2.0 * r, r, r, r, r, h - 2.0 * r, r, r, -r, r, 2.0 * r - w, r, r, -r, -r,
+			2.0 * r - h, r, r, r, -r]
+
+
+## An ellipse as path data.
+static func oval(x: float, y: float, rx: float, ry: float) -> String:
+	return "M%.2f %.2fa%.2f %.2f 0 1 0 %.2f 0a%.2f %.2f 0 1 0 %.2f 0z" % [
+			x - rx, y, rx, ry, 2.0 * rx, rx, ry, -2.0 * rx]
+
+
+static func disc(x: float, y: float, r: float) -> String:
+	return oval(x, y, r, r)
+
+
+func _person_body(look: Dictionary) -> void:
+	var face := String(look["face"])
+	var coat := String(look["coat"])
+	var small := face == "child" or face == "baby"
+	if small:
+		open("translate(50 76) scale(.74) translate(-50 -76)" if face == "child"
+				else "translate(50 71) scale(.6) translate(-50 -76)")
+	shape(_BODY, coat)
+	_shade(_BODY, _BODY_SHADE, SHADE, 0.2)
+	if small:
+		close()
+	var neck := _mix(SKIN, "#7A3E33", 0.22)
+	if face == "baby":
+		shape(_BABY_NECK, neck)
+		return
+	shape(_NECK, neck)
+	_art += '<path d="%s" fill="#7A3E33" opacity=".25"/>' % _NECK_SHADE
+	if small:
+		return
+	match String(look["wear"]):
+		"shirt":
+			for collar: String in ["M43 73L50 83 44 88 38.500 76z", "M57 73L50 83 56 88 61.500 76z"]:
+				shape(collar, _mix(coat, "#FFFFFF", 0.3), true)
+			line("M50 84V105", _mix(coat, SHADE, 0.45), 1.1)
+			line("M50 92V92.100M50 100V100.100", _mix(coat, SHADE, 0.6), 2.2)
+		"blanket":
+			var wool := "M10 107C10 88 18 80 34 76L42 73.500C45 82 55 82 58 73.500L66 76C82 80 90 88 90 107z"
+			shape(wool, "#A9B8C9")
+			_shade(wool, _BODY_SHADE, SHADE, 0.16)
+			line("M17 90C36 97 64 97 83 90M13 99C36 106 64 106 87 99", "#8495AB", 1.6)
+		_:
+			line("M26 95V105M74 95V105", _mix(coat, SHADE, 0.45), 1.1)
+
+
+func _person_mood(mood: String, hair: String, old: bool) -> void:
+	var brow := "#9A9298" if old else _mix(hair, "#5A3A35", 0.4)
+	var tall: Array = _BROWS[mood]
+	var outer: float = tall[0]
+	var middle: float = tall[1]
+	var inner: float = tall[2]
+	for side: float in [-1.0, 1.0]:
+		shape("M%.2f %.2fQ%.2f %.2f %.2f %.2fL%.2f %.2fQ%.2f %.2f %.2f %.2fz" % [
+				50.0 + 10.8 * side, outer, 50.0 + 7.0 * side, middle - 0.75,
+				50.0 + 2.8 * side, inner - 0.75, 50.0 + 2.7 * side, inner + 0.75,
+				50.0 + 7.0 * side, middle + 0.5, 50.0 + 10.8 * side, outer], brow, true)
+	if mood == "tired":
+		line("M40.800 42C42.500 43.500 45 43.500 46.700 42M53.300 42C55 43.500 57.500 43.500 59.200 42",
+				INK, 1.3)
+	if mood == "happy":
+		shape(_SMILE, "#FFFFFF", true)
+	else:
+		line(_MOUTHS[mood], _mix(SKIN, "#7A2F2C", 0.75), 1.4)
+
+
+func _shade(within: String, d: String, colour: String, strength: float) -> void:
+	_clips += 1
+	_art += '<clipPath id="c%d"><path d="%s"/></clipPath><g clip-path="url(#c%d)"><path d="%s" fill="%s" opacity="%.2f"/></g>' % [
+			_clips, within, _clips, d, colour, strength]
+
+
+static func _mix(from: String, to: String, share: float) -> String:
+	return "#" + Color(from).lerp(Color(to), share).to_html(false)

@@ -174,6 +174,7 @@ func _ready() -> void:
 	SafeArea.extend_down(%NavArea as PanelContainer)
 	_modal.choice_selected.connect(choice_made.emit)
 	_modal.dismissed.connect(result_closed.emit)
+	_modal.visibility_changed.connect(_hold_stickers)
 	_modal.outside_pressed.connect(modal_outside_pressed.emit)
 	_modal.option_selected.connect(hobby_option_selected.emit)
 	_modal.shop_picked.connect(shop_picked.emit)
@@ -451,6 +452,7 @@ func show_recap(info: Dictionary) -> void:
 	_recap.show_recap(info)
 	_recap.closed.connect(_close_recap)
 	add_child(_recap)
+	_hold_stickers()
 
 
 func close_recap() -> void:
@@ -569,6 +571,8 @@ func _turn_page(age: int) -> void:
 			mine * Vector2(button.get_center().x, button.position.y))
 	add_child(_page_turn)
 	move_child(_page_turn, _toast.get_index())  # under the toast and the popup
+	_page_turn.tree_exited.connect(_hold_stickers)
+	_hold_stickers()
 
 
 # Hidden pages wait until they're opened: rebuilding all of them made every year stutter.
@@ -1097,3 +1101,10 @@ func _close_recap() -> void:
 	if _recap != null:
 		_recap.queue_free()
 		_recap = null
+		_hold_stickers()
+
+
+# Something new in the room lands once nothing covers it any more.
+func _hold_stickers() -> void:
+	var turning := is_instance_valid(_page_turn) and not _page_turn.is_queued_for_deletion()
+	_room.hold_stickers(_modal.visible or _recap != null or turning)

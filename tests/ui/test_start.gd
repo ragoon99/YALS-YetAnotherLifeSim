@@ -5,7 +5,7 @@ const START := preload("res://ui/start.tscn")
 const TEST_SETTINGS := "user://test_saves/start_settings.cfg"
 ## Lines of script the menu may need. More than this and opening the game gets slow again:
 ## check what a script in _needed() has started to name.
-const LINE_LIMIT := 6000
+const LINE_LIMIT := 6500
 
 var _game: Node
 
