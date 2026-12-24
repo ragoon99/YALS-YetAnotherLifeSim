@@ -398,6 +398,8 @@ func _lint_majors() -> Dictionary:
 		var where := "majors.json:%s" % m.get("id", "?")
 		_check_id(where, m, major_ids)
 		_check_study_fields(where, m)
+		if not Courses.GROUPS.has(m.get("group")):
+			_err(where, "group must be one of %s" % [Courses.GROUPS.keys()])
 	var program_ids := {}
 	for item: Variant in _array_or_empty(data.get("grad_programs")):
 		if typeof(item) != TYPE_DICTIONARY:

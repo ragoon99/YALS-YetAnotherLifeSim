@@ -6,10 +6,8 @@ extends RefCounted
 ## Every minigame option sits next to a normal option that rolls instead ("Just roll").
 
 const PREFIX := "minigame:"
-## Exam quiz: grade change per correct answer, around a middle score of 2.
-const QUIZ_GRADES_PER_POINT := 3
-const QUIZ_GRADES_PIVOT := 2
 ## Entrance exam: acceptance chance change per correct answer above/below the pivot.
+const ENTRANCE_PIVOT := 2
 const ENTRANCE_PER_POINT := 0.05
 
 
@@ -17,7 +15,7 @@ static func is_minigame(option_id: String) -> bool:
 	return option_id.begins_with(PREFIX)
 
 
-## "quiz" for "minigame:quiz:study".
+## "quiz" for "minigame:quiz:final".
 static func kind_of(option_id: String) -> String:
 	return option_id.trim_prefix(PREFIX).get_slice(":", 0)
 
@@ -47,11 +45,7 @@ static func setup(state: GameState, option_id: String, people: People = null) ->
 			return yard
 		"quiz":
 			var questions := state.quiz_data if state.quiz_data != null else Quiz.new()
-			var quiz := questions.build(state)
-			quiz["kind"] = "quiz"
-			quiz["title"] = TextFormat.line("Entrance exam") \
-					if context_of(option_id) == "entrance" else TextFormat.line("Practice exam")
-			return quiz
+			return _exam_setup(state, questions, context_of(option_id) == "entrance")
 	push_error("Minigames: unknown minigame " + option_id)
 	return {}
 
@@ -68,24 +62,30 @@ static func finish(state: GameState, careers: Careers, option_id: String, data: 
 		"escape":
 			return _escape_finish(state, data, result.get("moves", []))
 		"quiz":
-			var score := clampi(int(result.get("score", 0)), 0, Quiz.QUESTIONS)
+			var score := int(result.get("score", 0))
 			if context_of(option_id) == "entrance":
-				return _entrance(state, score)
-			return _practice_exam(state, careers, score)
+				return _entrance(state, clampi(score, 0, Quiz.QUESTIONS))
+			return _final_exam(state, careers, data, result)
 	push_error("Minigames: unknown minigame " + option_id)
 	return ""
 
 
 ## Acceptance chance change from this year's entrance exam (0 without one).
 static func entrance_bonus(state: GameState) -> float:
-	for a in state.applications:
-		if a.begins_with("exam:"):
-			return (int(a.trim_prefix("exam:")) - QUIZ_GRADES_PIVOT) * ENTRANCE_PER_POINT
-	return 0.0
+	var score := entrance_score(state)
+	return 0.0 if score < 0 else (score - ENTRANCE_PIVOT) * ENTRANCE_PER_POINT
 
 
 static func took_entrance_exam(state: GameState) -> bool:
-	return state.applications.any(func(a: String) -> bool: return a.begins_with("exam:"))
+	return entrance_score(state) >= 0
+
+
+## Right answers in this year's entrance exam, -1 without one.
+static func entrance_score(state: GameState) -> int:
+	for a in state.applications:
+		if a.begins_with("exam:"):
+			return int(a.trim_prefix("exam:"))
+	return -1
 
 
 ## Date chat: each line carries its hidden "feeling" and "reaction" so the screen can react.
@@ -149,21 +149,32 @@ static func _escape_finish(state: GameState, yard: Dictionary, moves: Array) -> 
 	return Prison.caught_escaping(state)
 
 
-static func _practice_exam(state: GameState, careers: Careers, score: int) -> String:
-	var e := state.education
-	e.studied_this_year = true
-	for attr: String in EducationSystem.study_attrs(careers, e):
-		Attributes.add_xp(state.player, attr,
-				Work.STUDY_XP * Bonuses.xp_multiplier(state.bonuses, "study"))
-	e.grades = clampi(e.grades + (score - QUIZ_GRADES_PIVOT) * QUIZ_GRADES_PER_POINT, 0, 100)
-	if score >= Quiz.QUESTIONS:
-		return TextFormat.line("I aced the practice exam, %d out of %d. Teachers fear me now.") \
-				% [score, Quiz.QUESTIONS]
-	if score <= 1:
-		return TextFormat.line("I got %d out of %d on the practice exam. Back to the books.") \
-				% [score, Quiz.QUESTIONS]
-	return TextFormat.line("I got %d out of %d on the practice exam. Not bad, not great.") \
-			% [score, Quiz.QUESTIONS]
+# Both exams are quizzes on paper; "name" goes on top of the sheet. The final exam also has a
+# report card for each number of right answers ("reports"), and I can leave it.
+static func _exam_setup(state: GameState, quiz_data: Quiz, entrance: bool) -> Dictionary:
+	var quiz := quiz_data.build(state, Quiz.QUESTIONS if entrance else Study.EXAM_QUESTIONS)
+	quiz["kind"] = "quiz"
+	quiz["title"] = TextFormat.line("Entrance exam") if entrance else TextFormat.line("Final exam")
+	quiz["name"] = state.player.first_name
+	quiz["leave"] = not entrance
+	if not entrance:
+		quiz["hints"] = mini(int(quiz["hints"]), Study.EXAM_HINTS)
+		var reports: Array[Dictionary] = []
+		for score in Study.EXAM_QUESTIONS + 1:
+			reports.append(Study.report(state, score))
+		quiz["reports"] = reports
+	return quiz
+
+
+# {"left": true} means I walked out: it counts as hitting the books.
+static func _final_exam(state: GameState, careers: Careers, data: Dictionary,
+		result: Dictionary) -> String:
+	if result.get("left", false):
+		return Study.hit_books(state, careers, false)
+	var score := clampi(int(result.get("score", 0)), 0, Study.EXAM_QUESTIONS)
+	var reports: Array = data.get("reports", [])
+	var card: Dictionary = reports[score] if score < reports.size() else Study.report(state, score)
+	return Study.finish_exam(state, careers, card)
 
 
 static func _entrance(state: GameState, score: int) -> String:

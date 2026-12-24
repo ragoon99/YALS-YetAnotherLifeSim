@@ -94,9 +94,9 @@ func test_university_options_list_majors() -> void:
 	state.education.degrees.append("high_school")
 	var options := Work.options(state, careers, "university")
 	assert_eq(options.size(), 3, "two majors and the entrance exam")
-	assert_eq(options[0]["id"], "uni:computer_science")
-	assert_eq(options[-1]["id"], "minigame:quiz:entrance")
-	assert_string_contains(options[0]["label"], "$24,000")
+	assert_eq(options[0]["id"], "minigame:quiz:entrance")
+	assert_eq(options[1]["id"], "uni:computer_science")
+	assert_string_contains(options[1]["label"], "$24,000")
 	assert_string_contains(Work.prompt(state, careers, "university"), "%")
 
 
@@ -181,9 +181,10 @@ func test_drop_out_of_university_clears_major() -> void:
 
 
 func test_applications_are_not_repeatable() -> void:
-	for id: String in ["job:cashier", "uni:cs", "grad:law", "minigame:quiz:entrance"]:
+	for id: String in ["job:cashier", "uni:cs", "grad:law", "minigame:quiz:entrance",
+			"minigame:quiz:final", "books"]:
 		assert_false(Work.is_repeatable(id), id)
-	for id: String in ["study", "minigame:quiz:study", "club:chess"]:
+	for id: String in ["study", "club:chess"]:
 		assert_true(Work.is_repeatable(id), id)
 
 
@@ -199,7 +200,7 @@ func test_session_wrappers_log_results() -> void:
 	state.player.age = 8
 	state.education.stage = "primary"
 	assert_eq(session.work_actions().size(), 2)
-	assert_eq(session.work_options("study").size(), 2, "study or a practice exam")
+	assert_eq(session.work_options("study").size(), 1, "one way to study in a normal year")
 	assert_ne(session.work_prompt("study"), "")
 	var log_size := state.life_log.size()
 	var text := session.do_work_option("study")

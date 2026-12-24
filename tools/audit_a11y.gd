@@ -108,6 +108,7 @@ func _audit_all(size_name: String) -> void:
 		if world.player.age >= Money.MIN_AGE:
 			await _check_market(size_name, life, world)
 			await _check_collection(size_name, life, world)
+			await _check_school(size_name, life, world)
 		if world.job == null and not world.education.in_school():
 			life.work_action_selected.emit("find_job")
 			await _check(size_name, "Find a job")
@@ -143,6 +144,66 @@ func _audit_all(size_name: String) -> void:
 		await _check(size_name, "Prestige tab %d" % tab)
 	_main.queue_free()
 	await _settle()
+
+
+# The stamped study row, the final exam with the longest question, its report card and the courses.
+func _check_school(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var mine := state.education
+	var age := state.player.age
+	var applied := state.applications.duplicate()
+	var school := Education.new()
+	school.stage = "secondary"
+	state.education = school
+	state.player.age = EducationSystem.SECONDARY_END_AGE - 1
+	life.show_tab(2, false)
+	_main.call("_refresh")
+	await _check(size_name, "School, last year")
+	life.work_action_selected.emit("study")
+	await _check(size_name, "School, exam or books")
+	(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
+	var quiz := _main.get_child(-1) as QuizScreen
+	var data := GameManager.session.current_minigame()
+	var list: Array = data["questions"]
+	list[0] = _longest_question(state)
+	data["hints"] = 1
+	quiz.setup(data)
+	quiz.use_hint()
+	quiz.answer(1)
+	await _check(size_name, "Exam, wrong answer")
+	quiz.ask_to_leave()
+	await _check(size_name, "Exam, leaving")
+	quiz.go_back()
+	quiz.finished.emit({"score": 0})
+	await _check(size_name, "School, studied")
+	for score in Study.EXAM_QUESTIONS + 1:
+		var card := ReportCard.new(Study.report(state, score))
+		_main.add_child(card)
+		await _check(size_name, "Report card, %d right" % score)
+		card.free()
+	school.stage = ""
+	school.scholarship = true
+	school.add_degree("high_school")
+	state.player.age = EducationSystem.SECONDARY_END_AGE
+	state.applications.assign(["exam:4"])
+	life.work_action_selected.emit("university")
+	await _check(size_name, "Courses")
+	(_modal().get_node("%Choices").find_children("*", "Button", true, false)[0] as Button) \
+			.pressed.emit()
+	await _check(size_name, "A course")
+	_main.call("_close_popup")
+	life.modal_outside_pressed.emit()
+	state.education = mine
+	state.player.age = age
+	state.applications.assign(applied)
+	_main.call("_refresh")
+
+
+func _longest_question(state: GameState) -> Dictionary:
+	var longest := {"q": "", "answers": []}
+	for q in state.quiz_data.questions:
+		if String(q["q"]).length() > String(longest["q"]).length():
+			longest = q
+	return {"q": longest["q"], "answers": longest["answers"], "correct": 0}
 
 
 # My shelves with a nearly full set, a piece, the dealer, a sale, the expert, a full set and a

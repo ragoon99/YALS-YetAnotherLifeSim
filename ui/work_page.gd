@@ -22,6 +22,10 @@ const PERSON_HEIGHT := 56
 const PORTRAIT := 40
 const BAR_WIDTH := 48
 const MASCOT := 38
+const STUDY := "study"
+const STAMP_FROM := 2.4
+const STAMP_SECONDS := 0.19
+const GAIN_DELAY := 0.25
 
 @onready var _room: RoomScene = %Room
 @onready var _place: WorkplaceScene = %Workplace
@@ -58,8 +62,11 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_figure.visible = not _figure_value.text.is_empty()
 	UiKit.clear(_meter)
 	var meter := int(summary.get("meter", -1))
+	var study: Dictionary = summary.get("study", {})
 	if meter >= 0:
 		_meter.add_child(UiKit.meter(summary["meter_label"], meter, &"ProgressBar", 5, "%"))
+		if int(study.get("gain", 0)) > 0:
+			_show_gain(int(study["gain"]))
 	_meter.visible = meter >= 0
 	var notes: Array = summary.get("notes", summary["lines"])
 	_lines.text = "\n".join(notes)
@@ -79,11 +86,49 @@ func show_work(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	_show_style(_job_style, {} if side_job.is_empty() else style)
 	UiKit.clear(_rows)
 	UiKit.clear(_job_rows)
+	if not String(study.get("stamp", "")).is_empty():
+		_rows.add_child(_studied_row(study))
 	for a in _in_order(actions, bool(summary.get("school", false))):
 		var id := String(a["id"])
 		var about_job := id == FIND_JOB or id in JOB_ACTIONS
 		var rows := _job_rows if about_job and not side_job.is_empty() else _rows
 		rows.add_child(_row(a))
+		if id == STUDY and bool(study.get("final", false)):
+			_note_final(rows.get_child(-1) as Button)
+
+
+## The study row's stamp lands, and the grades grow by what studying brought. Shown as they end up
+## with reduce motion on.
+func play_study() -> void:
+	var stamp := _rows.find_child("InkStamp", true, false) as Control
+	if stamp == null:
+		return
+	if Settings.reduce_motion or not is_inside_tree():
+		Haptics.success()
+		return
+	stamp.modulate.a = 0.0
+	stamp.scale = Vector2.ONE * STAMP_FROM
+	var turned := stamp.rotation_degrees
+	stamp.rotation_degrees = turned - 10.0
+	var land := stamp.create_tween().set_parallel()
+	land.tween_property(stamp, "scale", Vector2.ONE * 0.9, STAMP_SECONDS)
+	land.tween_property(stamp, "rotation_degrees", turned, STAMP_SECONDS)
+	land.tween_property(stamp, "modulate:a", 1.0, STAMP_SECONDS)
+	land.chain().tween_callback(Haptics.success)
+	land.chain().tween_property(stamp, "scale", Vector2.ONE, STAMP_SECONDS * 0.8)
+	var gain := _meter.find_child("Gain", true, false) as Label
+	var bar := _meter.find_children("*", "ProgressBar", true, false)[0] as ProgressBar
+	if gain == null:
+		return
+	var grades := bar.value
+	bar.value = grades - gain.text.to_int()
+	bar.create_tween().tween_property(bar, "value", grades, 0.6).set_delay(GAIN_DELAY) \
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	gain.modulate.a = 0.0
+	var rise := gain.create_tween().set_parallel().set_ease(Tween.EASE_OUT)
+	rise.tween_property(gain, "modulate:a", 1.0, 0.3).set_delay(GAIN_DELAY)
+	rise.tween_property(gain, "position:y", 0.0, 0.3).from(float(Palette.px(10))) \
+			.set_delay(GAIN_DELAY)
 
 
 ## The picture on top: my workplace with the people there, or my own room without any.
@@ -253,6 +298,41 @@ func _show_chips(chips: Array) -> void:
 		pill.add_child(UiKit.label(String(chip["text"]), &"GoldChip" if gold else &"ChipLabel"))
 		_chips.add_child(pill)
 	_chips.visible = not chips.is_empty()
+
+
+# "+4" beside the grades: what studying brought this year.
+func _show_gain(gain: int) -> void:
+	var row := _meter.get_child(0).get_child(0) as HBoxContainer
+	row.add_theme_constant_override("separation", Palette.px(8))
+	var label := UiKit.label("+%d" % gain, &"NodeOwnedText")
+	label.name = "Gain"
+	row.add_child(label)
+	row.move_child(label, 1)
+
+
+# "Study harder" once it's done: in the same place and as tall, stamped.
+func _studied_row(study: Dictionary) -> Button:
+	var button := Button.new()
+	button.name = "StudiedRow"
+	var title := TextFormat.line("Study harder")
+	button.accessibility_name = "%s, %s" % [title, study["stamp"]]
+	var parts := UiKit.list_row(button, Icons.art_slot(Icons.WORK[STUDY], ICON, ICON_SLOT), title, "",
+			CourseSheets.stamp(study["stamp"]), ACTION_HEIGHT)
+	(parts["title"] as Label).theme_type_variation = &"ChoiceText"
+	button.disabled = true
+	return button
+
+
+# "Final exam" before the chevron of the study row.
+func _note_final(button: Button) -> void:
+	var text := TextFormat.line("Final exam")
+	button.accessibility_name += ", " + text
+	var content := button.get_node("Margin/Content") as HBoxContainer
+	var note := UiKit.label(text, &"Gold")
+	note.name = "FinalExam"
+	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(note)
+	content.move_child(note, content.get_child_count() - 2)
 
 
 func _row(action: Dictionary) -> Button:

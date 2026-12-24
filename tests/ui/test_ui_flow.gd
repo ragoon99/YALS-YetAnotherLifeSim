@@ -1221,43 +1221,166 @@ func test_work_find_job_logs_result() -> void:
 		assert_false(_modal(life).visible)
 
 
-func test_practice_exam_quiz_plays_and_logs() -> void:
+func test_studying_takes_one_tap_and_stamps_the_row() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	var state := GameManager.session.state
-	state.player.age = 12
-	state.player.set_stat("smarts", 40)
-	state.education.stage = "secondary"
-	state.education.grades = 50
+	_go_to_school(main, 14, 50)
+	var page := life.get_node("%WorkPage") as WorkPage
+	var place := (page.get_node("%Rows").get_child(0) as Control).name
+	var log_size := state.life_log.size()
 	life.work_action_selected.emit("study")
-	var buttons := _modal_buttons(life)
-	assert_eq(_label_of(buttons[1]), "Take a practice exam (play)")
-	(buttons[1] as Button).pressed.emit()
+	assert_false(_modal(life).visible, "no popup")
+	assert_eq(state.life_log.size(), log_size + 1)
+	assert_between(state.education.grades, 54, 58)
+	var row := page.get_node("%Rows").get_child(0) as Button
+	assert_ne(row.name, place)
+	assert_eq(row.name, &"StudiedRow", "in the same place")
+	assert_true(row.disabled)
+	assert_not_null(row.find_child("InkStamp", true, false))
+	assert_eq((page.get_node("%Meter").find_child("Gain", true, false) as Label).text,
+			"+%d" % state.education.study_gain)
+	life.work_action_selected.emit("study")
+	assert_string_contains((_modal(life).get_node("%Text") as Label).text, "already studied")
+	assert_eq(state.life_log.size(), log_size + 1)
+
+
+func test_final_exam_on_paper_ends_in_a_report_card() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.set_stat("smarts", 40)
+	_go_to_school(main, 17, 50)
+	var quiz := _start_final_exam(main, life)
+	var hint := quiz.get_node("%HintButton") as Button
+	hint.pressed.emit()
+	assert_true(hint.disabled)
+	var struck := quiz._paper.rows().filter(func(b: Button) -> bool: return b.disabled)
+	assert_eq(struck.size(), 1, "one wrong answer struck out")
+	assert_string_contains((struck[0] as Button).accessibility_name, "ruled out")
+	assert_eq(quiz._paper.rows().size(), 4, "which stays in view")
+	assert_null(quiz._paper.find_child("Score", true, false), "no mark before the first answer")
+	for i in Study.EXAM_QUESTIONS:
+		var correct := int((quiz._questions[i] as Dictionary)["correct"])
+		quiz._paper.rows()[correct].pressed.emit()
+		assert_eq((quiz._paper.find_child("Score", true, false) as Label).text, "%d/3" % (i + 1))
+		assert_false((quiz.get_node("%WaitTimer") as Timer).is_stopped(), "moves on by itself")
+		(quiz.get_node("%WaitTimer") as Timer).timeout.emit()
+	assert_not_null(quiz.find_child("ReportCard", true, false))
+	assert_eq(state.education.grades, 50, "nothing counts until the card is put away")
+	_press(quiz, "NextButton")
+	assert_null(quiz.get_parent(), "back at school")
+	assert_false(_modal(life).visible, "the report card was the result")
+	assert_eq(state.education.grades, 62)
+	assert_eq(state.education.study_stamp, "exam:3")
+	assert_string_contains(String(state.life_log[-1]["text"]), "3 out of 3")
+
+
+func test_wrong_answer_waits_and_leaving_counts_as_books() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.set_stat("smarts", 10)
+	_go_to_school(main, 17, 50)
+	var quiz := _start_final_exam(main, life)
+	assert_false((quiz.get_node("%HintButton") as Button).visible, "not smart enough for a hint")
+	var correct := int((quiz._questions[0] as Dictionary)["correct"])
+	quiz.answer((correct + 1) % 4)
+	assert_true((quiz.get_node("%WaitTimer") as Timer).is_stopped())
+	assert_string_contains((quiz.get_node("%Feedback") as Label).text, "Not quite. It was")
+	assert_true(main.call("handle_back"), "asks first")
+	assert_not_null(quiz.get_parent())
+	assert_true(quiz._leave_sheet.visible)
+	assert_true(main.call("handle_back"), "back again: keep going")
+	assert_false(quiz._leave_sheet.visible)
+	quiz.ask_to_leave()
+	quiz._leave_sheet.choice_selected.emit(0)
+	assert_null(quiz.get_parent())
+	assert_eq(state.education.grades, 54)
+	assert_eq(state.education.study_stamp, Study.STUDIED)
+
+
+func test_leaving_stops_the_exam_from_moving_on() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	_go_to_school(main, 17, 50)
+	var quiz := _start_final_exam(main, life)
+	var timer := quiz.get_node("%WaitTimer") as Timer
+	quiz.answer(int((quiz._questions[0] as Dictionary)["correct"]))
+	quiz.ask_to_leave()
+	assert_true(timer.is_stopped(), "waits while I think about it")
+	quiz._leave_sheet.choice_selected.emit(1)
+	assert_false(timer.is_stopped(), "then goes on")
+	_press(quiz, "NextButton")
+	assert_true(timer.is_stopped(), "a tap doesn't skip a question")
+	assert_eq(quiz._index, 1)
+
+
+func test_choosing_a_course_applies_from_its_page_only() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 18
+	state.education.add_degree("high_school")
+	state.education.grades = 100
+	life.work_action_selected.emit("university")
+	var buttons := _sheet_buttons(life)
+	assert_eq(buttons.size(), 13, "the entrance exam and twelve courses")
+	buttons[1].pressed.emit()
+	assert_does_not_have(state.applications, "uni", "a tap only opens the course")
+	buttons = _sheet_buttons(life)
+	assert_eq(buttons.size(), 2)
+	buttons[0].pressed.emit()
+	assert_eq(_sheet_buttons(life).size(), 13, "back to the list")
+	_sheet_buttons(life)[0].pressed.emit()
+	var quiz := main.get_child(main.get_child_count() - 1) as QuizScreen
+	assert_false((quiz.get_node("%LeaveButton") as Button).visible)
+	assert_true(main.call("handle_back"))
+	assert_not_null(quiz.get_parent(), "an entrance exam must be finished")
+	quiz.finished.emit({"score": 4})
+	assert_true(_modal(life).visible, "back at the courses")
+	assert_not_null(_modal(life).find_child("ExamDone", true, false))
+	buttons = _sheet_buttons(life)
+	assert_eq(buttons.size(), 12, "the exam is over")
+	buttons[1].pressed.emit()
+	assert_true(main.call("handle_back"))
+	assert_eq(_sheet_buttons(life).size(), 12, "back from a course goes to the list")
+	_sheet_buttons(life)[1].pressed.emit()
+	_sheet_buttons(life)[1].pressed.emit()
+	assert_has(state.applications, "uni")
+	assert_true(_modal(life).visible, "the answer")
+	if state.education.stage == "university":
+		assert_eq(state.education.major, "math", "the course I tapped, second in the list")
+
+
+func _go_to_school(main: Control, age: int, grades: int) -> void:
+	var state := GameManager.session.state
+	state.player.age = age
+	state.education.stage = "secondary"
+	state.education.grades = grades
+	main.call("_refresh")
+	(main.get("_life") as LifeScreen).show_tab(2, false)
+
+
+func _start_final_exam(main: Control, life: LifeScreen) -> QuizScreen:
+	life.work_action_selected.emit("study")
+	var buttons := _sheet_buttons(life)
+	assert_eq(buttons.size(), 3, "the exam, the books or cancel")
+	buttons[0].pressed.emit()
 	assert_false(_modal(life).visible)
 	var quiz := main.get_child(main.get_child_count() - 1) as QuizScreen
-	assert_not_null(quiz, "quiz shown over the life screen")
-	assert_true(main.call("handle_back"), "back is ignored mid-quiz")
-	assert_not_null(quiz.get_parent())
-	var hint := quiz.get_node("%HintButton") as Button
-	assert_eq((quiz.get_node("%HintsLeft") as Label).text, "1 hint left")
-	assert_eq((quiz.get_node("%Score") as Label).text, "Score 0/5",
-			"out of every question from the start")
-	hint.pressed.emit()
-	var answers := quiz.get_node("%Answers")
-	var open := answers.get_children().filter(func(b: Button) -> bool: return not b.disabled)
-	assert_eq(open.size(), 3, "hint crossed out a wrong answer")
-	assert_eq(answers.get_child_count(), 4, "which stays in view")
-	assert_true(hint.disabled)
-	for i in Quiz.QUESTIONS:
-		(answers.get_child(3) as Button).pressed.emit()
-		_press(quiz, "NextButton")
-	assert_string_contains((quiz.get_node("%Question") as Label).text, "out of 5")
-	var log_size := state.life_log.size()
-	_press(quiz, "NextButton")  # Done
-	assert_null(quiz.get_parent(), "quiz closed")
-	assert_eq(state.life_log.size(), log_size + 1)
-	assert_string_contains(String(state.life_log[-1]["text"]), "practice exam")
-	assert_true(_modal(life).visible, "result shown")
+	assert_not_null(quiz, "exam shown over the life screen")
+	return quiz
+
+
+# Everything that can be tapped on an open sheet, top to bottom.
+func _sheet_buttons(life: LifeScreen) -> Array[Button]:
+	var out: Array[Button] = []
+	for part: String in ["%Choices", "%Footer"]:
+		var found := _modal(life).get_node(part).find_children("*", "Button", true, false)
+		for button: Button in found:
+			out.append(button)
+	return out
 
 
 func test_date_chat_plays_three_rounds() -> void:

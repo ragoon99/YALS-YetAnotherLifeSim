@@ -188,6 +188,14 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["QuietTitle", "title", 17, Palette.ink],
 		["BigStampText", "semi", 14, Palette.stamp],
 		["BigStampTextGood", "semi", 14, Palette.positive],
+		["InkStampText", "title", 14, Palette.positive],
+		["ExamQuestion", "title", 18, Palette.ink],
+		["ExamNote", "body", 16, Palette.muted],
+		["ExamRuledOut", "body", 16, Palette.muted],
+		["PenName", "hand", 24, Palette.accent_text],
+		["PenWords", "hand", 24, Palette.ink],
+		["PenMarkSmall", "hand", 30, ExamPaper.red()],
+		["PenMarkBig", "hand", 44, ExamPaper.red()],
 	]
 	for s: Array in specs:
 		_label(t, s[0], f[s[1]] as Font, s[2], s[3] as Color)
@@ -228,10 +236,6 @@ static func _lines(t: Theme, f: Dictionary) -> void:
 		else:
 			box.corner_radius_bottom_right = Palette.px(4)
 		t.set_stylebox("normal", spec[0], box)
-	t.set_type_variation("CrossedOut", "RichTextLabel")
-	t.set_font("normal_font", "CrossedOut", f["body"] as Font)
-	t.set_font_size("normal_font_size", "CrossedOut", Palette.px(16))
-	t.set_color("default_color", "CrossedOut", Palette.muted)
 
 
 static func _buttons(t: Theme, f: Dictionary) -> void:
@@ -328,7 +332,7 @@ static func _choices(t: Theme, f: Dictionary) -> void:
 	# Open row with a rule above it: lists are not boxed.
 	# PickRow stays unfilled when picked: a check mark shows it.
 	for spec: Array in [["RowButton", Palette.button], ["CardButton", Palette.button],
-			["PickRow", Color.TRANSPARENT]]:
+			["ExamRow", Palette.button], ["PickRow", Color.TRANSPARENT]]:
 		_button(t, spec[0], Color.TRANSPARENT, spec[1] as Color, Palette.ink, 0, 0, 6)
 		_font_for(t, spec[0], semi, 16)
 		for state: String in STATES:
@@ -388,10 +392,6 @@ static func _minigames(t: Theme, f: Dictionary) -> void:
 			else Palette.danger.lerp(Palette.surface, 0.72)
 	var looks := {
 		# name: [background, text, radius, outline]
-		"Answer": [Palette.surface_alt, Palette.ink, 12, Color.TRANSPARENT],
-		"AnswerOut": [Color.TRANSPARENT, Palette.muted, 12, Color.TRANSPARENT],
-		"AnswerRight": [Palette.success_tint, Palette.ink, 12, Palette.positive],
-		"AnswerWrong": [Palette.danger_tint, Palette.ink, 12, Palette.negative],
 		"ReplyButton": [Palette.surface_alt, Palette.ink, 12, Palette.border],
 		"PadButton": [Palette.surface, Palette.accent_text, 12, Palette.border],
 		"TileFloor": [Palette.surface, Palette.ink, 6, Color.TRANSPARENT],
@@ -511,6 +511,24 @@ static func _panels(t: Theme) -> void:
 	_panel(t, "MiniNeutral", _box(Palette.neutral_tint, PILL, 6, 1))
 	_panel(t, "BigStamp", _outline(_box(clear, 6, 9, 4), Palette.stamp, Palette.px(2.5)))
 	_panel(t, "BigStampGood", _outline(_box(clear, 6, 9, 4), Palette.positive, Palette.px(2.5)))
+	_panel(t, "InkStamp", _outline(_box(clear, 6, 9, 2), Palette.positive, Palette.px(2)))
+	# Exam paper: a plain white sheet with sharp corners, not a card.
+	var sheet_white := Palette.surface if Palette.dark else Color("#FFFEFA")
+	var sheet_edge := Palette.border if Palette.dark else Color("#D5D0C0")
+	var exam := _outline(_box(sheet_white, 4, 0, 0), sheet_edge)
+	exam.set_content_margin_all(2)
+	exam.shadow_color = Color(0, 0, 0, 0.3 if Palette.dark else 0.1)
+	exam.shadow_size = Palette.px(5)
+	exam.shadow_offset = Vector2(0, Palette.px(2))
+	_panel(t, "ExamSheet", exam)
+	_panel(t, "ExamUnder", _outline(_box(sheet_white.darkened(0.045), 4, 0, 0), sheet_edge))
+	_panel(t, "ExamLetter", _outline(_box(clear, PILL, 0, 0), Palette.control, 3))
+	_panel(t, "ReportTop", _box(Palette.gold_tint if Palette.dark else Color("#FCF6EA"), 0, 16, 16))
+	for spec: Array in [["ReportSection", 16, 13], ["RuledRow", 0, 6]]:
+		var ruled := _box(clear, 0, spec[1], spec[2])
+		ruled.border_width_top = 2
+		ruled.border_color = Palette.line
+		_panel(t, spec[0], ruled)
 	var photo := _box(Color.WHITE, 0, 6, 6)
 	photo.shadow_color = Color(0, 0, 0, 0.25)
 	photo.shadow_size = Palette.px(2)
