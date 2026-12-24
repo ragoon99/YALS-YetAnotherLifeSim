@@ -214,6 +214,15 @@ static func choice_hint(state: GameState, choice: Dictionary,
 	return hint
 
 
+## Every short line a roll on this can have as its odds change: "Closeness · likely"...
+static func odds_lines(what: String) -> Array[String]:
+	var lines: Array[String] = []
+	for chance: float in [0.0, (WEAK_CHANCE + 0.5 - EVEN_MARGIN) / 2.0, 0.5,
+			(STRONG_CHANCE + 0.5 + EVEN_MARGIN) / 2.0, 1.0]:
+		lines.append("%s · %s" % [TextFormat.line(what), _odds_word(chance)])
+	return lines
+
+
 static func _odds_word(chance: float) -> String:
 	if chance >= STRONG_CHANCE:
 		return TextFormat.line("likely")

@@ -55,7 +55,7 @@
 			"effects": [{"money": -100}, {"closeness": 10}, {"stat": "happiness", "add": 4}]},
 		{"id": "ask_money", "label": "Ask for money", "kinds": ["mother", "father", "grandmother", "grandfather"], "min_age": 6,
 			"check": {"closeness": true, "dc": 60},
-			"success": {"text": "{target} slipped me some cash and told me not to tell anyone.", "effects": [{"money": [20, 300]}, {"closeness": -2}]},
+			"success": {"text": "{target} slipped me some cash and told me not to tell anyone.", "effects": [{"money": [20, 300], "under": {"13": [5, 20], "18": [20, 100]}}, {"closeness": -2}]},
 			"fail": {"text": "{target} laughed for a full minute, then said no.", "effects": [{"closeness": -3}]}},
 		{"id": "prank", "label": "Prank", "kinds": ["friend", "sibling", "classmate", "rival"], "min_age": 6, "target_min_age": 5,
 			"check": {"attr": "creativity", "dc": 30},

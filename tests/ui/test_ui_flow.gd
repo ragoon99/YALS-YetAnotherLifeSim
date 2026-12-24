@@ -687,6 +687,37 @@ func test_person_sheet_offers_the_last_thing_at_the_bottom() -> void:
 	assert_string_contains(_texts(_modal(life)), "A gift for %s" % mom.person.first_name)
 
 
+func test_asked_for_money_stays_in_place_greyed_out() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state: GameState = GameManager.session.state
+	state.player.age = 20
+	var mom := state.living(["mother"])[0]
+	var ask: Button
+	var place := Rect2()
+	for closeness: int in [10, 45, 60, 73, 100]:  # whatever its odds said
+		mom.closeness = closeness
+		life.person_selected.emit(mom.person.id)
+		await wait_process_frames(6)
+		ask = _action_named(life, "Ask for money")
+		if place.has_area():
+			assert_eq(ask.get_rect(), place, "at %d" % closeness)
+		place = ask.get_rect()
+	ask.pressed.emit()
+	assert_eq(mom.money_asked_age, 20)
+	assert_false(_texts(_modal(life)).contains("Each visit counts"))
+	(_modal_buttons(life)[0] as Button).pressed.emit()  # Continue
+	await wait_process_frames(6)
+	ask = _action_named(life, "Ask for money")
+	assert_true(ask.disabled)
+	assert_string_contains(_texts(ask), "Asked this year")
+	assert_eq(ask.get_rect(), place)
+	var bar := _modal(life).get_node("%Again") as Button
+	assert_string_contains(_texts(bar), "Chat")
+	assert_false(_texts(bar).contains("again"), "can't ask again this year")
+	assert_true((main.call("_repeat_option") as Dictionary).is_empty(), "nor repeat it")
+
+
 func test_every_person_sheet_is_as_tall() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
@@ -1932,6 +1963,13 @@ func _shop_rows(life: LifeScreen, prefix: String) -> Array[Node]:
 		if not n.is_queued_for_deletion() and not (n is Button and (n as Button).disabled):
 			out.append(n)
 	return out
+
+
+func _action_named(life: LifeScreen, action: String) -> Button:
+	for button: Button in _modal_buttons(life):
+		if button.accessibility_name.begins_with(action):
+			return button
+	return null
 
 
 func _modal_buttons(life: LifeScreen) -> Array[Node]:

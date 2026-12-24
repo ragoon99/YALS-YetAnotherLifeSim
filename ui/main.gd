@@ -916,7 +916,9 @@ func _present(text: String, tag: String, good := true, celebrate := {}) -> void:
 		chips.append(_chip(TextFormat.line("Closeness"), change,
 				_signed(change) if change != 0 else "±0"))
 	var note := ""
-	if r != null and r.interactions_this_year >= 2:
+	# Asking for money always costs the same, so the note would be wrong there.
+	if r != null and r.interactions_this_year >= 2 \
+			and r.last_interaction() != Interactions.ASK_MONEY:
 		chips.append({"kind": "neutral", "text": TextFormat.line("%s time this year")
 				% TextFormat.ordinal(r.interactions_this_year)})
 		note = TextFormat.line("%s has seen a lot of you this year. Each visit counts for "
@@ -1041,7 +1043,7 @@ func _open_person(person_id: int) -> void:
 	var r := GameManager.session.state.find_relation(person_id)
 	_mode = PopupMode.PERSON
 	_person_id = person_id
-	_options = _grouped_actions(GameManager.session.person_actions(person_id))
+	_options = _grouped_actions(GameManager.session.person_actions(person_id, true))
 	var state: GameState = GameManager.session.state
 	if r.kind in Crew.KINDS:
 		_open_crew(r)
@@ -1059,16 +1061,19 @@ func _open_person(person_id: int) -> void:
 	var icons: Array[String] = []
 	var danger: Array[int] = []
 	var opens: Array[int] = []
+	var used: Array[int] = []
 	for i in _options.size():
 		var id := String(_options[i]["id"])
 		var hint: Dictionary = _options[i]["hint"]
-		hints.append({"text": hint.get("short", hint["text"]), "mood": hint["mood"]}
-				if not hint.is_empty() else hint)
+		hints.append({"text": hint.get("short", hint["text"]), "mood": hint["mood"],
+				"room_for": hint.get("room_for", [])} if not hint.is_empty() else hint)
 		icons.append(Icons.PERSON.get(id, Icons.ART_FALLBACK))
 		if id in Icons.PERSON_DANGER:
 			danger.append(i)
 		if id == GIFTS:
 			opens.append(i)
+		if _options[i].get("used", false):
+			used.append(i)
 	var info := {
 		"person": r.person,
 		"role": "%s · %d" % [r.title(), r.person.age],
@@ -1081,6 +1086,7 @@ func _open_person(person_id: int) -> void:
 		"icons": icons,
 		"danger": danger,
 		"opens": opens,
+		"used": used,
 		"again": _again(r, _options),
 	}
 	_life.show_person(info, _labels_plus(""))
@@ -1096,7 +1102,8 @@ func _again(r: Relationship, options: Array[Dictionary]) -> Dictionary:
 	var id := String(last["id"])
 	if id in GIFT_ACTIONS:
 		id = GIFTS
-	var again := id not in Icons.PERSON_DANGER and _has_id(options, id)
+	var again := id not in Icons.PERSON_DANGER and options.any(func(o: Dictionary) -> bool:
+		return o["id"] == id and not o.get("used", false))
 	if not again:
 		id = "chat"
 	for i in options.size():

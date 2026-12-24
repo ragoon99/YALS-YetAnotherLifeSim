@@ -159,7 +159,8 @@ func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = 
 ## "history": [see HistoryRow.create], "likes": what they like, once a gift revealed it
 ## ("" until then), "life": [{"icon", "chip"}] from NpcLife.facts, "hints": one per action,
 ## "icons": one illustrated icon per action, "danger": [indexes of unkind actions, at the end],
-## "opens": [indexes of actions that lead to another list], "again": the last thing done, for
+## "opens": [indexes of actions that lead to another list], "used": [indexes of actions that
+## can't be done again this year], "again": the last thing done, for
 ## the bar at the bottom ({"index", "icon", "label", "note"}, {} for none)}.
 func show_person(info: Dictionary, labels: Array[String]) -> void:
 	show_event("", [])
@@ -182,6 +183,7 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	var icons: Array = info.get("icons", [])
 	var danger: Array = info.get("danger", [])
 	var opens: Array = info.get("opens", [])
+	var used: Array = info.get("used", [])
 	_choices.paired = true
 	_choices.split = danger.min() if not danger.is_empty() else -1
 	_choices.add_theme_constant_override("h_separation", Palette.px(ACTION_GAP))
@@ -193,6 +195,14 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 				i in danger, true)
 		(button.get_node("Margin/Content/Chevron") as Control).visible = i in opens
 		button.pressed.connect(choice_selected.emit.bind(i))
+		button.set_meta(ChoiceGrid.ROOM_FOR, hint.get("room_for", []))
+		if i in used:
+			button.disabled = true
+			button.focus_mode = Control.FOCUS_NONE
+			button.accessibility_name += ", " + String(hint["text"])
+			lead.modulate.a = ShopSheet.FADE
+			(button.get_node("Margin/Content/Words").get_child(0) as Label) \
+					.add_theme_color_override("font_color", Palette.muted)
 		_choices.add_child(button)
 	_choices.visible = not labels.is_empty()
 	_show_journal(info.get("history", []), person.first_name)

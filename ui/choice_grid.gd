@@ -6,6 +6,8 @@ extends Container
 
 ## Without a hint a label may wrap once: this much of two full lines, as words don't break evenly.
 const TWO_LINES := 1.7
+## Meta on a button: other hints it can have, which must fit in half a row as well.
+const ROOM_FOR := &"room_for"
 
 var paired := false:
 	set(value):
@@ -97,11 +99,18 @@ func _fits_half(button: Control) -> bool:
 			room -= child.get_combined_minimum_size().x + content.get_theme_constant("separation")
 	if words.get_child_count() == 1:
 		return _line_width(words.get_child(0) as Label) <= room * TWO_LINES
-	return words.get_children().all(func(line: Label) -> bool: return _line_width(line) <= room)
+	var others: Array = button.get_meta(ROOM_FOR, [])
+	var hint := words.get_child(-1) as Label
+	return words.get_children().all(func(line: Label) -> bool: return _line_width(line) <= room) \
+			and others.all(func(text: String) -> bool: return _text_width(hint, text) <= room)
 
 
 static func _line_width(line: Label) -> float:
-	return line.get_theme_font("font").get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+	return _text_width(line, line.text)
+
+
+static func _text_width(line: Label, text: String) -> float:
+	return line.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			line.get_theme_font_size("font_size")).x
 
 
