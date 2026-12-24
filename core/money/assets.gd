@@ -13,6 +13,7 @@ var homes: Array[Dictionary] = []
 var cars: Array[Dictionary] = []
 var investments: Array[Dictionary] = []
 var companies: Companies = Companies.new()  # the stock market (companies.json)
+var valuables: Valuables = Valuables.new()  # things to collect (valuables.json)
 var items: Array[Dictionary] = []
 var vacations: Array[Dictionary] = []
 var hoods: Array[Dictionary] = []

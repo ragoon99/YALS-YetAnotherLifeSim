@@ -221,4 +221,16 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			# v17: crypto is on the market. Coins join it, and money in MoonCoin becomes coins, once
 			# the life is loaded (Stocks.sync).
 			return data
+		17:
+			# v18: valuables. The market opens, and the watch, necklace and painting from the shop
+			# become pieces, once the life is loaded (Collecting.sync).
+			(data.get("finances", {}) as Dictionary)["collection"] = {}
+			return data
+		18:
+			# v19: the auction. This year's lots come in once the life is loaded (Collecting.sync).
+			return data
+		19:
+			# v20: copies, the flea market, the attic, heirlooms and who gets my things. What's missing
+			# means none of it yet (Collection.from_dict); shares in a will stay as they are.
+			return data
 	return null

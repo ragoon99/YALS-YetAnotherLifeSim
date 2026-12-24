@@ -36,17 +36,6 @@
 			]
 		},
 		{
-			"id": "family_heirloom",
-			"when": "generation() >= 2 and age >= 18",
-			"once": true,
-			"weight": 8,
-			"text": "Cleaning out the attic, I found an old family heirloom: a gaudy pocket watch engraved '{last_name}, est. a while ago'.",
-			"choices": [
-				{"label": "Sell it", "text": "An antique dealer paid me well and said 'they don't make them this ugly anymore'.", "effects": [{"money": [500, 5000]}]},
-				{"label": "Keep it", "text": "I keep it on my desk. It doesn't tell time, but it tells a story.", "effects": [{"stat": "happiness", "add": 6}]}
-			]
-		},
-		{
 			"id": "family_business",
 			"when": "career_streak() >= 2 and has_job()",
 			"cooldown": 6,

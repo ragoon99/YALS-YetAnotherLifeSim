@@ -14,6 +14,7 @@ static func build(state: GameState) -> Dictionary:
 		"money": p.money,
 		"net_worth": Estate.net_worth(state, state.assets),
 		"heirs": Estate.heirs(state, state.assets),
+		"things": WillView.left_lines(state, state.assets) if state.assets != null else [],
 		"top_attributes": top_attributes(p, 3),
 		"score": score(p),
 		"happiness": Attributes.value_of(p, "happiness"),

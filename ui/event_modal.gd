@@ -30,6 +30,7 @@ const LOG_SHARE := 0.68
 const NEWS_MAX_SHARE := 0.68
 const MARKET_MAX_SHARE := 0.75
 const COMPANY_MAX_SHARE := 0.84
+const COLLECTION_MAX_SHARE := 0.72
 # Scrolled to within this (px) of the end, the life log adds older years.
 const LOG_MORE_THRESHOLD := 600
 ## The whole sheet stays under this share of the screen; its choices scroll past it.
@@ -317,6 +318,27 @@ func show_company(state: GameState, id: String, side: String, done: String) -> v
 	var sheet := CompanySheet.new(state, id, side, done)
 	sheet.picked.connect(shop_picked.emit)
 	_show_body(sheet, COMPANY_MAX_SHARE)
+
+
+## A sheet about the collection (see CollectionSheets): its body scrolls, its buttons stay below.
+## "share": how much of the screen the body may take, if it needs more than usual.
+func show_collection(sheet: Dictionary) -> void:
+	show_event("", [])
+	_text.hide()
+	UiKit.clear(_person)
+	_show_body(sheet["body"] as Control, float(sheet.get("share", COLLECTION_MAX_SHARE)))
+	var buttons: Array[Button] = sheet["buttons"]
+	_choices.visible = not buttons.is_empty()
+	if buttons.is_empty():
+		return
+	_fade_details = false  # it would cover the buttons
+	var row := HFlowContainer.new()  # side by side while they fit
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for gap: String in ["h_separation", "v_separation"]:
+		row.add_theme_constant_override(gap, Palette.px(10))
+	for button in buttons:
+		row.add_child(button)
+	_choices.add_child(row)
 
 
 ## The player's sheet from tapping their name: header, then facts, stats and attributes.

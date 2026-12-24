@@ -509,6 +509,11 @@ func show_market(state: GameState) -> void:
 	_modal.show_market(state)
 
 
+## See EventModal.show_collection.
+func show_collection(sheet: Dictionary) -> void:
+	_modal.show_collection(sheet)
+
+
 ## See EventModal.show_company.
 func show_company(state: GameState, id: String, side: String, done: String) -> void:
 	_modal.show_company(state, id, side, done)

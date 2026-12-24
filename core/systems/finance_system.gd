@@ -247,7 +247,8 @@ static func rental_income(state: GameState, asset_data: Assets) -> int:
 ## student debt.
 static func yearly_expenses(state: GameState, asset_data: Assets) -> int:
 	var total := children_cost(state) + housing_cost(state, asset_data) \
-			+ home_insurance(state, asset_data, state.home) + ownership_cost(state, asset_data)
+			+ home_insurance(state, asset_data, state.home) + ownership_cost(state, asset_data) \
+			+ Collecting.cover_cost(state, asset_data)
 	# Prison covers food and a bed.
 	if state.player.age >= ADULT_AGE and not state.education.in_school() \
 			and not state.legal.in_prison():
@@ -431,6 +432,7 @@ static func declare_bankruptcy(state: GameState) -> void:
 		car.loan = 0
 		car.loan_years = 0
 	f.items.clear()
+	f.collection.clear()
 	var total := f.investment_total()
 	if total > BANKRUPT_KEEP_INVESTMENTS:
 		for id in f.investment_ids():

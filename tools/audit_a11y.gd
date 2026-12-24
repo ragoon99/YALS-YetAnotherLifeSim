@@ -107,6 +107,7 @@ func _audit_all(size_name: String) -> void:
 		life.modal_outside_pressed.emit()
 		if world.player.age >= Money.MIN_AGE:
 			await _check_market(size_name, life, world)
+			await _check_collection(size_name, life, world)
 		if world.job == null and not world.education.in_school():
 			life.work_action_selected.emit("find_job")
 			await _check(size_name, "Find a job")
@@ -131,6 +132,10 @@ func _audit_all(size_name: String) -> void:
 			recap_seen = true
 			await _check(size_name, "Recap")
 	await _check(size_name, "Obituary")
+	if (_screen().get_node("%MoreHeirsButton") as Button).is_visible_in_tree():
+		_main.call("_show_heirs")
+		await _check(size_name, "Who to play on as")
+		_main.call("_close_sheet")
 	(_screen().get_node("%NewLifeButton") as Button).pressed.emit()
 	await _check(size_name, "New life sheet")
 	for tab in 3:
@@ -138,6 +143,120 @@ func _audit_all(size_name: String) -> void:
 		await _check(size_name, "Prestige tab %d" % tab)
 	_main.queue_free()
 	await _settle()
+
+
+# My shelves with a nearly full set, a piece, the dealer, a sale, the expert, a full set and a
+# burglary.
+func _check_collection(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var c := state.finances.collection
+	var piece := {"luck": 1.3, "guess": 1.1, "known": false, "condition": Collection.Condition.GOOD,
+			"fake": false, "paid": 123456, "got": 12, "how": "", "owners": []}
+	for id: String in ["dragon_red", "dragon_blue", "dragon_green", "dragon_violet", "tiara",
+			"court_shoes", "missed_coin"]:
+		c.pieces[id] = piece.duplicate()
+	c.stock.assign(["dragon_gold", "banana", "gold_watch"].map(func(id: String) -> Dictionary:
+			return piece.merged({"id": id})))
+	state.home = Home.new()
+	state.home.def_id = "studio"
+	state.home.insured = true
+	state.player.money = 80000
+	_main.call("_refresh")
+	life.show_tab(3, false)
+	await _settle()
+	var section := life.find_children("Things", "", true, false)[0] as Control
+	(life.find_children("*", "MoneyPage", true, false)[0] as MoneyPage).ensure_control_visible(section)
+	await _check(size_name, "My things")
+	for pick: String in ["mine", "stuff", "shops", "home", "offer", "piece:tiara", "sell:dragon_red", "expert:tiara",
+			"dealer", "do:buy:dragon_gold"]:
+		life.shop_picked.emit(CollectionSheets.PICK + pick)
+		await _check(size_name, "Collection, " + pick)
+	c.stolen = {"id": "tiara", "worth": 123456, "paid": 10000, "age": state.player.age, "seen": false}
+	_main.call("_show_burglary")
+	await _check(size_name, "Collection, burglary")
+	life.modal_outside_pressed.emit()
+	await _check_auction(size_name, life, state)
+	await _check_copies(size_name, life, state)
+	await _check_will(size_name, life, state)
+	life.show_tab(0, false)
+
+
+# The lots, the regulars, selling, the room on my turn, with another amount and at the end.
+func _check_auction(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var c := state.finances.collection
+	c.lots.clear()
+	c.stock.clear()
+	for id: String in ["dragon_gold", "late_watch", "haunted_mirror", "rude_letter"]:
+		Auction._add_lot(c, state.assets.valuables, id, [] as Array[String])
+	_main.call("_refresh")
+	for pick: String in ["auction", "regulars", "consign", "where:dragon_red", "least:dragon_red",
+			"lot:dragon_gold"]:
+		life.shop_picked.emit(CollectionSheets.PICK + pick)
+		await _check(size_name, "Auction, " + pick)
+	var room := _main.get_node(^"Auction") as AuctionScreen
+	(room.find_child("Other", true, false) as Button).pressed.emit()
+	await _check(size_name, "Auction, other amount")
+	room.go_back()
+	room.go_back()
+	room.skip()
+	await _check(size_name, "Auction, lost")
+	room.go_back()
+	life.shop_picked.emit(CollectionSheets.PICK + "put:dragon_red:98765432")
+	await _check(size_name, "Auction, my own piece")
+	room = _main.get_node(^"Auction") as AuctionScreen
+	room.skip()
+	await _check(size_name, "Auction, it comes home")
+	room.go_back()
+	life.modal_outside_pressed.emit()
+
+
+# An odd lot, both answers of the expert, a copy of mine, Zoya's box and the attic.
+func _check_copies(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var c := state.finances.collection
+	c.sale = {}
+	c.lots.clear()
+	for id: String in ["dragon_gold", "gold_watch"]:
+		Auction._add_lot(c, state.assets.valuables, id, [] as Array[String])
+		c.lots[-1].merge({"odd": true, "fake": id == "gold_watch", "start": 1234}, true)
+	var shoes: Dictionary = c.pieces["court_shoes"]
+	shoes.merge({"fake": true, "known": true}, true)
+	FleaMarket.fill(state, state.assets)
+	for pick: String in ["auction", "odd:dragon_gold", "do:check:dragon_gold", "do:check:gold_watch",
+			"auction", "mine", "piece:court_shoes", "copy:court_shoes", "where:court_shoes",
+			"sell:court_shoes", "flea"]:
+		life.shop_picked.emit(CollectionSheets.PICK + pick)
+		await _check(size_name, "Copies, " + pick)
+	life.modal_outside_pressed.emit()
+
+
+# My will with three children, a full set and an heirloom, and what's left to me.
+func _check_will(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var c := state.finances.collection
+	var ids: Array[int] = []
+	for i in 3:
+		var kid := LifeCharacter.new()
+		kid.id = state.take_person_id()
+		kid.first_name = ["Bartholomew", "Nina", "Sasha"][i]
+		kid.gender = "female"
+		kid.age = 20 - i
+		state.add_relation(Relationship.create(kid, "child", 80, 20))
+		ids.append(kid.id)
+	var red: Dictionary = c.pieces["dragon_red"]
+	c.pieces["dragon_gold"] = red.duplicate()
+	c.pieces["missed_coin"]["owners"] = [
+		{"name": "Vera", "gender": "female", "from": 1961, "to": 2027, "how": "auction"},
+		{"name": "Olga", "gender": "female", "from": 2027, "to": 2079, "how": "heir"}]
+	Will.give_piece(state, state.assets, "dragon_gold", ids[0])
+	Will.give_piece(state, state.assets, "missed_coin", ids[1])
+	Will.set_share(state, ids[0], 30)
+	Will.give_things(state, Will.FAIR)
+	for pick: String in ["will", "willmoney", "willshares", "willthings", "gift", "who:money",
+			"who:missed_coin", "who:dragon_gold", "piece:missed_coin"]:
+		life.shop_picked.emit(CollectionSheets.PICK + pick)
+		await _check(size_name, "Will, " + pick)
+	c.left = {"ids": c.pieces.keys(), "gender": "female", "seen": false}
+	_main.call("_show_left")
+	await _check(size_name, "What was left to me")
+	life.modal_outside_pressed.emit()
 
 
 # The market, a company to buy and to sell, the fund, my shares and a bankruptcy.

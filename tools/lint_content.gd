@@ -526,6 +526,8 @@ func _lint_assets() -> void:
 	var market := DataLoader.load_dict(COMPANIES_PATH)
 	for problem in Companies.validate(market):
 		_err("companies.json", problem)
+	for problem in Valuables.validate(DataLoader.load_dict(Valuables.PATH)):
+		_err("valuables.json", problem)
 	_lint_ties(data, market)
 	var counts := PackedStringArray()
 	for category in Assets.CATEGORIES:

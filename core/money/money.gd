@@ -36,7 +36,6 @@ const OPTION_ACTIONS := {
 	"item": "buy_item",
 	"sellitem": "sell_item",
 	"vac": "vacation",
-	"will": "write_will",
 	"paydebt": "pay_debt",
 	"borrow": "borrow",
 	"mod": "mod",
@@ -68,6 +67,8 @@ static func summary(state: GameState, assets: Assets) -> Dictionary:
 				assets.companies.name_of(id), TextFormat.money(f.stocks.worth(id))])
 	for id in f.items:
 		lines.append(TextFormat.line("Owned: %s") % assets.name_of("items", id))
+	for id: String in f.collection.pieces:
+		lines.append(TextFormat.line("Owned: %s") % assets.valuables.name_of(id))
 	if state.debt > 0:
 		lines.append(TextFormat.line("Student debt: %s") % TextFormat.money(state.debt))
 	lines.append(TextFormat.line("Credit score: %d") % f.credit_score)
@@ -106,8 +107,6 @@ static func actions(state: GameState, assets: Assets) -> Array[Dictionary]:
 		out.append({"id": "invest", "label": TextFormat.line("Invest")})
 	if not FinanceSystem.personal_loan_offers(state).is_empty():
 		out.append({"id": "borrow", "label": TextFormat.line("Borrow money")})
-	if not options(state, assets, "buy_item").is_empty():
-		out.append({"id": "buy_item", "label": TextFormat.line("Buy something fancy")})
 	if not options(state, assets, "vacation").is_empty():
 		out.append({"id": "vacation", "label": TextFormat.line("Go on vacation")})
 	if not state.living().is_empty():
@@ -261,21 +260,6 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 						TextFormat.money(price),
 					]
 					out.append(_option("vac:" + String(def["id"]), label))
-		"write_will":
-			var total := f.will_total()
-			for r in state.living():
-				if r.kind in Crew.KINDS:
-					continue
-				var current := int(f.will.get(str(r.person.id), 0))
-				for percent in Estate.WILL_PERCENTS:
-					if percent == current or total - current + percent > 100:
-						continue
-					var label := TextFormat.line("%s (%s): %d%%") % [
-						r.person.full_name(),
-						r.title(),
-						percent,
-					]
-					out.append(_option("will:%d:%d" % [r.person.id, percent], label))
 		"pay_debt":
 			for debt in _debts(state, assets):
 				var balance: int = debt["balance"]
@@ -365,12 +349,6 @@ static func prompt(state: GameState, assets: Assets, action_id: String) -> Strin
 			if empty:
 				return TextFormat.line("I can't afford a vacation right now.")
 			return TextFormat.line("I deserve a break. My bank account disagrees.")
-		"write_will":
-			if empty:
-				return TextFormat.line("There's nobody to leave anything to.")
-			return TextFormat.line(
-					"%d%% of my estate is assigned. The rest goes to my family by default."
-			) % f.will_total()
 		"pay_debt":
 			if empty:
 				return TextFormat.line("I can't afford any payment right now.")
@@ -417,8 +395,6 @@ static func do_option(state: GameState, assets: Assets, option_id: String) -> St
 			return _sell_item(state, assets, parts[1])
 		"vac":
 			return _vacation(state, assets, parts[1])
-		"will":
-			return _write_will(state, parts[1].to_int(), parts[2].to_int())
 		"paydebt":
 			return _pay_debt(state, assets, parts[1], parts[2])
 		"city", "visa":
@@ -532,10 +508,10 @@ static func _debt_total(state: GameState) -> int:
 	return total
 
 
-## [{"title", "note", "rows"}]: Home, Properties, Vehicles, Investments, Stuff (empty ones left
-## out). Rows: {"id" (asset id; "" if it has no sheet), "mark", "name", "sub", "value",
-## "change" (text, "" for none), "trend" (1 up, -1 down, 0 flat)}. My shares are a group of
-## their own, {"shares": see Stocks.shares_view()}.
+## [{"title", "note", "rows"}]: Home, Properties, Vehicles, Investments (empty ones left out). Rows: {"id" (asset id; "" if it has no sheet), "mark", "name", "sub", "value",
+## "change" (text, "" for none), "trend" (1 up, -1 down, 0 flat)}. My things and my shares
+## are groups of their own, {"things": see Things.section_view()} and {"shares": see
+## Stocks.shares_view()}.
 static func _groups(state: GameState, assets: Assets) -> Array[Dictionary]:
 	var groups: Array[Dictionary] = []
 	var home := state.home
@@ -563,6 +539,9 @@ static func _groups(state: GameState, assets: Assets) -> Array[Dictionary]:
 					_car_sub(state, car), TextFormat.money(car.value), car.value, car.last_value))
 		groups.append(_group(TextFormat.line("Vehicles"), "", rows))
 	var f := state.finances
+	var things := Things.section_view(state, assets)
+	if not things.is_empty():
+		groups.append({"things": things})
 	if not f.stocks.owned().is_empty():
 		groups.append({"shares": Stocks.shares_view(state, assets)})
 	if not f.investments.is_empty():
@@ -581,20 +560,6 @@ static func _groups(state: GameState, assets: Assets) -> Array[Dictionary]:
 			rows.append(row)
 		var note := "" if change == 0 else TextFormat.line("%s this year") % _signed_money(change)
 		groups.append(_group(TextFormat.line("Investments"), note, rows))
-	if not f.items.is_empty():
-		var rows: Array[Dictionary] = []
-		var seen := {}
-		for id in f.items:
-			if seen.has(id):
-				continue
-			seen[id] = true
-			var row := _row("item:" + id, "O", assets.name_of("items", id),
-					TextFormat.line("Bought for %s") % TextFormat.money(
-							int(assets.item(id).get("price", 0))),
-					TextFormat.money(Estate.item_resale(assets, id)), 0, 0)
-			row["change"] = TextFormat.line("Holds its value")
-			rows.append(row)
-		groups.append(_group(TextFormat.line("Stuff"), "", rows))
 	return groups
 
 
@@ -884,17 +849,6 @@ static func _vacation(state: GameState, assets: Assets, id: String) -> String:
 		var where := state.countries.short_name(String(state.rng.pick(others)))
 		return TextFormat.line("Vacation: %s, in %s. I needed that.") % [name, where]
 	return TextFormat.line("Vacation: %s. I needed that.") % name
-
-
-static func _write_will(state: GameState, person_id: int, percent: int) -> String:
-	Estate.set_will(state, person_id, percent)
-	var r := state.find_relation(person_id)
-	if percent == 0:
-		return TextFormat.line("I wrote %s out of my will.") % r.person.full_name()
-	return TextFormat.line("I left %d%% of my estate to %s in my will.") % [
-		percent,
-		r.person.full_name(),
-	]
 
 
 static func _pay_debt(state: GameState, assets: Assets, kind: String,

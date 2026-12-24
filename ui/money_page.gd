@@ -5,7 +5,7 @@ extends ScrollContainer
 
 signal money_action_selected(action_id: String)
 signal asset_selected(asset_id: String)
-## "company:<id>" or "market" (see SharesSection).
+## "company:<id>" or "market" (see SharesSection), or a pick of CollectionSection.
 signal share_picked(pick: String)
 signal shares_seen
 
@@ -55,6 +55,10 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 			shares.picked.connect(share_picked.emit)
 			shares.seen.connect(shares_seen.emit)
 			_assets.add_child(shares)
+		elif group.has("things"):
+			var things := ThingsSection.new(group["things"])
+			things.picked.connect(share_picked.emit)
+			_assets.add_child(things)
 		else:
 			_assets.add_child(_group(group))
 	_assets_section.visible = not groups.is_empty()

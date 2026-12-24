@@ -1,15 +1,19 @@
 class_name Obituary
 extends PanelContainer
 ## End-of-life summary: name and dates, a short paragraph, stat tiles, milestones earned,
-## ribbons and heirs; then cards to continue as an heir, the family tree or a new life.
+## ribbons, heirs and who gets my things; then a card to continue as the first heir (a list for the
+## others), the family tree or a new life.
 
 signal new_life_requested
 signal heir_chosen(person_id: int)
+signal heirs_requested
 signal family_tree_requested
 
 ## Design width of the paragraph under the name.
 const DETAILS_WIDTH := 372
 const ROW_HEIGHT := 48
+const THING_HEIGHT := 40
+const SHOWN := 3  # people in a list; the others are counted
 
 @onready var _name: Label = %Name
 @onready var _sub: Label = %Sub
@@ -21,7 +25,9 @@ const ROW_HEIGHT := 48
 @onready var _ribbons: HFlowContainer = %Ribbons
 @onready var _estate_card: Control = %EstateCard
 @onready var _estate_rows: VBoxContainer = %EstateRows
-@onready var _continue_label: Control = %ContinueLabel
+@onready var _things_box: VBoxContainer = %ThingsBox
+@onready var _continue_row: Control = %ContinueRow
+@onready var _more_heirs: Button = %MoreHeirsButton
 @onready var _heir_buttons: VBoxContainer = %HeirButtons
 @onready var _family_tree: Button = %FamilyTreeButton
 @onready var _new_life: Button = %NewLifeButton
@@ -30,16 +36,21 @@ const ROW_HEIGHT := 48
 func _ready() -> void:
 	_new_life.pressed.connect(new_life_requested.emit)
 	_family_tree.pressed.connect(family_tree_requested.emit)
+	_more_heirs.pressed.connect(heirs_requested.emit)
 	get_viewport().size_changed.connect(_fit_widths)
 	_fit_widths()
 
 
-## successors: [{"id", "name", "full_name", "age", "inherits"}] from Succession.heirs().
+## successors: from Succession.heirs(). The oldest gets the button.
 func show_successors(successors: Array[Dictionary]) -> void:
 	UiKit.clear(_heir_buttons)
-	_continue_label.visible = not successors.is_empty()
-	for heir in successors:
-		_heir_buttons.add_child(_heir_card(heir))
+	_continue_row.visible = not successors.is_empty()
+	_more_heirs.visible = successors.size() > 1
+	var others := successors.size() - 1
+	_more_heirs.text = TextFormat.line("1 more child") if others == 1 \
+			else TextFormat.line("%d more children") % others
+	if not successors.is_empty():
+		_heir_buttons.add_child(_heir_card(successors[0]))
 
 
 func show_summary(summary: Dictionary) -> void:
@@ -63,10 +74,54 @@ func show_summary(summary: Dictionary) -> void:
 	_ribbons.visible = not ribbon_names.is_empty()
 	UiKit.clear(_estate_rows)
 	var heirs: Array = summary["heirs"]
-	for heir: Dictionary in heirs:
+	var paid := heirs.filter(func(heir: Dictionary) -> bool: return int(heir["amount"]) > 0)
+	for heir: Dictionary in paid.slice(0, SHOWN):
 		_estate_rows.add_child(HSeparator.new())
 		_estate_rows.add_child(_estate_row(heir))
-	_estate_card.visible = not heirs.is_empty()
+	if paid.size() > SHOWN:
+		_estate_rows.add_child(HSeparator.new())
+		_estate_rows.add_child(UiKit.label(_others(paid.size() - SHOWN), &"Small"))
+	_estate_card.visible = not paid.is_empty()
+	_show_things(summary.get("things", []))
+
+
+# "The five dragons and 6 more ... Misha", one line for each person. list: WillView.left_lines().
+func _show_things(list: Array) -> void:
+	UiKit.clear(_things_box)
+	_things_box.visible = not list.is_empty()
+	if list.is_empty():
+		return
+	_things_box.add_child(CollectionSheets.head(TextFormat.line("My things go to"),
+			_others(list.size() - SHOWN) if list.size() > SHOWN else ""))
+	for line: Dictionary in list.slice(0, SHOWN):
+		_things_box.add_child(HSeparator.new())
+		var row := UiKit.hbox(10)
+		row.custom_minimum_size.y = Palette.px(THING_HEIGHT)
+		row.add_child(Icons.valuable(line["icon"], 32))
+		var text := UiKit.label(line["text"], &"RowTitle", true)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(text)
+		var who := UiKit.label((line["person"] as LifeCharacter).first_name, &"Small")
+		who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(who)
+		_things_box.add_child(row)
+
+
+static func _others(count: int) -> String:
+	return TextFormat.line("and 1 other") if count == 1 else TextFormat.line("and %d others") % count
+
+
+## "Inherits ₽24,800 and 11 things". heir: from Succession.heirs().
+static func inherits_text(heir: Dictionary) -> String:
+	var money := int(heir.get("inherits", 0))
+	var things := int(heir.get("things", 0))
+	if things == 0:
+		return TextFormat.line("Inherits %s") % TextFormat.money(money) if money > 0 \
+				else TextFormat.line("Inherits nothing but the name")
+	var count := TextFormat.line("1 thing") if things == 1 else TextFormat.line("%d things") % things
+	return TextFormat.line("Inherits %s and %s") % [TextFormat.money(money), count] if money > 0 \
+			else TextFormat.line("Inherits %s") % count
 
 
 # "Died at 87 from old age. Left $12,000 in the bank (or "$500 of debt"). Best known for Logic."
@@ -162,9 +217,7 @@ func _heir_card(heir: Dictionary) -> Button:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	text.add_child(UiKit.label(title, &"HeirName"))
-	var inherits := int(heir.get("inherits", 0))
-	text.add_child(UiKit.label(TextFormat.line("Inherits %s") % TextFormat.money(inherits)
-			if inherits > 0 else TextFormat.line("Inherits nothing but the name"), &"OnAccent"))
+	text.add_child(UiKit.label(inherits_text(heir), &"OnAccent"))
 	content.add_child(text)
 	content.add_child(Icons.line_rect("chevron", 18, Palette.on_accent))
 	return button

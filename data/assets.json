@@ -24,13 +24,10 @@
 		{"id": "crypto", "name": "MoonCoin (trust me)", "mean": 0.07, "stdev": 0.80, "from_year": 2013, "closed": true}
 	],
 	"items": [
-		{"id": "designer_watch", "name": "Designer watch", "price": 8000, "resale": 0.5, "happiness": 4},
 		{"id": "designer_handbag", "name": "Designer handbag", "price": 3500, "resale": 0.4, "happiness": 3},
 		{"id": "gaming_rig", "name": "Gaming rig with too many lights", "price": 3000, "resale": 0.3, "happiness": 4, "from_year": 1995},
 		{"id": "hot_tub", "name": "Backyard hot tub", "price": 9000, "resale": 0.2, "happiness": 4},
-		{"id": "diamond_necklace", "name": "Diamond necklace", "price": 25000, "resale": 0.5, "happiness": 5},
 		{"id": "grand_piano", "name": "Grand piano (decorative)", "price": 40000, "resale": 0.6, "happiness": 5},
-		{"id": "beige_square_painting", "name": "Abstract painting of a beige square", "price": 60000, "resale": 0.7, "happiness": 3},
 		{"id": "yacht", "name": "Yacht", "price": 900000, "resale": 0.6, "happiness": 8}
 	],
 	"vacations": [
