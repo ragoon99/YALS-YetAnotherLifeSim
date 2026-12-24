@@ -3,8 +3,8 @@ extends RefCounted
 ## Builds the sheets about the collection for EventModal.show_collection, from Collecting's views:
 ## my shelves, one piece, the dealer, a sale, an expert's look, a full set and a burglary.
 ## Each is {"body": Control, "buttons": Array[Button]}. on_pick gets PICK plus "shelves", "dealer",
-## "offer" (what to sell her), "piece:<id>", "sell:<id>", "close" or "do:<verb>:<id>" (see
-## Collecting.act).
+## "offer" (what to sell her), "piece:<id>", "sell:<id>", "where:<id>" (sell her or at the auction),
+## "close" or "do:<verb>:<id>" (see Collecting.act). The auction's own are in AuctionSheets.
 
 const PICK := "valuables:"
 const SLOT := 36
@@ -41,11 +41,11 @@ static func no_dealer() -> Label:
 
 
 ## section: Collecting.section_view(), shelves: Collecting.shelves(). cover: {} or {"on", "cost"}.
-## selling: a tap offers the piece to the dealer instead of opening it.
-static func shelves(section: Dictionary, list: Array[Dictionary], cover: Dictionary, selling: bool,
-		on_pick: Callable) -> Dictionary:
-	var body := _body()
-	body.add_child(_title(TextFormat.line("What shall I sell?") if selling
+## selling: what a tap on a piece picks instead of opening it ("sell" or "least"), "" for none.
+static func shelves(section: Dictionary, list: Array[Dictionary], cover: Dictionary,
+		selling: String, on_pick: Callable) -> Dictionary:
+	var body := sheet_body()
+	body.add_child(sheet_title(TextFormat.line("What shall I sell?") if not selling.is_empty()
 			else TextFormat.line("My shelves"), TextFormat.line("%s, worth %s")
 			% [pieces_text(section["count"]), section["worth"]]))
 	var guessed := false
@@ -70,7 +70,7 @@ static func shelves(section: Dictionary, list: Array[Dictionary], cover: Diction
 			items.append({
 				"icon": item["id"], "text": item["short"],
 				"spoken": "%s, %s, %s" % [item["name"], item["sub"], item["value"]],
-				"pick": PICK + ("sell:" if selling else "piece:") + String(item["id"]),
+				"pick": PICK + ("piece" if selling.is_empty() else selling) + ":" + String(item["id"]),
 			})
 		box.add_child(Shelf.new(items, on_pick))
 		body.add_child(box)
@@ -78,11 +78,11 @@ static func shelves(section: Dictionary, list: Array[Dictionary], cover: Diction
 		body.add_child(UiKit.label(TextFormat.line(
 				"~ is my guess. An expert has priced the ones without it."), &"Caption", true))
 	var buttons: Array[Button] = []
-	if not selling:
+	if selling.is_empty():
 		if not cover.is_empty():
 			body.add_child(_cover_row(cover, on_pick))
 		if bool(section["can_deal"]):
-			buttons.append(_button(TextFormat.line("Visit the dealer"), "dealer", on_pick))
+			buttons.append(pick_button(TextFormat.line("Visit the dealer"), "dealer", on_pick))
 		else:
 			body.add_child(no_dealer())
 	return {"body": body, "buttons": buttons}
@@ -90,7 +90,7 @@ static func shelves(section: Dictionary, list: Array[Dictionary], cover: Diction
 
 ## view: Collecting.piece_view(). done: what just happened to it ("" for nothing).
 static func piece(view: Dictionary, done: String, on_pick: Callable) -> Dictionary:
-	var body := _body()
+	var body := sheet_body()
 	var top := UiKit.hbox(16)
 	top.add_child(Icons.valuable(view["id"], PIECE))
 	var words := UiKit.vbox(2)
@@ -126,12 +126,12 @@ static func piece(view: Dictionary, done: String, on_pick: Callable) -> Dictiona
 		body.add_child(chart)
 	body.add_child(UiKit.label(view["story"], &"StoryText", true))
 	var facts := UiKit.vbox(0)
-	facts.add_child(_fact(TextFormat.line("Condition"), _condition(int(view["condition"]))))
+	facts.add_child(fact(TextFormat.line("Condition"), _condition(int(view["condition"]))))
 	var paid := TextFormat.money(view["paid"])
-	facts.add_child(_fact(TextFormat.line("Paid"), _value(paid if int(view["got"]) < 0
+	facts.add_child(fact(TextFormat.line("Paid"), value_label(paid if int(view["got"]) < 0
 			else TextFormat.line("%s at %d") % [paid, int(view["got"])])))
 	if not String(view["insured"]).is_empty():
-		facts.add_child(_fact(TextFormat.line("If stolen"), _value(view["insured"])))
+		facts.add_child(fact(TextFormat.line("If stolen"), value_label(view["insured"])))
 	body.add_child(facts)
 	if not bool(view["can_act"]):
 		return {"body": body, "buttons": [] as Array[Button]}
@@ -148,11 +148,13 @@ static func piece(view: Dictionary, done: String, on_pick: Callable) -> Dictiona
 				else TextFormat.line("%s · good to mint"),
 				int(view["restore"]), bank, "do:restore:" + id, on_pick))
 	if bool(view["can_play"]):
-		rows.add_child(_row("play", TextFormat.line("Play with it"),
+		rows.add_child(pick_row("play", TextFormat.line("Play with it"),
 				TextFormat.line("Good for me, not always for its condition"), "do:play:" + id, on_pick))
-	rows.add_child(_row("tag", TextFormat.line("Sell to the dealer"),
-			TextFormat.line("Odile would pay %s") % TextFormat.money(view["sell"]), "sell:" + id,
-			on_pick))
+	var where := bool(view["at_auction"])
+	rows.add_child(pick_row("tag", TextFormat.line("Sell it"),
+			TextFormat.line("To Odile today, or at the auction") if where
+			else TextFormat.line("Odile would pay %s") % TextFormat.money(view["sell"]),
+			("where:" if where else "sell:") + id, on_pick))
 	body.add_child(rows)
 	return {"body": body, "buttons": [] as Array[Button]}
 
@@ -160,14 +162,14 @@ static func piece(view: Dictionary, done: String, on_pick: Callable) -> Dictiona
 ## offers: Collecting.offers(). can_sell: I have something to sell her.
 static func dealer(offers: Array[Dictionary], says: String, bank: int, can_sell: bool,
 		on_pick: Callable) -> Dictionary:
-	var body := _body()
+	var body := sheet_body()
 	var top := UiKit.hbox(10)
-	var title := _title(TextFormat.line("The dealer"), TextFormat.line("New things every year"))
+	var title := sheet_title(TextFormat.line("The dealer"), TextFormat.line("New things every year"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
 	top.add_child(ShopSheet.bank_chip(bank))
 	body.add_child(top)
-	body.add_child(_says(says))
+	body.add_child(speech(says))
 	var list := UiKit.vbox(8)
 	for offer in offers:
 		list.add_child(_offer(offer, on_pick))
@@ -176,18 +178,18 @@ static func dealer(offers: Array[Dictionary], says: String, bank: int, can_sell:
 				&"Caption", true))
 	body.add_child(list)
 	if can_sell:
-		body.add_child(_row("tag", TextFormat.line("Sell her something"),
+		body.add_child(pick_row("tag", TextFormat.line("Sell her something"),
 				TextFormat.line("She pays less than it's worth, but today"), "offer", on_pick))
 	return {"body": body, "buttons": [] as Array[Button]}
 
 
 ## view: Collecting.piece_view().
 static func sale(view: Dictionary, says: String, on_pick: Callable) -> Dictionary:
-	var body := _body()
-	body.add_child(_title(TextFormat.line("Sell to Odile"),
+	var body := sheet_body()
+	body.add_child(sheet_title(TextFormat.line("Sell to Odile"),
 			TextFormat.line("She has to make a living too")))
 	var price := int(view["sell"])
-	body.add_child(_says(TextFormat.line("I'll give you %s.") % TextFormat.money(price) + " " + says))
+	body.add_child(speech(TextFormat.line("I'll give you %s.") % TextFormat.money(price) + " " + says))
 	var thing := UiKit.hbox(14)
 	thing.add_child(Icons.valuable(view["id"], 76))
 	var words := UiKit.vbox(2)
@@ -198,12 +200,12 @@ static func sale(view: Dictionary, says: String, on_pick: Callable) -> Dictionar
 	thing.add_child(words)
 	body.add_child(thing)
 	var facts := UiKit.vbox(0)
-	facts.add_child(_fact(TextFormat.line("She pays"), _value(TextFormat.money(price))))
+	facts.add_child(fact(TextFormat.line("She pays"), value_label(TextFormat.money(price))))
 	var paid := TextFormat.money(view["paid"])
-	facts.add_child(_fact(TextFormat.line("I paid"), _value(paid if int(view["got"]) < 0
+	facts.add_child(fact(TextFormat.line("I paid"), value_label(paid if int(view["got"]) < 0
 			else TextFormat.line("%s at %d") % [paid, int(view["got"])])))
 	var made := price - int(view["paid"])
-	facts.add_child(_fact(TextFormat.line("That makes"),
+	facts.add_child(fact(TextFormat.line("That makes"),
 			MarketSheet.delta(made, TextFormat.money(absi(made)))))
 	body.add_child(facts)
 	var have := int(view["have"])
@@ -212,14 +214,14 @@ static func sale(view: Dictionary, says: String, on_pick: Callable) -> Dictionar
 				view["set_name"], have - 1, Valuables.SET_SIZE], &"Caption", true))
 	var id := String(view["id"])
 	return {"body": body, "buttons": [
-		_button(TextFormat.line("Keep it"), "piece:" + id, on_pick, &"ChoiceButton"),
-		_button(TextFormat.line("Sell for %s") % TextFormat.money(price), "do:sell:" + id, on_pick),
+		pick_button(TextFormat.line("Keep it"), "piece:" + id, on_pick, &"ChoiceButton"),
+		pick_button(TextFormat.line("Sell for %s") % TextFormat.money(price), "do:sell:" + id, on_pick),
 	] as Array[Button]}
 
 
 ## view: Collecting.expert_view().
 static func expert(view: Dictionary, on_pick: Callable) -> Dictionary:
-	var body := _body(10)
+	var body := sheet_body(10)
 	var low := int(view["low"])
 	var high := int(view["high"])
 	var worth := UiKit.label(TextFormat.money(view["worth"]), &"BigNumber")
@@ -241,12 +243,12 @@ static func expert(view: Dictionary, on_pick: Callable) -> Dictionary:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.add_child(label)
 	return {"body": body, "buttons": [
-		_button(TextFormat.line("Back to the shelf"), "shelves", on_pick)] as Array[Button]}
+		pick_button(TextFormat.line("Back to the shelf"), "shelves", on_pick)] as Array[Button]}
 
 
 ## view: Collecting.set_view().
 static func full_set(view: Dictionary, on_pick: Callable) -> Dictionary:
-	var body := _body()
+	var body := sheet_body()
 	var items: Array[Dictionary] = []
 	for id: String in view["ids"]:
 		items.append({"icon": id, "text": ""})
@@ -265,20 +267,20 @@ static func full_set(view: Dictionary, on_pick: Callable) -> Dictionary:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.add_child(label)
 	var facts := UiKit.vbox(0)
-	facts.add_child(_fact(TextFormat.line("One by one"), _value(TextFormat.money(view["apart"]))))
-	facts.add_child(_fact(TextFormat.line("Together"),
+	facts.add_child(fact(TextFormat.line("One by one"), value_label(TextFormat.money(view["apart"]))))
+	facts.add_child(fact(TextFormat.line("Together"),
 			MarketSheet.delta(1, TextFormat.money(view["together"]))))
-	facts.add_child(_fact(TextFormat.line("Happiness"),
+	facts.add_child(fact(TextFormat.line("Happiness"),
 			UiKit.label("+%d" % Collecting.SET_HAPPINESS, &"HintGood")))
 	body.add_child(facts)
 	return {"body": body, "buttons": [
-		_button(TextFormat.line("Admire them"), "shelves", on_pick)] as Array[Button]}
+		pick_button(TextFormat.line("Admire them"), "shelves", on_pick)] as Array[Button]}
 
 
 ## stolen: from Collection. left: ids of up to two pieces still here. cover: as in shelves().
 static func burglary(stolen: Dictionary, name: String, left: Array[String], cover: Dictionary,
 		on_pick: Callable) -> Dictionary:
-	var body := _body()
+	var body := sheet_body()
 	var items: Array[Dictionary] = [
 			{"icon": "taken", "text": TextFormat.line("Gone"), "color": Palette.negative}]
 	if left.size() > 0:
@@ -286,33 +288,35 @@ static func burglary(stolen: Dictionary, name: String, left: Array[String], cove
 	if left.size() > 1:
 		items.append({"icon": left[1], "text": TextFormat.line("Untouched")})
 	body.add_child(Shelf.new(items, Callable(), true))
-	body.add_child(_title(TextFormat.line("Someone was in my home"), ""))
+	body.add_child(sheet_title(TextFormat.line("Someone was in my home"), ""))
 	body.add_child(UiKit.label(TextFormat.line(
 			"They took one piece, and a yogurt. I'm not sure which of them hurts more."),
 			&"StoryText", true))
 	var worth := int(stolen["worth"])
 	var paid := int(stolen["paid"])
 	var facts := UiKit.vbox(0)
-	facts.add_child(_fact(name, _value(TextFormat.money(worth))))
-	facts.add_child(_fact(TextFormat.line("Insurance paid"), _value(TextFormat.money(paid))))
+	facts.add_child(fact(name, value_label(TextFormat.money(worth))))
+	facts.add_child(fact(TextFormat.line("Insurance paid"), value_label(TextFormat.money(paid))))
 	if worth > paid:
-		facts.add_child(_fact(TextFormat.line("I lost"),
+		facts.add_child(fact(TextFormat.line("I lost"),
 				MarketSheet.delta(-1, TextFormat.money(worth - paid))))
 	body.add_child(facts)
 	if not cover.is_empty() and not bool(cover["on"]) and not left.is_empty():
 		body.add_child(_cover_row(cover, on_pick))
 	return {"body": body, "buttons": [
-		_button(TextFormat.line("OK"), "close", on_pick)] as Array[Button]}
+		pick_button(TextFormat.line("OK"), "close", on_pick)] as Array[Button]}
 
 
-static func _body(gap := 14) -> VBoxContainer:
+## A sheet's column.
+static func sheet_body(gap := 14) -> VBoxContainer:
 	var body := UiKit.vbox(gap)
 	body.name = "CollectionSheet"
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return body
 
 
-static func _title(text: String, sub: String) -> VBoxContainer:
+## A sheet's name and the small line below it ("" for none).
+static func sheet_title(text: String, sub: String) -> VBoxContainer:
 	var box := UiKit.vbox(2)
 	var title := UiKit.label(text, &"StatValue", true)
 	title.name = "SheetTitle"
@@ -322,7 +326,8 @@ static func _title(text: String, sub: String) -> VBoxContainer:
 	return box
 
 
-static func _button(text: String, pick: String, on_pick: Callable,
+## A button below a sheet's body.
+static func pick_button(text: String, pick: String, on_pick: Callable,
 		look := &"PrimaryButton") -> Button:
 	var button := Button.new()
 	button.name = "Pick_" + pick.replace(":", "_")
@@ -335,7 +340,8 @@ static func _button(text: String, pick: String, on_pick: Callable,
 	return button
 
 
-static func _row(icon: String, title: String, sub: String, pick: String,
+## An open row that picks something.
+static func pick_row(icon: String, title: String, sub: String, pick: String,
 		on_pick: Callable) -> Button:
 	var button := action(icon, title, sub)
 	button.name = "Pick_" + pick.replace(":", "_")
@@ -343,34 +349,37 @@ static func _row(icon: String, title: String, sub: String, pick: String,
 	return button
 
 
-# A row that costs money, off while I can't pay. sub: with a %s for the price.
-static func _paid_row(icon: String, title: String, sub: String, price: int, bank: int,
-		pick: String, on_pick: Callable) -> Button:
-	var missing := price - bank
-	var text := sub % TextFormat.money(price)
-	if missing > 0:
-		text = TextFormat.line("%s · %s to go") % [TextFormat.money(price),
-				TextFormat.money(missing)]
-	var button := _row(icon, title, text, pick, on_pick)
-	button.disabled = missing > 0
-	return button
-
-
-static func _cover_row(cover: Dictionary, on_pick: Callable) -> Button:
-	var cost := TextFormat.money(cover["cost"])
-	if bool(cover["on"]):
-		return _row("shield", TextFormat.line("Stop the extra insurance"),
-				TextFormat.line("The whole collection is covered for %s a year") % cost,
-				"do:cover:off", on_pick)
-	return _row("shield", TextFormat.line("Cover my whole collection"),
-			TextFormat.line("%s a year, on top of the home insurance") % cost, "do:cover:on", on_pick)
-
-
-# The dealer, with what she says in a bubble.
-static func _says(text: String) -> HBoxContainer:
+## A ruled row: name on the left, value on the right.
+static func fact(name: String, value: Control) -> VBoxContainer:
+	var box := UiKit.vbox(0)
+	var line := ColorRect.new()
+	line.color = Palette.line
+	line.custom_minimum_size.y = 2
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(line)
 	var row := UiKit.hbox(12)
-	var face := Icons.valuable("odile", 68)
-	face.accessibility_name = TextFormat.line("Odile, the dealer")
+	row.custom_minimum_size.y = Palette.px(FACT_HEIGHT)
+	var title := UiKit.label(name, &"Caption", true)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(title)
+	value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(value)
+	box.add_child(row)
+	return box
+
+
+## The value of a fact in words.
+static func value_label(text: String) -> Label:
+	return UiKit.label(text, &"Strong")
+
+
+## Someone with what they say in a bubble: the dealer, or the auctioneer.
+static func speech(text: String, face_icon := "valuables/odile",
+		who := "Odile, the dealer") -> HBoxContainer:
+	var row := UiKit.hbox(12)
+	var face := Icons.art_rect(face_icon, 68)
+	face.accessibility_name = TextFormat.line(who)
 	row.add_child(face)
 	var bubble := PanelContainer.new()
 	var box := StyleBoxFlat.new()
@@ -387,6 +396,29 @@ static func _says(text: String) -> HBoxContainer:
 	bubble.add_child(words)
 	row.add_child(bubble)
 	return row
+
+
+# A row that costs money, off while I can't pay. sub: with a %s for the price.
+static func _paid_row(icon: String, title: String, sub: String, price: int, bank: int,
+		pick: String, on_pick: Callable) -> Button:
+	var missing := price - bank
+	var text := sub % TextFormat.money(price)
+	if missing > 0:
+		text = TextFormat.line("%s · %s to go") % [TextFormat.money(price),
+				TextFormat.money(missing)]
+	var button := pick_row(icon, title, text, pick, on_pick)
+	button.disabled = missing > 0
+	return button
+
+
+static func _cover_row(cover: Dictionary, on_pick: Callable) -> Button:
+	var cost := TextFormat.money(cover["cost"])
+	if bool(cover["on"]):
+		return pick_row("shield", TextFormat.line("Stop the extra insurance"),
+				TextFormat.line("The whole collection is covered for %s a year") % cost,
+				"do:cover:off", on_pick)
+	return pick_row("shield", TextFormat.line("Cover my whole collection"),
+			TextFormat.line("%s a year, on top of the home insurance") % cost, "do:cover:on", on_pick)
 
 
 # A boxed row: picture, name over kind and condition, and the price on the right.
@@ -431,30 +463,6 @@ static func _offer(offer: Dictionary, on_pick: Callable) -> Button:
 	return button
 
 
-# A ruled row: name on the left, value on the right.
-static func _fact(name: String, value: Control) -> VBoxContainer:
-	var box := UiKit.vbox(0)
-	var line := ColorRect.new()
-	line.color = Palette.line
-	line.custom_minimum_size.y = 2
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(line)
-	var row := UiKit.hbox(12)
-	row.custom_minimum_size.y = Palette.px(FACT_HEIGHT)
-	var title := UiKit.label(name, &"Caption", true)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(title)
-	value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(value)
-	box.add_child(row)
-	return box
-
-
-static func _value(text: String) -> Label:
-	return UiKit.label(text, &"Strong")
-
-
 # Three short bars, filled up to the condition, and the word.
 static func _condition(level: int) -> HBoxContainer:
 	var row := UiKit.hbox(3)
@@ -465,6 +473,6 @@ static func _condition(level: int) -> HBoxContainer:
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(bar)
-	var word := _value(TextFormat.line(Collecting.CONDITION_NAMES[level]))
+	var word := value_label(TextFormat.line(Collecting.CONDITION_NAMES[level]))
 	row.add_child(word)
 	return row

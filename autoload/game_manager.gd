@@ -232,6 +232,13 @@ static func collect(verb: String, id: String) -> String:
 	return text
 
 
+## See LifeSession.auction. Saved at once: a bid can't be taken back.
+static func auction(verb: String, id := "", amount := 0) -> Array[Dictionary]:
+	var steps := session.auction(verb, id, amount)
+	_save()
+	return steps
+
+
 ## I've been told about the burglar.
 static func see_theft() -> void:
 	session.state.finances.collection.stolen["seen"] = true

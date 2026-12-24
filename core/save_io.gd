@@ -226,4 +226,7 @@ static func _migrate_step(from_version: int, data: Dictionary) -> Variant:
 			# become pieces, once the life is loaded (Collecting.sync).
 			(data.get("finances", {}) as Dictionary)["collection"] = {}
 			return data
+		18:
+			# v19: the auction. This year's lots come in once the life is loaded (Collecting.sync).
+			return data
 	return null

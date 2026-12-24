@@ -303,6 +303,26 @@ func collect(verb: String, id: String) -> String:
 	return text
 
 
+## At the auction: "enter" (id: a lot), "bid" (amount), "stop" or "sell" (id: my piece, amount: the
+## least I'd take). Returns the steps to show (see Auction), none if it can't be done.
+func auction(verb: String, id := "", amount := 0) -> Array[Dictionary]:
+	var live := state.finances.collection.live
+	var steps: Array[Dictionary] = []
+	match verb:
+		"enter":
+			steps = Auction.enter(state, assets, id)
+		"bid", "stop":
+			id = String(live.get("id", ""))
+			steps = Auction.bid(state, assets, amount) if verb == "bid" else Auction.stop(state, assets)
+		"sell":
+			steps = Auction.sell(state, assets, id, amount)
+	if not steps.is_empty() and int(steps[-1]["call"]) == Auction.HAMMER:
+		var text := Auction.log_text(state, assets, id, verb == "sell")
+		if not text.is_empty():
+			state.log_entry(text)
+	return steps
+
+
 ## A buying screen (see Shop.view).
 func shop_view(action_id: String) -> Dictionary:
 	return Shop.view(state, assets, action_id)

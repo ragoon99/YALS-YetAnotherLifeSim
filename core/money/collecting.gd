@@ -49,6 +49,8 @@ static func sync(state: GameState, assets: Assets) -> void:
 	if not c.is_open():
 		c.open(data, hash("valuables" + str(state.rng.to_dict())))
 		_fill_stock(state, assets)
+	if c.lots_age < 0:
+		Auction.fill(state, assets)
 	for def in data.pieces:
 		if not def.has("was"):
 			continue
@@ -67,6 +69,9 @@ static func sync(state: GameState, assets: Assets) -> void:
 			var at := c.stock_index(def["id"])
 			if at >= 0:
 				c.stock.remove_at(at)
+			var lot := c.lot_index(def["id"])
+			if lot >= 0:
+				c.lots.remove_at(lot)
 
 
 ## A year for the collection: new prices, a little wear, and the dealer's new things.
@@ -79,6 +84,7 @@ static func year(state: GameState, assets: Assets) -> void:
 		if c.chance(WEAR_CHANCE):
 			_wear(state, assets, id)
 	_fill_stock(state, assets)
+	Auction.fill(state, assets)
 
 
 static func can_collect(state: GameState) -> bool:
@@ -276,20 +282,26 @@ static func _buy(state: GameState, assets: Assets, id: String) -> String:
 	var price := offer_price(state, assets, offer)
 	if state.player.money < price:
 		return ""
-	state.player.money -= price
 	c.stock.remove_at(at)
-	var piece := offer.duplicate()
-	piece.erase("id")
-	piece["paid"] = price
-	piece["got"] = state.player.age
+	take(state, assets, offer, price)
+	return TextFormat.line("I bought this from Odile for %s: %s.") % [
+			TextFormat.money(price), assets.valuables.name_of(id)]
+
+
+## Pays for something new and puts it on my shelf. offer: from the dealer's stock or a lot.
+static func take(state: GameState, assets: Assets, offer: Dictionary, price: int) -> void:
+	var c := state.finances.collection
+	var id := String(offer["id"])
+	var piece := {"paid": price, "got": state.player.age}
+	for key: String in ["luck", "guess", "known", "condition", "fake"]:
+		piece[key] = offer[key]
+	state.player.money -= price
 	c.pieces[id] = piece
 	state.player.add_stat("happiness", _joy(price))
 	var kind_id := String(assets.valuables.piece(id)["kind"])
 	if is_full(c, assets.valuables, kind_id) and not c.full_sets.has(kind_id):
 		c.full_sets[kind_id] = state.player.age
 		state.player.add_stat("happiness", SET_HAPPINESS)
-	return TextFormat.line("I bought this from Odile for %s: %s.") % [
-			TextFormat.money(price), assets.valuables.name_of(id)]
 
 
 static func _set_cover(state: GameState, on: bool) -> String:
@@ -344,7 +356,12 @@ static func _fill_stock(state: GameState, assets: Assets) -> void:
 
 static func _offer(c: Collection, id: String, from: Array[String]) -> void:
 	from.erase(id)
-	c.stock.append({
+	c.stock.append(find(c, id))
+
+
+## A piece as it turns up for sale: how good and how dear is up to chance.
+static func find(c: Collection, id: String) -> Dictionary:
+	return {
 		"id": id,
 		"luck": c.between(LUCK_MIN, LUCK_MAX),
 		"guess": c.between(GUESS_MIN, GUESS_MAX),
@@ -353,7 +370,7 @@ static func _offer(c: Collection, id: String, from: Array[String]) -> void:
 				Collection.Condition.GOOD, Collection.Condition.MINT]),
 		"fake": false,
 		"paid": 0,
-	})
+	}
 
 
 static func _set_factor(c: Collection, data: Valuables, id: String) -> float:
@@ -403,7 +420,7 @@ static func sub_text(data: Valuables, id: String, piece: Dictionary) -> String:
 
 ## My collection on the Assets tab and at the top of the shelves: {"count", "worth" (text),
 ## "change" (percent), "rows": the dearest, "more" (how many aren't in rows), "near": sets nearly
-## full, "stock": how many things the dealer has for me}. {} when there's nothing to show.
+## full, "stock": how many things the dealer has for me, "auction": its small line, "" under 18}. {} when there's nothing to show.
 static func section_view(state: GameState, assets: Assets) -> Dictionary:
 	var c := state.finances.collection
 	if not c.is_open() or state.player.age < MIN_AGE:
@@ -436,6 +453,7 @@ static func section_view(state: GameState, assets: Assets) -> Dictionary:
 		"more": maxi(0, rows.size() - TOP_ROWS),
 		"near": near,
 		"stock": offers(state, assets).size(),
+		"auction": Auction.note(state, assets) if Auction.can_bid(state) else "",
 		"can_deal": can_collect(state),
 	}
 
@@ -510,6 +528,7 @@ static func piece_view(state: GameState, assets: Assets, id: String) -> Dictiona
 				else restore_cost(state, assets, id),
 		"can_play": can_play(state, assets, id),
 		"sell": sell_price(state, assets, id),
+		"at_auction": Auction.can_bid(state),  # old enough for it
 		"bank": state.player.money,
 	})
 	return out

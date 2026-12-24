@@ -897,10 +897,36 @@ func _collect_turn(session: LifeSession, cushion: int) -> void:
 				session.collect("buy", offer["id"])
 				session.collect("expert" if rng.chance(0.5) else "restore", offer["id"])
 				break
+	if rng.chance(0.3):
+		_bid_at_auction(session, cushion)
+	if not c.pieces.is_empty() and rng.chance(0.05):
+		var id := String(rng.pick(c.pieces.keys()))
+		session.auction("sell", id,
+				int(Auction.least_view(state, session.assets, id)["proud" if rng.chance(0.5) else "fair"])
+				if Auction.can_sell(state) else 0)
 	if not c.pieces.is_empty() and rng.chance(0.05):
 		session.collect("sell", rng.pick(c.pieces.keys()))
 	if not c.covered and rng.chance(0.2):
 		session.collect("cover", "on")
+
+
+# Goes for one lot, up to about what I think it's worth, now and then with a big jump.
+func _bid_at_auction(session: LifeSession, cushion: int) -> void:
+	var state := session.state
+	var c := state.finances.collection
+	for lot in c.lots:
+		var most := mini(roundi(Collecting.worth(c, session.assets.valuables, lot["id"], lot) * 0.95),
+				(state.player.money - cushion) / 4)
+		if int(lot["start"]) > most or session.auction("enter", lot["id"]).is_empty():
+			continue
+		while not c.live.is_empty():
+			var next := Auction.next_bid(c.live)
+			var amount := roundi(next * 1.3) if _collector.chance(0.2) else next
+			if amount > most:
+				amount = next
+			if amount > most or session.auction("bid", "", amount).is_empty():
+				session.auction("stop")
+		return
 
 
 func _print_countries(by_country: Dictionary) -> void:

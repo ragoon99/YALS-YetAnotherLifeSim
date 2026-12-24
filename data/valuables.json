@@ -77,5 +77,20 @@
 	],
 	"hello": ["Everything here has a past, darling. Try not to ask which.", "Touch nothing. Buy everything.", "I dusted for you. Don't get used to it.", "That one isn't cursed. This one, I'd wear gloves.", "My cat has priced everything today. Be brave."],
 	"experts": ["Loved to bits, and here are the bits. Still, a real one.", "Somebody has eaten near it, but nobody has eaten it. Good.", "Perfect. Please stop breathing on it."],
-	"offers": ["My cat thinks that's generous.", "I'll cry about it later, on something expensive.", "And I'm robbing myself, darling.", "That's my last word. I have others, but not about money."]
+	"offers": ["My cat thinks that's generous.", "I'll cry about it later, on something expensive.", "And I'm robbing myself, darling.", "That's my last word. I have others, but not about money."],
+	"auction": {
+		"hello": ["Welcome, welcome. Please don't scratch your nose. I'll sell you a wardrobe.", "Paddles up, phones down, dentures in.", "Everything here is sold as seen. Some of it has seen you, too.", "I've sold my own mother's piano. I'm not sentimental.", "If you sneeze, you've bought it. That's the law in here."],
+		"over": ["That's everything. Mind the wardrobe on your way out.", "All gone. I'll miss the wardrobe most.", "Same chairs, same time, next year."],
+		"won": ["Nobody looked happier than Mr Klonk, but it was close.", "I raised my paddle so high that I sold my neighbour a lamp.", "I clapped for myself. Others joined in, slowly."],
+		"none": "Not one bid. It goes back in the van, looking at me.",
+		"unmoved": "Nobody blinks."
+	},
+	"rivals": [
+		{"id": "theo", "name": "Theo", "full": "Theo, aged nine", "kinds": ["cards", "toys", "sneakers"], "wants": "Cards, toys and sneakers", "habit": "Runs out of pocket money early.", "jump": "A big jump scares him off.", "bids": "%s from the boy in the cap.", "scared": "The cap sinks out of sight.", "got": "He paid in coins. It took a while.", "sold": "Klonk! Sold to Theo", "took": "He ran out with it before Mr Klonk could finish the sentence."},
+		{"id": "otto", "name": "Otto", "full": "Baron Otto", "kinds": ["furniture", "art"], "wants": "Furniture and art", "habit": "Jumps two bids at once, then stops.", "jump": "A big jump insults him. He goes higher.", "bids": "%s from the baron.", "keener": "The baron turns red.", "got": "The baron kissed it, then put it under his arm.", "sold": "Klonk! Sold to the baron", "took": "He says it will hang next to his grandfather. It can't hang."},
+		{"id": "quill", "name": "Quill", "full": "Professor Quill", "kinds": ["books", "stamps", "fossils", "watches"], "wants": "Books, stamps, fossils, watches", "habit": "Stops just below what it's really worth.", "jump": "Doesn't care about big jumps.", "bids": "%s from the professor.", "got": "The professor never pays more than a thing is worth. So it's worth at least that.", "sold": "Klonk! Sold to the professor", "took": "The professor wrote something in a small notebook. It looked kind."},
+		{"id": "plum", "name": "Plum", "full": "Miss Plum", "kinds": ["jewels", "watches", "oddities"], "wants": "Jewellery, watches, oddities", "habit": "Says nothing until “going twice”.", "jump": "A big jump may bore her away.", "bids": "%s from the lady in the hat.", "scared": "The lady in the hat puts her gloves on.", "got": "She never even looked up.", "sold": "Klonk! Sold to Miss Plum", "took": "She put it in her hat. There was room."},
+		{"id": "odile", "name": "Odile", "full": "Odile", "kinds": [], "wants": "Anything she can sell on", "habit": "Stops at three quarters of its worth.", "jump": "Doesn't care about big jumps.", "bids": "%s from Odile, with a sigh.", "got": "I'll see it again one day, in her shop, for more.", "sold": "Klonk! Sold to Odile", "took": "She winked at me. That can't be good."},
+		{"id": "phone", "name": "The caller", "full": "The caller", "kinds": [], "wants": "Anything", "habit": "Hangs up early, or pays far too much.", "jump": "A big jump: hangs up, or gets keener.", "bids": "%s from the gentleman on the phone.", "scared": "The caller hangs up.", "keener": "“Go on,” says the telephone.", "got": "Whoever was calling, they really wanted it.", "sold": "Klonk! Sold to the caller", "took": "A stranger on a telephone owns it now. I hope they're kind."}
+	]
 }

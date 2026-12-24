@@ -1553,8 +1553,8 @@ func test_asset_row_opens_its_sheet_and_acts() -> void:
 	life.show_tab(3, false)
 	var assets := life.get_node("%MoneyPage").get_node("%Assets") as Control
 	var rows := assets.find_children("*", "Button", true, false).filter(
-			func(b: Node) -> bool: return b.name != &"Row_dealer")
-	assert_eq(rows.size(), 1, "the home is the one row besides the dealer")
+			func(b: Node) -> bool: return not b.name in [&"Row_dealer", &"Row_auction"])
+	assert_eq(rows.size(), 1, "the home is the one row besides the dealer and the auction")
 	(rows[0] as Button).pressed.emit()
 	assert_true(_modal(life).visible, "sheet open")
 	assert_not_null(_modal(life).find_child("AssetName", true, false), "asset sheet shown")

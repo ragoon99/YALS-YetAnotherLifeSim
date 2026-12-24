@@ -57,6 +57,8 @@ func _init(view: Dictionary) -> void:
 			TextFormat.line("Odile has nothing left this year") if stock == 0
 			else TextFormat.line("Odile has 1 new thing this year") if stock == 1
 			else TextFormat.line("Odile has %d new things this year") % stock, "dealer"))
+	if not String(view["auction"]).is_empty():
+		add_child(_action("gavel", TextFormat.line("The auction"), view["auction"], "auction"))
 
 
 func _piece(row: Dictionary) -> Button:

@@ -150,6 +150,9 @@ func handle_back() -> bool:
 	if _minigame is RaceScreen:
 		_close_minigame()  # nothing is decided until a move is made
 		return true
+	if _minigame is AuctionScreen:
+		(_minigame as AuctionScreen).go_back()
+		return true
 	if _minigame != null:
 		return true  # a started minigame must be finished
 	if _life == null:
@@ -1299,8 +1302,9 @@ func _on_market_pick(pick: String) -> bool:
 	return true
 
 
-## A sheet about the collection: "shelves", "offer" (what to sell), "dealer", "piece" or "sell"
-## (id: a piece). done: what just happened to the piece.
+## A sheet about the collection: "shelves", "offer" and "consign" (what to sell the dealer and at
+## the auction), "dealer", "auction", "regulars", "piece", "sell", "where" or "least" (id: a piece).
+## done: what just happened to the piece.
 func _open_collection(what: String, id := "", done := "") -> void:
 	var state: GameState = GameManager.session.state
 	var assets := state.assets
@@ -1308,10 +1312,16 @@ func _open_collection(what: String, id := "", done := "") -> void:
 	var on_pick := _life.shop_picked.emit
 	var sheet := {}
 	match what:
-		"shelves", "offer":
+		"shelves", "offer", "consign":
 			if not c.pieces.is_empty():
 				sheet = CollectionSheets.shelves(Collecting.section_view(state, assets),
-						Collecting.shelves(state, assets), _cover_info(), what == "offer", on_pick)
+						Collecting.shelves(state, assets), _cover_info(),
+						{"offer": "sell", "consign": "least"}.get(what, ""), on_pick)
+		"auction" when not c.live.is_empty() and Auction.can_bid(state):
+			_open_lot("")
+			return
+		"auction", "regulars", "where", "least":
+			sheet = _auction_sheet(what, id, on_pick)
 		"dealer":
 			if Collecting.can_collect(state):
 				sheet = CollectionSheets.dealer(Collecting.offers(state, assets),
@@ -1330,6 +1340,91 @@ func _open_collection(what: String, id := "", done := "") -> void:
 	_mode = PopupMode.SHOP
 	_source = "valuables:" + what
 	_life.show_collection(sheet)
+
+
+func _auction_sheet(what: String, id: String, on_pick: Callable) -> Dictionary:
+	var state: GameState = GameManager.session.state
+	var assets := state.assets
+	var c := state.finances.collection
+	if not Auction.can_bid(state):
+		return {}
+	match what:
+		"auction":
+			var view := Auction.lots_view(state, assets)
+			var names := {}
+			for rival in assets.valuables.rivals:
+				names[rival["id"]] = TextFormat.line(String(rival["name"]))
+			view["rivals"] = names
+			var sale: Dictionary = view["sale"]
+			return AuctionSheets.lots(view, "" if sale.is_empty()
+					else assets.valuables.name_of(sale["id"]), on_pick)
+		"regulars":
+			return AuctionSheets.regulars(assets.valuables.rivals, on_pick)
+		"where" when c.has(id):
+			return AuctionSheets.where(Collecting.piece_view(state, assets, id),
+					Auction.least_view(state, assets, id), Auction.can_sell(state), on_pick)
+		"least" when c.has(id) and Auction.can_sell(state):
+			return LeastSheet.build(Auction.least_view(state, assets, id),
+					func(price: int) -> float: return Auction.sale_chance(c, assets.valuables, id, price),
+					on_pick)
+	return {}
+
+
+# Sits down for a lot, or goes on with the one I was bidding on.
+func _open_lot(id: String) -> void:
+	var state: GameState = GameManager.session.state
+	var c := state.finances.collection
+	var steps: Array[Dictionary] = []
+	if c.live.is_empty():
+		steps = GameManager.auction("enter", id)
+		if steps.is_empty():
+			_open_collection("auction")
+			return
+	else:
+		steps = [Auction.resume(state.assets, c.live)]
+	_open_room(Auction.room_view(state, state.assets, c.live), state.player.money, steps)
+
+
+# A piece of mine goes up: it's settled at once, and the room shows how it went.
+func _put_in_sale(id: String, least: int) -> void:
+	var state: GameState = GameManager.session.state
+	var bank := state.player.money
+	if not Auction.can_sell(state) or not state.finances.collection.has(id):
+		_open_collection("auction")
+		return
+	var room := Auction.sale_room(state, state.assets, id, least)
+	_open_room(room, bank, GameManager.auction("sell", id, least))
+
+
+func _open_room(room: Dictionary, bank: int, steps: Array[Dictionary]) -> void:
+	var state: GameState = GameManager.session.state
+	_life.hide_modal()
+	var screen := AuctionScreen.new(room, state.assets.valuables.rivals, state.player, bank)
+	screen.acted.connect(func(verb: String, amount: int) -> void:
+		_play_steps(screen, GameManager.auction(verb, "", amount)))
+	screen.closed.connect(_on_auction_closed.bind(String(room["id"])))
+	_minigame = screen
+	_screen.hide()
+	add_child(screen)
+	_play_steps(screen, steps)
+
+
+func _play_steps(screen: AuctionScreen, steps: Array[Dictionary]) -> void:
+	var state: GameState = GameManager.session.state
+	screen.play(steps, Auction.result_view(state, state.assets, screen.room)
+			if not steps.is_empty() and int(steps[-1]["call"]) == Auction.HAMMER else {})
+
+
+func _on_auction_closed(then: String, id: String) -> void:
+	var state: GameState = GameManager.session.state
+	_close_minigame()
+	_refresh()
+	if then == "full_set":
+		_mode = PopupMode.SHOP
+		_life.show_collection(CollectionSheets.full_set(Collecting.set_view(state, state.assets,
+				state.assets.valuables.piece(id)["kind"]), _life.shop_picked.emit))
+	else:
+		_open_collection(then)
 
 
 # What insuring the whole collection costs, {} if I can't.
@@ -1352,6 +1447,10 @@ func _on_collection_pick(pick: String) -> bool:
 		pass
 	elif parts[0] == "do":
 		_do_collect(parts[1], parts[2])
+	elif parts[0] == "lot":
+		_open_lot(parts[1])
+	elif parts[0] == "put":
+		_put_in_sale(parts[1], parts[2].to_int())
 	else:
 		_open_collection(parts[0], parts[1] if parts.size() > 1 else "")
 	return true

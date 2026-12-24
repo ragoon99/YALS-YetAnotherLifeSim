@@ -9,6 +9,11 @@ extends RefCounted
 ## "was"?: {"item", "price", "resale"} (the shop item it was before v18)}.
 ## "hello" and "offers": what the dealer says. "experts": what an expert says about a worn, a good
 ## and a mint piece.
+## "auction": what is said at the auction: "hello", "over" and "won" (lists), "none" (a lot nobody
+## wants) and "unmoved" (nobody minds a big jump).
+## Rival: {"id", "name" (short), "full", "kinds" (they always come for these), "wants", "habit",
+## "jump" (what they do about a big one), "bids" (%s: the price), "scared"? and "keener"?: how they
+## take a big jump, "got": they won a lot, "sold" and "took": they bought mine}.
 
 const PATH := "res://data/valuables.json"
 const SET_SIZE := 5
@@ -18,7 +23,9 @@ var pieces: Array[Dictionary] = []
 var hello: Array[String] = []
 var offers: Array[String] = []
 var experts: Array[String] = []
+var rivals: Array[Dictionary] = []
 
+var _says := {}
 var _kinds := {}  # id -> def
 var _pieces := {}
 
@@ -33,6 +40,8 @@ func set_data(data: Dictionary) -> void:
 	hello.assign(data.get("hello", []))
 	offers.assign(data.get("offers", []))
 	experts.assign(data.get("experts", []))
+	rivals.assign(data.get("rivals", []))
+	_says = data.get("auction", {})
 	_kinds.clear()
 	_pieces.clear()
 	for def in kinds:
@@ -51,6 +60,22 @@ func kind(id: String) -> Dictionary:
 
 func piece(id: String) -> Dictionary:
 	return _pieces.get(id, {})
+
+
+func rival(id: String) -> Dictionary:
+	for def in rivals:
+		if def["id"] == id:
+			return def
+	return {}
+
+
+## A line about the auction; pick chooses one where there are several.
+func auction_line(key: String, pick := 0) -> String:
+	var found: Variant = _says.get(key, "")
+	if typeof(found) == TYPE_ARRAY:
+		var list: Array = found
+		found = list[pick % list.size()] if not list.is_empty() else ""
+	return TextFormat.line(String(found)) if not String(found).is_empty() else ""
 
 
 func kind_of(piece_id: String) -> Dictionary:
@@ -108,7 +133,33 @@ static func validate(data: Dictionary) -> Array[String]:
 			errors.append("%s: missing or empty list" % key)
 	if _list(data, "experts").size() != Collection.Condition.size():
 		errors.append("experts: needs a line per condition")
+	_auction_problems(errors, data, count)
 	return errors
+
+
+static func _auction_problems(errors: Array[String], data: Dictionary, kind_ids: Dictionary) -> void:
+	var says: Dictionary = data.get("auction", {})
+	for key: String in ["hello", "over", "won"]:
+		if _list(says, key).is_empty():
+			errors.append("auction: missing or empty %s" % key)
+	_need_texts(errors, "auction", says, ["none", "unmoved"])
+	var ids: Array[String] = []
+	for value: Variant in _list(data, "rivals"):
+		var def: Dictionary = value
+		var where := String(def.get("id", "?"))
+		ids.append(where)
+		_need_texts(errors, where, def, ["id", "name", "full", "wants", "habit", "jump", "bids", "got",
+				"sold", "took"])
+		if String(def.get("bids", "")).count("%s") != 1:
+			errors.append(where + ": bids must name the price once (%s)")
+		for kind_id: Variant in _list(def, "kinds"):
+			if not kind_ids.has(kind_id):
+				errors.append("%s: unknown kind '%s'" % [where, kind_id])
+	ids.sort()
+	var known := Auction.RIVALS.duplicate()
+	known.sort()
+	if ids != known:
+		errors.append("%s: must be %s" % ["rivals", ", ".join(known)])
 
 
 static func _list(data: Dictionary, key: String) -> Array:

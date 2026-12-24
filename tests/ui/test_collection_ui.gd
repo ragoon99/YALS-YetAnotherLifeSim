@@ -80,10 +80,12 @@ func test_a_piece_can_be_priced_restored_played_with_and_sold() -> void:
 	_press("Pick_shelves")
 	_press("Stand_one_eyed_bear")
 	assert_null(_one("Pick_do_expert_one_eyed_bear"))
+	_press("Pick_where_one_eyed_bear")
 	_press("Pick_sell_one_eyed_bear")
 	assert_eq(_label("SheetTitle"), "Sell to Odile")
 	_press("Pick_piece_one_eyed_bear")
 	assert_true(_collection().has("one_eyed_bear"), "kept")
+	_press("Pick_where_one_eyed_bear")
 	_press("Pick_sell_one_eyed_bear")
 	var before := _state.player.money
 	_press("Pick_do_sell_one_eyed_bear")

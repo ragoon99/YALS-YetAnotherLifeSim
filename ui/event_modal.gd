@@ -321,11 +321,12 @@ func show_company(state: GameState, id: String, side: String, done: String) -> v
 
 
 ## A sheet about the collection (see CollectionSheets): its body scrolls, its buttons stay below.
+## "share": how much of the screen the body may take, if it needs more than usual.
 func show_collection(sheet: Dictionary) -> void:
 	show_event("", [])
 	_text.hide()
 	UiKit.clear(_person)
-	_show_body(sheet["body"] as Control, COLLECTION_MAX_SHARE)
+	_show_body(sheet["body"] as Control, float(sheet.get("share", COLLECTION_MAX_SHARE)))
 	var buttons: Array[Button] = sheet["buttons"]
 	_choices.visible = not buttons.is_empty()
 	if buttons.is_empty():

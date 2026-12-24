@@ -170,7 +170,37 @@ func _check_collection(size_name: String, life: LifeScreen, state: GameState) ->
 	_main.call("_show_burglary")
 	await _check(size_name, "Collection, burglary")
 	life.modal_outside_pressed.emit()
+	await _check_auction(size_name, life, state)
 	life.show_tab(0, false)
+
+
+# The lots, the regulars, selling, the room on my turn, with another amount and at the end.
+func _check_auction(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var c := state.finances.collection
+	c.lots.clear()
+	c.stock.clear()
+	for id: String in ["dragon_gold", "late_watch", "haunted_mirror", "rude_letter"]:
+		Auction._add_lot(c, state.assets.valuables, id, [] as Array[String])
+	_main.call("_refresh")
+	for pick: String in ["auction", "regulars", "consign", "where:dragon_red", "least:dragon_red",
+			"lot:dragon_gold"]:
+		life.shop_picked.emit(CollectionSheets.PICK + pick)
+		await _check(size_name, "Auction, " + pick)
+	var room := _main.get_node(^"Auction") as AuctionScreen
+	(room.find_child("Other", true, false) as Button).pressed.emit()
+	await _check(size_name, "Auction, other amount")
+	room.go_back()
+	room.go_back()
+	room.skip()
+	await _check(size_name, "Auction, lost")
+	room.go_back()
+	life.shop_picked.emit(CollectionSheets.PICK + "put:dragon_red:98765432")
+	await _check(size_name, "Auction, my own piece")
+	room = _main.get_node(^"Auction") as AuctionScreen
+	room.skip()
+	await _check(size_name, "Auction, it comes home")
+	room.go_back()
+	life.modal_outside_pressed.emit()
 
 
 # The market, a company to buy and to sell, the fund, my shares and a bankruptcy.

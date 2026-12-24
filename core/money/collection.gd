@@ -21,6 +21,17 @@ var played_age: int = -1  # my age when I last played with something
 var full_sets: Dictionary = {}  # kind id -> my age when its set was first full
 ## The last piece a burglar took: {} or {"id", "worth", "paid", "age", "seen"}.
 var stolen: Dictionary = {}
+## This year's lots at the auction (see Auction): like stock, with "start", "who" (the rivals'
+## ids) and "result": {} until the hammer falls, then {"who": "me", a rival or "", "price", "last": my
+## last bid}.
+var lots: Array[Dictionary] = []
+var lots_age: int = -1  # my age when they came in
+## The lot I'm bidding on, {} for none (see Auction.enter). Saved, so leaving the game doesn't
+## undo a bid.
+var live: Dictionary = {}
+## The last piece of mine that was in a sale: {} or {"id", "price", "who", "home" (it didn't
+## sell), "floor", "paid", "age"}.
+var sale: Dictionary = {}
 var _levels: Dictionary = {}  # kind id -> how much it's worth against the start, last years'
 var _rng := LifeRng.new()
 
@@ -70,6 +81,14 @@ func has(id: String) -> bool:
 	return pieces.has(id)
 
 
+## Where among this year's lots a piece is, -1 if it isn't.
+func lot_index(id: String) -> int:
+	for i in lots.size():
+		if lots[i]["id"] == id:
+			return i
+	return -1
+
+
 ## Where in the dealer's stock a piece is, -1 if it isn't.
 func stock_index(id: String) -> int:
 	for i in stock.size():
@@ -91,6 +110,10 @@ func to_dict() -> Dictionary:
 		"played_age": played_age,
 		"full_sets": full_sets.duplicate(),
 		"stolen": stolen.duplicate(),
+		"lots": lots.duplicate(true),
+		"lots_age": lots_age,
+		"live": live.duplicate(true),
+		"sale": sale.duplicate(),
 		"levels": _levels.duplicate(true),
 		"rng": _rng.to_dict(),
 	}
@@ -119,7 +142,31 @@ static func from_dict(d: Dictionary) -> Collection:
 	if not lost.is_empty():
 		c.stolen = {"id": String(lost["id"]), "worth": int(lost["worth"]), "paid": int(lost["paid"]),
 				"age": int(lost["age"]), "seen": bool(lost["seen"])}
+	c._read_auction(d)
 	return c
+
+
+func _read_auction(d: Dictionary) -> void:
+	lots_age = int(d.get("lots_age", -1))
+	var saved_lots: Array = d.get("lots", [])
+	for item: Dictionary in saved_lots:
+		var lot := _piece_from(item)
+		var result: Dictionary = item["result"]
+		lot.merge({"id": String(item["id"]), "start": int(item["start"]), "who": item["who"],
+				"result": {} if result.is_empty()
+				else {"who": String(result["who"]), "price": int(result["price"]),
+				"last": int(result["last"])}})
+		lots.append(lot)
+	var bidding: Dictionary = d.get("live", {})
+	if not bidding.is_empty():
+		live = bidding.duplicate(true)
+		for key: String in ["price", "last", "floor"]:
+			live[key] = int(bidding[key])
+	var sold: Dictionary = d.get("sale", {})
+	if not sold.is_empty():
+		sale = {"id": String(sold["id"]), "price": int(sold["price"]), "who": String(sold["who"]),
+				"home": bool(sold["home"]), "floor": int(sold["floor"]), "paid": int(sold["paid"]),
+				"age": int(sold["age"])}
 
 
 static func _piece_from(d: Dictionary) -> Dictionary:
