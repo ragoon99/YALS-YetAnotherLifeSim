@@ -30,6 +30,7 @@
 			"when": "has_job() and age >= 19",
 			"cooldown": 12,
 			"target": ["coworker"],
+			"art": "will",
 			"text": "{target} found out who ate their lunch. It was me. They have printed evidence. It's laminated.",
 			"choices": [
 				{"label": "Confess and buy lunch ($12)", "text": "I confessed and bought {target} lunch. They ate it slowly, looking at me the whole time.",
@@ -62,6 +63,7 @@
 			"when": "has_job() and age >= 19",
 			"cooldown": 10,
 			"target": ["coworker"],
+			"art": "lock",
 			"text": "{target} tells me they're looking for another job and makes me swear not to tell anyone.",
 			"choices": [
 				{"label": "Keep the secret", "text": "I told nobody. I have never worked so hard in this office.",
@@ -78,6 +80,7 @@
 			"when": "has_job() and age >= 21",
 			"cooldown": 10,
 			"target": ["boss"],
+			"art": "pot",
 			"text": "{target} invites me to dinner at home. There will be slides from their vacation.",
 			"choices": [
 				{"label": "Go and ask questions", "check": {"attr": "charisma", "dc": 45},
@@ -94,6 +97,7 @@
 			"when": "has_job() and age >= 21",
 			"cooldown": 10,
 			"target": ["boss"],
+			"art": "chart",
 			"text": "I found a big mistake in {target}'s numbers, ten minutes before they present them.",
 			"choices": [
 				{"label": "Tell them quietly", "text": "I whispered it to {target}. They fixed it, then gave me a look I'd like to have framed.",

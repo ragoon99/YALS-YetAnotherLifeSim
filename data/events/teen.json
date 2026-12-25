@@ -147,6 +147,7 @@
 		{
 			"id": "teen_learner_driving",
 			"target": ["mother", "father"],
+			"art": "car",
 			"when": "age >= 15 and age <= 16",
 			"once": true,
 			"text": "My {target_title} is teaching me to drive. Their hand hasn't left the dashboard in an hour.",
@@ -188,6 +189,7 @@
 		{
 			"id": "teen_borrow_car",
 			"target": ["mother", "father"],
+			"art": "key",
 			"when": "age >= 16 and age <= 17 and has_flag('has_license')",
 			"text": "I want to borrow my {target_title}'s car for the night.",
 			"choices": [
@@ -236,6 +238,7 @@
 		{
 			"id": "teen_curfew",
 			"target": ["mother", "father"],
+			"art": "clock",
 			"when": "age >= 14 and age <= 17",
 			"text": "My curfew is 10 p.m. The party only gets good at 10 p.m. This is a design flaw.",
 			"choices": [
@@ -526,6 +529,7 @@
 		{
 			"id": "teen_sibling_rivalry",
 			"target": ["sibling"],
+			"art": "medal",
 			"when": "age >= 13 and age <= 17",
 			"text": "{target} got praised at dinner for the fourth time this week. I'm keeping count.",
 			"choices": [

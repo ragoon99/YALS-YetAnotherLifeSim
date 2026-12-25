@@ -161,7 +161,7 @@ func test_every_hair_fits_under_a_hat_and_on_a_portrait() -> void:
 		for style: String in StickerArt._HAIR:
 			for wear: String in ["", "hoodie", "blazer"]:
 				var look := {"face": face, "style": style, "hair": "#443322",
-						"skin": StickerArt.SKINS[4], "coat": "#5C86BC", "glasses": true, "old": true, "wear": wear}
+						"skin": StickerArt.SKINS[4], "coat": "#5C86BC", "glasses": "round", "old": true, "wear": wear}
 				var image := Portrait._render(look, true, "happy", 2.0).get_image()
 				var most := 0.0
 				for x in image.get_width():

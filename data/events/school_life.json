@@ -82,7 +82,7 @@
 			]
 		},
 		{
-			"id": "classmate_crush", "target": ["classmate"], "target_age": [13, 30], "when": "in_school() and age >= 13 and not has_relation('partner') and not has_relation('spouse')", "cooldown": 4,
+			"id": "classmate_crush", "target": ["classmate"], "art": "valuables/love_letter", "target_age": [13, 30], "when": "in_school() and age >= 13 and not has_relation('partner') and not has_relation('spouse')", "cooldown": 4,
 			"text": "{target} passed me a note. It says 'do you like me? yes / no / maybe'.",
 			"choices": [
 				{"label": "Check yes", "text": "I checked yes. {target} and I are dating. The note is now a historical document.", "effects": [{"set_kind": "partner"}, {"closeness": 15}, {"stat": "happiness", "add": 8}]},
@@ -91,7 +91,7 @@
 			]
 		},
 		{
-			"id": "classmate_group_project", "target": ["classmate"], "when": "in_school()", "cooldown": 3,
+			"id": "classmate_group_project", "target": ["classmate"], "art": "book", "when": "in_school()", "cooldown": 3,
 			"text": "Group project with {target}. They have done nothing. The deadline is tomorrow.",
 			"choices": [
 				{"label": "Do it all myself", "text": "I did everything. {target} presented it. We got an A. I'm fine.", "effects": [{"grades": 3}, {"stat": "happiness", "add": -3}, {"closeness": 2}]},

@@ -3,6 +3,7 @@
 		{
 			"id": "garage_cleanup",
 			"target": ["mother", "father"],
+			"art": "box",
 			"when": "age >= 8 and age <= 20",
 			"text": "My {target_title} asked me to help clean out the garage, a museum of things nobody is allowed to throw away.",
 			"choices": [
@@ -13,6 +14,7 @@
 		{
 			"id": "sibling_borrowed",
 			"target": ["sibling"],
+			"art": "bag",
 			"target_age": [5, 30],
 			"when": "age >= 5 and age <= 18",
 			"text": "My {target_title} {target} borrowed my stuff without asking. Again.",
@@ -27,6 +29,7 @@
 		{
 			"id": "grandparent_story",
 			"target": ["grandmother", "grandfather"],
+			"art": "shoe",
 			"when": "age >= 4 and age <= 30",
 			"weight": 6,
 			"text": "{target} told me the old-days story for the 12th time. The walk to school is now uphill both ways and on fire.",
@@ -35,6 +38,7 @@
 		{
 			"id": "grandparent_cash",
 			"target": ["grandmother", "grandfather"],
+			"art": "valuables/money",
 			"when": "age >= 5 and age <= 16",
 			"weight": 6,
 			"text": "{target} slipped me $20 'for candy'. Inflation has not reached grandparents.",
@@ -43,6 +47,7 @@
 		{
 			"id": "friend_secret",
 			"target": ["friend"],
+			"art": "lock",
 			"when": "age >= 8",
 			"text": "My friend {target} told me a huge secret, then said 'don't tell anyone', which is how secrets start their world tour.",
 			"choices": [
@@ -65,6 +70,7 @@
 		{
 			"id": "spouse_suspicious",
 			"target": ["spouse"],
+			"art": "valuables/love_letter",
 			"when": "age >= 18",
 			"weight": 4,
 			"cooldown": 12,
@@ -82,6 +88,7 @@
 		{
 			"id": "forgot_anniversary",
 			"target": ["spouse"],
+			"art": "flower",
 			"when": "age >= 18",
 			"text": "It's our anniversary and I completely forgot. My calendar remembered my dentist appointment, though.",
 			"choices": [
@@ -95,6 +102,7 @@
 		{
 			"id": "child_drawing",
 			"target": ["child"],
+			"art": "palette",
 			"target_age": [3, 9],
 			"weight": 6,
 			"text": "{target} drew a picture of our family. I'm the one with the enormous head.",
@@ -103,6 +111,7 @@
 		{
 			"id": "teen_rebellion",
 			"target": ["child"],
+			"art": "door",
 			"target_age": [13, 17],
 			"text": "{target} told me I'm 'literally the worst' and slammed their door.",
 			"choices": [
@@ -116,6 +125,7 @@
 		{
 			"id": "parent_hospital",
 			"target": ["mother", "father"],
+			"art": "doc",
 			"target_age": [55, 120],
 			"weight": 6,
 			"text": "My {target_title} is in the hospital, mostly to complain about the jello.",
@@ -128,6 +138,7 @@
 		{
 			"id": "ex_texts",
 			"target": ["ex"],
+			"art": "phone",
 			"when": "age >= 16 and not has_relation('partner') and not has_relation('spouse')",
 			"weight": 5,
 			"text": "My ex {target} called me at 2am asking 'you up?'.",
@@ -141,6 +152,7 @@
 		{
 			"id": "people_anniversary_dinner",
 			"target": ["partner", "spouse"],
+			"art": "pot",
 			"when": "age >= 18 and age <= 90",
 			"cooldown": 6,
 			"text": "For our anniversary, {target} booked a restaurant where the menu has no prices. That is never a good sign.",
@@ -180,6 +192,7 @@
 		{
 			"id": "people_proposal_dessert",
 			"target": ["partner"],
+			"art": "valuables/returned_ring",
 			"when": "age >= 20 and age <= 60 and not has_relation('spouse')",
 			"weight": 4,
 			"cooldown": 8,
@@ -194,6 +207,7 @@
 		{
 			"id": "people_move_in",
 			"target": ["partner"],
+			"art": "key",
 			"when": "age >= 18 and age <= 60 and not with_parents()",
 			"weight": 6,
 			"cooldown": 10,
@@ -209,6 +223,7 @@
 		{
 			"id": "people_partner_dog",
 			"target": ["partner", "spouse"],
+			"art": "paw",
 			"when": "age >= 20 and age <= 75",
 			"weight": 6,
 			"cooldown": 10,
@@ -223,6 +238,7 @@
 		{
 			"id": "people_friend_moving_day",
 			"target": ["friend"],
+			"art": "lib",
 			"when": "age >= 18 and age <= 55 and year >= 2008",
 			"cooldown": 5,
 			"text": "{target} asked me to help them move 'a few boxes'. It's a fourth-floor walk-up full of books.",
@@ -236,6 +252,7 @@
 		{
 			"id": "people_friend_loan",
 			"target": ["friend"],
+			"art": "valuables/money",
 			"when": "age >= 18 and age <= 80",
 			"cooldown": 6,
 			"text": "{target} asked to borrow $500 'until Friday'. They did not say which Friday.",
@@ -249,6 +266,7 @@
 		{
 			"id": "people_friend_betrayal",
 			"target": ["friend"],
+			"art": "chat",
 			"when": "age >= 14 and age <= 80",
 			"weight": 4,
 			"cooldown": 8,
@@ -263,6 +281,7 @@
 		{
 			"id": "people_friend_reunion",
 			"target": ["friend"],
+			"art": "mugs",
 			"when": "age >= 25 and age <= 90",
 			"cooldown": 6,
 			"text": "{target} and I finally made plans after years of 'we should catch up'. Neither of us cancelled. Historic.",
@@ -274,6 +293,7 @@
 		{
 			"id": "people_group_chat",
 			"target": ["friend"],
+			"art": "chat",
 			"when": "age >= 13 and age <= 65",
 			"cooldown": 4,
 			"text": "The group chat has 412 unread messages. {target} tagged me in most of them.",
@@ -288,6 +308,7 @@
 		{
 			"id": "people_wedding_speech",
 			"target": ["friend"],
+			"art": "letter",
 			"when": "age >= 22 and age <= 60",
 			"weight": 5,
 			"cooldown": 8,
@@ -302,6 +323,7 @@
 		{
 			"id": "people_parent_tech_support",
 			"target": ["mother", "father"],
+			"art": "code",
 			"target_age": [50, 120],
 			"when": "age >= 18 and age <= 75 and year >= 1998",
 			"cooldown": 4,
@@ -329,6 +351,7 @@
 		{
 			"id": "people_parent_carpool",
 			"target": ["mother", "father"],
+			"art": "car",
 			"when": "age >= 13 and age <= 17",
 			"cooldown": 3,
 			"text": "My {target_title} offered to drive me and my friends. They have prepared a playlist.",
@@ -369,6 +392,7 @@
 		{
 			"id": "people_grandparent_phone",
 			"target": ["grandmother", "grandfather"],
+			"art": "phone",
 			"when": "age >= 12 and age <= 45 and year >= 2010",
 			"cooldown": 6,
 			"text": "{target} got a smartphone. Every text is signed with their full name, like a letter to the king.",
@@ -380,6 +404,7 @@
 		{
 			"id": "people_sibling_scoreboard",
 			"target": ["sibling"],
+			"art": "trophy",
 			"target_age": [18, 120],
 			"when": "age >= 18 and age <= 70",
 			"cooldown": 5,
@@ -394,6 +419,7 @@
 		{
 			"id": "people_sibling_juice_loan",
 			"target": ["sibling"],
+			"art": "valuables/money",
 			"target_age": [18, 120],
 			"when": "age >= 20 and age <= 75",
 			"weight": 6,
@@ -409,6 +435,7 @@
 		{
 			"id": "people_sibling_home_videos",
 			"target": ["sibling"],
+			"art": "camera",
 			"when": "age >= 25 and age <= 85",
 			"cooldown": 8,
 			"text": "{target} and I found our old home videos. In every one, someone is crying, and it's usually me.",
@@ -450,6 +477,7 @@
 		{
 			"id": "people_kid_volcano",
 			"target": ["child"],
+			"art": "flame",
 			"target_age": [7, 12],
 			"when": "age >= 22 and age <= 75",
 			"cooldown": 4,
@@ -464,6 +492,7 @@
 		{
 			"id": "people_teen_driving_lesson",
 			"target": ["child"],
+			"art": "car",
 			"target_age": [15, 18],
 			"when": "age >= 30 and age <= 75 and has_car()",
 			"cooldown": 3,
@@ -478,6 +507,7 @@
 		{
 			"id": "people_teen_phone",
 			"target": ["child"],
+			"art": "phone",
 			"target_age": [12, 17],
 			"when": "age >= 26 and age <= 70 and year >= 2005",
 			"cooldown": 3,
@@ -492,6 +522,7 @@
 		{
 			"id": "people_adult_kid_moves_back",
 			"target": ["child"],
+			"art": "box",
 			"target_age": [22, 40],
 			"when": "age >= 45 and age <= 90",
 			"weight": 5,
@@ -519,6 +550,7 @@
 		{
 			"id": "people_ex_wedding",
 			"target": ["ex"],
+			"art": "letter",
 			"when": "age >= 22 and age <= 70",
 			"weight": 4,
 			"cooldown": 10,

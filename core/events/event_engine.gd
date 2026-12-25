@@ -11,6 +11,7 @@ extends RefCounted
 ## "target_life": ["married", "parent"…] to people whose life has all those tags
 ## (see Relationship.life_tags and NpcLife.TAGS); "target_marks": ["grudge"] to people at work
 ## who remember all of those (see Crew.MARKS).
+## "art": the icon of an object in front of the target on the event card.
 ## Choice: {"label", "text"?, "effects"?}, or a roll with
 ##   "check": {"attr": "agility", "dc": 55} or {"closeness": true, "dc": 60} (target's closeness),
 ##   or "chance": 0.3, and "success" / "fail" outcomes, each {"text"?, "effects"?}.

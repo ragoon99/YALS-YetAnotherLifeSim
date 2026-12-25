@@ -23,8 +23,8 @@ var events_per_year_weights: Array[int] = [25, 45, 22, 8]
 ## e.g. the first day of school or a driving test), which the full pool would otherwise drown out.
 var milestone_event_chance := 0.6
 ## Events of the year just started that needed no answer, for the Life page (runtime only):
-## [{"text", "target": person id or 0, "before", "after": see snapshot(), "card"?: how one about
-## a company looks (see CompanyEvents)}].
+## [{"text", "target": person id or 0, "art"?, "before", "after": see snapshot(), "card"?: how one
+## about a company looks (see CompanyEvents)}].
 var notices: Array[Dictionary] = []
 # The minigame being played: its option id and Minigames.setup() data (runtime only).
 var _minigame_id := ""
@@ -440,6 +440,7 @@ func _advance() -> Array[String]:
 			notices.append({
 				"text": auto_texts[-1],
 				"target": target.person.id if target else 0,
+				"art": ev.get("art", ""),
 				"before": before,
 				"after": snapshot(target),
 			})

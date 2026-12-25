@@ -79,6 +79,7 @@ func _audit_all(size_name: String) -> void:
 	while _screen() is LifeScreen and _age() < AUDIT_AGE:
 		await _step()
 	if _screen() is LifeScreen:
+		await _check_event_about_someone(size_name)
 		var life := _screen() as LifeScreen
 		while _modal().visible or life.needs_answer() or life.is_recap_open():
 			await _step()
@@ -144,6 +145,17 @@ func _audit_all(size_name: String) -> void:
 		await _check(size_name, "Prestige tab %d" % tab)
 	_main.queue_free()
 	await _settle()
+
+
+# A long one: their sticker takes room beside the words.
+func _check_event_about_someone(size_name: String) -> void:
+	var state := GameManager.session.state
+	var pending := state.pending_events
+	state.pending_events = [{"id": "npc_illness_visit", "target": state.relations[0].person.id}]
+	_main.call("_show_card")
+	await _check(size_name, "Event about someone")
+	state.pending_events = pending
+	_main.call("_show_card")
 
 
 # The stamped study row, the final exam with the longest question, its report card and the courses.

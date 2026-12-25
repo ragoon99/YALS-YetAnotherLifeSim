@@ -14,6 +14,7 @@ const EDGE := 5.5
 ## Children are cut off at the same height as adults, and a little enlarged: where their body
 ## ends on the person's grid, and how much larger they are.
 const SMALL := {"child": [89.6, 1.08], "baby": [83.0, 1.2]}
+const TALLEST := 114.0  # from the bottom to the top of the highest hat that fits, on that grid
 const SHADOW := "#22304D"
 const _STICKER := '<svg xmlns="http://www.w3.org/2000/svg" width="98" height="113.6" viewBox="1 1 98 113.6"><g transform="translate(50 100) scale(.94) translate(-50 -100)"><g opacity=".2" transform="translate(0 2.2)">%s</g>%s</g></svg>'
 const GREY_AGE := 58
@@ -69,6 +70,11 @@ static func look(person: LifeCharacter, me := false) -> Dictionary:
 	l["coat"] = String(((Skins.DATA[stage] as Dictionary)["light"] as Dictionary)["accent"])
 	if stage == "midlife" and not old:
 		l["hair"] = "#" + Color(String(l["hair"])).lerp(Color(StickerArt.GREY_HAIR), 0.3).to_html(false)
+	var worn := Outfit.worn(person)
+	if not String(worn["dye"]).is_empty():
+		l["hair"] = StickerRoom.my_hair(person, "")
+	if not String(worn["cut"]).is_empty():
+		l["style"] = worn["cut"]
 	l["glasses"] = stage in ["midlife", "elder"]
 	return l
 
@@ -173,7 +179,10 @@ static func _render(l: Dictionary, alive: bool, mood: String, raster: float) -> 
 		art.person(l, mood, true)
 		art.close()
 	else:
+		var tall := 106.0 + EDGE / 2.0 - float(Outfit.piece(l.get("hat", "")).get("top", 0.0))
+		art.open("translate(50 106) scale(%.2f) translate(-50 -106)" % minf(1.0, (TALLEST - EDGE / 2.0) / tall))
 		art.person(l, mood, true)
+		art.close()
 	var svg := _STICKER % [art.edge_svg().replace("#FFFFFF", SHADOW), art.svg()]
 	var image := Image.new()
 	image.load_svg_from_string(svg, raster)

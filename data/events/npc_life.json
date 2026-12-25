@@ -4,6 +4,7 @@
 			"id": "npc_wedding_invite",
 			"manual": true,
 			"target": ["sibling", "child", "grandchild", "friend", "ex", "classmate", "rival"],
+			"art": "letter",
 			"text": "{target} is marrying {target_partner} and I'm invited. The RSVP card has gold edges, three fonts and a dress code called 'garden formal'.",
 			"choices": [
 				{"label": "Go, with a gift ($150)", "text": "I danced, cried during the vows and gave {target} a toaster I couldn't afford. They loved it.",
@@ -19,6 +20,7 @@
 			"id": "npc_new_baby",
 			"manual": true,
 			"target": ["sibling", "friend", "grandchild", "classmate"],
+			"art": "bottle",
 			"text": "{target} had a baby! I'm invited to meet it. Everyone says it looks like {target}. It looks like a potato.",
 			"choices": [
 				{"label": "Visit with a gift ($60)", "text": "I held the baby. It grabbed my finger. I would now die for this potato.",
@@ -34,6 +36,7 @@
 			"id": "npc_grandchild_born",
 			"manual": true,
 			"target": ["child"],
+			"art": "bottle",
 			"text": "{target} just had a baby. I'm a grandparent. I don't feel old enough. My knees disagree.",
 			"choices": [
 				{"label": "Rush to the hospital", "text": "I held my grandchild and cried in front of a nurse. She's seen worse.",
@@ -50,6 +53,7 @@
 			"when": "year >= 2008",
 			"manual": true,
 			"target": ["mother", "father", "sibling", "child", "friend", "spouse", "partner"],
+			"art": "box",
 			"text": "{target} got fired. They're taking it well, by which I mean they've started a podcast.",
 			"choices": [
 				{"label": "Lend them $1,000", "chance": 0.6,
@@ -66,6 +70,7 @@
 			"id": "npc_promotion_party",
 			"manual": true,
 			"target": ["mother", "father", "sibling", "child", "friend", "spouse", "partner", "rival"],
+			"art": "trophy",
 			"text": "{target} got promoted to {target_job} and is throwing a party about it. There is a cake with their face on it.",
 			"choices": [
 				{"label": "Celebrate with them", "text": "I ate a slice of {target}'s face. It was vanilla. They were thrilled I came.",
@@ -81,6 +86,7 @@
 			"id": "npc_retirement_party",
 			"manual": true,
 			"target": ["mother", "father", "grandmother", "grandfather", "sibling", "friend", "spouse", "teacher"],
+			"art": "retired",
 			"text": "{target} retired. Their coworkers gave them a card signed by people who clearly didn't know who they were.",
 			"choices": [
 				{"label": "Plan them a trip ($400)", "text": "I booked {target} a weekend away. They sent me 61 photos of a lake.",
@@ -96,6 +102,7 @@
 			"id": "npc_moving_away",
 			"manual": true,
 			"target": ["sibling", "child", "friend", "grandchild"],
+			"art": "plane",
 			"text": "{target} is moving far away. They say we'll talk all the time. Everybody always says that.",
 			"choices": [
 				{"label": "Help them pack", "text": "I wrapped every mug in newspaper and carried a couch down four floors. We laughed the whole time.",
@@ -111,6 +118,7 @@
 			"id": "npc_moved_back",
 			"manual": true,
 			"target": ["sibling", "child", "friend", "grandchild"],
+			"art": "home",
 			"text": "{target} moved back to town! They say the city was 'a lot'. They have a new accent and it isn't real.",
 			"choices": [
 				{"label": "Welcome dinner", "text": "We had dinner and picked up exactly where we left off. It felt like they never left.",
@@ -124,6 +132,7 @@
 			"id": "npc_divorce_comfort",
 			"manual": true,
 			"target": ["mother", "father", "sibling", "child", "friend", "grandchild"],
+			"art": "broken",
 			"text": "{target} is getting divorced. They called me at midnight to talk about who gets the blender.",
 			"choices": [
 				{"label": "Be there for them", "text": "I listened for three hours. I'm now firmly on the side of {target} and the blender.",
@@ -139,6 +148,7 @@
 			"id": "npc_illness_visit",
 			"manual": true,
 			"target": ["mother", "father", "grandmother", "grandfather", "sibling", "child", "friend", "spouse", "partner", "grandchild"],
+			"art": "flower",
 			"text": "{target} is seriously ill and in the hospital. Visiting hours end at 8. The vending machine has been broken since 1997.",
 			"choices": [
 				{"label": "Visit every week", "text": "I visited every week and brought crosswords. {target} cheated. I let them.",
@@ -170,6 +180,7 @@
 		{
 			"id": "npc_grandkid_asks_money",
 			"target": ["grandchild"],
+			"art": "valuables/money",
 			"target_age": [16, 30],
 			"when": "age >= 50",
 			"weight": 5,
@@ -186,6 +197,7 @@
 		{
 			"id": "npc_sibling_couch",
 			"target": ["sibling"],
+			"art": "skill",
 			"target_life": ["unemployed"],
 			"target_age": [20, 60],
 			"when": "age >= 20 and (owns_home() or rents())",
@@ -203,6 +215,7 @@
 		{
 			"id": "npc_friend_kid_party",
 			"target": ["friend"],
+			"art": "gift3",
 			"target_life": ["parent"],
 			"when": "age >= 25 and age <= 60",
 			"weight": 5,
@@ -237,6 +250,7 @@
 		{
 			"id": "npc_video_call_abroad",
 			"target": ["friend", "sibling", "child", "grandchild"],
+			"art": "phone",
 			"target_life": ["away"],
 			"when": "age >= 14",
 			"weight": 6,
@@ -254,6 +268,7 @@
 		{
 			"id": "npc_parent_retired_bored",
 			"target": ["mother", "father"],
+			"art": "roller",
 			"target_life": ["retired"],
 			"when": "age >= 18",
 			"weight": 6,
@@ -269,6 +284,7 @@
 		{
 			"id": "npc_spouse_work_stress",
 			"target": ["spouse", "partner"],
+			"art": "work",
 			"target_life": ["employed"],
 			"when": "age >= 20",
 			"weight": 6,
@@ -287,6 +303,7 @@
 		{
 			"id": "npc_spouse_unemployed",
 			"target": ["spouse", "partner"],
+			"art": "skill",
 			"target_life": ["unemployed"],
 			"target_age": [22, 60],
 			"when": "age >= 20",
@@ -356,6 +373,7 @@
 		{
 			"id": "npc_ill_checkin",
 			"target": ["mother", "father", "grandmother", "grandfather", "sibling", "friend", "spouse", "partner", "child"],
+			"art": "doc",
 			"target_life": ["ill"],
 			"when": "age >= 8",
 			"weight": 10,
@@ -374,6 +392,7 @@
 		{
 			"id": "npc_ex_new_partner",
 			"target": ["ex"],
+			"art": "phone",
 			"target_life": ["dating"],
 			"when": "age >= 16",
 			"weight": 4,
@@ -389,6 +408,7 @@
 		{
 			"id": "npc_classmate_reunion_news",
 			"target": ["classmate", "rival"],
+			"art": "phone",
 			"target_life": ["married", "parent"],
 			"when": "age >= 26 and age <= 50",
 			"weight": 4,

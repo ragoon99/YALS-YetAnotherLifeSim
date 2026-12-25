@@ -232,6 +232,14 @@ static func collect(verb: String, id: String) -> String:
 	return text
 
 
+## A tap at the mirror (see Wardrobe.wear); part "" = surprise me.
+static func wear(part: String, id := "") -> String:
+	var text := Wardrobe.surprise(session.state) if part.is_empty() \
+			else Wardrobe.wear(session.state, part, id)
+	_save()
+	return text
+
+
 ## See LifeSession.auction. Saved at once: a bid can't be taken back.
 static func auction(verb: String, id := "", amount := 0) -> Array[Dictionary]:
 	var steps := session.auction(verb, id, amount)

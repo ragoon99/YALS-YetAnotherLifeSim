@@ -114,6 +114,7 @@ func test_from_prison_i_see_my_things_but_go_nowhere() -> void:
 	_pick("mine")
 	assert_not_null(_one("Stand_toast"))
 	assert_null(_one("Pick_shops"))
+	assert_null(_one("Tab_wear"), "no mirror in there")
 
 
 func test_the_buttons_stay_put_while_i_choose() -> void:
@@ -202,8 +203,10 @@ func test_the_tabs_of_my_things() -> void:
 	_state.finances.items.assign(["yacht"])
 	_refresh()
 	_press("Row_mine")
+	assert_true((_one("MirrorPage") as Control).visible)
+	_press("Tab_shelves")
 	assert_true((_one("CollectionPage") as Control).visible)
-	_press("Tab_1")
+	_press("Tab_stuff")
 	assert_false((_one("CollectionPage") as Control).visible)
 	_press("Stuff_yacht")
 	assert_eq(_label("AssetName"), "Yacht")
@@ -213,6 +216,51 @@ func test_the_tabs_of_my_things() -> void:
 	_pick("shops")
 	_press("Pick_close")
 	assert_false((_life.get("_modal") as Control).visible)
+
+
+func test_the_mirror_is_as_tall_after_a_long_collection() -> void:
+	for def: Dictionary in _state.assets.valuables.pieces.slice(0, 40):
+		_collection().pieces[def["id"]] = _piece()
+	_pick("mine")
+	await wait_physics_frames(4)
+	var tall := (_one("Me") as Control).size.y
+	_pick("shelves")
+	await wait_physics_frames(4)
+	_press("Tab_wear")
+	await wait_physics_frames(4)
+	assert_eq((_one("Me") as Control).size.y, tall)
+	assert_gt(tall, float(Palette.px(MirrorPage.LEAST_HEIGHT)))
+
+
+func test_a_teenager_with_nothing_has_a_mirror() -> void:
+	_state.player.age = 13
+	_refresh()
+	_press("Row_mine")
+	assert_true((_one("MirrorPage") as Control).visible)
+	_state.player.age = 12
+	_refresh()
+	_press("Row_mine")
+	assert_null(_one("MirrorPage"))
+
+
+func test_at_the_mirror() -> void:
+	_own("tiara")
+	_pick("mine")
+	_press("Part_hat")
+	_press("Wear_tiara")
+	assert_eq(_state.player.outfit, {"hat": "tiara"})
+	assert_string_contains(_texts(_one("Wear_tiara")), "On me")
+	assert_string_contains(_label("MirrorNote"), "bingo")
+	_press("Wear_cone")
+	assert_string_contains(_label("MirrorNote"), "Not mine yet")
+	_press("Dye_teal")
+	assert_eq(SavePreview.read(TEST_SAVE)["person"].outfit, {"hat": "tiara", "dye": "teal"})
+	_press("Pick_surprise")
+	assert_true(_state.player.outfit.has("cut"))
+	_press("Pick_close")
+	assert_false((_life.get("_modal") as Control).visible)
+	_pick("shelves")
+	assert_true((_one("CollectionPage") as Control).visible)
 
 
 func test_my_money_goes_to_one_person_or_in_shares() -> void:

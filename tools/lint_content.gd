@@ -71,6 +71,7 @@ func _init() -> void:
 	_lint_interactions()
 	_lint_careers(_lint_majors())
 	_lint_assets()
+	_lint_outfits()
 	_lint_prestige()
 	_lint_traits()
 	_lint_names()
@@ -163,6 +164,11 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 		for kind: Variant in target:
 			if kind not in Effects.RELATION_KINDS:
 				_err(where, "unknown target kind '%s'" % kind)
+	if ev.has("art"):
+		if not has_target:
+			_err(where, "art without target: the object stands in front of them")
+		elif not ResourceLoader.exists(Icons.ART_DIR % ev["art"]):
+			_err(where, "no icon for art '%s'" % ev["art"])
 	if ev.has("target_age"):
 		if not has_target:
 			_err(where, "target_age without target")
@@ -519,6 +525,35 @@ func _check_id(where: String, def: Dictionary, seen: Dictionary) -> void:
 	elif seen.has(id):
 		_err(where, "duplicate id")
 	seen[id] = true
+
+
+# What I can wear: known parts, unique ids, a text for each case, and valuables that exist.
+func _lint_outfits() -> void:
+	var data := DataLoader.load_dict(Outfit.PATH)
+	var valuables := {}
+	for def: Variant in _array_or_empty(DataLoader.load_dict(Valuables.PATH).get("pieces")):
+		if def is Dictionary:
+			valuables[(def as Dictionary).get("id", "")] = true
+	var seen := {}
+	for list: String in ["cuts", "dyes", "pieces"]:
+		for entry: Variant in _array_or_empty(data.get(list)):
+			var def: Dictionary = entry if entry is Dictionary else {}
+			var id := str(def.get("id", ""))
+			var where := "outfits.json: %s %s" % [list, id]
+			if id.is_empty() or seen.has(id) or str(def.get("name", "")).is_empty():
+				_err(where, "needs a name and an id of its own")
+			seen[id] = true
+			if list != "dyes" and str(def.get("note", "")).is_empty():
+				_err(where, "needs a note")
+			if def.has("needs") and (not valuables.has(def["needs"]) or not def.has("missing")):
+				_err(where, "needs a valuable that exists and a text for when it's missing")
+			if list != "pieces":
+				continue
+			var parts: Array[String] = ["view", "drawing"]
+			if def.get("slot") == "top":
+				parts = ["wear", "coat"]
+			if def.get("slot") not in Outfit.SLOTS or not def.has_all(parts):
+				_err(where, "needs a slot and %s" % ", ".join(parts))
 
 
 func _lint_assets() -> void:

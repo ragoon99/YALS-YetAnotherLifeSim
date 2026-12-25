@@ -9,8 +9,6 @@ const PHOTO := Vector2(30, 34)
 const PHOTO_EDGE := 2.6
 const BUBBLE := Rect2(-1, -1, 30, 22)
 const PUPIL_AGE := 9
-## Hair that would stick out of a hat, and what it becomes under one.
-const UNDER_HAT := {"bun": "bob", "curls": "short", "afro": "short", "puffs": "braids"}
 
 static var _data: Dictionary = {}
 
@@ -136,12 +134,14 @@ func _seat(seat: Dictionary, info: Dictionary, people: Array) -> void:
 	var hat: Array = []
 	if seat.has("hat"):
 		hat = (_all()["hats"] as Dictionary)[seat["hat"]]
-		look["style"] = UNDER_HAT.get(look["style"], look["style"])
+		look["style"] = Outfit.under_hat(look["style"])
+		look["hat"] = ""  # the job's comes first
 	var usual: Array = StickerRoom.SIZES[look["face"]]
 	var size := float(row.get("size", usual[0])) * float(seat["size"])
 	var who := {"textures": StickerRoom.person(look, mood, size, hat), "face": look["face"],
 			"ink": StickerArt.ink_on(String(look["skin"])),
-			"mood": mood, "x": float(seat["x"]), "size": size, "cut": float(seat["cut"]), "me": me}
+			"mood": mood, "area": StickerRoom.area_of(look),
+			"hidden": StickerRoom.hides_eyes(look), "x": float(seat["x"]), "size": size, "cut": float(seat["cut"]), "me": me}
 	var said := String(row.get("bubble", ""))
 	if seat.has("say") and not said.is_empty():
 		var place: Array = seat["say"]

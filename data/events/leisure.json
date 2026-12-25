@@ -369,7 +369,7 @@
 			"when": "age >= 25 and not has_pet()",
 			"target": [
 				"child"
-			],
+			], "art": "paw",
 			"weight": 5,
 			"cooldown": 6,
 			"text": "{target} has been begging for a pet every day for a month, with tears.",

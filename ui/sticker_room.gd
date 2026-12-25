@@ -33,6 +33,7 @@ const GUEST_X := 224.0
 const MAX_SHIFT := 5.0
 ## Head and shoulders on the 100 grid, with room for the edge.
 const PERSON := Rect2(6, -4, 88, 116)
+const HAT_ROOM := 3.0  # above a hat, for its edge
 ## Per face: size in the room, and the height on the 100 grid that touches the desk.
 const SIZES := {"grown": [0.66, 106.0], "man": [0.66, 106.0], "child": [0.6, 87.0],
 		"baby": [0.52, 81.0]}
@@ -57,6 +58,7 @@ const ON_SILL: Array[String] = ["robot", "birdhouse", "car", "cat"]
 const NEAR := Rect2(90, 72, 172, 52)
 ## The years in which my hair turns grey.
 const GREYING := Vector2(35, Portrait.GREY_AGE)
+const DYE_GREYS := 0.5  # how much of that shows in dyed hair
 const WEDDING_AGE := 30
 const CLOUD := Rect2(290, 28, 44, 18)
 const TAIL_AREA := Rect2(300, 78, 16, 18)
@@ -258,21 +260,52 @@ static func look_of(person: LifeCharacter) -> Dictionary:
 		"skin": look["skin"],
 		"hair": look["hair"],
 		"coat": String(COATS.get(coat, coat)),
-		"glasses": look["glasses"],
+		"glasses": "round" if look["glasses"] else "",
 		"old": look["glasses"],
 		"wear": "",
 	}
 
 
-## The same for me: dressed for my stage (its "me" in sticker_rooms.json), and greying.
+## The same for me: dressed for my stage (its "me" in sticker_rooms.json), greying, and with what I
+## picked at the mirror. In prison I only keep my hair.
 static func my_look(person: LifeCharacter, stage_me: Dictionary) -> Dictionary:
 	var look := look_of(person)
 	look["coat"] = stage_me["coat"]
 	look["wear"] = stage_me.get("wear", "")
-	var grey := clampf(inverse_lerp(GREYING.x, GREYING.y, person.age), 0.0, 1.0)
-	look["hair"] = StickerArt.mix(String(look["hair"]), StickerArt.GREY_HAIR, grey)
-	look["glasses"] = person.age > GREYING.x
+	look["hair"] = my_hair(person, look["hair"])
+	var worn := Outfit.worn(person)
+	if not String(worn["cut"]).is_empty():
+		look["style"] = worn["cut"]
+	look["glasses"] = "round" if person.age > Outfit.GLASSES_AGE else ""
+	if Palette.skin == Skins.PRISON:
+		return look
+	for part: String in ["glasses", "hat", "jewels"]:
+		look[part] = worn[part]
+	look.merge(top_of(worn["top"], stage_me), true)
+	if not String(look["hat"]).is_empty():
+		if look["wear"] == "hoodie":
+			look["wear"] = "hood"
+		if Outfit.piece(look["hat"]).has("closed"):
+			look["style"] = Outfit.under_hat(look["style"])
 	return look
+
+
+## My "coat" and "wear" in that top. What my stage wears anyway has my stage's colour.
+static func top_of(top: String, stage_me: Dictionary) -> Dictionary:
+	var usual := {"coat": stage_me["coat"], "wear": stage_me.get("wear", "")}
+	var piece := Outfit.piece(top)
+	return usual if piece.is_empty() or top == usual["wear"] \
+			else {"coat": piece["coat"], "wear": piece["wear"]}
+
+
+## My hair at my age, natural or dyed.
+static func my_hair(person: LifeCharacter, natural: String) -> String:
+	var grey := clampf(inverse_lerp(GREYING.x, GREYING.y, person.age), 0.0, 1.0)
+	var dye := String(Outfit.worn(person)["dye"])
+	if not dye.is_empty():
+		natural = StickerArt.HAIRS[dye]
+		grey *= DYE_GREYS
+	return StickerArt.mix(natural, StickerArt.GREY_HAIR, grey)
 
 
 static func my_mood(info: Dictionary) -> String:
@@ -295,9 +328,10 @@ func _show_me(info: Dictionary, stage_me: Dictionary) -> void:
 	var mood := my_mood(info)
 	if mood == "tired":
 		look["wear"] = "blanket"
+		look["jewels"] = ""
 	var size := my_size(_player, stage_me)
 	_my_seat = {"textures": person(look, mood, size), "face": look["face"], "mood": mood,
-			"ink": StickerArt.ink_on(String(look["skin"])),
+			"area": area_of(look), "hidden": hides_eyes(look), "ink": StickerArt.ink_on(String(look["skin"])),
 			"x": MY_X, "size": size, "cut": stage_me.get("cut", DESK_TOP)}
 
 
@@ -313,17 +347,28 @@ static func person(look: Dictionary, mood: String, size: float, hat := []) -> Ar
 	var art := StickerArt.new(EDGE / size)
 	art.person(look, mood)
 	art.draw(hat)
-	return pair(art, PERSON, RASTER * size)
+	return pair(art, area_of(look), RASTER * size)
 
 
-## who: "textures", "face", "mood", "ink" (their eyes) and "x"; "size" and where they're "cut" off if not as at my
-## desk.
+## Whether nobody can see their eyes blink.
+static func hides_eyes(look: Dictionary) -> bool:
+	return Outfit.piece(look["glasses"]).has("dark")
+
+
+## How much of the 100 grid somebody takes: more under a tall hat.
+static func area_of(look: Dictionary) -> Rect2:
+	var top := float(Outfit.piece(look.get("hat", "")).get("top", 0.0)) - HAT_ROOM
+	return PERSON.expand(Vector2(PERSON.position.x, top))
+
+
+## who: "textures", "face", "mood", "ink" (their eyes) and "x"; "size", where they're "cut" off and
+## "area" (see area_of) and whether their eyes are "hidden" if not as usual at my desk.
 static func draw_person(canvas: CanvasItem, page: Transform2D, who: Dictionary, breath: float,
 		clock: float, glance := 0.0) -> void:
 	var spot := _spot_of(who, breath)
 	var textures: Array[Texture2D] = who["textures"]
-	draw_sticker(canvas, page * spot, textures, PERSON, SHADOW_FALL / spot.get_scale().x)
-	if who["mood"] != "tired":
+	draw_sticker(canvas, page * spot, textures, who.get("area", PERSON) as Rect2, SHADOW_FALL / spot.get_scale().x)
+	if who["mood"] != "tired" and not who.get("hidden", false):
 		_draw_eyes(canvas, page, who, spot, clock, glance, null)
 
 
@@ -427,14 +472,11 @@ func _share(thing: String, moves: Dictionary) -> float:
 	return clampf(float(moves[thing]) / (STICK_SECONDS if is_same(moves, _coming) else PEEL_SECONDS), 0.0, 1.0)
 
 
-# The bend of a sticker on its way on or off. It never leaves its place: it unrolls from its
-# first corner, its loose part opens out and at last lies flat. Coming off, it rolls up.
 func _peel(thing: String, size: Vector2, moves: Dictionary) -> StickerPeel:
 	var share := _share(thing, moves)
 	var stuck := 1.0 - smoothstep(0.0, 1.0, share)
 	if is_same(moves, _coming):
 		stuck = pow(minf(share / PRESS_FROM, 1.0), 1.4)
-	var angle := lerpf(StickerPeel.ROLLED, 2.65, smoothstep(0.1, 0.55, stuck)) - 1.7 * pow(stuck, 4.0)
 	var way := WAY
 	var span := THING_SPAN
 	if thing == "guest":
@@ -442,6 +484,13 @@ func _peel(thing: String, size: Vector2, moves: Dictionary) -> StickerPeel:
 		if is_same(moves, _going):
 			way = -WAY
 			span = Vector2.ONE - Vector2(span.y, span.x)
+	return bend(stuck, size, way, span)
+
+
+## The bend of a sticker on its way on or off. It never leaves its place: it unrolls from its
+## first corner, its loose part opens out and at last lies flat. Coming off, it rolls up.
+static func bend(stuck: float, size: Vector2, way := WAY, span := THING_SPAN) -> StickerPeel:
+	var angle := lerpf(StickerPeel.ROLLED, 2.65, smoothstep(0.1, 0.55, stuck)) - 1.7 * pow(stuck, 4.0)
 	return StickerPeel.new(way, lerpf(span.x, span.y, stuck), angle,
 			size.length() * 0.11 * smoothstep(0.0, 0.3, stuck))
 
@@ -539,4 +588,5 @@ func _draw_wedding(art: StickerArt, info: Dictionary) -> void:
 static func _young(person: LifeCharacter) -> LifeCharacter:
 	var young := LifeCharacter.from_dict(person.to_dict())
 	young.age = mini(person.age, WEDDING_AGE)
+	young.outfit = {}
 	return young

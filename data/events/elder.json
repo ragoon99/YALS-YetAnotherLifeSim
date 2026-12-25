@@ -125,6 +125,7 @@
 		{
 			"id": "elder_phone_text_size",
 			"target": ["child"],
+			"art": "phone",
 			"target_age": [20, 70],
 			"when": "age >= 65 and year >= 2010",
 			"cooldown": 4,

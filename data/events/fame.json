@@ -415,7 +415,7 @@
 			"when": "on_social_media() and followers() >= 2000 and age >= 21 and year >= 2010",
 			"target": [
 				"child"
-			],
+			], "art": "camera",
 			"target_age": [
 				2,
 				14
