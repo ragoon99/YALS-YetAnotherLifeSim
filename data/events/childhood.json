@@ -191,6 +191,7 @@
 		{
 			"id": "child_bedtime_story",
 			"target": ["mother", "father"],
+			"art": "book",
 			"when": "age >= 2 and age <= 6",
 			"text": "My {target_title} is reading me the same bedtime story for the fourth time tonight.",
 			"choices": [
@@ -203,6 +204,7 @@
 		{
 			"id": "child_grandparent_sleepover",
 			"target": ["grandmother", "grandfather"],
+			"art": "moon",
 			"when": "age >= 3 and age <= 9",
 			"weight": 8,
 			"text": "I'm spending the weekend at {target}'s house, where bedtime is more of a rumor.",
@@ -214,6 +216,7 @@
 		{
 			"id": "child_hand_me_downs",
 			"target": ["sibling"],
+			"art": "box",
 			"when": "age >= 4 and age <= 11",
 			"weight": 6,
 			"text": "Everything I own used to belong to {target}. My clothes have more history than I do.",
@@ -489,6 +492,7 @@
 		{
 			"id": "child_stargazing",
 			"target": ["mother", "father"],
+			"art": "star",
 			"when": "age >= 7 and age <= 12",
 			"weight": 6,
 			"text": "My {target_title} took me out late to look at the stars.",

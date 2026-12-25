@@ -287,7 +287,7 @@
 			"target": [
 				"mother",
 				"father"
-			],
+			], "art": "will",
 			"when": "in_school() and school_stage() != 'university' and school_stage() != 'grad_school' and grades() < 40",
 			"cooldown": 3,
 			"text": "My report card came home. My {target_title} is holding it the way you'd hold a dead fish.",

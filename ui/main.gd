@@ -1880,6 +1880,7 @@ func _card_event() -> Dictionary:
 				"hint": _card_hint(EventEngine.choice_hint(state, choice, target)),
 			})
 		event["choices"] = choices
+		event["art"] = data.get("art", "")
 		event.merge(_about(target))
 		return event
 	if notices <= 0:
@@ -1896,6 +1897,7 @@ func _card_event() -> Dictionary:
 		event["chips"] = chips
 	else:
 		event["chips"] = _changes_between(before, after)
+	event["art"] = notice.get("art", "")
 	event.merge(_about(state.find_relation(int(notice["target"]))))
 	return event
 

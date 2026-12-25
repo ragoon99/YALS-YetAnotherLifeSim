@@ -3,6 +3,16 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.7.0",
+			"date": "December 2026",
+			"title": "Faces on the page",
+			"changes": [
+				{"icon": "letter", "title": "Who it's about", "text": "Whoever an event is about now sits on its card, often with a clue in hand."},
+				{"icon": "heart", "title": "They react", "text": "A good answer earns a heart. A bad one earns a look."}
+			],
+			"fixed": []
+		},
+		{
 			"id": "0.6.0",
 			"date": "December 2026",
 			"title": "A new look",

@@ -84,6 +84,7 @@ var _visitor_in := 1.0  # 0 just coming in, 1 arrived
 var _reaction := 0  # closeness change after a choice; _reacted says whether one is shown
 var _reacted := false
 var _talking := false
+var _asker: LifeCharacter  # whoever wants an answer, here or on the event card
 var _sky: Array = SKIES[0]
 var _lamp_on := true
 var _time := 0.0
@@ -241,6 +242,7 @@ func show_visitor(person: LifeCharacter, closeness: int) -> void:
 	_visitor_closeness = closeness
 	_visitor_texture = texture_of(_visitor_svg(person), VISITOR)
 	_talking = true
+	_asker = person
 	_reacted = false
 	_seat_visitor(arrived)
 	if arrived:
@@ -256,6 +258,7 @@ func show_reaction(person: LifeCharacter, closeness: int, change: int) -> void:
 	_visitor_closeness = closeness
 	_visitor_texture = texture_of(_visitor_svg(person, change < 0), VISITOR)
 	_talking = false
+	_asker = null
 	_reacted = change != 0
 	_reaction = change
 	_seat_visitor(false)
@@ -264,8 +267,10 @@ func show_reaction(person: LifeCharacter, closeness: int, change: int) -> void:
 	queue_redraw()
 
 
-func clear_visitor() -> void:
+## asker: someone who still waits for an answer on the event card.
+func clear_visitor(asker: LifeCharacter = null) -> void:
 	_visitor = null
+	_asker = asker
 	_stickers.clear_guest()
 	queue_redraw()
 
@@ -647,8 +652,8 @@ func _thought() -> String:
 		return TextFormat.line("Everything aches today.")
 	if happy < LOW_STAT:
 		return TextFormat.line("Not my best year.")
-	if _visitor != null and _talking:
-		return TextFormat.line("What do I tell %s?") % _visitor.first_name
+	if _asker != null:
+		return TextFormat.line("What do I tell %s?") % _asker.first_name
 	if (_info["player"] as LifeCharacter).age < 3:
 		return TextFormat.line("Everything is new.")
 	if happy >= 65:

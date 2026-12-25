@@ -589,6 +589,7 @@
 		{
 			"id": "adult_kid_science_project",
 			"target": ["child"],
+			"art": "book",
 			"target_age": [8, 14],
 			"when": "age >= 25 and age <= 64",
 			"cooldown": 4,
@@ -623,6 +624,7 @@
 		{
 			"id": "adult_kid_driving_lessons",
 			"target": ["child"],
+			"art": "car",
 			"target_age": [16, 19],
 			"when": "age >= 32 and age <= 64",
 			"cooldown": 5,
@@ -638,6 +640,7 @@
 		{
 			"id": "adult_kid_talent_show",
 			"target": ["child"],
+			"art": "masks",
 			"target_age": [6, 13],
 			"when": "age >= 24 and age <= 64",
 			"cooldown": 4,

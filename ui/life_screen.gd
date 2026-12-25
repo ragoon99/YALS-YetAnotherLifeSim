@@ -403,8 +403,8 @@ func show_card(kind: String, info: Dictionary) -> void:
 	_nudge_arrow(not _now_waiting)
 	var event: Dictionary = info.get("event", {})
 	var person := event.get("person") as LifeCharacter
-	if person == null:
-		_room.clear_visitor()
+	if person == null or EventCard.has_sticker(event):
+		_room.clear_visitor(person if kind == "event" else null)
 	elif kind == "done":
 		_room.show_reaction(person, int(event["closeness"]), int(info["bond_change"]))
 	else:
@@ -1107,4 +1107,6 @@ func _close_recap() -> void:
 # Something new in the room lands once nothing covers it any more.
 func _hold_stickers() -> void:
 	var turning := is_instance_valid(_page_turn) and not _page_turn.is_queued_for_deletion()
-	_room.hold_stickers(_modal.visible or _recap != null or turning)
+	var covered := _modal.visible or _recap != null or turning
+	_room.hold_stickers(covered)
+	_card.hold_stickers(covered)

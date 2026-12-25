@@ -4,6 +4,7 @@
 			"id": "gift_reaction_generous",
 			"manual": true,
 			"target": ["mother", "father", "grandmother", "grandfather", "spouse", "partner", "affair", "sibling", "child", "friend"],
+			"art": "gift",
 			"text": "{target} gave me {target_gift} for my birthday. It's a lot. They're watching my face.",
 			"choices": [
 				{"label": "Gush shamelessly", "text": "I hugged {target} and said it was the best gift I'd ever had. It might be true.",
@@ -23,6 +24,7 @@
 			"id": "gift_reaction_snub",
 			"manual": true,
 			"target": ["mother", "father", "grandmother", "grandfather", "spouse", "partner", "affair", "sibling", "child", "friend"],
+			"art": "gift2",
 			"text": "For my birthday, {target} gave me {target_gift}. I think it was a message.",
 			"choices": [
 				{"label": "Confront them", "check": {"attr": "charisma", "dc": 45},

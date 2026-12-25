@@ -138,6 +138,7 @@
 			"id": "crime_record_partner",
 			"when": "has_record()",
 			"target": ["partner"],
+			"art": "will",
 			"once": true,
 			"weight": 8,
 			"text": "{target} found out about my criminal record. I hadn't exactly mentioned it.",

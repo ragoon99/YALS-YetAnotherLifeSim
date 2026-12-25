@@ -346,6 +346,7 @@ A genealogy website revealed something shocking: a great-grandparent of mine had
 A gift for %s,A gift for %s
 A gnome goes missing from the front garden. The fishing rod stays.,A gnome goes missing from the front garden. The fishing rod stays.
 A goat that screams like a person is the most-watched video of the year.,A goat that screams like a person is the most-watched video of the year.
+A good answer earns a heart. A bad one earns a look.,A good answer earns a heart. A bad one earns a look.
 A good year. Raises come easier.,A good year. Raises come easier.
 "A government letter says I owe less than the stamp it came with, and must respond in person within 10 days.","A government letter says I owe less than the stamp it came with, and must respond in person within 10 days."
 A great-aunt I met once at a wedding left me money in her will. The will also mentions her eleven cats.,A great-aunt I met once at a wedding left me money in her will. The will also mentions her eleven cats.
@@ -2008,6 +2009,7 @@ Explain it upfront,Explain it upfront
 Explain it's market research,Explain it's market research
 Explain the science,Explain the science
 Fa'asaleleaga,Fa'asaleleaga
+Faces on the page,Faces on the page
 Failed,Failed
 Failed again. The examiner gently suggested a bicycle.,Failed again. The examiner gently suggested a bicycle.
 Fair skin,Fair skin
@@ -7949,6 +7951,7 @@ They paid me %s in severance to leave quietly. It's working.,They paid me %s in 
 "They put it under a lamp, and then they put me under one.","They put it under a lamp, and then they put me under one."
 They put their phone face down. That's serious.,They put their phone face down. That's serious.
 "They ran in them. Once, and not far.","They ran in them. Once, and not far."
+They react,They react
 "They read it, which nobody was meant to do.","They read it, which nobody was meant to do."
 They recall every left wheel. That explains the circles.,They recall every left wheel. That explains the circles.
 They recall the brake pedal. It was drawn on.,They recall the brake pedal. It was drawn on.
@@ -8576,10 +8579,12 @@ Who gets all my things?,Who gets all my things?
 Who gets it?,Who gets it?
 Who gets my money?,Who gets my money?
 Who gets the set?,Who gets the set?
+Who it's about,Who it's about
 Who keeps them,Who keeps them
 Who runs it,Who runs it
 Who starts at %s?,Who starts at %s?
 Who's coming?,Who's coming?
+"Whoever an event is about now sits on its card, often with a clue in hand.","Whoever an event is about now sits on its card, often with a clue in hand."
 "Whoever was calling, they really wanted it.","Whoever was calling, they really wanted it."
 Wife,Wife
 Wild,Wild
@@ -8931,6 +8936,7 @@ this year,this year
 tired,tired
 to %s,to %s
 tortoise,tortoise
+translate(%.1f %.1f),translate(%.1f %.1f)
 translate(%.2f %.2f) scale(%.2f),translate(%.2f %.2f) scale(%.2f)
 translate(%.2f %.2f) scale(.36),translate(%.2f %.2f) scale(.36)
 translate(-4 -4),translate(-4 -4)
@@ -8945,6 +8951,7 @@ translate(144 6),translate(144 6)
 translate(150 40) scale(.66),translate(150 40) scale(.66)
 translate(24 0),translate(24 0)
 translate(282 66) scale(.62),translate(282 66) scale(.62)
+translate(50 %.1f) scale(%.2f) translate(-50 -%.1f),translate(50 %.1f) scale(%.2f) translate(-50 -%.1f)
 translate(50 100) scale(.94) translate(-50 -100),translate(50 100) scale(.94) translate(-50 -100)
 translate(50 106) scale(%.2f) translate(-50 -%.1f),translate(50 106) scale(%.2f) translate(-50 -%.1f)
 translate(50 106) scale(%.2f) translate(-50 -106),translate(50 106) scale(%.2f) translate(-50 -106)

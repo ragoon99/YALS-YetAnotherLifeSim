@@ -164,6 +164,11 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 		for kind: Variant in target:
 			if kind not in Effects.RELATION_KINDS:
 				_err(where, "unknown target kind '%s'" % kind)
+	if ev.has("art"):
+		if not has_target:
+			_err(where, "art without target: the object stands in front of them")
+		elif not ResourceLoader.exists(Icons.ART_DIR % ev["art"]):
+			_err(where, "no icon for art '%s'" % ev["art"])
 	if ev.has("target_age"):
 		if not has_target:
 			_err(where, "target_age without target")

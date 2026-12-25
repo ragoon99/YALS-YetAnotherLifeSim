@@ -31,12 +31,14 @@ var _body: VBoxContainer
 var _asked: VBoxContainer
 var _scene: VBoxContainer  # a wide picture above everything
 var _picture: VBoxContainer  # the mascot of a company
+var _sticker: EventSticker  # whoever it's about
 var _chart: VBoxContainer  # its prices, under the words
 var _extra: Control  # on a company's card, a tiny line or "Event 1 of 2" when there's room
 var _fit: EasedHeight
 var _swap: Tween
 var _refill := Callable()  # puts in the words a swap is still waiting to show
 var _shift := 0.0
+var _used := false  # something was on the card before
 
 
 func _init() -> void:
@@ -66,15 +68,27 @@ func _init() -> void:
 	row.add_child(_asked)
 	_top = UiKit.hbox(8)
 	_top.resized.connect(_fit_extra)
+	_asked.resized.connect(_fit_sticker)
 	_asked.add_child(_top)
 	_text = UiKit.label("", &"CardText", true)
 	_text.name = "EventText"
-	_asked.add_child(_text)
+	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var words := UiKit.hbox(6)
+	_asked.add_child(words)
+	words.add_child(_text)
+	_sticker = EventSticker.new()
+	words.add_child(_sticker)
 	_margin = MarginContainer.new()
 	_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_margin)
 	_body = UiKit.vbox(8)
 	_margin.add_child(_body)
+
+
+## Whether an event's card shows who it is about as a sticker, so they needn't be in my room too.
+static func has_sticker(event: Dictionary) -> bool:
+	return event.get("person") != null and not (event.has("company") or event.has("icon")
+			or event.has("scene") or event.has("boss"))
 
 
 ## True while an answer is needed before the next year.
@@ -103,7 +117,8 @@ func choices() -> Array[Button]:
 
 ## event: {"text", "kicker": shown without a person ("" for none), "person": LifeCharacter or
 ## null, "relation": "Close friend", "choices": [{"label", "hint"}], "position", "total"}. One about
-## a company also has what CompanyEvents says about a card's look.
+## a company also has what CompanyEvents says about a card's look, one about a person maybe "art":
+## the icon of an object beside them.
 func show_event(event: Dictionary) -> void:
 	_fill(event)
 	_pad(10, 8, 10)
@@ -119,7 +134,7 @@ func show_event(event: Dictionary) -> void:
 
 ## Something that happened without asking: the same event without choices, plus "chips".
 func show_notice(event: Dictionary) -> void:
-	_fill(event)
+	_fill(event, int(event.get("bond_change", 0)))
 	_pad(16, 12, 14)
 	_add_chips(event["chips"])
 	var button := _wide_button(event.get("button", TextFormat.line("OK")))
@@ -130,7 +145,7 @@ func show_notice(event: Dictionary) -> void:
 ## What my answer led to, under the event. info: {"event", "choice" ("" for a notice), "text",
 ## "tag" ("Success!", "Failed" or ""), "good", "chips", "next": more to come this year}.
 func show_done(info: Dictionary) -> void:
-	_fill(info["event"])
+	_fill(info["event"], int(info.get("bond_change", 0)))
 	_pad(16, 10, 14)
 	_done = not info["next"]
 	if String(info["choice"]).is_empty():
@@ -172,6 +187,11 @@ func show_past(past: Dictionary) -> void:
 	_add_chips(chips)
 	if _body.get_child_count() == 0:
 		_pad(0, 0, 0)
+
+
+## held: a new sticker waits, because something covers the card.
+func hold_stickers(held: bool) -> void:
+	_sticker.hold(held)
 
 
 ## A swipe began: a button under the finger lets go without counting as pressed (switching it
@@ -281,7 +301,9 @@ static func _attic(icon: String) -> Control:
 	return scene
 
 
-func _fill(event: Dictionary) -> void:
+# bond: the change in how close I am to whoever it's about.
+func _fill(event: Dictionary, bond := 0) -> void:
+	var moving := _used and is_inside_tree() and not Settings.reduce_motion
 	_clear()
 	_question.show()
 	var person := event.get("person") as LifeCharacter
@@ -339,7 +361,38 @@ func _fill(event: Dictionary) -> void:
 	_chart.visible = event.has("chart")
 	_top.visible = _top.get_child_count() > 0
 	_text.text = event["text"]
+	if has_sticker(event):
+		if bond > 0 and int(event.get("closeness", 0)) >= 100:
+			bond = maxi(bond, EventSticker.LIKED)  # it couldn't rise any further
+		# With the age: an event may come back years later.
+		_sticker.show_person(person, "%d %d %s" % [person.id, person.age, event["text"]],
+				event.get("art", ""), bond, moving)
+		_fit_sticker()
 	_told.append(String(event.get("logged", event["text"])))
+
+
+# The figure takes its share of the line and may stand up beside the name when that is short.
+func _fit_sticker() -> void:
+	if not _sticker.visible:
+		return
+	var line := _question.get_theme_stylebox("panel") as StyleBoxFlat
+	_sticker.reach_down = line.content_margin_bottom - line.border_width_bottom
+	var width := clampf(_asked.size.x * EventSticker.SHARE, Palette.px(int(EventSticker.WIDTH.x)),
+			Palette.px(int(EventSticker.WIDTH.y)))
+	_sticker.custom_minimum_size.x = width
+	var used := 0.0
+	for part: Control in _top.get_children():
+		var label := part as Label
+		if label == null or label.theme_type_variation == &"CardCount":
+			used = INF
+		else:
+			used += _words_width(label) + _top.get_theme_constant("separation")
+	_sticker.can_reach_up = used + width <= _asked.size.x
+
+
+static func _words_width(label: Label) -> float:
+	return label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			label.get_theme_font_size("font_size")).x
 
 
 # The extra goes when the words beside it would be cut off.
@@ -354,9 +407,7 @@ func _fit_extra() -> void:
 		if label == null:  # a milestone's stamp
 			needed += _top.get_theme_constant("separation") + part.get_combined_minimum_size().x
 			continue
-		needed += _top.get_theme_constant("separation") + label.get_theme_font("font") \
-				.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				label.get_theme_font_size("font_size")).x
+		needed += _top.get_theme_constant("separation") + _words_width(label)
 	_extra.visible = needed <= _top.size.x
 
 
@@ -420,6 +471,8 @@ func _clear() -> void:
 	_told = []
 	_question.theme_type_variation = &"QuestionBlock"
 	_text.text = ""
+	_sticker.hide()
+	_used = true
 	UiKit.clear(_top)
 	UiKit.clear(_scene)
 	UiKit.clear(_picture)
