@@ -1797,6 +1797,15 @@ func test_custom_life_starts_with_chosen_name_gender_and_year() -> void:
 	assert_eq(state.year, 1959)
 
 
+func test_my_look_fits_with_large_text() -> void:
+	var picker: LookPicker = add_child_autofree(LookPicker.new())
+	picker.show_look(FamilyLooks.suggest("jp", "female", 1), "female")
+	await wait_process_frames(2)
+	assert_lt(picker.get_combined_minimum_size().x, float(Palette.px(285)))
+	for mark: LookPicker.Mark in picker._skins + picker._hairs + picker._cuts:
+		assert_almost_eq(mark.custom_minimum_size.x, 48.0 * Palette.SCALE, 0.01)
+
+
 func test_changing_gender_keeps_my_skin_and_hair() -> void:
 	var picker := LookPicker.new()
 	add_child_autofree(picker)
