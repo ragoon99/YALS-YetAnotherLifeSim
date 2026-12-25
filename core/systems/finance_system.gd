@@ -433,6 +433,7 @@ static func declare_bankruptcy(state: GameState) -> void:
 		car.loan_years = 0
 	f.items.clear()
 	f.collection.clear()
+	Outfit.lose(state.player)
 	var total := f.investment_total()
 	if total > BANKRUPT_KEEP_INVESTMENTS:
 		for id in f.investment_ids():

@@ -1376,9 +1376,9 @@ func _on_market_pick(pick: String) -> bool:
 	return true
 
 
-## A sheet about my things: "mine" ("shelves" and "stuff" are its tabs), "shops", "flea", "home" (from
-## the flea market, with nothing), "copy" (done: who says it is one), or the collection's "offer" and "consign" (what to sell the dealer and at
-## the auction), "dealer", "auction", "regulars", "odd" or "checked" (id: a lot), "piece", "sell",
+## A sheet about my things: "mine" (the mirror first; "shelves" and "stuff" are its other tabs),
+## "shops", "flea", "home" (from the flea market, with nothing), "copy" (done: who says it is one), or
+## the collection's "offer" and "consign" (what to sell the dealer and at the auction), "dealer", "auction", "regulars", "odd" or "checked" (id: a lot), "piece", "sell",
 ## "where" or "least" (id: a piece).
 ## done: what just happened to the piece.
 func _open_collection(what: String, id := "", done := "") -> void:
@@ -1392,9 +1392,15 @@ func _open_collection(what: String, id := "", done := "") -> void:
 			var view := Things.section_view(state, assets)
 			if not view.is_empty():
 				var stuff := Things.stuff(state, assets)
+				var mirror: MirrorPage = null
+				if Wardrobe.can_open(state):
+					mirror = MirrorPage.new(Wardrobe.view(state), _wear)
+				var open := what
+				if what == "mine":
+					open = "wear" if mirror != null \
+							else "stuff" if c.pieces.is_empty() and not stuff.is_empty() else "shelves"
 				sheet = ThingsSheets.mine(view, Collecting.section_view(state, assets),
-						Collecting.shelves(state, assets), stuff, _cover_info(),
-						int(what == "stuff" or (c.pieces.is_empty() and not stuff.is_empty())), on_pick)
+						Collecting.shelves(state, assets), stuff, _cover_info(), mirror, open, on_pick)
 		"shops" when Things.can_go(state):
 			sheet = ThingsSheets.shops(Things.shops(state, assets), state.player.money, on_pick)
 		"flea" when FleaMarket.is_open(state):
@@ -1567,6 +1573,13 @@ func _on_collection_pick(pick: String) -> bool:
 	else:
 		_open_collection(parts[0], parts[1] if parts.size() > 1 else "")
 	return true
+
+
+# A tap at the mirror, see MirrorPage.
+func _wear(part: String, id: String) -> Array:
+	var said := GameManager.wear(part, id)
+	_refresh()
+	return [Wardrobe.view(GameManager.session.state), said]
 
 
 func _do_collect(verb: String, id: String) -> void:

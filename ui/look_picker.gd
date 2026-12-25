@@ -140,7 +140,7 @@ func _family_svg() -> String:
 static func _drawn(look: Dictionary, gender: String, coat: String) -> Dictionary:
 	return {"face": "grown" if gender == "female" else "man", "style": look["cut"],
 			"skin": StickerArt.SKINS[int(look["skin"])], "hair": StickerArt.HAIRS[look["hair"]],
-			"coat": coat, "glasses": false, "old": false, "wear": ""}
+			"coat": coat, "glasses": "", "old": false, "wear": ""}
 
 
 static func _texture(svg: String, area: Rect2, raster: float) -> Texture2D:

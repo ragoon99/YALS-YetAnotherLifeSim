@@ -1,6 +1,6 @@
 class_name ThingsSheets
 extends RefCounted
-## "What I own" (my shelves and the big things, on two tabs) and "Shops and sales", for
+## "What I own" (the mirror, my shelves and the big things, on tabs) and "Shops and sales", for
 ## EventModal.show_collection. Picks: see CollectionSheets, and "asset:<id>" for a big thing.
 
 const TALL := 0.86  # share of the screen
@@ -9,9 +9,11 @@ const ROW := 84
 
 
 ## view: Things.section_view(), section and shelves: from Collecting, stuff: Things.stuff(),
-## cover: see CollectionSheets.shelves(). tab: 0 = collection, 1 = stuff.
+## cover: see CollectionSheets.shelves(). mirror: a MirrorPage, null when I can't change. open: the
+## tab to start on, "wear", "shelves" or "stuff".
 static func mine(view: Dictionary, section: Dictionary, shelves: Array[Dictionary],
-		stuff: Array[Dictionary], cover: Dictionary, tab: int, on_pick: Callable) -> Dictionary:
+		stuff: Array[Dictionary], cover: Dictionary, mirror: MirrorPage, open: String,
+		on_pick: Callable) -> Dictionary:
 	var body := CollectionSheets.sheet_body()
 	var top := UiKit.hbox(10)
 	var title := CollectionSheets.sheet_title(TextFormat.line("My things"), view["own"])
@@ -21,20 +23,35 @@ static func mine(view: Dictionary, section: Dictionary, shelves: Array[Dictionar
 	worth.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(worth)
 	body.add_child(top)
-	var pages: Array[Control] = [
-		_collection(section, shelves, cover, on_pick),
-		_stuff(stuff, on_pick),
-	]
-	var place := UiKit.vbox(0)
-	place.name = "Pages"
-	body.add_child(_tabs(pages, tab, place))
-	for page in pages:
-		place.add_child(page)
-	body.add_child(place)
+	var pages := {}
 	var buttons: Array[Button] = []
+	if mirror != null:
+		pages["wear"] = mirror
+		buttons.append(CollectionSheets.pick_button(TextFormat.line("Surprise me"), "surprise",
+				func(_pick: String) -> void: mirror.surprise(), &"ChoiceButton"))
+		buttons.append(CollectionSheets.pick_button(TextFormat.line("Done"), "close", on_pick))
+	pages["shelves"] = _collection(section, shelves, cover, on_pick)
+	pages["stuff"] = _stuff(stuff, on_pick)
 	if bool(view["can_go"]):
 		buttons.append(CollectionSheets.pick_button(TextFormat.line("Shops and sales"), "shops",
 				on_pick))
+	var place := UiKit.vbox(0)
+	place.name = "Pages"
+	var show_page := func(page: String) -> void:
+		for id: String in pages:
+			(pages[id] as Control).visible = id == page
+		for i in buttons.size():
+			buttons[i].visible = (page == "wear") == (mirror != null and i < 2)
+		if page == "wear":
+			place.custom_minimum_size.y = 0.0  # as low as when it's opened first
+			mirror.fit_in.call_deferred(body, place, TALL)
+	body.add_child(_tabs(pages, open, place, show_page))
+	for page: Control in pages.values():
+		place.add_child(page)
+	show_page.call(open)
+	body.add_child(place)
+	if mirror != null:
+		body.minimum_size_changed.connect(mirror.fit_in.bind(body, place, TALL))
 	return {"body": body, "buttons": buttons, "share": TALL}
 
 
@@ -80,7 +97,8 @@ static func _shop(shop: Dictionary, on_pick: Callable) -> Button:
 
 
 # Switching keeps the taller page's height, so nothing under it moves.
-static func _tabs(pages: Array[Control], open: int, place: Control) -> PanelContainer:
+static func _tabs(pages: Dictionary, open: String, place: Control,
+		show_page: Callable) -> PanelContainer:
 	var track := PanelContainer.new()
 	track.name = "Tabs"
 	track.theme_type_variation = &"SegmentBar"
@@ -88,22 +106,21 @@ static func _tabs(pages: Array[Control], open: int, place: Control) -> PanelCont
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	track.add_child(row)
 	var group := ButtonGroup.new()
-	var names: Array[String] = [TextFormat.line("Collection"), TextFormat.line("Stuff")]
-	for i in names.size():
+	var names := {"wear": TextFormat.line("Wear"), "shelves": TextFormat.line("Collection"),
+			"stuff": TextFormat.line("Stuff")}
+	for id: String in pages:
 		var segment := Button.new()
-		segment.name = "Tab_%d" % i
+		segment.name = "Tab_" + id
 		segment.theme_type_variation = &"SegmentButton"
-		segment.text = names[i]
+		segment.text = names[id]
 		segment.toggle_mode = true
 		segment.button_group = group
-		segment.button_pressed = i == open
+		segment.button_pressed = id == open
 		segment.custom_minimum_size.y = Palette.px(48)
 		segment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pages[i].visible = i == open
 		segment.pressed.connect(func() -> void:
 			place.custom_minimum_size.y = maxf(place.custom_minimum_size.y, place.size.y)
-			for other in pages.size():
-				pages[other].visible = other == i)
+			show_page.call(id))
 		row.add_child(segment)
 	return track
 

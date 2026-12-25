@@ -178,6 +178,7 @@ static func fills_set(c: Collection, data: Valuables, id: String) -> bool:
 ## A piece is gone, and so is what my will said about it.
 static func lose(state: GameState, id: String) -> void:
 	state.finances.collection.pieces.erase(id)
+	Outfit.lose(state.player, id)
 	state.finances.gifts.erase(id)
 
 

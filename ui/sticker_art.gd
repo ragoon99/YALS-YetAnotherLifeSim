@@ -11,7 +11,7 @@ const DARK_LIPS := "#3A1518"
 ## Fair to deep, see Looks.
 const SKINS: Array[String] = ["#F0C9AE", "#DDA982", "#B27C5A", "#7D5140", "#5F3D30"]
 const HAIRS := {"brown": "#7A4E3A", "black": "#363A52", "ginger": "#CC7743", "blonde": "#D9B871",
-		"dark": "#4F352C"}
+		"dark": "#4F352C", "teal": "#4F9A97"}
 const GREY_HAIR := "#DCDAE2"
 const HEADPHONES := "#CB7059"
 ## Where the open eyes go on the 100 grid; the room draws them, so they can blink.
@@ -81,7 +81,6 @@ const _BROWS := {
 	"tired": [37.8, 36.9, 37.5],
 	"angry": [34.8, 36.2, 38.7],
 }
-const _GLASSES := "M37.700 41.500a5.800 5.800 0 1 0 11.600 0a5.800 5.800 0 1 0-11.600 0zM50.700 41.500a5.800 5.800 0 1 0 11.600 0a5.800 5.800 0 1 0-11.600 0zM49 40.500C49.700 40 50.300 40 51 40.500"
 
 var _edge_width := 0.0
 var _edge := ""
@@ -155,25 +154,37 @@ func draw(steps: Array) -> void:
 
 ## Head and shoulders on the 100 grid.
 ## look: {"face": "grown", "man", "child" or "baby", "style": see _HAIR, "hair", "coat",
-## "skin", "glasses": bool, "old": bool, "wear": "shirt", "hoodie" (with headphones), "roll", "blanket",
-## "blazer" or ""}. mood: "happy", "calm", "sad", "tired" or "angry".
+## "skin", "old": bool, "wear": "shirt", "hoodie" (with headphones), "hood" (without), "roll",
+## "blanket", "blazer", "sequins" or "", and pieces of an Outfit: "glasses", and if they have any
+## "hat" and "jewels"}. mood: "happy", "calm", "sad", "tired" or "angry".
 ## eyes: draws them too, for pictures that don't blink.
 func person(look: Dictionary, mood: String, eyes := false) -> void:
 	var skin := String(look["skin"])
 	_hair_behind(look)
 	_person_body(look)
+	var jewels := Outfit.piece(look.get("jewels", ""))
+	if not jewels.has("over_hair"):
+		draw(jewels.get("drawing", []) as Array)
 	_bare_face(look)
 	_person_mood(mood, skin, String(look["hair"]), bool(look["old"]))
 	if eyes and mood != "tired":
 		for at in EYES:
 			shape(oval(at.x, at.y, EYE_SIZE.x, EYE_SIZE.y), ink_on(skin), true)
 	_hair_in_front(look)
-	if look["glasses"]:
-		line(_GLASSES, INK, 1.2)
+	draw(Outfit.drawing(look["glasses"]))
+	if jewels.has("over_hair"):
+		draw(jewels["drawing"] as Array)
 	if look["wear"] == "hoodie":
 		line("M30.500 40C28 5 72 5 69.500 40", HEADPHONES, 4, false)
 		for x: float in [26.0, 65.5]:
 			part(box(x, 35, 8.5, 16, 3.5), HEADPHONES, x, x + 8.5)
+	draw(Outfit.drawing(look.get("hat", "")))
+
+
+## Only the clothes, to pick a top.
+func top(coat: String, wear: String) -> void:
+	_torso(coat, wear)
+	_details(coat, wear)
 
 
 ## Only the hair around an empty face, to pick a cut. look: "face", "style", "skin" and "hair".
@@ -246,11 +257,7 @@ func _person_body(look: Dictionary) -> void:
 	if small:
 		open("translate(50 68) scale(.72) translate(-50 -76)" if face == "child"
 				else "translate(50 65) scale(.6) translate(-50 -76)")
-	if wear == "hoodie":
-		shape("M30 85C32 71 39 66.500 50 66.500S68 71 70 85C62 81 57 79 50 86 43 79 38 81 30 85z",
-				mix(coat, "#000000", 0.16))
-	shape(_BODY, coat)
-	_shade(_BODY, _BODY_SHADE, SHADE, 0.2)
+	_torso(coat, wear)
 	if small:
 		if wear == "blanket":
 			_blanket()
@@ -265,6 +272,18 @@ func _person_body(look: Dictionary) -> void:
 		return
 	shape(_NECK, neck)
 	_art += '<path d="%s" fill="#7A3E33" opacity=".25"/>' % _NECK_SHADE
+	_details(coat, wear)
+
+
+func _torso(coat: String, wear: String) -> void:
+	if wear in ["hoodie", "hood"]:
+		shape("M30 85C32 71 39 66.500 50 66.500S68 71 70 85C62 81 57 79 50 86 43 79 38 81 30 85z",
+				mix(coat, "#000000", 0.16))
+	shape(_BODY, coat)
+	_shade(_BODY, _BODY_SHADE, SHADE, 0.2)
+
+
+func _details(coat: String, wear: String) -> void:
 	match wear:
 		"shirt":
 			for collar: String in ["M43 73L50 83 44 88 38.500 76z", "M57 73L50 83 56 88 61.500 76z"]:
@@ -279,12 +298,14 @@ func _person_body(look: Dictionary) -> void:
 			for lapel: String in ["M42.500 74.500L33 78.200 36 89 49 106 43 84z",
 					"M57.500 74.500L67 78.200 64 89 51 106 57 84z"]:
 				shape(lapel, mix(coat, "#000000", 0.14), true)
+		"sequins":
+			draw(Outfit.drawing(wear))
 		_:
 			line("M26 95V105M74 95V105", mix(coat, SHADE, 0.45), 1.1)
 	if wear == "roll":
 		shape("M42.500 65H57.500V77C54 80 46 80 42.500 77z", mix(coat, "#FFFFFF", 0.14))
 		line("M46 67.500V77M50 67.500V78M54 67.500V77", mix(coat, SHADE, 0.45), 0.9)
-	elif wear == "hoodie":
+	elif wear in ["hoodie", "hood"]:
 		line("M45 81V91M55 81V90", mix(coat, SHADE, 0.45), 1.5)
 
 
