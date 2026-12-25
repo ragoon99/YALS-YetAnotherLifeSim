@@ -250,6 +250,7 @@ keys,en
 360 degrees,360 degrees
 90 degrees,90 degrees
 <path,<path
+"<path d=""M100 90H112L104 102H92z"" fill=""#CB7059""/><path d=""M126 90H138L130 102H118z"" fill=""#CB7059""/><path d=""M152 90H164L156 102H144z"" fill=""#CB7059""/><path d=""M178 90H190L182 102H170z"" fill=""#CB7059""/><path d=""M204 90H216L208 102H196z"" fill=""#CB7059""/><path d=""M230 90H242L234 102H222z"" fill=""#CB7059""/><path d=""M256 90H268L260 102H248z"" fill=""#CB7059""/><path d=""M282 90H294L286 102H274z"" fill=""#CB7059""/>","<path d=""M100 90H112L104 102H92z"" fill=""#CB7059""/><path d=""M126 90H138L130 102H118z"" fill=""#CB7059""/><path d=""M152 90H164L156 102H144z"" fill=""#CB7059""/><path d=""M178 90H190L182 102H170z"" fill=""#CB7059""/><path d=""M204 90H216L208 102H196z"" fill=""#CB7059""/><path d=""M230 90H242L234 102H222z"" fill=""#CB7059""/><path d=""M256 90H268L260 102H248z"" fill=""#CB7059""/><path d=""M282 90H294L286 102H274z"" fill=""#CB7059""/>"
 A 16-hour shift at the hospital. A patient swallowed a TV remote and wants to know if it still works.,A 16-hour shift at the hospital. A patient swallowed a TV remote and wants to know if it still works.
 A Life Well Lived,A Life Well Lived
 A Pacific kingdom where Sunday is so restful even flights stay home.,A Pacific kingdom where Sunday is so restful even flights stay home.
@@ -443,7 +444,7 @@ A queue outside Bagsy is now long enough to have its own queue.,A queue outside 
 A quiet stretch. Nothing new in the log.,A quiet stretch. Nothing new in the log.
 A quiet year,A quiet year
 A radio ad promised to 'erase bad credit forever' using 'a legal loophole the banks hate'.,A radio ad promised to 'erase bad credit forever' using 'a legal loophole the banks hate'.
-A random name,A random name
+A random name. My parents will look like me,A random name. My parents will look like me
 "A random number, not your name","A random number, not your name"
 A real moose walks into a Moose Coffee. It asks for its share.,A real moose walks into a Moose Coffee. It asks for its share.
 A reality show wants me to live in a house with nine strangers and forty cameras.,A reality show wants me to live in a house with nine strangers and forty cameras.
@@ -569,6 +570,7 @@ Adoption costs %s. I can't afford it yet.,Adoption costs %s. I can't afford it y
 Adulthood,Adulthood
 Afghanistan,Afghanistan
 "Africa's oldest republic, with surf breaks and rainforest.","Africa's oldest republic, with surf breaks and rainforest."
+Afro,Afro
 "After a wonderful lunch, my favorite chair is calling. The sun is warm and the cat approves.","After a wonderful lunch, my favorite chair is calling. The sun is warm and the cat approves."
 "After months of chemo, the scans are clear. I'm bald, broke and alive.","After months of chemo, the scans are clear. I'm bald, broke and alive."
 After my promotion,After my promotion
@@ -1040,6 +1042,7 @@ Biscuit,Biscuit
 Bishkek,Bishkek
 Bissau,Bissau
 Bitola,Bitola
+Black hair,Black hair
 "Black mountains, blue sea and a strong belief that walking is optional.","Black mountains, blue sea and a strong belief that walking is optional."
 Black. It's always black. The house sends its regards.,Black. It's always black. The house sends its regards.
 Blame someone else,Blame someone else
@@ -1051,6 +1054,7 @@ Blame the vice president,Blame the vice president
 Blantyre,Blantyre
 Blend into a tour group,Blend into a tour group
 Block them,Block them
+Blonde hair,Blonde hair
 Blood cell police,Blood cell police
 Blorp,Blorp
 Blorp announces a phone for dogs. Every dog interviewed was thrilled.,Blorp announces a phone for dogs. Every dog interviewed was thrilled.
@@ -1066,6 +1070,7 @@ Blorp's new robot can fold a shirt. It takes four hours and cries.,Blorp's new r
 Blue,Blue
 "Blue-and-white villages, Roman amphitheatres and a desert town from the movies.","Blue-and-white villages, Roman amphitheatres and a desert town from the movies."
 Bo,Bo
+Bob,Bob
 Bobo-Dioulasso,Bobo-Dioulasso
 Bobonaro Municipality,Bobonaro Municipality
 Body,Body
@@ -1083,7 +1088,6 @@ Book or letter,Book or letter
 Bookworm,Bookworm
 Borgo Maggiore,Borgo Maggiore
 Borgou,Borgou
-Born %d in %s,Born %d in %s
 Born in,Born in
 Borrow money,Borrow money
 "Borscht is a matter of national pride, and sunflowers stretch to the horizon.","Borscht is a matter of national pride, and sunflowers stretch to the horizon."
@@ -1106,6 +1110,7 @@ Boyfriend,Boyfriend
 Brace for impact,Brace for impact
 Braga,Braga
 Braga District,Braga District
+Braids,Braids
 Brand deals: %s a year,Brand deals: %s a year
 Bratislava,Bratislava
 Bratislava Region,Bratislava Region
@@ -1132,6 +1137,8 @@ Brno,Brno
 Broker a peace treaty,Broker a peace treaty
 Bronze,Bronze
 Brother,Brother
+Brown hair,Brown hair
+Brown skin,Brown skin
 Bruce Tully,Bruce Tully
 Brunei,Brunei
 Brunei-Muara,Brunei-Muara
@@ -1583,11 +1590,13 @@ Cuba,Cuba
 Cuenca,Cuenca
 Curepipe,Curepipe
 Curious Kid,Curious Kid
+Curls,Curls
 Cusco,Cusco
 Cusco Region,Cusco Region
 "Custard tarts, tiled walls and hills that turn every walk into leg day.","Custard tarts, tiled walls and hills that turn every walk into leg day."
 Custom life,Custom life
 Customers like the new name. They say it with an accent.,Customers like the new name. They say it with an accent.
+Cut,Cut
 Cut it into 400 slices,Cut it into 400 slices
 Cut them off,Cut them off
 Cyprus,Cyprus
@@ -1615,6 +1624,8 @@ Danger,Danger
 Dar es Salaam,Dar es Salaam
 Dar es Salaam Region,Dar es Salaam Region
 Dark,Dark
+Dark brown hair,Dark brown hair
+Dark brown skin,Dark brown skin
 Darkhan,Darkhan
 Darkhan-Uul Province,Darkhan-Uul Province
 Date a man,Date a man
@@ -1639,6 +1650,7 @@ Decide who gets what. Heirlooms gain value with every generation.,Decide who get
 Decline,Decline
 Decline politely,Decline politely
 Declutter for real,Declutter for real
+Deep brown skin,Deep brown skin
 Default,Default
 Deflection: the oldest parenting technique.,Deflection: the oldest parenting technique.
 Delete all my accounts,Delete all my accounts
@@ -1982,6 +1994,7 @@ Explain the science,Explain the science
 Fa'asaleleaga,Fa'asaleleaga
 Failed,Failed
 Failed again. The examiner gently suggested a bicycle.,Failed again. The examiner gently suggested a bicycle.
+Fair skin,Fair skin
 Fake a bad connection,Fake a bad connection
 Fake a sneeze and leave,Fake a sneeze and leave
 Fake a sore throat,Fake a sore throat
@@ -2249,6 +2262,7 @@ Getting rusty: %d years since you practiced,Getting rusty: %d years since you pr
 Ghana,Ghana
 Ghent,Ghent
 Gilbert Islands,Gilbert Islands
+Ginger hair,Ginger hair
 Girlfriend,Girlfriend
 Gitega,Gitega
 Gitega Province,Gitega Province
@@ -2433,6 +2447,7 @@ Had five or more partners.,Had five or more partners.
 Had three or more partners and died unmarried.,Had three or more partners and died unmarried.
 Haifa,Haifa
 Haifa District,Haifa District
+Hair,Hair
 Haiti,Haiti
 Hajdú-Bihar,Hajdú-Bihar
 Half a Million,Half a Million
@@ -2690,6 +2705,7 @@ How many players does a soccer team have on the field?,How many players does a s
 How many sides does a hexagon have?,How many sides does a hexagon have?
 How many strings does a standard violin have?,How many strings does a standard violin have?
 How many weeks are in a year?,How many weeks are in a year?
+"How people look: shares of skin (fair to deep), hair (brown, black, ginger, blonde, dark brown) and curls (straight, wavy, coily) per mix, and each country's mixes.","How people look: shares of skin (fair to deep), hair (brown, black, ginger, blonde, dark brown) and curls (straight, wavy, coily) per mix, and each country's mixes."
 Huambo,Huambo
 Huambo Province,Huambo Province
 Hungary,Hungary
@@ -4600,6 +4616,7 @@ Lifestyles of the Rich,Lifestyles of the Rich
 Lift the couch,Lift the couch
 Light,Light
 Light Fingers,Light Fingers
+Light brown skin,Light brown skin
 Light travels fastest through…,Light travels fastest through…
 Light up and think about it,Light up and think about it
 Lightning struck twice. I am briefly internet-famous.,Lightning struck twice. I am briefly internet-famous.
@@ -4657,6 +4674,7 @@ Lombardy,Lombardy
 Lomé,Lomé
 London,London
 "Lonely, but shiny.","Lonely, but shiny."
+Long,Long
 "Long walks, bad movies, good company. Tonight counts.","Long walks, bad movies, good company. Tonight counts."
 Look as busy as possible,Look as busy as possible
 Look at the ceiling,Look at the ceiling
@@ -4692,8 +4710,16 @@ Lusaka Province,Lusaka Province
 Luxembourg,Luxembourg
 Luxembourg City,Luxembourg City
 Luxury hotels for dogs now cost more than hotels for people. The dogs are not tipping.,Luxury hotels for dogs now cost more than hotels for people. The dogs are not tipping.
-M0 0h50c0 50-14 80-34 110H0zM350 0h-50c0 50 14 80 34 110h16z,M0 0h50c0 50-14 80-34 110H0zM350 0h-50c0 50 14 80 34 110h16z
-M8 %.1fh20v%.1fh-8v-%.1fh-4v%.1fh-8z,M8 %.1fh20v%.1fh-8v-%.1fh-4v%.1fh-8z
+M%.1f -30H%.1fV140H%.1fz,M%.1f -30H%.1fV140H%.1fz
+M%.2f %.2fh%.2fa%.2f %.2f 0 0 1 %.2f %.2fv%.2fa%.2f %.2f 0 0 1 %.2f %.2fh%.2fa%.2f %.2f 0 0 1 %.2f %.2fv%.2fa%.2f %.2f 0 0 1 %.2f %.2fz,M%.2f %.2fh%.2fa%.2f %.2f 0 0 1 %.2f %.2fv%.2fa%.2f %.2f 0 0 1 %.2f %.2fh%.2fa%.2f %.2f 0 0 1 %.2f %.2fv%.2fa%.2f %.2f 0 0 1 %.2f %.2fz
+M121 75.5L126.5 68H134V75.5zM137 68H143L148.5 75.5H137z,M121 75.5L126.5 68H134V75.5zM137 68H143L148.5 75.5H137z
+M14.300 7.300L18 10.200 14.300 13zM33.700 7.300L30 10.200 33.700 13z,M14.300 7.300L18 10.200 14.300 13zM33.700 7.300L30 10.200 33.700 13z
+M186 26V20H214V26zM240 26V20H276V26z,M186 26V20H214V26zM240 26V20H276V26z
+M22 111V34H27V111zM76 111V34H81V111z,M22 111V34H27V111zM76 111V34H81V111z
+M223 92V80H232V76H243V92zM284 92V80H296V72H309V92zM320 92V78H333V92z,M223 92V80H232V76H243V92zM284 92V80H296V72H309V92zM320 92V78H333V92z
+M33 38C25 37 21 45 23.500 53 24.500 57.500 27.500 60 31 61 31 54 33 49 36 46zM67 38C75 37 79 45 76.500 53 75.500 57.500 72.500 60 69 61 69 54 67 49 64 46z,M33 38C25 37 21 45 23.500 53 24.500 57.500 27.500 60 31 61 31 54 33 49 36 46zM67 38C75 37 79 45 76.500 53 75.500 57.500 72.500 60 69 61 69 54 67 49 64 46z
+M37.700 41.500a5.800 5.800 0 1 0 11.600 0a5.800 5.800 0 1 0-11.600 0zM50.700 41.500a5.800 5.800 0 1 0 11.600 0a5.800 5.800 0 1 0-11.600 0zM49 40.500C49.700 40 50.300 40 51 40.500,M37.700 41.500a5.800 5.800 0 1 0 11.600 0a5.800 5.800 0 1 0-11.600 0zM50.700 41.500a5.800 5.800 0 1 0 11.600 0a5.800 5.800 0 1 0-11.600 0zM49 40.500C49.700 40 50.300 40 51 40.500
+M38.5 21.0Q40.8 25.3 36.3 27.1Q35.3 31.9 30.6 30.4Q26.8 33.3 24.2 29.2Q19.4 29.1 20.1 24.2Q16.5 21.0 20.1 17.8Q19.4 12.9 24.2 12.8Q26.8 8.7 30.6 11.6Q35.3 10.1 36.3 14.9Q40.8 16.7 38.5 21.0zM80.5 21.0Q82.8 25.3 78.3 27.1Q77.3 31.9 72.6 30.4Q68.8 33.3 66.2 29.2Q61.4 29.1 62.1 24.2Q58.5 21.0 62.1 17.8Q61.4 12.9 66.2 12.8Q68.8 8.7 72.6 11.6Q77.3 10.1 78.3 14.9Q82.8 16.7 80.5 21.0z,M38.5 21.0Q40.8 25.3 36.3 27.1Q35.3 31.9 30.6 30.4Q26.8 33.3 24.2 29.2Q19.4 29.1 20.1 24.2Q16.5 21.0 20.1 17.8Q19.4 12.9 24.2 12.8Q26.8 8.7 30.6 11.6Q35.3 10.1 36.3 14.9Q40.8 16.7 38.5 21.0zM80.5 21.0Q82.8 25.3 78.3 27.1Q77.3 31.9 72.6 30.4Q68.8 33.3 66.2 29.2Q61.4 29.1 62.1 24.2Q58.5 21.0 62.1 17.8Q61.4 12.9 66.2 12.8Q68.8 8.7 72.6 11.6Q77.3 10.1 78.3 14.9Q82.8 16.7 80.5 21.0z
 MBA,MBA
 MBA Program,MBA Program
 MIT,MIT
@@ -4808,6 +4834,7 @@ Mbabane,Mbabane
 Mbarara,Mbarara
 Mbuji-Mayi,Mbuji-Mayi
 Me,Me
+"Me when I grow up, with my parents behind me","Me when I grow up, with my parents behind me"
 Measures happiness instead of money. Archery contests come with dancing and insults.,Measures happiness instead of money. Archery contests come with dancing and insults.
 Medellín,Medellín
 Medical Marvel,Medical Marvel
@@ -5121,6 +5148,7 @@ My lawyer billed me %s.,My lawyer billed me %s.
 "My lawyer says I need a will. My children agree, slightly too eagerly.","My lawyer says I need a will. My children agree, slightly too eagerly."
 My lawyer says appeals rarely work. My lawyer is also free.,My lawyer says appeals rarely work. My lawyer is also free.
 My letter was so polite and furious they waived it and apologized.,My letter was so polite and furious they waived it and apologized.
+My look,My look
 My lot,My lot
 My manager caught me watching a 40-minute cheese-rolling documentary. During a meeting I was hosting.,My manager caught me watching a 40-minute cheese-rolling documentary. During a meeting I was hosting.
 "My manager gave me a box for my things. The box had a cheese logo, which felt personal.","My manager gave me a box for my things. The box had a cheese logo, which felt personal."
@@ -5176,6 +5204,7 @@ My parents say a pet is a big responsibility. So is begging.,My parents say a pe
 My parents sent me to summer camp to 'connect with nature'. Nature is mostly mosquitoes.,My parents sent me to summer camp to 'connect with nature'. Nature is mostly mosquitoes.
 "My parents signed me up for piano lessons, to live out a dream they gave up on.","My parents signed me up for piano lessons, to live out a dream they gave up on."
 "My parents sold everything at their office. I took the credit, like a real executive.","My parents sold everything at their office. I took the credit, like a real executive."
+"My parents will look like me, but never be a copy","My parents will look like me, but never be a copy"
 My parrot greeted my dinner guests with a word I definitely did not teach it.,My parrot greeted my dinner guests with a word I definitely did not teach it.
 My performance is %d%%,My performance is %d%%
 My phone says I spent nine hours a day on social media this week. The phone seems judgmental.,My phone says I spent nine hours a day on social media this week. The phone seems judgmental.
@@ -5258,7 +5287,6 @@ My {target_title} {target} borrowed my stuff without asking. Again.,My {target_t
 "My {target_title} {target} needs $1,000 for a 'business opportunity' involving juice cleanses.","My {target_title} {target} needs $1,000 for a 'business opportunity' involving juice cleanses."
 Myanmar,Myanmar
 Mzuzu,Mzuzu
-M{1} 110c-10-4-11-16-7-22 6 4 9 12 7 22zM{1} 110c8-4 11-14 8-24-6 5-10 13-8 24z,M{1} 110c-10-4-11-16-7-22 6 4 9 12 7 22zM{1} 110c8-4 11-14 8-24-6 5-10 13-8 24z
 N'Djamena,N'Djamena
 Nadi,Nadi
 Nailed it. Someone asked a question and I knew the answer. Career peak.,Nailed it. Someone asked a question and I knew the answer. Career peak.
@@ -6631,6 +6659,7 @@ Shop_,Shop_
 Shoplift,Shoplift
 Shops,Shops
 Shops and sales,Shops and sales
+Short,Short
 Short Memory,Short Memory
 Short temper,Short temper
 Should sell,Should sell
@@ -6687,6 +6716,7 @@ Six Figures,Six Figures
 "Ski in the morning, beach in the afternoon, an argument about whose grandmother cooks best at night.","Ski in the morning, beach in the afternoon, an argument about whose grandmother cooks best at night."
 Skill tree,Skill tree
 Skilled,Skilled
+Skin,Skin
 Skip ahead,Skip ahead
 Skip class,Skip class
 Skip it,Skip it
@@ -8165,6 +8195,7 @@ Venus,Venus
 Version %s,Version %s
 Very old friends,Very old friends
 Very patient ammonite,Very patient ammonite
+Very short,Very short
 Vestland,Vestland
 Vibration,Vibration
 "Vibration, which you can turn off in Settings, and the internet, only to send reports.","Vibration, which you can turn off in Settings, and the internet, only to send reports."
@@ -8286,6 +8317,7 @@ Water,Water
 Wau,Wau
 Wave and smile,Wave and smile
 Wave at the van,Wave at the van
+Waves,Waves
 Way in,Way in
 We actually discussed the book. Two members cried. It was a cookbook.,We actually discussed the book. Two members cried. It was a cookbook.
 We agreed on 10 a.m. He also lent me a ladder. Diplomacy works.,We agreed on 10 a.m. He also lent me a ladder. Diplomacy works.
@@ -8655,7 +8687,6 @@ a mixtape,a mixtape
 a new video game,a new video game
 a painkiller addiction,a painkiller addiction
 a phone charger that works sometimes,a phone charger that works sometimes
-a place the stork picks,a place the stork picks
 a pocket radio with a leather case,a pocket radio with a leather case
 a pottery class voucher,a pottery class voucher
 a professional knife set,a professional knife set
@@ -8697,9 +8728,10 @@ books,books
 boy,boy
 burglary,burglary
 burnout,burnout
-bust|%s|%s|%s|%s,bust|%s|%s|%s|%s
+bust|%s,bust|%s
 busy,busy
 buy_home@,buy_home@
+"c', 'id=","c', 'id="
 calm,calm
 cancer,cancer
 car theft,car theft
@@ -8794,14 +8826,13 @@ ran away,ran away
 recovered,recovered
 relaxed,relaxed
 rescue raccoon,rescue raccoon
-rotate(-14 120 80),rotate(-14 120 80)
-rotate(-4 52 38),rotate(-4 52 38)
-rotate(3 44 44),rotate(3 44 44)
+rotate(-3 40 40),rotate(-3 40 40)
+rotate(-4 64 34),rotate(-4 64 34)
+rotate(-5 69 35),rotate(-5 69 35)
 ruled out,ruled out
 runOnUiThread,runOnUiThread
 running,running
 running shoes,running shoes
-scale(%f) translate(%f %f),scale(%f) translate(%f %f)
 selling a copy as real,selling a copy as real
 sells for %s,sells for %s
 seriously ill,seriously ill
@@ -8833,13 +8864,32 @@ tired,tired
 to %s,to %s
 tortoise,tortoise
 translate(%.2f %.2f) scale(%.2f),translate(%.2f %.2f) scale(%.2f)
-translate(%d %d),translate(%d %d)
-translate(122 0) scale(0.62),translate(122 0) scale(0.62)
+translate(%.2f %.2f) scale(.36),translate(%.2f %.2f) scale(.36)
+translate(-4 -4),translate(-4 -4)
+translate(-8 3) scale(.7),translate(-8 3) scale(.7)
+translate(0 -2) rotate(3 69 34),translate(0 -2) rotate(3 69 34)
+translate(0 2.2),translate(0 2.2)
+translate(13 17.500) scale(.4),translate(13 17.500) scale(.4)
+translate(144 6),translate(144 6)
+translate(150 40) scale(.66),translate(150 40) scale(.66)
+translate(24 0),translate(24 0)
+translate(282 66) scale(.62),translate(282 66) scale(.62)
+translate(50 100) scale(.94) translate(-50 -100),translate(50 100) scale(.94) translate(-50 -100)
+translate(50 106) scale(%.2f) translate(-50 -%.1f),translate(50 106) scale(%.2f) translate(-50 -%.1f)
+translate(50 3) scale(.7),translate(50 3) scale(.7)
+translate(50 65) scale(.6) translate(-50 -76),translate(50 65) scale(.6) translate(-50 -76)
+translate(50 68) scale(.72) translate(-50 -76),translate(50 68) scale(.72) translate(-50 -76)
+translate(54 25.500) scale(.3),translate(54 25.500) scale(.3)
+translate(6 45),translate(6 45)
+translate(66 25.500) scale(.3),translate(66 25.500) scale(.3)
 unknown causes,unknown causes
 unlikely,unlikely
 until %d,until %d
 up %s,up %s
-url(#c),url(#c)
+url(#c,url(#c
+url(#c%d),url(#c%d)
+url(#c%d_,url(#c%d_
+url(#p%d),url(#p%d)
 url(#r),url(#r)
 visa odds %d%%,visa odds %d%%
 waiting rooms,waiting rooms

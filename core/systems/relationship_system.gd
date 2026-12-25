@@ -102,6 +102,7 @@ func _maybe_new_sibling(state: GameState) -> void:
 	var genes := Attributes.inherit(state.rng, mother.potentials, fathers[0].person.potentials)
 	var baby := people.make(state, people.random_gender(state.rng), 0, state.player.last_name,
 			genes)
+	FamilyLooks.inherit(baby, Looks.of(mother), Looks.of(fathers[0].person))
 	state.add_relation(Relationship.create(baby, "sibling", state.rng.randi_range(55, 75),
 			state.player.age))
 	var word := TextFormat.line("girl" if baby.gender == "female" else "boy")

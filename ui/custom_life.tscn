@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/minus.svg" id="5_minus"]
 [ext_resource type="Texture2D" path="res://assets/icons/plus.svg" id="6_plus"]
 [ext_resource type="Texture2D" path="res://assets/icons/chevron.svg" id="7_chevron"]
+[ext_resource type="Script" path="res://ui/look_picker.gd" id="8_look"]
 
 [node name="CustomLife" type="PanelContainer"]
 anchors_preset = 15
@@ -125,10 +126,23 @@ flat = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="NameLabel" type="Label" parent="VBox/Scroll/Margin/Body/NameSection"]
+[node name="NameRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/NameSection"]
 layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="VBox/Scroll/Margin/Body/NameSection/NameRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"SectionLabel"
 text = "Name"
+
+[node name="RollButton" type="Button" parent="VBox/Scroll/Margin/Body/NameSection/NameRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 31
+text = "Roll a name"
+icon = ExtResource("3_dice")
 
 [node name="Fields" type="HBoxContainer" parent="VBox/Scroll/Margin/Body/NameSection"]
 layout_mode = 2
@@ -153,16 +167,6 @@ size_flags_horizontal = 3
 placeholder_text = "Last name"
 max_length = 24
 virtual_keyboard_type = 0
-
-[node name="RollButton" type="Button" parent="VBox/Scroll/Margin/Body/NameSection"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 84)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"IconButton"
-theme_override_constants/icon_max_width = 31
-text = "Roll a name"
-icon = ExtResource("3_dice")
 
 [node name="GenderSection" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
 layout_mode = 2
@@ -265,6 +269,11 @@ theme_type_variation = &"Small"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Small"
+
+[node name="LookPicker" type="VBoxContainer" parent="VBox/Scroll/Margin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("8_look")
 
 [node name="BottomBar" type="PanelContainer" parent="VBox"]
 layout_mode = 2

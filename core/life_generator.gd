@@ -40,10 +40,10 @@ func load_countries(path: String) -> void:
 	countries.load_file(path)
 
 
-## options may override "first_name", "last_name" and "gender" (custom life); a blank name or
-## an unknown gender is picked at random. "country" and "city" are used only with the
-## "choose_country" / "choose_city" bonuses (Origins skills); otherwise, or when unknown, they
-## are picked at random. "stork_place" [country, city] is a random pick made earlier (see
+## options may override "first_name", "last_name", "gender" and "look" (custom life; see Looks);
+## a blank name or an unknown gender or look is picked at random. "country" and "city" are used
+## only with the "choose_country" / "choose_city" bonuses (Origins skills); otherwise, or when
+## unknown, they are picked at random. "stork_place" [country, city] is a random pick made earlier (see
 ## pick_birthplace) so a custom life's rolled name fits where it is born; used when the
 ## player can't choose the country.
 func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameState:
@@ -69,6 +69,9 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	p.last_name = clean_name(String(options.get("last_name", "")))
 	if p.last_name.is_empty():
 		p.last_name = people.random_last_name(rng, region)
+	p.look = Looks.from_dict(options.get("look", {}))
+	if p.look.is_empty():
+		p.look = FamilyLooks.suggest(state.country, p.gender, hash([seed_value, "look"]))
 
 	state.bonuses = bonuses.duplicate(true)
 	state.pure_life = bool(options.get("pure_life", false))
@@ -222,6 +225,9 @@ func _add_parents(state: GameState) -> Array[LifeCharacter]:
 	var father_age := clampi(mother_age + roundi(rng.gauss(2.0, 4.0)), 18, 55)
 	var mother := people.make(state, "female", mother_age, state.player.last_name)
 	var father := people.make(state, "male", father_age, state.player.last_name)
+	var looks := FamilyLooks.parents(state.player.look)
+	mother.look = looks[0]
+	father.look = looks[1]
 	state.add_relation(Relationship.create(mother, "mother", rng.randi_range(65, 85), 0))
 	state.add_relation(Relationship.create(father, "father", rng.randi_range(60, 85), 0))
 	return [mother, father]
@@ -252,6 +258,7 @@ func _add_grandparents(state: GameState, parents: Array[LifeCharacter], seed_val
 				state.dynasty.add_root(gone, kind, _parent_kind(parent))
 				continue
 			var gp := people.make(state, gender, age, family_name)
+			gp.look = FamilyLooks.parents(parent.look)[0 if gender == "female" else 1]
 			state.dynasty.add_root(gp, kind, _parent_kind(parent))
 			state.add_relation(Relationship.create(gp, kind, rng.randi_range(45, 75), 0))
 
@@ -268,6 +275,7 @@ func _add_older_siblings(state: GameState, parents: Array[LifeCharacter]) -> voi
 			break
 		var genes := Attributes.inherit(rng, mother.potentials, parents[1].potentials)
 		var sib := people.make(state, people.random_gender(rng), age, state.player.last_name, genes)
+		FamilyLooks.inherit(sib, mother.look, parents[1].look)
 		state.add_relation(Relationship.create(sib, "sibling", rng.randi_range(45, 70), 0))
 
 
@@ -317,6 +325,7 @@ func _add_heir_family(s: GameState) -> void:
 		var genes := Attributes.inherit(rng, p.potentials, mate.potentials)
 		var kid_age := rng.randi_range(0, maxi(oldest, 0))
 		var kid := people.make(s, people.random_gender(rng), kid_age, p.last_name, genes)
+		FamilyLooks.inherit(kid, Looks.of(p), mate.look)
 		s.add_relation(Relationship.create(kid, "child", rng.randi_range(65, 85), p.age - kid_age))
 
 

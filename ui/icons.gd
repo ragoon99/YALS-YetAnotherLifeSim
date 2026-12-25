@@ -22,7 +22,7 @@ const ACTIVITIES := {
 	"crime": ["mask", "crime"],
 	"prison": ["lock", "crime"],
 	"pets": ["paw", "fun"],
-	"hobbies": ["act", "fun"],
+	"hobbies": ["palette", "fun"],
 	"social": ["phone", "fame"],
 }
 ## Money action id -> illustrated icon.
@@ -64,7 +64,7 @@ const WORK := {
 	"skip_class": "moon",
 	"clubs": "clubs",
 	"cheat": "pen",
-	"run_president": "flag",
+	"run_president": "sign",
 	"drop_out": "door",
 	"university": "school",
 	"grad_school": "scroll",
@@ -160,8 +160,8 @@ const OFFER: Array[String] = ["work", "coin", "mugs"]
 ## Person actions shown in the danger colour.
 const PERSON_DANGER: Array[String] = ["argue", "insult", "break_up", "divorce",
 		"take_credit", "argue_boss", "argue_coworker"]
-## Asset mark from Money.summary() -> illustrated icon.
-const ASSETS := {"H": "home", "P": "townhouse", "C": "car", "I": "chart", "O": "gem"}
+## Asset mark from Money.summary() -> illustrated icon. What I own is a sticker, with a white edge.
+const ASSETS := {"H": "own_home", "P": "own_townhouse", "C": "own_car", "I": "chart", "O": "gem"}
 ## Thing to buy (home, car, investment, item or neighbourhood id) -> illustrated icon.
 const BUY := {
 	"studio_apartment": "home_studio",

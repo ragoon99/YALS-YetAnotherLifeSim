@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/family_tree.gd" id="1_script"]
-[ext_resource type="Script" path="res://ui/room_scene.gd" id="3_room"]
+[ext_resource type="Script" path="res://ui/page_room.gd" id="3_room"]
 [ext_resource type="Texture2D" path="res://assets/icons/back.svg" id="2_back"]
 
 [node name="FamilyTree" type="PanelContainer"]

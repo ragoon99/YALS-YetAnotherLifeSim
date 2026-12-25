@@ -307,6 +307,7 @@ static func _note(state: GameState, r: Relationship, change: String,
 static func _add_grandchild(state: GameState, parent: Relationship,
 		people: People) -> Relationship:
 	var baby := people.make(state, people.random_gender(state.rng), 0, parent.person.last_name)
+	FamilyLooks.inherit(baby, Looks.of(parent.person), {})
 	var r := Relationship.create(baby, "grandchild",
 			state.rng.randi_range(40, 60) + roundi(parent.closeness / 5.0), state.player.age)
 	r.life_seeded = true

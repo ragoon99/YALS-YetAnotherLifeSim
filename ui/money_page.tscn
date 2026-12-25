@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/money_page.gd" id="1_script"]
-[ext_resource type="Script" path="res://ui/room_scene.gd" id="2_room"]
+[ext_resource type="Script" path="res://ui/page_room.gd" id="2_room"]
 
 [node name="MoneyPage" type="ScrollContainer"]
 anchors_preset = 15

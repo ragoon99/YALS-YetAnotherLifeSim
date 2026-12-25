@@ -290,3 +290,8 @@ static func use(dark_mode: bool, skin_name := Skins.DEFAULT) -> void:
 ## Design px to viewport px.
 static func px(design: float) -> int:
 	return roundi(design * SCALE)
+
+
+## The red of the teacher's pen.
+static func pen_red() -> Color:
+	return negative if dark else Color("#B02A2A")

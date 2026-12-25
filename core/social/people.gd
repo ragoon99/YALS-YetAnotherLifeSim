@@ -54,6 +54,7 @@ func make(state: GameState, gender: String, age: int, last_name: String = "",
 	c.first_name = random_first_name(rng, gender, region)
 	c.last_name = last_name if not last_name.is_empty() else random_last_name(rng, region)
 	c.country = state.country
+	c.look = Looks.met(c, c.country)
 	c.potentials = potentials.duplicate() if not potentials.is_empty() \
 			else Attributes.random_potentials(rng)
 	grow_to_age(c, age, rng)

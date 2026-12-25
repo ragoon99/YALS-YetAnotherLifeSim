@@ -99,7 +99,7 @@ static func likes_name(r: Relationship) -> String:
 
 ## Starts a new life. seed_value < 0 picks a random seed. options may hold "country" and
 ## "city" (used only with the matching Origins skills) and, for a custom life, "first_name",
-## "last_name", "gender" and "birth_year" (kept between LifeGenerator.MIN_BIRTH_YEAR and now).
+## "last_name", "gender", "look" and "birth_year" (kept between LifeGenerator.MIN_BIRTH_YEAR and now).
 static func new_life(seed_value: int = -1, options: Dictionary = {}) -> void:
 	if seed_value < 0:
 		seed_value = randi()

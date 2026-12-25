@@ -17,6 +17,7 @@ var potentials: Dictionary = {}  # genetic ceiling per attribute; drives growth 
 var attr_progress: Dictionary = {}
 var traits: Array[String] = []
 var flags: Dictionary = {}
+var look: Dictionary = {}  # see Looks
 
 
 func _init() -> void:
@@ -71,6 +72,7 @@ func to_dict() -> Dictionary:
 		"stats": stats.duplicate(), "attributes": attributes.duplicate(),
 		"potentials": potentials.duplicate(), "attr_progress": attr_progress.duplicate(),
 		"traits": traits.duplicate(), "flags": flags.duplicate(true),
+		"look": look.duplicate(),
 	}
 
 
@@ -94,4 +96,5 @@ static func from_dict(d: Dictionary) -> LifeCharacter:
 		c.traits.append(String(t))
 	var saved_flags: Dictionary = d.get("flags", {})
 	c.flags = saved_flags.duplicate(true)
+	c.look = Looks.from_dict(d.get("look", {}))  # empty in saves from before people had looks
 	return c

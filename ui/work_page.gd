@@ -131,14 +131,22 @@ func play_study() -> void:
 			.set_delay(GAIN_DELAY)
 
 
-## The picture on top: my workplace with the people there, or my own room without any.
+## The picture on top: my workplace or class with the people there, or my own room without any.
 ## info: see LifeLook.room.
 func show_place(state: GameState, info: Dictionary) -> void:
-	var at_work := Crew.works_here(state) and state.job.crew
-	_room.visible = not at_work
-	_place.visible = at_work
-	if at_work:
-		_place.show_place(state.office_data.place(state.job.career_id), info, Crew.rows(state))
+	var place := ""
+	var people: Array[Dictionary] = []
+	if Crew.works_here(state) and state.job.crew:
+		place = state.office_data.place(state.job.career_id)
+		people = Crew.rows(state)
+	elif LifeLook.for_state(state) != Skins.PRISON:
+		people = School.rows(state)
+		if not people.is_empty():
+			place = WorkplaceScene.SCHOOL
+	_room.visible = place.is_empty()
+	_place.visible = not place.is_empty()
+	if _place.visible:
+		_place.show_place(place, info, people)
 
 
 func _show_news(news: Dictionary) -> void:
@@ -202,7 +210,8 @@ func _person_row(member: Dictionary) -> Button:
 	var content := UiKit.card_button(button, &"RowButton", PERSON_HEIGHT, 0, 6)
 	content.add_theme_constant_override("separation", Palette.px(10))
 	UiKit.fit_height(button, content, PERSON_HEIGHT, 6)
-	content.add_child(Portrait.rect(member["person"] as LifeCharacter, PORTRAIT))
+	content.add_child(Portrait.rect(member["person"] as LifeCharacter, PORTRAIT, false,
+			Portrait.mood_of(String(member["tone"]))))
 	content.add_child(_name_and_mood(member["name"], member["role"], member["text"],
 			member["tone"]))
 	var closeness := int(member["closeness"])

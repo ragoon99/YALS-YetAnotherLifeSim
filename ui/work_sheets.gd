@@ -36,7 +36,7 @@ static func person(state: GameState, r: Relationship, actions: Array[Dictionary]
 	var role := TextFormat.line("My boss · %d") if r.kind == Crew.BOSS \
 			else TextFormat.line("Coworker · %d")
 	return {
-		"header": header(Portrait.rect(r.person, FACE, false, _mouth(state, r)),
+		"header": header(Portrait.rect(r.person, FACE, false, _mood(state, r)),
 				r.person.full_name(), role % r.person.age),
 		"body": body,
 		"buttons": buttons,
@@ -81,7 +81,7 @@ static func raise_talk(state: GameState, boss: Relationship, shares: Array[float
 				{"text": TextFormat.line("Keeps my chance for later"), "mood": "plain"}, "clock"),
 	]
 	return {
-		"header": header(Portrait.rect(boss.person, FACE, false, _mouth(state, boss)),
+		"header": header(Portrait.rect(boss.person, FACE, false, _mood(state, boss)),
 				TextFormat.line("Ask %s for a raise") % boss.person.first_name,
 				TextFormat.line("Next chance after this: age %d")
 				% (state.player.age + Advancement.RAISE_YEARS)),
@@ -192,7 +192,7 @@ static func outcome(face: LifeCharacter, me: bool, result: Dictionary, chips: Ar
 		button: String) -> Dictionary:
 	var column := UiKit.vbox(10)
 	column.add_child(Portrait.rect(face, BIG_FACE, me,
-			Portrait.SMILE if result["success"] else Portrait.SAD))
+			"happy" if result["success"] else "sad"))
 	for part: Array in [[result["title"], &"ChosenTitle"], [result["text"], &"CardText"]]:
 		var label := UiKit.label(String(part[0]), part[1], true)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -280,6 +280,5 @@ static func _choice(text: String, hint: Dictionary, icon: String) -> Button:
 	return UiKit.choice(text, hint, Icons.art_slot(icon, 24, 28), &"ChoiceButton", CHOICE_HEIGHT)
 
 
-static func _mouth(state: GameState, r: Relationship) -> String:
-	var tone := String(Crew.mood_line(state, r)["tone"])
-	return Portrait.SAD if tone == "bad" else Portrait.FLAT if tone == "risky" else Portrait.SMILE
+static func _mood(state: GameState, r: Relationship) -> String:
+	return Portrait.mood_of(String(Crew.mood_line(state, r)["tone"]))

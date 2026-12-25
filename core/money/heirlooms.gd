@@ -70,7 +70,7 @@ static func story(state: GameState, data: Valuables, id: String) -> Array[Dictio
 		var from := int(owner["from"])
 		out.append({
 			"who": title(owner["name"], owner["gender"], owners.size() - i),
-			"person": _looks(owner["name"], owner["gender"], owners.size() - i),
+			"person": _looks(state, owner["name"], owner["gender"], owners.size() - i),
 			"years": TextFormat.line("until %d") % int(owner["to"]) if from == NEVER
 					else "%d–%d" % [from, int(owner["to"])],
 			"line": data.owner_line(owner["how"], hash(id + String(owner["name"]))),
@@ -130,11 +130,12 @@ static func left_view(state: GameState, assets: Assets) -> Dictionary:
 
 
 # Nobody kept a picture, but the family knows roughly how old they looked.
-static func _looks(name: String, gender: String, back: int) -> LifeCharacter:
+static func _looks(state: GameState, name: String, gender: String, back: int) -> LifeCharacter:
 	var person := LifeCharacter.new()
 	person.first_name = name
 	person.gender = gender
 	person.age = 50 if back == 1 else 75
+	person.look = FamilyLooks.ancestor(state, name, gender, back)
 	return person
 
 

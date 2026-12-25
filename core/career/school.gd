@@ -157,6 +157,20 @@ static func teacher_name(teacher: Relationship) -> String:
 	return name % teacher.person.last_name
 
 
+## Who is in the picture of my class, the teacher first (null without one), as [{"person"}]; []
+## when I don't go to school or know nobody there.
+static func rows(state: GameState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var teacher := teacher_of(state)
+	var classmates := state.living(["classmate", "rival"])
+	if not state.education.in_school() or (teacher == null and classmates.is_empty()):
+		return out
+	out.append({"person": teacher.person if teacher != null else null})
+	for classmate in classmates:
+		out.append({"person": classmate.person})
+	return out
+
+
 ## Grade target bonus from the teacher's closeness (0 without a teacher).
 static func teacher_bonus(state: GameState) -> int:
 	var teacher := teacher_of(state)

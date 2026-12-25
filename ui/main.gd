@@ -314,11 +314,11 @@ func _show_custom_life(country_id: String, city_id: String) -> void:
 		place = countries.short_name(country_id)
 		if not city_id.is_empty():
 			place = "%s, %s" % [countries.city_name(country_id, city_id), place]
-	form.setup({"country": country_id, "name": place}, can_choose,
-			LifeGenerator.MIN_BIRTH_YEAR, GameManager.current_year())
-	# Without a chosen place the stork picks now (still unseen), so rolled names fit it.
+	# Without a chosen place the stork picks now (still unseen), so rolled names and looks fit it.
 	var stork: Array = GameManager.stork_place() if country_id.is_empty() else []
 	var name_country: String = String(stork[0]) if not stork.is_empty() else country_id
+	form.setup({"country": country_id, "name": place, "looks": name_country}, can_choose,
+			LifeGenerator.MIN_BIRTH_YEAR, GameManager.current_year())
 	form.name_roll_requested.connect(func(gender: String) -> void:
 		var rolled := GameManager.random_name(name_country, gender)
 		form.fill_name(String(rolled["first"]), String(rolled["last"])))
