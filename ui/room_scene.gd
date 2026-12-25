@@ -1,6 +1,6 @@
 class_name RoomScene
 extends Control
-## The picture at the top of every page: my room at my stage of life, with me in it, the things
+## The picture at the top of a page: my room at my stage of life, with me in it, the things
 ## I own, the season outside and whoever this year's event is about. Decoration over the game
 ## state: tapping the lamp, me or the cat changes nothing.
 
@@ -27,14 +27,15 @@ const NEWS_DOT := 8
 const NEWS_GAP := 7
 ## Seconds a note takes to fade in.
 const POP_SECONDS := 0.4
-const MAX_CACHE := 60
+## Drawings kept in memory, in bytes: all tabs of one life fit twice.
+const MAX_CACHE := 96 * 1024 * 1024
 ## How big I am per stage: size at the first and last age, and where my feet stay.
 const GROWTH := {
 	"baby": [0, 4, 0.52, 0.68, Vector2(136, 112)],
 	"child": [5, 12, 0.74, 0.9, Vector2(137, 101)],
 	"teen": [13, 19, 0.9, 1.0, Vector2(133, 97)],
 }
-## My size when standing by the window on the other pages.
+## My size when standing by the window on the other pages, in prison.
 const STAND_SIZES := {"baby": 0.55, "child": 0.75, "teen": 0.88}
 ## Window per season: sky, city, sun, sun height, sun size, clouds, lit windows, falling dots.
 const SKIES := [
@@ -63,25 +64,14 @@ const DESK := '<rect x="96" y="96" width="112" height="7" rx="2" fill="#8F6E4B"/
 const LAPTOP := '<path d="M158 96l7-18h32l-5 18z" fill="#3D4452"/><path d="M162 93l5-13h26l-4 13z" fill="#9FD3C6"/>'
 const CAT := '<path d="M282 93c0-9 4-14 9-14s9 5 9 14z" fill="#2A2522"/><circle cx="291" cy="76" r="5.5" fill="#2A2522"/><path d="M287 72l1-5 3 3z M295 72l-1-5-3 3z" fill="#2A2522"/>'
 const CAT_TAIL := '<path d="M290 88c-10 2-14 8-9 10" fill="none" stroke="#2A2522" stroke-width="3" stroke-linecap="round"/>'
-## What stands in the room on the other pages (behind me, then in front of the desk).
-const PAGE_PROPS := {
-	"work": ["", DESK + LAPTOP + '<rect x="98" y="84" width="12" height="12" rx="2" fill="#F7F5F0"/><path d="M110 87h3a2.5 2.5 0 0 1 0 5h-3" fill="none" stroke="#F7F5F0" stroke-width="1.5"/><rect x="36" y="30" width="22" height="17" rx="1" fill="#FFFDF6" stroke="#8F6E4B" stroke-width="2"/><path d="M40 36h14 M40 40h9" stroke="#B9AA8E" stroke-width="1.2"/><circle cx="53" cy="43" r="2.2" fill="#C9861A"/>'],
-	"school": ['<rect x="20" y="12" width="48" height="64" fill="#2C2F45" transform="rotate(3 44 44)"/><path d="M44 26l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#F2A3C4"/>', DESK + '<path d="M140 96l14-6 14 6v-3l-14-6-14 6z" fill="#E86A3A"/><rect x="178" y="84" width="9" height="12" fill="#3F68C8"/><rect x="188" y="80" width="8" height="16" fill="#F4C542"/><path d="M60 112c0-12 4-18 12-18s12 6 12 18z" fill="#C9506A"/><rect x="66" y="100" width="12" height="6" rx="2" fill="#A43E56"/>'],
-	"people": ['<rect x="30" y="100" width="170" height="8" rx="2" fill="#8F6E4B"/><path d="M170 100v-10h-5v-6h12v-4h8v4h12v6h-5v10z" fill="#A86F4B"/><path d="M172 82c-4-10 2-20 8-23 2 7-2 15-8 23z" fill="#4E9A5F"/>', ""],
-	"assets": ['<rect x="40" y="22" width="40" height="30" rx="1" fill="#FFFDF6" stroke="#8F6E4B" stroke-width="2.5"/><path d="M48 46V36l12-8 12 8v10z" fill="#C9506A"/><rect x="57" y="39" width="6" height="7" fill="#FFFDF6"/><g stroke="#8F6E4B" stroke-width="2" fill="none"><path d="M100 30h26"/><circle cx="106" cy="38" r="3"/><circle cx="120" cy="38" r="3"/></g>' + DESK + '<path d="M120 96v-5l5-6h16l5 6v5z" fill="#C9506A"/><circle cx="126" cy="96" r="2.4" fill="#111"/><circle cx="140" cy="96" r="2.4" fill="#111"/><path d="M168 96c0-8 4-12 10-12s10 4 10 12z" fill="#E7A9B8"/><rect x="175" y="82" width="6" height="2" fill="#8F6E4B"/>', ""],
-	"activities": ['<rect x="34" y="104" width="40" height="5" rx="2" fill="#5E6168"/><rect x="30" y="98" width="8" height="16" rx="2" fill="#3D4452"/><rect x="70" y="98" width="8" height="16" rx="2" fill="#3D4452"/><g transform="rotate(-14 120 80)"><ellipse cx="120" cy="96" rx="12" ry="14" fill="#D88A22"/><circle cx="120" cy="92" r="4" fill="#5A3A1A"/><rect x="117" y="44" width="6" height="40" fill="#8F6E4B"/></g><path d="M176 110v-12h-6v-8h12v-6h10v6h12v8h-6v12z" fill="#A86F4B"/><path d="M178 84c-4-12 2-24 10-28 2 8-2 18-10 28z M190 84c2-14 10-22 18-22-1 10-8 18-18 22z" fill="#4E9A5F"/><path d="M300 118h22l2-6-10-2-4-4h-8z" fill="#C9506A"/>', ""],
-}
-const PHOTO := '<g transform="translate(%d %d)"><rect width="30" height="36" rx="2" fill="#FFFDF6" stroke="#8F6E4B" stroke-width="2.5"/><path d="M5 34c0-8 4-12 10-12s10 4 10 12z" fill="%s"/><circle cx="15" cy="15" r="6" fill="#E2AE8A"/><path d="M9 15c0-6 3-8 6-8s6 2 6 7c-3-2-8-2-12 1z" fill="%s"/></g>'
-const PHOTO_SPOTS: Array[Vector2i] = [Vector2i(36, 22), Vector2i(78, 14), Vector2i(120, 26),
-		Vector2i(160, 18)]
 
-static var _cache: Dictionary = {}  # svg text -> Texture2D
+static var _cache: Dictionary = {}  # svg text -> Texture2D, the last used one at the end
+static var _cache_size := 0  # in bytes
 
 var _info: Dictionary = {}
 var _page := "life"
 var _back: Texture2D  # wall, sky and sun
 var _front: Texture2D  # window frame, floor and everything behind me
-var _near: Texture2D  # what stands in front of me
 var _city: Texture2D
 var _me: Texture2D
 var _cat: Texture2D
@@ -143,16 +133,25 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _back == null and not _sticker_style:
+	if _info.is_empty():
 		return
 	var k := size.x / WIDTH
 	var page := Transform2D(0.0, Vector2(k, k), 0.0, Vector2.ZERO)
-	var full := Rect2(0, 0, WIDTH, HEIGHT)
 	draw_set_transform_matrix(page)
+	_draw_picture(page)
+	_draw_frame()
+
+
+func _draw_picture(page: Transform2D) -> void:
 	if _sticker_style:
 		_draw_stickers(page)
-		_draw_frame()
-		return
+	else:
+		_draw_cell(page)
+
+
+# Behind bars everything keeps the plain old look.
+func _draw_cell(page: Transform2D) -> void:
+	var full := Rect2(0, 0, WIDTH, HEIGHT)
 	draw_texture_rect(_back, full, false)
 	if _sky[5]:
 		_draw_clouds()
@@ -165,15 +164,12 @@ func _draw() -> void:
 	if _visitor != null:
 		_draw_visitor(page)
 		draw_set_transform_matrix(page)
-	if _near != null:
-		draw_texture_rect(_near, full, false)
 	if _cat != null:
 		draw_texture_rect(_cat, full, false)
 		var swing := deg_to_rad(7.0 - 7.0 * cos(_time * TAU / 2.6))
 		var root := Vector2(290, 88)
 		draw_set_transform_matrix(page * Transform2D(swing, root) * Transform2D(0.0, -root))
 		draw_texture_rect(_tail, TAIL, false)
-	_draw_frame()
 
 
 func _draw_stickers(page: Transform2D) -> void:
@@ -206,22 +202,24 @@ func _draw_frame() -> void:
 static func cover(person: LifeCharacter) -> Dictionary:
 	var nobody: Array[LifeCharacter] = []
 	return {"player": person, "skin": Palette.skin, "happiness": 80, "health": 80, "season": 0,
-			"cat": true, "car": false, "degree": false, "wedding": false, "people": nobody}
+			"cat": true, "car": false, "degree": false, "wedding": false, "home": false, "keys": false,
+			"people": nobody}
 
 
-## page: "life", "work", "school", "people", "assets" or "activities".
+## page: which page it's on; outside prison this is the Life room on each (but see PageRoom).
 ## info: {"player": LifeCharacter, "skin", "happiness", "health", "season": 0-3, "cat": bool,
 ## "car": bool, "degree": bool, "wedding": bool, "people": [LifeCharacter for the wall],
-## "spouse": LifeCharacter for the wedding photo, "memory": one who died, both if any}.
+## "spouse": LifeCharacter for the wedding photo, "memory": one who died, both if any,
+## "home": bool, "keys": bool (to a home or a car)}.
 func show_room(page: String, info: Dictionary) -> void:
 	_page = page
 	_info = info
 	_sky = sky_of(info["season"])
-	var has_cat: bool = info["cat"] and page != "assets" and page != "activities"
+	var has_cat: bool = info["cat"]
 	_cat_button.visible = has_cat
-	_sticker_style = page == "life" and not _is_prison()
+	_sticker_style = not _is_prison()
 	if _sticker_style:
-		_stickers.show_life(info, Palette.dark)
+		_stickers.show_life(info, Palette.dark, page == "life")
 		_seat_visitor(false)
 		_layout()
 		queue_redraw()
@@ -229,8 +227,6 @@ func show_room(page: String, info: Dictionary) -> void:
 	_back = texture_of(_back_svg(), Rect2(0, 0, WIDTH, HEIGHT))
 	_city = texture_of(city_svg(_sky), Rect2(0, 0, WIDTH, HEIGHT))
 	_front = texture_of(_front_svg(), Rect2(0, 0, WIDTH, HEIGHT))
-	var near := _near_svg()
-	_near = null if near.is_empty() else texture_of(near, Rect2(0, 0, WIDTH, HEIGHT))
 	_me = texture_of(_me_svg(), ME)
 	_cat = texture_of(CAT, Rect2(0, 0, WIDTH, HEIGHT)) if has_cat else null
 	_tail = texture_of(CAT_TAIL, TAIL) if has_cat else null
@@ -402,10 +398,8 @@ func _draw_me(page: Transform2D) -> void:
 		scale_by = lerpf(grow[2], grow[3], clampf(share, 0.0, 1.0))
 		var feet: Vector2 = grow[4]
 		move = Vector2(feet.x - 136.0 * scale_by, feet.y - 96.0 * scale_by)
-	elif _is_prison():
+	else:
 		move.y = 16.0  # no desk to sit at: down to the floor
-	elif stage == "elder":
-		move.y = 8.0
 	var breath := 1.009 - 0.009 * cos(_time * TAU / 3.8)
 	var body := page * Transform2D(0.0, Vector2(scale_by, scale_by * breath), 0.0,
 			move + Vector2(0, 96.0 * scale_by * (1.0 - breath)))
@@ -496,26 +490,12 @@ func _front_svg() -> String:
 	var frame := _hex(Palette.frame)
 	var svg := ('<rect x="218" y="8" width="120" height="90" rx="5" fill="none" stroke="%s" stroke-width="5"/>' % frame
 			+ '<path d="M278 10v86" stroke="%s" stroke-width="3.5"/>' % frame)
-	if _is_prison():
-		svg += '<path d="M234 10v86 M252 10v86 M270 10v86 M288 10v86 M306 10v86 M324 10v86" stroke="#4A4D55" stroke-width="4"/>'
+	svg += '<path d="M234 10v86 M252 10v86 M270 10v86 M288 10v86 M306 10v86 M324 10v86" stroke="#4A4D55" stroke-width="4"/>'
 	svg += '<rect x="214" y="93" width="128" height="7" rx="2" fill="%s"/>' % frame
 	svg += '<path d="M0 110h350v8a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="%s"/>' % _hex(Palette.floor)
 	svg += ('<path d="M166 0v14" stroke="#6B5A48" stroke-width="1.5"/><path d="M156 24l4-10h12l4 10z" fill="%s"/>' % _hex(Palette.primary)
 			+ '<circle cx="166" cy="26" r="3" fill="#FFF3D6"/>')
-	if _is_prison():
-		return svg + PRISON_PROPS
-	svg += String((PAGE_PROPS[_page] as Array)[0])
-	if _page == "people":
-		var people: Array = _info["people"]
-		for i in mini(people.size(), PHOTO_SPOTS.size()):
-			var look := Portrait.look(people[i] as LifeCharacter)
-			svg += PHOTO % [PHOTO_SPOTS[i].x, PHOTO_SPOTS[i].y, look["coat"], look["hair"]]
-	return svg
-
-
-# The desk hides my lower half, so it comes after me.
-func _near_svg() -> String:
-	return "" if _is_prison() else String((PAGE_PROPS[_page] as Array)[1])
+	return svg + PRISON_PROPS
 
 
 func _me_svg() -> String:
@@ -540,8 +520,6 @@ func _me_svg() -> String:
 	var happy := int(_info["happiness"])
 	var mouth: String = MOUTHS[2 if happy >= 65 else (1 if happy >= 35 else 0)]
 	svg += '<path d="%s" fill="none" stroke="#7A4A33" stroke-width="1.4" stroke-linecap="round"/>' % mouth
-	if int(_info["health"]) < LOW_STAT and not _is_prison():
-		svg += '<path d="M108 98c2-16 10-24 28-24s26 8 28 24z" fill="#8FA3B8"/><path d="M114 86h44 M111 93h50" stroke="#7D90A6" stroke-width="1.5"/>'
 	if stage == "teen":
 		svg += '<path d="M124 46a12 12 0 0 1 24 0" fill="none" stroke="#2C2F45" stroke-width="3"/>'
 	return svg
@@ -580,9 +558,8 @@ static func _hex(color: Color) -> String:
 ## A drawing cropped to region, rasterised once and kept. smooth: also looks good smaller.
 static func texture_of(svg: String, region: Rect2, raster := RASTER, smooth := false) -> Texture2D:
 	var key := "%s%s%s" % [raster, region, svg]
-	if not _cache.has(key):
-		if _cache.size() >= MAX_CACHE:
-			_cache.clear()
+	var texture: Texture2D = _cache.get(key)
+	if texture == null:
 		var image := Image.new()
 		image.load_svg_from_string(
 				'<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="%s %s %s %s">%s</svg>' % [
@@ -590,8 +567,20 @@ static func texture_of(svg: String, region: Rect2, raster := RASTER, smooth := f
 					region.size.x, region.size.y, svg], raster)
 		if smooth:
 			image.generate_mipmaps()
-		_cache[key] = ImageTexture.create_from_image(image)
-	return _cache[key]
+		texture = ImageTexture.create_from_image(image)
+		_cache_size += _bytes_of(texture)
+	_cache.erase(key)
+	_cache[key] = texture
+	while _cache_size > MAX_CACHE and _cache.size() > 1:
+		var oldest: String = _cache.keys()[0]
+		_cache_size -= _bytes_of(_cache[oldest] as Texture2D)
+		_cache.erase(oldest)
+	return texture
+
+
+# Four bytes a pixel, and a third more for the smaller versions of it.
+static func _bytes_of(texture: Texture2D) -> int:
+	return texture.get_width() * texture.get_height() * 16 / 3
 
 
 func _layout() -> void:
@@ -600,12 +589,19 @@ func _layout() -> void:
 		return
 	custom_minimum_size.y = roundf(HEIGHT * k)
 	_place(_lamp_button, Rect2(144, 0, 44, 44), k)
-	var me := Rect2(108, 45, 56, 66) if _at_desk() else Rect2(215, 45, 56, 68)
-	if _sticker_style:
-		me = _stickers.my_area()
-	_place(_me_button, me, k)
-	_place(_cat_button, Rect2(268, 60, 46, 46), k)
+	_place(_me_button, _my_area(), k)
+	_place(_cat_button, _cat_area(), k)
 	_place_news_tag()
+
+
+func _my_area() -> Rect2:
+	if _sticker_style:
+		return _stickers.my_area()
+	return Rect2(108, 45, 56, 66) if _at_desk() else Rect2(215, 45, 56, 68)
+
+
+func _cat_area() -> Rect2:
+	return Rect2(268, 60, 46, 46)
 
 
 static func _place(button: Button, area: Rect2, k: float) -> void:

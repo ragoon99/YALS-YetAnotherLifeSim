@@ -51,7 +51,7 @@ func test_draws_everyone_at_every_age() -> void:
 					assert_eq(image.load_svg_from_string(
 							'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="112">%s</svg>' % art.svg()), OK)
 					assert_gt(image.get_pixel(50, 50).a, 0.9, "a face for %s, %d" % [gender, age])
-					assert_gt(image.get_pixel(50, 84).a, 0.9, "shoulders for %s, %d" % [gender, age])
+					assert_gt(image.get_pixel(50, 79).a, 0.9, "shoulders for %s, %d" % [gender, age])
 
 
 func test_softens_every_hair_and_coat_colour() -> void:
@@ -142,7 +142,7 @@ func test_a_peel_bends_only_the_loose_part() -> void:
 	assert_eq(half._cut([Vector2(0, 0), Vector2(100, 0), Vector2(100, 40), Vector2(0, 40)], 50.0, 1.0).size(), 4)
 
 
-func test_only_the_life_room_outside_prison_changes() -> void:
+func test_every_room_is_a_sticker_room_but_the_cell() -> void:
 	var room := _room()
 	for stage: String in AGES:
 		var me := _person(1, "female", AGES[stage] as int)
@@ -151,9 +151,8 @@ func test_only_the_life_room_outside_prison_changes() -> void:
 		assert_eq(room._stickers._stage, stage)
 		room.show_room("life", _info(me, {"skin": Skins.PRISON}))
 		assert_false(room._sticker_style, "%s in prison" % stage)
-		for page: String in RoomScene.PAGE_PROPS:
-			room.show_room(page, _info(me))
-			assert_false(room._sticker_style, page)
+		room.show_room("work", _info(me))
+		assert_true(room._sticker_style, "%s at work" % stage)
 
 
 func test_every_drawing_fits_its_place() -> void:
@@ -247,9 +246,6 @@ func test_a_visitor_sits_down_and_leaves() -> void:
 	await wait_process_frames(3)
 	room.clear_visitor()
 	assert_false(room._stickers.has_guest())
-	room.show_room("work", _info(_person(1, "female", 45)))
-	await wait_process_frames(2)
-	assert_false(room._sticker_style, "the old room at work")
 
 
 func test_new_things_wait_until_nothing_covers_the_room() -> void:
@@ -263,6 +259,30 @@ func test_new_things_wait_until_nothing_covers_the_room() -> void:
 	room.hold_stickers(false)
 	room._process(5.0)
 	assert_false(room._stickers.is_coming("cat"))
+
+
+func test_things_are_not_stuck_on_again_at_work() -> void:
+	var room := _room()
+	var me := _person(1, "female", 30)
+	room.show_room("work", _info(me))
+	room.show_room("work", _info(me, {"cat": true}))
+	assert_true(room._stickers._things.has("cat"))
+	assert_false(room._stickers.is_coming("cat"))
+
+
+func test_drawings_are_kept_until_there_are_too_many() -> void:
+	RoomScene._cache.clear()
+	RoomScene._cache_size = 0
+	var svg := '<rect width="350" height="%d" fill="#FFFFFF"/>'
+	var first := RoomScene.texture_of(svg % 1, StickerRoom.AREA, 4.0, true)
+	var second := RoomScene.texture_of(svg % 2, StickerRoom.AREA, 4.0, true)
+	var room_for := RoomScene.MAX_CACHE / RoomScene._bytes_of(first)
+	for i in room_for - 1:
+		RoomScene.texture_of(svg % (i + 3), StickerRoom.AREA, 4.0, true)
+		assert_same(RoomScene.texture_of(svg % 1, StickerRoom.AREA, 4.0, true), first, "in use")
+	assert_lte(RoomScene._cache_size, RoomScene.MAX_CACHE)
+	assert_not_same(RoomScene.texture_of(svg % 2, StickerRoom.AREA, 4.0, true), second,
+			"the longest unused one is gone")
 
 
 func test_the_wedding_photo_shows_my_spouse_not_a_parent() -> void:

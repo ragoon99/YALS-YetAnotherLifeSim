@@ -63,6 +63,7 @@ static func room(state: GameState) -> Dictionary:
 	for r in state.living(Relationship.ROMANTIC + Relationship.FAMILY):
 		people.append(r.person)
 	var player := state.player
+	var owns_home := FinanceSystem.living_situation(state) == "own"
 	var spouses := state.living(["spouse"] as Array[String])
 	return {
 		"player": player,
@@ -72,6 +73,8 @@ static func room(state: GameState) -> Dictionary:
 		"season": state.slots.season if state.slots.enabled else player.age % RoomScene.SKIES.size(),
 		"cat": state.leisure.pets.any(func(p: Dictionary) -> bool: return p["kind"] == "cat"),
 		"car": not state.cars.is_empty(),
+		"home": owns_home or not state.properties.is_empty(),
+		"keys": state.home != null or not state.cars.is_empty(),
 		"degree": not state.education.degrees.is_empty(),
 		"wedding": not spouses.is_empty(),
 		"spouse": null if spouses.is_empty() else spouses[0].person,

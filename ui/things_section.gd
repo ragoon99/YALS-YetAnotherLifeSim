@@ -25,8 +25,8 @@ func _init(view: Dictionary) -> void:
 		spoken.append(MarketSheet.spoken(change, TextFormat.money(absi(change))))
 	for label: Label in figures.get_children():
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_row("mine", "shelf", TextFormat.line("What I own"), view["own"], figures, ", ".join(spoken))
-	var shops := _row("shops", "dealer", TextFormat.line("Shops and sales"), view["news"], null,
+	_row("mine", "own_things", TextFormat.line("What I own"), view["own"], figures, ", ".join(spoken))
+	var shops := _row("shops", "shop", TextFormat.line("Shops and sales"), view["news"], null,
 			"%s, %s" % [TextFormat.line("Shops and sales"), view["news"]])
 	if not bool(view["can_go"]):
 		shops.disabled = true
@@ -44,7 +44,7 @@ func _row(pick: String, icon: String, title: String, sub: String, figures: Contr
 	var button := Button.new()
 	button.name = "Row_" + pick
 	button.accessibility_name = spoken
-	var parts := UiKit.list_row(button, Icons.valuable(icon, ICON), title, sub, end, HEIGHT)
+	var parts := UiKit.list_row(button, Icons.art_rect(icon, ICON), title, sub, end, HEIGHT)
 	var line := parts["sub"] as Label
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING

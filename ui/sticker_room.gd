@@ -34,8 +34,8 @@ const MAX_SHIFT := 5.0
 ## Head and shoulders on the 100 grid, with room for the edge.
 const PERSON := Rect2(6, -4, 88, 116)
 ## Per face: size in the room, and the height on the 100 grid that touches the desk.
-const SIZES := {"grown": [0.66, 106.0], "man": [0.66, 106.0], "child": [0.58, 95.0],
-		"baby": [0.5, 87.0]}
+const SIZES := {"grown": [0.66, 106.0], "man": [0.66, 106.0], "child": [0.6, 87.0],
+		"baby": [0.52, 81.0]}
 ## White edge of a sticker, both sides together, in grid units of the room.
 const EDGE := 2.8
 const SMALL_EDGE := 2.6
@@ -61,6 +61,7 @@ const NEAR := Rect2(90, 72, 172, 52)
 ## The years in which my hair turns grey.
 const GREYING := Vector2(35, Portrait.GREY_AGE)
 const WEDDING_AGE := 30
+const CLOUD := Rect2(290, 28, 44, 18)
 const TAIL_AREA := Rect2(300, 78, 16, 18)
 const TAIL_ROOT := Vector2(303.2, 91.0)
 
@@ -84,8 +85,8 @@ var _old_guest: Dictionary = {}  # the guest being peeled off: "textures", "face
 
 ## info: see RoomScene.show_room. Whatever this life has that it didn't have the last time gets
 ## stuck on, and what it lost comes off; the first picture of a life or stage shows everything in
-## place.
-func show_life(info: Dictionary, dark: bool) -> void:
+## place, and so does any without animate.
+func show_life(info: Dictionary, dark: bool, animate := true) -> void:
 	var player := info["player"] as LifeCharacter
 	var stage := Skins.for_age(player.age)
 	var known := player == _player and stage == _stage
@@ -97,15 +98,15 @@ func show_life(info: Dictionary, dark: bool) -> void:
 		_going.clear()
 		_old_guest = {}
 	var set_up := StickerSets.stage_data(stage)
-	var sky: Array = NIGHT if dark else SKIES[int(info["season"]) % SKIES.size()]
+	var sky := sky_of(int(info["season"]), dark)
 	var walls: Array = (set_up["walls"] as Dictionary)["dark" if dark else "light"]
-	_back = _texture(_back_svg(sky, walls))
-	_cloud = _texture(_cloud_svg(sky), Rect2(290, 28, 44, 18))
-	_front = _texture(_front_svg(sky, walls) + _drawing(set_up["behind"] as Array))
-	_near = _texture(_drawing(set_up["in_front"] as Array), NEAR)
+	_back = texture(walls_svg(walls) + window_svg(sky, walls))
+	_cloud = cloud(sky)
+	_front = texture(houses_svg(sky, walls) + drawing(set_up["behind"] as Array))
+	_near = texture(drawing(set_up["in_front"] as Array), NEAR)
 	_show_me(info, set_up["me"] as Dictionary)
 	var wanted := StickerSets.things(stage, info)
-	var moving := known and not Settings.reduce_motion
+	var moving := known and animate and not Settings.reduce_motion
 	for thing: String in _things.keys():
 		if thing in wanted:
 			continue
@@ -118,13 +119,9 @@ func show_life(info: Dictionary, dark: bool) -> void:
 		if moving and (not _things.has(thing) or _going.has(thing)):
 			_coming[thing] = -WAIT - (PEEL_SECONDS if _is_taken(thing) else 0.0)
 		_going.erase(thing)
-		_things[thing] = _pair(_draw_mine(thing, info), StickerSets.area(thing, stage))
+		_things[thing] = pair(_draw_mine(thing, info), StickerSets.area(thing, stage))
 	if _things.has("cat"):
-		var tail := StickerArt.new(EDGE)
-		tail.open("translate(282 66) scale(.62)")
-		tail.line("M34 41C42 41 44 34 40 28.500", "#626D88", 4.4, false)
-		tail.close()
-		_tail = _pair(tail, TAIL_AREA)
+		_tail = cat_tail()
 
 
 ## Whoever the event is about sits down beside me. arrived: they weren't here yet.
@@ -134,7 +131,7 @@ func seat_guest(person: LifeCharacter, mood: String, arrived: bool) -> void:
 	var look := look_of(person)
 	_guest_face = look["face"]
 	_guest_mood = mood
-	_guest = _person(look, mood, float((SIZES[_guest_face] as Array)[0]))
+	_guest = person(look, mood, float((SIZES[_guest_face] as Array)[0]))
 	if arrived and not Settings.reduce_motion:
 		_coming["guest"] = 0.0 if _old_guest.is_empty() else -PEEL_SECONDS
 
@@ -179,8 +176,34 @@ func tick(delta: float) -> void:
 ## The wall and the sky; the weather comes on top of it.
 func draw_outside(canvas: CanvasItem, time: float) -> void:
 	canvas.draw_texture_rect(_back, AREA, false)
+	draw_cloud(canvas, _cloud, time)
+
+
+static func sky_of(season: int, dark: bool) -> Array:
+	return NIGHT if dark else SKIES[season % SKIES.size()]
+
+
+static func cloud(sky: Array) -> Texture2D:
+	return texture(_cloud_svg(sky), CLOUD)
+
+
+static func draw_cloud(canvas: CanvasItem, picture: Texture2D, time: float) -> void:
 	var drift := 5.0 * sin(time * TAU / 28.0)
-	canvas.draw_texture_rect(_cloud, Rect2(290.0 + drift, 28, 44, 18), false)
+	canvas.draw_texture_rect(picture, Rect2(CLOUD.position + Vector2(drift, 0), CLOUD.size), false)
+
+
+static func cat_tail() -> Array[Texture2D]:
+	var tail := StickerArt.new(EDGE)
+	tail.open("translate(282 66) scale(.62)")
+	tail.line("M34 41C42 41 44 34 40 28.500", "#626D88", 4.4, false)
+	tail.close()
+	return pair(tail, TAIL_AREA)
+
+
+## How the cat's tail is turned.
+static func tail_swing(time: float) -> Transform2D:
+	return Transform2D(deg_to_rad(5.0 * cos(time * TAU / 2.6) - 5.0), TAIL_ROOT) \
+			* Transform2D(0.0, -TAIL_ROOT)
 
 
 ## Everything inside. shift: how far the guest sits from their place.
@@ -200,10 +223,8 @@ func draw_inside(canvas: CanvasItem, page: Transform2D, time: float, shift: floa
 				"x": _guest_x}, guest_breath, time + 2.0, -0.5, "guest")
 	canvas.draw_set_transform_matrix(page)
 	canvas.draw_texture_rect(_near, NEAR, false)
-	var swing := deg_to_rad(5.0 * cos(time * TAU / 2.6) - 5.0)
 	for thing in ON_SILL:
-		_draw_thing(canvas, page, thing,
-				Transform2D(swing, TAIL_ROOT) * Transform2D(0.0, -TAIL_ROOT))
+		_draw_thing(canvas, page, thing, tail_swing(time))
 	canvas.draw_set_transform_matrix(page)
 
 
@@ -256,18 +277,28 @@ static func my_look(person: LifeCharacter, stage_me: Dictionary) -> Dictionary:
 	return look
 
 
+static func my_mood(info: Dictionary) -> String:
+	if int(info["health"]) < RoomScene.LOW_STAT:
+		return "tired"
+	var happy := int(info["happiness"])
+	return "happy" if happy >= 65 else ("calm" if happy >= 35 else "sad")
+
+
+## How big I am at my desk: a child grows through their stage.
+static func my_size(player: LifeCharacter, stage_me: Dictionary) -> float:
+	var sizes: Array = stage_me["size"]
+	var years: Array = RoomScene.GROWTH.get(Skins.for_age(player.age), [0, 1])
+	return lerpf(sizes[0], sizes[1],
+			clampf(inverse_lerp(years[0], years[1], player.age), 0.0, 1.0))
+
+
 func _show_me(info: Dictionary, stage_me: Dictionary) -> void:
 	var look := my_look(_player, stage_me)
-	var happy := int(info["happiness"])
-	var mood := "happy" if happy >= 65 else ("calm" if happy >= 35 else "sad")
-	if int(info["health"]) < RoomScene.LOW_STAT:
-		mood = "tired"
+	var mood := my_mood(info)
+	if mood == "tired":
 		look["wear"] = "blanket"
-	var sizes: Array = stage_me["size"]
-	var years: Array = RoomScene.GROWTH.get(_stage, [0, 1])
-	var size := lerpf(sizes[0], sizes[1],
-			clampf(inverse_lerp(years[0], years[1], _player.age), 0.0, 1.0))
-	_my_seat = {"textures": _person(look, mood, size), "face": look["face"], "mood": mood,
+	var size := my_size(_player, stage_me)
+	_my_seat = {"textures": person(look, mood, size), "face": look["face"], "mood": mood,
 			"x": MY_X, "size": size, "cut": stage_me.get("cut", DESK_TOP)}
 
 
@@ -278,42 +309,55 @@ func _is_taken(thing: String) -> bool:
 		return other not in ["guest", thing] and StickerSets.area(other, _stage).intersects(place))
 
 
-static func _person(look: Dictionary, mood: String, size: float) -> Array[Texture2D]:
+## A person's sticker and its edge, to draw with draw_person. hat: drawing steps on their grid.
+static func person(look: Dictionary, mood: String, size: float, hat := []) -> Array[Texture2D]:
 	var art := StickerArt.new(EDGE / size)
 	art.person(look, mood)
-	return _pair(art, PERSON, RASTER * size)
+	art.draw(hat)
+	return pair(art, PERSON, RASTER * size)
 
 
-# who: "textures", "face", "mood" and "x", and for me "size" and where I'm "cut" off. moves:
-# where their name stands if they're not simply there.
+## who: "textures", "face", "mood" and "x"; "size" and where they're "cut" off if not as at my
+## desk.
+static func draw_person(canvas: CanvasItem, page: Transform2D, who: Dictionary, breath: float,
+		clock: float, glance := 0.0) -> void:
+	var spot := _spot_of(who, breath)
+	var textures: Array[Texture2D] = who["textures"]
+	draw_sticker(canvas, page * spot, textures, PERSON, SHADOW_FALL / spot.get_scale().x)
+	if who["mood"] != "tired":
+		_draw_eyes(canvas, page, who, spot, clock, glance, null)
+
+
+# From a person's grid to the picture's.
+static func _spot_of(who: Dictionary, breath: float) -> Transform2D:
+	var usual: Array = SIZES[who["face"]]
+	var size := float(who.get("size", usual[0]))
+	return Transform2D(0.0, Vector2(size, size * breath), 0.0, Vector2(float(who["x"]) - 50.0 * size,
+			float(who.get("cut", DESK_TOP)) - float(usual[1]) * size * breath))
+
+
+# The same, for someone who may be coming or going. moves: where their name (thing) stands then.
 func _draw_person(canvas: CanvasItem, page: Transform2D, who: Dictionary, breath: float,
 		clock: float, glance: float, thing: String, moves := _coming) -> void:
-	var face := String(who["face"])
-	var size := float(who.get("size", (SIZES[face] as Array)[0]))
-	var foot := float((SIZES[face] as Array)[1])
-	var cut := float(who.get("cut", DESK_TOP))
-	var spot := Transform2D(0.0, Vector2(size, size * breath), 0.0,
-			Vector2(float(who["x"]) - 50.0 * size, cut - foot * size * breath))
+	if not moves.has(thing):
+		draw_person(canvas, page, who, breath, clock, glance)
+		return
+	if float(moves[thing]) < 0.0 and is_same(moves, _coming):
+		return
+	var spot := _spot_of(who, breath)
 	var textures: Array[Texture2D] = who["textures"]
-	var peel: StickerPeel = null
-	if moves.has(thing):
-		if float(moves[thing]) < 0.0 and is_same(moves, _coming):
-			return
-		peel = _peel(thing, PERSON.size * size, moves)
-		peel.bottom = cut + 2.0
-		peel.add(textures, PERSON, spot)
-		canvas.draw_set_transform_matrix(page)
-		peel.draw_front(canvas, SHADOW, SHADOW_FALL)
-	else:
-		_draw_sticker(canvas, page * spot, textures, PERSON, SHADOW_FALL / size)
+	var peel := _peel(thing, PERSON.size * spot.get_scale().x, moves)
+	peel.bottom = float(who.get("cut", DESK_TOP)) + 2.0
+	peel.add(textures, PERSON, spot)
+	canvas.draw_set_transform_matrix(page)
+	peel.draw_front(canvas, SHADOW, SHADOW_FALL)
 	if who["mood"] != "tired":
 		_draw_eyes(canvas, page, who, spot, clock, glance, peel)
-	if peel != null:
-		canvas.draw_set_transform_matrix(page)
-		peel.draw_back(canvas)
+	canvas.draw_set_transform_matrix(page)
+	peel.draw_back(canvas)
 
 
-func _draw_eyes(canvas: CanvasItem, page: Transform2D, who: Dictionary, spot: Transform2D,
+static func _draw_eyes(canvas: CanvasItem, page: Transform2D, who: Dictionary, spot: Transform2D,
 		clock: float, glance: float, peel: StickerPeel) -> void:
 	var small := String(who["face"]) in ["child", "baby"]
 	var beat := fmod(clock / 4.6, 1.0)
@@ -340,8 +384,8 @@ func _draw_thing(canvas: CanvasItem, page: Transform2D, thing: String,
 	var moves := _going if _going.has(thing) else _coming
 	if not moves.has(thing):
 		if thing == "cat":
-			_draw_sticker(canvas, page * tail, _tail, TAIL_AREA, SHADOW_FALL)
-		_draw_sticker(canvas, page, textures, area, SHADOW_FALL)
+			draw_sticker(canvas, page * tail, _tail, TAIL_AREA, SHADOW_FALL)
+		draw_sticker(canvas, page, textures, area, SHADOW_FALL)
 		return
 	if float(moves[thing]) < 0.0 and is_same(moves, _coming):
 		return
@@ -358,7 +402,7 @@ func _draw_thing(canvas: CanvasItem, page: Transform2D, thing: String,
 
 
 # The shadow is the white shape again, dark, a little lower.
-static func _draw_sticker(canvas: CanvasItem, at: Transform2D, textures: Array[Texture2D],
+static func draw_sticker(canvas: CanvasItem, at: Transform2D, textures: Array[Texture2D],
 		area: Rect2, shadow: float) -> void:
 	canvas.draw_set_transform_matrix(at)
 	canvas.draw_texture_rect(textures[1], Rect2(area.position + Vector2(0, shadow), area.size), false,
@@ -412,21 +456,27 @@ func _press(thing: String, middle: Vector2) -> Transform2D:
 			* Transform2D(0.0, -middle)
 
 
-static func _texture(svg: String, area := AREA) -> Texture2D:
+static func texture(svg: String, area := AREA) -> Texture2D:
 	return RoomScene.texture_of(svg, area, RASTER, true)
 
 
 # The clear parts are white too, or the edge would darken when it is drawn smaller.
-static func _pair(art: StickerArt, area: Rect2, raster := RASTER) -> Array[Texture2D]:
+static func pair(art: StickerArt, area: Rect2, raster := RASTER) -> Array[Texture2D]:
 	var clear := '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#FFFFFF" fill-opacity="0.005"/>' % [
 			area.position.x, area.position.y, area.size.x, area.size.y]
 	return [RoomScene.texture_of(clear + art.svg(), area, raster, true),
 			RoomScene.texture_of(clear + art.edge_svg(), area, raster, true)]
 
 
-static func _back_svg(sky: Array, wall: Array) -> String:
-	var svg := '<clipPath id="r"><rect width="350" height="132" rx="14"/></clipPath><g clip-path="url(#r)"><rect width="350" height="132" fill="%s"/><rect y="111" width="350" height="21" fill="%s"/></g>' % [wall[0], wall[1]]
-	return svg + ('<rect x="217" y="6" width="122" height="90" rx="3" fill="%s"/><path d="M223 12H333V92H223z" fill="%s"/>' % [wall[2], sky[0]]
+## The wall and floor. inside: more of the background, also within the round corners.
+static func walls_svg(wall: Array, inside := "") -> String:
+	return '<clipPath id="r"><rect width="350" height="132" rx="14"/></clipPath><g clip-path="url(#r)"><rect width="350" height="132" fill="%s"/><rect y="111" width="350" height="21" fill="%s"/>%s</g>' % [
+			wall[0], wall[1], inside]
+
+
+## The window with its sky; the clouds and the weather come before the houses.
+static func window_svg(sky: Array, wall: Array) -> String:
+	return ('<rect x="217" y="6" width="122" height="90" rx="3" fill="%s"/><path d="M223 12H333V92H223z" fill="%s"/>' % [wall[2], sky[0]]
 			+ '<path d="M223 40C250 35 280 45 333 38V92H223z" fill="%s"/><path d="M223 62C250 57 280 67 333 60V92H223z" fill="%s"/>' % [sky[1], sky[2]]
 			+ '<circle cx="304" cy="60" r="11" fill="%s"/>' % sky[3])
 
@@ -435,13 +485,14 @@ static func _cloud_svg(sky: Array) -> String:
 	return '<path d="M307 40C304 40 303 36 306 35 306 30 313 29 315 33 319 31 323 34 322 37 325 38 324 40 321 40z" fill="%s"/>' % sky[4]
 
 
-static func _front_svg(sky: Array, wall: Array) -> String:
+## The houses outside and the window's bars.
+static func houses_svg(sky: Array, wall: Array) -> String:
 	var svg := '<path d="M223 92V80H232V76H243V92zM284 92V80H296V72H309V92zM320 92V78H333V92z" fill="%s"/><path d="M247 92V74H259V64H262V56L266.500 50 271 56V64H274V92z" fill="%s"/>' % [sky[5], sky[6]]
 	svg += '<path d="M276 12H280.500V92H276z" fill="%s"/><rect x="212" y="92" width="132" height="7.500" rx="2.500" fill="%s"/>' % [wall[2], wall[2]]
 	return svg
 
 
-static func _drawing(steps: Array) -> String:
+static func drawing(steps: Array) -> String:
 	var art := StickerArt.new()
 	art.draw(steps)
 	return art.svg()

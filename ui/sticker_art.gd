@@ -13,17 +13,23 @@ const HEADPHONES := "#CB7059"
 const EYES: Array[Vector2] = [Vector2(43.8, 41.7), Vector2(56.2, 41.7)]
 const EYE_SIZE := Vector2(1.35, 1.95)
 
+const EARS_OUT := {"child": 0.8, "baby": 2.0}  # how much further out they are than an adult's
+
 const _FACES := {
 	"grown": "M35 36C35 46 36.500 52 40 57 43 61 46.500 63 50 63S57 61 60 57C63.500 52 65 46 65 36 65 26 59 20 50 20S35 26 35 36z",
 	"man": "M35 36L35.600 49C36 55 40 59.500 44 62.300 47 64.300 53 64.300 56 62.300 60 59.500 64 55 64.400 49L65 36C65 26 59 20 50 20S35 26 35 36z",
-	"child": "M34.500 40C34.500 52 41 60.500 50 60.500S65.500 52 65.500 40C65.500 28 59 21.500 50 21.500S34.500 28 34.500 40z",
+	"child": "M33.500 42C33.500 53 40.500 60 50 60S66.500 53 66.500 42C66.500 28 59.500 20.500 50 20.500S33.500 28 33.500 42z",
+	"baby": "M32 43C32 53.500 40 60 50 60S68 53.500 68 43C68 28 60.500 20 50 20S32 28 32 43z",
 }
 const _FACE_SHADE := "M53 16H70V68H50C54 62 57 59 55 54L54 50.500 51 51C52 47 51.500 43 52.500 39 55 32 52 24 53 16z"
 const _BODY := "M12 106C12 91 16 83.500 27 80L43 74.500C46 78.500 54 78.500 57 74.500L73 80C84 83.500 88 91 88 106z"
 const _BODY_SHADE := "M61 60H100V110H64C66 98 60 90 61 60z"
 const _NECK := "M43.500 55V74.500C43.500 80.500 56.500 80.500 56.500 74.500V55z"
 const _NECK_SHADE := "M43.500 60C46 65 54 65 56.500 60V66C53 70.500 47 70.500 43.500 66z"
-const _BABY_NECK := "M45 53V69.500C45 74 55 74 55 69.500V53z"
+## Children have a short, thin neck between a round head and narrow shoulders; babies hardly any.
+const _CHILD_NECK := "M45 53V67.500C45 71.500 55 71.500 55 67.500V53z"
+const _CHILD_NECK_SHADE := "M45 58.500C48 60.500 52 60.500 55 58.500V62.500C52 65 48 65 45 62.500z"
+const _BABY_NECK := "M45.500 53V64.500C45.500 67.500 54.500 67.500 54.500 64.500V53z"
 const _HAIR_SHADE := "M54 0H100V110H57C60 96 53 84 58 74 62 60 57 40 60 28 61 18 55 10 54 0z"
 const _PARTED := "M35 41C36 32 42 27.500 50 25 58 27.500 64 32 65 41 69 33.500 68 23.500 63 18.200 59.500 14.500 55 13 50 13S40.500 14.500 37 18.200C32 23.500 31 33.500 35 41z"
 ## Hair behind the head, then in front of it.
@@ -46,6 +52,7 @@ const _MOUTHS := {
 	"calm": "M45.600 55.400C48 57 52 57 54.400 55.400",
 	"sad": "M46 57.200C48 55 52 55 54 57.200",
 	"tired": "M46.300 56.200H53.700",
+	"angry": "M46 56.800C48.500 55.500 51.500 55.500 54 56.800",
 }
 const _SMILE := "M45 54.200C47 59 53 59 55 54.200z"
 ## Heights of an eyebrow's outer end, middle and inner end.
@@ -54,6 +61,7 @@ const _BROWS := {
 	"calm": [37.6, 35.5, 36.7],
 	"sad": [38.4, 36.6, 34.2],
 	"tired": [37.8, 36.9, 37.5],
+	"angry": [34.8, 36.2, 38.7],
 }
 const _GLASSES := "M37.700 41.500a5.800 5.800 0 1 0 11.600 0a5.800 5.800 0 1 0-11.600 0zM50.700 41.500a5.800 5.800 0 1 0 11.600 0a5.800 5.800 0 1 0-11.600 0zM49 40.500C49.700 40 50.300 40 51 40.500"
 
@@ -129,8 +137,8 @@ func draw(steps: Array) -> void:
 
 ## Head and shoulders on the 100 grid.
 ## look: {"face": "grown", "man", "child" or "baby", "style": see _HAIR, "hair", "coat",
-## "glasses": bool, "old": bool, "wear": "shirt", "hoodie" (with headphones), "roll", "blanket"
-## or ""}. mood: "happy", "calm", "sad" or "tired".
+## "glasses": bool, "old": bool, "wear": "shirt", "hoodie" (with headphones), "roll", "blanket",
+## "blazer" or ""}. mood: "happy", "calm", "sad", "tired" or "angry".
 ## eyes: draws them too, for pictures that don't blink.
 func person(look: Dictionary, mood: String, eyes := false) -> void:
 	var hair := String(look["hair"])
@@ -143,8 +151,9 @@ func person(look: Dictionary, mood: String, eyes := false) -> void:
 	_person_body(look)
 	if not style in _LONG:
 		for x: float in [34.5, 65.5]:
-			shape(oval(x, 43.0, 2.7, 3.2), mix(SKIN, "#7A3E33", 0.1))
-	var outline: String = _FACES["child" if face == "baby" else face]
+			shape(oval(x + signf(x - 50.0) * float(EARS_OUT.get(face, 0.0)), 43.0, 2.7, 3.2),
+					mix(SKIN, "#7A3E33", 0.1))
+	var outline: String = _FACES[face]
 	shape(outline, SKIN)
 	_shade(outline, _FACE_SHADE, "#8A3F33", 0.24)
 	_person_mood(mood, hair, bool(look["old"]))
@@ -187,8 +196,8 @@ func _person_body(look: Dictionary) -> void:
 	var wear := String(look["wear"])
 	var small := face == "child" or face == "baby"
 	if small:
-		open("translate(50 76) scale(.74) translate(-50 -76)" if face == "child"
-				else "translate(50 71) scale(.6) translate(-50 -76)")
+		open("translate(50 68) scale(.72) translate(-50 -76)" if face == "child"
+				else "translate(50 65) scale(.6) translate(-50 -76)")
 	if wear == "hoodie":
 		shape("M30 85C32 71 39 66.500 50 66.500S68 71 70 85C62 81 57 79 50 86 43 79 38 81 30 85z",
 				mix(coat, "#000000", 0.16))
@@ -202,10 +211,12 @@ func _person_body(look: Dictionary) -> void:
 	if face == "baby":
 		shape(_BABY_NECK, neck)
 		return
+	if face == "child":
+		shape(_CHILD_NECK, neck)
+		_art += '<path d="%s" fill="#7A3E33" opacity=".25"/>' % _CHILD_NECK_SHADE
+		return
 	shape(_NECK, neck)
 	_art += '<path d="%s" fill="#7A3E33" opacity=".25"/>' % _NECK_SHADE
-	if small:
-		return
 	match wear:
 		"shirt":
 			for collar: String in ["M43 73L50 83 44 88 38.500 76z", "M57 73L50 83 56 88 61.500 76z"]:
@@ -214,6 +225,12 @@ func _person_body(look: Dictionary) -> void:
 			line("M50 92V92.100M50 100V100.100", mix(coat, SHADE, 0.6), 2.2)
 		"blanket":
 			_blanket()
+		"blazer":
+			shape("M43 74L50 106 57 74C54 78.500 46 78.500 43 74z", "#F4F1EC", true)
+			shape("M48.500 82H51.500L53 98 50 103 47 98z", "#CB7059", true)
+			for lapel: String in ["M42.500 74.500L33 78.200 36 89 49 106 43 84z",
+					"M57.500 74.500L67 78.200 64 89 51 106 57 84z"]:
+				shape(lapel, mix(coat, "#000000", 0.14), true)
 		_:
 			line("M26 95V105M74 95V105", mix(coat, SHADE, 0.45), 1.1)
 	if wear == "roll":
