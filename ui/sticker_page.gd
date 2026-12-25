@@ -10,7 +10,7 @@ const PHOTO_EDGE := 2.6
 const BUBBLE := Rect2(-1, -1, 30, 22)
 const PUPIL_AGE := 9
 ## Hair that would stick out of a hat, and what it becomes under one.
-const UNDER_HAT := {"bun": "bob"}
+const UNDER_HAT := {"bun": "bob", "curls": "short", "afro": "short", "puffs": "braids"}
 
 static var _data: Dictionary = {}
 
@@ -124,7 +124,7 @@ func _seat(seat: Dictionary, info: Dictionary, people: Array) -> void:
 		mood = StickerRoom.my_mood(info)
 		row = {"size": StickerRoom.my_size(player, stage_me)}
 	elif spot is String:
-		look = StickerRoom.look_of(_pupil(int(String(spot).trim_prefix("pupil"))))
+		look = StickerRoom.look_of(_pupil(int(String(spot).trim_prefix("pupil")), player.country))
 	else:
 		if int(spot) >= people.size() or (people[int(spot)] as Dictionary)["person"] == null:
 			return
@@ -140,6 +140,7 @@ func _seat(seat: Dictionary, info: Dictionary, people: Array) -> void:
 	var usual: Array = StickerRoom.SIZES[look["face"]]
 	var size := float(row.get("size", usual[0])) * float(seat["size"])
 	var who := {"textures": StickerRoom.person(look, mood, size, hat), "face": look["face"],
+			"ink": StickerArt.ink_on(String(look["skin"])),
 			"mood": mood, "x": float(seat["x"]), "size": size, "cut": float(seat["cut"]), "me": me}
 	var said := String(row.get("bubble", ""))
 	if seat.has("say") and not said.is_empty():
@@ -213,10 +214,11 @@ func _beam(dark: bool) -> String:
 
 
 # The same children every year; nobody I know.
-static func _pupil(index: int) -> LifeCharacter:
+static func _pupil(index: int, country: String) -> LifeCharacter:
 	var pupil := LifeCharacter.new()
 	pupil.id = index + 1
 	pupil.first_name = "pupil"
+	pupil.country = country
 	pupil.gender = "female" if index % 2 == 1 else "male"
 	pupil.age = PUPIL_AGE
 	return pupil

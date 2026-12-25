@@ -1,7 +1,7 @@
 class_name Portrait
 extends RefCounted
-## Small sticker portraits, drawn like the people in the room. The hair and clothes come from the
-## person's id and name, so someone keeps their look without saving anything.
+## Small sticker portraits, drawn like the people in the room. Skin and hair are the person's own
+## (see Looks); the clothes come from their id and name.
 
 ## Pixels per design px the SVG is rasterised at; mipmaps cover smaller screens.
 const RASTER := 2.0
@@ -17,12 +17,11 @@ const SMALL := {"child": [89.6, 1.08], "baby": [83.0, 1.2]}
 const SHADOW := "#22304D"
 const _STICKER := '<svg xmlns="http://www.w3.org/2000/svg" width="98" height="113.6" viewBox="1 1 98 113.6"><g transform="translate(50 100) scale(.94) translate(-50 -100)"><g opacity=".2" transform="translate(0 2.2)">%s</g>%s</g></svg>'
 const GREY_AGE := 58
-const GREY_HAIR := "#CFC8BD"
-const HAIRS: Array[String] = ["#3B2A22", "#6B4226", "#4A3A2E", "#C98B4A", "#2A1E18", "#5A3A2A",
-		"#C08A3E"]
 const COATS: Array[String] = ["#7E5AA8", "#3F8FA8", "#8A6A3E", "#C9506A", "#4E9A5F", "#3F68C8",
 		"#D88A22"]
-const LONG_STYLES: Array[String] = ["long", "bun", "long"]
+## The nearest hair the old figures have; what isn't here is short.
+const _OLD_STYLES := {"bob": "long", "long": "long", "waves": "long", "braids": "long", "bun": "bun",
+		"pigtails": "pigtails", "puffs": "pigtails"}
 
 const _BACKS := {
 	"long": '<path d="M9.5 16c0-8 4-11.5 8.5-11.5s8.5 3.5 8.5 11.5v8c-2 .8-3.5 0-4-1H13.5c-.5 1-2 1.800-4 1z" fill="%s"/>',
@@ -40,21 +39,26 @@ const _BABY := '<path d="M8.500 37c0-8 3.500-11.500 9.500-11.500s9.500 3.500 9.5
 static var _cache: Dictionary = {}  # look key -> Texture2D
 
 
-## {"hair", "style", "coat", "glasses", "face"} for a person at their age. Hair and coat
-## colours last a lifetime; babies have next to no hair and girls wear pigtails.
+## {"skin", "hair", "style", "coat", "glasses", "face"} for a person at their age. Skin, hair and
+## coat colours last a lifetime; babies have next to no hair and girls wear pigtails or puffs.
 ## me: the player, who wears their life stage's colour and ages from midlife on, as in the room.
 static func look(person: LifeCharacter, me := false) -> Dictionary:
 	var pick := absi(("%d%s%s" % [person.id, person.first_name, person.last_name]).hash())
-	var style := LONG_STYLES[pick % LONG_STYLES.size()] if person.gender == "female" else "short"
+	var own := Looks.of(person)
+	var style := String(own["cut"])
 	var old := person.age >= GREY_AGE
 	var stage := Skins.for_age(person.age)
 	var face := String({"baby": "baby", "child": "child"}.get(stage, "grown"))
 	if face == "baby":
 		style = "short"
 	elif face == "child" and person.gender == "female":
-		style = "pigtails"
+		if int(own["curl"]) < 2:
+			style = "pigtails"
+		elif style != "braids":
+			style = "puffs"
 	var l := {
-		"hair": GREY_HAIR if old else HAIRS[(pick / 3) % HAIRS.size()],
+		"skin": StickerArt.SKINS[int(own["skin"])],
+		"hair": StickerArt.GREY_HAIR if old else String(StickerArt.HAIRS[own["hair"]]),
 		"style": style,
 		"coat": COATS[(pick / 31) % COATS.size()],
 		"glasses": old,
@@ -64,10 +68,8 @@ static func look(person: LifeCharacter, me := false) -> Dictionary:
 		return l
 	l["coat"] = String(((Skins.DATA[stage] as Dictionary)["light"] as Dictionary)["accent"])
 	if stage == "midlife" and not old:
-		l["hair"] = "#" + Color(String(l["hair"])).lerp(Color(GREY_HAIR), 0.3).to_html(false)
+		l["hair"] = "#" + Color(String(l["hair"])).lerp(Color(StickerArt.GREY_HAIR), 0.3).to_html(false)
 	l["glasses"] = stage in ["midlife", "elder"]
-	if face == "grown" and person.gender == "female":
-		l["style"] = "bun" if stage == "elder" else "long"
 	return l
 
 
@@ -101,18 +103,20 @@ static func mood_of(tone: String) -> String:
 ## The old figure without a frame, for the auction room.
 static func bust(person: LifeCharacter, me := false) -> Texture2D:
 	var l := look(person, me)
-	var key := "bust|%s|%s|%s|%s" % [l["hair"], l["style"], l["coat"], l["face"] + str(l["glasses"])]
+	var key := "bust|%s" % l
 	if not _cache.has(key):
-		var back: String = _BACKS[l["style"]]
+		var back: String = _BACKS[old_style(l)]
 		var figure := back % l["hair"] + (_CHILD if l["face"] == "child" else _GROWN).format({
 			"coat": l["coat"],
-			"neck": "#D9A27F",
-			"skin": "#E2AE8A",
+			"neck": neck_of(l),
+			"skin": l["skin"],
 			"hair": l["hair"],
 			"eyes": "",
 			"glasses": _GLASSES if l["glasses"] else "",
 		})
 		var svg := _BUST.replace("{figure}", figure).replace("{eyes}", _OPEN_EYES)
+		if StickerArt.is_dark(String(l["skin"])):
+			svg = svg.replace("#33231B", StickerArt.DARK_INK).replace("#7A4A33", mouth_of(l))
 		var image := Image.new()
 		image.load_svg_from_string(svg, 6.0)
 		image.generate_mipmaps()
@@ -137,14 +141,27 @@ static func texture(person: LifeCharacter, me := false, mood := "happy",
 	return _cache[key]
 
 
+## Which of the old figures' hairstyles is nearest.
+static func old_style(l: Dictionary) -> String:
+	return _OLD_STYLES.get(l["style"], "short")
+
+
+static func neck_of(l: Dictionary) -> String:
+	return StickerArt.mix(String(l["skin"]), "#7A3E33", 0.15)
+
+
+static func mouth_of(l: Dictionary) -> String:
+	return StickerArt.DARK_LIPS if StickerArt.is_dark(String(l["skin"])) else "#7A4A33"
+
+
 ## A baby's or child's head and hair alone, on the 36 x 36 grid, without eyes or mouth: the
 ## room draws those on the player, so the figure there matches this portrait.
 static func head_svg(l: Dictionary) -> String:
 	var figure := String(_BABY if l["face"] == "baby" else _CHILD)
 	figure = figure.substr(figure.find("/>") + 2)  # the body: the room draws its own
 	figure = figure.left(figure.rfind("<path"))  # the mouth
-	var back: String = _BACKS[l["style"]]
-	return back % l["hair"] + figure.format({"neck": "#D9A27F", "skin": "#E2AE8A",
+	var back: String = _BACKS[old_style(l)]
+	return back % l["hair"] + figure.format({"neck": neck_of(l), "skin": l["skin"],
 			"hair": l["hair"], "eyes": ""})
 
 

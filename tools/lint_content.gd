@@ -638,6 +638,8 @@ func _lint_countries() -> void:
 				_err("names.json", "region %s: no %s first names" % [region, gender])
 		if _array_or_empty(pool_map.get("last")).is_empty():
 			_err("names.json", "region %s: no last names" % region)
+	for problem in FamilyLooks.validate(DataLoader.load_dict(Looks.PATH), country_ids.keys()):
+		_err("looks.json", problem)
 	var country_ref := RegEx.create_from_string("country\\(\\) == '([a-z_]+)'")
 	var law_ref := RegEx.create_from_string("law\\('([a-z_]+)'\\)")
 	for file in DirAccess.get_files_at(EVENTS_DIR):

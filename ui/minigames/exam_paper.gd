@@ -46,11 +46,6 @@ func _draw() -> void:
 	draw_rect(Rect2(x, 1, 2, size.y - 2), margin_color())
 
 
-## The red of the teacher's pen.
-static func red() -> Color:
-	return Palette.negative if Palette.dark else Color("#B02A2A")
-
-
 static func margin_color() -> Color:
 	return Palette.negative.darkened(0.45) if Palette.dark else Color("#E3A6A0")
 
@@ -70,7 +65,7 @@ func mark_answer(pick: int, correct: int, score: int) -> void:
 		row.disabled = true
 	var right := pick == correct
 	_ring(pick, Palette.accent_text)
-	_in_margin(pick, PenMark.TICK if right else PenMark.CROSS, Palette.positive if right else red())
+	_in_margin(pick, PenMark.TICK if right else PenMark.CROSS, Palette.positive if right else Palette.pen_red())
 	_say(pick, TextFormat.line("my answer, right") if right
 			else TextFormat.line("my answer, wrong"))
 	if not right:
@@ -117,7 +112,7 @@ static func fill_mark(box: Control, score: int, total: int, look: StringName,
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.add_child(text)
-	var ring := PenMark.new(PenMark.RING, red(), 2)
+	var ring := PenMark.new(PenMark.RING, Palette.pen_red(), 2)
 	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.add_child(ring)
 	if animate:

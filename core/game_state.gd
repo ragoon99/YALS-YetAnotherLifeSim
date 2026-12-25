@@ -358,6 +358,8 @@ static func from_dict(d: Dictionary) -> GameState:
 	var saved_ribbons: Array = d.get("ribbons", [])
 	for r: Variant in saved_ribbons:
 		s.ribbons.append(String(r))
+	if not (d.get("player", {}) as Dictionary).has("look"):  # from before people had looks
+		FamilyLooks.fill(s)
 	return s
 
 

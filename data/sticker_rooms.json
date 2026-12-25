@@ -73,7 +73,6 @@
 			"me": {
 				"size": [0.61, 0.66],
 				"coat": "#5C86BC",
-				"style": "long",
 				"wear": "hoodie"
 			},
 			"things": ["poster", "robot"],
@@ -107,7 +106,6 @@
 			"me": {
 				"size": [0.66, 0.66],
 				"coat": "#5C86BC",
-				"style": "bob",
 				"wear": "shirt"
 			},
 			"things": [],
@@ -140,7 +138,6 @@
 			"me": {
 				"size": [0.66, 0.66],
 				"coat": "#CB7059",
-				"style": "bob",
 				"wear": "shirt"
 			},
 			"things": [],
@@ -190,7 +187,6 @@
 				"cut": 98,
 				"size": [0.66, 0.66],
 				"coat": "#D9A84C",
-				"style": "bun",
 				"wear": "roll"
 			},
 			"things": ["birdhouse"],

@@ -48,10 +48,7 @@ const SKIES := [
 	["#566089", "#6B729B", "#8480A6", "#F3EACB", "#6E769F", "#4A5279", "#3D456B"],
 ]
 const NIGHT := ["#2B3352", "#373F63", "#474A70", "#E6DDBE", "#4A5278", "#232A45", "#1B2138"]
-## The game's hair and coat colours, softer.
-const HAIRS := {"#3B2A22": "#4F3A33", "#6B4226": "#7A4E3A", "#4A3A2E": "#5E4A3E",
-		"#C98B4A": "#CC7743", "#2A1E18": "#363A52", "#5A3A2A": "#6B4636", "#C08A3E": "#D9B871",
-		Portrait.GREY_HAIR: StickerArt.GREY_HAIR}
+## The game's coat colours, softer.
 const COATS := {"#7E5AA8": "#9480BE", "#3F8FA8": "#5F9CB0", "#8A6A3E": "#A98D62",
 		"#C9506A": "#CB7059", "#4E9A5F": "#74AE93", "#3F68C8": "#5C86BC", "#D88A22": "#D9A84C"}
 const MARKS := "#5C86BC"
@@ -75,12 +72,13 @@ var _near: Texture2D  # what I sit at or in, and what stands on it
 var _guest: Array[Texture2D] = []  # sticker, edge
 var _guest_face := "grown"
 var _guest_mood := "calm"
+var _guest_ink := StickerArt.INK
 var _things: Dictionary = {}  # thing -> [sticker, edge]
 var _tail: Array[Texture2D] = []
 var _coming: Dictionary = {}  # thing or "guest" -> seconds since it began to be stuck on
 var _going: Dictionary = {}  # the same, being peeled off
 var _guest_x := GUEST_X
-var _old_guest: Dictionary = {}  # the guest being peeled off: "textures", "face", "mood", "x"
+var _old_guest: Dictionary = {}  # the guest being peeled off, see draw_person
 
 
 ## info: see RoomScene.show_room. Whatever this life has that it didn't have the last time gets
@@ -131,6 +129,7 @@ func seat_guest(person: LifeCharacter, mood: String, arrived: bool) -> void:
 	var look := look_of(person)
 	_guest_face = look["face"]
 	_guest_mood = mood
+	_guest_ink = StickerArt.ink_on(String(look["skin"]))
 	_guest = person(look, mood, float((SIZES[_guest_face] as Array)[0]))
 	if arrived and not Settings.reduce_motion:
 		_coming["guest"] = 0.0 if _old_guest.is_empty() else -PEEL_SECONDS
@@ -142,7 +141,8 @@ func has_guest() -> bool:
 
 func clear_guest() -> void:
 	if has_guest() and not Settings.reduce_motion and float(_coming.get("guest", 0.0)) >= 0.0:
-		_old_guest = {"textures": _guest, "face": _guest_face, "mood": _guest_mood, "x": _guest_x}
+		_old_guest = {"textures": _guest, "face": _guest_face, "mood": _guest_mood, "ink": _guest_ink,
+				"x": _guest_x}
 		_going["guest"] = 0.0
 	_guest = []
 	_coming.erase("guest")
@@ -220,7 +220,7 @@ func draw_inside(canvas: CanvasItem, page: Transform2D, time: float, shift: floa
 	if has_guest():
 		_guest_x = GUEST_X + minf(shift, MAX_SHIFT)
 		_draw_person(canvas, page, {"textures": _guest, "face": _guest_face, "mood": _guest_mood,
-				"x": _guest_x}, guest_breath, time + 2.0, -0.5, "guest")
+				"ink": _guest_ink, "x": _guest_x}, guest_breath, time + 2.0, -0.5, "guest")
 	canvas.draw_set_transform_matrix(page)
 	canvas.draw_texture_rect(_near, NEAR, false)
 	for thing in ON_SILL:
@@ -251,12 +251,12 @@ static func look_of(person: LifeCharacter) -> Dictionary:
 	var face := String(look["face"])
 	if face == "grown" and person.gender != "female":
 		face = "man"
-	var hair := String(look["hair"])
 	var coat := String(look["coat"])
 	return {
 		"face": face,
 		"style": look["style"],
-		"hair": String(HAIRS.get(hair, hair)),
+		"skin": look["skin"],
+		"hair": look["hair"],
 		"coat": String(COATS.get(coat, coat)),
 		"glasses": look["glasses"],
 		"old": look["glasses"],
@@ -269,8 +269,6 @@ static func my_look(person: LifeCharacter, stage_me: Dictionary) -> Dictionary:
 	var look := look_of(person)
 	look["coat"] = stage_me["coat"]
 	look["wear"] = stage_me.get("wear", "")
-	if look["face"] == "grown":
-		look["style"] = stage_me["style"]
 	var grey := clampf(inverse_lerp(GREYING.x, GREYING.y, person.age), 0.0, 1.0)
 	look["hair"] = StickerArt.mix(String(look["hair"]), StickerArt.GREY_HAIR, grey)
 	look["glasses"] = person.age > GREYING.x
@@ -299,6 +297,7 @@ func _show_me(info: Dictionary, stage_me: Dictionary) -> void:
 		look["wear"] = "blanket"
 	var size := my_size(_player, stage_me)
 	_my_seat = {"textures": person(look, mood, size), "face": look["face"], "mood": mood,
+			"ink": StickerArt.ink_on(String(look["skin"])),
 			"x": MY_X, "size": size, "cut": stage_me.get("cut", DESK_TOP)}
 
 
@@ -317,7 +316,7 @@ static func person(look: Dictionary, mood: String, size: float, hat := []) -> Ar
 	return pair(art, PERSON, RASTER * size)
 
 
-## who: "textures", "face", "mood" and "x"; "size" and where they're "cut" off if not as at my
+## who: "textures", "face", "mood", "ink" (their eyes) and "x"; "size" and where they're "cut" off if not as at my
 ## desk.
 static func draw_person(canvas: CanvasItem, page: Transform2D, who: Dictionary, breath: float,
 		clock: float, glance := 0.0) -> void:
@@ -371,7 +370,7 @@ static func _draw_eyes(canvas: CanvasItem, page: Transform2D, who: Dictionary, s
 			middle = peel.place(middle)
 		canvas.draw_set_transform_matrix(page * Transform2D(0.0, Vector2(1.0, eye.y / eye.x * lid),
 				0.0, middle))
-		canvas.draw_circle(Vector2.ZERO, eye.x, Color(StickerArt.INK), true, -1.0, true)
+		canvas.draw_circle(Vector2.ZERO, eye.x, Color(String(who["ink"])), true, -1.0, true)
 
 
 # tail: how the cat's tail is turned.

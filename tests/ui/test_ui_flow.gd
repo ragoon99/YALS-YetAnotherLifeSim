@@ -1783,12 +1783,30 @@ func test_custom_life_starts_with_chosen_name_gender_and_year() -> void:
 	assert_eq((form.get_node("%Year") as Label).text, "1960")
 	_press(form, "MinusButton")
 	assert_eq((form.get_node("%Year") as Label).text, "1959")
+	var picker := form.get_node("%LookPicker") as LookPicker
+	for mark: LookPicker.Mark in [picker._skins[4], picker._hairs[2], picker._cuts[4]]:
+		mark.pressed.emit()
+	assert_true(picker._cuts[4].button_pressed)
+	assert_false(picker._cuts[0].button_pressed)
 	_press(form, "StartButton")
 	assert_is(_screen(main), LifeScreen)
 	var state := GameManager.session.state
 	assert_eq(state.player.full_name(), "Ada Lovelace")
+	assert_eq(state.player.look, {"skin": 4, "hair": "ginger", "curl": 2, "cut": "braids"})
 	assert_eq(state.player.gender, "female")
 	assert_eq(state.year, 1959)
+
+
+func test_changing_gender_keeps_my_skin_and_hair() -> void:
+	var picker := LookPicker.new()
+	add_child_autofree(picker)
+	picker.show_look({"skin": 3, "hair": "black", "curl": 2, "cut": "braids"}, "female")
+	var before := picker._picture.texture
+	picker.show_look(picker.get_look(), "male")
+	assert_eq(picker.get_look(), {"skin": 3, "hair": "black", "curl": 2, "cut": "crop"})
+	assert_ne(before, picker._picture.texture)
+	assert_eq(picker._cuts.size(), FamilyLooks.CUTS["male"].size())
+	assert_lt(picker.get_combined_minimum_size().x, 650.0, "fits a narrow phone")
 
 
 func test_custom_life_rolls_a_name_and_goes_back_to_menu() -> void:

@@ -44,6 +44,7 @@ static func try_for_baby(state: GameState, people: People, partner: Relationship
 	var genes := Attributes.inherit(state.rng, state.player.potentials, partner.person.potentials)
 	var family_name := state.player.last_name
 	var child := people.make(state, people.random_gender(state.rng), 0, family_name, genes)
+	FamilyLooks.inherit(child, Looks.of(state.player), Looks.of(partner.person))
 	state.add_relation(Relationship.create(child, "child", state.rng.randi_range(75, 90),
 			state.player.age))
 	partner.add_closeness(8)

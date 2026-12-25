@@ -160,8 +160,8 @@ func test_every_hair_fits_under_a_hat_and_on_a_portrait() -> void:
 	for face: String in ["grown", "man", "child", "baby"]:
 		for style: String in StickerArt._HAIR:
 			for wear: String in ["", "hoodie", "blazer"]:
-				var look := {"face": face, "style": style, "hair": "#443322", "coat": "#5C86BC",
-						"glasses": true, "old": true, "wear": wear}
+				var look := {"face": face, "style": style, "hair": "#443322",
+						"skin": StickerArt.SKINS[4], "coat": "#5C86BC", "glasses": true, "old": true, "wear": wear}
 				var image := Portrait._render(look, true, "happy", 2.0).get_image()
 				var most := 0.0
 				for x in image.get_width():
@@ -182,6 +182,21 @@ func _check_edges(textures: Array[Texture2D], bottom: bool, about: String) -> vo
 	for y in image.get_height():
 		most = maxf(most, maxf(image.get_pixel(0, y).a, image.get_pixel(last.x, y).a))
 	assert_lt(most, 0.1, about)
+
+
+func test_skin_and_hair_show_on_every_kind_of_portrait() -> void:
+	var person := _person(3, "female", 30)
+	var pictures: Array[PackedByteArray] = []
+	for skin in Looks.SKINS:
+		person.look = {"skin": skin, "hair": "black", "curl": 2, "cut": "braids"}
+		pictures.append(Portrait.texture(person).get_image().get_data())
+		pictures.append(Portrait.bust(person).get_image().get_data())
+	for i in pictures.size():
+		assert_eq(pictures.find(pictures[i]), i)
+	person.age = 7
+	assert_eq(Portrait.look(person)["style"], "braids")
+	person.look["cut"] = "afro"
+	assert_eq(Portrait.look(person)["style"], "puffs")
 
 
 func test_a_mood_shows_on_a_portrait() -> void:

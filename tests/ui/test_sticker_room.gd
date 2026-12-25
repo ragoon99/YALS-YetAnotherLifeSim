@@ -54,9 +54,9 @@ func test_draws_everyone_at_every_age() -> void:
 					assert_gt(image.get_pixel(50, 79).a, 0.9, "shoulders for %s, %d" % [gender, age])
 
 
-func test_softens_every_hair_and_coat_colour() -> void:
-	for hair in Portrait.HAIRS:
-		assert_true(StickerRoom.HAIRS.has(hair), hair)
+func test_has_every_hair_and_coat_colour() -> void:
+	for hair in Looks.HAIRS:
+		assert_true(StickerArt.HAIRS.has(hair), hair)
 	for coat in Portrait.COATS:
 		assert_true(StickerRoom.COATS.has(coat), coat)
 
@@ -209,7 +209,7 @@ func test_a_car_waits_until_the_robot_is_off_the_windowsill() -> void:
 
 
 func test_my_hair_greys_with_the_years() -> void:
-	var clothes := {"coat": "#CB7059", "style": "bob"}
+	var clothes := {"coat": "#CB7059"}
 	var last := -1.0
 	for age: int in [35, 45, 57]:
 		var hair := Color(String(StickerRoom.my_look(_person(1, "female", age), clothes)["hair"]))

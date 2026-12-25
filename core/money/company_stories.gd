@@ -129,7 +129,7 @@ static func _filled(text: String, boss: Dictionary, company: String) -> String:
 			.replace("{company}", company)
 
 
-# A boss who came later looks like anyone else: hair and clothes follow from id and name.
+# A boss who came later looks like anyone else: their look follows from id and name.
 static func _person(boss: Dictionary) -> LifeCharacter:
 	if not boss.has("first"):
 		return null

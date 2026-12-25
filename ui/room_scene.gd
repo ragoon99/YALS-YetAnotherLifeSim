@@ -57,7 +57,7 @@ const ME := Rect2(100, 24, 72, 78)
 const HEAD_SCALE := 1.48
 const VISITOR := Rect2(222, 56, 42, 62)
 const TAIL := Rect2(270, 82, 26, 22)
-const EYE := Color("#33231B")
+const EYE := "#33231B"
 const MOUTHS := ["M132 56.5q4 -3 8 0", "M132 54.5q4 2.5 8 0", "M131 53q5 5 10 0"]
 const PRISON_PROPS := '<rect x="18" y="92" width="80" height="10" rx="2" fill="#7D8088"/><rect x="22" y="102" width="4" height="10" fill="#5E6168"/><rect x="90" y="102" width="4" height="10" fill="#5E6168"/><rect x="22" y="86" width="22" height="8" rx="3" fill="#E9E8E4"/>'
 const DESK := '<rect x="96" y="96" width="112" height="7" rx="2" fill="#8F6E4B"/><rect x="104" y="103" width="5" height="18" fill="#8F6E4B"/><rect x="196" y="103" width="5" height="18" fill="#8F6E4B"/>'
@@ -406,17 +406,20 @@ func _draw_me(page: Transform2D) -> void:
 	draw_set_transform_matrix(body)
 	draw_texture_rect(_me, ME, false)
 	var look := 1.0 if _visitor != null else 0.0
-	_draw_eyes(body, Vector2(132 + look, 48.5), Vector2(140 + look, 48.5), 1.4, _time)
+	_draw_eyes(body, Vector2(132 + look, 48.5), Vector2(140 + look, 48.5), 1.4, _time,
+			_info["player"] as LifeCharacter)
 
 
 func _draw_eyes(at: Transform2D, left: Vector2, right: Vector2, radius: float,
-		clock: float) -> void:
+		clock: float, person: LifeCharacter) -> void:
+	var skin: String = StickerArt.SKINS[int(Looks.of(person)["skin"])]
+	var ink := Color(StickerArt.DARK_INK if StickerArt.is_dark(skin) else EYE)
 	var beat := fmod(clock / 4.6, 1.0)
 	var open := 1.0 if beat < 0.94 else maxf(absf(beat - 0.97) / 0.03, 0.1)
 	draw_set_transform_matrix(at * Transform2D(0.0, Vector2(1, open), 0.0,
 			Vector2(0, left.y * (1.0 - open))))
-	draw_circle(left, radius, EYE, true, -1.0, true)
-	draw_circle(right, radius, EYE, true, -1.0, true)
+	draw_circle(left, radius, ink, true, -1.0, true)
+	draw_circle(right, radius, ink, true, -1.0, true)
 
 
 func _draw_visitor(page: Transform2D) -> void:
@@ -435,7 +438,8 @@ func _draw_visitor(page: Transform2D) -> void:
 		ring = Color("#8FA3B8")
 	draw_arc(Vector2(243, 74), 13.5, 0.0, TAU, 40, Color(ring, 0.9 * eased), 2.0, true)
 	if eased >= 1.0:
-		_draw_eyes(at, Vector2(238.5, 74.5), Vector2(244.5, 74.5), 1.2, _time + 2.0)
+		_draw_eyes(at, Vector2(238.5, 74.5), Vector2(244.5, 74.5), 1.2, _time + 2.0,
+				_visitor)
 	draw_set_transform_matrix(at)
 	if _talking:
 		_draw_bubble(tint)
@@ -503,23 +507,24 @@ func _me_svg() -> String:
 	var stage := _stage()
 	var look := Portrait.look(player, true)
 	var hair := String(look["hair"])
-	var svg := '<path d="M112 96c0-20 9-30 24-30s24 10 24 30z" fill="%s"/><rect x="130" y="54" width="12" height="14" rx="5" fill="#D9A27F"/>' % look["coat"]
+	var svg := '<path d="M112 96c0-20 9-30 24-30s24 10 24 30z" fill="%s"/><rect x="130" y="54" width="12" height="14" rx="5" fill="%s"/>' % [look["coat"], Portrait.neck_of(look)]
 	if look["face"] != "grown":
 		# The portrait's baby or child head, placed so its eyes sit where the room draws them.
 		svg += '<g transform="translate(%.2f %.2f) scale(%.2f)">%s</g>' % [
 			136.0 - 18.0 * HEAD_SCALE, 48.5 - 16.5 * HEAD_SCALE, HEAD_SCALE, Portrait.head_svg(look)]
 	else:
-		if player.gender == "female":
-			if stage == "elder":
+		match Portrait.old_style(look):
+			"bun":
 				svg += '<circle cx="136" cy="32" r="6" fill="%s"/>' % hair
-			else:
+			"long":
 				svg += '<path d="M121 50c0-13 7-20 15-20s15 7 15 20v11c-3 1-5 0-6-2V48h-18v11c-1 2-3 3-6 2z" fill="%s"/>' % hair
-		svg += '<ellipse cx="136" cy="48" rx="10" ry="11" fill="#E2AE8A"/><path d="M126 44c3-7 14-8 20-1-6-1-13-1-20 1z" fill="%s"/>' % hair
+		svg += '<ellipse cx="136" cy="48" rx="10" ry="11" fill="%s"/><path d="M126 44c3-7 14-8 20-1-6-1-13-1-20 1z" fill="%s"/>' % [look["skin"], hair]
 	if look["glasses"]:
 		svg += '<g fill="none" stroke="#3A2E24" stroke-width="1.3"><circle cx="132" cy="48" r="3.2"/><circle cx="140" cy="48" r="3.2"/></g>'
 	var happy := int(_info["happiness"])
 	var mouth: String = MOUTHS[2 if happy >= 65 else (1 if happy >= 35 else 0)]
-	svg += '<path d="%s" fill="none" stroke="#7A4A33" stroke-width="1.4" stroke-linecap="round"/>' % mouth
+	svg += '<path d="%s" fill="none" stroke="%s" stroke-width="1.4" stroke-linecap="round"/>' % [
+			mouth, Portrait.mouth_of(look)]
 	if stage == "teen":
 		svg += '<path d="M124 46a12 12 0 0 1 24 0" fill="none" stroke="#2C2F45" stroke-width="3"/>'
 	return svg
@@ -527,16 +532,18 @@ func _me_svg() -> String:
 
 func _visitor_svg(person: LifeCharacter, upset := false) -> String:
 	var look := Portrait.look(person)
+	var style := Portrait.old_style(look)
 	var svg := '<ellipse cx="243" cy="113" rx="17" ry="3" fill="#000000" opacity="0.1"/><path d="M227 112c0-17 7-25 16-25s16 8 16 25z" fill="%s"/>' % look["coat"]
-	if look["style"] == "long":
+	if style == "long":
 		svg += '<path d="M232 76c0-10 5-15 11-15s11 5 11 15v10c-2 1-4 0-5-1h-12c-1 1-3 2-5 1z" fill="%s"/>' % look["hair"]
-	elif look["style"] == "pigtails":
+	elif style == "pigtails":
 		svg += '<path d="M234 72c-6 1-8 6-7 11 4-1 6-4 7-8z M252 72c6 1 8 6 7 11-4-1-6-4-7-8z" fill="%s"/>' % look["hair"]
-	elif look["style"] == "bun":
+	elif style == "bun":
 		svg += '<circle cx="243" cy="61" r="4" fill="%s"/>' % look["hair"]
-	svg += '<rect x="239" y="80" width="8" height="9" rx="3" fill="#D9A27F"/><ellipse cx="243" cy="74" rx="8.5" ry="9.5" fill="#E2AE8A"/><path d="M234 72c1-8 6-11 10-11s8 3 8 9c-4-3-11-3-18 2z" fill="%s"/>' % look["hair"]
-	return svg + '<path d="%s" fill="none" stroke="#7A4A33" stroke-width="1.3" stroke-linecap="round"/>' % (
-			"M239 81q3 -2.5 6 0" if upset else "M239 79q3 2.5 6 0")
+	svg += '<rect x="239" y="80" width="8" height="9" rx="3" fill="%s"/><ellipse cx="243" cy="74" rx="8.5" ry="9.5" fill="%s"/><path d="M234 72c1-8 6-11 10-11s8 3 8 9c-4-3-11-3-18 2z" fill="%s"/>' % [
+			Portrait.neck_of(look), look["skin"], look["hair"]]
+	return svg + '<path d="%s" fill="none" stroke="%s" stroke-width="1.3" stroke-linecap="round"/>' % [
+			"M239 81q3 -2.5 6 0" if upset else "M239 79q3 2.5 6 0", Portrait.mouth_of(look)]
 
 
 func _visitor_size() -> float:

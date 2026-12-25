@@ -194,8 +194,8 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["ExamRuledOut", "body", 16, Palette.muted],
 		["PenName", "hand", 24, Palette.accent_text],
 		["PenWords", "hand", 24, Palette.ink],
-		["PenMarkSmall", "hand", 30, ExamPaper.red()],
-		["PenMarkBig", "hand", 44, ExamPaper.red()],
+		["PenMarkSmall", "hand", 30, Palette.pen_red()],
+		["PenMarkBig", "hand", 44, Palette.pen_red()],
 	]
 	for s: Array in specs:
 		_label(t, s[0], f[s[1]] as Font, s[2], s[3] as Color)
