@@ -4,10 +4,12 @@ extends VBoxContainer
 ## up, with my parents behind me.
 
 const PICTURE := Vector2(112, 146)
+const LEAST_WIDTH := 92  # of the picture, beside the rows
+const LABEL_WIDTH := 30
 const RASTER := 3.5
 const CORNER := 14.0
 const BACKGROUND := "#E4EAF0"
-const MARK := Vector2(44, 48)
+const MARK := Vector2(48, 48)
 const DOT := 28.0
 const HEAD := Rect2(18, 4, 64, 72)  # on the grid of StickerArt.person
 const HEAD_SIZE := Vector2(34, 38)
@@ -27,9 +29,13 @@ var _cut_row: HBoxContainer
 func _init() -> void:
 	add_theme_constant_override("separation", Palette.px(8))
 	add_child(UiKit.label(TextFormat.line("My look"), &"SectionLabel"))
-	var body := UiKit.hbox(8)
+	var body := HFlowContainer.new()  # with large text the picture goes above the rows
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for gap: String in ["h_separation", "v_separation"]:
+		body.add_theme_constant_override(gap, Palette.px(6))
 	add_child(body)
-	_picture.custom_minimum_size = PICTURE * Palette.SCALE
+	_picture.custom_minimum_size = Vector2(LEAST_WIDTH, PICTURE.y) * Palette.SCALE
+	_picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -156,7 +162,7 @@ static func _texture(svg: String, area: Rect2, raster: float) -> Texture2D:
 static func _row(rows: VBoxContainer, title: String) -> HBoxContainer:
 	var row := UiKit.hbox(0)
 	var name_label := UiKit.label(title, &"Small")
-	name_label.custom_minimum_size.x = Palette.px(32)
+	name_label.custom_minimum_size.x = Palette.px(LABEL_WIDTH)
 	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(name_label)
 	rows.add_child(row)
@@ -180,7 +186,7 @@ class Mark extends Button:
 	func _init() -> void:
 		flat = true
 		toggle_mode = true
-		custom_minimum_size = Vector2(MARK.x - 4.0, MARK.y) * Palette.SCALE
+		custom_minimum_size = MARK * Palette.SCALE
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			add_theme_stylebox_override(state, StyleBoxEmpty.new())
