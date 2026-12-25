@@ -3,6 +3,18 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.6.0",
+			"date": "December 2026",
+			"title": "A new look",
+			"changes": [
+				{"icon": "palette", "title": "Stickers", "text": "People, pets, rooms and workplaces are redrawn. Guests peel off when they leave."},
+				{"icon": "people", "title": "Family looks", "text": "Looks fit the country we come from, and children take after their parents."},
+				{"icon": "happy", "title": "My look", "text": "Pick my skin, hair and cut on Custom life."},
+				{"icon": "looks", "title": "The mirror", "text": "From 13, change my hair, glasses, hat and top in What I own. Yes, the cone too."}
+			],
+			"fixed": []
+		},
+		{
 			"id": "0.5.0",
 			"date": "December 2026",
 			"title": "Back to school",
