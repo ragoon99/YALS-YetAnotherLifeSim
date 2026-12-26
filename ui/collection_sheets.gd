@@ -63,7 +63,10 @@ static func add_shelves(body: Control, list: Array[Dictionary], tap: String, on_
 		var first := ""
 		for item: Dictionary in shelf["items"]:
 			if item.has("missing"):
-				items.append({"icon": "gap", "text": TextFormat.line("Missing"),
+				var where := String(item["where"])
+				items.append({"icon": "gap", "text": TextFormat.line("Missing") if where.is_empty()
+						else TextFormat.line("Flea market") if where == "flea"
+						else TextFormat.line("From 18"),
 						"color": Palette.muted})
 				continue
 			var id := String(item["id"])

@@ -89,7 +89,8 @@ static func shops(state: GameState, assets: Assets) -> Array[Dictionary]:
 	out.append({"pick": "flea", "icon": "valuables/zoya",
 			"name": TextFormat.line("The flea market"),
 			"sub": TextFormat.line("One box, once a year. Half of it is copies"),
-			"news": TextFormat.line("The box is gone until next year") if left <= 0
+			"news": TextFormat.line("Nothing new to me this year") if FleaMarket.has_nothing_new(state)
+			else TextFormat.line("The box is gone until next year") if left <= 0
 			else TextFormat.line("Not opened yet") if c.box_at == 0
 			else TextFormat.line("One thing left in the box") if left == 1
 			else TextFormat.line("%d things left in the box") % left, "is_new": left > 0})

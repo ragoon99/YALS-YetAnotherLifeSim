@@ -511,7 +511,8 @@ static func span_text(low: int, high: int) -> String:
 
 
 ## The shelves: one for each kind I have something of, the fullest first: {"title", "note",
-## "items": rows, or {"missing": true, "name"} for a gap}.
+## "items": rows, or {"missing": true, "name", "where": a child can't get it from the dealer: "flea"
+## or "grown" (not before I'm 18), else ""} for a gap}.
 static func shelves(state: GameState, assets: Assets) -> Array[Dictionary]:
 	var c := state.finances.collection
 	var data := assets.valuables
@@ -525,7 +526,9 @@ static func shelves(state: GameState, assets: Assets) -> Array[Dictionary]:
 		var items: Array[Dictionary] = []
 		for id in data.set_of(kind["id"]) if is_set else mine:
 			items.append(row(state, assets, id) if c.has(id)
-					else {"missing": true, "name": data.name_of(id)})
+					else {"missing": true, "name": data.name_of(id),
+					"where": "" if is_for_me(state, assets, id)
+					else "flea" if FleaMarket.is_for_me(state, assets, id) else "grown"})
 		out.append({
 			"count": mine.size(),
 			"title": TextFormat.line(String(kind["set" if is_set else "name"])),

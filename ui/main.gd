@@ -1512,7 +1512,9 @@ func _open_collection(what: String, id := "", done := "") -> void:
 		"home":
 			sheet = FleaSheet.over(on_pick)
 		"flea":
-			_life.show_toast(TextFormat.line("Zoya has sold the box. She'll have a new one next year."))
+			_life.show_toast(TextFormat.line("Nothing in Zoya's box is new to me this year.")
+					if FleaMarket.has_nothing_new(state) else TextFormat.line(
+					"Zoya has sold the box. She'll have a new one next year."))
 			return
 		"offer", "consign":
 			if not c.pieces.is_empty():
