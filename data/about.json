@@ -3,6 +3,39 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.11.0",
+			"date": "December 2026",
+			"title": "Something to celebrate",
+			"changes": [
+				{
+					"icon": "balloon",
+					"title": "Throw a party",
+					"text": "I pick the party, and the people closest to me are the likeliest to come. As a child I have to ask first."
+				},
+				{
+					"icon": "soup",
+					"title": "Volunteering and odd jobs",
+					"text": "Saturdays that make the family name better, and weekends that pay a little. Now and then somebody offers me the real thing."
+				},
+				{
+					"icon": "diary",
+					"title": "Quiet time",
+					"text": "Meditate, leave the phone at home, or write one diary page a year. My children may find it one day."
+				},
+				{
+					"icon": "capsule",
+					"title": "Time capsule",
+					"text": "Three things go in the ground for 10, 25 or 50 years. If I'm not there to dig, my family will be."
+				},
+				{
+					"icon": "orb",
+					"title": "The fortune teller",
+					"text": "One question a year, twelve cards. She's right about one time in three."
+				}
+			],
+			"fixed": []
+		},
+		{
 			"id": "0.10.0",
 			"date": "December 2026",
 			"title": "Out of the house",
