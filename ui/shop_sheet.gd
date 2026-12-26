@@ -91,7 +91,7 @@ static func _switch(modes: Array, mode: int, list: VBoxContainer, on_pick: Calla
 		segment.toggle_mode = true
 		segment.button_group = group
 		segment.button_pressed = i == mode
-		segment.custom_minimum_size.y = Palette.px(44)
+		segment.custom_minimum_size.y = Palette.px(48)
 		segment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var items: Array = modes[i]["items"]
 		segment.pressed.connect(func() -> void: _fill(list, items, on_pick))
