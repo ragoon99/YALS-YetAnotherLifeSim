@@ -7,14 +7,15 @@ extends RefCounted
 ## factor), "heat", "caught" (chance of arrest after a failed attempt), "sentence": [min, max]
 ## years, "violent"?, "murder_chance"?, "flag"? (set on success), "success" (one %s for the
 ## money), "escape", "murder"?}.
-## "murder", "insider" and "copy" (top level) hold the charge and sentence of crimes that aren't
-## picked from the list: a killing, using a secret on the market (InsiderTips) and selling a copy
-## as a real one (Copies).
+## "murder", "insider", "copy" and "possession" (top level) hold the charge and sentence of crimes that aren't
+## picked from the list: a killing, using a secret on the market (InsiderTips), selling a copy
+## as a real one (Copies) and being caught with drugs (HealthSystem).
 
 const MURDER := "murder"
 const INSIDER := "insider"
 const COPY := "copy"
-const UNLISTED: Array[String] = [MURDER, INSIDER, COPY]
+const POSSESSION := "possession"
+const UNLISTED: Array[String] = [MURDER, INSIDER, COPY, POSSESSION]
 const ARREST_HAPPINESS := -8
 const MAX_SUCCESS := 0.95
 ## Heat makes a failed attempt more likely to end in arrest: + heat / HEAT_CAUGHT_DIVISOR.
@@ -77,7 +78,7 @@ func worst(ids: Array[String]) -> String:
 func available(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for def in defs:
-		if state.player.age >= int(def.get("min_age", 18)):
+		if state.player.age >= int(def.get("min_age", 18)) and state.shows(def):
 			out.append(def)
 	return out
 

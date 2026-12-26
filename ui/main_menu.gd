@@ -11,6 +11,8 @@ signal prestige_requested(tab: int)
 signal pure_life_toggled(on: bool)
 signal vibration_toggled(on: bool)
 signal time_slots_toggled(on: bool)
+signal gambling_toggled(on: bool)
+signal drugs_toggled(on: bool)
 signal text_size_changed(index: int)
 ## code: a locale from Settings.languages(), or "" to follow the phone.
 signal language_changed(code: String)
@@ -42,6 +44,8 @@ var _help := HelpPage.new()
 var _news_row: Button
 var _news_dot: Panel
 var _crash_reports: CheckButton
+var _gambling: CheckButton
+var _drugs: CheckButton
 var _portrait: Control
 # Locale code per item of the language picker ("" = Automatic).
 var _language_codes: Array[String] = []
@@ -137,6 +141,8 @@ func set_prestige(balance: String, pure_life: bool) -> void:
 func show_saved_settings() -> void:
 	set_vibration(Settings.vibration)
 	set_time_slots(Settings.time_slots)
+	_gambling.set_pressed_no_signal(Settings.gambling)
+	_drugs.set_pressed_no_signal(Settings.drugs)
 	set_display(Settings.text_size, Settings.reduce_motion)
 	set_language(Settings.language)
 	set_appearance(Settings.appearance)
@@ -273,7 +279,7 @@ func _show_room(preview: Dictionary) -> void:
 	_room.show_room("life", RoomScene.cover(person))
 
 
-# The groups under the settings: Help, About and Your data, and the pages they open.
+# The groups under the settings: Grown-up themes, Help, About and Your data, and the pages they open.
 func _add_help() -> void:
 	add_child(_help)
 	_help.closed.connect(_settings.show)
@@ -284,6 +290,11 @@ func _add_help() -> void:
 	_news_dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT,
 			Control.PRESET_MODE_MINSIZE, Palette.px(7))
 	_news_dot.hide()
+	var themes := _group("Themes", TextFormat.line("Grown-up themes"), [])
+	_gambling = _switch(themes, &"GamblingToggle", TextFormat.line("Gambling"),
+			TextFormat.line("The casino, lottery tickets and gambling events."), gambling_toggled)
+	_drugs = _switch(themes, &"DrugsToggle", TextFormat.line("Drugs"),
+			TextFormat.line("Offers, dealing and addiction. Never a reward."), drugs_toggled)
 	_group("Help", TextFormat.line("Help"), [
 		[TextFormat.line("Report a bug"), HelpPage.BUG],
 	])
@@ -293,27 +304,36 @@ func _add_help() -> void:
 		[TextFormat.line("Licences"), HelpPage.LICENCES],
 	])
 	var data := _group("YourData", TextFormat.line("Your data"), [])
-	data.add_child(HSeparator.new())
-	_crash_reports = CheckButton.new()
-	_crash_reports.name = &"CrashReportsToggle"
-	_crash_reports.text = TextFormat.line("Send crash reports")
-	_crash_reports.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_crash_reports.custom_minimum_size.y = Palette.px(52)
-	_crash_reports.mouse_filter = Control.MOUSE_FILTER_PASS
-	_crash_reports.toggled.connect(crash_reports_toggled.emit)
-	data.add_child(_crash_reports)
-	var why := MarginContainer.new()
-	why.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	why.add_theme_constant_override("margin_bottom", Palette.px(10))
-	why.add_child(UiKit.label(TextFormat.line(
-			"When the game breaks, tells us where. Never your name or your lives."), &"Small", true))
-	data.add_child(why)
+	_crash_reports = _switch(data, &"CrashReportsToggle", TextFormat.line("Send crash reports"),
+			TextFormat.line("When the game breaks, tells us where. Never your name or your lives."),
+			crash_reports_toggled)
 	var delete := HelpPage.link_row(TextFormat.line("Delete all my data"))
 	delete.name = &"DeleteRow"
 	(delete.find_child("Title", true, false) as Label).add_theme_color_override("font_color",
 			Palette.negative)
 	delete.pressed.connect(_ask_delete)
 	data.add_child(delete)
+
+
+# A rule, a switch and a line about what it does.
+func _switch(group: VBoxContainer, id: StringName, title: String, why: String,
+		changed: Signal) -> CheckButton:
+	group.add_child(HSeparator.new())
+	var toggle := CheckButton.new()
+	toggle.name = id
+	toggle.text = title
+	toggle.accessibility_description = why
+	toggle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toggle.custom_minimum_size.y = Palette.px(52)
+	toggle.mouse_filter = Control.MOUSE_FILTER_PASS
+	toggle.toggled.connect(changed.emit)
+	group.add_child(toggle)
+	var note := MarginContainer.new()
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.add_theme_constant_override("margin_bottom", Palette.px(10))
+	note.add_child(UiKit.label(why, &"Small", true))
+	group.add_child(note)
+	return toggle
 
 
 # rows: [[title, help page], ...]

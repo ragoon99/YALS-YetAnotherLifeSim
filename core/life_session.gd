@@ -212,6 +212,29 @@ func do_activity(option_id: String) -> String:
 	return text
 
 
+## At the casino: "blackjack" (deal), "hit", "stand", "red" or "slots", for a stake of
+## Casino.STAKES. Returns what came of it (see Casino.play), {} while a hand goes on.
+## In time-slot mode each hand or spin takes a slot, unless I have a gambling problem.
+func casino(verb: String, size: int) -> Dictionary:
+	if verb == "hit":
+		return Casino.hit(state)
+	if verb == "stand":
+		return Casino.stand(state)
+	if not Casino.can_bet(state, size):
+		return {}
+	if not Casino.has_problem(state):
+		Slots.spend(state)
+	if verb == "blackjack":
+		Casino.deal(state, size)
+		return {}
+	return Casino.play(state, verb, size)
+
+
+## After a theme was switched off in the settings.
+func drop_hidden_events() -> void:
+	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
+
+
 ## Changes how I work, until I change it again. Takes no time and isn't logged.
 func set_work_style(style: String) -> void:
 	Work.set_style(state, style)
@@ -533,7 +556,8 @@ func _pending_is_valid(p: Dictionary) -> bool:
 	if p.has("piece"):
 		return Attic.is_valid(state, p["piece"])
 	var ev := events.get_event(p["id"])
-	if ev.is_empty() or EventEngine.is_prison_event(ev) != state.legal.in_prison():
+	if ev.is_empty() or EventEngine.is_prison_event(ev) != state.legal.in_prison() \
+			or not state.shows(ev):
 		return false
 	if ev.has("target"):
 		var r := state.find_relation(int(p["target"]))

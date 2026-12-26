@@ -1,0 +1,121 @@
+{
+	"events": [
+		{
+			"id": "addiction_receipts",
+			"topic": "gambling",
+			"when": "has_ailment('gambling')",
+			"cooldown": 3,
+			"weight": 40,
+			"scene": "circle",
+			"open": "Sit down",
+			"title": "{target} found the receipts",
+			"text": "The receipts are on the table, sorted by date.",
+			"target": ["spouse", "partner", "mother", "father", "sibling", "child"],
+			"target_age": [14, 120],
+			"choices": [
+				{"label": "Tell {target} everything", "icon": "heart", "fact": "{target} helps: +15% on my next try", "text": "I told {target} everything, including the scratch cards in the freezer. We made a list. It was a long list.", "effects": [{"help": true}, {"closeness": 4}]},
+				{"label": "'Those are parking tickets'", "icon": "mask", "fact": "If it doesn't work: {target} −15", "chance": 0.3,
+					"success": {"text": "{target} believed me and asked where I keep parking. I now have to buy a car.", "effects": [{"stat": "happiness", "add": -1}]},
+					"fail": {"text": "'We don't own a car,' {target} said.", "effects": [{"closeness": -15}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Hand over my bank card", "icon": "wallet", "fact": "No casino this year · Happiness −4", "text": "{target} put my card in a tin, and the tin somewhere I'm not allowed to ask about.", "effects": [{"no_casino": 1}, {"stat": "happiness", "add": -4}]}
+			]
+		},
+		{
+			"id": "addiction_bottles",
+			"when": "has_ailment('alcohol')",
+			"cooldown": 3,
+			"weight": 25,
+			"scene": "circle",
+			"open": "Sit down",
+			"title": "{target} found the bottles",
+			"text": "All of them. Even the one in the watering can.",
+			"target": ["spouse", "partner", "mother", "father", "sibling", "child"],
+			"target_age": [14, 120],
+			"choices": [
+				{"label": "Tell {target} everything", "icon": "heart", "fact": "{target} helps: +15% on my next try", "text": "I told {target} how much it really is. Then I told the truth about how much it really is.", "effects": [{"help": true}, {"closeness": 4}]},
+				{"label": "'I'm collecting the glass'", "icon": "mask", "fact": "If it doesn't work: {target} −15", "chance": 0.3,
+					"success": {"text": "{target} drove me to the recycling point. I waved at the bottles as they went.", "effects": [{"stat": "happiness", "add": -1}]},
+					"fail": {"text": "{target} smelled one, then smelled me, and left the room.", "effects": [{"closeness": -15}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "addiction_pills",
+			"topic": "drugs",
+			"when": "has_ailment('painkillers') or has_ailment('drugs')",
+			"cooldown": 3,
+			"weight": 40,
+			"scene": "circle",
+			"open": "Sit down",
+			"title": "{target} went through my coat",
+			"text": "'I was looking for a pen,' {target} says. Neither of us is looking at a pen.",
+			"target": ["spouse", "partner", "mother", "father", "sibling", "child"],
+			"target_age": [14, 120],
+			"choices": [
+				{"label": "Tell {target} everything", "icon": "heart", "fact": "{target} helps: +15% on my next try", "text": "I talked for an hour. {target} held my hand for all of it, and my coat for good.", "effects": [{"help": true}, {"closeness": 4}]},
+				{"label": "'That's not my coat'", "icon": "mask", "fact": "If it doesn't work: {target} −15", "chance": 0.3,
+					"success": {"text": "{target} apologized to me. That was worse than being caught.", "effects": [{"stat": "happiness", "add": -3}]},
+					"fail": {"text": "My name is sewn into the collar. {target} sewed it.", "effects": [{"closeness": -15}, {"stat": "happiness", "add": -4}]}}
+			]
+		},
+		{
+			"id": "drugs_offer",
+			"manual": true,
+			"topic": "drugs",
+			"when": "age >= 18",
+			"scene": "night",
+			"open": "See what they want",
+			"title": "Someone holds out a small bag",
+			"text": "'First one's free,' they say. So is the next problem.",
+			"target": ["friend", "partner", "spouse", "sibling", "coworker", "classmate"],
+			"choices": [
+				{"label": "No thanks", "icon": "door", "fact": "Willpower · I go home with my own shoes", "text": "I said no thanks, went home, and slept like a person with nothing to explain.", "effects": [{"xp": "willpower", "amount": 2.0}]},
+				{"label": "Take {target} and leave", "icon": "people", "fact": "{target} +5 · about to say yes", "text": "I steered {target} out by the elbow. We ate fries on a curb and never mentioned it again.", "effects": [{"closeness": 5}]},
+				{"label": "Say yes", "icon": "baggie", "fact": "Bad for my health · can become a habit · illegal", "title": "The morning after", "line": "I remember the ceiling. It had opinions.", "text": "I said yes. In the morning I feel like a wet sock.", "ok": "Drink some water", "note": "Twice in two years makes it a habit.", "effects": [{"stat": "health", "add": -6}, {"stat": "happiness", "add": -4}, {"ailment": "drugs"}]}
+			]
+		},
+		{
+			"id": "drugs_offer_alone",
+			"manual": true,
+			"topic": "drugs",
+			"when": "age >= 18",
+			"scene": "night",
+			"open": "See what they want",
+			"title": "Someone holds out a small bag",
+			"text": "'First one's free,' they say. So is the next problem.",
+			"choices": [
+				{"label": "No thanks", "icon": "door", "fact": "Willpower · I go home with my own shoes", "text": "I said no thanks, went home, and slept like a person with nothing to explain.", "effects": [{"xp": "willpower", "amount": 2.0}]},
+				{"label": "Say yes", "icon": "baggie", "fact": "Bad for my health · can become a habit · illegal", "title": "The morning after", "line": "I remember the ceiling. It had opinions.", "text": "I said yes. In the morning I feel like a wet sock.", "ok": "Drink some water", "note": "Twice in two years makes it a habit.", "effects": [{"stat": "health", "add": -6}, {"stat": "happiness", "add": -4}, {"ailment": "drugs"}]}
+			]
+		},
+		{
+			"id": "drugs_hospital",
+			"manual": true,
+			"topic": "drugs",
+			"when": "has_ailment('drugs')",
+			"scene": "ward",
+			"open": "Open my eyes",
+			"title": "I woke up in a hospital",
+			"text": "{target} is asleep in the chair next to me.",
+			"target": ["spouse", "partner", "mother", "father", "sibling", "child", "friend", "grandmother", "grandfather", "grandchild", "coworker", "classmate", "affair"],
+			"choices": [
+				{"label": "Go straight to rehab", "icon": "doc", "fact": "+20% today", "treat": {"id": "drugs:rehab", "bonus": 0.2}},
+				{"label": "Tell {target} the truth", "icon": "heart", "fact": "{target} helps: +15% on my next try", "text": "I said it before I could dress it up. {target} said, 'I know. I've been in this chair for two days.'", "effects": [{"help": true}, {"closeness": 6}]},
+				{"label": "Go home and say nothing", "icon": "door", "fact": "{target} −10 · next time I may not wake up", "text": "I left while {target} was getting coffee. Two coffees.", "effects": [{"closeness": -10}, {"stat": "health", "add": -4}]}
+			]
+		},
+		{
+			"id": "drugs_hospital_alone",
+			"manual": true,
+			"topic": "drugs",
+			"when": "has_ailment('drugs')",
+			"scene": "ward",
+			"open": "Open my eyes",
+			"title": "I woke up in a hospital",
+			"text": "The chair next to me is empty. A nurse left the lamp on.",
+			"choices": [
+				{"label": "Go straight to rehab", "icon": "doc", "fact": "+20% today", "treat": {"id": "drugs:rehab", "bonus": 0.2}},
+				{"label": "Go home and say nothing", "icon": "door", "fact": "Next time I may not wake up", "text": "I signed myself out. The nurse looked at me for a long time and gave me my shoes.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": -3}]}
+			]
+		}
+	]
+}

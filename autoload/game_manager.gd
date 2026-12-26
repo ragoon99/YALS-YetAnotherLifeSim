@@ -23,6 +23,7 @@ static var _ailments := Ailments.new()
 static var _pets := Pets.new()
 static var _hobbies := Hobbies.new()
 static var _social := Social.new()
+static var _outings := Outings.new()
 static var _quiz := Quiz.new()
 static var _dating := Dating.new()
 static var _heist := Heist.new()
@@ -49,6 +50,7 @@ static func _static_init() -> void:
 	_pets.load_file("res://data/pets.json")
 	_hobbies.load_file("res://data/hobbies.json")
 	_social.load_file("res://data/platforms.json")
+	_outings.load_file("res://data/outings.json")
 	_quiz.load_file("res://data/quiz.json")
 	_dating.load_file("res://data/dating.json")
 	_heist.load_file("res://data/heist.json")
@@ -192,6 +194,26 @@ static func do_activity(option_id: String) -> String:
 	return text
 
 
+## See LifeSession.casino. Saved at once: a bet can't be taken back.
+static func casino(verb: String, size := 0) -> Dictionary:
+	var result := session.casino(verb, size)
+	_save()
+	return result
+
+
+## Who comes along to an activity (see Outings.pick_company).
+static func pick_company(activity_id: String, person_id: int) -> void:
+	Outings.pick_company(session.state, activity_id, person_id)
+	_save()
+
+
+## The themes switched off in the settings, also for the life being played.
+static func update_topics() -> void:
+	if session != null:
+		session.state.hidden_topics = Settings.hidden_topics()
+		session.drop_hidden_events()
+
+
 ## What a minigame screen needs to start (see Minigames.setup).
 static func minigame_setup(option_id: String) -> Dictionary:
 	return session.minigame_setup(option_id)
@@ -328,14 +350,18 @@ static func _ribbon_names(ids: Array) -> Array[String]:
 static func _make_session(state: GameState) -> LifeSession:
 	state.quiz_data = _quiz
 	state.dating_data = _dating
+	state.outing_data = _outings
+	state.hidden_topics = Settings.hidden_topics()
 	state.heist_data = _heist
 	state.gift_data = _gifts
 	state.school_data = _school
 	state.office_data = _office
 	state.headline_data = _headlines
-	return LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets,
+	var made := LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets,
 			_generator.countries, _crimes, _ailments,
 			_pets, _hobbies, _social)
+	made.drop_hidden_events()  # a theme may have been switched off since
+	return made
 
 
 # A finished life has nothing to continue, so its save is removed.

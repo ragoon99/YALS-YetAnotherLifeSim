@@ -1,7 +1,7 @@
 class_name Leisure
 extends RefCounted
-## The player's pets and hobbies. Saved inside GameState. Rules live in Pets, Hobbies and
-## LeisureSystem.
+## The player's pets, hobbies and free time. Saved inside GameState. Rules live in Pets, Hobbies,
+## Outings, PlayTime, Casino and LeisureSystem.
 
 ## Pets: {"id": int, "kind": String, "name": String, "age": int, "lifespan": int,
 ## "bond": int (0–100), "health": int (0–100)}.
@@ -17,7 +17,14 @@ var wins: int = 0
 var pets_had: int = 0
 var pets_lost: int = 0
 var oldest_pet: int = 0
-## Pet and hobby actions used this year ("play:3", "practice:guitar"…), reset yearly.
+## Who comes along: activity id ("goout", "explore") -> person id, 0 for nobody (see Outings).
+var company: Dictionary = {}
+## Steps built of my tree fort, and of my children's: person id (text) -> steps (see PlayTime).
+var fort: int = 0
+var kid_forts: Dictionary = {}
+## The hand of blackjack I'm in: {"bet", "me": cards, "dealer": cards}, {} for none (see Casino).
+var hand: Dictionary = {}
+## What I did this year ("play:3", "practice:guitar", "go:cinema", "bet"…), reset yearly.
 var used_this_year: Array[String] = []
 
 
@@ -77,6 +84,10 @@ func to_dict() -> Dictionary:
 		"pets_had": pets_had,
 		"pets_lost": pets_lost,
 		"oldest_pet": oldest_pet,
+		"company": company.duplicate(),
+		"fort": fort,
+		"kid_forts": kid_forts.duplicate(),
+		"hand": hand.duplicate(true),
 		"used_this_year": used_this_year.duplicate(),
 	}
 
@@ -103,7 +114,18 @@ static func from_dict(d: Dictionary) -> Leisure:
 	l.pets_had = int(d.get("pets_had", 0))
 	l.pets_lost = int(d.get("pets_lost", 0))
 	l.oldest_pet = int(d.get("oldest_pet", 0))
+	l.company = DataLoader.int_values(d.get("company", {}))
+	l.fort = int(d.get("fort", 0))
+	l.kid_forts = DataLoader.int_values(d.get("kid_forts", {}))
+	var saved_hand: Dictionary = d.get("hand", {})
+	if not saved_hand.is_empty():
+		l.hand = {"bet": int(saved_hand["bet"]), "me": _ints(saved_hand["me"]),
+				"dealer": _ints(saved_hand["dealer"])}
 	var saved_used: Array = d.get("used_this_year", [])
 	for u: Variant in saved_used:
 		l.used_this_year.append(String(u))
 	return l
+
+
+static func _ints(list: Array) -> Array:
+	return list.map(func(v: Variant) -> int: return int(v))

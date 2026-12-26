@@ -59,7 +59,7 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 					TextFormat.line("Get a checkup"), _cost_text(state, CHECKUP_COST)],
 					"name": TextFormat.line("Get a checkup"), "fact": _checkup_fact(state),
 					"cost": Ailments.price(state, CHECKUP_COST)})
-			out.append_array(_treatment_options(state))
+			out.append_array(treatment_options(state))
 		"fitness":
 			if "gym" not in health.used_this_year:
 				var gym_cost := GYM_COST if state.player.age >= 18 else 0
@@ -133,11 +133,14 @@ static func do_option(state: GameState, option_id: String) -> String:
 	return ""
 
 
-static func _treatment_options(state: GameState) -> Array[Dictionary]:
+## only: just the treatments of this ailment.
+static func treatment_options(state: GameState, only := "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var inside := state.legal.in_prison()
 	for a in state.health.known():
 		var id := String(a["id"])
+		if not only.is_empty() and id != only:
+			continue
 		if "treat:" + id in state.health.used_this_year:
 			continue
 		for t in state.ailments.treatments(id):
@@ -145,7 +148,7 @@ static func _treatment_options(state: GameState) -> Array[Dictionary]:
 				continue
 			if a["managed"] and t.get("result") == "manage":
 				continue
-			var odds := roundi(Ailments.treatment_chance(state, t) * 100)
+			var odds := roundi(Ailments.treatment_chance(state, t, id) * 100)
 			out.append({
 				"id": "health:treat:%s:%s" % [id, t["id"]],
 				"label": "%s: %s (%s, %d%%)" % [TextFormat.upper_first(state.ailments.name_of(id)),
@@ -156,6 +159,11 @@ static func _treatment_options(state: GameState) -> Array[Dictionary]:
 				"odds": odds,
 			})
 	return out
+
+
+## The treatment an event leads to ("drugs:rehab"), this year's try or not.
+static func treat_now(state: GameState, treatment: String, bonus: float) -> String:
+	return _treat(state, treatment.get_slice(":", 0), treatment.get_slice(":", 1), bonus)
 
 
 static func _checkup_fact(state: GameState) -> String:
@@ -211,7 +219,9 @@ static func _checkup(state: GameState) -> String:
 			% ", ".join(found)
 
 
-static func _treat(state: GameState, id: String, treatment_id: String) -> String:
+## Pays for a treatment and rolls it. bonus: added to the chance. An addiction that's out of
+## control gets one step better even when it doesn't work.
+static func _treat(state: GameState, id: String, treatment_id: String, bonus := 0.0) -> String:
 	var ailments := state.ailments
 	var treatment := ailments.get_treatment(id, treatment_id)
 	var health := state.health
@@ -226,7 +236,9 @@ static func _treat(state: GameState, id: String, treatment_id: String) -> String
 	if not risk.is_empty():
 		hooked = ailments.contract(state, String(risk["ailment"]), float(risk.get("chance", 0.0)))
 	var text := ""
-	if state.rng.chance(Ailments.treatment_chance(state, treatment)):
+	var chance := Ailments.treatment_chance(state, treatment, id, bonus)
+	health.helpers.erase(id)
+	if state.rng.chance(chance):
 		if treatment.get("result") == "cure":
 			ailments.cure(state, id)
 			if id not in health.cured:
@@ -238,6 +250,12 @@ static func _treat(state: GameState, id: String, treatment_id: String) -> String
 	else:
 		state.player.add_stat("happiness", -3)
 		text = TextFormat.line(String(treatment.get("fail_text", "")))
+		if ailments.is_addiction(id):
+			var a := health.get_ailment(id)
+			a["calm"] = state.player.age
+			if int(a["stage"]) == Health.OUT_OF_CONTROL:
+				a["stage"] = Health.PROBLEM
+				text += " " + TextFormat.line("Still, I have it a little more under control.")
 	if hooked:
 		text += "\n" + TextFormat.line("I also like those pills a little too much now.")
 	return text

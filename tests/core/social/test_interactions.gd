@@ -145,7 +145,7 @@ func test_propose_success_makes_spouse() -> void:
 
 
 func test_activities_available_by_age() -> void:
-	state.player.age = 4
+	state.player.age = 3
 	assert_eq(Activities.available(state).size(), 0)
 	state.player.age = 17
 	var ids := Activities.available(state).map(func(a: Dictionary) -> String: return a["id"])

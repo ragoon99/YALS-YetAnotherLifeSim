@@ -23,14 +23,19 @@ const FAME_DATE_DIVISOR := 10
 static func available(state: GameState) -> Array[Dictionary]:
 	if state.legal.in_prison():
 		var inside := Prison.available(state)
+		inside.append_array(Addiction.activities(state))
 		inside.append_array(Clinic.activities(state))
 		if state.slots.enabled:
 			inside.append({"id": "care", "label": TextFormat.line("Self care")})
 		return inside
 	var age := state.player.age
-	var out: Array[Dictionary] = []
+	var out := Addiction.activities(state)
 	if state.slots.enabled:
 		out.append({"id": "care", "label": TextFormat.line("Self care")})
+	out.append_array(PlayTime.activities(state))
+	if state.outing_data != null:
+		out.append_array(state.outing_data.activities(state))
+	out.append_array(Casino.activities(state))
 	if age >= 5:
 		out.append({"id": "meet", "label": TextFormat.line("Meet new people")})
 	if age >= 16:
@@ -48,6 +53,8 @@ static func available(state: GameState) -> Array[Dictionary]:
 		out.append({"id": "pets", "label": TextFormat.line("Pets")})
 	if state.hobby_data != null and not state.hobby_data.defs.is_empty() and age >= 5:
 		out.append({"id": "hobbies", "label": TextFormat.line("Hobbies")})
+	if state.outing_data != null:
+		out.append_array(state.outing_data.library(state))
 	if state.social_data != null and state.social_data.has_any(state) \
 			and age >= Social.MIN_AGE:
 		out.append({"id": "social", "label": TextFormat.line("Social media")})
@@ -67,6 +74,12 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 		return [{"id": activity_id, "label": TextFormat.line("Do it")}]
 	if Clinic.is_activity(activity_id):
 		return Clinic.options(state, activity_id)
+	if Addiction.is_activity(activity_id):
+		return Addiction.options(state, activity_id)
+	if PlayTime.is_activity(activity_id):
+		return PlayTime.options(state, activity_id)
+	if activity_id in Outings.ACTIVITIES:
+		return state.outing_data.options(state, activity_id)
 	match activity_id:
 		"meet":
 			return [{"id": "meet", "label": TextFormat.line("Strike up a conversation")}]
@@ -129,6 +142,12 @@ static func prompt(state: GameState, activity_id: String) -> String:
 		return Prison.prompt(state, activity_id.trim_prefix("prison:"))
 	if Clinic.is_activity(activity_id):
 		return Clinic.prompt(state, activity_id)
+	if Addiction.is_activity(activity_id):
+		return Addiction.prompt(state, activity_id)
+	if PlayTime.is_activity(activity_id):
+		return PlayTime.prompt(state, activity_id)
+	if activity_id in Outings.ACTIVITIES:
+		return state.outing_data.prompt(state, activity_id)
 	match activity_id:
 		"care":
 			return Slots.care_prompt(state)
@@ -153,18 +172,31 @@ static func prompt(state: GameState, activity_id: String) -> String:
 			return state.hobby_data.prompt(state)
 		"social":
 			return state.social_data.prompt(state)
+		Casino.ID:
+			return TextFormat.line("I know the dealer's kids by name.") \
+					if Casino.has_problem(state) \
+					else TextFormat.line("The carpet is designed to keep me here.")
 	return ""
 
 
 static func do_option(state: GameState, people: People, option_id: String) -> String:
 	if option_id.begins_with("crime:"):
-		return state.crimes.commit(state, option_id.trim_prefix("crime:"))
+		var text := state.crimes.commit(state, option_id.trim_prefix("crime:"))
+		if option_id == "crime:drug_deal":
+			Addiction.maybe_offer(state, Addiction.DEALING_OFFER)
+		return text
 	if option_id.begins_with("prison:"):
 		return Prison.act(state, option_id.trim_prefix("prison:"))
 	if option_id.begins_with("care:"):
 		return Slots.do_care(state, option_id)
 	if option_id.begins_with("health:"):
 		return Clinic.do_option(state, option_id)
+	if option_id.begins_with(Addiction.CLEAN_PREFIX):
+		return Addiction.do_option(state, option_id)
+	if option_id.get_slice(":", 0) in ["go", "walk", "read"]:
+		return state.outing_data.do_option(state, people, option_id)
+	if option_id.get_slice(":", 0) in PlayTime.PREFIXES:
+		return PlayTime.do_option(state, people, option_id)
 	if option_id.begins_with("pets:"):
 		return state.pet_data.do_option(state, option_id)
 	if option_id.begins_with("hobby:"):
@@ -220,14 +252,20 @@ static func _meet(state: GameState, people: People) -> String:
 	if not state.rng.chance(Attributes.check_chance(p.get_attr("charisma"), 25)):
 		p.add_stat("happiness", -2)
 		return TextFormat.line("I tried to make a friend. They pretended to get a phone call.")
+	var friend := make_friend(state, people).person
+	return TextFormat.line("I met %s, who is %d. We're friends now, apparently.") \
+			% [friend.first_name, friend.age]
+
+
+## A new friend about my age.
+static func make_friend(state: GameState, people: People) -> Relationship:
+	var p := state.player
 	var spread := 2 if p.age < 18 else 8
 	var age := maxi(5, p.age + state.rng.randi_range(-spread, spread))
 	var friend := people.make(state, people.random_gender(state.rng), age)
 	var closeness := state.rng.randi_range(30, 45) + _impression(state)
-	state.add_relation(Relationship.create(friend, "friend", closeness, p.age))
 	Attributes.add_xp(p, "charisma", Bonuses.xp_multiplier(state.bonuses))
-	return TextFormat.line("I met %s, who is %d. We're friends now, apparently.") \
-			% [friend.first_name, friend.age]
+	return state.add_relation(Relationship.create(friend, "friend", closeness, p.age))
 
 
 ## Success uses the average of Charisma and Looks, plus a little fame. Dating while committed

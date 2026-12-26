@@ -28,6 +28,7 @@
 		},
 		{
 			"id": "world_casino_night",
+			"topic": "gambling",
 			"when": "age >= 21 and law('gambling') and money >= 2000",
 			"cooldown": 8,
 			"weight": 2,
@@ -317,6 +318,7 @@
 		},
 		{
 			"id": "world_gambling_ban",
+			"topic": "gambling",
 			"when": "not law('gambling') and age >= 18 and age <= 70",
 			"cooldown": 6,
 			"weight": 4,

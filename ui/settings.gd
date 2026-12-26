@@ -27,6 +27,12 @@ static var reduce_motion := false
 static var appearance := APPEARANCE_SYSTEM
 ## Locale code such as "en", or "" to follow the phone.
 static var language := ""
+## Grown-up themes: their events, activities and new addictions.
+static var gambling := true
+static var drugs := true
+## Activities on top of the Activities page, in the order they were added (see
+## ActivitiesPage.LOOKS).
+static var favorites: Array[String] = []
 ## Send crash and error reports by themselves.
 static var crash_reports := true
 ## A bug report was sent while crash reports are off: it may still wait for the internet.
@@ -44,6 +50,7 @@ static func load_settings() -> void:
 		reduce_motion = false
 		appearance = APPEARANCE_SYSTEM
 		language = ""
+		_read_play(cfg)
 		_read_reporting(cfg)
 		return
 	vibration = bool(cfg.get_value("feedback", "vibration", true))
@@ -55,6 +62,7 @@ static func load_settings() -> void:
 	language = String(cfg.get_value("display", "language", ""))
 	if not language.is_empty() and not language in languages():
 		language = ""
+	_read_play(cfg)
 	_read_reporting(cfg)
 
 
@@ -69,6 +77,9 @@ static func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("feedback", "vibration", vibration)
 	cfg.set_value("game", "time_slots", time_slots)
+	cfg.set_value("game", "gambling", gambling)
+	cfg.set_value("game", "drugs", drugs)
+	cfg.set_value("game", "favorites", favorites)
 	cfg.set_value("display", "text_size", text_size)
 	cfg.set_value("display", "reduce_motion", reduce_motion)
 	cfg.set_value("display", "appearance", appearance)
@@ -84,6 +95,33 @@ static func save_settings() -> void:
 
 static func set_time_slots(on: bool) -> void:
 	time_slots = on
+	save_settings()
+
+
+static func set_gambling(on: bool) -> void:
+	gambling = on
+	save_settings()
+
+
+static func set_drugs(on: bool) -> void:
+	drugs = on
+	save_settings()
+
+
+## The themes that are switched off (see GameState.shows).
+static func hidden_topics() -> Array[String]:
+	var out: Array[String] = []
+	if not gambling:
+		out.append("gambling")
+	if not drugs:
+		out.append("drugs")
+	return out
+
+
+static func set_favorite(activity_id: String, on: bool) -> void:
+	favorites.erase(activity_id)
+	if on:
+		favorites.append(activity_id)
 	save_settings()
 
 
@@ -158,6 +196,14 @@ static func locale() -> String:
 
 static func apply_language() -> void:
 	TranslationServer.set_locale(locale())
+
+
+static func _read_play(cfg: ConfigFile) -> void:
+	gambling = bool(cfg.get_value("game", "gambling", true))
+	drugs = bool(cfg.get_value("game", "drugs", true))
+	favorites.clear()
+	for id: Variant in cfg.get_value("game", "favorites", []):
+		favorites.append(String(id))
 
 
 static func _read_reporting(cfg: ConfigFile) -> void:

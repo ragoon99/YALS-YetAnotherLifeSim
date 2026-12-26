@@ -263,6 +263,89 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	state.education = mine
 	state.player.age = age
 	_main.call("_refresh")
+	await _check_fun(size_name, life, state)
+
+
+# The sheets that stay open, with what happened on top: company from a long list, a full fort, a hand
+# of blackjack, every addiction at its worst, staying clean, and the events with a scene.
+func _check_fun(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var age := state.player.age
+	var people := state.relations.duplicate()
+	state.pending_events.clear()
+	state.country = ""  # the usual laws, which allow a casino
+	state.leisure.used_this_year.clear()
+	state.leisure.fort = 2
+	for i in 34:
+		var person := LifeCharacter.new()
+		person.first_name = "Maximiliane"
+		person.last_name = "Konstantinopolskaya"
+		person.age = 9
+		person.id = state.take_person_id()
+		state.add_relation(Relationship.create(person, "friend", 99 - i * 3, 0))
+	Settings.set_favorite(Outings.GO, true)
+	var tried := {8: ["goout", "explore", "library", "playground", "hide", "lemonade", "fort"],
+			30: ["goout", "explore", "library", "casino"]}
+	for at: int in tried:
+		state.player.age = at
+		_main.call("_refresh")
+		life.show_tab(4, false)
+		await _check(size_name, "Activities at %d" % at)
+		for id: String in tried[at]:
+			life.activity_selected.emit(id)
+			await _check(size_name, "%s at %d" % [id, at])
+			_modal().choice_selected.emit(0)
+			await _check(size_name, "%s at %d, after" % [id, at])
+			if id == Outings.GO:
+				(_modal().find_child("Everybody", true, false) as Button).pressed.emit()
+				await _check(size_name, "Everybody at %d" % at)
+				life.modal_outside_pressed.emit()
+			life.hide_modal()
+	Settings.set_favorite(Outings.GO, false)
+	state.leisure.hand = {"bet": 123456, "me": [0, 13, 26, 1, 14, 27, 2], "dealer": [12, 7]}
+	life.activity_selected.emit(Casino.ID)
+	await _check(size_name, "Blackjack")
+	_modal().choice_selected.emit(1)
+	await _check(size_name, "Blackjack, after")
+	life.hide_modal()
+	for def in state.ailments.defs:
+		var id := String(def["id"])
+		if not state.ailments.is_addiction(id):
+			continue
+		state.health.add(id, 30, true)
+		for a in state.health.ailments:
+			a["stage"] = Health.OUT_OF_CONTROL
+		state.health.helpers[id] = state.relations[-1].person.id
+		life.activity_selected.emit(Addiction.PROBLEM_PREFIX + id)
+		await _check(size_name, "Addiction, " + id)
+		if id == Addiction.GAMBLING:
+			state.leisure.used_this_year.clear()
+			life.activity_selected.emit(Casino.ID)
+			_modal().choice_selected.emit(1)
+			await _check(size_name, "Casino with a problem")
+		life.hide_modal()
+		state.health.remove(id)
+		state.health.sober[id] = 3
+		life.activity_selected.emit(Addiction.CLEAN_PREFIX + id)
+		await _check(size_name, "Clean, " + id)
+		life.hide_modal()
+		state.health.sober.erase(id)
+	for event in GameManager.session.events.events:
+		if not event.has("scene"):
+			continue
+		state.pending_events.assign([{"id": event["id"], "target": state.relations[-1].person.id}])
+		_main.call("_open_scene")
+		await _check(size_name, "Scene, " + String(event["id"]))
+		_modal().choice_selected.emit((event["choices"] as Array).size() - 1)
+		await _check(size_name, "Scene, %s, after" % event["id"])
+		life.modal_outside_pressed.emit()
+	state.pending_events.clear()
+	state.health.ailments.clear()
+	state.health.habits.clear()
+	state.relations.assign(people)
+	state.player.age = age
+	state.player.set_stat("health", 90)
+	_main.call("_refresh")
+	_main.call("_next_step")
 
 
 # kind: whose rows these are, the Work (0), Assets (1) or Activities (2) page's.
@@ -404,6 +487,10 @@ func _check_will(size_name: String, life: LifeScreen, state: GameState) -> void:
 # The market, a company to buy and to sell, the fund, my shares and a bankruptcy.
 func _check_market(size_name: String, life: LifeScreen, state: GameState) -> void:
 	var stocks := state.finances.stocks
+	if not stocks.is_trading("beige"):  # it went bankrupt in this life
+		stocks.drop("beige")
+		stocks.add_late(state.assets.companies, "beige", 4)
+		stocks.meet_bosses(state.assets.companies, state.year)
 	for id: String in ["beige", Companies.FUND]:
 		stocks.add_shares(id, 12345, 99999)
 	stocks.paid = {"beige": 4321, Companies.FUND: 1234}

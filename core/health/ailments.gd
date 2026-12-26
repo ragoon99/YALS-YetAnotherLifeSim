@@ -14,6 +14,11 @@ extends RefCounted
 ## Treatment: {"id", "name", "cost" (default economy), "success", "result": "cure"|"manage",
 ## "attr"? (scales success), "basic"? (offered in prison), "risk"? ({"ailment", "chance"}),
 ## "success_text", "fail_text"}.
+## An addiction also has "habit" (log text of the first step), "worse" (of the last one), "title"
+## and "line" (its own sheet), "clean" ("years without a bet"), "family" (yearly closeness, <= 0),
+## and may have "deepen" (yearly chance that the habit becomes a problem by itself), "tries" (true:
+## once isn't a habit yet, twice in two years is), "police" (yearly chance of an arrest for
+## possession) and "topic" (what hides it, see GameState.shows).
 
 const KINDS: Array[String] = ["illness", "injury", "mental", "addiction"]
 const RESULTS: Array[String] = ["cure", "manage"]
@@ -25,6 +30,14 @@ const DIET_FACTOR := 0.8
 const MAX_TREATMENT := 0.95
 ## Share of the price paid where healthcare is free (prescription fees).
 const COPAY := 0.1
+## A second time counts within this many years (see "tries").
+const TRY_YEARS := 2
+## Yearly harm of an addiction that is out of control, and what it takes off a try to quit.
+const OUT_OF_CONTROL_FACTOR := 2.0
+const OUT_OF_CONTROL_PENALTY := 0.1
+## Someone who knows helps.
+const HELP_BONUS := 0.15
+const MIN_TREATMENT := 0.05
 
 var defs: Array[Dictionary] = []
 
@@ -92,16 +105,32 @@ static func protect_factor(value: int) -> float:
 
 
 ## Gives the player an ailment (no-op if they have it already). Addictions and other ailments
-## with an "attr" are resisted by it when chance < 1. Returns true if it took hold.
+## with an "attr" are resisted by it when chance < 1. An addiction starts as a habit; the next
+## time, in a later year, makes it a problem, and so does the first time after I quit.
+## Returns true if it took hold or got a step worse.
 func contract(state: GameState, id: String, chance: float = 1.0) -> bool:
 	var def := get_def(id)
 	var health := state.health
-	if def.is_empty() or health.has(id):
+	if def.is_empty() or health.has(id) or not state.shows(def):
 		return false
+	feed(state, id)
 	if chance < 1.0:
 		if def.has("attr"):
 			chance *= protect_factor(state.player.get_attr(String(def["attr"])))
 		if not state.rng.chance(chance):
+			return false
+	if is_addiction(id) and not health.sober.has(id):
+		var age := state.player.age
+		if not health.habits.has(id):
+			if bool(def.get("tries", false)):
+				var before := int(health.tried.get(id, Health.NEVER))
+				health.tried[id] = age
+				if age - before > TRY_YEARS:
+					return false
+			health.habits[id] = {"since": age, "last": age}
+			state.log_entry(TextFormat.line(String(def.get("habit", ""))))
+			return true
+		if int(health.habits[id]["since"]) == age:
 			return false
 	var known := not bool(def.get("hidden", false))
 	health.add(id, state.player.age, known)
@@ -110,9 +139,16 @@ func contract(state: GameState, id: String, chance: float = 1.0) -> bool:
 	return true
 
 
+## A habit doesn't fade in a year I gave in to it.
+func feed(state: GameState, id: String) -> void:
+	if state.health.habits.has(id):
+		state.health.habits[id]["last"] = state.player.age
+
+
 ## Removes an ailment. Cured addictions start a sober streak (see HealthSystem relapses).
 func cure(state: GameState, id: String) -> void:
 	var health := state.health
+	health.habits.erase(id)
 	if not health.has(id):
 		return
 	health.remove(id)
@@ -135,11 +171,17 @@ func get_treatment(id: String, treatment_id: String) -> Dictionary:
 	return {}
 
 
-static func treatment_chance(state: GameState, treatment: Dictionary) -> float:
+## id: the ailment, to count who helps and how bad it is.
+static func treatment_chance(state: GameState, treatment: Dictionary, id := "",
+		bonus := 0.0) -> float:
 	var chance := float(treatment.get("success", 0.0))
 	if treatment.has("attr"):
 		chance *= 0.5 + state.player.get_attr(String(treatment["attr"])) / 100.0
-	return clampf(chance, 0.0, MAX_TREATMENT)
+	if state.health.helpers.has(id):
+		chance += HELP_BONUS
+	if state.health.stage_of(id) == Health.OUT_OF_CONTROL:
+		chance -= OUT_OF_CONTROL_PENALTY
+	return clampf(chance + bonus, MIN_TREATMENT, MAX_TREATMENT)
 
 
 ## What the player pays for a price from the data: free for kids and prisoners, a small fee
@@ -180,13 +222,17 @@ static func _validate_def(def: Dictionary, ids: Dictionary) -> Array[String]:
 		problems.append("%s: kind must be one of %s" % [id, KINDS])
 	if def.has("attr") and String(def["attr"]) not in LifeConst.ATTRIBUTES:
 		problems.append("%s: unknown attribute '%s'" % [id, def["attr"]])
-	for key: String in ["chance", "recover", "fatal"]:
+	if String(def.get("kind", "")) == "addiction":
+		for key: String in ["habit", "worse", "title", "line", "clean"]:
+			if String(def.get(key, "")).is_empty():
+				problems.append("%s: an addiction needs '%s'" % [id, key])
+	for key: String in ["chance", "recover", "fatal", "deepen", "police"]:
 		var value := float(def.get(key, 0.0))
 		if value < 0.0 or value > 1.0:
 			problems.append("%s: %s must be 0–1" % [id, key])
 	if float(def.get("fatal", 0.0)) > 0.0 and String(def.get("death", "")).is_empty():
 		problems.append("%s: fatal needs a death cause" % id)
-	for key: String in ["health", "happiness", "looks", "money"]:
+	for key: String in ["health", "happiness", "looks", "money", "family"]:
 		if int(def.get(key, 0)) > 0:
 			problems.append("%s: yearly %s must be <= 0" % [id, key])
 	var risk: Dictionary = def.get("risk", {})
