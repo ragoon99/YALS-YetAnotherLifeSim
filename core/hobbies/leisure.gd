@@ -26,6 +26,23 @@ var kid_forts: Dictionary = {}
 var hand: Dictionary = {}
 ## What I did this year ("play:3", "practice:guitar", "go:cinema", "bet"…), reset yearly.
 var used_this_year: Array[String] = []
+## Years I helped at each place, and what helping did for the family's name in this life (see
+## Volunteer).
+var helped: Dictionary = {}
+var good_name: int = 0
+## This year's party while its moment waits, {} for none: {"came": person ids, "of": how many were
+## invited, "text", "chips", "change": what it did to my happiness and money}, and the last moment,
+## so the next one is another (see Party).
+var party: Dictionary = {}
+var last_moment: String = ""
+## My diary, oldest first: [{"age", "mood", "line"}] (see QuietTime).
+var diary: Array[Dictionary] = []
+## What I buried, {} for nothing (see TimeCapsule).
+var capsule: Dictionary = {}
+## Fortunes that will come true: [{"id", "due": year, "asked": year}] (see Fortune).
+var fortunes: Array[Dictionary] = []
+## More about the last thing done, for its sheet: "chips", "came", "of" and "card". Runtime only.
+var extra: Dictionary = {}
 
 
 func get_pet(id: int) -> Dictionary:
@@ -89,6 +106,13 @@ func to_dict() -> Dictionary:
 		"kid_forts": kid_forts.duplicate(),
 		"hand": hand.duplicate(true),
 		"used_this_year": used_this_year.duplicate(),
+		"helped": helped.duplicate(),
+		"good_name": good_name,
+		"party": party.duplicate(true),
+		"last_moment": last_moment,
+		"diary": diary.duplicate(true),
+		"capsule": capsule.duplicate(true),
+		"fortunes": fortunes.duplicate(true),
 	}
 
 
@@ -124,6 +148,19 @@ static func from_dict(d: Dictionary) -> Leisure:
 	var saved_used: Array = d.get("used_this_year", [])
 	for u: Variant in saved_used:
 		l.used_this_year.append(String(u))
+	l.helped = DataLoader.int_values(d.get("helped", {}))
+	l.good_name = int(d.get("good_name", 0))
+	var saved_party: Dictionary = d.get("party", {})
+	if not saved_party.is_empty():
+		l.party = {"came": _ints(saved_party["came"]), "of": int(saved_party["of"]),
+				"text": String(saved_party["text"]), "chips": saved_party["chips"],
+				"change": DataLoader.int_values(saved_party["change"])}
+	l.last_moment = String(d.get("last_moment", ""))
+	l.diary = QuietTime.pages_from(d.get("diary", []))
+	l.capsule = TimeCapsule.from_saved(d.get("capsule", {}))
+	var saved_fortunes: Array = d.get("fortunes", [])
+	for f: Dictionary in saved_fortunes:
+		l.fortunes.append({"id": String(f["id"]), "due": int(f["due"]), "asked": int(f["asked"])})
 	return l
 
 

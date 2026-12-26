@@ -36,6 +36,7 @@ static func available(state: GameState) -> Array[Dictionary]:
 	if state.outing_data != null:
 		out.append_array(state.outing_data.activities(state))
 	out.append_array(Casino.activities(state))
+	out.append_array(_pastimes(state, [Fortune.ID, Party.ID]))
 	if age >= 5:
 		out.append({"id": "meet", "label": TextFormat.line("Meet new people")})
 	if age >= 16:
@@ -45,6 +46,7 @@ static func available(state: GameState) -> Array[Dictionary]:
 	if age >= 21:
 		out.append({"id": "adopt", "label": TextFormat.line("Adopt a child (%s)")
 				% TextFormat.money(Family.ADOPTION_COST)})
+	out.append_array(_pastimes(state, [Volunteer.ID, OddJobs.ID]))
 	if state.crimes != null and not state.crimes.available(state).is_empty():
 		out.append({"id": "crime", "label": TextFormat.line("Crime")})
 	out.append_array(Clinic.activities(state))
@@ -55,10 +57,16 @@ static func available(state: GameState) -> Array[Dictionary]:
 		out.append({"id": "hobbies", "label": TextFormat.line("Hobbies")})
 	if state.outing_data != null:
 		out.append_array(state.outing_data.library(state))
+	out.append_array(_pastimes(state, [QuietTime.ID, TimeCapsule.ID]))
 	if state.social_data != null and state.social_data.has_any(state) \
 			and age >= Social.MIN_AGE:
 		out.append({"id": "social", "label": TextFormat.line("Social media")})
 	return out
+
+
+static func _pastimes(state: GameState, ids: Array[String]) -> Array[Dictionary]:
+	return state.pastime_data.rows(state, ids) if state.pastime_data != null \
+			else [] as Array[Dictionary]
 
 
 ## [{"id", "label"}] options for one activity.
@@ -80,6 +88,8 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 		return PlayTime.options(state, activity_id)
 	if activity_id in Outings.ACTIVITIES:
 		return state.outing_data.options(state, activity_id)
+	if activity_id.get_slice(":", 0) in Pastimes.ACTIVITIES:
+		return state.pastime_data.options(state, activity_id)
 	match activity_id:
 		"meet":
 			return [{"id": "meet", "label": TextFormat.line("Strike up a conversation")}]
@@ -148,6 +158,8 @@ static func prompt(state: GameState, activity_id: String) -> String:
 		return PlayTime.prompt(state, activity_id)
 	if activity_id in Outings.ACTIVITIES:
 		return state.outing_data.prompt(state, activity_id)
+	if activity_id in Pastimes.ACTIVITIES:
+		return state.pastime_data.prompt(state, activity_id)
 	match activity_id:
 		"care":
 			return Slots.care_prompt(state)
@@ -197,6 +209,8 @@ static func do_option(state: GameState, people: People, option_id: String) -> St
 		return state.outing_data.do_option(state, people, option_id)
 	if option_id.get_slice(":", 0) in PlayTime.PREFIXES:
 		return PlayTime.do_option(state, people, option_id)
+	if option_id.get_slice(":", 0) in Pastimes.PREFIXES:
+		return state.pastime_data.do_option(state, people, option_id)
 	if option_id.begins_with("pets:"):
 		return state.pet_data.do_option(state, option_id)
 	if option_id.begins_with("hobby:"):

@@ -71,6 +71,8 @@ func _init() -> void:
 	headlines.load_file("res://data/headlines.json")
 	var outings := Outings.new()
 	outings.load_file("res://data/outings.json")
+	var pastimes := Pastimes.new()
+	pastimes.load_file()
 	var social := Social.new()
 	social.load_file("res://data/platforms.json")
 	var ribbons := Ribbons.new()
@@ -186,6 +188,7 @@ func _init() -> void:
 		state.gift_data = null if args.has("no-gifts") else gifts
 		state.school_data = school
 		state.outing_data = outings
+		state.pastime_data = pastimes
 		state.office_data = null if args.has("no-office") else office
 		state.headline_data = headlines
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
@@ -675,12 +678,22 @@ func _fun_turn(session: LifeSession, gambler: bool) -> void:
 					session.casino(String(rng.pick(["red", "slots"])), 0)
 			continue
 		if not (id in Outings.ACTIVITIES or PlayTime.is_activity(id)
-				or id.begins_with(Addiction.CLEAN_PREFIX)) or not rng.chance(FUN_SHARE):
+				or id in Pastimes.ACTIVITIES or id.begins_with(Addiction.CLEAN_PREFIX)) \
+				or not rng.chance(FUN_SHARE):
 			continue
-		var options := session.activity_options(id).filter(func(o: Dictionary) -> bool:
-			return not o.get("off", false) and int(o.get("cost", 0)) * 20 <= state.player.money)
-		if not options.is_empty() and not session.is_over():
-			session.do_activity(String((rng.pick(options) as Dictionary)["id"]))
+		var option := _fun_option(session, id)
+		if option.has("open"):  # a second step: the diary's mood, the fortune teller's card
+			option = _fun_option(session, option["open"])
+		if not option.is_empty() and not session.is_over():
+			session.do_activity(String(option["id"]))
+
+
+# One of the options I can take and afford, {} without any.
+func _fun_option(session: LifeSession, id: String) -> Dictionary:
+	var state := session.state
+	var options := session.activity_options(id).filter(func(o: Dictionary) -> bool:
+		return not o.get("off", false) and int(o.get("cost", 0)) * 20 <= state.player.money)
+	return {} if options.is_empty() else state.rng.pick(options)
 
 
 ## Joins one or two platforms and posts once a year on each, mostly wholesome.

@@ -5,6 +5,8 @@ extends RefCounted
 ## life screen, and choose() the index of the button that was tapped.
 
 const PICKERS: Array[String] = [Outings.GO, Outings.WALK]
+## What the repeat pill can do again; the rest is once a year, or picked on a second sheet.
+const REPEATED: Array[String] = ["help", "odd"]
 
 ## The life changed: the pages need a refresh.
 signal changed
@@ -28,11 +30,19 @@ var _has_picked_stake := false
 var _game := ""
 var _over: Dictionary = {}
 var _tries := 0
+# A second sheet of a pastime ("quiet:diary", "fortune:love"), "" on the first one, and whether it
+# shows what came of it.
+var _step := ""
+var _done := false
+# What's going into the time capsule, and for how long.
+var _things: Array[String] = []
+var _years := TimeCapsule.USUAL_YEARS
 
 
 static func handles(activity_id: String) -> bool:
 	return activity_id in Outings.ACTIVITIES or activity_id == Casino.ID \
-			or PlayTime.is_activity(activity_id) or Addiction.is_activity(activity_id)
+			or PlayTime.is_activity(activity_id) or Addiction.is_activity(activity_id) \
+			or activity_id in Pastimes.ACTIVITIES
 
 
 func _init(life: LifeScreen, changes: Callable) -> void:
@@ -46,6 +56,9 @@ func open(activity_id: String) -> void:
 	_over = {}
 	_game = ""
 	_tries = 0
+	_step = ""
+	_done = false
+	_things = []
 	_show()
 
 
@@ -62,10 +75,20 @@ func choose(index: int) -> void:
 		_choose_at_casino(index)
 		return
 	if index >= _options.size():
-		_close()
+		if _step.is_empty() or _done:
+			_close()
+		else:
+			_go_to("")
+		return
+	if _options[index].has("open") and _activity in Pastimes.ACTIVITIES:
+		_go_to(_options[index]["open"])
 		return
 	var option_id := String(_options[index]["id"])
-	picked.emit(_activity, option_id)
+	if option_id == "capsule:bury":
+		option_id = TimeCapsule.bury_id(_years, _things)
+		_things = []
+	if _activity not in Pastimes.ACTIVITIES or option_id.get_slice(":", 0) in REPEATED:
+		picked.emit(_activity, option_id)
 	_do(option_id)
 
 
@@ -74,12 +97,21 @@ func go_back() -> bool:
 	if _activity == Casino.ID and _is_tempted() and _state().leisure.hand.is_empty():
 		_leave()  # the same as "Walk away"
 		return true
+	if not _step.is_empty() and not _done:
+		_go_to("")
+		return true
 	if _people.is_empty():
 		_close()
 		return false
 	_people = []
 	_show()
 	return true
+
+
+func _go_to(step: String) -> void:
+	_step = step
+	_banner = {}
+	_show()
 
 
 func _state() -> GameState:
@@ -106,9 +138,13 @@ func _do(option_id: String) -> void:
 		chips.append({"kind": "positive" if change > 0 else "negative",
 				"text": "%s %s%d" % [who.person.first_name, "+" if change > 0 else "−",
 				absi(change)]})
+	if _activity in Pastimes.ACTIVITIES:
+		chips.append_array(state.leisure.extra.get("chips", []) as Array)
 	_banner = {"text": text, "chips": chips}
+	_done = not _step.is_empty()
 	changed.emit()
-	if GameManager.session.is_over() or GameManager.session.in_court() or not _still_there():
+	if GameManager.session.is_over() or GameManager.session.in_court() or not _still_there() \
+			or (_activity == Party.ID and Party.is_waiting(state)):
 		_close()
 		return
 	_show()
@@ -127,6 +163,9 @@ func _still_there() -> bool:
 func _show() -> void:
 	if _activity == Casino.ID:
 		_show_casino()
+		return
+	if not _step.is_empty():
+		_show_step()
 		return
 	var state := _state()
 	var info := LifeLook.room(state)
@@ -152,6 +191,11 @@ func _show() -> void:
 			var books := state.outing_data.books_left(state)
 			chip = FunSheets.left_chip(books, TextFormat.line("%d of %d books left")
 					% [books, Outings.BOOKS], TextFormat.line("No books left"))
+	var notes: Array[Control] = []
+	if _activity in Pastimes.ACTIVITIES:
+		chip = _pastime_chip(state)
+		parts.append_array(_pastime_parts(state))
+		notes = _pastime_notes(state)
 	if PlayTime.is_activity(_activity):
 		chip = FunSheets.left_chip(PlayTime.afternoons_left(state), PlayTime.afternoons_text(state),
 				TextFormat.line("No afternoons left"))
@@ -177,6 +221,12 @@ func _show() -> void:
 					else TextFormat.line("Done this year")))
 	var sheet := FunSheets.build(state, _activity, title, prompt, _options, _banner, parts, chip,
 			info)
+	if _activity == Party.ID and state.leisure.extra.has("came") and not _banner.is_empty():
+		(sheet["body"] as Array[Control]).push_front(PastimeSheets.faces(state,
+				state.leisure.extra["came"], state.leisure.extra["of"]))
+	(sheet["buttons"] as Array[Control]).append_array(notes)
+	if _activity == TimeCapsule.ID and state.leisure.capsule.is_empty() and not notes.is_empty():
+		_options = [{"id": "capsule:bury"}]  # what the big button does
 	if not Addiction.is_activity(_activity):
 		FunSheets.add_favorite(sheet, _activity, changed.emit)
 	elif not _options.is_empty() and state.health.stage_of(Addiction.ailment_of(_activity)) \
@@ -194,6 +244,148 @@ func _on_company(person_id: int) -> void:
 func _show_everybody() -> void:
 	_people = Outings.known(_state(), _activity)
 	_life.show_sheet(FunSheets.everybody(_state(), _activity))
+
+
+# Parties, quiet time and the rest --------------------------------------------------------------
+
+func _pastime_chip(state: GameState) -> Control:
+	var done := TextFormat.line("Done this year")
+	match _activity:
+		Party.ID:
+			if state.player.age <= Party.CHILD_AGE:
+				if Party.is_done(state):
+					return FunSheets.left_chip(0, "", TextFormat.line("Asked this year"))
+				return OptionSheets.pill("gift", TextFormat.line("%s decides")
+						% Party.host(state).title(), &"ChipPositive", &"ChipPositiveText")
+			return FunSheets.left_chip(0, "", done) if Party.is_done(state) else _bank(state)
+		Volunteer.ID:
+			var saturdays := Volunteer.saturdays_left(state)
+			return FunSheets.left_chip(saturdays, TextFormat.line("%d of %d Saturdays left")
+					% [saturdays, Volunteer.SATURDAYS], TextFormat.line("No Saturdays left"))
+		OddJobs.ID:
+			var weekends := OddJobs.weekends_left(state)
+			return FunSheets.left_chip(weekends, TextFormat.line("%d of %d weekends left")
+					% [weekends, OddJobs.weekends(state)], TextFormat.line("No weekends left"))
+		QuietTime.ID:
+			return FunSheets.left_chip(1, TextFormat.line("Each once a year"), "")
+		TimeCapsule.ID:
+			if state.leisure.capsule.is_empty():
+				return null
+			var years := TimeCapsule.years_left(state)
+			return FunSheets.left_chip(1, TextFormat.line("1 year to go") if years == 1
+					else TextFormat.line("%d years to go") % years, "")
+	return FunSheets.left_chip(0, "", done) if Fortune.is_done(state) else _bank(state)
+
+
+func _bank(state: GameState) -> Control:
+	return OptionSheets.pill("coin", TextFormat.money(state.player.money), &"ChipGold",
+			&"ChipGoldText")
+
+
+# What stands over the cards. The capsule has no cards of its own until it's buried.
+func _pastime_parts(state: GameState) -> Array[Control]:
+	match _activity:
+		OddJobs.ID:
+			return [UiKit.section(TextFormat.line("Asked for this year"))]
+		TimeCapsule.ID:
+			if not state.leisure.capsule.is_empty():
+				return [PastimeSheets.rows(TimeCapsule.rows(state, state.leisure.capsule, false))]
+			_options = []
+			var can := TimeCapsule.things(state).map(
+					func(t: Dictionary) -> String: return t["id"])
+			_things.assign(_things.filter(func(id: String) -> bool: return id in can))
+			return PastimeSheets.packing(state, _things, _years, _on_thing,
+					func(years: int) -> void: _years = years)
+		Fortune.ID:
+			return [OptionSheets.heading(TextFormat.line("What do I want to know?"),
+					TextFormat.line("%s each") % TextFormat.money(Fortune.price(state)))]
+	return []
+
+
+# What stands under them.
+func _pastime_notes(state: GameState) -> Array[Control]:
+	var text := ""
+	match _activity:
+		Party.ID:
+			if Party.is_done(state):
+				return []
+			text = TextFormat.line("I can ask once a year.") \
+					if state.player.age <= Party.CHILD_AGE \
+					else TextFormat.line("The closer we are, the likelier they come.")
+		Volunteer.ID:
+			text = TextFormat.line(
+					"Every Saturday makes the %s name a little better, also for my children.") \
+					% state.dynasty.family_name
+		OddJobs.ID:
+			text = TextFormat.line(
+					"Other jobs next year. Now and then somebody offers me the real thing.") \
+					if state.player.age >= OddJobs.ADULT_AGE else TextFormat.line("Other jobs next year.")
+		Fortune.ID:
+			text = TextFormat.line("She's right about one time in three.")
+		TimeCapsule.ID:
+			if not state.leisure.capsule.is_empty() or GameManager.session.activity_options(
+					TimeCapsule.ID).is_empty():
+				return []
+			var bury := PastimeSheets.main_button(TextFormat.line("Bury it"))[0] as Button
+			bury.disabled = _things.size() < TimeCapsule.THINGS
+			return [bury]
+	var out: Array[Control] = []
+	if not text.is_empty():
+		out.append(UiKit.label(text, &"Small", true))
+	return out
+
+
+func _on_thing(id: String) -> void:
+	if id in _things:
+		_things.erase(id)
+	elif _things.size() < TimeCapsule.THINGS:
+		_things.append(id)
+	_show()
+
+
+# The diary's question and page, or the fortune teller's cards and the one I turned over.
+func _show_step() -> void:
+	var state := _state()
+	var scene := OptionSheets.scene_of(_activity)
+	var body: Array[Control] = []
+	var buttons: Array[Control] = []
+	var title := ""
+	var line := ""
+	_options.clear()
+	if not _done:
+		_options = GameManager.session.activity_options(_step)
+	if _step == QuietTime.DIARY:
+		title = TextFormat.line("My diary")
+		if _done:
+			line = PastimeSheets.pages_line(state.leisure.diary.size())
+			body = PastimeSheets.diary(state)
+			var chips: Array[Dictionary] = []
+			chips.assign(_banner["chips"])
+			if not chips.is_empty():
+				body.append(FunSheets.pills(chips))
+		else:
+			line = TextFormat.line("Dear diary. It's me again. Obviously.")
+			body.append(UiKit.section(TextFormat.line("This year was…")))
+			for option in _options:
+				buttons.append(OptionSheets.card(state, option, false))
+	elif _done:
+		var card := state.pastime_data.find("fortunes", state.leisure.extra["card"])
+		title = TextFormat.line(String(card["name"]))
+		line = TextFormat.line(String(card["says"]))
+		body.append(PastimeSheets.fortune(card))
+	else:
+		title = TextFormat.line("Pick a card")
+		line = TextFormat.line("“Not that one,” she says, before I move.")
+		body.append(PastimeSheets.table(_options, choose))
+	var close := OptionSheets.not_now()
+	close.text = TextFormat.line("Done") if _done else TextFormat.line("Back")
+	# The cards on the table answer by themselves, so the button below is not the first one.
+	if not _done and _step != QuietTime.DIARY:
+		close.set_meta(EventModal.OWN_ACTION, true)
+		close.pressed.connect(_go_to.bind(""))
+	_life.show_sheet({"scene": scene, "info": LifeLook.room(state), "body": body,
+			"buttons": buttons, "grid": true, "fade": true, "footer": close,
+			"header": OptionSheets.header(title, line, scene, "", null)})
 
 
 # The casino -----------------------------------------------------------------------------------

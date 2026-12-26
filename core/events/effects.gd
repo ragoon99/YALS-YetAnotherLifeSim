@@ -33,6 +33,7 @@ extends RefCounted
 ##   {"hobby_xp": "guitar", "amount": 1.0} (years of practice; ignored without the hobby)
 ## Fame: {"fame": 5} (0–100)   {"followers": 1000} or {"followers": 0.5} (a share of current
 ##   followers when between -1 and 1)   {"scandal": true} (see Social.scandal)
+## Family: {"family_name": 3} (its reputation; at most +10 in one life, see Volunteer)
 
 const KINDS: PackedStringArray = [
 	"stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die",
@@ -41,7 +42,7 @@ const KINDS: PackedStringArray = [
 	"home_condition", "car_condition", "investments", "credit", "lose_car",
 	"heat", "arrest", "behavior", "prison_time", "gang", "ailment", "cure", "no_casino", "help",
 	"pet", "pet_bond", "pet_health", "lose_pet", "hobby", "hobby_xp",
-	"fame", "followers", "scandal",
+	"fame", "followers", "scandal", "family_name",
 ]
 const TARGET_KINDS: PackedStringArray = [
 	"closeness", "set_kind", "divorce", "target_dies", "set_life", "mark", "unmark", "help",
@@ -197,6 +198,8 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 				fame.add_followers(roundi(value))
 		"scandal":
 			Social.scandal(state)
+		"family_name":
+			Volunteer.add_name(state, int(effect["family_name"]))
 		"ailment":
 			if state.ailments != null:
 				state.ailments.contract(state, effect["ailment"], float(effect.get("chance", 1.0)))
@@ -266,7 +269,7 @@ static func validate(effect: Dictionary) -> String:
 			var chance := float(effect.get("chance", 1.0))
 			if chance <= 0.0 or chance > 1.0:
 				return "chance must be above 0 and at most 1"
-		"fame", "followers":
+		"fame", "followers", "family_name":
 			if typeof(effect[kind]) not in [TYPE_INT, TYPE_FLOAT]:
 				return "%s must be a number" % kind
 		"fired", "lose_car", "arrest", "scandal", "help":

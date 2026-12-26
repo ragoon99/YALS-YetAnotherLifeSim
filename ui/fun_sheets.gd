@@ -399,20 +399,34 @@ static func event(state: GameState, data: Dictionary, target: Relationship,
 		info: Dictionary) -> Dictionary:
 	var buttons: Array[Control] = []
 	for choice: Dictionary in data["choices"]:
-		buttons.append(OptionSheets.card(state, _event_option(state, choice, target), false))
-	return {"scene": data["scene"], "info": info, "body": [] as Array[Control], "buttons": buttons,
-			"grid": true, "fade": true, "header": OptionSheets.header(
-				StoryText.format(state, data["title"], target),
-				StoryText.format(state, data["text"], target), data["scene"], "", null)}
+		if choice.get("main", false):
+			buttons.append_array(PastimeSheets.main_button(choice["label"], choice.get("fact", "")))
+		else:
+			buttons.append(OptionSheets.card(state, _event_option(state, data, choice, target), false))
+	var body := PastimeSheets.parts(data.get("body", []))
+	var card := Fortune.card_of(state, String(data.get("id", "")))
+	if not card.is_empty():
+		body.append(PastimeSheets.fortune(card, true))
+	return {"scene": data["scene"], "info": info, "body": body,
+			"buttons": buttons, "grid": true, "fade": true, "header": OptionSheets.header(
+				say(state, data, data["title"], target),
+				say(state, data, data["text"], target), data["scene"], "", null)}
 
 
-static func _event_option(state: GameState, choice: Dictionary,
+## A text of an event, filled in unless it's one made from my life (see Pastimes.view).
+static func say(state: GameState, data: Dictionary, text: String, target: Relationship) -> String:
+	return text if data.get("ready", false) else StoryText.format(state, text, target)
+
+
+static func _event_option(state: GameState, data: Dictionary, choice: Dictionary,
 		target: Relationship) -> Dictionary:
-	var name := StoryText.format(state, choice["label"], target)
+	var name := say(state, data, choice["label"], target)
 	var option := {"id": "event", "picture": choice["icon"], "name": name, "label": name,
-			"fact": StoryText.format(state, choice["fact"], target)}
-	if choice.has("chance"):
-		option["chance"] = roundi(float(choice["chance"]) * 100)
+			"fact": say(state, data, choice["fact"], target)}
+	if choice.has("price"):
+		option["price"] = choice["price"]
+	if choice.has("chance") or choice.has("check"):
+		option["chance"] = roundi(EventEngine.success_chance(state, choice, target) * 100)
 	if choice.has("treat"):
 		var treat: Dictionary = choice["treat"]
 		var id := String(treat["id"]).get_slice(":", 0)
@@ -432,11 +446,16 @@ static func event_result(state: GameState, data: Dictionary, choice: Dictionary,
 		chips: Array[Dictionary], target: Relationship, info: Dictionary) -> Dictionary:
 	var title := String(choice.get("title", data["title"]))
 	var line := String(choice.get("line", ""))
-	var header := OptionSheets.header(StoryText.format(state, title, target),
-			StoryText.format(state, line, target) if not line.is_empty() else "",
+	var header := OptionSheets.header(say(state, data, title, target),
+			say(state, data, line, target) if not line.is_empty() else "",
 			data["scene"], "", null)
 	(header.find_child("SheetPrompt", true, false) as Control).visible = not line.is_empty()
 	var body: Array[Control] = [told({"text": result["text"], "chips": chips})]
+	body.append_array(PastimeSheets.parts(result.get("body", [])))
+	var party: Dictionary = result.get("party", {})
+	if not party.is_empty():
+		body.push_front(PastimeSheets.faces(state, party["came"], party["of"]))
+		body.append(UiKit.label(String(party["text"]), &"Body", true))
 	if choice.has("note"):
 		body.append(UiKit.label(TextFormat.line(String(choice["note"])), &"Small", true))
 	var close := Button.new()

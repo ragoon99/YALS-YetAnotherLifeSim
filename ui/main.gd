@@ -618,8 +618,13 @@ func _answer_scene(index: int) -> void:
 	var target := session.current_target()
 	var choice: Dictionary = data["choices"][index]
 	_before = session.snapshot(target)
+	var party := session.state.leisure.party
+	if Party.is_waiting(session.state):  # its moment ends it: what the whole evening did
+		var stats: Dictionary = _before["stats"]
+		stats["happiness"] = int(stats["happiness"]) - int(party["change"]["happiness"])
+		_before["money"] = int(_before["money"]) - int(party["change"]["money"])
 	var result := GameManager.choose(index)
-	_answered(event, StoryText.format(session.state, String(choice["label"]), target), result, target)
+	_answered(event, FunSheets.say(session.state, data, choice["label"], target), result, target)
 	if session.is_over():
 		return
 	_mode = PopupMode.EVENT
@@ -627,6 +632,8 @@ func _answer_scene(index: int) -> void:
 	if target != null and target.closeness != int(_before["closeness"]):
 		var change := target.closeness - int(_before["closeness"])
 		chips.push_front(_chip(target.person.first_name, change, _signed(change)))
+	chips.append_array((result.get("party", {}) as Dictionary).get("chips", []) as Array)
+	chips.append_array(session.state.leisure.extra.get("chips", []) as Array)
 	_life.show_sheet(FunSheets.event_result(session.state, data, choice, result, chips, target,
 			LifeLook.room(session.state)))
 
@@ -1307,6 +1314,7 @@ func _open_activity(activity_id: String) -> void:
 # An activity whose sheet stays open after a choice.
 func _open_desk(activity_id: String) -> void:
 	var waiting := GameManager.session.state.pending_events.size()
+	var was_party := Party.is_waiting(GameManager.session.state)
 	_mode = PopupMode.FUN
 	_desk = FunDesk.new(_life, _changes_since)
 	_desk.changed.connect(_refresh)
@@ -1317,8 +1325,11 @@ func _open_desk(activity_id: String) -> void:
 		_mode = PopupMode.FUN)
 	_desk.closed.connect(func() -> void:
 		_next_step()
-		if not GameManager.session.is_over() \
-				and GameManager.session.state.pending_events.size() > waiting:
+		if GameManager.session.is_over():
+			return
+		if not was_party and Party.is_waiting(GameManager.session.state):
+			_open_scene()  # it's still going on
+		elif GameManager.session.state.pending_events.size() > waiting:
 			_point_to_card())
 	_desk.open(activity_id)
 
@@ -1953,7 +1964,7 @@ func _card_event() -> Dictionary:
 			event["text"] = data["text"]
 			event["choices"] = data["choices"]
 			return event
-		event["text"] = StoryText.format(state, data["text"], target)
+		event["text"] = FunSheets.say(state, data, data["text"], target)
 		var choices: Array[Dictionary] = []
 		if data.has("office"):
 			# Its choices are on their own screen, which this one button opens.
@@ -1965,8 +1976,10 @@ func _card_event() -> Dictionary:
 			event.merge(_about(target))
 			return event
 		if data.has("scene"):
-			event["text"] = "%s. %s" % [StoryText.format(state, data["title"], target), event["text"]]
-			choices.append({"label": StoryText.format(state, data["open"], target), "hint": {}})
+			var title := FunSheets.say(state, data, data["title"], target)
+			var end := "" if title.right(1) in ["!", "?", "'"] else "."
+			event["text"] = "%s%s %s" % [title, end, event["text"]]
+			choices.append({"label": FunSheets.say(state, data, data["open"], target), "hint": {}})
 			event["choices"] = choices
 			event.merge(_about(target))
 			return event

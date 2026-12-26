@@ -32,6 +32,12 @@ var ancestors: Array[Dictionary] = []
 ## that life began), "name", "kind" ("mother", "grandfather"...), "side" (a grandparent's:
 ## "mother", "father" or "" when unknown), "age" (at death once dead), "alive"}.
 var roots: Array[Dictionary] = []
+## The diary the last life left, {} for none or once I've decided about it: {"name", "gender",
+## "pages"} (see QuietTime).
+var parent_diary: Dictionary = {}
+## Capsules of past lives still in the ground: like Leisure.capsule, with "name", "gender" and "back":
+## generations ago (see TimeCapsule).
+var capsules: Array[Dictionary] = []
 
 
 ## Adds the life that just ended to the ancestors and updates the reputation.
@@ -185,6 +191,8 @@ func to_dict() -> Dictionary:
 		"reputation": reputation,
 		"ancestors": ancestors.duplicate(true),
 		"roots": roots.duplicate(true),
+		"parent_diary": parent_diary.duplicate(true),
+		"capsules": capsules.duplicate(true),
 	}
 
 
@@ -203,6 +211,12 @@ static func from_dict(d: Dictionary) -> Dynasty:
 			"age": int(root.get("age", 0)),
 			"alive": bool(root.get("alive", false)),
 		})
+	var found: Dictionary = d.get("parent_diary", {})
+	if not found.is_empty():
+		dyn.parent_diary = {"name": String(found["name"]), "gender": String(found["gender"]),
+				"pages": QuietTime.pages_from(found["pages"])}
+	for capsule: Dictionary in d.get("capsules", []):
+		dyn.capsules.append(TimeCapsule.from_saved(capsule))
 	var saved: Array = d.get("ancestors", [])
 	for a: Dictionary in saved:
 		dyn.ancestors.append({

@@ -40,6 +40,12 @@ const SCENES := {
 	"mind": "circle",
 	"mind:alcohol": "bar",
 	"clean": "circle",
+	"party": "party",
+	"volunteer": "helpers",
+	"oddjobs": "yard",
+	"quiet": "nook",
+	"capsule": "garden",
+	"fortune": "tent",
 }
 ## Option id, or the start of it up to a ":" -> its picture. The longest match counts.
 const PICTURES := {
@@ -101,6 +107,22 @@ const PICTURES := {
 	"casino:blackjack": "cards",
 	"casino:red": "wheel",
 	"casino:slots": "slots",
+	"party:dinner": "dinner",
+	"party:home": "home",
+	"party:hall": "disco",
+	"party:cake": "cake",
+	"party:costume": "masks",
+	"party:sleepover": "moon",
+	"help:soup": "soup",
+	"help:shelter": "dog1",
+	"help:park": "rake",
+	"help:home": "book",
+	"quiet:meditate": "candle",
+	"quiet:diary": "diary",
+	"quiet:phone": "quietphone",
+	"capsule:dig": "spade",
+	"capsule:bury": "spade",
+	"fortune": "ball8",
 	"health:gym": "gym",
 	"health:run": "shoe",
 	"health:diet": "apple",
@@ -303,7 +325,8 @@ static func heading(text: String, note: String) -> HBoxContainer:
 
 ## An option's card. alone: the only option of its sheet. An option with "off" can't be chosen,
 ## and "room_for" has the other hints it can get, so its place stays the same. "chance" (0-100) or
-## "price" (a text) stands on the right, and "picture" is an icon for an id without one.
+## "price" (a text) stands on the right, or both, "picture" is an icon for an id without one, and
+## "wide" takes the whole row.
 static func card(state: GameState, option: Dictionary, alone: bool) -> Button:
 	var id := String(option["id"])
 	var cost := int(option.get("cost", -1))
@@ -334,7 +357,7 @@ static func card(state: GameState, option: Dictionary, alone: bool) -> Button:
 		button.accessibility_name += ", " + price
 	button.disabled = bool(option.get("off", false))
 	button.set_meta(ChoiceGrid.ROOM_FOR, option.get("room_for", []))
-	button.set_meta(ChoiceGrid.WHOLE_ROW, price_right or play or not fact.is_empty()
+	button.set_meta(ChoiceGrid.WHOLE_ROW, price_right or play or bool(option.get("wide", false)) or not fact.is_empty()
 			or option.has("chance") or option.has("price"))
 	var content := button.get_node("Margin/Content") as HBoxContainer
 	(content.get_node("Chevron") as Control).visible = option.has("open")
@@ -352,8 +375,21 @@ static func card(state: GameState, option: Dictionary, alone: bool) -> Button:
 					"Chance" + String(odds_hint(int(option["chance"]))["mood"]).capitalize())
 		amount.name = "CardEnd"
 		amount.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		content.add_child(amount)
 		button.accessibility_name += ", " + amount.text
+		if option.has("chance") and option.has("price"):
+			button.accessibility_name += ", " + String(option["price"])
+			var both := UiKit.vbox(0)
+			both.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			var pay := UiKit.label(String(option["price"]), &"Strong")
+			amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			pay.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			if button.disabled:
+				pay.add_theme_color_override("font_color", Palette.muted)
+			both.add_child(pay)
+			both.add_child(amount)
+			content.add_child(both)
+		else:
+			content.add_child(amount)
 	elif play:
 		content.add_child(Icons.art_slot("dice", 22, 22))
 	if short:

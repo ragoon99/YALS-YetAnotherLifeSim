@@ -283,8 +283,9 @@ func _check_fun(size_name: String, life: LifeScreen, state: GameState) -> void:
 		person.id = state.take_person_id()
 		state.add_relation(Relationship.create(person, "friend", 99 - i * 3, 0))
 	Settings.set_favorite(Outings.GO, true)
-	var tried := {8: ["goout", "explore", "library", "playground", "hide", "lemonade", "fort"],
-			30: ["goout", "explore", "library", "casino"]}
+	var tried := {8: ["goout", "explore", "library", "playground", "hide", "lemonade", "fort",
+				"party"],
+			30: ["goout", "explore", "library", "casino", "party", "volunteer", "oddjobs"]}
 	for at: int in tried:
 		state.player.age = at
 		_main.call("_refresh")
@@ -301,6 +302,7 @@ func _check_fun(size_name: String, life: LifeScreen, state: GameState) -> void:
 				life.modal_outside_pressed.emit()
 			life.hide_modal()
 	Settings.set_favorite(Outings.GO, false)
+	await _check_pastimes(size_name, life, state)
 	state.leisure.hand = {"bet": 123456, "me": [0, 13, 26, 1, 14, 27, 2], "dealer": [12, 7]}
 	life.activity_selected.emit(Casino.ID)
 	await _check(size_name, "Blackjack")
@@ -360,6 +362,48 @@ func _check_actions(size_name: String, life: LifeScreen, kind: int,
 		opened.emit(action["id"])
 		await _check(size_name, "Options %s at %d" % [action["id"], _age()])
 		life.hide_modal()
+
+
+# The sheets with a second step, and the events made from my life.
+func _check_pastimes(size_name: String, life: LifeScreen, state: GameState) -> void:
+	state.pending_events.clear()
+	state.leisure.used_this_year.clear()
+	state.player.money = 1000000
+	life.activity_selected.emit(QuietTime.ID)
+	await _check(size_name, "Quiet time")
+	for button: Button in _modal().get_node("%Choices").find_children("*", "Button", true, false):
+		if button.accessibility_name.begins_with(TextFormat.line("Write in my diary")):
+			button.pressed.emit()
+			break
+	await _check(size_name, "Diary")
+	_modal().choice_selected.emit(0)
+	await _check(size_name, "Diary, the page")
+	life.hide_modal()
+	life.activity_selected.emit(TimeCapsule.ID)
+	for i in TimeCapsule.THINGS:
+		(_modal().find_child("CapsuleTiles", true, false).get_child(i) as Button).pressed.emit()
+	await _check(size_name, "Time capsule")
+	_modal().choice_selected.emit(0)
+	await _check(size_name, "Time capsule, buried")
+	life.hide_modal()
+	life.activity_selected.emit(Fortune.ID)
+	await _check(size_name, "Fortune teller")
+	_modal().choice_selected.emit(0)
+	await _check(size_name, "Three cards")
+	(_modal().find_child("Card0", true, false) as Button).pressed.emit()
+	await _check(size_name, "The card")
+	life.hide_modal()
+	state.leisure.capsule["open"] = state.year
+	state.dynasty.parent_diary = {"name": "Maximiliane", "gender": "female", "pages": [
+			{"age": 24, "mood": "lot", "line": ""}, {"age": 27, "mood": "best", "line": ""}]}
+	for id: String in ["diary", "capsule", "job:warehouse_worker"]:
+		state.pending_events.clear()
+		Pastimes.queue(state, id)
+		_main.call("_open_scene")
+		await _check(size_name, "Scene, " + id)
+		_modal().choice_selected.emit(0)
+		await _check(size_name, "Scene, %s, after" % id)
+		life.modal_outside_pressed.emit()
 
 
 func _longest_question(state: GameState) -> Dictionary:

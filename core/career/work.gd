@@ -494,7 +494,12 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 	if not state.rng.chance(minf(chance, 1.0)):
 		return TextFormat.line("The %s job went to the manager's nephew.") \
 				% careers.career_name(career_id)
-	state.job = careers.hire(state, career)
+	return start_job(state, careers, career_id)
+
+
+## Begins a job I already have the yes for.
+static func start_job(state: GameState, careers: Careers, career_id: String) -> String:
+	state.job = careers.hire(state, careers.get_career(career_id))
 	state.last_career = career_id
 	state.player.add_stat("happiness", 5)
 	if not state.job.employer.is_empty():

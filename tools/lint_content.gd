@@ -65,6 +65,7 @@ func _init() -> void:
 	_lint_pets()
 	_lint_hobbies()
 	_lint_outings()
+	_lint_pastimes()
 	_lint_platforms()
 	_lint_gifts()
 	_lint_ribbons()
@@ -841,6 +842,37 @@ func _lint_hobbies() -> void:
 		if typeof(def) == TYPE_DICTIONARY:
 			_hobby_ids[(def as Dictionary).get("id")] = true
 	print("lint_content: checked %d hobbies" % list.size())
+
+
+func _lint_pastimes() -> void:
+	var data := DataLoader.load_dict(Pastimes.PATH)
+	var events := {}
+	for def: Dictionary in _array_or_empty(DataLoader.load_dict(EVENTS_DIR + "/pastimes.json").get("events")):
+		events[def.get("id")] = true
+	var careers := {}
+	for def: Dictionary in _array_or_empty(DataLoader.load_dict(CAREERS_PATH).get("careers")):
+		careers[def.get("id")] = true
+	for problem in Pastimes.validate(data, events, careers):
+		_err("pastimes.json", problem)
+	var prefixes := {"parties": "party:", "helping": "help:", "odd_jobs": "", "moods": "", "fortunes": ""}
+	for list: String in prefixes:
+		for def: Dictionary in _array_or_empty(data.get(list)):
+			var prefix := String(prefixes[list])
+			var picture := String(def.get("icon", "")) if prefix.is_empty() \
+					else OptionSheets.picture_of(prefix + String(def.get("id")))
+			if picture == Icons.ART_FALLBACK or not ResourceLoader.exists(Icons.ART_DIR % picture):
+				_err("pastimes.json", "no picture for '%s'" % def.get("id"))
+	var valuables := Valuables.new()
+	valuables.load_file()
+	for id: String in _array_or_empty(data.get("keepsakes")):
+		if valuables.piece(id).is_empty():
+			_err("pastimes.json", "unknown keepsake '%s'" % id)
+	for text in _strings(data):
+		var found := _era_words.search(text)
+		if found != null:
+			_err("pastimes.json", "'%s' is too modern (lives start from %d)"
+					% [found.get_string(1), LifeGenerator.MIN_BIRTH_YEAR])
+	print("lint_content: checked %d pastimes" % events.size())
 
 
 func _lint_outings() -> void:
