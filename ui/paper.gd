@@ -56,7 +56,8 @@ static func _edges() -> Texture2D:
 
 
 
-## Draws the paper's pattern on a bottom sheet's panel, down to the display's bottom edge.
+## Draws the paper's pattern on a bottom sheet's panel, down to the display's bottom edge. Ruled
+## paper stays blank there: its lines would run through the words.
 static func cover_sheet(panel: PanelContainer) -> void:
 	panel.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	for child in panel.get_children():
@@ -65,6 +66,8 @@ static func cover_sheet(panel: PanelContainer) -> void:
 
 
 static func _draw_sheet(panel: PanelContainer) -> void:
+	if Palette.paper == "ruled":
+		return
 	var radius := float(Palette.px(SHEET_RADIUS))
 	var bottom := panel.size.y + float(SafeArea.current["bottom"])
 	_draw_pattern(panel, Rect2(radius, 0, panel.size.x - 2.0 * radius, radius))
