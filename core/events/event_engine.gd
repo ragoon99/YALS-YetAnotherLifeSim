@@ -159,7 +159,7 @@ func resolve(state: GameState, ev: Dictionary, choice_index: int,
 
 ## Resolves one choice-shaped dictionary (also used by person interactions).
 static func resolve_choice(state: GameState, choice: Dictionary, target: Relationship = null,
-		closeness_scale := 1.0) -> Dictionary:
+		gain_scale := 1.0) -> Dictionary:
 	var outcome := choice
 	var rolled := false
 	var success := true
@@ -170,7 +170,7 @@ static func resolve_choice(state: GameState, choice: Dictionary, target: Relatio
 	var text := StoryText.format(state, outcome.get("text", ""), target)
 	if not text.is_empty():
 		state.log_entry(text)
-	Effects.apply_all(state, outcome.get("effects", []), target, closeness_scale)
+	Effects.apply_all(state, outcome.get("effects", []), target, gain_scale)
 	return {"text": text, "success": success, "rolled": rolled}
 
 

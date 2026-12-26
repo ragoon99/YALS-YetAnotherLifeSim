@@ -26,7 +26,7 @@ const GROUP_GAP := 14
 
 
 ## summary: from Money.summary(); actions: [{"id", "label"}], both from LifeSession.
-## Money actions are empty only before 18, so an empty list gets an explanation.
+## Without actions the list says why (summary "closed").
 func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	var net_worth := int(summary["net_worth"])
 	_net_worth.text = TextFormat.money(net_worth)
@@ -65,7 +65,7 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	UiKit.clear(_list)
 	_list.columns = 1 if actions.is_empty() else 2  # the note needs the full width to wrap
 	if actions.is_empty():
-		var note := UiKit.label(TextFormat.line("Money stuff starts at 18."), &"Caption", true)
+		var note := UiKit.label(String(summary.get("closed", "")), &"Caption", true)
 		note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_list.add_child(note)

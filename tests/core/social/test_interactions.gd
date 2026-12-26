@@ -55,6 +55,35 @@ func test_diminishing_returns() -> void:
 	assert_eq(gains, [8, 4, 2, 1] as Array[int])
 
 
+func test_repeating_pays_less_in_happiness_xp_and_grades() -> void:
+	var friend := _add("friend", 20, 10)
+	state.player.set_stat("happiness", 40)
+	var gains: Array[int] = []
+	for i in 4:
+		var before := state.player.get_stat("happiness")
+		interactions.perform(state, people, friend, "spend_time")
+		gains.append(state.player.get_stat("happiness") - before)
+	assert_eq(gains, [3, 2, 1, 0] as Array[int])
+	var classmate := _add("classmate", 20, 10)
+	state.education.stage = "secondary"
+	state.education.grades = 50
+	interactions.perform(state, people, classmate, "study_together")
+	assert_eq(state.education.grades, 52)
+	interactions.perform(state, people, classmate, "study_together")
+	assert_eq(state.education.grades, 53)
+	classmate.interactions_this_year = 9
+	interactions.perform(state, people, classmate, "study_together")
+	assert_eq(state.education.grades, 53)
+
+
+func test_repeating_costs_as_much_every_time() -> void:
+	var friend := _add("friend", 20, 80)
+	state.player.set_stat("happiness", 40)
+	for i in 3:
+		interactions.perform(state, people, friend, "argue")
+	assert_eq(state.player.get_stat("happiness"), 34)
+
+
 func test_asking_for_money_once_a_year_each() -> void:
 	for closeness: int in [100, 0]:  # they nearly always say yes, or no
 		var mom := _add("mother", 45, closeness)

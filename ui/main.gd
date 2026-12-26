@@ -2063,7 +2063,7 @@ func _repeat_option() -> Dictionary:
 		return {}
 	for o in _repeat_options():
 		if o["id"] == _last_action["id"]:
-			return o
+			return {} if o.get("short", false) else o
 	return {}
 
 
