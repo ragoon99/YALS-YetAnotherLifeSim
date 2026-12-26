@@ -416,7 +416,6 @@ func _show_life(tab: int = 0) -> void:
 	_life.family_tree_requested.connect(_show_family_tree)
 	_life.repeat_requested.connect(_on_repeat)
 	_life.character_requested.connect(_open_character)
-	_life.hobby_option_selected.connect(_on_hobby_option)
 	_life.shop_picked.connect(_on_shop_pick)
 	_life.shares_seen.connect(GameManager.see_shares)
 	_life.modal_outside_pressed.connect(_close_popup)
@@ -816,6 +815,11 @@ func _on_choice(index: int) -> void:
 			var text := GameManager.do_activity(_options[index]["id"])
 			_refresh()
 			_present(text, "")
+		PopupMode.HOBBIES:
+			if index >= _options.size():  # "Not now" / "Done"
+				_life.hide_modal()
+				return
+			_on_hobby_option(_options[index]["id"])
 		PopupMode.WORK:
 			if index >= _options.size():  # "Cancel" / "OK"
 				_life.hide_modal()
@@ -2005,7 +2009,9 @@ func _open_hobbies(banner: String) -> void:
 	var state: GameState = GameManager.session.state
 	_mode = PopupMode.HOBBIES
 	_source = "hobbies"
-	_life.show_hobbies(state.hobby_data.sheet(state), banner)
+	var hobbies := state.hobby_data.sheet(state)
+	_options = HobbySheet.options(hobbies)
+	_life.show_sheet(HobbySheet.build(state, hobbies, banner, LifeLook.room(state)))
 
 
 func _on_hobby_option(option_id: String) -> void:

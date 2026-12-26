@@ -1,12 +1,10 @@
 class_name EventModal
 extends Control
 ## Bottom sheet over the Life screen: a list of options, the outcome of a choice (with chips for
-## what changed), a person's actions, the hobbies sheet, the character sheet or the whole life
-## log. All of them can be dragged down, or closed by a tap outside.
+## what changed), a person's actions, the character sheet or the whole life log. All of them can be
+## dragged down, or closed by a tap outside.
 
 signal choice_selected(index: int)
-## An action on the hobbies sheet, by option id ("hobby:practice:guitar").
-signal option_selected(option_id: String)
 ## A pick on a buying screen: an option id, or "open:<action>".
 signal shop_picked(pick: String)
 signal dismissed
@@ -24,7 +22,6 @@ const ACTION_HEIGHT := 52
 const ACTION_GAP := 8
 # The character sheet scrolls past this share of the screen height.
 const DETAILS_MAX_SHARE := 0.62
-const HOBBIES_MAX_SHARE := 0.64
 const SHOP_MAX_SHARE := 0.72
 const LOG_SHARE := 0.68
 const NEWS_MAX_SHARE := 0.68
@@ -174,6 +171,8 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	_text.hide()
 	var person := info["person"] as LifeCharacter
 	_header(person, info["role"], 56)
+	_person.add_child(PersonStats.block(person))
+	PersonStats.fit_name(_person.find_child("PersonName", true, false) as Label)
 	var column := UiKit.vbox(6)
 	column.add_child(UiKit.meter(TextFormat.line("Closeness"), int(info["closeness"]),
 			info["bar"], 5))
@@ -438,21 +437,6 @@ func show_character(info: Dictionary) -> void:
 		attributes.add_child(UiKit.stat(String(attribute[0]), amount, look))
 	_details_scroll.show()
 	_fit_details.call_deferred(DETAILS_MAX_SHARE)
-
-
-## The hobbies sheet from Hobbies.sheet(); banner: the last action's outcome ("" for none).
-## Its buttons emit option_selected; closed by a tap outside, a drag down or back.
-func show_hobbies(info: Dictionary, banner: String) -> void:
-	show_event("", [])
-	_text.hide()
-	UiKit.clear(_person)
-	_person.add_child(HobbySheet.header())
-	_person.show()
-	UiKit.clear(_details)
-	_details.add_child(HobbySheet.build(info, banner, option_selected.emit))
-	_details_scroll.scroll_vertical = 0
-	_details_scroll.show()
-	_fit_details.call_deferred(HOBBIES_MAX_SHARE)
 
 
 ## The whole life log, newest year first.

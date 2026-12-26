@@ -108,10 +108,10 @@ func options(state: GameState) -> Array[Dictionary]:
 
 
 ## What the hobbies sheet shows: {"left": practices left this year, "owned": [{"id", "name",
-## "skill", "level" ("Beginner", "Skilled", "Expert"), "about" (trained attributes and helped
-## careers), "idle" (years since practice), "rusty", "practice"/"compete": {"id", "label",
-## "enabled"}}], "new": [{"id", "hobby", "name", "about", "price",
-## "enabled"}]}. Ids are option ids.
+## "skill", "level" ("Beginner", "Skilled", "Expert"), "trains" (attributes), "idle" (years since
+## practice), "rusty", "practice": {"id", "name", "enabled", "done"}, "compete": {"id", "name",
+## "enabled", "done", "odds" (percent)}}], "new": [{"id", "name", "about" (trained attributes and
+## helped careers), "cost", "enabled"}]}. Ids are option ids.
 func sheet(state: GameState) -> Dictionary:
 	var leisure := state.leisure
 	var left := maxi(0, practices_left(state))
@@ -124,35 +124,29 @@ func sheet(state: GameState) -> Dictionary:
 		if not leisure.hobbies.has(id):
 			if state.player.age < int(def.get("min_age", 0)) or not state.launched(def):
 				continue
-			var cost := _price(state, int(def.get("cost", 0)))
-			fresh.append({"id": "hobby:start:" + id, "hobby": id,
-				"name": TextFormat.line(String(def["start"])), "about": _about(state, def),
-				"price": TextFormat.line("Free") if cost <= 0 else TextFormat.money(cost),
+			fresh.append({"id": "hobby:start:" + id, "name": TextFormat.line(String(def["start"])),
+				"about": _about(state, def), "cost": _price(state, int(def.get("cost", 0))),
 				"enabled": left > 0})
 			continue
 		var skill := leisure.skill(id)
 		var practiced := "practice:" + id in leisure.used_this_year
 		var idle := state.player.age - int(leisure.last_practice.get(id, state.player.age))
-		var compete_label := TextFormat.line("Compete at %d") % COMPETE_SKILL
-		if competed and skill >= COMPETE_SKILL:
-			compete_label = TextFormat.line("Competed this year")
-		var practice_label := TextFormat.line("Practice")
-		if practiced:
-			practice_label = TextFormat.line("Practiced this year")
-		elif left <= 0:
-			practice_label = TextFormat.line("No time left")
+		var practice_name := String(def["practice"])
+		if practice_name.get_slice(" ", 0) == "Practice":
+			practice_name = "Practice"  # it stands under the hobby's name
 		owned.append({
 			"id": id,
 			"name": hobby_name,
 			"skill": skill,
 			"level": _level(skill),
-			"about": _about(state, def),
+			"trains": _trained(def),
 			"idle": idle,
 			"rusty": idle >= RUST_AFTER and not practiced,
-			"practice": {"id": "hobby:practice:" + id, "label": practice_label,
-				"enabled": not practiced and left > 0},
-			"compete": {"id": "hobby:compete:" + id, "label": compete_label,
-				"enabled": skill >= COMPETE_SKILL and not competed},
+			"practice": {"id": "hobby:practice:" + id, "name": TextFormat.line(practice_name),
+				"enabled": not practiced and left > 0, "done": practiced},
+			"compete": {"id": "hobby:compete:" + id, "name": TextFormat.line(String(def["compete"])),
+				"enabled": skill >= COMPETE_SKILL and not competed, "done": competed,
+				"odds": roundi(compete_chance(skill) * 100)},
 		})
 	return {"left": left, "owned": owned, "new": fresh}
 
@@ -251,12 +245,16 @@ static func _level(skill: int) -> String:
 	return "Beginner"
 
 
-# "Creativity, perception · helps musicians"
-func _about(state: GameState, def: Dictionary) -> String:
+static func _trained(def: Dictionary) -> Array[String]:
 	var attrs: Array[String] = []
 	for attr: Variant in def.get("attrs", []):
 		attrs.append(TextFormat.line(String(attr)))
-	var text := ", ".join(attrs)
+	return attrs
+
+
+# "Creativity, perception · helps: Musician"
+func _about(state: GameState, def: Dictionary) -> String:
+	var text := ", ".join(_trained(def))
 	text = text.left(1).to_upper() + text.substr(1)
 	var careers: Array = def.get("careers", [])
 	if state.careers == null or careers.is_empty():

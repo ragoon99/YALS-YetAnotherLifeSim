@@ -1,10 +1,10 @@
 class_name HobbySheet
 extends RefCounted
-## Builds the hobbies sheet's content from Hobbies.sheet(): your hobbies (skill bar, rust
-## warning, Practice, and Compete once skilled enough) and rows of new hobbies to start.
-## Buttons call on_option with the option id.
+## The hobbies sheet from Hobbies.sheet(), for EventModal.show_sheet: a group for each of my
+## hobbies (level, skill bar, rust warning, a card to practice and one to compete), then a card for
+## every hobby I could start. It stays open after a choice, with what happened on top.
 
-const SKILL_BAR := 6
+const SKILL_BAR := 5
 ## The bar colour of each hobby: a StatBar_<key> theme variation.
 const BARS := {
 	"guitar": "happiness", "piano": "looks", "painting": "looks", "writing": "happiness",
@@ -13,102 +13,129 @@ const BARS := {
 }
 
 
-## The title and the rules under it.
-static func header() -> VBoxContainer:
-	var box := UiKit.vbox(4)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var title := UiKit.label(TextFormat.line("Hobbies"), &"Heading")
-	title.name = "PersonName"
-	title.add_theme_color_override("font_color", Palette.ink)
-	box.add_child(title)
-	box.add_child(UiKit.label(TextFormat.line(
-			"Practice two hobbies a year. Skill fades after two years off; 50 unlocks competing."),
-			&"Caption", true))
-	return box
+## The option of every card, in the order of the sheet's buttons (see OptionSheets.card).
+static func options(hobbies: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for hobby: Dictionary in hobbies["owned"]:
+		out.append(_practice(hobby))
+		out.append(_compete(hobby))
+	for hobby: Dictionary in hobbies["new"]:
+		out.append({"id": hobby["id"], "name": hobby["name"], "label": hobby["name"],
+			"fact": hobby["about"], "cost": hobby["cost"], "off": not bool(hobby["enabled"])})
+	return out
 
 
-## banner: the last action's outcome, shown above the cards ("" for none).
-static func build(info: Dictionary, banner: String, on_option: Callable) -> VBoxContainer:
-	var body := UiKit.vbox(14)
+## banner: what the last choice did ("" for none). info: see RoomScene.show_room.
+static func build(state: GameState, hobbies: Dictionary, banner: String,
+		info: Dictionary) -> Dictionary:
+	var owned: Array = hobbies["owned"]
+	var left := int(hobbies["left"])
+	var buttons: Array[Control] = []
+	var cards := options(hobbies)
+	for i in cards.size():
+		if i % 2 == 0 and i / 2 < owned.size():
+			buttons.append(_group(owned[i / 2] as Dictionary))
+		elif i == owned.size() * 2:
+			buttons.append(_new_heading(left))
+		buttons.append(OptionSheets.card(state, cards[i], false))
+	var line := TextFormat.line("Two a year. Skill fades after two years off.")
+	if owned.is_empty():
+		line = TextFormat.line("I don't have any hobbies. Scrolling doesn't count, apparently.")
+	var sheet := {
+		"scene": "hobbies",
+		"info": info,
+		"header": OptionSheets.header(TextFormat.line("Hobbies"), line, "hobbies", "",
+				_chip(left)),
+		"body": [] as Array[Control],
+		"buttons": buttons,
+		"grid": true,
+		"fade": true,
+	}
 	if not banner.is_empty():
-		var card := PanelContainer.new()
-		card.name = "Banner"
-		card.theme_type_variation = &"Card"
-		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(UiKit.label(banner, &"Body", true))
-		body.add_child(card)
-	var owned: Array = info["owned"]
-	if not owned.is_empty():
-		body.add_child(UiKit.section(TextFormat.line("Your hobbies")))
-		for hobby: Dictionary in owned:
-			body.add_child(_hobby_block(hobby, on_option))
-	var fresh: Array = info["new"]
-	if not fresh.is_empty():
-		body.add_child(UiKit.section(TextFormat.line("Try something new")))
-		var rows := UiKit.vbox(0)
-		for hobby: Dictionary in fresh:
-			rows.add_child(_new_row(hobby, on_option))
-		body.add_child(rows)
-		if int(info["left"]) <= 0:
-			body.add_child(UiKit.label(TextFormat.line(
-					"Starting a hobby uses a practice too. Come back next year."), &"Small", true))
-	return body
+		(sheet["body"] as Array[Control]).append(_banner(banner))
+	if cards.is_empty():
+		buttons.append(OptionSheets.ok())
+	else:
+		var close := OptionSheets.not_now()
+		if not banner.is_empty():
+			close.text = TextFormat.line("Done")
+		sheet["footer"] = close
+	return sheet
 
 
-# An open block: icon, "Guitar ... Skilled · skill 54" over its bar, then the buttons.
-static func _hobby_block(hobby: Dictionary, on_option: Callable) -> VBoxContainer:
-	var id := String(hobby["id"])
+# The card has room for the first thing it trains; a screen reader says them all.
+static func _practice(hobby: Dictionary) -> Dictionary:
+	var spec: Dictionary = hobby["practice"]
+	var trained: Array = hobby["trains"]
+	var trains := TextFormat.line("Trains %s") % String(trained[0])
+	var done := TextFormat.line("Done this year")
+	var no_time := TextFormat.line("No time left")
+	var hint := trains
+	var spoken := TextFormat.line("Trains %s") % ", ".join(trained)
+	if bool(spec["done"]):
+		hint = done
+		spoken = done
+	elif not bool(spec["enabled"]):
+		hint = no_time
+		spoken = no_time
+	return {"id": spec["id"], "name": spec["name"], "hint": hint, "off": not bool(spec["enabled"]),
+		"label": "%s: %s, %s" % [hobby["name"], spec["name"], spoken],
+		"room_for": [trains, done, no_time]}
+
+
+static func _compete(hobby: Dictionary) -> Dictionary:
+	var spec: Dictionary = hobby["compete"]
+	var locked := TextFormat.line("From skill %d") % Hobbies.COMPETE_SKILL
+	var done := TextFormat.line("Done this year")
+	var odds := String(OptionSheets.odds_hint(int(spec["odds"]))["text"])
+	var option := {"id": spec["id"], "name": spec["name"], "off": not bool(spec["enabled"]),
+		"room_for": [locked, done, odds]}
+	var hint := odds
+	if bool(spec["enabled"]):
+		option["odds"] = spec["odds"]
+	else:
+		hint = locked if int(hobby["skill"]) < Hobbies.COMPETE_SKILL else done
+		option["hint"] = hint
+	option["label"] = "%s: %s, %s" % [hobby["name"], spec["name"], hint]
+	return option
+
+
+# "Guitar ... Beginner · skill 34" over its bar.
+static func _group(hobby: Dictionary) -> VBoxContainer:
 	var skill := int(hobby["skill"])
-	var box := UiKit.vbox(10)
-	var top := UiKit.hbox(12)
-	top.add_child(Icons.hobby_slot(id, 32, 40))
-	var text := UiKit.vbox(4)
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var title := UiKit.hbox(8)
-	var name_label := UiKit.label(hobby["name"], &"RowTitle")
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_child(name_label)
-	var level := UiKit.label(TextFormat.line("%s · skill %d") % [
-		TextFormat.line(String(hobby["level"])), skill], &"RowTitle")
-	level.add_theme_color_override("font_color", Palette.muted)
-	title.add_child(level)
-	text.add_child(title)
-	text.add_child(UiKit.bar(skill, StringName("StatBar_" + String(BARS.get(id, "smarts"))),
+	var box := UiKit.vbox(4)
+	box.add_child(OptionSheets.heading(hobby["name"], TextFormat.line("%s · skill %d") % [
+		TextFormat.line(String(hobby["level"])), skill]))
+	var id := String(hobby["id"])
+	box.add_child(UiKit.bar(skill, StringName("StatBar_" + String(BARS.get(id, "smarts"))),
 			SKILL_BAR))
 	if bool(hobby["rusty"]):
-		text.add_child(UiKit.label(TextFormat.line("Getting rusty: %d years since you practiced")
+		box.add_child(UiKit.label(TextFormat.line("Getting rusty: %d years since I practiced")
 				% int(hobby["idle"]), &"Warning", true))
-	top.add_child(text)
-	box.add_child(top)
-	var actions := UiKit.hbox(8)
-	actions.add_child(_action(hobby["practice"], &"CardAction", on_option))
-	if skill >= Hobbies.COMPETE_SKILL:
-		actions.add_child(_action(hobby["compete"], &"CompeteButton", on_option))
-	box.add_child(actions)
 	return box
 
 
-static func _action(spec: Dictionary, variation: StringName, on_option: Callable) -> Button:
-	var button := Button.new()
-	button.theme_type_variation = variation
-	button.text = spec["label"]
-	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size.y = Palette.px(48)
-	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.disabled = not bool(spec["enabled"])
-	button.pressed.connect(on_option.bind(String(spec["id"])))
-	return button
+static func _new_heading(left: int) -> VBoxContainer:
+	var box := UiKit.vbox(2)
+	box.add_child(OptionSheets.heading(TextFormat.line("Try something new"), ""))
+	if left <= 0:
+		box.add_child(UiKit.label(TextFormat.line(
+				"Starting a hobby uses a practice too. Come back next year."), &"Small", true))
+	return box
 
 
-static func _new_row(hobby: Dictionary, on_option: Callable) -> Button:
-	var button := Button.new()
-	UiKit.list_row(button, Icons.hobby_slot(String(hobby["hobby"]), 22, 28), hobby["name"],
-			hobby["about"], UiKit.label(hobby["price"], &"StatLabel"))
-	button.accessibility_name = "%s, %s" % [hobby["name"], hobby["price"]]
-	button.disabled = not bool(hobby["enabled"])
-	if button.disabled:
-		button.modulate.a = 0.5
-	button.pressed.connect(on_option.bind(String(hobby["id"])))
-	return button
+static func _chip(left: int) -> PanelContainer:
+	if left <= 0:
+		return OptionSheets.pill("clock", TextFormat.line("No practices left"), &"ChipNeutral",
+				&"ChipNeutralText")
+	return OptionSheets.pill("clock", TextFormat.line("%d of %d practices left")
+			% [left, Hobbies.MAX_PRACTICE], &"Pill", &"ChipLabel")
+
+
+static func _banner(text: String) -> PanelContainer:
+	var box := PanelContainer.new()
+	box.name = "Banner"
+	box.theme_type_variation = &"TintCard"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(UiKit.label(text, &"Body", true))
+	return box

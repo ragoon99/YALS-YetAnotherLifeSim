@@ -3,6 +3,20 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.9.0",
+			"date": "December 2026",
+			"title": "Two practices a year",
+			"changes": [
+				{"icon": "act", "title": "Hobbies with pictures", "text": "Every hobby shows what it trains, which job it helps and how close I am to competing. It also says when I'm getting rusty."},
+				{"icon": "heart", "title": "People have stats too", "text": "Health, happiness, smarts and looks now sit beside everyone's name. Try not to compare."},
+				{"icon": "chat", "title": "Empty lists explain themselves", "text": "When there is nothing to pick, the game now says why."}
+			],
+			"fixed": [
+				"The notebook lines of the teenage years no longer run behind the options.",
+				"Hobbies I'm good enough to compete in show my odds, not the skill I already have."
+			]
+		},
+		{
 			"id": "0.8.0",
 			"date": "December 2026",
 			"title": "Pick a card",

@@ -20,6 +20,7 @@ keys,en
 %d of %d in the set,%d of %d in the set
 %d of %d lots still to come,%d of %d lots still to come
 %d of %d milestones earned,%d of %d milestones earned
+%d of %d practices left,%d of %d practices left
 %d of %d · a copy doesn't count,%d of %d · a copy doesn't count
 %d of %d · a full set is worth half more,%d of %d · a full set is worth half more
 %d out of %d: my odds stay the same,%d out of %d: my odds stay the same
@@ -1509,8 +1510,6 @@ Company Lifer,Company Lifer
 Company news,Company news
 Company_,Company_
 Compete,Compete
-Compete at %d,Compete at %d
-Competed this year,Competed this year
 Complain about it,Complain about it
 Complain to support,Complain to support
 Compliment,Compliment
@@ -1805,6 +1804,7 @@ Dominica,Dominica
 Dominican Republic,Dominican Republic
 Donate to the library,Donate to the library
 Done,Done
+Done this year,Done this year
 Doodler,Doodler
 Doorframes and I have an understanding.,Doorframes and I have an understanding.
 Douala,Douala
@@ -1920,6 +1920,7 @@ Embrace the clown,Embrace the clown
 Embrace the cozy,Embrace the cozy
 Embrace the dent,Embrace the dent
 Empty,Empty
+Empty lists explain themselves,Empty lists explain themselves
 Empty shelves so far,Empty shelves so far
 Empty · looking for tenants,Empty · looking for tenants
 Encamp,Encamp
@@ -1962,6 +1963,7 @@ Event %d of %d,Event %d of %d
 Every club meets after school. Pick one and get a T-shirt.,Every club meets after school. Pick one and get a T-shirt.
 Every coin is backed by real soup!,Every coin is backed by real soup!
 Every dinner is a feast and every feast has a toastmaster. Pace yourself.,Every dinner is a feast and every feast has a toastmaster. Pace yourself.
+"Every hobby shows what it trains, which job it helps and how close I am to competing. It also says when I'm getting rusty.","Every hobby shows what it trains, which job it helps and how close I am to competing. It also says when I'm getting rusty."
 Every kid at school is trading collectible cards. A rare one is worth more than my bike.,Every kid at school is trading collectible cards. A rare one is worth more than my bike.
 Every letter turned into a list of who owes me money.,Every letter turned into a list of who owes me money.
 Every noodle has two ends. We've only ever found one.,Every noodle has two ends. We've only ever found one.
@@ -2212,6 +2214,7 @@ From North America,From North America
 From Oceania,From Oceania
 From South Asia,From South Asia
 From Western Europe,From Western Europe
+From skill %d,From skill %d
 From the Middle East and Central Asia,From the Middle East and Central Asia
 From your life log,From your life log
 "Front door, masks on","Front door, masks on"
@@ -2294,7 +2297,7 @@ Get the tests,Get the tests
 Getaway,Getaway
 "Gets into doors, soup and arguments.","Gets into doors, soup and arguments."
 Gets me past any door from that one evening.,Gets me past any door from that one evening.
-Getting rusty: %d years since you practiced,Getting rusty: %d years since you practiced
+Getting rusty: %d years since I practiced,Getting rusty: %d years since I practiced
 Ghana,Ghana
 Ghent,Ghent
 Gilbert Islands,Gilbert Islands
@@ -2597,6 +2600,7 @@ Heading,Heading
 Heads. Knuckles shook my hand and left. I've never felt more alive or more stupid.,Heads. Knuckles shook my hand and left. I've never felt more alive or more stupid.
 Healing crystals from a wellness guru,Healing crystals from a wellness guru
 Health,Health
+"Health, happiness, smarts and looks now sit beside everyone's name. Try not to compare.","Health, happiness, smarts and looks now sit beside everyone's name. Try not to compare."
 "Healthy again, and glad to be back.","Healthy again, and glad to be back."
 Hear them out,Hear them out
 Heart medication,Heart medication
@@ -2679,6 +2683,8 @@ Hm. There are four stripes too many.,Hm. There are four stripes too many.
 Hm. There's a tiny key taped to it.,Hm. There's a tiny key taped to it.
 Ho Chi Minh City,Ho Chi Minh City
 Hobbies,Hobbies
+"Hobbies I'm good enough to compete in show my odds, not the skill I already have.","Hobbies I'm good enough to compete in show my odds, not the skill I already have."
+Hobbies with pictures,Hobbies with pictures
 Hobbies: %s. I can practice %d more this year.,Hobbies: %s. I can practice %d more this year.
 Hold a degree and reach 55 in four attributes.,Hold a degree and reach 55 in four attributes.
 Hold a garage sale,Hold a garage sale
@@ -5477,6 +5483,7 @@ No more from over there.,No more from over there.
 No more rent. No more privacy either.,No more rent. No more privacy either.
 No one to split with. No one to help.,No one to split with. No one to help.
 No pets. The house is clean and very quiet.,No pets. The house is clean and very quiet.
+No practices left,No practices left
 "No returns, no refunds, no names.","No returns, no refunds, no names."
 No risk. I'm very good at forgetting,No risk. I'm very good at forgetting
 No thanks,No thanks
@@ -5873,6 +5880,7 @@ People bought one sock and never came back for the other. That was the whole pla
 People call it “a phase”. I'm %d.,People call it “a phase”. I'm %d.
 "People can't afford houses, so they're buying lipstick. Economists say this means something.","People can't afford houses, so they're buying lipstick. Economists say this means something."
 People have started standing a little farther away from me.,People have started standing a little farther away from me.
+People have stats too,People have stats too
 People keep the notes and throw away the bags.,People keep the notes and throw away the bags.
 People loved my 'honesty'. My poll numbers went up. Politics is weird.,People loved my 'honesty'. My poll numbers went up. Politics is weird.
 People paid $9 per ice cube. I don't understand it either.,People paid $9 per ice cube. I don't understand it either.
@@ -6025,8 +6033,6 @@ Practice every day,Practice every day
 Practice guitar,Practice guitar
 Practice piano,Practice piano
 "Practice twice a week. I can now dribble without falling over, mostly.","Practice twice a week. I can now dribble without falling over, mostly."
-Practice two hobbies a year. Skill fades after two years off; 50 unlocks competing.,Practice two hobbies a year. Skill fades after two years off; 50 unlocks competing.
-Practiced this year,Practiced this year
 Prague,Prague
 Praia,Praia
 Prank,Prank
@@ -7675,6 +7681,7 @@ The ninth minute turns out to be why the old kitchen is a car park.,The ninth mi
 "The noise became a clunk, then a silence. A very expensive silence.","The noise became a clunk, then a silence. A very expensive silence."
 "The noise went away on its own. Cars are like that, sometimes.","The noise went away on its own. Cars are like that, sometimes."
 The note says: “Dust them on Sundays. They notice.”,The note says: “Dust them on Sundays. They notice.”
+The notebook lines of the teenage years no longer run behind the options.,The notebook lines of the teenage years no longer run behind the options.
 The nucleus,The nucleus
 The offer ends this year,The offer ends this year
 The office is collecting for a birthday gift for Brenda. The card has 40 signatures. Nobody knows Brenda.,The office is collecting for a birthday gift for Brenda. The card has 40 signatures. Nobody knows Brenda.
@@ -8193,6 +8200,7 @@ Twelve kinds of valuables that change in value every year. Full sets are worth m
 Twenty minutes on a pile of gauze. I'm a new person.,Twenty minutes on a pile of gauze. I'm a new person.
 "Twenty-two official languages, one opinion on cricket.","Twenty-two official languages, one opinion on cricket."
 "Twin towers, night markets and a fruit so smelly it's banned on trains.","Twin towers, night markets and a fruit so smelly it's banned on trains."
+Two a year. Skill fades after two years off.,Two a year. Skill fades after two years off.
 "Two continents, one city, and tea served in glasses that never run empty.","Two continents, one city, and tea served in glasses that never run empty."
 Two full days talking to pigeons in the park. They're great listeners.,Two full days talking to pigeons in the park. They're great listeners.
 "Two hours later I knew everything, including things I'd pay to unknow.","Two hours later I knew everything, including things I'd pay to unknow."
@@ -8204,6 +8212,7 @@ Two movers did it in a minute while sighing at me professionally.,Two movers did
 Two or three of them want each lot,Two or three of them want each lot
 Two pages about his neighbour's hedge. The seal is spit.,Two pages about his neighbour's hedge. The seal is spit.
 Two people get out on that floor. They come back well rested.,Two people get out on that floor. They come back well rested.
+Two practices a year,Two practices a year
 Two quiet hours with nothing but my textbook. Disturbingly productive.,Two quiet hours with nothing but my textbook. Disturbingly productive.
 Two thousand kilometres of coast and the best peri-peri prawns around.,Two thousand kilometres of coast and the best peri-peri prawns around.
 "Two videos, one wrench, zero dignity, but it's fixed.","Two videos, one wrench, zero dignity, but it's fixed."
@@ -8579,6 +8588,7 @@ When I'm bigger,When I'm bigger
 When the economy is bad,When the economy is bad
 "When the game breaks, it tells us where in the code, which screens were open, on what phone and in which version, with the details listed under Report a bug. It also tells us when the game is opened and closed and how long some parts take, and uses a random install ID that isn't linked to your name. You can turn all of this off in Settings.","When the game breaks, it tells us where in the code, which screens were open, on what phone and in which version, with the details listed under Report a bug. It also tells us when the game is opened and closed and how long some parts take, and uses a random install ID that isn't linked to your name. You can turn all of this off in Settings."
 "When the game breaks, tells us where. Never your name or your lives.","When the game breaks, tells us where. Never your name or your lives."
+"When there is nothing to pick, the game now says why.","When there is nothing to pick, the game now says why."
 Whenever you stop watching it,Whenever you stop watching it
 "Where coffee was born. The calendar has thirteen months, so you're younger here.","Where coffee was born. The calendar has thirteen months, so you're younger here."
 Where do you see yourself in five years?,Where do you see yourself in five years?
@@ -8719,7 +8729,6 @@ Young Love,Young Love
 "Your bedroom door, apparently","Your bedroom door, apparently"
 Your data,Your data
 "Your email, only if you'd like an answer","Your email, only if you'd like an answer"
-Your hobbies,Your hobbies
 "Your life so far, one bar per year, coloured good, quiet or hard","Your life so far, one bar per year, coloured good, quiet or hard"
 Your lives are not sent.,Your lives are not sent.
 "Your lives, skills, milestones and settings. You can delete your lives and progress in Settings. Uninstalling the game deletes everything.","Your lives, skills, milestones and settings. You can delete your lives and progress in Settings. Uninstalling the game deletes everything."
