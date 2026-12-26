@@ -66,6 +66,7 @@ func test_coworker_sheet_one_thing_a_year() -> void:
 	var r := Crew.coworkers(_state())[0]
 	_life.person_selected.emit(r.person.id)
 	assert_string_contains(_texts(_modal()), "One thing with %s this year" % r.person.first_name)
+	assert_not_null(_modal().find_child("PersonStats", true, false), "their stats show too")
 	var labels := _modal_buttons().map(func(b: Node) -> String: return _label_of(b))
 	assert_has(labels, "Grab lunch")
 	(_modal_buttons()[labels.find("Grab lunch")] as Button).pressed.emit()

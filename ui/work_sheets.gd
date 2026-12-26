@@ -35,9 +35,12 @@ static func person(state: GameState, r: Relationship, actions: Array[Dictionary]
 					Icons.art_slot(String(a["icon"]), 24, 28), &"RowButton", 48, a["danger"]))
 	var role := TextFormat.line("My boss · %d") if r.kind == Crew.BOSS \
 			else TextFormat.line("Coworker · %d")
+	var top := header(Portrait.rect(r.person, FACE, false, _mood(state, r)),
+			r.person.full_name(), role % r.person.age)
+	top.add_child(PersonStats.block(r.person))
+	PersonStats.fit_name(top.find_child("PersonName", true, false) as Label)
 	return {
-		"header": header(Portrait.rect(r.person, FACE, false, _mood(state, r)),
-				r.person.full_name(), role % r.person.age),
+		"header": top,
 		"body": body,
 		"buttons": buttons,
 		"history": history,

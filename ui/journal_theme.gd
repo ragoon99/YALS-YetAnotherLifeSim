@@ -111,6 +111,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["AgainText", "semi", 16, Palette.accent_text],
 		["KinName", "semi", 16, Palette.ink.lerp(Palette.muted, 0.5)],
 		["StatLabel", "semi", 14, Palette.ink],
+		["StatNumber", "semi", 10, Palette.ink],
 		["Caption", "body", 14, Palette.muted],
 		["Small", "body", 14, Palette.muted],
 		["Tiny", "body", 12, Palette.muted],

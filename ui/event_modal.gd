@@ -174,6 +174,8 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	_text.hide()
 	var person := info["person"] as LifeCharacter
 	_header(person, info["role"], 56)
+	_person.add_child(PersonStats.block(person))
+	PersonStats.fit_name(_person.find_child("PersonName", true, false) as Label)
 	var column := UiKit.vbox(6)
 	column.add_child(UiKit.meter(TextFormat.line("Closeness"), int(info["closeness"]),
 			info["bar"], 5))
