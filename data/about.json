@@ -3,6 +3,42 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.10.0",
+			"date": "December 2026",
+			"title": "Out of the house",
+			"changes": [
+				{
+					"icon": "ticket",
+					"title": "Places to go",
+					"text": "Go out alone or with someone, walk through the city, or read a book at the library. As a child I get slides, hide and seek, lemonade and a tree fort."
+				},
+				{
+					"icon": "cards",
+					"title": "The casino",
+					"text": "From 18, where it's legal, with the game's own money. The odds are on the cards, and they aren't on my side."
+				},
+				{
+					"icon": "chairs",
+					"title": "Bad habits, and ways out",
+					"text": "Gambling, drinking, smoking, pills and drugs now go from a habit to a problem to out of control. There is always a way out, and staying clean counts."
+				},
+				{
+					"icon": "star",
+					"title": "Favorites",
+					"text": "Every activity has a Favorite button. Mine go to the top of the page, in every life."
+				},
+				{
+					"icon": "gear",
+					"title": "Two new switches",
+					"text": "Gambling and Drugs can be turned off in the Settings."
+				}
+			],
+			"fixed": [
+				"Doing the same thing over and over in one year pays less every time.",
+				"What I can't afford is greyed out, and the Assets page explains itself in prison."
+			]
+		},
+		{
 			"id": "0.9.0",
 			"date": "December 2026",
 			"title": "Two practices a year",
