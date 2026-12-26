@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwc4jnq0d7onb"
-path="res://.godot/imported/valance.svg-598aef19c934e8576e802184056349a8.ctex"
+uid="uid://4hqe3w3iannr"
+path="res://.godot/imported/plum_seat.svg-eb7833b404c110ae7482ed7dc508ab35.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/art/auction/valance.svg"
-dest_files=["res://.godot/imported/valance.svg-598aef19c934e8576e802184056349a8.ctex"]
+source_file="res://assets/icons/art/auction/plum_seat.svg"
+dest_files=["res://.godot/imported/plum_seat.svg-eb7833b404c110ae7482ed7dc508ab35.ctex"]
 
 [params]
 
