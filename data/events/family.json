@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "family_name_opens_doors",
+			"art": "door",
 			"when": "generation() >= 2 and reputation() >= 30 and age >= 16",
 			"cooldown": 8,
 			"weight": 6,
@@ -13,6 +14,7 @@
 		},
 		{
 			"id": "family_bad_name",
+			"art": "shop",
 			"when": "generation() >= 2 and reputation() <= -30 and age >= 12",
 			"cooldown": 8,
 			"weight": 6,
@@ -26,6 +28,7 @@
 		},
 		{
 			"id": "family_grave_visit",
+			"art": "flower",
 			"when": "generation() >= 2 and age >= 10",
 			"cooldown": 10,
 			"weight": 5,
@@ -37,6 +40,7 @@
 		},
 		{
 			"id": "family_business",
+			"art": "work",
 			"when": "career_streak() >= 2 and has_job()",
 			"cooldown": 6,
 			"weight": 8,
@@ -48,6 +52,7 @@
 		},
 		{
 			"id": "family_skeleton",
+			"art": "tree",
 			"when": "generation() >= 3 and age >= 20 and year >= 2005",
 			"once": true,
 			"weight": 6,

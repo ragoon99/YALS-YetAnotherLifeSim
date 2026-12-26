@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "world_first_legal_drink",
+			"art": "glass",
 			"when": "can_drink() and age <= law('drinking_age') + 1",
 			"once": true,
 			"weight": 40,
@@ -15,6 +16,7 @@
 		},
 		{
 			"id": "world_fake_id",
+			"art": "cards",
 			"when": "not can_drink() and age >= 15",
 			"cooldown": 4,
 			"weight": 4,
@@ -28,6 +30,7 @@
 		},
 		{
 			"id": "world_casino_night",
+			"art": "slots",
 			"topic": "gambling",
 			"when": "age >= 21 and law('gambling') and money >= 2000 and has_job()",
 			"cooldown": 8,
@@ -42,6 +45,7 @@
 		},
 		{
 			"id": "world_homesick",
+			"art": "soup",
 			"when": "abroad() and age >= 18",
 			"cooldown": 6,
 			"weight": 6,
@@ -55,6 +59,7 @@
 		},
 		{
 			"id": "world_language_class",
+			"art": "coffee",
 			"when": "abroad() and age >= 18",
 			"once": true,
 			"weight": 8,
@@ -66,6 +71,7 @@
 		},
 		{
 			"id": "world_ambulance_bill",
+			"art": "plaster",
 			"when": "country() == 'us' and age >= 18",
 			"cooldown": 10,
 			"weight": 3,
@@ -79,6 +85,7 @@
 		},
 		{
 			"id": "world_nordheim_darkness",
+			"art": "moon",
 			"when": "country() == 'se' and age >= 10",
 			"cooldown": 5,
 			"weight": 4,
@@ -90,6 +97,7 @@
 		},
 		{
 			"id": "world_baguettia_strike",
+			"art": "sign",
 			"when": "country() == 'fr' and age >= 16",
 			"cooldown": 4,
 			"weight": 5,
@@ -101,6 +109,7 @@
 		},
 		{
 			"id": "world_neon_overtime",
+			"art": "tie",
 			"when": "country() == 'jp' and desk_job()",
 			"cooldown": 3,
 			"weight": 6,
@@ -112,6 +121,7 @@
 		},
 		{
 			"id": "world_tiger_bay_fine",
+			"art": "ticket",
 			"when": "country() == 'sg' and age >= 18",
 			"cooldown": 6,
 			"weight": 4,
@@ -125,6 +135,7 @@
 		},
 		{
 			"id": "world_kangaria_spider",
+			"art": "spider",
 			"when": "country() == 'au' and age >= 6",
 			"cooldown": 5,
 			"weight": 5,
@@ -138,6 +149,7 @@
 		},
 		{
 			"id": "world_borschtovia_pothole",
+			"art": "tire",
 			"when": "country() == 'ru' and has_car() and age >= 18",
 			"cooldown": 4,
 			"weight": 6,
@@ -149,6 +161,7 @@
 		},
 		{
 			"id": "world_maplestan_apology",
+			"art": "chat",
 			"when": "country() == 'ca' and age >= 8",
 			"cooldown": 6,
 			"weight": 4,
@@ -160,6 +173,7 @@
 		},
 		{
 			"id": "world_carnavalia_carnival",
+			"art": "mask",
 			"when": "country() == 'br' and age >= 14",
 			"cooldown": 3,
 			"weight": 5,
@@ -173,6 +187,7 @@
 		},
 		{
 			"id": "world_drizzlain_queue",
+			"art": "parasol",
 			"when": "country() == 'gb' and age >= 8",
 			"cooldown": 5,
 			"weight": 5,
@@ -186,6 +201,7 @@
 		},
 		{
 			"id": "world_teutonia_paperwork",
+			"art": "work",
 			"when": "country() == 'de' and age >= 18",
 			"cooldown": 6,
 			"weight": 5,
@@ -201,6 +217,7 @@
 		},
 		{
 			"id": "world_costa_siesta_manana",
+			"art": "clock",
 			"when": "country() == 'mx' and has_job()",
 			"cooldown": 5,
 			"weight": 6,
@@ -214,6 +231,7 @@
 		},
 		{
 			"id": "world_neon_isles_capsule",
+			"art": "moon",
 			"when": "country() == 'jp' and age >= 18 and age <= 40 and rents() and has_job()",
 			"cooldown": 8,
 			"weight": 4,
@@ -227,6 +245,7 @@
 		},
 		{
 			"id": "world_carnavalia_traffic",
+			"art": "cone",
 			"when": "country() == 'br' and has_car()",
 			"cooldown": 4,
 			"weight": 6,
@@ -240,6 +259,7 @@
 		},
 		{
 			"id": "world_borschtovia_babushka",
+			"art": "bus",
 			"when": "country() == 'ru' and age >= 5 and age <= 35",
 			"cooldown": 5,
 			"weight": 5,
@@ -253,6 +273,7 @@
 		},
 		{
 			"id": "world_maplestan_moose",
+			"art": "moose",
 			"when": "country() == 'ca' and has_car()",
 			"cooldown": 6,
 			"weight": 4,
@@ -266,6 +287,7 @@
 		},
 		{
 			"id": "world_tiger_bay_hawker",
+			"art": "egg",
 			"when": "country() == 'sg' and age >= 10",
 			"cooldown": 4,
 			"weight": 5,
@@ -279,6 +301,7 @@
 		},
 		{
 			"id": "world_amerigo_tip_screen",
+			"art": "bottle",
 			"when": "country() == 'us' and age >= 16",
 			"cooldown": 4,
 			"weight": 6,
@@ -292,6 +315,7 @@
 		},
 		{
 			"id": "world_visa_renewal",
+			"art": "scroll",
 			"when": "abroad() and age >= 18",
 			"cooldown": 5,
 			"weight": 6,
@@ -305,6 +329,7 @@
 		},
 		{
 			"id": "world_lost_luggage",
+			"art": "suitcase",
 			"when": "age >= 18 and money >= 3000",
 			"cooldown": 7,
 			"weight": 5,
@@ -318,6 +343,7 @@
 		},
 		{
 			"id": "world_gambling_ban",
+			"art": "cards",
 			"topic": "gambling",
 			"when": "not law('gambling') and age >= 18 and age <= 50",
 			"cooldown": 6,
@@ -332,6 +358,7 @@
 		},
 		{
 			"id": "world_national_drink",
+			"art": "bottle",
 			"when": "abroad() and can_drink() and age <= 70",
 			"once": true,
 			"weight": 6,

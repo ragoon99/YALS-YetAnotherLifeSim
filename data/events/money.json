@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "money_rent_hike",
+			"art": "rent_up",
 			"when": "rents() and age >= 18",
 			"cooldown": 5,
 			"weight": 7,
@@ -15,6 +16,7 @@
 		},
 		{
 			"id": "money_roommate_vanished",
+			"art": "key",
 			"when": "rents() and age <= 40 and not has_relation('spouse') and age >= 18",
 			"cooldown": 6,
 			"weight": 6,
@@ -28,6 +30,7 @@
 		},
 		{
 			"id": "money_burst_pipe",
+			"art": "pipe",
 			"when": "owns_home() and age >= 18",
 			"cooldown": 6,
 			"weight": 6,
@@ -41,6 +44,7 @@
 		},
 		{
 			"id": "money_roof_leak",
+			"art": "storm",
 			"when": "owns_home() and age >= 18",
 			"cooldown": 7,
 			"weight": 5,
@@ -52,6 +56,7 @@
 		},
 		{
 			"id": "money_termites",
+			"art": "own_home",
 			"when": "owns_home() and home_tier() <= 3 and age >= 18",
 			"cooldown": 8,
 			"weight": 4,
@@ -65,6 +70,7 @@
 		},
 		{
 			"id": "money_housewarming",
+			"art": "flower",
 			"when": "owns_home()",
 			"once": true,
 			"weight": 8,
@@ -78,6 +84,7 @@
 		},
 		{
 			"id": "money_refinance_offer",
+			"art": "key",
 			"when": "has_mortgage() and credit_score() >= 680 and age >= 18",
 			"cooldown": 7,
 			"weight": 5,
@@ -91,6 +98,7 @@
 		},
 		{
 			"id": "money_neighbor_lawn",
+			"art": "mower",
 			"when": "owns_home() and home_tier() >= 2 and home_tier() <= 3 and age >= 18",
 			"cooldown": 6,
 			"weight": 5,
@@ -104,6 +112,7 @@
 		},
 		{
 			"id": "money_parents_rent",
+			"art": "door",
 			"when": "with_parents() and age >= 21",
 			"cooldown": 5,
 			"weight": 7,
@@ -117,6 +126,7 @@
 		},
 		{
 			"id": "money_car_breakdown",
+			"art": "wrench",
 			"when": "has_car() and age >= 18",
 			"cooldown": 4,
 			"weight": 7,
@@ -130,6 +140,7 @@
 		},
 		{
 			"id": "money_fender_bender",
+			"art": "car",
 			"when": "has_car() and age >= 18",
 			"cooldown": 5,
 			"weight": 6,
@@ -143,6 +154,7 @@
 		},
 		{
 			"id": "money_car_stolen",
+			"art": "key",
 			"when": "has_car() and car_tier() >= 2",
 			"cooldown": 8,
 			"weight": 4,
@@ -158,6 +170,7 @@
 		},
 		{
 			"id": "money_parking_ticket",
+			"art": "ticket",
 			"when": "has_car() and age >= 18",
 			"cooldown": 3,
 			"weight": 6,
@@ -171,6 +184,7 @@
 		},
 		{
 			"id": "money_car_warranty_call",
+			"art": "phone",
 			"when": "has_car() and age >= 18",
 			"cooldown": 5,
 			"weight": 5,
@@ -184,6 +198,7 @@
 		},
 		{
 			"id": "money_market_crash",
+			"art": "broken",
 			"when": "has_investments()",
 			"cooldown": 8,
 			"weight": 4,
@@ -199,6 +214,7 @@
 		},
 		{
 			"id": "money_market_boom",
+			"art": "chart",
 			"when": "has_investments()",
 			"cooldown": 7,
 			"weight": 4,
@@ -207,6 +223,7 @@
 		},
 		{
 			"id": "money_hot_tip",
+			"art": "ear",
 			"when": "has_investments() and has_job()",
 			"cooldown": 5,
 			"weight": 5,
@@ -223,6 +240,7 @@
 		},
 		{
 			"id": "money_crypto_guru",
+			"art": "inv_crypto",
 			"when": "age >= 18 and money >= 2000",
 			"cooldown": 6,
 			"weight": 6,
@@ -236,6 +254,7 @@
 		},
 		{
 			"id": "money_phishing_text",
+			"art": "phone",
 			"when": "age >= 18 and year >= 2005",
 			"cooldown": 4,
 			"weight": 6,
@@ -249,6 +268,7 @@
 		},
 		{
 			"id": "money_overseas_fortune",
+			"art": "laptop",
 			"when": "age >= 18 and year >= 1998",
 			"cooldown": 6,
 			"weight": 5,
@@ -262,6 +282,7 @@
 		},
 		{
 			"id": "money_tax_audit",
+			"art": "search",
 			"when": "has_job() and age >= 21",
 			"cooldown": 8,
 			"weight": 4,
@@ -275,6 +296,7 @@
 		},
 		{
 			"id": "money_tax_refund",
+			"art": "valuables/money",
 			"when": "has_job()",
 			"cooldown": 5,
 			"weight": 6,
@@ -286,6 +308,7 @@
 		},
 		{
 			"id": "money_distant_inheritance",
+			"art": "will",
 			"when": "age >= 25",
 			"once": true,
 			"weight": 4,
@@ -299,6 +322,7 @@
 		},
 		{
 			"id": "money_credit_card_offer",
+			"art": "cards",
 			"when": "age >= 18 and credit_score() >= 600",
 			"cooldown": 6,
 			"weight": 6,
@@ -312,6 +336,7 @@
 		},
 		{
 			"id": "money_credit_repair_guru",
+			"art": "percent",
 			"when": "age >= 18 and credit_score() < 580",
 			"cooldown": 6,
 			"weight": 6,
@@ -327,6 +352,7 @@
 		},
 		{
 			"id": "money_impulse_buy",
+			"art": "pot",
 			"when": "age >= 18 and money >= 500 and year >= 2010",
 			"cooldown": 4,
 			"weight": 7,
@@ -340,6 +366,7 @@
 		},
 		{
 			"id": "money_rich_people_party",
+			"art": "dinner",
 			"when": "age >= 18 and net_worth() >= 1000000",
 			"once": true,
 			"weight": 8,
@@ -353,6 +380,7 @@
 		},
 		{
 			"id": "money_ramen_year",
+			"art": "soup",
 			"when": "age >= 20 and net_worth() < -10000",
 			"cooldown": 6,
 			"weight": 6,
@@ -366,6 +394,7 @@
 		},
 		{
 			"id": "money_app_premium_tier",
+			"art": "phone",
 			"when": "has_investments() and age >= 18 and year >= 2015",
 			"cooldown": 6,
 			"weight": 5,
@@ -379,6 +408,7 @@
 		},
 		{
 			"id": "money_dividend_day",
+			"art": "valuables/money",
 			"when": "has_investments() and age >= 18",
 			"cooldown": 5,
 			"weight": 6,
@@ -390,6 +420,7 @@
 		},
 		{
 			"id": "money_meme_stock",
+			"art": "skill",
 			"when": "age >= 18 and age <= 60 and money >= 3000 and year >= 2020",
 			"cooldown": 8,
 			"weight": 4,
@@ -403,6 +434,7 @@
 		},
 		{
 			"id": "money_buy_now_pay_later",
+			"art": "tag",
 			"when": "age >= 18 and age <= 45 and year >= 2012",
 			"cooldown": 5,
 			"weight": 7,
@@ -416,6 +448,7 @@
 		},
 		{
 			"id": "money_debt_collector",
+			"art": "phone",
 			"when": "age >= 32 and credit_score() < 620",
 			"cooldown": 5,
 			"weight": 6,
@@ -429,6 +462,7 @@
 		},
 		{
 			"id": "money_payday_loan",
+			"art": "coin",
 			"when": "age >= 18 and age <= 60 and money < 500",
 			"cooldown": 5,
 			"weight": 6,
@@ -440,6 +474,7 @@
 		},
 		{
 			"id": "money_side_hustle",
+			"art": "palette",
 			"when": "age >= 18 and age <= 60 and year >= 2012",
 			"cooldown": 6,
 			"weight": 7,
@@ -453,6 +488,7 @@
 		},
 		{
 			"id": "money_rowing_machine",
+			"art": "gym",
 			"when": "age >= 20 and money >= 2000",
 			"cooldown": 8,
 			"weight": 5,
@@ -466,6 +502,7 @@
 		},
 		{
 			"id": "money_insurance_review",
+			"art": "parasol",
 			"when": "age >= 25 and (owns_home() or has_car())",
 			"cooldown": 7,
 			"weight": 5,
@@ -479,6 +516,7 @@
 		},
 		{
 			"id": "money_tax_deadline",
+			"art": "box",
 			"when": "has_job() and age >= 20 and year >= 2010",
 			"cooldown": 5,
 			"weight": 6,
@@ -492,6 +530,7 @@
 		},
 		{
 			"id": "money_wealth_tax",
+			"art": "palm",
 			"when": "net_worth() >= 2000000 and age >= 30",
 			"cooldown": 10,
 			"weight": 4,
@@ -505,6 +544,7 @@
 		},
 		{
 			"id": "money_overdraft_fee",
+			"art": "wallet",
 			"when": "age >= 18 and money < 100",
 			"cooldown": 4,
 			"weight": 6,

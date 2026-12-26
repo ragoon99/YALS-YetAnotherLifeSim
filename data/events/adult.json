@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "gym_membership",
+			"art": "gym",
 			"when": "age >= 18 and age <= 60",
 			"text": "A gym near me offers a 'new year, new you' membership. Cancellation is by notarized letter, in person, during a full moon.",
 			"choices": [
@@ -14,6 +15,7 @@
 		},
 		{
 			"id": "night_class",
+			"art": "book",
 			"when": "age >= 18 and age <= 65",
 			"text": "The community college offers night classes, taught by people who also have day jobs and regrets.",
 			"choices": [
@@ -25,6 +27,7 @@
 		},
 		{
 			"id": "lottery_ticket",
+			"art": "ticket",
 			"topic": "gambling",
 			"when": "age >= 18 and law('gambling')",
 			"weight": 6,
@@ -38,6 +41,7 @@
 		},
 		{
 			"id": "wallet_found",
+			"art": "wallet",
 			"when": "age >= 16",
 			"text": "I found a wallet on the sidewalk with $300 inside.",
 			"choices": [
@@ -49,6 +53,7 @@
 		},
 		{
 			"id": "pickpocket_attempt",
+			"art": "bag",
 			"when": "age >= 18",
 			"text": "Someone on a crowded train is reaching for my bag with the confidence of a tax collector.",
 			"choices": [
@@ -60,6 +65,7 @@
 		},
 		{
 			"id": "viral_post",
+			"art": "phone",
 			"when": "age >= 16 and age <= 70 and year >= 2006",
 			"weight": 6,
 			"text": "A joke I posted online is going viral. Strangers are explaining it to me.",
@@ -72,6 +78,7 @@
 		},
 		{
 			"id": "skydiving",
+			"art": "plane",
 			"when": "age >= 18 and age <= 70",
 			"weight": 5,
 			"text": "A friend bought us skydiving vouchers. The waiver is longer than my lease.",
@@ -84,6 +91,7 @@
 		},
 		{
 			"id": "burnout",
+			"art": "candle",
 			"when": "age >= 22 and age <= 60 and (stat('happiness') < 40 or (has_job() and performance() >= 85))",
 			"weight": 7,
 			"text": "I'm exhausted. Everything feels gray, including my lunch, which was already gray.",
@@ -97,6 +105,7 @@
 		},
 		{
 			"id": "side_hustle",
+			"art": "box",
 			"when": "age >= 20 and age <= 65",
 			"text": "I have an idea for a side hustle: artisanal ice cubes, hand-frozen.",
 			"choices": [
@@ -108,6 +117,7 @@
 		},
 		{
 			"id": "adult_parents_charge_rent",
+			"art": "door",
 			"when": "with_parents() and age >= 18 and age <= 35",
 			"cooldown": 6,
 			"weight": 8,
@@ -122,6 +132,7 @@
 		},
 		{
 			"id": "adult_roommate_dishes",
+			"art": "pot",
 			"when": "rents() and age >= 18 and age <= 40 and not has_relation('spouse')",
 			"weight": 9,
 			"text": "My roommate's dirty dishes have formed a tower. It has its own weather now.",
@@ -137,6 +148,7 @@
 		},
 		{
 			"id": "adult_roommate_search",
+			"art": "key",
 			"when": "rents() and age >= 18 and age <= 35 and not has_relation('spouse')",
 			"cooldown": 6,
 			"weight": 6,
@@ -151,6 +163,7 @@
 		},
 		{
 			"id": "adult_strange_mole",
+			"art": "search",
 			"when": "age >= 25 and age <= 64 and year >= 1998",
 			"cooldown": 8,
 			"weight": 5,
@@ -165,6 +178,7 @@
 		},
 		{
 			"id": "adult_chest_pain",
+			"art": "heart",
 			"when": "age >= 35 and age <= 64",
 			"cooldown": 8,
 			"weight": 4,
@@ -178,6 +192,7 @@
 		},
 		{
 			"id": "adult_marathon",
+			"art": "shoe",
 			"when": "age >= 20 and age <= 60",
 			"cooldown": 8,
 			"weight": 5,
@@ -191,6 +206,7 @@
 		},
 		{
 			"id": "adult_fitness_tracker",
+			"art": "clock",
 			"when": "age >= 18 and age <= 64 and year >= 2013",
 			"cooldown": 6,
 			"weight": 7,
@@ -204,6 +220,7 @@
 		},
 		{
 			"id": "adult_sourdough",
+			"art": "pot",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 7,
@@ -217,6 +234,7 @@
 		},
 		{
 			"id": "adult_birdwatching",
+			"art": "parrot",
 			"when": "age >= 25 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -230,6 +248,7 @@
 		},
 		{
 			"id": "adult_climbing_gym",
+			"art": "climb",
 			"when": "age >= 18 and age <= 55",
 			"cooldown": 6,
 			"weight": 6,
@@ -246,6 +265,7 @@
 		},
 		{
 			"id": "adult_midlife_convertible",
+			"art": "car_roadster",
 			"when": "age >= 40 and age <= 55 and money >= 3000",
 			"cooldown": 10,
 			"weight": 5,
@@ -258,6 +278,7 @@
 		},
 		{
 			"id": "adult_midlife_band",
+			"art": "valuables/smashed_guitar",
 			"when": "age >= 40 and age <= 60",
 			"cooldown": 8,
 			"weight": 5,
@@ -272,6 +293,7 @@
 		},
 		{
 			"id": "adult_midlife_tattoo",
+			"art": "pen",
 			"when": "age >= 38 and age <= 58",
 			"cooldown": 10,
 			"weight": 4,
@@ -285,6 +307,7 @@
 		},
 		{
 			"id": "adult_leaf_blower",
+			"art": "leaf",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 7,
@@ -301,6 +324,7 @@
 		},
 		{
 			"id": "adult_package_thief",
+			"art": "box",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -314,6 +338,7 @@
 		},
 		{
 			"id": "adult_neighbor_barbecue",
+			"art": "grill",
 			"when": "age >= 22 and age <= 64",
 			"cooldown": 6,
 			"weight": 7,
@@ -328,6 +353,7 @@
 		},
 		{
 			"id": "adult_hoa_fine",
+			"art": "mower",
 			"when": "owns_home() and age >= 25 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -342,6 +368,7 @@
 		},
 		{
 			"id": "adult_license_office",
+			"art": "work",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 7,
@@ -358,6 +385,7 @@
 		},
 		{
 			"id": "adult_government_letter",
+			"art": "letter",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -374,6 +402,7 @@
 		},
 		{
 			"id": "adult_shed_permit",
+			"art": "hammer",
 			"when": "owns_home() and age >= 25 and age <= 64",
 			"cooldown": 8,
 			"weight": 5,
@@ -390,6 +419,7 @@
 		},
 		{
 			"id": "adult_password_reset",
+			"art": "lock",
 			"when": "age >= 18 and age <= 64 and year >= 2000",
 			"cooldown": 5,
 			"weight": 8,
@@ -405,6 +435,7 @@
 		},
 		{
 			"id": "adult_smart_fridge",
+			"art": "apple",
 			"when": "age >= 22 and age <= 64 and money >= 1000 and year >= 2014",
 			"cooldown": 8,
 			"weight": 5,
@@ -419,6 +450,7 @@
 		},
 		{
 			"id": "adult_phone_update",
+			"art": "phone",
 			"when": "age >= 18 and age <= 64 and year >= 2008",
 			"cooldown": 5,
 			"weight": 8,
@@ -435,6 +467,7 @@
 		},
 		{
 			"id": "adult_backpacking",
+			"art": "backpack",
 			"when": "age >= 18 and age <= 35 and money >= 1500",
 			"cooldown": 8,
 			"weight": 6,
@@ -448,6 +481,7 @@
 		},
 		{
 			"id": "adult_lost_luggage",
+			"art": "suitcase",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -464,6 +498,7 @@
 		},
 		{
 			"id": "adult_cruise",
+			"art": "ship",
 			"when": "age >= 30 and age <= 64 and money >= 3000",
 			"cooldown": 8,
 			"weight": 4,
@@ -477,6 +512,7 @@
 		},
 		{
 			"id": "adult_couch_stairs",
+			"art": "valuables/royal_chair",
 			"when": "(owns_home() or rents()) and age >= 18 and age <= 60",
 			"cooldown": 8,
 			"weight": 5,
@@ -490,6 +526,7 @@
 		},
 		{
 			"id": "adult_bathroom_mold",
+			"art": "brush",
 			"when": "rents() and age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -504,6 +541,7 @@
 		},
 		{
 			"id": "adult_diy_shelf",
+			"art": "hammer",
 			"when": "owns_home() and age >= 20 and age <= 64",
 			"cooldown": 6,
 			"weight": 7,
@@ -520,6 +558,7 @@
 		},
 		{
 			"id": "adult_vegetable_garden",
+			"art": "turnip",
 			"when": "(owns_home() or rents()) and age >= 22 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -533,6 +572,7 @@
 		},
 		{
 			"id": "adult_car_noise",
+			"art": "wrench",
 			"when": "has_car() and age >= 18 and age <= 64",
 			"cooldown": 5,
 			"weight": 7,
@@ -549,6 +589,7 @@
 		},
 		{
 			"id": "adult_parking_dent",
+			"art": "car",
 			"when": "has_car() and age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -563,6 +604,7 @@
 		},
 		{
 			"id": "adult_road_trip",
+			"art": "map",
 			"when": "has_car() and age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -576,6 +618,7 @@
 		},
 		{
 			"id": "adult_flat_tire",
+			"art": "tire",
 			"when": "has_car() and age >= 18 and age <= 64",
 			"cooldown": 5,
 			"weight": 7,
@@ -608,6 +651,7 @@
 		},
 		{
 			"id": "adult_kid_tantrum",
+			"art": "valuables/banana",
 			"target": ["child"],
 			"target_age": [2, 6],
 			"when": "age >= 20 and age <= 64",
@@ -657,6 +701,7 @@
 		},
 		{
 			"id": "adult_kid_big_question",
+			"art": "chat",
 			"target": ["child"],
 			"target_age": [4, 9],
 			"when": "age >= 22 and age <= 64",
@@ -675,6 +720,7 @@
 		},
 		{
 			"id": "adult_kid_teen_silence",
+			"art": "quietphone",
 			"target": ["child"],
 			"target_age": [13, 17],
 			"when": "age >= 28 and age <= 64",
@@ -691,6 +737,7 @@
 		},
 		{
 			"id": "adult_language_app",
+			"art": "phone",
 			"when": "age >= 18 and age <= 64 and year >= 2012",
 			"cooldown": 5,
 			"weight": 7,
@@ -704,6 +751,7 @@
 		},
 		{
 			"id": "adult_meditation",
+			"art": "leaf",
 			"when": "age >= 18 and age <= 64 and year >= 2014",
 			"cooldown": 5,
 			"weight": 7,
@@ -717,6 +765,7 @@
 		},
 		{
 			"id": "adult_lost_phone",
+			"art": "phone",
 			"when": "age >= 18 and age <= 64 and year >= 2008",
 			"cooldown": 6,
 			"weight": 6,
@@ -730,6 +779,7 @@
 		},
 		{
 			"id": "adult_class_action",
+			"art": "valuables/toast",
 			"when": "age >= 22 and age <= 64",
 			"cooldown": 8,
 			"weight": 4,
@@ -738,6 +788,7 @@
 		},
 		{
 			"id": "adult_spatula_warranty",
+			"art": "spoon",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -751,6 +802,7 @@
 		},
 		{
 			"id": "adult_timeshare",
+			"art": "palm",
 			"when": "age >= 28 and age <= 64",
 			"cooldown": 8,
 			"weight": 5,
@@ -764,6 +816,7 @@
 		},
 		{
 			"id": "adult_essential_oils",
+			"art": "bottle",
 			"when": "age >= 20 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -779,6 +832,7 @@
 		},
 		{
 			"id": "adult_dance_class",
+			"art": "disco",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -792,6 +846,7 @@
 		},
 		{
 			"id": "adult_park_chess",
+			"art": "pawn",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 5,
 			"weight": 6,
@@ -805,6 +860,7 @@
 		},
 		{
 			"id": "adult_arm_wrestling",
+			"art": "glove",
 			"when": "age >= 18 and age <= 60",
 			"cooldown": 6,
 			"weight": 5,

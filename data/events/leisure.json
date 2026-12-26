@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "leisure_beg_for_puppy",
+			"art": "dog1",
 			"when": "age >= 6 and age <= 14 and not has_pet() and has_parent()",
 			"weight": 6,
 			"once": true,
@@ -52,6 +53,7 @@
 		},
 		{
 			"id": "leisure_stray_cat",
+			"art": "cat",
 			"when": "age >= 18 and pet_count() < 3",
 			"weight": 4,
 			"cooldown": 10,
@@ -84,6 +86,7 @@
 		},
 		{
 			"id": "leisure_pet_ate_something",
+			"art": "paw",
 			"when": "age >= 18 and has_pet()",
 			"weight": 6,
 			"cooldown": 4,
@@ -125,6 +128,7 @@
 		},
 		{
 			"id": "leisure_dog_show",
+			"art": "brush",
 			"when": "has_pet_kind('dog') and age >= 16",
 			"cooldown": 6,
 			"text": "There's a dog show this weekend. My dog has never been brushed on purpose.",
@@ -174,6 +178,7 @@
 		},
 		{
 			"id": "leisure_pet_viral",
+			"art": "camera",
 			"when": "has_pet() and age >= 13 and year >= 2010",
 			"weight": 4,
 			"cooldown": 8,
@@ -206,6 +211,7 @@
 		},
 		{
 			"id": "leisure_couch_destroyed",
+			"art": "paw",
 			"when": "age >= 18 and (has_pet_kind('dog') or has_pet_kind('cat') or has_pet_kind('raccoon'))",
 			"weight": 5,
 			"cooldown": 5,
@@ -239,6 +245,7 @@
 		},
 		{
 			"id": "leisure_raccoon_heist",
+			"art": "raccoon",
 			"when": "has_pet_kind('raccoon')",
 			"cooldown": 6,
 			"text": "My raccoon came home with the neighbor's sandwich, wallet and car keys.",
@@ -267,6 +274,7 @@
 		},
 		{
 			"id": "leisure_parrot_swears",
+			"art": "parrot",
 			"when": "has_pet_kind('parrot') and age >= 18",
 			"cooldown": 6,
 			"text": "My parrot greeted my dinner guests with a word I definitely did not teach it.",
@@ -299,6 +307,7 @@
 		},
 		{
 			"id": "leisure_pet_runs_away",
+			"art": "door",
 			"when": "has_pet() and pet_bond() < 40",
 			"cooldown": 5,
 			"text": "The gate was open and {pet} is gone. We haven't been close lately.",
@@ -351,6 +360,7 @@
 		},
 		{
 			"id": "leisure_pet_comfort",
+			"art": "heart",
 			"when": "has_pet() and stat('happiness') < 45",
 			"cooldown": 3,
 			"text": "It's been a rough year. {pet} curled up next to me and refused to leave.",
@@ -399,6 +409,7 @@
 		},
 		{
 			"id": "leisure_garage_band",
+			"art": "band",
 			"when": "has_hobby('guitar') and hobby_level('guitar') >= 30 and age >= 14 and age <= 40",
 			"cooldown": 8,
 			"text": "Some friends are starting a band in a garage. They need someone who can play guitar.",
@@ -426,6 +437,7 @@
 		},
 		{
 			"id": "leisure_recital",
+			"art": "piano",
 			"when": "(age >= 6 and age <= 17 and (has_hobby('piano') or has_hobby('guitar'))) and has_parent()",
 			"weight": 5,
 			"cooldown": 3,
@@ -474,6 +486,7 @@
 		},
 		{
 			"id": "leisure_chess_simul",
+			"art": "pawn",
 			"when": "has_hobby('chess') and hobby_level('chess') >= 40",
 			"cooldown": 6,
 			"text": "A visiting grandmaster is playing 30 people at once. I've signed up.",
@@ -518,6 +531,7 @@
 		},
 		{
 			"id": "leisure_book_deal",
+			"art": "book",
 			"when": "has_hobby('writing') and hobby_level('writing') >= 60 and age >= 18",
 			"once": true,
 			"text": "A literary agent read my manuscript and wants to sell it. She used the word 'quirky' twice.",
@@ -549,6 +563,7 @@
 		},
 		{
 			"id": "leisure_side_project",
+			"art": "code",
 			"when": "has_hobby('coding') and hobby_level('coding') >= 60 and age >= 18",
 			"once": true,
 			"text": "My side project has 50,000 users and a company wants to buy it.",
@@ -584,6 +599,7 @@
 		},
 		{
 			"id": "leisure_sports_injury",
+			"art": "plaster",
 			"when": "(has_hobby('soccer') or has_hobby('running')) and age >= 12",
 			"weight": 5,
 			"cooldown": 5,
@@ -617,6 +633,7 @@
 		},
 		{
 			"id": "leisure_try_something",
+			"art": "palette",
 			"when": "age >= 8 and age <= 35 and hobbies_at_least(0) == 0",
 			"weight": 6,
 			"cooldown": 6,
@@ -670,6 +687,7 @@
 		},
 		{
 			"id": "leisure_midlife_piano",
+			"art": "piano",
 			"when": "age >= 40 and age <= 65 and not has_hobby('piano')",
 			"weight": 3,
 			"once": true,
@@ -700,6 +718,7 @@
 		},
 		{
 			"id": "leisure_photo_published",
+			"art": "photo",
 			"when": "has_hobby('photography') and hobby_level('photography') >= 40",
 			"cooldown": 8,
 			"text": "A magazine wants to print one of my photos and pay me for it.",
@@ -718,6 +737,7 @@
 		},
 		{
 			"id": "leisure_dinner_party",
+			"art": "dinner",
 			"when": "has_hobby('cooking') and hobby_level('cooking') >= 30 and age >= 18",
 			"weight": 4,
 			"cooldown": 4,

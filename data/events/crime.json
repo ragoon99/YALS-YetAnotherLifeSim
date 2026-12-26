@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "crime_detective_visit",
+			"art": "search",
 			"when": "wanted() and not fugitive() and heat() >= 20 and age >= 18",
 			"cooldown": 3,
 			"weight": 14,
@@ -15,6 +16,7 @@
 		},
 		{
 			"id": "crime_old_friend_scheme",
+			"art": "key",
 			"when": "age >= 18 and age <= 50 and money < 20000",
 			"cooldown": 8,
 			"weight": 4,
@@ -28,6 +30,7 @@
 		},
 		{
 			"id": "crime_mugged",
+			"art": "mask",
 			"when": "age >= 14",
 			"cooldown": 8,
 			"weight": 5,
@@ -41,6 +44,7 @@
 		},
 		{
 			"id": "crime_witness",
+			"art": "car",
 			"when": "age >= 12",
 			"cooldown": 10,
 			"weight": 4,
@@ -52,6 +56,7 @@
 		},
 		{
 			"id": "crime_teen_dare",
+			"art": "candy",
 			"when": "age >= 13 and age <= 17 and not has_record()",
 			"once": true,
 			"weight": 6,
@@ -65,6 +70,7 @@
 		},
 		{
 			"id": "crime_paranoia",
+			"art": "car_suv",
 			"when": "heat() >= 60 and not in_prison()",
 			"cooldown": 3,
 			"weight": 10,
@@ -76,6 +82,7 @@
 		},
 		{
 			"id": "crime_fugitive_spotted",
+			"art": "flyer",
 			"when": "fugitive()",
 			"cooldown": 2,
 			"weight": 20,
@@ -91,6 +98,7 @@
 		},
 		{
 			"id": "crime_fugitive_new_identity",
+			"art": "mask",
 			"when": "fugitive() and money >= 8000 and age >= 18",
 			"cooldown": 5,
 			"weight": 8,
@@ -102,6 +110,7 @@
 		},
 		{
 			"id": "crime_burgled",
+			"art": "broken",
 			"when": "owns_home() and age >= 18",
 			"cooldown": 10,
 			"weight": 3,
@@ -110,6 +119,7 @@
 		},
 		{
 			"id": "crime_jury_duty",
+			"art": "valuables/gavel",
 			"when": "age >= 21 and not has_record()",
 			"cooldown": 10,
 			"weight": 4,
@@ -123,6 +133,7 @@
 		},
 		{
 			"id": "crime_record_interview",
+			"art": "pen",
 			"when": "has_record() and not has_job() and not in_school() and age >= 18 and age < 65",
 			"cooldown": 4,
 			"weight": 8,
@@ -151,6 +162,7 @@
 		},
 		{
 			"id": "crime_support_group",
+			"art": "coffee",
 			"when": "has_record() and age >= 18",
 			"once": true,
 			"weight": 6,
@@ -162,6 +174,7 @@
 		},
 		{
 			"id": "crime_found_wallet",
+			"art": "wallet",
 			"when": "age >= 10 and not in_prison()",
 			"cooldown": 8,
 			"weight": 5,
@@ -173,6 +186,7 @@
 		},
 		{
 			"id": "crime_self_checkout",
+			"art": "bag",
 			"when": "age >= 16 and age <= 70 and not in_prison()",
 			"cooldown": 5,
 			"weight": 6,
@@ -186,6 +200,7 @@
 		},
 		{
 			"id": "crime_identity_theft",
+			"art": "cards",
 			"when": "age >= 20 and not in_prison()",
 			"cooldown": 12,
 			"weight": 4,
@@ -199,6 +214,7 @@
 		},
 		{
 			"id": "crime_record_background_check",
+			"art": "search",
 			"when": "has_record() and has_job() and not in_prison()",
 			"cooldown": 8,
 			"weight": 6,
@@ -214,6 +230,7 @@
 		},
 		{
 			"id": "crime_record_landlord",
+			"art": "key",
 			"when": "has_record() and age >= 18 and not owns_home() and not with_parents() and not in_prison()",
 			"cooldown": 6,
 			"weight": 6,
@@ -225,6 +242,7 @@
 		},
 		{
 			"id": "crime_cellmate_reunion",
+			"art": "coffee",
 			"when": "has_record() and age >= 20 and age <= 65 and not in_prison() and years_sentenced() > 0",
 			"cooldown": 8,
 			"weight": 5,
@@ -238,6 +256,7 @@
 		},
 		{
 			"id": "crime_bar_standoff",
+			"art": "glass",
 			"when": "can_drink() and age <= 45 and not in_prison()",
 			"cooldown": 6,
 			"weight": 5,
@@ -251,6 +270,7 @@
 		},
 		{
 			"id": "crime_lay_low_cabin",
+			"art": "tent",
 			"when": "wanted() and not fugitive() and heat() >= 20 and heat() < 60 and age >= 18",
 			"cooldown": 4,
 			"weight": 8,
@@ -264,6 +284,7 @@
 		},
 		{
 			"id": "crime_grandparent_scam",
+			"art": "phone",
 			"when": "age >= 60 and not in_prison() and has_relation('grandchild')",
 			"cooldown": 6,
 			"weight": 5,
@@ -277,6 +298,7 @@
 		},
 		{
 			"id": "crime_bike_stolen",
+			"art": "lock",
 			"when": "age >= 16 and age <= 45 and not in_prison()",
 			"cooldown": 7,
 			"weight": 5,

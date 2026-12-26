@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "reading_glasses",
+			"art": "looks",
 			"when": "age >= 45 and age <= 60",
 			"once": true,
 			"weight": 8,
@@ -10,6 +11,7 @@
 		},
 		{
 			"id": "back_pain",
+			"art": "plaster",
 			"when": "age >= 40",
 			"weight": 6,
 			"text": "I threw out my back picking up a sock. The sock is fine.",
@@ -20,6 +22,7 @@
 		},
 		{
 			"id": "crossword_champion",
+			"art": "pen",
 			"when": "age >= 55",
 			"text": "The neighborhood crossword tournament is this weekend. The rivalries go back decades.",
 			"choices": [
@@ -31,6 +34,7 @@
 		},
 		{
 			"id": "health_scare",
+			"art": "stethoscope",
 			"when": "age >= 50",
 			"weight": 6,
 			"text": "My doctor wants to run 'a few tests'. Doctors never want just a few.",
@@ -43,6 +47,7 @@
 		},
 		{
 			"id": "memoir",
+			"art": "book",
 			"when": "age >= 60",
 			"once": true,
 			"text": "I've decided my life story deserves a book, and possibly a trilogy.",
@@ -55,6 +60,7 @@
 		},
 		{
 			"id": "elder_retirement_party",
+			"art": "cake",
 			"when": "retired() and age >= 60 and age <= 75",
 			"once": true,
 			"weight": 8,
@@ -68,6 +74,7 @@
 		},
 		{
 			"id": "elder_spice_rack",
+			"art": "spoon",
 			"when": "retired() and age >= 62 and age <= 90",
 			"cooldown": 5,
 			"weight": 8,
@@ -82,6 +89,7 @@
 		},
 		{
 			"id": "elder_golf",
+			"art": "golf",
 			"when": "age >= 60 and age <= 85",
 			"cooldown": 5,
 			"weight": 7,
@@ -95,6 +103,7 @@
 		},
 		{
 			"id": "elder_senior_cruise",
+			"art": "ship",
 			"when": "age >= 65 and age <= 90 and money >= 4000",
 			"cooldown": 8,
 			"weight": 4,
@@ -108,6 +117,7 @@
 		},
 		{
 			"id": "elder_grandkid_drop_off",
+			"art": "crayon",
 			"target": ["child"],
 			"target_age": [25, 60], "target_life": ["parent"],
 			"when": "age >= 55",
@@ -142,6 +152,7 @@
 		},
 		{
 			"id": "elder_social_media",
+			"art": "phone",
 			"when": "age >= 65 and year >= 2008 and not on_social_media()",
 			"cooldown": 6,
 			"weight": 6,
@@ -156,6 +167,7 @@
 		},
 		{
 			"id": "elder_pill_for_pills",
+			"art": "pills",
 			"when": "age >= 70",
 			"cooldown": 5,
 			"weight": 7,
@@ -172,6 +184,7 @@
 		},
 		{
 			"id": "elder_rug_fall",
+			"art": "plaster",
 			"when": "age >= 72",
 			"cooldown": 6,
 			"weight": 5,
@@ -186,6 +199,7 @@
 		},
 		{
 			"id": "elder_hearing_aid",
+			"art": "ear",
 			"when": "age >= 65",
 			"once": true,
 			"weight": 7,
@@ -197,6 +211,7 @@
 		},
 		{
 			"id": "elder_forgot_why",
+			"art": "spoon",
 			"when": "age >= 70",
 			"cooldown": 5,
 			"weight": 7,
@@ -211,6 +226,7 @@
 		},
 		{
 			"id": "elder_will",
+			"art": "will",
 			"when": "age >= 62 and has_relation('child')",
 			"once": true,
 			"weight": 7,
@@ -223,6 +239,7 @@
 		},
 		{
 			"id": "elder_porch_legacy",
+			"art": "tree",
 			"when": "age >= 70",
 			"once": true,
 			"weight": 6,
@@ -237,6 +254,7 @@
 		},
 		{
 			"id": "elder_thursday_dance",
+			"art": "disco",
 			"when": "age >= 65 and not has_relation('spouse') and not has_relation('partner')",
 			"cooldown": 6,
 			"weight": 6,
@@ -250,6 +268,7 @@
 		},
 		{
 			"id": "elder_still_married",
+			"art": "heart",
 			"target": ["spouse"],
 			"when": "age >= 65",
 			"cooldown": 5,
@@ -265,6 +284,7 @@
 		},
 		{
 			"id": "elder_grandson_scam",
+			"art": "phone",
 			"when": "age >= 65",
 			"cooldown": 6,
 			"weight": 6,
@@ -279,6 +299,7 @@
 		},
 		{
 			"id": "elder_foreign_lottery",
+			"art": "letter",
 			"when": "age >= 62",
 			"cooldown": 6,
 			"weight": 6,
@@ -293,6 +314,7 @@
 		},
 		{
 			"id": "elder_tech_support_popup",
+			"art": "broken",
 			"when": "age >= 62 and year >= 1998",
 			"cooldown": 6,
 			"weight": 6,
@@ -306,6 +328,7 @@
 		},
 		{
 			"id": "elder_miracle_supplement",
+			"art": "bottle",
 			"when": "age >= 60",
 			"cooldown": 6,
 			"weight": 6,
@@ -319,6 +342,7 @@
 		},
 		{
 			"id": "elder_model_trains",
+			"art": "valuables/lost_train",
 			"when": "age >= 62",
 			"cooldown": 6,
 			"weight": 6,
@@ -332,6 +356,7 @@
 		},
 		{
 			"id": "elder_giant_vegetable",
+			"art": "turnip",
 			"when": "age >= 62",
 			"cooldown": 5,
 			"weight": 6,
@@ -347,6 +372,7 @@
 		},
 		{
 			"id": "elder_bingo_night",
+			"art": "dice2",
 			"when": "age >= 62",
 			"cooldown": 4,
 			"weight": 8,
@@ -360,6 +386,7 @@
 		},
 		{
 			"id": "elder_mall_walkers",
+			"art": "shoe",
 			"when": "age >= 65",
 			"cooldown": 5,
 			"weight": 6,
@@ -373,6 +400,7 @@
 		},
 		{
 			"id": "elder_aqua_aerobics",
+			"art": "duck",
 			"when": "age >= 62",
 			"cooldown": 5,
 			"weight": 6,
@@ -386,6 +414,7 @@
 		},
 		{
 			"id": "elder_book_club",
+			"art": "book",
 			"when": "age >= 60",
 			"cooldown": 5,
 			"weight": 7,
@@ -399,6 +428,7 @@
 		},
 		{
 			"id": "elder_senior_discount",
+			"art": "percent",
 			"when": "age >= 60 and age <= 70",
 			"once": true,
 			"weight": 7,
@@ -407,6 +437,7 @@
 		},
 		{
 			"id": "elder_driving_test",
+			"art": "wheel",
 			"when": "has_car() and age >= 75",
 			"cooldown": 5,
 			"weight": 6,
@@ -420,6 +451,7 @@
 		},
 		{
 			"id": "elder_downsizing",
+			"art": "box",
 			"when": "owns_home() and age >= 68 and has_relation('child')",
 			"cooldown": 8,
 			"weight": 5,
@@ -434,6 +466,7 @@
 		},
 		{
 			"id": "elder_balloon_ride",
+			"art": "balloon",
 			"when": "age >= 85",
 			"once": true,
 			"weight": 2,
@@ -447,6 +480,7 @@
 		},
 		{
 			"id": "elder_long_nap",
+			"art": "moon",
 			"when": "age >= 88",
 			"cooldown": 6,
 			"weight": 2,

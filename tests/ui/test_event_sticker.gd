@@ -51,17 +51,45 @@ func _wait_until_stuck() -> void:
 		_sticker._process(2.0)
 
 
-func test_only_events_about_someone_have_one() -> void:
+func test_events_about_someone_or_something_have_one() -> void:
 	_card.show_event(_event())
 	assert_true(_sticker.visible)
 	assert_eq((_sticker.get("_thing") as Array).size(), 2, "with the letter")
-	_card.show_event(_event({"person": null, "kicker": "In court"}))
+	_card.show_event(_event({"person": null, "kicker": "In court", "art": ""}))
 	assert_false(_sticker.visible)
 	_card.show_event(_event({"company": "blorp", "mood": "good"}))
 	assert_false(_sticker.visible, "a tip shows the portrait at the left")
 	assert_true((_card.get("_picture") as Control).visible)
 	_card.show_quiet("A quiet year", "")
 	assert_false(_sticker.visible)
+
+
+func test_an_object_alone_is_stuck_on_once_and_gets_more_crooked() -> void:
+	var event := _event({"person": null, "art": "tooth", "text": "My first tooth fell out."})
+	_card.show_event(event)
+	assert_true(_sticker.visible and _sticker.is_moving())
+	assert_true((_sticker.get("_person") as Array).is_empty())
+	_wait_until_stuck()
+	assert_false(_sticker.is_moving())
+	var tilt := float(_sticker.get("_tilt"))
+	_card.show_done(_done(event, 0))
+	assert_false(_sticker.is_moving())
+	assert_almost_eq(absf(float(_sticker.get("_tilt"))), absf(tilt) + EventSticker.ANSWERED_TILT, 0.01)
+	_card.show_event(_event())
+	assert_eq((_sticker.get("_person") as Array).size(), 2, "somebody again")
+	assert_eq(_sticker.custom_minimum_size.y, 0.0)
+
+
+func test_the_edge_of_an_object_is_white_and_round_it() -> void:
+	var made := IconSticker.pair("tire")
+	assert_eq(made[0].get_size(), made[1].get_size())
+	assert_gt(made[0].get_width(), Icons.art("tire").get_width())
+	var edge := made[1].get_image()
+	for y in range(0, edge.get_height(), 7):
+		for x in range(0, edge.get_width(), 7):
+			var dot := edge.get_pixel(x, y)
+			assert_eq(Color(dot, 1.0), Color.WHITE)
+	assert_same(made[0], IconSticker.pair("tire")[0], "made once")
 
 
 func test_they_take_my_answer_well_or_badly() -> void:

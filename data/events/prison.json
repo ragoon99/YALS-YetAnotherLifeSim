@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "prison_first_night",
+			"art": "moon",
 			"prison": true,
 			"when": "not death_row()",
 			"once": true,
@@ -16,6 +17,7 @@
 		},
 		{
 			"id": "prison_yard_challenge",
+			"art": "gym",
 			"prison": true,
 			"when": "not death_row()",
 			"cooldown": 4,
@@ -29,6 +31,7 @@
 		},
 		{
 			"id": "prison_riot",
+			"art": "flame",
 			"prison": true,
 			"when": "not death_row()",
 			"cooldown": 6,
@@ -45,6 +48,7 @@
 		},
 		{
 			"id": "prison_gang_recruit",
+			"art": "people",
 			"prison": true,
 			"when": "not in_gang() and not death_row()",
 			"cooldown": 4,
@@ -58,6 +62,7 @@
 		},
 		{
 			"id": "prison_gang_job",
+			"art": "box",
 			"prison": true,
 			"when": "in_gang()",
 			"cooldown": 3,
@@ -71,6 +76,7 @@
 		},
 		{
 			"id": "prison_contraband",
+			"art": "phone",
 			"prison": true,
 			"when": "not death_row() and year >= 2000",
 			"cooldown": 4,
@@ -84,6 +90,7 @@
 		},
 		{
 			"id": "prison_visit",
+			"art": "phone",
 			"prison": true,
 			"target": ["mother", "father", "spouse", "partner", "sibling", "child", "friend"],
 			"cooldown": 3,
@@ -96,6 +103,7 @@
 		},
 		{
 			"id": "prison_kitchen_job",
+			"art": "pot",
 			"prison": true,
 			"when": "not death_row()",
 			"once": true,
@@ -107,6 +115,7 @@
 		},
 		{
 			"id": "prison_library_book",
+			"art": "book",
 			"prison": true,
 			"cooldown": 4,
 			"text": "The library cart has a dog-eared law textbook. Someone underlined 'loophole' four times.",
@@ -119,6 +128,7 @@
 		},
 		{
 			"id": "prison_snitch",
+			"art": "cards",
 			"prison": true,
 			"when": "not death_row()",
 			"cooldown": 5,
@@ -133,6 +143,7 @@
 		},
 		{
 			"id": "prison_talent_show",
+			"art": "mic",
 			"prison": true,
 			"when": "not death_row()",
 			"cooldown": 6,
@@ -146,6 +157,7 @@
 		},
 		{
 			"id": "prison_sick",
+			"art": "thermometer",
 			"prison": true,
 			"cooldown": 5,
 			"text": "Something is going around the cell block. The infirmary's treatment plan is two aspirin and a shrug.",
@@ -153,6 +165,7 @@
 		},
 		{
 			"id": "prison_pen_pal",
+			"art": "letter",
 			"prison": true,
 			"cooldown": 6,
 			"text": "A stranger wrote me a letter. She's 'fascinated by men and women in uniform, even orange ones'.",
@@ -163,6 +176,7 @@
 		},
 		{
 			"id": "prison_death_row_last_meal",
+			"art": "dinner",
 			"prison": true,
 			"when": "death_row()",
 			"cooldown": 3,
@@ -174,6 +188,7 @@
 		},
 		{
 			"id": "prison_death_row_protest",
+			"art": "sign",
 			"prison": true,
 			"when": "death_row()",
 			"cooldown": 5,

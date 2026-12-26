@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "school_show_and_tell",
+			"art": "valuables/one_eyed_bear",
 			"when": "in_school() and school_stage() == 'primary' and age <= 8",
 			"once": true,
 			"text": "It's show-and-tell day and I forgot to bring anything.",
@@ -57,6 +58,7 @@
 		},
 		{
 			"id": "school_pop_quiz",
+			"art": "exam",
 			"when": "in_school() and (school_stage() == 'primary' or school_stage() == 'secondary')",
 			"cooldown": 3,
 			"text": "Surprise! A pop quiz. The teacher looked way too happy about it.",
@@ -123,6 +125,7 @@
 		},
 		{
 			"id": "school_field_trip",
+			"art": "valuables/dino_tooth",
 			"when": "in_school() and school_stage() == 'primary' and age >= 7",
 			"once": true,
 			"text": "Field trip to the natural history museum. The dinosaur skeleton is roped off, which feels like a challenge.",
@@ -180,6 +183,7 @@
 		},
 		{
 			"id": "school_group_project",
+			"art": "people",
 			"when": "in_school() and (school_stage() == 'secondary' or school_stage() == 'university')",
 			"cooldown": 3,
 			"text": "Group project time. My three partners have collectively agreed to do nothing.",
@@ -267,6 +271,7 @@
 		},
 		{
 			"id": "school_honor_roll",
+			"art": "exam",
 			"when": "in_school() and grades() >= 75 and has_parent() and (school_stage() == 'primary' or school_stage() == 'secondary')",
 			"cooldown": 3,
 			"weight": 6,
@@ -367,6 +372,7 @@
 		},
 		{
 			"id": "career_advice",
+			"art": "search",
 			"when": "age >= 15 and age <= 17 and in_school()",
 			"once": true,
 			"weight": 1000,
@@ -414,6 +420,7 @@
 		},
 		{
 			"id": "school_detention",
+			"art": "clock",
 			"when": "in_school() and school_stage() == 'secondary'",
 			"cooldown": 4,
 			"weight": 7,
@@ -497,6 +504,7 @@
 		},
 		{
 			"id": "uni_all_nighter",
+			"art": "coffee",
 			"when": "in_school() and (school_stage() == 'university' or school_stage() == 'grad_school')",
 			"cooldown": 2,
 			"text": "Finals are tomorrow. My {major} notes are mostly doodles of the professor.",
@@ -567,6 +575,7 @@
 		},
 		{
 			"id": "uni_party",
+			"art": "palm",
 			"when": "in_school() and school_stage() == 'university'",
 			"cooldown": 2,
 			"text": "There's a party at a house that nobody seems to own. The theme is 'tropical crisis'.",
@@ -631,6 +640,7 @@
 		},
 		{
 			"id": "uni_credit_card",
+			"art": "cards",
 			"when": "in_school() and school_stage() == 'university'",
 			"once": true,
 			"text": "A smiling person at a folding table offered me a credit card and a free frisbee.",
@@ -682,6 +692,7 @@
 		},
 		{
 			"id": "uni_office_hours",
+			"art": "door",
 			"when": "in_school() and school_stage() == 'university' and year >= 1998",
 			"cooldown": 3,
 			"text": "My {major} professor holds office hours that nobody has attended since 2009.",
@@ -734,6 +745,7 @@
 		},
 		{
 			"id": "grad_thesis_advisor",
+			"art": "scroll",
 			"when": "in_school() and school_stage() == 'grad_school'",
 			"cooldown": 2,
 			"text": "My advisor read my latest work and wrote one comment: 'Hmm.'",

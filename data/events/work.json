@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "work_reply_all",
+			"art": "laptop",
 			"when": "desk_job() and age >= 18 and year >= 1998",
 			"once": true,
 			"weight": 7,
@@ -17,6 +18,7 @@
 		},
 		{
 			"id": "work_boss_credit",
+			"art": "skill",
 			"when": "desk_job() and age >= 18",
 			"cooldown": 5,
 			"weight": 7,
@@ -30,6 +32,7 @@
 		},
 		{
 			"id": "work_overtime",
+			"art": "clock",
 			"when": "has_job() and age >= 18",
 			"cooldown": 3,
 			"weight": 7,
@@ -43,6 +46,7 @@
 		},
 		{
 			"id": "work_team_building",
+			"art": "key",
 			"when": "has_job() and age >= 18",
 			"cooldown": 5,
 			"weight": 6,
@@ -56,6 +60,7 @@
 		},
 		{
 			"id": "work_lunch_thief",
+			"art": "bag",
 			"when": "desk_job() and age >= 16",
 			"cooldown": 6,
 			"weight": 6,
@@ -69,6 +74,7 @@
 		},
 		{
 			"id": "work_customer_meltdown",
+			"art": "chat",
 			"when": "has_job() and age < 21",
 			"cooldown": 3,
 			"weight": 8,
@@ -84,6 +90,7 @@
 		},
 		{
 			"id": "work_caught_slacking",
+			"art": "film",
 			"when": "desk_job() and performance() < 25 and age >= 18",
 			"cooldown": 3,
 			"weight": 9,
@@ -99,6 +106,7 @@
 		},
 		{
 			"id": "work_leadership_retreat",
+			"art": "tent",
 			"when": "has_job() and job_level() >= 2 and age >= 22",
 			"cooldown": 6,
 			"weight": 5,
@@ -114,6 +122,7 @@
 		},
 		{
 			"id": "work_friday_deploy",
+			"art": "code",
 			"when": "career() == 'software_engineer' and year >= 1998",
 			"cooldown": 4,
 			"weight": 12,
@@ -127,6 +136,7 @@
 		},
 		{
 			"id": "work_surgery_shift",
+			"art": "stethoscope",
 			"when": "career() == 'doctor' or career() == 'nurse'",
 			"cooldown": 3,
 			"weight": 12,
@@ -140,6 +150,7 @@
 		},
 		{
 			"id": "work_athlete_injury",
+			"art": "plaster",
 			"when": "career() == 'pro_athlete'",
 			"cooldown": 4,
 			"weight": 12,
@@ -153,6 +164,7 @@
 		},
 		{
 			"id": "work_audition",
+			"art": "masks",
 			"when": "career() == 'actor'",
 			"cooldown": 3,
 			"weight": 12,
@@ -168,6 +180,7 @@
 		},
 		{
 			"id": "work_campaign_scandal",
+			"art": "photo",
 			"when": "career() == 'politician'",
 			"cooldown": 4,
 			"weight": 12,
@@ -183,6 +196,7 @@
 		},
 		{
 			"id": "work_loan_letter",
+			"art": "letter",
 			"when": "has_job() and has_degree('bachelor') and age >= 22 and age <= 45 and student_debt() > 0",
 			"once": true,
 			"weight": 5,
@@ -196,6 +210,7 @@
 		},
 		{
 			"id": "retired_consulting",
+			"art": "phone",
 			"when": "retired() and age <= 80",
 			"once": true,
 			"text": "My old employer called. Nobody understands the system I built, because the documentation was me.",
@@ -208,6 +223,7 @@
 		},
 		{
 			"id": "retired_routine",
+			"art": "clock",
 			"when": "retired()",
 			"cooldown": 5,
 			"weight": 6,
@@ -221,6 +237,7 @@
 		},
 		{
 			"id": "work_fry_cook_ice_cream_machine",
+			"art": "wrench",
 			"when": "career() == 'fry_cook' and age >= 14 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -234,6 +251,7 @@
 		},
 		{
 			"id": "work_dog_walker_squirrel",
+			"art": "squirrel",
 			"when": "career() == 'dog_walker' and age >= 12 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -249,6 +267,7 @@
 		},
 		{
 			"id": "work_usher_narrator",
+			"art": "ticket",
 			"when": "career() == 'cinema_usher' and age >= 14 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -262,6 +281,7 @@
 		},
 		{
 			"id": "work_warehouse_scanner",
+			"art": "box",
 			"when": "career() == 'warehouse_worker' and age >= 16 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -275,6 +295,7 @@
 		},
 		{
 			"id": "work_construction_inspector",
+			"art": "helmet",
 			"when": "career() == 'construction_worker' and age >= 16 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -288,6 +309,7 @@
 		},
 		{
 			"id": "work_retail_phantom_refund",
+			"art": "gift",
 			"when": "career() == 'retail_associate' and age >= 14 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -301,6 +323,7 @@
 		},
 		{
 			"id": "work_delivery_guard_dog",
+			"art": "dog",
 			"when": "career() == 'delivery_driver' and age >= 18 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -314,6 +337,7 @@
 		},
 		{
 			"id": "work_chef_critic",
+			"art": "dinner",
 			"when": "career() == 'chef' and age >= 18 and age <= 75",
 			"cooldown": 4,
 			"weight": 10,
@@ -329,6 +353,7 @@
 		},
 		{
 			"id": "work_police_paperwork",
+			"art": "pen",
 			"when": "career() == 'police_officer' and age >= 20 and age <= 65",
 			"cooldown": 4,
 			"weight": 10,
@@ -344,6 +369,7 @@
 		},
 		{
 			"id": "work_electrician_diy",
+			"art": "wrench",
 			"when": "career() == 'electrician' and age >= 18 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -357,6 +383,7 @@
 		},
 		{
 			"id": "work_teacher_parent_email",
+			"art": "letter",
 			"when": "career() == 'teacher' and age >= 21 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -370,6 +397,7 @@
 		},
 		{
 			"id": "work_accountant_shoebox",
+			"art": "box",
 			"when": "career() == 'accountant' and age >= 21 and age <= 75",
 			"cooldown": 4,
 			"weight": 10,
@@ -383,6 +411,7 @@
 		},
 		{
 			"id": "work_designer_more_pop",
+			"art": "palette",
 			"when": "career() == 'graphic_designer' and age >= 18 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -398,6 +427,7 @@
 		},
 		{
 			"id": "work_journalist_garage_source",
+			"art": "mic",
 			"when": "career() == 'journalist' and age >= 20 and age <= 75 and year >= 2008",
 			"cooldown": 4,
 			"weight": 10,
@@ -411,6 +441,7 @@
 		},
 		{
 			"id": "work_lawyer_billable",
+			"art": "clock",
 			"when": "career() == 'lawyer' and age >= 24 and age <= 75",
 			"cooldown": 4,
 			"weight": 10,
@@ -424,6 +455,7 @@
 		},
 		{
 			"id": "work_consultant_slides",
+			"art": "chart",
 			"when": "career() == 'management_consultant' and age >= 22 and age <= 70",
 			"cooldown": 4,
 			"weight": 10,
@@ -437,6 +469,7 @@
 		},
 		{
 			"id": "work_musician_exposure",
+			"art": "valuables/smashed_guitar",
 			"when": "career() == 'musician' and age >= 16 and age <= 80",
 			"cooldown": 4,
 			"weight": 10,
@@ -452,6 +485,7 @@
 		},
 		{
 			"id": "work_engineer_standup",
+			"art": "clock",
 			"when": "career() == 'software_engineer' and age >= 18 and age <= 70 and year >= 2008",
 			"cooldown": 4,
 			"weight": 10,
@@ -467,6 +501,7 @@
 		},
 		{
 			"id": "work_layoff_rumors",
+			"art": "item_yacht",
 			"when": "desk_job() and age >= 18 and age <= 70",
 			"cooldown": 6,
 			"weight": 7,
@@ -480,6 +515,7 @@
 		},
 		{
 			"id": "work_burnout",
+			"art": "candle",
 			"when": "has_job() and age >= 20 and age <= 70 and year >= 1998",
 			"cooldown": 6,
 			"weight": 6,
@@ -493,6 +529,7 @@
 		},
 		{
 			"id": "work_side_hustle_rocks",
+			"art": "brush",
 			"when": "has_job() and age >= 18 and age <= 65 and year >= 2006",
 			"cooldown": 8,
 			"weight": 5,
@@ -506,6 +543,7 @@
 		},
 		{
 			"id": "work_meeting_about_meetings",
+			"art": "coffee",
 			"when": "desk_job() and age >= 18 and age <= 75",
 			"cooldown": 4,
 			"weight": 8,
@@ -519,6 +557,7 @@
 		},
 		{
 			"id": "work_remote_camera",
+			"art": "laptop",
 			"when": "desk_job() and age >= 18 and age <= 75 and year >= 2010",
 			"cooldown": 5,
 			"weight": 7,
@@ -532,6 +571,7 @@
 		},
 		{
 			"id": "work_promotion_donuts",
+			"art": "cake",
 			"when": "has_job() and job_level() >= 1 and age >= 20 and age <= 65",
 			"cooldown": 5,
 			"weight": 7,
@@ -547,6 +587,7 @@
 		},
 		{
 			"id": "work_mystery_birthday_card",
+			"art": "gift",
 			"when": "desk_job() and age >= 18 and age <= 75",
 			"cooldown": 4,
 			"weight": 7,
@@ -560,6 +601,7 @@
 		},
 		{
 			"id": "work_new_boss_intern",
+			"art": "tie",
 			"when": "has_job() and age >= 22 and age <= 70",
 			"cooldown": 8,
 			"weight": 5,
@@ -573,6 +615,7 @@
 		},
 		{
 			"id": "work_review_no_raise",
+			"art": "star",
 			"when": "has_job() and performance() >= 70 and age >= 18 and age <= 70",
 			"cooldown": 4,
 			"weight": 7,
@@ -586,6 +629,7 @@
 		},
 		{
 			"id": "work_open_office",
+			"art": "ear",
 			"when": "desk_job() and age >= 18 and age <= 70",
 			"cooldown": 6,
 			"weight": 6,
@@ -599,6 +643,7 @@
 		},
 		{
 			"id": "work_ai_assistant",
+			"art": "laptop",
 			"when": "desk_job() and age >= 18 and age <= 75 and year >= 2023",
 			"cooldown": 5,
 			"weight": 7,
@@ -612,6 +657,7 @@
 		},
 		{
 			"id": "work_thermostat_war",
+			"art": "thermometer",
 			"when": "desk_job() and age >= 18 and age <= 75",
 			"cooldown": 5,
 			"weight": 6,

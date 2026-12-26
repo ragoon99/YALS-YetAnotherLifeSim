@@ -170,10 +170,10 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 			if kind not in Effects.RELATION_KINDS:
 				_err(where, "unknown target kind '%s'" % kind)
 	if ev.has("art"):
-		if not has_target:
-			_err(where, "art without target: the object stands in front of them")
-		elif not ResourceLoader.exists(Icons.ART_DIR % ev["art"]):
+		if not ResourceLoader.exists(Icons.ART_DIR % ev["art"]):
 			_err(where, "no icon for art '%s'" % ev["art"])
+	elif not ev.has("scene"):
+		_err(where, "needs a picture: 'art' or 'scene'")
 	if ev.has("topic") and ev["topic"] not in GameState.TOPICS:
 		_err(where, "unknown topic '%s'" % ev["topic"])
 	if ev.has("scene"):

@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "promotion_race",
+			"art": "tie",
 			"manual": true,
 			"office": "race",
 			"when": "has_race()",
@@ -15,6 +16,7 @@
 		},
 		{
 			"id": "job_offer",
+			"art": "letter",
 			"manual": true,
 			"office": "offer",
 			"when": "has_offer()",
@@ -44,6 +46,7 @@
 		},
 		{
 			"id": "office_cover_for_me",
+			"art": "clock",
 			"when": "has_job() and age >= 19",
 			"cooldown": 8,
 			"target": ["coworker"],
@@ -111,6 +114,7 @@
 		},
 		{
 			"id": "office_grudge_truce",
+			"art": "door",
 			"when": "has_job()",
 			"cooldown": 3,
 			"weight": 25,

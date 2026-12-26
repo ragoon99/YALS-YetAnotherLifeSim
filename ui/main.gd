@@ -1973,6 +1973,7 @@ func _card_event() -> Dictionary:
 			choices.append({"label": open, "hint": {}})
 			event["choices"] = choices
 			event["kicker"] = TextFormat.line("Work")
+			event["art"] = data.get("art", "")
 			event.merge(_about(target))
 			return event
 		if data.has("scene"):
