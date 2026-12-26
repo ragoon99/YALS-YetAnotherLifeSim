@@ -40,10 +40,10 @@ grep -q "^version/name=\"$version\"" export_presets.cfg \
 grep -q '^include_filter=.*assets/\*\.txt' export_presets.cfg \
 	|| die "include_filter in export_presets.cfg must hold assets/*.txt (the licence texts)"
 
-grep -q '@drawable/yals_cards' export_presets.cfg \
-	|| die "export_presets.cfg lacks the opening cards in gradle_build/custom_theme_attributes"
+grep -q '@drawable/yals_letters' export_presets.cfg \
+	|| die "export_presets.cfg lacks the opening letters in gradle_build/custom_theme_attributes"
 
-# The cards that move while the game opens. GodotApp.java belongs to this Godot version only.
+# The letters that move while the game opens. GodotApp.java belongs to this Godot version only.
 [ "$(cat android/.build_version)" = 4.8.stable ] \
 	|| die "bring tools/android/GodotApp.java up to date with the new Godot's own first"
 app=android/build/dataLib/src/main

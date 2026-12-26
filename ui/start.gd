@@ -11,13 +11,14 @@ const MENU := preload("res://ui/main_menu.tscn")
 const CONFIG := "res://data/config.json"
 ## How worn the paper is outside a life, like an adult's page.
 const MENU_WEAR := 0.32
-## These leave the menu, so it says it is opening.
+## These leave the menu, so the loading screen covers it.
 const LEAVING: Array[StringName] = [&"continue_requested", &"new_life_requested",
 		&"prestige_requested"]
 
 var _paper := Paper.new()
 var _motes := Motes.new()
 var _menu: MainMenu
+var _loading: LoadingLetters  # over everything after a tap that leaves the menu
 # A thread of its own, not ResourceLoader.load_threaded_request: that spreads scripts over
 # several workers, which sometimes wait for each other forever (Godot 4.8).
 var _loader := Thread.new()
@@ -99,13 +100,16 @@ func _show_menu() -> void:
 
 func _catch(id: StringName, args: Array) -> void:
 	_asked.append([id, args])
-	if id in LEAVING:
-		_menu.set_waiting(true, _menu.button_for(id, not args.is_empty() and args[0] == true))
+	if id in LEAVING and _loading == null:
+		_loading = LoadingLetters.new()
+		_menu.show_title(false)
+		add_child(_loading)
 
 
 func _hand_over(scene: PackedScene) -> void:
 	for id in _catchers:
 		_menu.disconnect(id, _catchers[id])
+	_menu.show_title(true)
 	remove_child(_menu)
 	remove_child(_paper)
 	var game := scene.instantiate() as Control
@@ -113,7 +117,6 @@ func _hand_over(scene: PackedScene) -> void:
 	var tree := get_tree()
 	tree.root.add_child(game)
 	tree.current_scene = game
-	_menu.set_waiting(false)
 	for asked in _asked:
 		_menu.callv("emit_signal", [asked[0]] + (asked[1] as Array))
 	queue_free()

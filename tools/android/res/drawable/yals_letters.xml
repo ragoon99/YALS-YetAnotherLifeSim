@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game's name in four stickers that wiggle one after another while the game opens; the
+     same as ui/loading_letters.gd. The first frame is the resting picture, which older phones
+     show before anything can move. Android shows only a circle of 192 dp in the middle. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:aapt="http://schemas.android.com/aapt">
+	<aapt:attr name="android:drawable">
+		<vector android:width="288dp" android:height="288dp"
+			android:viewportWidth="288" android:viewportHeight="288">
+			<group android:translateX="58" android:translateY="97.55" android:scaleX="1.6075" android:scaleY="1.6075">
+				<group android:translateX="17" android:translateY="20" android:rotation="-7">
+					<group android:name="y" android:pivotY="2">
+						<group android:translateY="1.6">
+							<path android:pathData="M-7,-9L0,-0.5V9M7,-9L0,-0.5" android:strokeColor="#22304D" android:strokeWidth="12.4" android:strokeAlpha="0.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+						</group>
+						<path android:pathData="M-7,-9L0,-0.5V9M7,-9L0,-0.5" android:strokeColor="#FFFFFF" android:strokeWidth="12.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+						<path android:pathData="M-7,-9L0,-0.5V9M7,-9L0,-0.5" android:strokeColor="#2F5FB3" android:strokeWidth="7.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+					</group>
+				</group>
+				<group android:translateX="42" android:translateY="19" android:rotation="5">
+					<group android:name="a" android:pivotY="2">
+						<group android:translateY="1.6">
+							<path android:pathData="M-7.5,9L0,-9L7.5,9M-4.5,3.5H4.5" android:strokeColor="#22304D" android:strokeWidth="12.4" android:strokeAlpha="0.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+						</group>
+						<path android:pathData="M-7.5,9L0,-9L7.5,9M-4.5,3.5H4.5" android:strokeColor="#FFFFFF" android:strokeWidth="12.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+						<path android:pathData="M-7.5,9L0,-9L7.5,9M-4.5,3.5H4.5" android:strokeColor="#D0667A" android:strokeWidth="7.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+					</group>
+				</group>
+				<group android:translateX="66" android:translateY="20" android:rotation="-4">
+					<group android:name="l" android:pivotY="2">
+						<group android:translateY="1.6">
+							<path android:pathData="M-5.5,-9V9H6.5" android:strokeColor="#22304D" android:strokeWidth="12.4" android:strokeAlpha="0.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+						</group>
+						<path android:pathData="M-5.5,-9V9H6.5" android:strokeColor="#FFFFFF" android:strokeWidth="12.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+						<path android:pathData="M-5.5,-9V9H6.5" android:strokeColor="#4E8C6B" android:strokeWidth="7.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+					</group>
+				</group>
+				<group android:translateX="90" android:translateY="20" android:rotation="6">
+					<group android:name="s" android:pivotY="2">
+						<group android:translateY="1.6">
+							<path android:pathData="M6.5,-6.5C4,-10.5 -6,-10 -6,-4.5S6.8,-0.5 6.8,4.6S-4.5,11 -7,6" android:strokeColor="#22304D" android:strokeWidth="12.4" android:strokeAlpha="0.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+						</group>
+						<path android:pathData="M6.5,-6.5C4,-10.5 -6,-10 -6,-4.5S6.8,-0.5 6.8,4.6S-4.5,11 -7,6" android:strokeColor="#FFFFFF" android:strokeWidth="12.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+						<path android:pathData="M6.5,-6.5C4,-10.5 -6,-10 -6,-4.5S6.8,-0.5 6.8,4.6S-4.5,11 -7,6" android:strokeColor="#E0A02C" android:strokeWidth="7.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+					</group>
+				</group>
+			</group>
+			<!-- "Yet Another Life Sim" -->
+			<group android:translateX="144" android:translateY="185.65">
+				<path android:pathData="M-67.64,0.0L-67.64,-4.01L-70.88,-10.79L-68.83,-10.79L-67.66,-8.04Q-67.43,-7.43 -67.2,-6.86Q-66.97,-6.29 -66.7,-5.66L-66.64,-5.66Q-66.37,-6.29 -66.12,-6.86Q-65.88,-7.43 -65.65,-8.04L-64.47,-10.79L-62.48,-10.79L-65.73,-4.01L-65.73,0.0L-67.64,0.0zM-58.65,0.2Q-59.79,0.2 -60.7,-0.31Q-61.62,-0.81 -62.15,-1.76Q-62.68,-2.71 -62.68,-4.06Q-62.68,-5.38 -62.13,-6.33Q-61.59,-7.28 -60.73,-7.79Q-59.87,-8.3 -58.91,-8.3Q-57.81,-8.3 -57.07,-7.8Q-56.32,-7.31 -55.95,-6.44Q-55.58,-5.58 -55.58,-4.45Q-55.58,-4.19 -55.6,-3.94Q-55.63,-3.7 -55.68,-3.46L-61.26,-3.46L-61.26,-4.92L-57.26,-4.92Q-57.26,-5.79 -57.66,-6.29Q-58.06,-6.8 -58.88,-6.8Q-59.34,-6.8 -59.78,-6.55Q-60.22,-6.3 -60.51,-5.71Q-60.79,-5.11 -60.79,-4.06Q-60.79,-3.1 -60.46,-2.5Q-60.13,-1.9 -59.59,-1.61Q-59.05,-1.32 -58.42,-1.32Q-57.89,-1.32 -57.42,-1.47Q-56.95,-1.62 -56.54,-1.88L-55.88,-0.66Q-56.44,-0.26 -57.16,-0.03Q-57.87,0.2 -58.65,0.2zM-51.08,0.16Q-52.48,0.16 -53.06,-0.65Q-53.65,-1.47 -53.65,-2.77L-53.65,-6.6L-54.8,-6.6L-54.8,-8.02L-53.55,-8.1L-53.32,-10.64L-51.74,-10.64L-51.74,-8.1L-49.67,-8.1L-49.67,-6.6L-51.74,-6.6L-51.74,-2.77Q-51.74,-2.06 -51.46,-1.71Q-51.17,-1.35 -50.6,-1.35Q-50.38,-1.35 -50.17,-1.39Q-49.95,-1.42 -49.76,-1.52L-49.41,-0.18Q-49.72,-0.03 -50.15,0.07Q-50.58,0.16 -51.08,0.16zM-45.91,0.0L-42.4,-10.79L-40.15,-10.79L-36.64,0.0L-38.65,0.0L-40.3,-5.74Q-40.57,-6.6 -40.8,-7.51Q-41.04,-8.41 -41.27,-9.31L-41.34,-9.31Q-41.56,-8.4 -41.79,-7.5Q-42.03,-6.6 -42.3,-5.74L-43.96,0.0L-45.91,0.0zM-43.83,-2.92L-43.83,-4.42L-38.75,-4.42L-38.75,-2.92L-43.83,-2.92zM-35.47,0.0L-35.47,-8.1L-33.9,-8.1L-33.77,-7.01L-33.7,-7.01Q-33.16,-7.54 -32.51,-7.92Q-31.87,-8.3 -31.04,-8.3Q-29.74,-8.3 -29.15,-7.46Q-28.55,-6.62 -28.55,-5.08L-28.55,0.0L-30.45,0.0L-30.45,-4.83Q-30.45,-5.84 -30.75,-6.25Q-31.04,-6.67 -31.72,-6.67Q-32.25,-6.67 -32.65,-6.41Q-33.06,-6.15 -33.57,-5.66L-33.57,0.0L-35.47,0.0zM-22.91,0.2Q-23.92,0.2 -24.79,-0.31Q-25.67,-0.81 -26.21,-1.76Q-26.75,-2.71 -26.75,-4.04Q-26.75,-5.4 -26.21,-6.34Q-25.67,-7.29 -24.79,-7.8Q-23.92,-8.3 -22.91,-8.3Q-21.89,-8.3 -21.01,-7.8Q-20.14,-7.29 -19.59,-6.34Q-19.05,-5.4 -19.05,-4.04Q-19.05,-2.71 -19.59,-1.76Q-20.14,-0.81 -21.01,-0.31Q-21.89,0.2 -22.91,0.2zM-22.91,-1.35Q-22.32,-1.35 -21.89,-1.68Q-21.46,-2.01 -21.23,-2.62Q-21.0,-3.23 -21.0,-4.04Q-21.0,-4.85 -21.23,-5.46Q-21.46,-6.07 -21.89,-6.41Q-22.32,-6.75 -22.91,-6.75Q-23.5,-6.75 -23.92,-6.41Q-24.35,-6.07 -24.58,-5.46Q-24.81,-4.85 -24.81,-4.04Q-24.81,-3.23 -24.58,-2.62Q-24.35,-2.01 -23.92,-1.68Q-23.5,-1.35 -22.91,-1.35zM-14.68,0.16Q-16.08,0.16 -16.67,-0.65Q-17.25,-1.47 -17.25,-2.77L-17.25,-6.6L-18.41,-6.6L-18.41,-8.02L-17.15,-8.1L-16.92,-10.64L-15.34,-10.64L-15.34,-8.1L-13.27,-8.1L-13.27,-6.6L-15.34,-6.6L-15.34,-2.77Q-15.34,-2.06 -15.06,-1.71Q-14.78,-1.35 -14.2,-1.35Q-13.98,-1.35 -13.77,-1.39Q-13.55,-1.42 -13.36,-1.52L-13.01,-0.18Q-13.32,-0.03 -13.75,0.07Q-14.18,0.16 -14.68,0.16zM-11.57,0.0L-11.57,-11.65L-9.68,-11.65L-9.68,-8.65L-9.74,-7.08Q-9.23,-7.56 -8.6,-7.93Q-7.98,-8.3 -7.15,-8.3Q-5.85,-8.3 -5.26,-7.46Q-4.66,-6.62 -4.66,-5.08L-4.66,0.0L-6.56,0.0L-6.56,-4.83Q-6.56,-5.84 -6.86,-6.25Q-7.15,-6.67 -7.83,-6.67Q-8.36,-6.67 -8.76,-6.41Q-9.17,-6.15 -9.68,-5.66L-9.68,0.0L-11.57,0.0zM1.11,0.2Q-0.02,0.2 -0.94,-0.31Q-1.86,-0.81 -2.38,-1.76Q-2.91,-2.71 -2.91,-4.06Q-2.91,-5.38 -2.37,-6.33Q-1.82,-7.28 -0.97,-7.79Q-0.11,-8.3 0.85,-8.3Q1.96,-8.3 2.7,-7.8Q3.44,-7.31 3.81,-6.44Q4.18,-5.58 4.18,-4.45Q4.18,-4.19 4.16,-3.94Q4.13,-3.7 4.08,-3.46L-1.49,-3.46L-1.49,-4.92L2.5,-4.92Q2.5,-5.79 2.1,-6.29Q1.71,-6.8 0.88,-6.8Q0.42,-6.8 -0.02,-6.55Q-0.45,-6.3 -0.74,-5.71Q-1.03,-5.11 -1.03,-4.06Q-1.03,-3.1 -0.7,-2.5Q-0.37,-1.9 0.17,-1.61Q0.72,-1.32 1.34,-1.32Q1.87,-1.32 2.34,-1.47Q2.81,-1.62 3.23,-1.88L3.89,-0.66Q3.32,-0.26 2.61,-0.03Q1.89,0.2 1.11,0.2zM6.0,0.0L6.0,-8.1L7.57,-8.1L7.7,-6.67L7.76,-6.67Q8.19,-7.46 8.79,-7.88Q9.4,-8.3 10.06,-8.3Q10.37,-8.3 10.58,-8.27Q10.8,-8.23 10.98,-8.13L10.6,-6.52Q10.4,-6.57 10.24,-6.59Q10.07,-6.62 9.81,-6.62Q9.33,-6.62 8.8,-6.25Q8.27,-5.87 7.9,-4.95L7.9,0.0L6.0,0.0zM15.62,0.0L15.62,-10.79L17.53,-10.79L17.53,-1.62L22.02,-1.62L22.02,0.0L15.62,0.0zM23.74,0.0L23.74,-8.1L25.63,-8.1L25.63,0.0L23.74,0.0zM24.68,-9.52Q24.18,-9.52 23.86,-9.82Q23.54,-10.11 23.54,-10.61Q23.54,-11.1 23.86,-11.39Q24.18,-11.68 24.68,-11.68Q25.19,-11.68 25.5,-11.39Q25.81,-11.1 25.81,-10.61Q25.81,-10.11 25.5,-9.82Q25.19,-9.52 24.68,-9.52zM28.39,0.0L28.39,-8.94Q28.39,-9.78 28.66,-10.44Q28.93,-11.1 29.53,-11.48Q30.12,-11.85 31.08,-11.85Q31.52,-11.85 31.91,-11.76Q32.3,-11.68 32.56,-11.57L32.17,-10.2Q31.74,-10.35 31.31,-10.35Q30.81,-10.35 30.55,-10.02Q30.29,-9.69 30.29,-8.98L30.29,0.0L28.39,0.0zM27.18,-6.6L27.18,-8.02L28.5,-8.1L31.87,-8.1L31.87,-6.6L27.18,-6.6zM36.61,0.2Q35.47,0.2 34.55,-0.31Q33.64,-0.81 33.11,-1.76Q32.58,-2.71 32.58,-4.06Q32.58,-5.38 33.12,-6.33Q33.67,-7.28 34.53,-7.79Q35.38,-8.3 36.34,-8.3Q37.45,-8.3 38.19,-7.8Q38.93,-7.31 39.3,-6.44Q39.67,-5.58 39.67,-4.45Q39.67,-4.19 39.65,-3.94Q39.62,-3.7 39.58,-3.46L34.0,-3.46L34.0,-4.92L37.99,-4.92Q37.99,-5.79 37.6,-6.29Q37.2,-6.8 36.37,-6.8Q35.91,-6.8 35.47,-6.55Q35.04,-6.3 34.75,-5.71Q34.46,-5.11 34.46,-4.06Q34.46,-3.1 34.79,-2.5Q35.12,-1.9 35.66,-1.61Q36.21,-1.32 36.84,-1.32Q37.36,-1.32 37.83,-1.47Q38.3,-1.62 38.72,-1.88L39.38,-0.66Q38.82,-0.26 38.1,-0.03Q37.38,0.2 36.61,0.2zM48.11,0.2Q46.98,0.2 45.99,-0.21Q44.99,-0.63 44.21,-1.39L45.25,-2.64Q45.83,-2.08 46.6,-1.77Q47.36,-1.47 48.14,-1.47Q49.06,-1.47 49.54,-1.85Q50.02,-2.23 50.02,-2.85Q50.02,-3.3 49.81,-3.57Q49.59,-3.84 49.22,-4.04Q48.85,-4.24 48.35,-4.44L46.87,-5.08Q46.34,-5.31 45.84,-5.68Q45.33,-6.06 45.01,-6.61Q44.69,-7.16 44.69,-7.95Q44.69,-8.81 45.16,-9.5Q45.63,-10.18 46.45,-10.58Q47.26,-10.99 48.32,-10.99Q49.29,-10.99 50.16,-10.63Q51.03,-10.28 51.64,-9.67L50.63,-8.41Q50.1,-8.84 49.52,-9.08Q48.95,-9.32 48.32,-9.32Q47.56,-9.32 47.09,-8.98Q46.62,-8.65 46.62,-8.05Q46.62,-7.64 46.86,-7.37Q47.1,-7.09 47.5,-6.91Q47.91,-6.72 48.34,-6.53L49.81,-5.92Q50.45,-5.64 50.94,-5.26Q51.44,-4.88 51.71,-4.34Q51.98,-3.8 51.98,-3.0Q51.98,-2.13 51.52,-1.4Q51.06,-0.68 50.19,-0.24Q49.33,0.2 48.11,0.2zM53.78,0.0L53.78,-8.1L55.68,-8.1L55.68,0.0L53.78,0.0zM54.72,-9.52Q54.23,-9.52 53.91,-9.82Q53.58,-10.11 53.58,-10.61Q53.58,-11.1 53.91,-11.39Q54.23,-11.68 54.72,-11.68Q55.23,-11.68 55.55,-11.39Q55.86,-11.1 55.86,-10.61Q55.86,-10.11 55.55,-9.82Q55.23,-9.52 54.72,-9.52zM58.1,0.0L58.1,-8.1L59.67,-8.1L59.8,-7.0L59.87,-7.0Q60.38,-7.54 60.98,-7.92Q61.59,-8.3 62.35,-8.3Q63.25,-8.3 63.78,-7.92Q64.31,-7.54 64.59,-6.85Q65.17,-7.47 65.79,-7.89Q66.42,-8.3 67.2,-8.3Q68.48,-8.3 69.09,-7.46Q69.7,-6.62 69.7,-5.08L69.7,0.0L67.79,0.0L67.79,-4.83Q67.79,-5.84 67.49,-6.25Q67.2,-6.67 66.55,-6.67Q66.16,-6.67 65.74,-6.42Q65.33,-6.17 64.85,-5.66L64.85,0.0L62.96,0.0L62.96,-4.83Q62.96,-5.84 62.65,-6.25Q62.35,-6.67 61.7,-6.67Q60.94,-6.67 60.0,-5.66L60.0,0.0L58.1,0.0z" android:fillColor="@color/yals_name" />
+			</group>
+		</vector>
+	</aapt:attr>
+	<target android:name="y">
+		<aapt:attr name="android:animation">
+			<set>
+				<objectAnimator android:duration="1900" android:repeatCount="infinite">
+					<propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.1" android:value="-9" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.22" android:value="6" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.32" android:value="-2" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.4" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+					<propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.1" android:value="1.12" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.22" android:value="1.06" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.32" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.4" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+					<propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.1" android:value="1.12" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.22" android:value="1.06" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.32" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.4" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+				</objectAnimator>
+			</set>
+		</aapt:attr>
+	</target>
+	<target android:name="a">
+		<aapt:attr name="android:animation">
+			<set>
+				<objectAnimator android:duration="1900" android:repeatCount="infinite">
+					<propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.1474" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.2474" android:value="-9" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.3674" android:value="6" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.4674" android:value="-2" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.5474" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+					<propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.1474" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.2474" android:value="1.12" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.3674" android:value="1.06" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.4674" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.5474" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+					<propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.1474" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.2474" android:value="1.12" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.3674" android:value="1.06" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.4674" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.5474" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+				</objectAnimator>
+			</set>
+		</aapt:attr>
+	</target>
+	<target android:name="l">
+		<aapt:attr name="android:animation">
+			<set>
+				<objectAnimator android:duration="1900" android:repeatCount="infinite">
+					<propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.2947" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.3947" android:value="-9" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.5147" android:value="6" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.6147" android:value="-2" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.6947" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+					<propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.2947" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.3947" android:value="1.12" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.5147" android:value="1.06" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.6147" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.6947" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+					<propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.2947" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.3947" android:value="1.12" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.5147" android:value="1.06" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.6147" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.6947" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+				</objectAnimator>
+			</set>
+		</aapt:attr>
+	</target>
+	<target android:name="s">
+		<aapt:attr name="android:animation">
+			<set>
+				<objectAnimator android:duration="1900" android:repeatCount="infinite">
+					<propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.4421" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.5421" android:value="-9" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.6621" android:value="6" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.7621" android:value="-2" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.8421" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+					<propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.4421" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.5421" android:value="1.12" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.6621" android:value="1.06" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.7621" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.8421" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+					<propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+						<keyframe android:fraction="0" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.4421" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.5421" android:value="1.12" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.6621" android:value="1.06" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.7621" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="0.8421" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+						<keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+					</propertyValuesHolder>
+				</objectAnimator>
+			</set>
+		</aapt:attr>
+	</target>
+</animated-vector>

@@ -2,5 +2,5 @@
 <resources>
 	<!-- The adult skin's paper in ui/skins.gd, which the menu uses. -->
 	<color name="yals_paper">#181D25</color>
-	<color name="yals_card_line">#2E4A41</color>
+	<color name="yals_name">#D5DCE8</color>
 </resources>

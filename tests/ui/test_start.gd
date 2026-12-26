@@ -67,12 +67,25 @@ func test_a_tap_before_the_game_has_loaded_waits_for_it() -> void:
 	menu.vibration_toggled.emit(false)
 	if menu.get_node("%ContinueButton").get("visible"):
 		menu.new_life_requested.emit(false)  # a saved life on this computer: skip the question
-	assert_true(is_instance_valid(menu._wait))
+	assert_true(is_instance_valid(start._loading), "the loading screen")
+	assert_eq(start.get_child(-1), start._loading, "over the menu")
+	assert_eq(start._loading.get_rect().size, start.size)
+	assert_eq((menu.get_node("%Hero") as Control).modulate.a, 0.0, "one title, not two")
+	assert_eq(start._loading.mouse_filter, Control.MOUSE_FILTER_STOP, "takes no more taps")
+	assert_false("Opening" in (menu.get_node("%NewLifeButton") as Button).text)
 	assert_null(GameManager.session)
 	_hand_over(start)
 	assert_not_null(GameManager.session, "the life starts once the game is there")
+	assert_eq((menu.get_node("%Hero") as Control).modulate.a, 1.0, "the title is back")
 	assert_true(_game.get_child(0) is LifeScreen)
 	assert_false(Settings.vibration)
+
+
+func test_settings_do_not_bring_up_the_loading_screen() -> void:
+	var start := _start()
+	start._menu.vibration_toggled.emit(true)
+	assert_null(start._loading)
+	start.queue_free()
 
 
 func test_settings_work_after_the_handover_and_only_once() -> void:
@@ -109,6 +122,11 @@ func test_a_preview_matches_the_saved_life() -> void:
 
 func test_icons_know_the_index_fund() -> void:
 	assert_eq(Icons.FUND, Companies.FUND)
+
+
+func test_the_menu_knows_the_prestige_tabs() -> void:
+	assert_eq(MainMenu.MILESTONES, PrestigeScreen.MILESTONES)
+	assert_eq(MainMenu.TREE, PrestigeScreen.TREE)
 
 
 # Every script these name, directly or through others: Godot compiles them all together.
