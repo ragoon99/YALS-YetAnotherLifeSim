@@ -250,6 +250,14 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	_main.call("_open_hobbies", HobbySheet.NEW)
 	await _check(size_name, "Hobbies, a new one")
 	life.hide_modal()
+	var waiting := state.pending_events.duplicate()
+	for id: String in ["volunteer_thanks", "shelter_dog"]:
+		state.pending_events.append({"id": id, "target": 0})
+		_main.call("_open_here", "volunteer", Callable())
+		await _check(size_name, "Event over my tab, " + id)
+		life.hide_modal()
+		state.pending_events.assign(waiting)
+	_main.call("_next_step")
 	state.job = GameManager.session.careers.hire(state,
 			GameManager.session.careers.get_career("accountant"))
 	state.job.salary = 123456

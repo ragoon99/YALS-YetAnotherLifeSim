@@ -266,7 +266,7 @@ func test_hobbies_sheet_practices_and_shows_the_outcome() -> void:
 	assert_eq((practice[0] as Button).accessibility_name, "Guitar: Practice, Done this year")
 	assert_eq(state.hobby_data.practices_left(state), 1)
 	var done := modal.find_child("NotNow", true, false) as Button
-	assert_eq(done.text, "Done")
+	assert_eq(done.text, "Close")
 	done.pressed.emit()
 	assert_false(modal.visible)
 
@@ -1135,7 +1135,9 @@ func test_activity_meet_people() -> void:
 	(buttons[0] as Button).pressed.emit()
 	assert_eq(GameManager.session.state.life_log.size(), log_size + 1, "result logged")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
-	assert_false(_modal(life).visible)
+	assert_eq(_modal_buttons(life).size(), buttons.size(), "back on the sheet")
+	(_modal_buttons(life)[0] as Button).pressed.emit()
+	assert_eq(GameManager.session.state.life_log.size(), log_size + 2, "and again")
 
 
 func test_repeat_pill_redoes_last_activity() -> void:
@@ -1148,6 +1150,7 @@ func test_repeat_pill_redoes_last_activity() -> void:
 	var label := _label_of(_modal_buttons(life)[0])
 	(_modal_buttons(life)[0] as Button).pressed.emit()
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
+	_tap_outside(life)
 	life.show_tab(0)
 	assert_true(repeat.visible)
 	assert_eq(repeat.text, "Repeat: " + label)
@@ -1255,8 +1258,7 @@ func test_work_find_job_logs_result() -> void:
 	assert_eq(state.applications, [options[-1]["id"]], "the row tapped, below both headings")
 	assert_eq(state.life_log.size(), log_size + 1, "result logged")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
-	if not GameManager.session.is_over() and not GameManager.session.has_pending():
-		assert_false(_modal(life).visible)
+	assert_eq(_modal(life).visible, state.job == null, "back to the list, unless I've got it")
 
 
 func test_studying_takes_one_tap_and_stamps_the_row() -> void:
@@ -2216,7 +2218,11 @@ func _step(life: LifeScreen) -> void:
 	elif life.is_recap_open():
 		life.close_recap()
 	elif _modal(life).visible:
-		(_modal_buttons(life)[0] as Button).pressed.emit()
+		var buttons := _modal_buttons(life)
+		if buttons.is_empty():  # a birthday present or a burglary
+			life.modal_outside_pressed.emit()
+		else:
+			(buttons[0] as Button).pressed.emit()
 	elif life.needs_answer():
 		_card(life).choices()[0].pressed.emit()
 	else:

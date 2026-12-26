@@ -34,6 +34,8 @@ var _tries := 0
 # shows what came of it.
 var _step := ""
 var _done := false
+# An event came out of the last choice: only "Done" is left, and the event is next.
+var _came := false
 # What's going into the time capsule, and for how long.
 var _things: Array[String] = []
 var _years := TimeCapsule.USUAL_YEARS
@@ -58,6 +60,7 @@ func open(activity_id: String) -> void:
 	_tries = 0
 	_step = ""
 	_done = false
+	_came = false
 	_things = []
 	_show()
 
@@ -131,7 +134,9 @@ func _do(option_id: String) -> void:
 	if who == null and option_id.get_slice(":", 0) in ["hide", "fort"]:
 		who = PlayTime.playmate(state)
 	var closeness := who.closeness if who != null else 0
+	var waiting := state.pending_events.size()
 	var text := GameManager.do_activity(option_id)
+	_came = state.pending_events.size() > waiting
 	var chips: Array[Dictionary] = _changes.call(before)
 	if who != null and who.closeness != closeness:
 		var change := who.closeness - closeness
@@ -194,6 +199,14 @@ func _show() -> void:
 	var notes: Array[Control] = []
 	if _activity in Pastimes.ACTIVITIES:
 		chip = _pastime_chip(state)
+	if _came:
+		_options.clear()
+		var told := FunSheets.build(state, _activity, title, prompt, _options, _banner, [], chip, info)
+		(told["footer"] as Button).free()
+		told["footer"] = PastimeSheets.main_button(TextFormat.line("Done"))[0]
+		_life.show_sheet(told)
+		return
+	if _activity in Pastimes.ACTIVITIES:
 		parts.append_array(_pastime_parts(state))
 		notes = _pastime_notes(state)
 	if PlayTime.is_activity(_activity):

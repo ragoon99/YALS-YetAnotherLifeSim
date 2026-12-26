@@ -64,6 +64,7 @@ var _max_share := SHEET_MAX_SHARE
 var _full_height := false
 var _fit_queued := false
 var _scene: OptionScene  # on top of an option sheet, or null
+var _card: EventCard  # the event that fills the sheet, or null
 
 @onready var _chosen: HBoxContainer = %Chosen
 @onready var _text: Label = %Text
@@ -312,7 +313,41 @@ func _show_scene(scene: String, info: Dictionary) -> void:
 	_handle.hide()
 
 
+## An event over the page I'm on, or what my answer led to (see EventCard.show_event and show_done).
+## The answers emit choice_selected, its last button dismissed.
+func show_card(event: Dictionary, answered := false) -> void:
+	if _card == null or not visible:
+		show_event("", [])
+		_text.hide()
+		var box := _panel.get_theme_stylebox("panel") as StyleBoxFlat
+		_card = EventCard.new()
+		_card.name = "EventHere"
+		_card.choice_pressed.connect(choice_selected.emit)
+		_card.next_pressed.connect(dismissed.emit)
+		var edges := MarginContainer.new()  # up to the edges of the sheet
+		edges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		edges.add_theme_constant_override("margin_left", -int(box.content_margin_left))
+		edges.add_theme_constant_override("margin_right", -int(box.content_margin_right))
+		edges.add_theme_constant_override("margin_top", -int(box.content_margin_top))
+		edges.add_child(_card)
+		var column := _handle.get_parent()
+		column.add_child(edges)
+		column.move_child(edges, 0)
+		_card.fill_sheet(box, _handle.custom_minimum_size)  # it needs the theme
+		_handle.hide()
+	_result = answered
+	if answered:
+		_card.show_done(event)
+	else:
+		_card.show_event(event)
+
+
 func _clear_scene() -> void:
+	if _card != null:
+		var edges := _card.get_parent()
+		edges.get_parent().remove_child(edges)
+		edges.queue_free()
+		_card = null
 	if _scene != null:
 		_scene.get_parent().remove_child(_scene)
 		_scene.queue_free()

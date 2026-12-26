@@ -343,6 +343,22 @@ func test_my_things_open_on_the_last_tab() -> void:
 	assert_true((_one("Tab_shelves") as Button).button_pressed, "no mirror yet")
 
 
+func test_a_find_leads_back_to_the_shops_and_a_sale_to_my_shelves() -> void:
+	_own("late_watch")
+	_own("toast")
+	_pick("shops")
+	_press("Shop_flea")
+	_pick("take")
+	if _life.is_showing_result():
+		_life.result_closed.emit()
+		assert_not_null(_one("Shop_flea"))
+	_pick("piece:toast")
+	_pick("do:sell:toast")
+	assert_true(_life.is_showing_result())
+	_life.result_closed.emit()
+	assert_not_null(_one("Stand_late_watch"), "what I still have")
+
+
 func test_without_children_things_cannot_be_shared_out() -> void:
 	_state.relations.clear()
 	_add("friend", 30)

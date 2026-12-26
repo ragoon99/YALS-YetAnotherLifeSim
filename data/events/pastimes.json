@@ -71,10 +71,10 @@
 				"fail": {"text": "{target} washed one glass, very slowly, while looking at me.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -2}]}},
 			{"label": "Ask {target} to leave", "icon": "door", "fact": "Happiness +2 · {target} −8", "text": "{target} left, and took the salad. Everybody cheered for the second part.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": 2}]}
 		]},
-		{"id": "volunteer_thanks", "manual": true, "scene": "helpers", "open": "Go to the town hall", "title": "The town says thank you", "text": "Five years at the same place, for nothing. There's a certificate, and cake.", "choices": [
+		{"id": "volunteer_thanks", "art": "certificate", "manual": true, "scene": "helpers", "open": "Go to the town hall", "title": "The town says thank you", "text": "Five years at the same place, for nothing. There's a certificate, and cake.", "choices": [
 			{"label": "Frame it anyway", "icon": "star", "fact": "Family name +3 · Happiness +5", "text": "'For our volunteer, who never spilled.' They forgot which one, so three of us got it.", "effects": [{"family_name": 3}, {"stat": "happiness", "add": 5}]}
 		]},
-		{"id": "shelter_dog", "manual": true, "scene": "pets", "open": "Look down", "title": "One of them picked me", "text": "A dog with one ear and no plan. The dog is sitting on my foot.", "choices": [
+		{"id": "shelter_dog", "art": "dog1", "manual": true, "scene": "pets", "open": "Look down", "title": "One of them picked me", "text": "A dog with one ear and no plan. The dog is sitting on my foot.", "choices": [
 			{"label": "Take the dog home", "icon": "home", "fact": "Free · a new dog, about $900 a year", "text": "We walked home. One of us knew the way, and it wasn't me.", "effects": [{"pet": "dog"}, {"stat": "happiness", "add": 6}]},
 			{"label": "Find the dog a family", "icon": "people", "fact": "Charisma · I know somebody with a garden", "check": {"attr": "charisma", "dc": 42},
 				"success": {"text": "They have three children and a garden. The dog looked back once. I looked back nine times.", "effects": [{"stat": "happiness", "add": 5}, {"family_name": 1}]},

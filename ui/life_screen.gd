@@ -496,6 +496,11 @@ func show_sheet(sheet: Dictionary) -> void:
 	_modal.show_sheet(sheet)
 
 
+## See EventModal.show_card.
+func show_event_here(event: Dictionary, answered := false) -> void:
+	_modal.show_card(event, answered)
+
+
 func show_log(state: GameState) -> void:
 	_modal.show_log(state)
 

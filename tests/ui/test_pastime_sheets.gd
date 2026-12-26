@@ -242,6 +242,64 @@ func test_every_event_opens_and_every_answer_shows_what_came_of_it() -> void:
 			_life.modal_outside_pressed.emit()
 
 
+func test_an_event_comes_to_the_tab_i_am_on() -> void:
+	_life.show_tab(4, false)
+	_state().leisure.helped["soup"] = 4
+	_state().pending_events.assign([{"id": "fortune_moon", "target": 0}])  # an older one waits
+	_life.activity_selected.emit("volunteer")
+	_card("Soup kitchen").pressed.emit()
+	assert_not_null(_modal().find_child("Banner", true, false))
+	assert_null(_card("Animal shelter"), "how it went, and nothing else")
+	_button("MainButton").pressed.emit()
+	assert_eq(_life.current_tab(), 4)
+	for text: String in ["From volunteering", "There's a certificate", "Frame it anyway",
+			"Family name +3"]:
+		assert_string_contains(_texts(), text)
+	_life.modal_outside_pressed.emit()
+	assert_false(_modal().visible)
+	assert_eq(_life.current_tab(), 4, "I stay here")
+	assert_eq(_state().pending_events.size(), 2, "both wait on Life")
+	assert_string_contains(_life_texts(), "The town says thank you")
+	_state().pending_events.push_back(_state().pending_events.pop_front())
+	_main.call("_open_here", "volunteer", Callable())
+	_modal().choice_selected.emit(0)
+	assert_true(_life.is_showing_result())
+	assert_string_contains(_texts(), "who never spilled")
+	assert_eq(_state().pending_events[0]["id"], "fortune_moon", "the other one still waits")
+	_life.result_closed.emit()
+	assert_string_contains(_texts(), "1 of 2 Saturdays left")
+	assert_not_null(_card("Animal shelter"), "back where I was")
+	assert_eq(_life.current_tab(), 4)
+
+
+func test_what_an_odd_job_leads_to_opens_here_too() -> void:
+	_state().player.age = 20
+	_state().education.stage = ""
+	_state().job = null
+	_life.show_tab(4, false)
+	_life.activity_selected.emit("oddjobs")
+	Pastimes.queue(_state(), "job:warehouse_worker")
+	_life.modal_outside_pressed.emit()
+	assert_string_contains(_texts(), "From my odd jobs")
+	_modal().choice_selected.emit(0)
+	assert_eq(_state().job.career_id, "warehouse_worker")
+	assert_eq(_life.current_tab(), 4)
+
+
+func test_an_event_after_any_choice_opens_here() -> void:
+	_life.show_tab(4, false)
+	_life.activity_selected.emit("meet")
+	_modal().choice_selected.emit(0)
+	_state().pending_events.append({"id": "shelter_dog", "target": 0})
+	_life.result_closed.emit()
+	assert_string_contains(_texts(), "The dog is sitting on my foot")
+	assert_eq(_life.current_tab(), 4)
+	_modal().choice_selected.emit(2)
+	_life.result_closed.emit()
+	assert_not_null(_modal().find_child("SheetTitle", true, false), "back to meeting people")
+	assert_string_contains(_texts(), "Strike up a conversation")
+
+
 func _friends(count: int) -> Array[Relationship]:
 	var state := _state()
 	state.relations.clear()
