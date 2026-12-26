@@ -49,7 +49,8 @@ static func options(state: GameState, action_id: String) -> Array[Dictionary]:
 					state.countries.city_name(state.country, c["id"]),
 					TextFormat.money(cost),
 				]
-				out.append({"id": "city:" + String(c["id"]), "label": label})
+				out.append({"id": "city:" + String(c["id"]), "label": label,
+						"name": state.countries.city_name(state.country, c["id"]), "cost": cost})
 		"emigrate":
 			for id in state.countries.ids():
 				if id == state.country or not visa_problem(state, id).is_empty():
@@ -62,7 +63,13 @@ static func options(state: GameState, action_id: String) -> Array[Dictionary]:
 					odds,
 					TextFormat.money(EMIGRATE_COST),
 				]
-				out.append({"id": "visa:" + id, "label": label})
+				var option := {"id": "visa:" + id, "label": label,
+						"name": state.countries.short_name(id), "cost": EMIGRATE_COST}
+				if chance < 1.0:
+					option["odds"] = roundi(chance * 100.0)
+				else:
+					option["fact"] = TextFormat.upper_first(odds)
+				out.append(option)
 	return out
 
 

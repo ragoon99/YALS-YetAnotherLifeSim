@@ -124,6 +124,8 @@ func _audit_all(size_name: String) -> void:
 				await _check(size_name, "Person sheet")
 				break
 		life.modal_outside_pressed.emit()
+		if world.player.age >= Money.MIN_AGE:
+			await _check_options(size_name, life, world)
 	var recap_seen := false
 	var steps := 0
 	while _screen() is LifeScreen and steps < MAX_STEPS:
@@ -208,6 +210,66 @@ func _check_school(size_name: String, life: LifeScreen, state: GameState) -> voi
 	state.player.age = age
 	state.applications.assign(applied)
 	_main.call("_refresh")
+
+
+# Every option sheet, with as much on it as there can be: rich, ill, in debt, with pets and an
+# account, then at school and in prison. The life goes on with the riches.
+func _check_options(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var age := state.player.age
+	var mine := state.education
+	state.player.money = 123456789
+	for id: String in ["migraine", "heart_disease"]:
+		state.health.add(id, state.player.age, true)
+	state.health.used_this_year.clear()
+	(state.pet_data.give(state, "raccoon", 4))["health"] = 50
+	state.pet_data.give(state, "dog", 9)
+	state.fame.platforms.append("glimpse")
+	state.fame.followers = 5000000
+	state.slots.enabled = true
+	await _check_actions(size_name, life, 2, GameManager.session.activities())
+	state.slots.enabled = false
+	state.job = GameManager.session.careers.hire(state,
+			GameManager.session.careers.get_career("accountant"))
+	state.job.salary = 123456
+	state.finances.loan = 0
+	await _check_actions(size_name, life, 1, GameManager.session.money_actions())
+	state.debt = 98765
+	state.finances.loan = 43210
+	state.finances.investments["stocks"] = 123456
+	state.player.age = 66
+	state.cars.append(Car.from_dict({"def_id": "midlife_roadster", "value": 45000}))
+	var more: Array[Dictionary] = []
+	for id: String in ["pay_debt", "invest@stocks", "withdraw@stocks", "mod@0"]:
+		more.append({"id": id})
+	await _check_actions(size_name, life, 1, more)
+	await _check_actions(size_name, life, 0, GameManager.session.work_actions())
+	state.education = Education.new()
+	state.education.stage = "secondary"
+	state.education.club = "band"
+	state.player.age = 16
+	await _check_actions(size_name, life, 0, GameManager.session.work_actions())
+	state.player.age = 30
+	state.legal.imprison(9)
+	_main.call("_refresh")
+	await _check_actions(size_name, life, 2, GameManager.session.activities())
+	state.legal.release()
+	state.education = mine
+	state.player.age = age
+	_main.call("_refresh")
+
+
+# kind: whose rows these are, the Work (0), Assets (1) or Activities (2) page's.
+func _check_actions(size_name: String, life: LifeScreen, kind: int,
+		actions: Array[Dictionary]) -> void:
+	var opened: Signal = [life.work_action_selected, life.money_action_selected,
+			life.activity_selected][kind]
+	life.show_tab(kind + 2, false)
+	for action in actions:
+		if kind == 0 and action["id"] == "study":
+			continue  # done at once, without a sheet
+		opened.emit(action["id"])
+		await _check(size_name, "Options %s at %d" % [action["id"], _age()])
+		life.hide_modal()
 
 
 func _longest_question(state: GameState) -> Dictionary:

@@ -99,6 +99,7 @@ keys,en
 %s has signed something huge. I held the pen.,%s has signed something huge. I held the pen.
 %s have doubled.,%s have doubled.
 "%s heard it in a lift, from a man who got out early.","%s heard it in a lift, from a man who got out early."
+%s is looking at me like it's dinner time.,%s is looking at me like it's dinner time.
 "%s is my boss now, and hasn't forgiven me.","%s is my boss now, and hasn't forgiven me."
 %s is my boss now.,%s is my boss now.
 %s is new.,%s is new.
@@ -131,7 +132,7 @@ keys,en
 "%s split its shares in two. I own %d now, worth the same.","%s split its shares in two. I own %d now, worth the same."
 %s stopped taking my calls.,%s stopped taking my calls.
 %s studied with me. We covered two chapters and four pizzas.,%s studied with me. We covered two chapters and four pizzas.
-"%s the %s (%d, bond %d)","%s the %s (%d, bond %d)"
+%s the %s,%s the %s
 %s this year,%s this year
 %s time this year,%s time this year
 %s to %s,%s to %s
@@ -184,6 +185,7 @@ keys,en
 "%s, or it goes home. Ah. Thank you.","%s, or it goes home. Ah. Thank you."
 "%s, part %d","%s, part %d"
 "%s, so far","%s, so far"
+"%s, step by step","%s, step by step"
 "%s, step by step (play)","%s, step by step (play)"
 "%s, thank you.","%s, thank you."
 "%s, the end","%s, the end"
@@ -437,6 +439,7 @@ A professional with a passenger brake took the job. Worth every cent of the $400
 A promoter thinks the public is ready to love me again. He has a tour poster ready.,A promoter thinks the public is ready to love me again. He has a tour poster ready.
 A promotion just opened up. My rival has started bringing in donuts every morning. This is war.,A promotion just opened up. My rival has started bringing in donuts every morning. This is war.
 A proper fraction,A proper fraction
+A proper loading screen,A proper loading screen
 A proud price,A proud price
 A publisher wants my memoir. A ghostwriter is already 'finding my voice'.,A publisher wants my memoir. A ghostwriter is already 'finding my voice'.
 A pun so bad it went all the way around to good.,A pun so bad it went all the way around to good.
@@ -585,6 +588,7 @@ Again,Again
 "Against all odds, it worked. I've been looking at my reflection in every window.","Against all odds, it worked. I've been looking at my reflection in every window."
 Age %d,Age %d
 Age %d · Generation %d,Age %d · Generation %d
+Age %d · bond %d,Age %d · bond %d
 Age Up,Age Up
 Age up one year,Age up one year
 Ageless,Ageless
@@ -625,6 +629,7 @@ All Saints,All Saints
 All caught up,All caught up
 All gone. I'll miss the wardrobe most.,All gone. I'll miss the wardrobe most.
 All in,All in
+All my cash,All my cash
 All my passwords are safe now. I just need to remember one more password.,All my passwords are safe now. I just need to remember one more password.
 "All of Africa in one country, they say: desert, rainforest, mountains and football.","All of Africa in one country, they say: desert, rainforest, mountains and football."
 "All real, my dear. Some more than others.","All real, my dear. Some more than others."
@@ -873,6 +878,7 @@ Background Extra,Background Extra
 Backpack across the continent,Backpack across the continent
 "Backstage pass, laminated","Backstage pass, laminated"
 Backyard hot tub,Backyard hot tub
+Bad idea,Bad idea
 Baden-Württemberg,Baden-Württemberg
 Badge,Badge
 Bafatá,Bafatá
@@ -1376,7 +1382,9 @@ Charming,Charming
 Chart Topper,Chart Topper
 Chase the fame,Chase the fame
 Chat,Chat
+Chat up a man,Chat up a man
 Chat up a man (play),Chat up a man (play)
+Chat up a woman,Chat up a woman
 Chat up a woman (play),Chat up a woman (play)
 Cheap and loyal. Also loud.,Cheap and loyal. Also loud.
 Cheat on a test,Cheat on a test
@@ -1408,6 +1416,7 @@ Chittagong,Chittagong
 Chittagong Division,Chittagong Division
 Chișinău,Chișinău
 "Chocolate, cheese and trains that leave on the second. Everything costs a fortune, beautifully.","Chocolate, cheese and trains that leave on the second. Everything costs a fortune, beautifully."
+Choices with pictures,Choices with pictures
 Chongjin,Chongjin
 Chongqing,Chongqing
 Choose a course,Choose a course
@@ -1582,7 +1591,8 @@ Credit score: %d,Credit score: %d
 Creditworthy,Creditworthy
 Crew,Crew
 Crime,Crime
-"Crime pays, until it doesn't. Heat: %d/100.","Crime pays, until it doesn't. Heat: %d/100."
+"Crime pays, until it doesn't.","Crime pays, until it doesn't."
+"Crime, pets, the doctor and the rest now open with a little scene and a picture for every option. Prices, odds and effects are on the cards.","Crime, pets, the doctor and the rest now open with a little scene and a picture for every option. Prices, odds and effects are on the cards."
 Criminal record,Criminal record
 Critics call it brave. My guests call it a wall.,Critics call it brave. My guests call it a wall.
 Croatia,Croatia
@@ -1979,6 +1989,7 @@ Everyone wants some,Everyone wants some
 Everyone was fine. The real police said this happens daily. They seemed tired.,Everyone was fine. The real police said this happens daily. They seemed tired.
 Everyone who ever lost a sock came back for one. That was everyone.,Everyone who ever lost a sock came back for one. That was everyone.
 Everyone who showed up,Everyone who showed up
+Everything,Everything
 Everything I own used to belong to {target}. My clothes have more history than I do.,Everything I own used to belong to {target}. My clothes have more history than I do.
 Everything I've built. And I'm just getting started.,Everything I've built. And I'm just getting started.
 Everything aches today.,Everything aches today.
@@ -2083,9 +2094,12 @@ Find %s a new home,Find %s a new home
 Find a club for expats,Find a club for expats
 Find a job,Find a job
 Find a new doctor who'll write one,Find a new doctor who'll write one
+Find a new home,Find a new home
 Find my way back,Find my way back
 Find the other shoe,Find the other shoe
 Find them on camera,Find them on camera
+Finds anything else that is wrong,Finds anything else that is wrong
+Finds what I don't know about,Finds what I don't know about
 Fine Arts,Fine Arts
 "Finish 10, 25 and 50 lives. The universe has a loyalty program.","Finish 10, 25 and 50 lives. The universe has a loyalty program."
 Finish it today anyway,Finish it today anyway
@@ -2264,6 +2278,7 @@ Get a fancy cane,Get a fancy cane
 Get a hamster,Get a hamster
 Get a temporary one,Get a temporary one
 Get acquitted at trial. The jury bought it.,Get acquitted at trial. The jury bought it.
+Get another pet,Get another pet
 Get convicted three times in one life. The court sends a loyalty card.,Get convicted three times in one life. The court sends a loyalty card.
 Get down on one knee anyway,Get down on one knee anyway
 Get elected class president. Promise nothing you can't fund.,Get elected class president. Promise nothing you can't fund.
@@ -2587,6 +2602,7 @@ Hear them out,Hear them out
 Heart medication,Heart medication
 Heartbreaker,Heartbreaker
 Hearts,Hearts
+Heat %d,Heat %d
 Heat +%d,Heat +%d
 Heat: %d · Prep costs: %s,Heat: %d · Prep costs: %s
 "Heavy, cold and lovely. I know people like that.","Heavy, cold and lovely. I know people like that."
@@ -2894,6 +2910,7 @@ I can't afford a vacation right now.,I can't afford a vacation right now.
 "I can't afford any car, even with a loan.","I can't afford any car, even with a loan."
 I can't afford any payment right now.,I can't afford any payment right now.
 I can't afford anything fancy right now.,I can't afford anything fancy right now.
+I can't afford it,I can't afford it
 I can't afford that treatment. My wallet is also unwell.,I can't afford that treatment. My wallet is also unwell.
 I can't afford the gear. I'll admire it through the shop window.,I can't afford the gear. I'll admire it through the shop window.
 I can't afford the vet. %s gave me a look of pure betrayal.,I can't afford the vet. %s gave me a look of pure betrayal.
@@ -4712,6 +4729,8 @@ Look at the ceiling,Look at the ceiling
 Look at their photos instead,Look at their photos instead
 Look under the hood,Look under the hood
 Looking at other jobs when nobody watches.,Looking at other jobs when nobody watches.
+Looks,Looks
+Looks +%d to +%d · %d%% go wrong,Looks +%d to +%d · %d%% go wrong
 "Looks fit the country we come from, and children take after their parents.","Looks fit the country we come from, and children take after their parents."
 Looks like I have a plan.,Looks like I have a plan.
 "Looks: %d/100. A surgeon could change that, in either direction.","Looks: %d/100. A surgeon could change that, in either direction."
@@ -4908,6 +4927,7 @@ Mindelo,Mindelo
 Mine,Mine
 Mine now!,Mine now!
 Mini,Mini
+Mini-game: my choices set the odds,Mini-game: my choices set the odds
 Minivan Era,Minivan Era
 "Minor crash. Major paperwork. The form asked how the accident made me feel, then ignored the answer.","Minor crash. Major paperwork. The form asked how the accident made me feel, then ignored the answer."
 Minor touch-up,Minor touch-up
@@ -5065,6 +5085,7 @@ My %s get a vote.,My %s get a vote.
 My 'dentist' was the couch. {target} saw my online status.,My 'dentist' was the couch. {target} saw my online status.
 My 'research' was three forum posts and a vibe. The vibe was wrong.,My 'research' was three forum posts and a vibe. The vibe was wrong.
 My accountant handled it and billed me in fifteen-minute increments of sighing.,My accountant handled it and billed me in fifteen-minute increments of sighing.
+My accounts,My accounts
 My advisor read my latest work and wrote one comment: 'Hmm.',My advisor read my latest work and wrote one comment: 'Hmm.'
 My advisor responded with a 12-page memo. I am still reading it.,My advisor responded with a 12-page memo. I am still reading it.
 My agent got me a big audition. The role: 'Man Who Sneezes in Background (Emotional)'.,My agent got me a big audition. The role: 'Man Who Sneezes in Background (Emotional)'.
@@ -5383,6 +5404,7 @@ New South Wales,New South Wales
 New York,New York
 New York City,New York City
 New Zealand,New Zealand
+New app icon,New app icon
 New at %s,New at %s
 "New boss, new coworkers","New boss, new coworkers"
 "New chapter · happy birthday, %s","New chapter · happy birthday, %s"
@@ -5659,6 +5681,7 @@ One mystery box a year. A house may have something in the attic.,One mystery box
 One of every mistake,One of every mistake
 One of the oldest cities on Earth and soap made of olive oil and patience.,One of the oldest cities on Earth and soap made of olive oil and patience.
 "One of the oldest republics, perched on a mountain to avoid visitors.","One of the oldest republics, perched on a mountain to avoid visitors."
+One person at four ages. It happens to all of us.,One person at four ages. It happens to all of us.
 "One piece a year, and I've had my turn","One piece a year, and I've had my turn"
 One piece a year. The house keeps 10%,One piece a year. The house keeps 10%
 "One piece, or a whole set","One piece, or a whole set"
@@ -5805,6 +5828,7 @@ Pay him off,Pay him off
 Pay in chores,Pay in chores
 Pay in full,Pay in full
 Pay it,Pay it
+Pay it all off,Pay it all off
 Pay it and sulk,Pay it and sulk
 Pay so he stops calling,Pay so he stops calling
 Pay the $250,Pay the $250
@@ -5881,6 +5905,7 @@ Physical attributes decline 25% slower with age.,Physical attributes decline 25%
 Physical therapy,Physical therapy
 Physics,Physics
 Pichincha Province,Pichincha Province
+Pick a card,Pick a card
 Pick a fight,Pick a fight
 Pick a pocket,Pick a pocket
 Pick a reply,Pick a reply
@@ -5908,6 +5933,7 @@ Planet Sunburn,Planet Sunburn
 Plant a tree,Plant a tree
 Plaster. The only old thing about it is the joke.,Plaster. The only old thing about it is the joke.
 Platelets,Platelets
+Play,Play
 Play a chess tournament,Play a chess tournament
 Play a few hands,Play a few hands
 Play a full round,Play a full round
@@ -6392,6 +6418,7 @@ Rijeka,Rijeka
 Rio de Janeiro,Rio de Janeiro
 Rio's samba schools prepare for carnival. Sleep is postponed until March.,Rio's samba schools prepare for carnival. Sleep is postponed until March.
 "Risk it, from %s","Risk it, from %s"
+Risky,Risky
 "Risky, but I know the area now","Risky, but I know the area now"
 "Risky, but good advice in general","Risky, but good advice in general"
 "Risky, but the views are lovely","Risky, but the views are lovely"
@@ -6588,6 +6615,7 @@ See my score,See my score
 "See the fees, the jobs and what they pay before you apply.","See the fees, the jobs and what they pay before you apply."
 See the full set,See the full set
 See the race,See the race
+See the vet,See the vet
 Seeb,Seeb
 Self care,Self care
 Sell,Sell
@@ -6800,6 +6828,7 @@ Smashed guitar,Smashed guitar
 Smith,Smith
 Smug electric sedan,Smug electric sedan
 Snakes,Snakes
+Sneak across the yard,Sneak across the yard
 Sneak across the yard (play),Sneak across the yard (play)
 Sneakers,Sneakers
 "Snowflakes, individually","Snowflakes, individually"
@@ -7309,6 +7338,7 @@ The Office Plant,The Office Plant
 The Other End,The Other End
 The Other School Across Town,The Other School Across Town
 The Pacific,The Pacific
+The Pay cash and Car loan buttons are easier to hit.,The Pay cash and Car loan buttons are easier to hit.
 The Pinch of Paprika,The Pinch of Paprika
 The Silence,The Silence
 The Sons,The Sons
@@ -7496,6 +7526,7 @@ The funnel cake and I were evenly matched.,The funnel cake and I were evenly mat
 "The funny bone, stretched","The funny bone, stretched"
 The future is soup!,The future is soup!
 The game is made for ages 13 and up. We don't knowingly collect anything about children.,The game is made for ages 13 and up. We don't knowingly collect anything about children.
+"The game's name in stickers, so the wait has something to look at.","The game's name in stickers, so the wait has something to look at."
 The gang wants me to 'hold' a package for a week. It ticks. Faintly.,The gang wants me to 'hold' a package for a week. It ticks. Faintly.
 The gate was open and {pet} is gone. We haven't been close lately.,The gate was open and {pet} is gone. We haven't been close lately.
 The genius wore it to think. It didn't help me.,The genius wore it to think. It didn't help me.
@@ -7688,7 +7719,7 @@ The pills worked. I can breathe through my nose like a citizen again.,The pills 
 "The plant reaches the ceiling. The ceiling is raised, which is more than the staff can say.","The plant reaches the ceiling. The ceiling is raised, which is more than the staff can say."
 The plant turns out to be plastic. So do the numbers it approved.,The plant turns out to be plastic. So do the numbers it approved.
 The plumber said 'oof' and wrote down a number. The number was also 'oof'.,The plumber said 'oof' and wrote down a number. The number was also 'oof'.
-The police already know my face. Heat: %d/100.,The police already know my face. Heat: %d/100.
+The police already know my face.,The police already know my face.
 The police arrested me for %s. I'll be in court shortly.,The police arrested me for %s. I'll be in court shortly.
 The police found it in a fast-food parking lot. It had been through a lot.,The police found it in a fast-food parking lot. It had been through a lot.
 The police found me. I'm back inside for %d years.,The police found me. I'm back inside for %d years.
@@ -8094,6 +8125,7 @@ Train for races,Train for races
 Train that lost its station,Train that lost its station
 Train with the team,Train with the team
 Trains,Trains
+Trains %s,Trains %s
 Trains leave to the second. Overtime leaves never.,Trains leave to the second. Overtime leaves never.
 Traits,Traits
 Travel,Travel
@@ -8585,6 +8617,7 @@ Who runs it,Who runs it
 Who starts at %s?,Who starts at %s?
 Who's coming?,Who's coming?
 "Whoever an event is about now sits on its card, often with a clue in hand.","Whoever an event is about now sits on its card, often with a clue in hand."
+Whoever is waiting there,Whoever is waiting there
 "Whoever was calling, they really wanted it.","Whoever was calling, they really wanted it."
 Wife,Wife
 Wild,Wild

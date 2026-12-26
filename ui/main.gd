@@ -1248,7 +1248,26 @@ func _open_activity(activity_id: String) -> void:
 	_mode = PopupMode.ACTIVITY
 	_source = activity_id
 	_options = session.activity_options(activity_id)
-	_life.show_event(session.activity_prompt(activity_id), _labels_plus(TextFormat.line("Cancel")))
+	_show_options(session.activities(), session.activity_prompt(activity_id),
+			String(Icons.activity(activity_id)[0]))
+
+
+# The options of _source as picture cards. actions: the page's rows, one of which I tapped.
+func _show_options(actions: Array[Dictionary], prompt: String, picture: String) -> void:
+	var state: GameState = GameManager.session.state
+	var title := ""
+	for action in actions:
+		if action["id"] == _source:
+			title = TextFormat.without_price(String(action["label"]))
+	match _source.get_slice("@", 0) if _source.contains("@") else "":
+		"invest":
+			title = TextFormat.line("Put more in")
+		"withdraw":
+			title = TextFormat.line("Cash out")
+		"mod":
+			title = TextFormat.line("Mod it")
+	_life.show_sheet(OptionSheets.build(state, _source, title, prompt, picture, _options,
+			LifeLook.room(state)))
 
 
 # A year of studying without a popup: the row on the page gets its stamp.
@@ -1286,8 +1305,8 @@ func _open_work(action_id: String) -> void:
 	if _options.any(func(o: Dictionary) -> bool: return o.has("course")):
 		_life.show_sheet(CourseSheets.list(session.state, action_id, _options))
 		return
-	var close := TextFormat.line("OK" if _options.is_empty() else "Cancel")
-	_life.show_event(session.work_prompt(action_id), _labels_plus(close))
+	_show_options(session.work_actions(), session.work_prompt(action_id),
+			Icons.WORK.get(action_id, Icons.ART_FALLBACK))
 
 
 ## Same as work: an empty option list shows the prompt (it says why) with just OK.
@@ -1307,11 +1326,8 @@ func _open_money(action_id: String) -> void:
 	_mode = PopupMode.MONEY
 	_source = action_id
 	_options = session.money_options(action_id)
-	var close := TextFormat.line("OK" if _options.is_empty() else "Cancel")
-	var hints: Array[Dictionary] = []
-	for o in _options:
-		hints.append(AssetSheets.hint_of(o))
-	_life.show_event(session.money_prompt(action_id), _labels_plus(close), hints)
+	_show_options(session.money_actions(), session.money_prompt(action_id),
+			AssetSheets.icon_for(action_id))
 
 
 ## A buying screen: car lot, neighbourhoods and their homes, funds or fancy things.

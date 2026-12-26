@@ -183,7 +183,9 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 				for club in school.open_clubs(state):
 					var id := String(club["id"])
 					out.append({"id": "club:" + id, "label": TextFormat.line("%s · trains %s")
-							% [school.club_name(id), school.trains(id)]})
+							% [school.club_name(id), school.trains(id)],
+							"name": school.club_name(id),
+							"fact": TextFormat.line("Trains %s") % school.trains(id)})
 				if not state.education.club.is_empty():
 					out.append({"id": "leave_club", "label": TextFormat.line("Leave the %s")
 							% school.club_name(state.education.club).to_lower()})

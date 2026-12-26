@@ -37,6 +37,10 @@ const LOG_MORE_THRESHOLD := 600
 const SHEET_MAX_SHARE := 0.75
 ## The same for a person's sheet, which has the longest list.
 const PERSON_MAX_SHARE := 0.78
+## The same for a sheet with a scene on top; the scene goes when it leaves its options less than
+## SCENE_CHOICES_HEIGHT (design px).
+const SCENE_MAX_SHARE := 0.86
+const SCENE_CHOICES_HEIGHT := 190
 ## Design px of choices that always show, however tall the rest of the sheet is.
 const CHOICES_MIN_HEIGHT := 150
 const NO_HISTORY_HEIGHT := 64
@@ -57,6 +61,7 @@ var _max_share := SHEET_MAX_SHARE
 # The sheet always opens at its full height (a person's sheet), not just as tall as needed.
 var _full_height := false
 var _fit_queued := false
+var _scene: OptionScene  # on top of an option sheet, or null
 
 @onready var _chosen: HBoxContainer = %Chosen
 @onready var _text: Label = %Text
@@ -217,8 +222,9 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 ## A sheet built elsewhere (see WorkSheets): {"header": Control or null, "body": [Control],
 ## "buttons": [Button], "history": [{"age", "label"}], "history_title", "result": one button that
 ## dismisses it, as an outcome does}, "footer": a control with buttons that stays below the
-## scrolling ones, "tall": always as tall as the sheet may get}. Other buttons emit choice_selected
-## with their index, the footer's last.
+## scrolling ones, "tall": always as tall as the sheet may get, "grid": the buttons stand two to a
+## row, "scene" and "info": see OptionScene}. Other buttons emit choice_selected with their index,
+## the footer's last.
 func show_sheet(sheet: Dictionary) -> void:
 	show_event("", [])
 	_max_share = PERSON_MAX_SHARE
@@ -230,9 +236,17 @@ func show_sheet(sheet: Dictionary) -> void:
 		_person.show()
 	for part: Control in sheet["body"]:
 		_bond.add_child(part)
-	_bond.show()
+	_bond.visible = _bond.get_child_count() > 0
 	_result = bool(sheet.get("result", false))
 	_choices.add_theme_constant_override("v_separation", int(sheet.get("gap", 0)))
+	if sheet.get("grid", false):
+		_choices.paired = true
+		_choices.in_order = true
+		for gap: String in ["h_separation", "v_separation"]:
+			_choices.add_theme_constant_override(gap, Palette.px(OptionSheets.GAP))
+	if sheet.has("scene"):
+		_max_share = SCENE_MAX_SHARE
+		_show_scene(sheet["scene"], sheet["info"])
 	_fade_choices = bool(sheet.get("fade", false))
 	if _fade_choices:
 		_fade.texture = UiKit.fade()
@@ -260,6 +274,25 @@ func show_sheet(sheet: Dictionary) -> void:
 	var history: Array = sheet.get("history", [])
 	if not history.is_empty():
 		_show_history(sheet["history_title"], history)
+
+
+func _show_scene(scene: String, info: Dictionary) -> void:
+	var box := _panel.get_theme_stylebox("panel")
+	_scene = OptionScene.new(scene, info,
+			Vector2(box.get_margin(SIDE_LEFT), box.get_margin(SIDE_TOP)))
+	var column := _handle.get_parent()
+	column.add_child(_scene)
+	column.move_child(_scene, 0)
+	_scene.minimum_size_changed.connect(_queue_fit)
+	_handle.hide()
+
+
+func _clear_scene() -> void:
+	if _scene != null:
+		_scene.get_parent().remove_child(_scene)
+		_scene.queue_free()
+		_scene = null
+	_handle.show()
 
 
 ## The gifts for one person. info: {"title", "bank", "likes" ("" while unknown),
@@ -710,6 +743,7 @@ func _fit_details(share: float) -> void:
 
 func _hide_extras() -> void:
 	_log = null
+	_clear_scene()
 	_fade_details = false
 	_fade_choices = false
 	_fade.hide()
@@ -858,9 +892,24 @@ func _fit_choices() -> void:
 	var needed := _choices_box.get_combined_minimum_size().y
 	var others := _panel.get_combined_minimum_size().y - _choices_scroll.custom_minimum_size.y
 	var room := get_viewport_rect().size.y * _max_share - others
+	if _scene != null:
+		room = _fit_scene(room, needed)
 	var most := maxf(room, Palette.px(CHOICES_MIN_HEIGHT))
 	_choices_scroll.custom_minimum_size.y = most if _full_height else minf(needed, most)
 	_update_fade()
+
+
+# Shows the scene only while it leaves the choices enough room. room: what they have now; returns
+# what they have then.
+func _fit_scene(room: float, needed: float) -> float:
+	var gap := (_scene.get_parent() as VBoxContainer).get_theme_constant("separation")
+	var scene_height := _scene.get_combined_minimum_size().y + gap
+	var handle_height := _handle.get_combined_minimum_size().y + gap
+	var without := room + (scene_height if _scene.visible else handle_height)
+	var fits := without - scene_height >= minf(needed, Palette.px(SCENE_CHOICES_HEIGHT))
+	_scene.visible = fits
+	_handle.visible = not fits
+	return without - (scene_height if fits else handle_height)
 
 
 # On release, so the lifted finger can't land on whatever is under the closed sheet.
@@ -878,6 +927,7 @@ func _clear_choices() -> void:
 	_choices_box.size_flags_vertical = Control.SIZE_FILL
 	_history.size_flags_vertical = Control.SIZE_FILL
 	_choices.paired = false
+	_choices.in_order = false
 	_choices.split = -1
 	_choices.remove_theme_constant_override("h_separation")
 	_choices.remove_theme_constant_override("v_separation")

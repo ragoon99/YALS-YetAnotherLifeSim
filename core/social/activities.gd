@@ -4,6 +4,10 @@ extends RefCounted
 ## out, get surgery (see Clinic), pets (Pets), hobbies (Hobbies) and social media (Social).
 ## In prison, the list is the prison actions and the infirmary.
 ## Each activity has options; do_option() returns the result text.
+## Besides "id" and "label", an option may say what its picture card shows (see OptionSheets):
+## "name" (shorter than the label, without the price and odds), "cost" (what I pay, 0 when free),
+## "odds" (0-100), "fact" (a short line; the card then takes a whole row), "group" and
+## "group_note" (the heading it goes under) and "play" (a mini-game).
 
 const MIN_DATING_AGE := 16
 const ADULT_AGE := 18
@@ -55,7 +59,8 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 		return [
 			{"id": activity_id, "label": TextFormat.line("Do it")},
 			{"id": "minigame:escape:yard",
-				"label": TextFormat.line("Sneak across the yard (play)")},
+				"label": TextFormat.line("Sneak across the yard (play)"),
+				"name": TextFormat.line("Sneak across the yard"), "play": true},
 		]
 	if activity_id.begins_with("prison:"):
 		return [{"id": activity_id, "label": TextFormat.line("Do it")}]
@@ -71,13 +76,16 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 			]
 			if state.dating_data != null and state.dating_data.is_ready():
 				dates.append({"id": "minigame:date:male",
-						"label": TextFormat.line("Chat up a man (play)")})
+						"label": TextFormat.line("Chat up a man (play)"),
+						"name": TextFormat.line("Chat up a man"), "play": true})
 				dates.append({"id": "minigame:date:female",
-						"label": TextFormat.line("Chat up a woman (play)")})
+						"label": TextFormat.line("Chat up a woman (play)"),
+						"name": TextFormat.line("Chat up a woman"), "play": true})
 			return dates
 		"adopt":
 			if Family.can_adopt(state):
-				return [{"id": "adopt", "label": TextFormat.line("Start the adoption")}]
+				return [{"id": "adopt", "label": TextFormat.line("Start the adoption"),
+						"cost": Family.ADOPTION_COST}]
 		"crime":
 			return crime_options(state)
 		"care":
@@ -99,13 +107,18 @@ static func crime_options(state: GameState) -> Array[Dictionary]:
 		out.append({
 			"id": "crime:" + String(def["id"]),
 			"label": "%s (%d%%)" % [TextFormat.line(String(def["name"])), odds],
+			"name": TextFormat.line(String(def["name"])),
+			"odds": odds,
 		})
 	if state.heist_data != null and state.heist_data.is_ready():
 		for def in state.crimes.available(state):
 			if def.get("planner", false):
 				out.append({"id": "minigame:heist:" + String(def["id"]),
 						"label": TextFormat.line("%s, step by step (play)")
-								% TextFormat.line(String(def["name"]))})
+								% TextFormat.line(String(def["name"])),
+						"name": TextFormat.line("%s, step by step")
+								% TextFormat.line(String(def["name"])),
+						"play": true})
 	return out
 
 
@@ -131,9 +144,8 @@ static func prompt(state: GameState, activity_id: String) -> String:
 			return TextFormat.line("There are kids out there who need a home.")
 		"crime":
 			if state.legal.heat >= 50:
-				return TextFormat.line("The police already know my face. Heat: %d/100.") \
-						% state.legal.heat
-			return TextFormat.line("Crime pays, until it doesn't. Heat: %d/100.") % state.legal.heat
+				return TextFormat.line("The police already know my face.")
+			return TextFormat.line("Crime pays, until it doesn't.")
 		"pets":
 			return state.pet_data.prompt(state)
 		"hobbies":
