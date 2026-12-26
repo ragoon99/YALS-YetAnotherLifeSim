@@ -67,6 +67,14 @@ func test_the_closest_are_invited_and_closeness_decides_who_comes() -> void:
 	assert_eq(session.activity_options("party").size(), 0, "one a year")
 
 
+func test_a_party_with_only_small_guests_still_has_its_moment() -> void:
+	state.relations.clear()
+	state.leisure.extra = {"came": [], "of": 0, "chips": []}
+	Party._queue_moment(state, [], "", {"happiness": 0, "money": 0})
+	assert_true(Party.is_waiting(state))
+	assert_has(Party.MOMENTS, state.leisure.last_moment)
+
+
 func test_a_party_moment_comes_first_and_survives_a_save() -> void:
 	for i in 12:
 		_person("friend", 95)

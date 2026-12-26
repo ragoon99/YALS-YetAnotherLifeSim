@@ -231,8 +231,10 @@ static func _queue_moment(state: GameState, came: Array[Relationship], text: Str
 		target = (state.rng.pick(unwelcome) as Relationship).person.id
 	else:
 		var grown := came.filter(func(r: Relationship) -> bool: return r.person.age >= 12)
-		var pool := MOMENTS + (GUEST_MOMENTS if not grown.is_empty() else [] as Array[String])
-		pool = pool.filter(func(m: String) -> bool: return m != state.leisure.last_moment)
+		var pool := MOMENTS.duplicate()
+		if not grown.is_empty():
+			pool.append_array(GUEST_MOMENTS)
+		pool.erase(state.leisure.last_moment)
 		id = state.rng.pick(pool)
 		if id in GUEST_MOMENTS:
 			target = (state.rng.pick(grown) as Relationship).person.id
