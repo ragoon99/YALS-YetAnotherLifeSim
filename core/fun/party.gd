@@ -157,6 +157,7 @@ static func throw_one(state: GameState, people: People, kind: String) -> String:
 			came.append(r)
 		else:
 			missed.append(r)
+	state.tally["guests"] = maxi(came.size(), int(state.tally.get("guests", 0)))
 	if came.is_empty():  # or there was nobody to ask
 		p.add_stat("happiness", EMPTY_HAPPINESS)
 		return TextFormat.line(String(def["empty"]))

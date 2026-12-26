@@ -3,6 +3,7 @@ extends LifeSystem
 ## Yearly job changes: performance, work XP, promotion, firing, boom raises and recession
 ## layoffs with severance (see World).
 
+const KITCHENS: Array[String] = ["fry_cook", "chef"]
 const PROMOTION_PERFORMANCE := 80
 const PERFORMANCE_AFTER_PROMOTION := 60
 const FIRING_PERFORMANCE := 20
@@ -52,6 +53,8 @@ func on_year(state: GameState) -> void:
 		state.job = null
 		return
 	state.last_career = job.career_id
+	if job.career_id in KITCHENS:
+		state.count("kitchen")
 	var fit := Careers.player_fit(state, career)
 	var delta := roundi((fit - 50) / 10.0) \
 			+ state.rng.randi_range(-PERFORMANCE_NOISE, PERFORMANCE_NOISE)

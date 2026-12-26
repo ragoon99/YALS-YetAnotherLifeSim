@@ -82,6 +82,16 @@ static func check_milestones(state: GameState, moment: String) -> Array[Dictiona
 	return earned
 
 
+## Hands the life the clothes that are mine, with what it earned since. Returns the new ones.
+static func earn_clothes(state: GameState) -> Array[String]:
+	var earned := EarnedClothes.new_ones(state, profile.clothes)
+	profile.clothes.append_array(earned)
+	state.earned_clothes = profile.clothes
+	if not earned.is_empty():
+		_save()
+	return earned
+
+
 ## "" on success, otherwise why the node can't be bought.
 static func unlock(node_id: String) -> String:
 	var reason := tree.can_unlock(profile, node_id)

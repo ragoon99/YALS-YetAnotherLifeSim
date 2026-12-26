@@ -207,6 +207,8 @@ func _go(state: GameState, def: Dictionary) -> String:
 		return TextFormat.line("I counted my money outside and went home. The poster was nice.")
 	p.money -= cost
 	state.leisure.used_this_year.append("go:" + String(def["id"]))
+	if def["id"] == "cinema":
+		state.count("cinema")
 	var who := company(state, GO)
 	var xp: Dictionary = def.get("xp", {})
 	for key: String in xp:

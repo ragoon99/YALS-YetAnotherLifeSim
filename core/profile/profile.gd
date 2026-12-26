@@ -13,6 +13,8 @@ var lives_played: int = 0
 var best_score: int = 0
 ## Ribbon id -> lives that earned it (see Ribbons).
 var ribbons: Dictionary = {}
+## Outfits.json ids of the clothes earned so far (see EarnedClothes).
+var clothes: Array[String] = []
 
 
 ## Highest rank earned for a milestone, 0 if none.
@@ -30,6 +32,7 @@ func to_dict() -> Dictionary:
 		"lives_played": lives_played,
 		"best_score": best_score,
 		"ribbons": ribbons.duplicate(),
+		"clothes": clothes.duplicate(),
 	}
 
 
@@ -44,4 +47,7 @@ static func from_dict(d: Dictionary) -> Profile:
 	p.lives_played = int(d.get("lives_played", 0))
 	p.best_score = int(d.get("best_score", 0))
 	p.ribbons = DataLoader.int_values(d.get("ribbons", {}))
+	var saved_clothes: Array = d.get("clothes", [])
+	for id: Variant in saved_clothes:
+		p.clothes.append(String(id))
 	return p

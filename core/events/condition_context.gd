@@ -489,3 +489,24 @@ func career_streak() -> int:
 
 func student_debt() -> int:
 	return _state.debt
+
+
+## See GameState.tally.
+func tally(what: String) -> int:
+	return int(_state.tally.get(what, 0))
+
+
+## Years I helped at that place (see Volunteer).
+func helped(place: String) -> int:
+	return int(_state.leisure.helped.get(place, 0))
+
+
+## Finished a degree after school, not counting one I had when I took over from a parent.
+func degree_earned() -> bool:
+	return _state.education.degrees.filter(func(id: String) -> bool:
+		return id != "high_school").size() > int(has_flag("came_with_degree"))
+
+
+## Moved to another country myself, however often.
+func moved_abroad() -> bool:
+	return not _state.countries_lived.is_empty()

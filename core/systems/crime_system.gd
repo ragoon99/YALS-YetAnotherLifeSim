@@ -65,6 +65,7 @@ func _serve_year(state: GameState) -> void:
 		return
 	var served := legal.served
 	legal.release()
+	state.count("served")
 	legal.heat = 0
 	p.add_stat("happiness", RELEASE_HAPPINESS)
 	if served == 1:

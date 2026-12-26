@@ -55,6 +55,11 @@ var finances: Finances = Finances.new()
 ## Empty in Pure Life.
 var bonuses: Dictionary = {}
 var pure_life: bool = false
+## Ids of the clothes earned in any life (see EarnedClothes). The profile's own list, not saved here.
+var earned_clothes: Array[String] = []
+## How often I did what clothes are earned with: "cinema", "kitchen" (years), "guests" (the most at
+## one party), "auction" (lots won) and "served" (sentences).
+var tally: Dictionary = {}
 ## Milestones earned during this life: {"id", "rank", "name", "reward", "tier"}.
 var milestones_this_life: Array[Dictionary] = []
 var peak_net_worth: int = 0
@@ -174,6 +179,10 @@ func take_person_id() -> int:
 	return next_person_id - 1
 
 
+func count(what: String) -> void:
+	tally[what] = int(tally.get(what, 0)) + 1
+
+
 func add_relation(r: Relationship) -> Relationship:
 	relations.append(r)
 	return r
@@ -269,6 +278,7 @@ func to_dict() -> Dictionary:
 		"world": world.to_dict(),
 		"last_career": last_career,
 		"jobs_held": jobs_held,
+		"tally": tally.duplicate(),
 		"countries_lived": countries_lived.duplicate(),
 		"ribbons": ribbons.duplicate(),
 	}
@@ -368,6 +378,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.last_career = String(d.get("last_career", ""))
 	# Added without a save version bump: older saves simply start these at zero.
 	s.jobs_held = int(d.get("jobs_held", 0))
+	s.tally = DataLoader.int_values(d.get("tally", {}))
 	var saved_countries: Array = d.get("countries_lived", [])
 	for c: Variant in saved_countries:
 		s.countries_lived.append(String(c))

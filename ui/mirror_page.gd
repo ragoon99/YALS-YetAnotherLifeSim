@@ -23,6 +23,7 @@ const HEAD_VIEW := [14, 4.5, 72]
 const TOP_VIEW := [8, 47, 84]
 const TILE_EDGE := 0.075  # of the picture's size
 const DOT := 28.0
+const EARNED := 150.0  # the picture of something I've just earned
 
 var _on_wear: Callable
 var _me := Glass.new()
@@ -77,6 +78,43 @@ func _init(view: Dictionary, on_wear: Callable) -> void:
 		place.custom_minimum_size.y = hair.get_combined_minimum_size().y)
 	_show(view)
 	_open("cut")
+
+
+## The sheet for something I've just earned: {"body", "buttons"}. on_wear: Callable()
+## when I can't get to the mirror.
+static func earned_sheet(id: String, on_wear: Callable, on_later: Callable) -> Dictionary:
+	var piece := Outfit.piece(id)
+	var earned: Dictionary = piece["earn"]
+	var body := CollectionSheets.sheet_body(10)
+	var picture := TextureRect.new()
+	picture.texture = _picture(piece["slot"], {"id": id, "on": false, "mine": true}, {},
+			{"coat": "", "wear": ""}, EARNED)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.custom_minimum_size.y = Palette.px(int(EARNED))
+	body.add_child(picture)
+	var title := UiKit.label(TextFormat.line(String(earned["title"])), &"StatValue", true)
+	title.name = "SheetTitle"
+	var why := UiKit.label(TextFormat.line("%s It's mine now, in this life and every other one.")
+			% TextFormat.line(String(earned["why"])), &"Tagline", true)
+	for label: Label in [title, why]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		body.add_child(label)
+	var chip := FunSheets.pills([{"kind": "positive", "text": TextFormat.line("New in my wardrobe")}])
+	chip.alignment = FlowContainer.ALIGNMENT_CENTER
+	body.add_child(chip)
+	var buttons: Array[Button] = [_button("Later", TextFormat.line("Later"), &"ChoiceButton", on_later)]
+	if on_wear.is_valid():
+		buttons.append(_button("PutOn", TextFormat.line("Put it on"), &"PrimaryButton", on_wear))
+		buttons[1].size_flags_stretch_ratio = 1.4
+	return {"body": body, "buttons": buttons}
+
+
+static func _button(id: String, text: String, look: StringName, on_press: Callable) -> Button:
+	var button := CollectionSheets.pick_button(text, id, func(_pick: String) -> void: on_press.call(), look)
+	button.name = id
+	return button
 
 
 func surprise() -> void:
@@ -240,7 +278,7 @@ static func _in_glass(look: Dictionary) -> Texture2D:
 
 # A sticker to take, the grey shape it leaves when I have it on, or a pale one if it isn't mine.
 static func _picture(part: String, option: Dictionary, look: Dictionary,
-		stage_me: Dictionary) -> Texture2D:
+		stage_me: Dictionary, tall := TILE.y) -> Texture2D:
 	var id := String(option["id"])
 	var view: Array = HEAD_VIEW if part == "cut" else TOP_VIEW if part == "top" \
 			else Outfit.piece(id)["view"]
@@ -264,7 +302,7 @@ static func _picture(part: String, option: Dictionary, look: Dictionary,
 		svg = '<g opacity=".2" transform="translate(0 %.2f)">%s</g>%s' % [side * 0.028,
 				art.edge_svg().replace("#FFFFFF", "#22304D"), art.svg()]
 	var area := Rect2(float(view[0]), float(view[1]), side, side).grow(side * Tile.MARGIN)
-	return RoomScene.texture_of(svg, area, RASTER * TILE.y / side, true)
+	return RoomScene.texture_of(svg, area, RASTER * tall / side, true)
 
 
 ## The picture with me in it. A piece can be on its way on or off, over me without it.
@@ -351,7 +389,7 @@ class Tile extends Button:
 		_title.theme_type_variation = &"LinkLabel" if on and is_hair \
 				else &"StatLabel" if option["mine"] else &"CapsMuted"
 		_state.visible = not is_hair
-		_state.text = TextFormat.line("On me") if on else TextFormat.line("Not mine") \
+		_state.text = TextFormat.line("On me") if on else TextFormat.line("Not yet") \
 				if not option["mine"] else TextFormat.line("Mine") if option["special"] \
 				else TextFormat.line("Free")
 		_state.theme_type_variation = &"LinkLabel" if on \

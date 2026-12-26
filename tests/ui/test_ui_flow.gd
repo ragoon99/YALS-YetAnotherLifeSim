@@ -1652,6 +1652,42 @@ func test_the_farewell_picture_has_what_i_had() -> void:
 	assert_eq(obituary.get_node("%MilestoneRows").get_child_count(), 2)
 
 
+func test_what_i_earn_is_shown_once_and_stays_mine() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	var life := _screen(main) as LifeScreen
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.tally["cinema"] = 5
+	state.count("served")
+	GameManager.wear("cut", "bob")  # anything that saves
+	assert_eq(ProfileManager.profile.clothes, ["cinema", "stripes"] as Array[String])
+	main.call("_show_new_clothes")
+	assert_string_contains(_texts(_modal(life)), "3D glasses")
+	(_modal(life).find_child("PutOn", true, false) as Button).pressed.emit()
+	assert_eq(state.player.outfit["glasses"], "cinema")
+	assert_string_contains(_texts(_modal(life)), "A striped suit", "one after the other")
+	(_modal(life).find_child("Later", true, false) as Button).pressed.emit()
+	assert_false(life.is_modal_open())
+	assert_false(state.player.outfit.has("top"))
+	GameManager.new_life(5)
+	assert_eq(GameManager.session.state.earned_clothes, ["cinema", "stripes"] as Array[String])
+	state = GameManager.session.state
+	state.player.age = 30
+	state.tally["cinema"] = 7
+	GameManager.wear("cut", "bob")
+	assert_eq(GameManager.new_clothes, [] as Array[String], "once, ever")
+
+
+func test_an_older_life_gets_its_clothes_without_a_fuss() -> void:
+	GameManager.new_life(5)
+	GameManager.session.state.player.age = 85
+	assert_eq(SaveIO.save(GameManager.session.state, GameManager.save_path), OK)
+	assert_true(GameManager.continue_life())
+	assert_eq(GameManager.new_clothes, [] as Array[String])
+	assert_eq(ProfileManager.profile.clothes, ["nightcap"] as Array[String])
+
+
 func test_obituary_never_cuts_the_net_worth() -> void:
 	GameManager.new_life(13)
 	var summary := GameManager.summary()
