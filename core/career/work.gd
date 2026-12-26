@@ -211,9 +211,9 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 				var career: Dictionary = listing["career"]
 				if "job:" + String(career["id"]) in state.applications:
 					continue
-				var levels: Array = career.get("levels", [])
+				var title := careers.level_title(String(career["id"]), listing["level"])
 				var label := "%s · %s · %s" % [
-					TextFormat.line(String(levels[0]["title"])),
+					title,
 					TextFormat.money(listing["salary"]),
 					stars(listing["stars"]),
 				]
@@ -221,15 +221,22 @@ static func options(state: GameState, careers: Careers, action_id: String) -> Ar
 					"id": "job:" + String(career["id"]),
 					"label": label,
 					"career": String(career["id"]),
-					"title": TextFormat.line(String(levels[0]["title"])),
+					"title": title,
 					"pay": TextFormat.money(listing["salary"]),
 					"stars": int(listing["stars"]),
 					"part_time": bool(career.get("part_time", false)),
 				})
-			# Full time first; each kind keeps its order, best match first.
-			var part_time := out.filter(func(o: Dictionary) -> bool: return o["part_time"])
-			out = out.filter(func(o: Dictionary) -> bool: return not o["part_time"])
-			out.append_array(part_time)
+				var hobby := String(listing["hobby"])
+				if not hobby.is_empty():
+					out[-1]["skill"] = state.leisure.skill(hobby)
+					out[-1]["hobby_name"] = state.hobby_data.name_of(hobby).capitalize()
+			# What my hobbies open first, then full time; each kind keeps its order, best match first.
+			var kind := func(o: Dictionary) -> int:
+				return 0 if o.has("skill") else 2 if o["part_time"] else 1
+			var sorted: Array[Dictionary] = []
+			for i in 3:
+				sorted.append_array(out.filter(func(o: Dictionary) -> bool: return kind.call(o) == i))
+			out = sorted
 		"quit":
 			out.append({"id": "quit", "label": TextFormat.line("Hand in my notice")})
 		"retire":
@@ -487,11 +494,7 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 		push_error("Work: not eligible for career " + career_id)
 		return ""
 	state.applications.append("job:" + career_id)
-	var fit := Careers.player_fit(state, career)
-	var chance := Careers.hire_chance(fit) * Countries.jobs_factor(state) \
-			* Court.hire_factor(state) * state.dynasty.hire_factor() \
-			* Social.hire_factor(state, career_id) * World.hire_factor(state)
-	if not state.rng.chance(minf(chance, 1.0)):
+	if not state.rng.chance(Careers.apply_chance(state, career)):
 		return TextFormat.line("The %s job went to the manager's nephew.") \
 				% careers.career_name(career_id)
 	return start_job(state, careers, career_id)

@@ -2084,6 +2084,75 @@ func test_court_case_then_prison_actions() -> void:
 	assert_does_not_have(activities, "Meet new people")
 
 
+func test_a_result_leads_back_to_the_sheet_it_came_from() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.player.money = 100000
+	life.show_tab(4, false)
+	var tried := 0
+	for activity in GameManager.session.activities():
+		var id := String(activity["id"])
+		if FunDesk.handles(id) or id == "hobbies":
+			continue
+		state.legal.case = {}
+		var options := GameManager.session.activity_options(id)
+		if options.size() < 2 or Minigames.is_minigame(options[0]["id"]):
+			continue
+		life.show_tab(4, false)  # a court case moved me to its card
+		life.activity_selected.emit(id)
+		assert_true(_modal(life).visible, id)
+		_modal(life).choice_selected.emit(0)
+		assert_true(life.is_showing_result(), id)
+		var more := GameManager.session.activity_options(id).any(func(o: Dictionary) -> bool:
+			return not o.get("off", false) and not o.get("short", false))
+		var goes_on := not GameManager.session.in_court() and more \
+				and GameManager.session.activities().any(func(a: Dictionary) -> bool: return a["id"] == id)
+		life.result_closed.emit()
+		if GameManager.session.is_over():
+			break
+		assert_eq(life.is_modal_open(), goes_on, id)
+		assert_false(life.is_showing_result(), id)
+		if goes_on:
+			assert_eq(life.current_tab(), 4, id)
+			tried += 1
+			life.modal_outside_pressed.emit()
+		assert_false(life.is_modal_open(), id)
+		state.legal.case = {}
+		state.pending_events.clear()
+	assert_gt(tried, 1)
+
+
+func test_studying_and_a_new_job_do_not_open_a_sheet_again() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	main.set("_mode", main.get("PopupMode")["WORK"])
+	main.set("_source", WorkPage.STUDY)
+	assert_false((main.call("_sheet_again") as Callable).is_valid(), "opening it would study")
+	main.set("_source", WorkPage.FIND_JOB)
+	main.set("_place", main.call("_my_place"))
+	assert_true((main.call("_sheet_again") as Callable).is_valid(), "the next one, then")
+	state.job = Job.new()
+	assert_false((main.call("_sheet_again") as Callable).is_valid(), "I've got one")
+	state.job = null
+	assert_false(life.is_modal_open())
+
+
+func test_a_court_case_comes_before_the_sheet() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 30
+	life.activity_selected.emit("meet")
+	main.call("_present", "I met somebody.", "")
+	GameManager.session.state.legal.case = {"crime": "shoplift"}
+	life.result_closed.emit()
+	assert_false(life.is_modal_open())
+	assert_true(_card(life).needs_answer())
+
+
 func test_continue_as_heir_and_family_tree() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)

@@ -809,6 +809,177 @@
 					"salary": 400000
 				}
 			]
+		},
+		{
+			"id": "concert_pianist",
+			"name": "Concert Pianist",
+			"part_time": false,
+			"min_age": 18,
+			"hobby_only": true,
+			"weights": {
+				"creativity": 0.4,
+				"willpower": 0.3,
+				"logic": 0.2,
+				"looks": 0.1
+			},
+			"levels": [
+				{
+					"title": "Wedding Pianist",
+					"salary": 15000
+				},
+				{
+					"title": "Hotel Lobby Pianist",
+					"salary": 40000
+				},
+				{
+					"title": "Orchestra Pianist",
+					"salary": 95000
+				},
+				{
+					"title": "Recital Star",
+					"salary": 260000
+				},
+				{
+					"title": "Concert Soloist",
+					"salary": 650000
+				}
+			]
+		},
+		{
+			"id": "painter",
+			"name": "Painter",
+			"part_time": false,
+			"min_age": 18,
+			"hobby_only": true,
+			"weights": {
+				"creativity": 0.5,
+				"perception": 0.35,
+				"willpower": 0.15
+			},
+			"levels": [
+				{
+					"title": "Sidewalk Artist",
+					"salary": 12000
+				},
+				{
+					"title": "Café Wall Painter",
+					"salary": 32000
+				},
+				{
+					"title": "Gallery Artist",
+					"salary": 90000
+				},
+				{
+					"title": "Auction Favorite",
+					"salary": 300000
+				},
+				{
+					"title": "Museum Name",
+					"salary": 900000
+				}
+			]
+		},
+		{
+			"id": "novelist",
+			"name": "Novelist",
+			"part_time": false,
+			"min_age": 18,
+			"hobby_only": true,
+			"weights": {
+				"creativity": 0.45,
+				"logic": 0.3,
+				"willpower": 0.25
+			},
+			"levels": [
+				{
+					"title": "Unpublished Author",
+					"salary": 10000
+				},
+				{
+					"title": "Paperback Author",
+					"salary": 34000
+				},
+				{
+					"title": "Bookshop Regular",
+					"salary": 100000
+				},
+				{
+					"title": "Bestselling Author",
+					"salary": 450000
+				},
+				{
+					"title": "Household Name",
+					"salary": 2000000
+				}
+			]
+		},
+		{
+			"id": "chess_pro",
+			"name": "Chess Pro",
+			"part_time": false,
+			"min_age": 18,
+			"hobby_only": true,
+			"weights": {
+				"logic": 0.55,
+				"perception": 0.25,
+				"willpower": 0.2
+			},
+			"levels": [
+				{
+					"title": "Park Hustler",
+					"salary": 11000
+				},
+				{
+					"title": "Club Champion",
+					"salary": 32000
+				},
+				{
+					"title": "Tournament Player",
+					"salary": 85000
+				},
+				{
+					"title": "Grandmaster",
+					"salary": 240000
+				},
+				{
+					"title": "World Champion",
+					"salary": 700000
+				}
+			]
+		},
+		{
+			"id": "photographer",
+			"name": "Photographer",
+			"part_time": false,
+			"min_age": 18,
+			"hobby_only": true,
+			"weights": {
+				"perception": 0.45,
+				"creativity": 0.4,
+				"charisma": 0.15
+			},
+			"levels": [
+				{
+					"title": "Wedding Photographer",
+					"salary": 24000
+				},
+				{
+					"title": "Portrait Photographer",
+					"salary": 42000
+				},
+				{
+					"title": "News Photographer",
+					"salary": 70000
+				},
+				{
+					"title": "Fashion Photographer",
+					"salary": 125000
+				},
+				{
+					"title": "Magazine Legend",
+					"salary": 220000
+				}
+			]
 		}
 	]
 }

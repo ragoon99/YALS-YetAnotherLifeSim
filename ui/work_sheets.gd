@@ -128,8 +128,8 @@ static func find_job(caption: String, jobs: Array[Dictionary]) -> Dictionary:
 	var buttons: Array[Control] = []
 	var kind := ""
 	for job in jobs:
-		var name := TextFormat.line("Part time") if job["part_time"] \
-				else TextFormat.line("Full time")
+		var name := TextFormat.line("From my hobbies") if job.has("skill") \
+				else TextFormat.line("Part time") if job["part_time"] else TextFormat.line("Full time")
 		if name != kind:
 			buttons.append(_job_section(name, not kind.is_empty()))
 			kind = name
@@ -183,6 +183,15 @@ static func _job_row(job: Dictionary) -> Button:
 	button.accessibility_name = TextFormat.line("%s, %s a year, suits me %d of 5") \
 			% [job["title"], job["pay"], job["stars"]]
 	var content := button.get_node("Margin/Content") as HBoxContainer
+	if job.has("skill"):
+		var hobby := "%s %d" % [job["hobby_name"], job["skill"]]
+		button.accessibility_name += ", " + hobby
+		var stars := content.get_node("Words").get_child(1) as Label
+		stars.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var line := UiKit.hbox(8)
+		content.get_node("Words").add_child(line)
+		stars.reparent(line, false)
+		line.add_child(UiKit.label(hobby, &"Caption"))
 	var pay := UiKit.label(job["pay"], &"Strong")
 	pay.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	content.add_child(pay)

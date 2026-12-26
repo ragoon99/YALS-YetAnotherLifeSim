@@ -5,7 +5,7 @@
 		"hospital": ["nurse", "doctor"],
 		"classroom": ["teacher"],
 		"site": ["construction_worker", "electrician", "warehouse_worker"],
-		"stage": ["actor", "musician"]
+		"stage": ["actor", "musician", "concert_pianist"]
 	},
 	"companies": {
 		"office": ["Kvant Labs", "Brightwell & Sons", "Northline Partners", "Synergy Harbor", "Paperclip & Co."],
@@ -15,7 +15,7 @@
 		"site": ["Big Harbor Works", "Levelish Construction", "Hardhat Brothers"],
 		"other": ["Big Harbor Group", "Northline", "Megabox", "Speedy & Sons"]
 	},
-	"no_offers": ["politician", "police_officer", "pro_athlete", "actor", "musician"],
+	"no_offers": ["politician", "police_officer", "pro_athlete", "actor", "musician", "concert_pianist", "painter", "novelist", "chess_pro", "photographer"],
 	"values": [
 		{"id": "effort", "chip": "Values effort", "text": "{target} told me what they really want: people who go all in."},
 		{"id": "calm", "chip": "Values calm", "text": "{target} told me what they really want: steady people and no drama."},

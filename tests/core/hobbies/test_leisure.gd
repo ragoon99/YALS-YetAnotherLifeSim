@@ -223,6 +223,52 @@ func test_hobby_raises_related_career_fit() -> void:
 			Careers.fit(state.player, careers.get_career("lawyer")))
 
 
+func test_a_hobby_opens_its_career() -> void:
+	var careers := Careers.new()
+	careers.load_files("res://data/careers.json", "res://data/majors.json")
+	state.careers = careers
+	for def in hobbies.defs:
+		var career := careers.get_career(def["pro"])
+		assert_gt(careers.level_count(def["pro"]), 3, def["id"])
+		var formal := careers.is_eligible(state, career)
+		assert_false(formal and career.get("hobby_only", false), def["id"])
+		state.leisure.hobbies = {def["id"]: 69.0}
+		assert_eq(careers.is_eligible(state, career), formal, "%s: not good enough" % def["id"])
+		state.leisure.hobbies = {def["id"]: 70.0}
+		assert_true(careers.is_eligible(state, career), def["id"])
+		assert_gt(Careers.apply_chance(state, career), 0.0, def["id"])
+	for career: Dictionary in careers.careers.filter(
+			func(c: Dictionary) -> bool: return c.get("hobby_only", false)):
+		assert_false(career in careers.top_careers(state.player, 99), "nobody else gets it")
+
+
+func test_going_pro_uses_the_skill() -> void:
+	var careers := Careers.new()
+	careers.load_files("res://data/careers.json", "res://data/majors.json")
+	state.careers = careers
+	var coder := careers.get_career("software_engineer")
+	for attr: String in state.player.attributes:
+		state.player.set_attr(attr, 20)
+	state.leisure.hobbies["coding"] = 72.0
+	assert_almost_eq(Careers.apply_chance(state, coder), 0.46 * Countries.jobs_factor(state), 0.001)
+	assert_eq(Careers.player_fit(state, coder), 20 + Hobbies.FIT_BONUS)
+	assert_eq(careers.start_level(state, coder), 1)
+	var listing: Dictionary = Work.options(state, careers, "find_job")[0]
+	assert_eq(listing["id"], "job:software_engineer", "what my hobbies open comes first")
+	assert_eq(listing["stars"], 4)
+	assert_eq(listing["skill"], 72)
+	assert_eq(Work.options(state, careers, "find_job").filter(func(o: Dictionary) -> bool:
+		return o["id"] == "job:software_engineer").size(), 1)
+	state.leisure.hobbies["coding"] = 90.0
+	var job := careers.hire(state, coder)
+	assert_eq(job.level, 2)
+	assert_eq(job.salary, Careers.local_salary(state, coder, 2, Careers.player_fit(state, coder)))
+	state.job = job
+	state.player.age += 9
+	LeisureSystem.new(pets, hobbies).on_year(state)
+	assert_eq(state.leisure.hobbies["coding"], 90.0, "my job keeps me in practice")
+
+
 func test_effects_conditions_and_text() -> void:
 	assert_eq(Effects.validate({"pet_bond": 5}), "")
 	assert_ne(Effects.validate({"hobby_xp": "chess"}), "", "needs an amount")

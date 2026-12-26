@@ -6,7 +6,8 @@ extends RefCounted
 ##
 ## Hobby: {"id", "name" (lower case), "start" (label), "practice" (label), "attrs" (trained),
 ## "min_age", "from_year"? (first calendar year it can start), "cost" (equipment, default
-## economy; free for kids), "careers"? (career ids),
+## economy; free for kids), "careers"? (ids of careers it helps), "pro" (the career it can become,
+## see pro_skill), "go_pro" (label),
 ## "compete" (label), "win" (text, %s = prize), "lose" (text), "prize": [min, max],
 ## "practice_text"}.
 
@@ -25,6 +26,11 @@ const FIT_SKILL := 70
 const FIT_BONUS := 5
 const EXPERT_SKILL := 90
 const EXPERT_FIT_BONUS := 10
+## From this skill a hobby opens its career, and from the next one I start a step higher.
+const PRO_SKILL := 70
+const PRO_HEAD_START := 90
+const TO_GO: Array[String] = ["", "One to go", "Two to go", "Three to go", "Four to go",
+		"Five to go", "Six to go", "Seven to go", "Eight to go", "Nine to go", "Ten to go"]
 
 var defs: Array[Dictionary] = []
 
@@ -58,7 +64,7 @@ func fit_bonus(state: GameState, career_id: String) -> int:
 	var best := 0
 	for id: String in state.leisure.hobbies:
 		var careers: Array = get_def(id).get("careers", [])
-		if career_id not in careers:
+		if career_id not in careers and career_id != String(get_def(id).get("pro", "")):
 			continue
 		var skill := state.leisure.skill(id)
 		if skill >= EXPERT_SKILL:
@@ -66,6 +72,26 @@ func fit_bonus(state: GameState, career_id: String) -> int:
 		elif skill >= FIT_SKILL:
 			best = maxi(best, FIT_BONUS)
 	return best
+
+
+## My best hobby that can become this career, "" when none is good enough.
+func pro_hobby(state: GameState, career_id: String) -> String:
+	var best := ""
+	for id: String in state.leisure.hobbies:
+		if String(get_def(id).get("pro", "")) == career_id and state.leisure.skill(id) >= PRO_SKILL \
+				and (best.is_empty() or state.leisure.skill(id) > state.leisure.skill(best)):
+			best = id
+	return best
+
+
+## Its skill, 0 when none is good enough.
+func pro_skill(state: GameState, career_id: String) -> int:
+	return state.leisure.skill(pro_hobby(state, career_id))
+
+
+## The chance to be taken for what I can do: 44% at skill 70, 74% at 100.
+static func pro_chance(skill: int) -> float:
+	return (skill - 26) / 100.0
 
 
 func practices_left(state: GameState) -> int:
@@ -109,8 +135,9 @@ func options(state: GameState) -> Array[Dictionary]:
 
 ## What the hobbies sheet shows: {"left": practices left this year, "owned": [{"id", "name",
 ## "skill", "level" ("Beginner", "Skilled", "Expert"), "trains" (attributes), "idle" (years since
-## practice), "rusty", "practice": {"id", "name", "enabled", "done"}, "compete": {"id", "name",
-## "enabled", "done", "odds" (percent)}}], "new": [{"id", "name", "about" (trained attributes and
+## practice), "rusty", "practice": {"id", "name", "enabled", "done", "gain" (skill points)},
+## "compete": {"id", "name", "enabled", "done", "odds" (percent)}, "pro": see _pro_view}], best
+## first, "new": [{"id", "name", "about" (trained attributes and
 ## helped careers), "cost", "enabled"}]}. Ids are option ids.
 func sheet(state: GameState) -> Dictionary:
 	var leisure := state.leisure
@@ -143,11 +170,15 @@ func sheet(state: GameState) -> Dictionary:
 			"idle": idle,
 			"rusty": idle >= RUST_AFTER and not practiced,
 			"practice": {"id": "hobby:practice:" + id, "name": TextFormat.line(practice_name),
-				"enabled": not practiced and left > 0, "done": practiced},
+				"enabled": not practiced and left > 0, "done": practiced,
+				"gain": floori(float(leisure.hobbies[id]) + _gain(state, id)) - skill},
 			"compete": {"id": "hobby:compete:" + id, "name": TextFormat.line(String(def["compete"])),
 				"enabled": skill >= COMPETE_SKILL and not competed, "done": competed,
 				"odds": roundi(compete_chance(skill) * 100)},
+			"pro": _pro_view(state, def, skill),
 		})
+	owned.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["skill"]) > int(b["skill"]) if a["skill"] != b["skill"] else a["name"] < b["name"])
 	return {"left": left, "owned": owned, "new": fresh}
 
 
@@ -181,17 +212,9 @@ func do_option(state: GameState, option_id: String) -> String:
 
 ## Adds skill and attribute XP for a year of practice. Returns nothing; used by events too.
 func train(state: GameState, id: String, scale: float = 1.0) -> void:
-	var def := get_def(id)
 	var p := state.player
-	var attrs: Array = def.get("attrs", [])
-	var total := 0
-	for attr: String in attrs:
-		total += p.get_attr(attr)
-	var avg := total / maxi(attrs.size(), 1)
-	var skill := float(state.leisure.hobbies.get(id, 0.0))
-	# Fast at first, slow near the top: 50 takes ~15 years of practice, 90 a lifetime.
-	var gain := PRACTICE_GAIN * (0.6 + avg / 100.0) * (1.0 - skill / 100.0) * scale
-	state.leisure.add_skill(id, gain)
+	var attrs: Array = get_def(id).get("attrs", [])
+	state.leisure.add_skill(id, _gain(state, id) * scale)
 	state.leisure.last_practice[id] = p.age
 	var xp_mult := Bonuses.xp_multiplier(state.bonuses)
 	for attr: String in attrs:
@@ -210,7 +233,8 @@ static func validate(data: Dictionary, career_ids: Dictionary) -> Array[String]:
 		if id.is_empty() or ids.has(id):
 			problems.append("missing or duplicate hobby id '%s'" % id)
 		ids[id] = true
-		for key: String in ["name", "start", "practice", "practice_text", "compete", "win", "lose"]:
+		for key: String in ["name", "start", "practice", "practice_text", "compete", "win", "lose",
+				"go_pro"]:
 			if String(def.get(key, "")).is_empty():
 				problems.append("%s: missing %s" % [id, key])
 		if "%s" not in String(def.get("win", "")):
@@ -227,6 +251,8 @@ static func validate(data: Dictionary, career_ids: Dictionary) -> Array[String]:
 		for c: Variant in careers:
 			if not career_ids.is_empty() and not career_ids.has(String(c)):
 				problems.append("%s: unknown career '%s'" % [id, c])
+		if not career_ids.is_empty() and not career_ids.has(String(def.get("pro", ""))):
+			problems.append("%s: unknown pro career '%s'" % [id, def.get("pro", "")])
 		var prize: Variant = def.get("prize")
 		if typeof(prize) != TYPE_ARRAY or (prize as Array).size() != 2 \
 				or int(prize[0]) < 0 or int(prize[0]) > int(prize[1]):
@@ -234,6 +260,54 @@ static func validate(data: Dictionary, career_ids: Dictionary) -> Array[String]:
 		if int(def.get("cost", -1)) < 0:
 			problems.append("%s: cost must be >= 0" % id)
 	return problems
+
+
+# The job a hobby can become: {"career", "name", "label" (what I'd do), "closed" (why I can't try
+# now, "" when I can), "locked" (my skill is missing), "odds" (percent), "title" and "salary"
+# (where I'd start)}.
+func _pro_view(state: GameState, def: Dictionary, skill: int) -> Dictionary:
+	var id := String(def["pro"])
+	if state.careers == null or state.careers.get_career(id).is_empty():
+		return {}
+	var career := state.careers.get_career(id)
+	var closed := ""
+	if state.job != null and state.job.career_id == id:
+		closed = TextFormat.line("That's my job now")
+	elif skill < PRO_SKILL:
+		var missing := PRO_SKILL - skill
+		closed = "%s. %s" % [TextFormat.line("From skill %d") % PRO_SKILL,
+				TextFormat.line(TO_GO[missing]) if missing < TO_GO.size()
+				else TextFormat.line("%d to go") % missing]
+	elif state.player.age < int(career["min_age"]):
+		closed = TextFormat.line("From age %d") % int(career["min_age"])
+	elif state.education.in_school():
+		closed = TextFormat.line("After school")
+	elif state.retired:
+		closed = TextFormat.line("I'm retired")
+	elif "job:" + id in state.applications:
+		closed = TextFormat.line("I tried this year")
+	var level := state.careers.start_level(state, career)
+	return {
+		"career": id,
+		"name": state.careers.career_name(id),
+		"label": TextFormat.line(String(def["go_pro"])),
+		"closed": closed,
+		"locked": skill < PRO_SKILL,
+		"odds": roundi(Careers.apply_chance(state, career) * 100),
+		"title": state.careers.level_title(id, level),
+		"salary": Careers.local_salary(state, career, level, Careers.player_fit(state, career)),
+	}
+
+
+# Fast at first, slow near the top: 50 takes ~15 years of practice, 90 a lifetime.
+func _gain(state: GameState, id: String) -> float:
+	var attrs: Array = get_def(id).get("attrs", [])
+	var total := 0
+	for attr: String in attrs:
+		total += state.player.get_attr(attr)
+	var avg := total / maxi(attrs.size(), 1)
+	var skill := float(state.leisure.hobbies.get(id, 0.0))
+	return PRACTICE_GAIN * (0.6 + avg / 100.0) * (1.0 - skill / 100.0)
 
 
 # A key: the UI translates it and picks the badge colour from it.

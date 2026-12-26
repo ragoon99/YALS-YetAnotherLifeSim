@@ -74,6 +74,9 @@ var _last_action: Dictionary = {}
 var _repeating := false
 # Stats, money and closeness before the current choice, to list what changed on its result.
 var _before: Dictionary = {}
+# The page of the hobbies sheet (see _open_hobbies), and whether I'm asked if I want its job.
+var _hobby := ""
+var _going_pro := false
 # The answer just given, shown on the card until Next or the next year: {"event", "choice",
 # "bond_change", what EventCard.show_done needs and "result": arguments of
 # LifeScreen.show_result}; {} = none.
@@ -881,10 +884,7 @@ func _on_choice(index: int) -> void:
 			_refresh()
 			_present(text, "")
 		PopupMode.HOBBIES:
-			if index >= _options.size():  # "Not now" / "Done"
-				_life.hide_modal()
-				return
-			_on_hobby_option(_options[index]["id"])
+			_on_hobby_choice(index)
 		PopupMode.WORK:
 			if index >= _options.size():  # "Cancel" / "OK"
 				_leave_sheet()
@@ -1311,7 +1311,7 @@ func _open_activity(activity_id: String) -> void:
 	if _court_first():
 		return
 	if activity_id == "hobbies":
-		_open_hobbies("")
+		_open_hobbies()
 		return
 	if FunDesk.handles(activity_id):
 		_open_desk(activity_id)
@@ -2151,25 +2151,71 @@ func _refresh() -> void:
 			else TextFormat.line("Repeat: %s") % _repeat_label(option))
 
 
-# banner: the outcome of the action just taken, shown at the top of the sheet.
-func _open_hobbies(banner: String) -> void:
+# page: "" for my hobbies, HobbySheet.NEW, or the id of one. banner: see HobbySheet.one.
+func _open_hobbies(page := "", banner := {}) -> void:
 	var state: GameState = GameManager.session.state
 	_mode = PopupMode.HOBBIES
 	_source = "hobbies"
+	_hobby = page
+	_going_pro = false
 	var hobbies := state.hobby_data.sheet(state)
-	_options = HobbySheet.options(hobbies)
-	var sheet := HobbySheet.build(state, hobbies, banner, LifeLook.room(state))
-	FunSheets.add_favorite(sheet, "hobbies", _refresh)
-	_life.show_sheet(sheet)
+	if page.is_empty():
+		_options = HobbySheet.list_options(hobbies)
+		var sheet := HobbySheet.list(state, hobbies, banner, LifeLook.room(state))
+		FunSheets.add_favorite(sheet, "hobbies", _refresh)
+		_life.show_sheet(sheet)
+	elif page == HobbySheet.NEW:
+		_options = HobbySheet.new_options(hobbies)
+		_life.show_sheet(HobbySheet.fresh(state, hobbies, banner, _open_hobbies))
+	else:
+		var hobby := _hobby_view(page)
+		_options = HobbySheet.one_options(hobby)
+		_life.show_sheet(HobbySheet.one(state, hobbies, hobby, banner, _open_hobbies))
+
+
+func _hobby_view(id: String) -> Dictionary:
+	var state: GameState = GameManager.session.state
+	for hobby: Dictionary in state.hobby_data.sheet(state)["owned"]:
+		if hobby["id"] == id:
+			return hobby
+	return {}
+
+
+func _on_hobby_choice(index: int) -> void:
+	if _going_pro:
+		if index == 0:
+			_open_hobbies(_hobby)
+			return
+		# Not remembered: Repeat would give up my job without asking.
+		var text := GameManager.do_work_option("job:" + String(_hobby_view(_hobby)["pro"]["career"]))
+		_refresh()
+		_present(text, "")
+	elif index >= _options.size():  # "Not now" / "Close"
+		_leave_sheet()
+	elif _options[index].get("open", "") == HobbySheet.PRO:
+		_going_pro = true
+		_life.show_sheet(HobbySheet.go_pro(GameManager.session.state, _hobby_view(_hobby),
+				_open_hobbies.bind(_hobby)))
+	elif _options[index].has("open"):
+		_open_hobbies(_options[index]["open"])
+	else:
+		_on_hobby_option(_options[index]["id"])
 
 
 func _on_hobby_option(option_id: String) -> void:
+	var leisure: Leisure = GameManager.session.state.leisure
+	var id := option_id.get_slice(":", 2)
+	var skill := leisure.skill(id)
 	_mode = PopupMode.ACTIVITY  # so Repeat replays it like any other activity
 	_source = "hobbies"
 	_remember(option_id)
-	var text := GameManager.do_activity(option_id)
+	var banner := {"text": GameManager.do_activity(option_id), "icon": Icons.HOBBIES.get(id, ""),
+			"chip": ""}
+	if leisure.skill(id) > skill:
+		banner["chip"] = "%s +%d" % [GameManager.session.state.hobby_data.name_of(id).capitalize(),
+				leisure.skill(id) - skill]
 	_refresh()
-	_open_hobbies(text)
+	_open_hobbies(id if leisure.hobbies.has(id) else _hobby, banner)
 
 
 func _remember(option_id: String) -> void:

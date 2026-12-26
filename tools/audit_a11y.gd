@@ -238,6 +238,17 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	life.activity_selected.emit("hobbies")
 	_main.call("_on_hobby_option", "hobby:practice:cooking")
 	await _check(size_name, "Hobbies after practicing at %d" % _age())
+	for id: String in state.hobby_data.defs.map(func(def: Dictionary) -> String: return def["id"]):
+		state.leisure.hobbies[id] = 71.0
+		state.leisure.last_practice[id] = state.player.age
+	for page: String in ["", "photography", "painting"]:
+		_main.call("_open_hobbies", page)
+		await _check(size_name, "Hobbies, all of them " + page)
+	(_modal().find_child("GoPro", true, false) as Button).pressed.emit()
+	await _check(size_name, "Hobbies, going pro")
+	state.leisure.hobbies = {"cooking": 34.0}
+	_main.call("_open_hobbies", HobbySheet.NEW)
+	await _check(size_name, "Hobbies, a new one")
 	life.hide_modal()
 	state.job = GameManager.session.careers.hire(state,
 			GameManager.session.careers.get_career("accountant"))
