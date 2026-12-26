@@ -125,10 +125,12 @@ static func care_options(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id: String in CARE:
 		var def: Dictionary = CARE[id]
-		var label := TextFormat.line(String(def["label"]))
+		var name := TextFormat.line(String(def["label"]))
+		var option := {"id": "care:" + id, "label": name, "name": name}
 		if id == "eat" and not _eats_free(state):
-			label = TextFormat.line("%s (%s)") % [label, TextFormat.money(meal_cost(state))]
-		out.append({"id": "care:" + id, "label": label})
+			option["label"] = TextFormat.line("%s (%s)") % [name, TextFormat.money(meal_cost(state))]
+			option["cost"] = meal_cost(state)
+		out.append(option)
 	return out
 
 

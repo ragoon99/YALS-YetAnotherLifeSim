@@ -14,6 +14,13 @@ const SURGERY := {
 	"makeover": {"cost": 20000, "looks": [10, 18], "botch": 0.12, "botch_looks": -12,
 			"death": 0.004},
 }
+## What a year of each does to my stats.
+const FITNESS := {
+	"gym": {"health": 2, "looks": 1},
+	"run": {"health": 1, "happiness": 1},
+	"diet": {"health": 2, "looks": 1, "happiness": -2},
+}
+const STAT_NAMES := {"health": "Health", "looks": "Looks", "happiness": "Happiness"}
 const SURGERY_MIN_AGE := 18
 const FITNESS_MIN_AGE := 12
 
@@ -49,23 +56,31 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 		"doctor":
 			if "checkup" not in health.used_this_year:
 				out.append({"id": "health:checkup", "label": "%s (%s)" % [
-					TextFormat.line("Get a checkup"), _cost_text(state, CHECKUP_COST)]})
+					TextFormat.line("Get a checkup"), _cost_text(state, CHECKUP_COST)],
+					"name": TextFormat.line("Get a checkup"), "fact": _checkup_fact(state),
+					"cost": Ailments.price(state, CHECKUP_COST)})
 			out.append_array(_treatment_options(state))
 		"fitness":
 			if "gym" not in health.used_this_year:
 				var gym_cost := GYM_COST if state.player.age >= 18 else 0
 				out.append({"id": "health:gym", "label": "%s (%s)" % [
-					TextFormat.line("Work out at the gym"), _cost_text(state, gym_cost, false)]})
+					TextFormat.line("Work out at the gym"), _cost_text(state, gym_cost, false)],
+					"name": TextFormat.line("Work out at the gym"), "fact": _fitness_fact("gym"),
+					"cost": Countries.scale_money(state, gym_cost)})
 			if "run" not in health.used_this_year:
-				out.append({"id": "health:run", "label": TextFormat.line("Go running")})
+				out.append({"id": "health:run", "label": TextFormat.line("Go running"),
+					"fact": _fitness_fact("run"), "cost": 0})
 			if "diet" not in health.used_this_year:
 				out.append({"id": "health:diet",
-						"label": TextFormat.line("Eat healthy for a year")})
+						"label": TextFormat.line("Eat healthy for a year"),
+						"fact": _fitness_fact("diet"), "cost": 0})
 		"surgery":
 			if "surgery" not in health.used_this_year:
 				for kind: String in SURGERY:
 					out.append({"id": "health:surgery:" + kind, "label": "%s (%s)" % [
-						_surgery_name(kind), _cost_text(state, int(SURGERY[kind]["cost"]), false)]})
+						_surgery_name(kind), _cost_text(state, int(SURGERY[kind]["cost"]), false)],
+						"name": _surgery_name(kind), "fact": _surgery_fact(kind),
+						"cost": Countries.scale_money(state, int(SURGERY[kind]["cost"]))})
 	return out
 
 
@@ -121,8 +136,33 @@ static func _treatment_options(state: GameState) -> Array[Dictionary]:
 				"id": "health:treat:%s:%s" % [id, t["id"]],
 				"label": "%s: %s (%s, %d%%)" % [TextFormat.upper_first(state.ailments.name_of(id)),
 					TextFormat.line(String(t["name"])), _cost_text(state, int(t["cost"])), odds],
+				"name": TextFormat.line(String(t["name"])),
+				"group": TextFormat.upper_first(state.ailments.name_of(id)),
+				"cost": Ailments.price(state, int(t["cost"])),
+				"odds": odds,
 			})
 	return out
+
+
+static func _checkup_fact(state: GameState) -> String:
+	return TextFormat.line("Finds what I don't know about") if state.health.known().is_empty() \
+			else TextFormat.line("Finds anything else that is wrong")
+
+
+# "Health +2, Looks +1"
+static func _fitness_fact(action: String) -> String:
+	var parts := PackedStringArray()
+	var changes: Dictionary = FITNESS[action]
+	for stat: String in changes:
+		parts.append(("%s %+d" % [TextFormat.line(String(STAT_NAMES[stat])), changes[stat]])
+				.replace("-", "−"))
+	return ", ".join(parts)
+
+
+static func _surgery_fact(kind: String) -> String:
+	var def: Dictionary = SURGERY[kind]
+	return TextFormat.line("Looks +%d to +%d · %d%% go wrong") % [
+			def["looks"][0], def["looks"][1], roundi(float(def["botch"]) * 100)]
 
 
 static func _cost_text(state: GameState, base: int, medical: bool = true) -> String:
@@ -203,23 +243,25 @@ static func _fitness(state: GameState, action: String) -> String:
 		"gym":
 			Attributes.add_xp(p, "strength", WORKOUT_XP * xp_mult)
 			Attributes.add_xp(p, "endurance", WORKOUT_XP * xp_mult)
-			p.add_stat("health", 2)
-			p.add_stat("looks", 1)
+			_add_fitness(p, action)
 			_worked_out(health, p.age)
 			return TextFormat.line("I lifted heavy things and put them back down, all year long.")
 		"run":
 			Attributes.add_xp(p, "endurance", RUN_XP * xp_mult)
 			Attributes.add_xp(p, "agility", RUN_XP * xp_mult)
-			p.add_stat("health", 1)
-			p.add_stat("happiness", 1)
+			_add_fitness(p, action)
 			_worked_out(health, p.age)
 			return TextFormat.line("I ran most mornings. My knees have filed a complaint.")
 	health.last_diet = p.age
-	p.add_stat("health", 2)
-	p.add_stat("looks", 1)
-	p.add_stat("happiness", -2)
+	_add_fitness(p, action)
 	return TextFormat.line(
 			"A year of vegetables. I've forgotten what joy tastes like, but I look great.")
+
+
+static func _add_fitness(p: LifeCharacter, action: String) -> void:
+	var changes: Dictionary = FITNESS[action]
+	for stat: String in changes:
+		p.add_stat(stat, int(changes[stat]))
 
 
 static func _worked_out(health: Health, age: int) -> void:

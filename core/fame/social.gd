@@ -104,18 +104,25 @@ func options(state: GameState) -> Array[Dictionary]:
 				"label": "%s: %s (%d%%)" % [TextFormat.line(String(platform["name"])),
 					TextFormat.line(String(style["label"])),
 					roundi(post_chance(state, style) * 100)],
+				"name": TextFormat.line(String(style["label"])),
+				"odds": roundi(post_chance(state, style) * 100),
+				"group": TextFormat.line(String(platform["name"])),
 			})
 	for platform in platforms:
 		var id := String(platform["id"])
 		if id not in fame.platforms and state.launched(platform) \
 				and state.player.age >= int(platform.get("min_age", MIN_AGE)):
 			out.append({"id": "social:join:" + id,
-				"label": TextFormat.line("Join %s") % TextFormat.line(String(platform["name"]))})
+				"label": TextFormat.line("Join %s") % TextFormat.line(String(platform["name"])),
+				"name": TextFormat.line(String(platform["name"])),
+				"group": TextFormat.line("Join")})
 	if fame.followers >= SPONSOR_MIN:
 		out.append({"id": "social:sponsors", "label": TextFormat.line(
-				"Stop taking brand deals" if fame.sponsored else "Take brand deals")})
+				"Stop taking brand deals" if fame.sponsored else "Take brand deals"),
+				"group": TextFormat.line("My accounts")})
 	if not fame.platforms.is_empty():
-		out.append({"id": "social:delete", "label": TextFormat.line("Delete all my accounts")})
+		out.append({"id": "social:delete", "label": TextFormat.line("Delete all my accounts"),
+				"group": TextFormat.line("My accounts")})
 	return out
 
 

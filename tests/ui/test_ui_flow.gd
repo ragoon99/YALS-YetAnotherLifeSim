@@ -230,10 +230,11 @@ func test_dragging_a_sheet_down_closes_it() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	var modal := _modal(life)
-	var handle := modal.get_node("%Handle") as Control
 	life.activity_selected.emit("meet")
 	await wait_process_frames(2)
-	assert_true(handle.visible, "a closable sheet shows the notch")
+	assert_true((modal.find_child("OptionScene", true, false) as Control).visible,
+			"the notch is drawn on the scene")
+	assert_false((modal.get_node("%Handle") as Control).visible)
 	_drag_sheet(life, 60.0)
 	await wait_seconds(0.4)
 	assert_true(modal.visible, "a short drag springs back")
@@ -1093,7 +1094,7 @@ func test_activity_meet_people() -> void:
 	var log_size := GameManager.session.state.life_log.size()
 	life.activity_selected.emit("meet")
 	var buttons := _modal_buttons(life)
-	assert_eq(_label_of(buttons[-1]), "Cancel")
+	assert_eq(_label_of(buttons[-1]), "Strike up a conversation")
 	(buttons[0] as Button).pressed.emit()
 	assert_eq(GameManager.session.state.life_log.size(), log_size + 1, "result logged")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
@@ -1241,7 +1242,7 @@ func test_studying_takes_one_tap_and_stamps_the_row() -> void:
 	assert_eq((page.get_node("%Meter").find_child("Gain", true, false) as Label).text,
 			"+%d" % state.education.study_gain)
 	life.work_action_selected.emit("study")
-	assert_string_contains((_modal(life).get_node("%Text") as Label).text, "already studied")
+	assert_string_contains(_prompt(life), "already studied")
 	assert_eq(state.life_log.size(), log_size + 1)
 
 
@@ -1448,7 +1449,7 @@ func test_heist_planner_picks_then_rolls() -> void:
 	state.player.money = 100000
 	life.activity_selected.emit("crime")
 	var buttons := _modal_buttons(life)
-	var plan_button := buttons[buttons.size() - 2] as Button  # last option before Cancel
+	var plan_button := buttons[-1] as Button
 	assert_string_contains(_label_of(plan_button), "step by step (play)")
 	plan_button.pressed.emit()
 	var screen := main.get_child(main.get_child_count() - 1) as HeistScreen
@@ -1481,7 +1482,7 @@ func test_work_action_without_options_shows_prompt() -> void:
 	var buttons := _modal_buttons(life)
 	assert_eq(buttons.size(), 1)
 	assert_eq(_label_of(buttons[0]), "OK")
-	assert_string_contains((_modal(life).get_node("%Text") as Label).text, "already applied")
+	assert_string_contains(_prompt(life), "already applied")
 	(buttons[0] as Button).pressed.emit()
 	assert_false(_modal(life).visible)
 
@@ -2165,3 +2166,8 @@ func _money_button_labels(life: LifeScreen) -> Array[String]:
 	for child in life.get_node("%MoneyPage").get_node("%List").get_children():
 		labels.append(String((child as Button).accessibility_name))
 	return labels
+
+
+# What an option sheet says under its title.
+func _prompt(life: LifeScreen) -> String:
+	return (_modal(life).find_child("SheetPrompt", true, false) as Label).text

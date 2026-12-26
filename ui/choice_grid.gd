@@ -3,11 +3,15 @@ extends Container
 ## A sheet's buttons, in one column or (paired) two to a row. In pairs every button is as tall
 ## as the tallest, and one takes a whole row when its words don't fit in half of one, or when it
 ## would sit alone. The buttons keep their order as children; only their places change.
+## In order, the places keep it too: headings may stand between the buttons, and every row is only
+## as tall as it needs.
 
 ## Without a hint a label may wrap once: this much of two full lines, as words don't break evenly.
 const TWO_LINES := 1.7
 ## Meta on a button: other hints it can have, which must fit in half a row as well.
 const ROOM_FOR := &"room_for"
+## Meta on a button, in order: it always takes a whole row.
+const WHOLE_ROW := &"whole_row"
 
 var paired := false:
 	set(value):
@@ -17,6 +21,11 @@ var paired := false:
 var split := -1:
 	set(value):
 		split = value
+		_refresh()
+## Paired: see above.
+var in_order := false:
+	set(value):
+		in_order = value
 		_refresh()
 
 
@@ -36,8 +45,10 @@ func _get_minimum_size() -> Vector2:
 	if buttons.is_empty():
 		return least
 	if paired:
-		var rows := _rows(buttons).size()
-		least.y = _tallest(buttons) * rows + _gap("v_separation") * (rows - 1)
+		var rows := _rows(buttons)
+		for row: Array[Control] in rows:
+			least.y += _tallest(row if in_order else buttons)
+		least.y += _gap("v_separation") * (rows.size() - 1)
 		return least
 	for button in buttons:
 		least.y += button.get_combined_minimum_size().y
@@ -54,20 +65,22 @@ func _sort() -> void:
 			fit_child_in_rect(button, Rect2(0, y, size.x, height))
 			y += height + _gap("v_separation")
 		return
-	var height := _tallest(buttons)
 	var half := _half()
-	for row: Array in _rows(buttons):
+	for row: Array[Control] in _rows(buttons):
+		var height := _tallest(row if in_order else buttons)
 		for i in row.size():
 			var width := half if row.size() == 2 else size.x
 			var x := size.x - half if i == 1 else 0.0
 			if is_layout_rtl():
 				x = size.x - width - x
-			fit_child_in_rect(row[i] as Control, Rect2(x, y, width, height))
+			fit_child_in_rect(row[i], Rect2(x, y, width, height))
 		y += height + _gap("v_separation")
 
 
 # Rows of one or two buttons: in each group the pairs come first, then the wide ones.
 func _rows(buttons: Array[Control]) -> Array[Array]:
+	if in_order:
+		return _rows_in_order(buttons)
 	var rows: Array[Array] = []
 	var cut := split if split >= 0 else buttons.size()
 	for group: Array[Control] in [buttons.slice(0, cut), buttons.slice(cut)]:
@@ -81,7 +94,22 @@ func _rows(buttons: Array[Control]) -> Array[Array]:
 		for i in range(0, halves.size(), 2):
 			rows.append(halves.slice(i, i + 2))
 		for button in wide:
-			rows.append([button])
+			rows.append([button] as Array[Control])
+	return rows
+
+
+func _rows_in_order(buttons: Array[Control]) -> Array[Array]:
+	var rows: Array[Array] = []
+	var waiting := false  # the last row has room for another button
+	for button in buttons:
+		var half: bool = button is Button and not button.get_meta(WHOLE_ROW, false) \
+				and _fits_half(button)
+		if waiting and half:
+			rows[-1].append(button)
+			waiting = false
+		else:
+			rows.append([button] as Array[Control])
+			waiting = half
 	return rows
 
 
@@ -97,11 +125,14 @@ func _fits_half(button: Control) -> bool:
 	for child: Control in content.get_children():
 		if child != words and child.visible:
 			room -= child.get_combined_minimum_size().x + content.get_theme_constant("separation")
+	var title_room := room * TWO_LINES if in_order or words.get_child_count() == 1 else room
+	if _line_width(words.get_child(0) as Label) > title_room:
+		return false
 	if words.get_child_count() == 1:
-		return _line_width(words.get_child(0) as Label) <= room * TWO_LINES
+		return true
 	var others: Array = button.get_meta(ROOM_FOR, [])
 	var hint := words.get_child(-1) as Label
-	return words.get_children().all(func(line: Label) -> bool: return _line_width(line) <= room) \
+	return _line_width(hint) <= room \
 			and others.all(func(text: String) -> bool: return _text_width(hint, text) <= room)
 
 

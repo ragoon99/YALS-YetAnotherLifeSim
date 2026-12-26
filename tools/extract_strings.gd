@@ -11,7 +11,7 @@ const CSV_PATH := "res://localization/strings.csv"
 const CODE_DIRS: Array[String] = ["res://core", "res://ui", "res://autoload"]
 const DATA_DIR := "res://data"
 ## Player names are proper nouns, not translated.
-const SKIP_DATA_FILES: Array[String] = ["names.json"]
+const SKIP_DATA_FILES: Array[String] = ["names.json", "option_scenes.json"]
 ## JSON keys whose values are code (conditions) or symbols, never shown as text.
 const SKIP_DATA_KEYS: Array[String] = ["id", "when", "requires", "symbol", "flag", "unflag",
 	"art", "maker", "jobs", "file", "icon", "contact"]

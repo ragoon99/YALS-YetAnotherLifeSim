@@ -3,6 +3,19 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.8.0",
+			"date": "December 2026",
+			"title": "Pick a card",
+			"changes": [
+				{"icon": "masks", "title": "Choices with pictures", "text": "Crime, pets, the doctor and the rest now open with a little scene and a picture for every option. Prices, odds and effects are on the cards."},
+				{"icon": "people", "title": "New app icon", "text": "One person at four ages. It happens to all of us."},
+				{"icon": "clock", "title": "A proper loading screen", "text": "The game's name in stickers, so the wait has something to look at."}
+			],
+			"fixed": [
+				"The Pay cash and Car loan buttons are easier to hit."
+			]
+		},
+		{
 			"id": "0.7.0",
 			"date": "December 2026",
 			"title": "Faces on the page",

@@ -143,7 +143,8 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 					assets.name_of("homes", def["id"]),
 					TextFormat.money(rent),
 				]
-				out.append(_option("rent:" + String(def["id"]), label))
+				out.append(_card("rent:" + String(def["id"]), label, assets.name_of("homes", def["id"]),
+						{"hint": TextFormat.line("%s a year") % TextFormat.money(rent)}))
 		"buy_home":
 			# Where first; each neighbourhood then lists its homes (buy_home@<hood>).
 			for def in assets.hoods:
@@ -213,12 +214,15 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 					for amount in AMOUNTS:
 						if amount <= money:
 							var label := "%s · %s" % [name, TextFormat.money(amount)]
-							out.append(_option("invest:%s:%d" % [def["id"], amount], label))
+							out.append(_card("invest:%s:%d" % [def["id"], amount], label,
+									TextFormat.money(amount), {"group": name}))
 					var all_label := TextFormat.line("%s · all my cash (%s)") % [
 						name,
 						TextFormat.money(money),
 					]
-					out.append(_option("invest:%s:all" % def["id"], all_label))
+					out.append(_card("invest:%s:all" % def["id"], all_label,
+							TextFormat.line("All my cash"),
+							{"group": name, "hint": TextFormat.money(money)}))
 		"withdraw":
 			for id in f.investment_ids():
 				var held := int(f.investments[id])
@@ -226,12 +230,14 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 				for amount in AMOUNTS:
 					if amount < held:
 						var label := "%s · %s" % [name, TextFormat.money(amount)]
-						out.append(_option("withdraw:%s:%d" % [id, amount], label))
+						out.append(_card("withdraw:%s:%d" % [id, amount], label,
+								TextFormat.money(amount), {"group": name}))
 				var all_label := TextFormat.line("%s · everything (%s)") % [
 					name,
 					TextFormat.money(held),
 				]
-				out.append(_option("withdraw:%s:all" % id, all_label))
+				out.append(_card("withdraw:%s:all" % id, all_label, TextFormat.line("Everything"),
+						{"group": name, "hint": TextFormat.money(held)}))
 		"buy_item":
 			for def in assets.items:
 				var price := int(def.get("price", 0))
@@ -259,20 +265,24 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 						assets.name_of("vacations", def["id"]),
 						TextFormat.money(price),
 					]
-					out.append(_option("vac:" + String(def["id"]), label))
+					out.append(_card("vac:" + String(def["id"]), label,
+							assets.name_of("vacations", def["id"]), {"cost": price}))
 		"pay_debt":
 			for debt in _debts(state, assets):
 				var balance: int = debt["balance"]
 				for amount in AMOUNTS:
 					if amount < balance and amount <= money:
 						var label := "%s · %s" % [debt["name"], TextFormat.money(amount)]
-						out.append(_option("paydebt:%s:%d" % [debt["kind"], amount], label))
+						out.append(_card("paydebt:%s:%d" % [debt["kind"], amount], label,
+								TextFormat.money(amount), {"group": debt["name"]}))
 				if money >= balance:
 					var all_label := TextFormat.line("%s · pay it all off (%s)") % [
 						debt["name"],
 						TextFormat.money(balance),
 					]
-					out.append(_option("paydebt:%s:all" % debt["kind"], all_label))
+					out.append(_card("paydebt:%s:all" % debt["kind"], all_label,
+							TextFormat.line("Pay it all off"),
+							{"group": debt["name"], "hint": TextFormat.money(balance)}))
 	return out
 
 
@@ -653,6 +663,14 @@ static func _home_lines(state: GameState, assets: Assets) -> Array[String]:
 
 static func _option(id: String, label: String) -> Dictionary:
 	return {"id": id, "label": label}
+
+
+# more: what else its picture card shows (see Activities).
+static func _card(id: String, label: String, name: String, more: Dictionary) -> Dictionary:
+	var option := _option(id, label)
+	option["name"] = name
+	option.merge(more)
+	return option
 
 
 static func _debt(kind: String, name: String, balance: int) -> Dictionary:

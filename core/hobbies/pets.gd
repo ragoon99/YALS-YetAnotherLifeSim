@@ -78,22 +78,42 @@ func options(state: GameState) -> Array[Dictionary]:
 	for pet in leisure.pets:
 		var id := int(pet["id"])
 		var pet_name := String(pet["name"])
+		var group := {
+			"group": TextFormat.line("%s the %s") % [pet_name, kind_name(pet["kind"])],
+			"group_note": TextFormat.line("Age %d · bond %d") % [pet["age"], pet["bond"]],
+		}
+		var first := out.size()
 		if "play:%d" % id not in leisure.used_this_year:
 			out.append({"id": "pets:play:%d" % id,
-				"label": TextFormat.line("Play with %s") % pet_name})
+				"label": TextFormat.line("Play with %s") % pet_name,
+				"name": TextFormat.line("Play"), "cost": 0})
 		if int(pet["health"]) < 100 and "vet:%d" % id not in leisure.used_this_year:
 			out.append({"id": "pets:vet:%d" % id, "label": "%s (%s)" % [
-				TextFormat.line("Take %s to the vet") % pet_name, _price_text(state, VET_COST)]})
+				TextFormat.line("Take %s to the vet") % pet_name, _price_text(state, VET_COST)],
+				"name": TextFormat.line("See the vet"),
+				"cost": Countries.scale_money(state, VET_COST)})
 		out.append({"id": "pets:rehome:%d" % id,
-			"label": TextFormat.line("Find %s a new home") % pet_name})
+			"label": TextFormat.line("Find %s a new home") % pet_name,
+			"name": TextFormat.line("Find a new home")})
+		for option: Dictionary in out.slice(first):
+			option.merge(group)
+	var more := {} if leisure.pets.is_empty() else {"group": TextFormat.line("Get another pet")}
+	var first_new := out.size()
 	if can_get_pet(state):
 		if not shelter_kinds().is_empty():
 			out.append({"id": "pets:adopt", "label": "%s (%s)" % [
-				TextFormat.line("Adopt from the shelter"), _price_text(state, _shelter_fee())]})
+				TextFormat.line("Adopt from the shelter"), _price_text(state, _shelter_fee())],
+				"name": TextFormat.line("Adopt from the shelter"),
+				"fact": TextFormat.line("Whoever is waiting there"),
+				"cost": Countries.scale_money(state, _shelter_fee())})
 		for def in kinds:
 			out.append({"id": "pets:buy:" + String(def["id"]), "label": "%s (%s)" % [
 				TextFormat.line("Buy a %s") % kind_name(def["id"]),
-				_price_text(state, int(def.get("buy", 0)))]})
+				_price_text(state, int(def.get("buy", 0)))],
+				"name": TextFormat.upper_first(kind_name(def["id"])),
+				"cost": Countries.scale_money(state, int(def.get("buy", 0)))})
+	for option: Dictionary in out.slice(first_new):
+		option.merge(more)
 	return out
 
 
@@ -103,10 +123,7 @@ func prompt(state: GameState) -> String:
 		if state.player.age < MIN_AGE:
 			return TextFormat.line("My parents say a pet is a big responsibility. So is begging.")
 		return TextFormat.line("No pets. The house is clean and very quiet.")
-	var parts := pets.map(func(p: Dictionary) -> String:
-		return TextFormat.line("%s the %s (%d, bond %d)") % [
-			p["name"], kind_name(p["kind"]), p["age"], p["bond"]])
-	return ", ".join(parts)
+	return TextFormat.line("%s is looking at me like it's dinner time.") % pets[0]["name"]
 
 
 func do_option(state: GameState, option_id: String) -> String:
