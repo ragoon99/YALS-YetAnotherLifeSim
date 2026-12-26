@@ -10,10 +10,10 @@ const ROW := 84
 
 ## view: Things.section_view(), section and shelves: from Collecting, stuff: Things.stuff(),
 ## cover: see CollectionSheets.shelves(). mirror: a MirrorPage, null when I can't change. open: the
-## tab to start on, "wear", "shelves" or "stuff".
+## tab to start on, "wear", "shelves" or "stuff". on_tab: called with the tab I switch to.
 static func mine(view: Dictionary, section: Dictionary, shelves: Array[Dictionary],
 		stuff: Array[Dictionary], cover: Dictionary, mirror: MirrorPage, open: String,
-		on_pick: Callable) -> Dictionary:
+		on_pick: Callable, on_tab := Callable()) -> Dictionary:
 	var body := CollectionSheets.sheet_body()
 	var top := UiKit.hbox(10)
 	var title := CollectionSheets.sheet_title(TextFormat.line("My things"), view["own"])
@@ -45,7 +45,7 @@ static func mine(view: Dictionary, section: Dictionary, shelves: Array[Dictionar
 		if page == "wear":
 			place.custom_minimum_size.y = 0.0  # as low as when it's opened first
 			mirror.fit_in.call_deferred(body, place, TALL)
-	body.add_child(_tabs(pages, open, place, show_page))
+	body.add_child(_tabs(pages, open, place, show_page, on_tab))
 	for page: Control in pages.values():
 		place.add_child(page)
 	show_page.call(open)
@@ -98,7 +98,7 @@ static func _shop(shop: Dictionary, on_pick: Callable) -> Button:
 
 # Switching keeps the taller page's height, so nothing under it moves.
 static func _tabs(pages: Dictionary, open: String, place: Control,
-		show_page: Callable) -> PanelContainer:
+		show_page: Callable, on_tab: Callable) -> PanelContainer:
 	var track := PanelContainer.new()
 	track.name = "Tabs"
 	track.theme_type_variation = &"SegmentBar"
@@ -120,7 +120,9 @@ static func _tabs(pages: Dictionary, open: String, place: Control,
 		segment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		segment.pressed.connect(func() -> void:
 			place.custom_minimum_size.y = maxf(place.custom_minimum_size.y, place.size.y)
-			show_page.call(id))
+			show_page.call(id)
+			if on_tab.is_valid():
+				on_tab.call(id))
 		row.add_child(segment)
 	return track
 

@@ -1478,7 +1478,8 @@ func _on_market_pick(pick: String) -> bool:
 	return true
 
 
-## A sheet about my things: "mine" (the mirror first; "shelves" and "stuff" are its other tabs),
+## A sheet about my things: "mine" (its last open tab, at first the mirror), "shelves" and "stuff"
+## (that tab of it),
 ## "shops", "flea", "home" (from the flea market, with nothing), "copy" (done: who says it is one), or
 ## the collection's "offer" and "consign" (what to sell the dealer and at the auction), "dealer", "auction", "regulars", "odd" or "checked" (id: a lot), "piece", "sell",
 ## "where" or "least" (id: a piece).
@@ -1499,10 +1500,14 @@ func _open_collection(what: String, id := "", done := "") -> void:
 					mirror = MirrorPage.new(Wardrobe.view(state), _wear)
 				var open := what
 				if what == "mine":
-					open = "wear" if mirror != null \
-							else "stuff" if c.pieces.is_empty() and not stuff.is_empty() else "shelves"
+					open = Settings.things_tab
+					if open.is_empty() or (open == "wear" and mirror == null):
+						open = "wear" if mirror != null \
+								else "stuff" if c.pieces.is_empty() and not stuff.is_empty() \
+								else "shelves"
 				sheet = ThingsSheets.mine(view, Collecting.section_view(state, assets),
-						Collecting.shelves(state, assets), stuff, _cover_info(), mirror, open, on_pick)
+						Collecting.shelves(state, assets), stuff, _cover_info(), mirror, open, on_pick,
+						Settings.set_things_tab)
 		"shops" when Things.can_go(state):
 			sheet = ThingsSheets.shops(Things.shops(state, assets), state.player.money, on_pick)
 		"flea" when FleaMarket.is_open(state):

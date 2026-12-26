@@ -33,6 +33,8 @@ static var drugs := true
 ## Activities on top of the Activities page, in the order they were added (see
 ## ActivitiesPage.LOOKS).
 static var favorites: Array[String] = []
+## The last open tab of My things, see ThingsSheets.mine ("" = none yet).
+static var things_tab := ""
 ## Send crash and error reports by themselves.
 static var crash_reports := true
 ## A bug report was sent while crash reports are off: it may still wait for the internet.
@@ -80,6 +82,7 @@ static func save_settings() -> void:
 	cfg.set_value("game", "gambling", gambling)
 	cfg.set_value("game", "drugs", drugs)
 	cfg.set_value("game", "favorites", favorites)
+	cfg.set_value("game", "things_tab", things_tab)
 	cfg.set_value("display", "text_size", text_size)
 	cfg.set_value("display", "reduce_motion", reduce_motion)
 	cfg.set_value("display", "appearance", appearance)
@@ -122,6 +125,11 @@ static func set_favorite(activity_id: String, on: bool) -> void:
 	favorites.erase(activity_id)
 	if on:
 		favorites.append(activity_id)
+	save_settings()
+
+
+static func set_things_tab(tab: String) -> void:
+	things_tab = tab
 	save_settings()
 
 
@@ -204,6 +212,9 @@ static func _read_play(cfg: ConfigFile) -> void:
 	favorites.clear()
 	for id: Variant in cfg.get_value("game", "favorites", []):
 		favorites.append(String(id))
+	things_tab = String(cfg.get_value("game", "things_tab", ""))
+	if things_tab not in ["wear", "shelves", "stuff"]:
+		things_tab = ""
 
 
 static func _read_reporting(cfg: ConfigFile) -> void:
