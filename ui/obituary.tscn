@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/obituary.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/farewell_scene.gd" id="2_farewell"]
 
 [node name="Obituary" type="PanelContainer"]
 anchors_preset = 15
@@ -25,11 +26,11 @@ vertical_scroll_mode = 3
 [node name="Body" type="VBoxContainer" parent="VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 31
+theme_override_constants/separation = 24
 
 [node name="Head" type="VBoxContainer" parent="VBox/Scroll/Body"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 3
 
 [node name="Kicker" type="Label" parent="VBox/Scroll/Body/Head"]
 layout_mode = 2
@@ -51,7 +52,13 @@ theme_type_variation = &"Caption"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Details" type="Label" parent="VBox/Scroll/Body/Head"]
+[node name="Farewell" type="Control" parent="VBox/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_farewell")
+
+[node name="Details" type="Label" parent="VBox/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
@@ -59,43 +66,40 @@ theme_type_variation = &"CardText"
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="Faces" type="HBoxContainer" parent="VBox/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
 [node name="Stats" type="GridContainer" parent="VBox/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 14
 columns = 3
 
-[node name="MilestonesCard" type="PanelContainer" parent="VBox/Scroll/Body"]
+[node name="MilestonesCard" type="VBoxContainer" parent="VBox/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 1
-theme_type_variation = &"ListCard"
+mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="MilestonesVBox" type="VBoxContainer" parent="VBox/Scroll/Body/MilestonesCard"]
-layout_mode = 2
-theme_override_constants/separation = 17
-
-[node name="Top" type="HBoxContainer" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox"]
+[node name="Top" type="HBoxContainer" parent="VBox/Scroll/Body/MilestonesCard"]
 layout_mode = 2
 
-[node name="MilestonesTitle" type="Label" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox/Top"]
+[node name="MilestonesTitle" type="Label" parent="VBox/Scroll/Body/MilestonesCard/Top"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SectionLabel"
 text = "Milestones earned"
 
-[node name="PpPill" type="PanelContainer" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox/Top"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"GoldPill"
-
-[node name="PpEarned" type="Label" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox/Top/PpPill"]
+[node name="PpEarned" type="Label" parent="VBox/Scroll/Body/MilestonesCard/Top"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"GoldChip"
+theme_type_variation = &"SectionLabel"
 
-[node name="MilestoneRows" type="VBoxContainer" parent="VBox/Scroll/Body/MilestonesCard/MilestonesVBox"]
+[node name="MilestoneRows" type="VBoxContainer" parent="VBox/Scroll/Body/MilestonesCard"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0
@@ -106,22 +110,18 @@ layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 
-[node name="EstateCard" type="PanelContainer" parent="VBox/Scroll/Body"]
+[node name="EstateCard" type="VBoxContainer" parent="VBox/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 1
-theme_type_variation = &"ListCard"
+mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="EstateVBox" type="VBoxContainer" parent="VBox/Scroll/Body/EstateCard"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="EstateTitle" type="Label" parent="VBox/Scroll/Body/EstateCard/EstateVBox"]
+[node name="EstateTitle" type="Label" parent="VBox/Scroll/Body/EstateCard"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Heirs"
 
-[node name="EstateRows" type="VBoxContainer" parent="VBox/Scroll/Body/EstateCard/EstateVBox"]
+[node name="EstateRows" type="VBoxContainer" parent="VBox/Scroll/Body/EstateCard"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0

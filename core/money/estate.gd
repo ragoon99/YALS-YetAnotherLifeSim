@@ -79,6 +79,8 @@ static func _heir(r: Relationship, amount: int) -> Dictionary:
 		"id": r.person.id if r != null else 0,
 		"name": r.person.full_name() if r != null else TextFormat.line("The state"),
 		"kind": r.kind if r != null else "state",
+		"title": r.title() if r != null else "",
+		"person": r.person if r != null else null,
 		"amount": amount,
 		"things": [],
 	}

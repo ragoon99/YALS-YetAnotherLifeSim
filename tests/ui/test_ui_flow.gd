@@ -1606,6 +1606,52 @@ func test_obituary_shows_net_worth_and_heirs() -> void:
 	assert_string_contains(text, "Heirs")
 
 
+func test_obituary_shows_me_at_every_stage() -> void:
+	for want: Array in [[1, 0], [8, 2], [34, 4], [81, 6]]:
+		GameManager.new_life(13)
+		var me := GameManager.session.state.player
+		me.age = want[0]
+		me.alive = false
+		me.outfit = {"cut": "bun"}
+		var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
+		obituary.show_summary(GameManager.summary())
+		var faces := obituary.get_node("%Faces") as Control
+		assert_eq(faces.visible, int(want[1]) > 0)
+		if faces.visible:
+			assert_eq(faces.get_child_count(), want[1])
+			assert_string_contains(_texts(faces), "At 2")
+			assert_string_ends_with(_texts(faces).strip_edges(), str(want[0]))
+	var now := GameManager.session.state.player
+	assert_true(Obituary.at_age(now, 17).alive, "not in grey")
+	assert_eq(Obituary.at_age(now, 17).outfit, {})
+	assert_eq(Obituary.at_age(now, now.age).outfit, now.outfit)
+	assert_false(now.alive)
+
+
+func test_the_farewell_picture_has_what_i_had() -> void:
+	GameManager.new_life(13)
+	var state := GameManager.session.state
+	assert_eq(LifeSummary.keepsakes(state), {})
+	state.leisure.add_pet("cat", "Biscuit", 1, 15, 80)
+	var child := Relationship.new()
+	child.person = LifeCharacter.new()
+	child.person.id = 9001
+	child.kind = "child"
+	state.add_relation(child)
+	state.milestones_this_life.append({"id": "x", "name": "X", "tier": "gold", "reward": 1})
+	assert_eq(LifeSummary.keepsakes(state), {"pet": "cat", "photo": true, "treasure": "trophy"})
+	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
+	obituary.show_summary(GameManager.summary())
+	var picture := obituary.get_node("%Farewell") as FarewellScene
+	assert_eq((picture.get("_things") as Array).size(), 3)
+	assert_string_contains(_texts(obituary.get_node("%ThingsBox")), "Biscuit\nThe family")
+	var kinds: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/pets.json"))
+			as Dictionary)["kinds"]
+	for kind: Dictionary in kinds:
+		assert_not_null(Icons.art(kind["id"]), kind["id"])
+	assert_eq(obituary.get_node("%MilestoneRows").get_child_count(), 2)
+
+
 func test_obituary_never_cuts_the_net_worth() -> void:
 	GameManager.new_life(13)
 	var summary := GameManager.summary()
