@@ -11,6 +11,8 @@ const NOT_DEAD := -1
 const UNKNOWN_DEATH := -2
 ## player_gift_age before the player's first gift, money_asked_age before they first asked.
 const NEVER := -100
+## usual_happiness before I changed how happy they are.
+const NOT_CHANGED := -1
 
 var person: LifeCharacter
 # mother, father, grandmother, grandfather, sibling, child, friend, partner, spouse,
@@ -55,6 +57,11 @@ var marks: Array[String] = []
 ## How their tips about shares turned out (see StockTips).
 var tips_right: int = 0
 var tips_wrong: int = 0
+## What I did to their happiness (see Kindness): how happy they are without me, what already
+## counted this year and how much happier that made them.
+var usual_happiness: int = NOT_CHANGED
+var kind_acts: Array[String] = []
+var happiness_from_me: int = 0
 
 
 static func create(p: LifeCharacter, relation_kind: String, start_closeness: int,
@@ -131,6 +138,9 @@ func to_dict() -> Dictionary:
 		"marks": marks.duplicate(),
 		"tips_right": tips_right,
 		"tips_wrong": tips_wrong,
+		"usual_happiness": usual_happiness,
+		"kind_acts": kind_acts.duplicate(),
+		"happiness_from_me": happiness_from_me,
 	}
 
 
@@ -177,6 +187,11 @@ static func from_dict(d: Dictionary) -> Relationship:
 		r.marks.append(String(m))
 	r.tips_right = int(d.get("tips_right", 0))
 	r.tips_wrong = int(d.get("tips_wrong", 0))
+	r.usual_happiness = int(d.get("usual_happiness", NOT_CHANGED))
+	var acts: Array = d.get("kind_acts", [])
+	for act: Variant in acts:
+		r.kind_acts.append(String(act))
+	r.happiness_from_me = int(d.get("happiness_from_me", 0))
 	return r
 
 

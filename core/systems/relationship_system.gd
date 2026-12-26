@@ -13,6 +13,8 @@ const DECAY := {
 const SIBLING_BIRTH_CHANCE := 0.12
 const MAX_SIBLINGS := 4
 const BREAKUP_CLOSENESS := 15
+## The same for somebody unhappy (see Kindness).
+const UNHAPPY_BREAKUP_CLOSENESS := 35
 const AFFAIR_DISCOVERY_CHANCE := 0.2
 
 var people: People
@@ -25,10 +27,11 @@ func _init(people_factory: People) -> void:
 func on_year(state: GameState) -> void:
 	for r in state.living():
 		r.interactions_this_year = 0
+		Kindness.on_year(r)
 		_age_person(state, r)
 		if r.is_alive():
 			var decay := int(DECAY.get(r.kind, 2)) * (1.0 - Bonuses.number(state.bonuses, "decay"))
-			r.add_closeness(-roundi(decay))
+			r.add_closeness(-Kindness.decay(r, roundi(decay)))
 	_drop_faded_friends(state)
 	_maybe_partner_leaves(state)
 	_maybe_affair_discovered(state)
@@ -60,7 +63,8 @@ func _drop_faded_friends(state: GameState) -> void:
 
 func _maybe_partner_leaves(state: GameState) -> void:
 	for r in state.living(["partner", "affair"]):
-		if r.closeness < BREAKUP_CLOSENESS and state.rng.chance(0.4):
+		var least := UNHAPPY_BREAKUP_CLOSENESS if Kindness.is_unhappy(r) else BREAKUP_CLOSENESS
+		if r.closeness < least and state.rng.chance(0.4):
 			r.kind = "ex"
 			state.player.add_stat("happiness", -8)
 			state.log_with({"person": r.person.id}, TextFormat.line("%s broke up with me.") % r.person.first_name)

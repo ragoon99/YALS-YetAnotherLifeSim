@@ -5,7 +5,8 @@ extends RefCounted
 ## success/fail), plus filters: "kinds", "min_age" (player), "target_min_age", "requires_money",
 ## "singles_only" (neither of us is taken), "same_age" (two grown-ups, or two teenagers at most
 ## TEEN_YEARS apart) and "once_a_year" (with anyone). "memory" (also on
-## success/fail) is what they remember instead of the label.
+## success/fail) is what they remember instead of the label. "them" (also on success/fail) is what
+## it does to their own stats, {"happiness": 2} (see Kindness; gifts have their own numbers).
 ## People at work (Crew.KINDS) only take interactions made for them, one a year each.
 ## Repeating interactions with the same person in one year has diminishing returns:
 ## closeness changes, and what I gain in stats, XP and grades, are scaled by
@@ -107,26 +108,31 @@ static func closeness_scale(r: Relationship) -> float:
 	return pow(DIMINISHING_FACTOR, r.interactions_this_year)
 
 
-## Returns {"text", "success", "rolled"} like EventEngine.resolve.
+## Returns {"text", "success", "rolled"} like EventEngine.resolve, and "used_up" when it was
+## something good that doesn't make them any happier this year.
 func perform(state: GameState, people: People, r: Relationship,
 		interaction_id: String) -> Dictionary:
 	var i: Dictionary = _by_id.get(interaction_id, {})
 	assert(not i.is_empty() and is_allowed(state, r, i),
 			"interaction not allowed: " + interaction_id)
 	var before := r.closeness
+	var is_gift := String(i.get("special", "")) == "gift"
+	var used_up := is_gift and Kindness.is_used_up(r, Kindness.GIFT,
+			{Kindness.HAPPINESS: Kindness.GIFT_HAPPINESS})
 	var result: Dictionary
 	if i.get("special", "") == "try_for_baby":
 		var text := Family.try_for_baby(state, people, r)
 		state.log_entry(text)
 		result = {"text": text, "success": true, "rolled": false}
-	elif i.get("special", "") == "gift" and state.gift_data != null and state.gift_data.is_ready():
+	elif is_gift and state.gift_data != null and state.gift_data.is_ready():
 		var text := state.gift_data.give(state, r, int(i.get("tier", 1)), closeness_scale(r))
 		result = {"text": text, "success": true, "rolled": false}
-	elif i.get("special", "") == "gift":
+	elif is_gift:
 		# No gift catalog (tests without data): pay and gain the tier's base closeness.
 		var tier := int(i.get("tier", 1))
 		state.player.money -= Gifts.cost(state, tier)
 		r.add_closeness(roundi(Gifts.GIVE_CLOSENESS[tier] * closeness_scale(r)))
+		Kindness.apply(r, Kindness.GIFT, {Kindness.HAPPINESS: Kindness.GIFT_HAPPINESS})
 		r.player_gift_age = state.player.age
 		var text := StoryText.format(state, "I gave {target} a gift.", r)
 		state.log_entry(text)
@@ -142,6 +148,10 @@ func perform(state: GameState, people: People, r: Relationship,
 	var outcome := i
 	if result["rolled"]:
 		outcome = i.get("success" if result["success"] else "fail", i)
+	var them: Dictionary = outcome.get("them", i.get("them", {}))
+	if not them.is_empty():
+		used_up = not Kindness.apply(r, interaction_id, them)
+	result["used_up"] = used_up
 	var memory := String(result.get("memory", outcome.get("memory", i.get("memory", i["label"]))))
 	state.remember_interaction(r, interaction_id, memory, r.closeness - before,
 			String(result["text"]))

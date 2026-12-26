@@ -557,6 +557,7 @@ func show_result(text: String, tag: String, chips: Array[Dictionary] = [], note 
 		_show_celebration(celebrate)
 	UiKit.chips(_chips, chips)
 	_note.text = note
+	_note.theme_type_variation = &"Tagline" if more.get("quiet_note", false) else &"Caption"
 	_note.visible = not note.is_empty()
 	var person := more.get("person") as LifeCharacter
 	if person != null:
@@ -915,9 +916,11 @@ func _life_chips(life: Array, gender: String) -> HFlowContainer:
 			else TextFormat.line("Their life")
 	for fact: Dictionary in life:
 		var chip := PanelContainer.new()
-		chip.theme_type_variation = &"Pill"
+		var bad: bool = fact.get("bad", false)
+		chip.theme_type_variation = &"ChipNegative" if bad else &"Pill"
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		chip.add_child(UiKit.label(String(fact["chip"]), &"ChipLabel"))
+		chip.add_child(UiKit.label(String(fact["chip"]),
+				&"ChipNegativeText" if bad else &"ChipLabel"))
 		flow.add_child(chip)
 	return flow
 

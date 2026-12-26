@@ -164,6 +164,8 @@ func give(state: GameState, r: Relationship, tier: int, closeness_scale: float) 
 	var gift := TextFormat.line(item(state, like_id, tier))
 	var gain := float(GIVE_CLOSENESS[tier]) * (FIT_MULTIPLIER if fits else 1.0)
 	r.add_closeness(roundi(gain * closeness_scale))
+	Kindness.apply(r, Kindness.GIFT, {Kindness.HAPPINESS:
+			Kindness.LOVED_GIFT_HAPPINESS if fits else Kindness.GIFT_HAPPINESS})
 	r.player_gift_age = state.player.age
 	var name := r.person.first_name
 	var text: String

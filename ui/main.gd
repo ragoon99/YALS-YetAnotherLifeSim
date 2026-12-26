@@ -77,6 +77,8 @@ var _course: Dictionary = {}
 var _last_action: Dictionary = {}
 # The current result came from the repeat pill, so closing it doesn't reopen the person.
 var _repeating := false
+# What I just did was kind, but doesn't count any more this year (see Kindness).
+var _used_up := false
 # Stats, money and closeness before the current choice, to list what changed on its result.
 var _before: Dictionary = {}
 # The page of the hobbies sheet (see _open_hobbies), and whether I'm asked if I want its job.
@@ -1051,6 +1053,7 @@ func _close_minigame() -> void:
 
 func _show_result(result: Dictionary) -> void:
 	_refresh()
+	_used_up = result.get("used_up", false)
 	_present(result["text"], _roll_tag(result), bool(result["success"]))
 
 
@@ -1077,15 +1080,35 @@ func _present(text: String, tag: String, good := true, celebrate := {}) -> void:
 		var change := r.closeness - int(_before["closeness"])
 		chips.append(_chip(TextFormat.line("Closeness"), change,
 				_signed(change) if change != 0 else "±0"))
+		chips.append_array(_their_changes(r))
 	var note := ""
+	var good_year := r != null and _used_up
+	_used_up = false
+	if good_year:
+		note = TextFormat.line("%s has had a good year with me already. "
+				+ "Next year it counts again.") \
+				% r.person.first_name
 	# Asking for money always costs the same, so the note would be wrong there.
-	if r != null and r.interactions_this_year >= 2 \
+	if not good_year and r != null and r.interactions_this_year >= 2 \
 			and r.last_interaction() != Interactions.ASK_MONEY:
 		chips.append({"kind": "neutral", "text": TextFormat.line("%s time this year")
 				% TextFormat.ordinal(r.interactions_this_year)})
 		note = TextFormat.line("%s has seen a lot of you this year. Each visit counts for "
 				+ "less until your next birthday.") % r.person.first_name
-	_life.show_result(text, tag, chips, note, {"good": good, "celebrate": celebrate})
+	_life.show_result(text, tag, chips, note, {"good": good, "celebrate": celebrate,
+			"quiet_note": good_year})
+
+
+# What it did to them, "Grace: Happiness +5".
+func _their_changes(r: Relationship) -> Array[Dictionary]:
+	var chips: Array[Dictionary] = []
+	var before: Dictionary = _before["them"]
+	for stat in Kindness.STATS:
+		var change := r.person.get_stat(stat) - int(before.get(stat, r.person.get_stat(stat)))
+		if change != 0:
+			chips.append(_chip("%s: %s" % [r.person.first_name, TextFormat.line(stat.capitalize())],
+					change, _signed(change)))
+	return chips
 
 
 func _in_person_mode() -> bool:
@@ -1317,6 +1340,9 @@ func _open_person(person_id: int) -> void:
 			opens.append(i)
 		if _options[i].get("used", false):
 			used.append(i)
+	var life := NpcLife.facts(state, r)
+	if Kindness.is_unhappy(r):
+		life.append({"chip": TextFormat.line("Unhappy"), "bad": true})
 	var info := {
 		"person": r.person,
 		"role": "%s · %d" % [r.title(), r.person.age],
@@ -1324,7 +1350,7 @@ func _open_person(person_id: int) -> void:
 		"bar": PeoplePage.closeness_bar(r.closeness),
 		"history": history,
 		"likes": GameManager.likes_name(r) if r.likes_known else "",
-		"life": NpcLife.facts(state, r),
+		"life": life,
 		"hints": hints,
 		"icons": icons,
 		"danger": danger,

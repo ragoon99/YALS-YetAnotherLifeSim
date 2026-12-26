@@ -99,6 +99,7 @@ func snapshot(r: Relationship = null) -> Dictionary:
 		"stats": stats,
 		"money": state.player.money,
 		"closeness": r.closeness if r != null else -1,
+		"them": r.person.stats.duplicate() if r != null else {},
 	}
 
 
