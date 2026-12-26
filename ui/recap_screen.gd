@@ -5,10 +5,7 @@ extends Control
 
 signal closed
 
-const MOMENT_TINTS: Array[String] = ["#F6E6CC", "#E4EEEA", "#F1E0E3"]
-const MOMENT_TILTS: Array[float] = [-2.0, 1.5, -1.0]
 const MAX_MOMENTS := 3
-const MOMENT_LETTERS := 30
 const FADE_SECONDS := 0.3
 const GROW_SECONDS := 0.6
 
@@ -38,7 +35,7 @@ func _exit_tree() -> void:
 
 
 ## info: {"kicker", "age", "stage": "" when it's the same as before, "title", "chips",
-## "moments": [String], "note", "button"}. Drawn in the current skin.
+## "moments": photos (see MomentPhoto), "note", "button"}. Drawn in the current skin.
 func show_recap(info: Dictionary) -> void:
 	var fill := ColorRect.new()
 	fill.color = Palette.primary
@@ -100,14 +97,18 @@ func _page(info: Dictionary) -> PanelContainer:
 	column.add_child(flow)
 	var section := UiKit.vbox(8)
 	section.add_child(UiKit.label(TextFormat.line("From your life log"), &"CapsMuted"))
-	var moments: Array = info["moments"]
+	var moments: Array[Control] = info["moments"]
 	if moments.is_empty():
 		section.add_child(UiKit.label(
 				TextFormat.line("A quiet stretch. Nothing new in the log."), &"Caption", true))
 	else:
 		var row := UiKit.hbox(10)
-		for i in mini(moments.size(), MAX_MOMENTS):
-			row.add_child(_polaroid(String(moments[i]), i))
+		for photo in moments:
+			row.add_child(photo)
+		for i in MAX_MOMENTS - moments.size():  # so one photo isn't three times as wide
+			var space_beside := Control.new()
+			space_beside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(space_beside)
 		section.add_child(row)
 	column.add_child(section)
 	if not String(info["note"]).is_empty():
@@ -122,36 +123,3 @@ func _page(info: Dictionary) -> PanelContainer:
 	_button.pressed.connect(closed.emit)
 	column.add_child(_button)
 	return page
-
-
-static func _polaroid(text: String, index: int) -> Control:
-	var holder := Control.new()
-	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var photo := PanelContainer.new()
-	photo.theme_type_variation = &"Polaroid"
-	var column := UiKit.vbox(6)
-	var picture := ColorRect.new()
-	picture.color = Color(MOMENT_TINTS[index])
-	picture.custom_minimum_size.y = Palette.px(50)
-	column.add_child(picture)
-	column.add_child(UiKit.label(_short(text), &"PolaroidText", true))
-	photo.add_child(column)
-	photo.rotation_degrees = MOMENT_TILTS[index]
-	holder.add_child(photo)
-	holder.resized.connect(func() -> void:
-		photo.size = Vector2(holder.size.x, 0)
-		holder.custom_minimum_size.y = photo.get_combined_minimum_size().y)
-	photo.minimum_size_changed.connect(func() -> void:
-		holder.custom_minimum_size.y = photo.get_combined_minimum_size().y)
-	return holder
-
-
-# The first few words: up to the first stop, cut at a space.
-static func _short(text: String) -> String:
-	var first := text
-	for stop: String in [".", ",", "!", "?"]:
-		first = first.get_slice(stop, 0)
-	if first.length() <= MOMENT_LETTERS:
-		return first
-	var cut := first.left(MOMENT_LETTERS)
-	return cut.left(cut.rfind(" ")) + "…"

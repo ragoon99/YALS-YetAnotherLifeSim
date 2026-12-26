@@ -48,7 +48,7 @@ func on_year(state: GameState) -> void:
 	news.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["priority"]) > int(b["priority"]))
 	for item: Dictionary in news.slice(0, MAX_LINES):
-		state.log_entry(String(item["text"]))
+		state.log_with({"person": (item["relation"] as Relationship).person.id}, String(item["text"]))
 	_maybe_react(state, news)
 
 

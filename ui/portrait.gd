@@ -84,6 +84,19 @@ static func rect(person: LifeCharacter, design_size: int, me := false, mood := "
 	return place
 
 
+## A portrait that is cut off straight at the bottom, to stand on a shelf or at the edge of a photo.
+static func cut(person: LifeCharacter, design_size: int, me := false, mood := "happy") -> Control:
+	var place := rect(person, design_size, me, mood)
+	var image := place.get_child(0) as TextureRect
+	var whole := image.texture.get_size()
+	var part := AtlasTexture.new()
+	part.atlas = image.texture
+	part.region = Rect2(0, 0, whole.x, whole.y * (1.0 + OVER.y) / (1.0 + OVER.y + OVER.z))
+	image.texture = part
+	image.anchor_bottom = 1.0
+	return place
+
+
 ## How someone looks when things are "good", "plain", "risky" or "bad" for them at work.
 static func mood_of(tone: String) -> String:
 	return {"good": "happy", "bad": "angry"}.get(tone, "calm")

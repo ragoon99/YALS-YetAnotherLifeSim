@@ -551,22 +551,25 @@ func _stage_if_new(from_age: int, age: int) -> String:
 	return "" if stage == Skins.for_age(from_age) else Skins.stage_name(stage)
 
 
-# Up to three log lines written since then, milestones first.
-func _moments(since: int) -> Array[String]:
+# Photos of up to three log lines written since then, in the order they happened: a milestone, then
+# the latest about somebody or something, then whatever else there was.
+func _moments(since: int) -> Array[Control]:
 	var state: GameState = GameManager.session.state
-	var out: Array[String] = []
-	var others: Array[String] = []
-	for i in range(state.life_log.size() - 1, maxi(since - state.log_dropped, 0) - 1, -1):
+	var from := maxi(since - state.log_dropped, 0)
+	var ranked: Array[Array] = [[], [], [], []]
+	for i in range(state.life_log.size() - 1, from - 1, -1):
 		var entry := state.life_log[i]
-		match String(entry.get("kind", "")):
-			"milestone":
-				out.append(LifeLog.text_of(entry))
-			"news":
-				pass
-			_:
-				others.append(String(entry["text"]))
-	out.append_array(others)
-	return out.slice(0, RecapScreen.MAX_MOMENTS)
+		var kind := String(entry.get("kind", ""))
+		if kind == "milestone":
+			ranked[0 if ranked[0].is_empty() else 3].append(i)
+		elif kind != "news":
+			ranked[0 if kind == "present" else 1 if MomentPhoto.is_about(state, entry) else 2].append(i)
+	var picked := (ranked[0] + ranked[1] + ranked[2] + ranked[3]).slice(0, RecapScreen.MAX_MOMENTS)
+	picked.sort()
+	var out: Array[Control] = []
+	for i: int in picked:
+		out.append(MomentPhoto.build(state, state.life_log[i], out.size()))
+	return out
 
 
 # The biggest changes since a birthday, for the tag on the room.

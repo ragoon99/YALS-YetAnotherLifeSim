@@ -251,7 +251,8 @@ static func steal(state: GameState, assets: Assets) -> bool:
 	state.player.money += paid
 	c.stolen = {"id": id, "worth": amount, "paid": paid, "age": state.player.age, "seen": false}
 	var name := assets.valuables.name_of(id)
-	state.log_entry(TextFormat.line("Someone broke into my home and took this: %s.") % name
+	state.log_with({"art": "valuables/" + id},
+			TextFormat.line("Someone broke into my home and took this: %s.") % name
 			if paid == 0 else TextFormat.line(
 			"Someone broke into my home and took this: %s. Insurance paid %s.")
 			% [name, TextFormat.money(paid)])
@@ -379,7 +380,8 @@ static func _wear(state: GameState, assets: Assets, id: String) -> void:
 	if int(piece["condition"]) == Collection.Condition.WORN:
 		return
 	piece["condition"] -= 1
-	state.log_entry(TextFormat.line("Time has been at my collection. This is less shiny now: %s.")
+	state.log_with({"art": "valuables/" + id},
+			TextFormat.line("Time has been at my collection. This is less shiny now: %s.")
 			% assets.valuables.name_of(id))
 
 

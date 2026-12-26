@@ -135,7 +135,10 @@ func current_target() -> Relationship:
 func choose(choice_index: int) -> Dictionary:
 	assert(has_pending(), "no pending event")
 	var target := current_target()
+	state.log_about = _about(target, String(current_event().get("art", "")))
 	var pending: Dictionary = state.pending_events.pop_front()
+	if pending.has("piece"):
+		state.log_about = {"art": "valuables/" + String(pending["piece"])}
 	var result := {}
 	state.leisure.extra = {}
 	if pending.has("company"):
@@ -150,6 +153,7 @@ func choose(choice_index: int) -> Dictionary:
 		var ev := events.get_event(pending["id"])
 		result = Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
 				if ev.has("office") else events.resolve(state, ev, choice_index, target)
+	state.log_about = {}
 	if not state.leisure.party.is_empty() and String(pending.get("id", "")) in Party.moment_ids():
 		result["party"] = state.leisure.party
 		state.leisure.party = {}
@@ -190,7 +194,9 @@ func interact(person_id: int, interaction_id: String) -> Dictionary:
 	if not Slots.can_act(state):
 		return {"text": Slots.out_of_time(), "rolled": false, "success": false}
 	Slots.spend(state)
+	state.log_about = {"person": person_id}
 	var result := interactions.perform(state, people, state.find_relation(person_id), interaction_id)
+	state.log_about = {}
 	_drop_stale_pending()
 	return result
 
@@ -333,7 +339,7 @@ func trade(side: String, id: String, count: int) -> String:
 func collect(verb: String, id: String) -> String:
 	var text := Collecting.act(state, assets, verb, id)
 	if not text.is_empty():
-		state.log_entry(text)
+		state.log_with({"art": "valuables/" + id}, text)
 	return text
 
 
@@ -342,9 +348,11 @@ func flea(verb: String) -> String:
 	if verb == "dig":
 		FleaMarket.dig(state)
 		return ""
+	var c := state.finances.collection
+	var id := String(c.box[c.box_at]["id"]) if FleaMarket.is_open(state) else ""
 	var text := FleaMarket.take(state, assets)
 	if not text.is_empty():
-		state.log_entry(text)
+		state.log_with({"art": "valuables/" + id}, text)
 	return text
 
 
@@ -364,7 +372,7 @@ func auction(verb: String, id := "", amount := 0) -> Array[Dictionary]:
 	if not steps.is_empty() and int(steps[-1]["call"]) == Auction.HAMMER:
 		var text := Auction.log_text(state, assets, id, verb == "sell")
 		if not text.is_empty():
-			state.log_entry(text)
+			state.log_with({"art": "valuables/" + id}, text)
 	return steps
 
 
@@ -385,7 +393,8 @@ func money_prompt(action_id: String) -> String:
 func do_money_option(option_id: String) -> String:
 	var text := Money.do_option(state, assets, option_id)
 	if not text.is_empty():
-		state.log_entry(text)
+		var parts := option_id.split(":")
+		state.log_with({"thing": parts[1]} if parts[0] in ["buy", "car", "item"] else {}, text)
 	Stocks.sync(state, assets)  # I may have moved abroad
 	_drop_stale_pending()
 	return text
@@ -469,7 +478,9 @@ func _advance() -> Array[String]:
 			})
 		else:
 			var before := snapshot(target)
+			state.log_about = _about(target, String(ev.get("art", "")))
 			auto_texts.append(events.apply_auto(state, ev, target))
+			state.log_about = {}
 			notices.append({
 				"text": auto_texts[-1],
 				"target": target.person.id if target else 0,
@@ -520,6 +531,16 @@ func _tell_bust(bust: Dictionary) -> String:
 		"relation": TextFormat.line("Went bankrupt"),
 		"chips": chips,
 	}})
+
+
+# The picture for what's logged about an event (see GameState.life_log).
+static func _about(target: Relationship, art: String) -> Dictionary:
+	var out := {}
+	if target != null:
+		out["person"] = target.person.id
+	if not art.is_empty():
+		out["art"] = art
+	return out
 
 
 # Something about a company that needs no answer (see CompanyEvents.pick). A milestone is in the

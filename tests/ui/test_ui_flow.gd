@@ -591,6 +591,35 @@ func test_new_stage_and_holding_show_a_recap() -> void:
 	assert_string_contains(_texts(life), "3 years passed · ages 10–13")
 
 
+func test_the_recap_has_a_picture_for_each_moment() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	var state := GameManager.session.state
+	var friend := state.relations[0]
+	var since := state.log_dropped + state.life_log.size()
+	var photos: Array[Control] = main.call("_moments", since)
+	assert_eq(photos.size(), 0, "never an empty one")
+	state.log_with({"person": friend.person.id}, "We met.")
+	state.log_entry("For my birthday, Ann gave me a pen. Also socks.")
+	photos = main.call("_moments", since)
+	assert_eq(photos.size(), 2)
+	assert_eq((photos[1].find_children("*", "Label", true, false)[0] as Label).text,
+			"Ann gave me a pen")
+	_free_all(photos)
+	state.log_with({"art": "home"}, "I moved.")
+	state.log_entry("Milestone: One (+1 PP)", "milestone")
+	state.log_entry("Milestone: Two (+1 PP)", "milestone")
+	state.log_entry("The world went on.", "news")
+	photos = main.call("_moments", since)
+	var words: Array = photos.map(func(photo: Control) -> String:
+		return (photo.find_children("*", "Label", true, false)[0] as Label).text)
+	assert_eq(words, ["We met", "I moved", "Two (+1 PP)"], "one medal, in the order they happened")
+	_free_all(photos)
+	var gone := MomentPhoto.picture(state, {"age": 1, "text": "Hm.", "person": 99999})
+	assert_true(gone.has_meta("on_edge"), "me, when I've lost touch with them")
+	gone.free()
+
+
 func test_page_turns_only_with_motion() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
@@ -2261,3 +2290,8 @@ func _money_button_labels(life: LifeScreen) -> Array[String]:
 # What an option sheet says under its title.
 func _prompt(life: LifeScreen) -> String:
 	return (_modal(life).find_child("SheetPrompt", true, false) as Label).text
+
+
+func _free_all(controls: Array[Control]) -> void:
+	for control in controls:
+		control.free()
