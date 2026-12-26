@@ -30,7 +30,7 @@ const SHOP_MAX_SHARE := 0.72
 const LOG_SHARE := 0.68
 const NEWS_MAX_SHARE := 0.68
 const MARKET_MAX_SHARE := 0.75
-const COMPANY_MAX_SHARE := 0.84
+const COMPANY_MAX_SHARE := 0.88
 const COLLECTION_MAX_SHARE := 0.72
 # Scrolled to within this (px) of the end, the life log adds older years.
 const LOG_MORE_THRESHOLD := 600

@@ -11,21 +11,19 @@ const NEWS_ICON := 22
 const CHART_HEIGHT := 104
 const FACT_HEIGHT := 36
 const KEY := 48
-const ALL_WIDTH := 52
+## Design px from the number to the end of the button to buy.
+const BELOW := 156
 const FACE := 42
-const HOLD_SECONDS := 0.4
-const REPEAT_SECONDS := 0.06
+## The buttons under the number, between Min and Max.
+const JUMPS: Array[int] = [10, 50, 100]
 
 var _state: GameState
 var _id := ""
 var _unit := ""
 var _side := "buy"
 var _count := 0
-var _held: Button  # the − or + a finger is on
-var _held_by := 0
-var _wait := 0.0
 var _sides: Array[Button] = []
-var _amount: Label
+var _amount: AmountField
 var _note: Label
 var _most: Button
 var _costs: Control
@@ -77,27 +75,6 @@ func _init(state: GameState, id: String, side := "buy", done := "") -> void:
 		_add_trade(view["can_buy"] and view["can_sell"], done)
 
 
-# On a phone a held button can miss the finger lifting, so any lifted finger ends the hold.
-func _input(event: InputEvent) -> void:
-	var tap := event as InputEventMouseButton
-	var touch := event as InputEventScreenTouch
-	if (tap != null and not tap.pressed) or (touch != null and not touch.pressed):
-		_held = null
-
-
-# Holding − or + goes on changing the count.
-func _process(delta: float) -> void:
-	if _held == null:
-		return
-	if not _held.is_pressed():
-		_held = null
-		return
-	_wait -= delta
-	if _wait <= 0.0:
-		_wait = REPEAT_SECONDS
-		_bump(_held_by)
-
-
 func _limit() -> int:
 	return _state.finances.stocks.shares(_id) if _side == "sell" \
 			else Stocks.max_buy(_state, _state.assets, _id)
@@ -105,31 +82,52 @@ func _limit() -> int:
 
 func _set_side(side: String) -> void:
 	_side = side
-	_count = _limit() if side == "sell" else mini(Stocks.START_COUNT, _limit())
+	_amount.least = mini(1, _limit())
+	_amount.most = _limit()
 	_done.hide()
-	_update()
+	_set_count(_limit() if side == "sell" else Stocks.START_COUNT)
 
 
-func _bump(by: int) -> void:
-	_set_count(_count + by)
-
-
+# _done stays: without it the sheet would shrink and move the buttons from under the finger.
 func _set_count(count: int) -> void:
-	# _done stays: without it the sheet would shrink and move − and + from under the finger.
 	_count = clampi(count, mini(1, _limit()), _limit())
+	_amount.set_value(_count)
 	_update()
+
+
+func _on_amount(count: int) -> void:
+	_count = count
+	_update()
+
+
+func _too_many(most: int) -> String:
+	if _side == "sell":
+		return TextFormat.line("I have %d") % most
+	if most == Stocks.room_for(_state, _state.assets, _id):
+		return TextFormat.line("They sell me %d at most") % most
+	return TextFormat.line("I can afford %d") % most
 
 
 func _update() -> void:
 	var selling := _side == "sell"
 	for i in _sides.size():
 		_sides[i].set_pressed_no_signal((i == 1) == selling)
-	_amount.text = Stocks.shares_text(_count, _unit)
 	_most.text = TextFormat.line("All") if selling else TextFormat.line("Max")
 	_most.accessibility_name = TextFormat.line("All I have") if selling \
 			else TextFormat.line("As many as I can pay")
 	_costs.visible = selling
-	_go.disabled = _count == 0
+	var most := _limit()
+	_go.disabled = _count == 0 or _count > most
+	var height := _note.size.y
+	_note.custom_minimum_size.y = 0
+	_note.theme_type_variation = &"Caption"
+	if most > 0 and _go.disabled:  # typed
+		_note.custom_minimum_size.y = height  # so nothing moves while I type
+		_note.theme_type_variation = &"Danger"
+		_note.text = TextFormat.line("At least %s") % Stocks.shares_text(1, _unit) if _count == 0 else _too_many(most)
+		_cost.text = "–"
+		_go.text = TextFormat.line("Sell") if selling else TextFormat.line("Buy")
+		return
 	var price := _state.finances.stocks.price(_id)
 	if selling:
 		var quote := Stocks.sell_quote(_state, _id, _count)
@@ -142,11 +140,12 @@ func _update() -> void:
 				else TextFormat.line("Fee, no tax on a loss") if gain < 0 else TextFormat.line("Fee")
 		_cost.text = "−" + TextFormat.money(quote["taken"])
 		_go.text = TextFormat.line("Sell and get %s") % TextFormat.money(quote["get"])
-	elif _count == 0:
+	elif most == 0:
 		_note.text = Stocks.cant_buy_note(_state, _state.assets, _id)
 		_go.text = TextFormat.line("Can't buy any")
 	else:
-		_note.text = TextFormat.line("%d × %s, and a %s fee") % [_count, TextFormat.money(price),
+		_note.text = TextFormat.line("%s × %s, and a %s fee") % [
+				Stocks.shares_text(_count, _unit), TextFormat.money(price),
 				TextFormat.money(Stocks.fee(_count * price))]
 		_go.text = TextFormat.line("Buy for %s") % TextFormat.money(
 				Stocks.buy_cost(_state, _id, _count))
@@ -268,25 +267,22 @@ func _add_trade(both_ways: bool, done: String) -> void:
 		bar.name = "Sides"
 		_sides.assign(bar.get_child(0).get_children())
 		add_child(bar)
-	var row := UiKit.hbox(8)
-	row.add_child(_step("Less", "−", TextFormat.line("One less"), -1))
-	var words := UiKit.vbox(0)
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_amount = UiKit.label("", &"NewsHeadline", true)
-	_amount.name = "Count"
+	var box := UiKit.vbox(6)
+	_amount = AmountField.new(TextFormat.line("How many"), true)
+	_amount.changed.connect(_on_amount)
 	_note = UiKit.label("", &"Caption", true)
-	for label: Label in [_amount, _note]:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		words.add_child(label)
-	row.add_child(words)
-	row.add_child(_step("More", "+", TextFormat.line("One more"), 1))
-	_most = Button.new()
-	_most.name = "Most"
-	_most.custom_minimum_size = Vector2(ALL_WIDTH, KEY) * Palette.SCALE
-	_most.pressed.connect(func() -> void: _set_count(_limit()))
-	row.add_child(_most)
-	add_child(row)
+	_note.name = "Costing"
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var jumps := UiKit.hbox(8)
+	jumps.name = "Jumps"
+	jumps.add_child(_jump("Min", TextFormat.line("Min"), func() -> void: _set_count(1)))
+	for by in JUMPS:
+		jumps.add_child(_jump("Add%d" % by, "+%d" % by, func() -> void: _set_count(_count + by)))
+	_most = _jump("Most", "", func() -> void: _set_count(_limit()))
+	jumps.add_child(_most)
+	for part: Control in [_amount, _note, jumps]:
+		box.add_child(part)
+	add_child(box)
 	var parts := _fact("", "", 0)
 	_costs = parts[0]
 	_cost_name = parts[1]
@@ -303,23 +299,19 @@ func _add_trade(both_ways: bool, done: String) -> void:
 	_done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_done)
 	_set_side(_side)
+	# The keyboard may cover what I paid last time, not the button to pay now.
+	_amount.keep_below = BELOW + (FACT_HEIGHT if both_ways else 0)
 	_done.text = done
 	_done.visible = not done.is_empty()
 
 
-func _step(node_name: String, sign: String, spoken: String, by: int) -> Button:
+func _jump(node_name: String, text: String, on_press: Callable) -> Button:
 	var button := Button.new()
 	button.name = node_name
-	button.text = sign
-	button.accessibility_name = spoken
-	button.add_theme_font_size_override("font_size", Palette.px(24))
-	button.custom_minimum_size = Vector2.ONE * Palette.px(KEY)
-	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	button.button_down.connect(func() -> void:
-		_bump(by)
-		_held = button
-		_held_by = by
-		_wait = HOLD_SECONDS)
+	button.text = text
+	button.custom_minimum_size.y = Palette.px(KEY)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(on_press)
 	return button
 
 
