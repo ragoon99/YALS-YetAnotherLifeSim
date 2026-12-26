@@ -105,7 +105,7 @@ func do_option(state: GameState, people: People, option_id: String) -> String:
 # Company -------------------------------------------------------------------------------------
 
 ## Who comes along to GO or WALK: a relationship, or null when I go alone. Until I pick
-## somebody that's whoever I'm closest to for GO, and nobody for WALK.
+## somebody that's my partner or else whoever I'm closest to for GO, and nobody for WALK.
 static func company(state: GameState, activity_id: String) -> Relationship:
 	var picked := int(state.leisure.company.get(activity_id, NOT_PICKED))
 	var alone_ok := state.player.age >= ALONE_AGE
@@ -125,7 +125,7 @@ static func pick_company(state: GameState, activity_id: String, person_id: int) 
 	state.leisure.company[activity_id] = person_id
 
 
-## Everybody I know who might come, closest first; those who can't are last.
+## Everybody I know who might come: my love life, then closest first; those who can't are last.
 static func known(state: GameState, activity_id: String) -> Array[Relationship]:
 	var out := state.living()
 	out.assign(out.filter(func(r: Relationship) -> bool: return r.kind != "teacher"))
@@ -133,25 +133,33 @@ static func known(state: GameState, activity_id: String) -> Array[Relationship]:
 		var a_can := reason_not(a, activity_id).is_empty()
 		if a_can != reason_not(b, activity_id).is_empty():
 			return a_can
-		return a.closeness > b.closeness if a.closeness != b.closeness \
-				else a.person.id < b.person.id)
+		return love_first(a, b))
 	return out
 
 
-## The faces on the sheet: who came last time, then whoever I'm closest to.
+## For sorting: my love life, then whoever I'm closest to.
+static func love_first(a: Relationship, b: Relationship) -> bool:
+	if a.love_rank() != b.love_rank():
+		return a.love_rank() < b.love_rank()
+	return a.closeness > b.closeness if a.closeness != b.closeness \
+			else a.person.id < b.person.id
+
+
+## The faces on the sheet: my love life, who I picked last time, then whoever I'm closest to. My
+## last pick is always one of them.
 static func nearest(state: GameState, activity_id: String) -> Array[Relationship]:
-	var out: Array[Relationship] = []
-	for r in known(state, activity_id):
-		if out.size() == NEAREST or not reason_not(r, activity_id).is_empty():
-			break
-		out.append(r)
+	var out := known(state, activity_id)
+	out.assign(out.filter(func(r: Relationship) -> bool:
+		return reason_not(r, activity_id).is_empty()))
 	var last := state.find_relation(int(state.leisure.company.get(activity_id, NOT_PICKED)))
-	if last != null and last.is_alive() and last not in out \
-			and reason_not(last, activity_id).is_empty():
-		out.push_front(last)
-		if out.size() > NEAREST:
-			out.pop_back()
-	return out
+	if last in out and last.love_rank() == 2:
+		out.erase(last)
+		var love := out.filter(func(r: Relationship) -> bool: return r.love_rank() < 2).size()
+		out.insert(mini(love, NEAREST - 1), last)
+	elif out.find(last) >= NEAREST:
+		out.erase(last)
+		out.insert(NEAREST - 1, last)
+	return out.slice(0, NEAREST)
 
 
 ## Why somebody can't come, "" if they can.
@@ -219,7 +227,6 @@ func _go(state: GameState, def: Dictionary) -> String:
 	var texts: Array = def["with_texts" if who != null else "alone_texts"]
 	if who != null:
 		who.add_closeness(int(def["closeness"]))
-		pick_company(state, GO, who.person.id)
 	return StoryText.format(state, String(state.rng.pick(texts)), who)
 
 

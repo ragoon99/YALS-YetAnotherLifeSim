@@ -67,6 +67,20 @@ func test_the_closest_are_invited_and_closeness_decides_who_comes() -> void:
 	assert_eq(session.activity_options("party").size(), 0, "one a year")
 
 
+func test_my_partner_is_always_invited() -> void:
+	state.relations.clear()
+	for i in 20:
+		_person("friend", 90)
+	var home := pastimes.find("parties", "home")
+	var wife := _person("spouse", Party.WELCOME)
+	assert_eq(Party.guests(state, home)[0], wife)
+	wife.ill = true
+	assert_does_not_have(Party.guests(state, home), wife)
+	wife.ill = false
+	wife.closeness = Party.WELCOME - 1
+	assert_does_not_have(Party.guests(state, home), wife)
+
+
 func test_a_party_with_only_small_guests_still_has_its_moment() -> void:
 	state.relations.clear()
 	state.leisure.extra = {"came": [], "of": 0, "chips": []}

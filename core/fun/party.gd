@@ -94,7 +94,7 @@ static func options(state: GameState) -> Array[Dictionary]:
 	return out
 
 
-## Who's invited to this kind of party, closest first.
+## Who's invited to this kind of party: my love life, then closest first.
 static func guests(state: GameState, def: Dictionary) -> Array[Relationship]:
 	var out := state.living()
 	var small := def.has("yes")
@@ -103,9 +103,7 @@ static func guests(state: GameState, def: Dictionary) -> Array[Relationship]:
 			return false
 		return not small or (r.kind in PLAYMATES
 				and absi(r.person.age - state.player.age) <= PLAYMATE_YEARS)))
-	out.sort_custom(func(a: Relationship, b: Relationship) -> bool:
-		return a.closeness > b.closeness if a.closeness != b.closeness \
-				else a.person.id < b.person.id)
+	out.sort_custom(Outings.love_first)
 	return out.slice(0, int(def["invited"]))
 
 

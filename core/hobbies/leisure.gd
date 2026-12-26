@@ -101,7 +101,7 @@ func to_dict() -> Dictionary:
 		"pets_had": pets_had,
 		"pets_lost": pets_lost,
 		"oldest_pet": oldest_pet,
-		"company": company.duplicate(),
+		"picked_company": company.duplicate(),
 		"fort": fort,
 		"kid_forts": kid_forts.duplicate(),
 		"hand": hand.duplicate(true),
@@ -138,7 +138,8 @@ static func from_dict(d: Dictionary) -> Leisure:
 	l.pets_had = int(d.get("pets_had", 0))
 	l.pets_lost = int(d.get("pets_lost", 0))
 	l.oldest_pet = int(d.get("oldest_pet", 0))
-	l.company = DataLoader.int_values(d.get("company", {}))
+	# Older saves kept whoever came along as "company", also when I hadn't picked them.
+	l.company = DataLoader.int_values(d.get("picked_company", {}))
 	l.fort = int(d.get("fort", 0))
 	l.kid_forts = DataLoader.int_values(d.get("kid_forts", {}))
 	var saved_hand: Dictionary = d.get("hand", {})

@@ -228,6 +228,21 @@ func test_who_is_coming_and_the_diary() -> void:
 	_leads_back(_choose.bind("Write in my diary"), "Quiet time")
 
 
+func test_the_faces_stay_where_they_are_when_i_pick() -> void:
+	for i in 5:
+		_person("friend").closeness = 50 + i
+	var partner := _person("partner")
+	partner.person.first_name = "Zuri"
+	partner.closeness = 40
+	_life.activity_selected.emit("goout")
+	var before := _faces()
+	assert_eq(before[1], "Zuri", "after Alone")
+	((_one("Company").get_child(1) as Control).get_child(3) as Button).pressed.emit()
+	assert_eq(_faces(), before)
+	(_one("Everybody") as Button).pressed.emit()
+	assert_string_contains(_texts(), "Love life first, then closest.")
+
+
 func test_what_it_did_to_them_is_on_the_result() -> void:
 	_mom.person.set_stat("happiness", 50)
 	_mom.person.first_name = "Grace"

@@ -104,6 +104,11 @@ func is_romantic() -> bool:
 	return kind in ROMANTIC
 
 
+## Who comes first when I pick somebody: my partner (0), an affair (1), everybody else (2).
+func love_rank() -> int:
+	return 0 if kind in ["spouse", "partner"] else 1 if kind == "affair" else 2
+
+
 ## "Mom", "Grandpa", "Brother", "Wife", "Friend"… (translated)
 func title() -> String:
 	return TextFormat.line(_title_source())

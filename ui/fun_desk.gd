@@ -39,6 +39,8 @@ var _came := false
 # What's going into the time capsule, and for how long.
 var _things: Array[String] = []
 var _years := TimeCapsule.USUAL_YEARS
+# The faces under "Who's coming?".
+var _near: Array[Relationship] = []
 
 
 static func handles(activity_id: String) -> bool:
@@ -62,6 +64,9 @@ func open(activity_id: String) -> void:
 	_done = false
 	_came = false
 	_things = []
+	_near.clear()
+	if _activity in PICKERS:
+		_near = Outings.nearest(_state(), _activity)
 	_show()
 
 
@@ -72,6 +77,8 @@ func choose(index: int) -> void:
 		_people = []
 		if who != null:
 			GameManager.pick_company(_activity, who.person.id)
+			if who not in _near:
+				_near = Outings.nearest(_state(), _activity)
 		_show()
 		return
 	if _activity == Casino.ID:
@@ -180,7 +187,7 @@ func _show() -> void:
 	var parts: Array[Control] = []
 	var chip: Control = null
 	if _activity in PICKERS:
-		parts.append(FunSheets.company(state, _activity, _on_company, _show_everybody))
+		parts.append(FunSheets.company(state, _activity, _near, _on_company, _show_everybody))
 	match _activity:
 		Outings.GO:
 			if state.player.age >= Outings.ALONE_AGE:
