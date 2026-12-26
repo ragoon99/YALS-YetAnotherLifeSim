@@ -1,0 +1,58 @@
+{
+	"places": [
+		{"id": "cinema", "name": "Cinema", "cost": 18, "min_age": 4, "happiness": 4, "alone": 3, "closeness": 6,
+			"with_texts": [
+				"{target} talked through the whole film, and was right about the ending.",
+				"{target} and I shared the popcorn. By the end credits we shared the last piece, which is a kind of treaty.",
+				"The film was terrible. {target} and I are still quoting it."
+			],
+			"alone_texts": [
+				"I had the whole row to myself, and both armrests. This is what winning feels like.",
+				"I cried at the trailer. The film was fine too."
+			]},
+		{"id": "karaoke", "name": "Karaoke", "cost": 30, "min_age": 10, "happiness": 5, "alone": 2, "closeness": 7, "xp": {"charisma": 1.5},
+			"with_texts": [
+				"{target} and I sang a duet. The machine gave us 41 points and a phone number for help.",
+				"{target} picked a song with a six-minute guitar solo. I swayed. I'm good at swaying.",
+				"I hit a note that isn't on the list. {target} says it should stay that way."
+			],
+			"alone_texts": [
+				"I sang to an empty room. The empty room wanted another one.",
+				"The staff clapped. They were closing the shutters, but it had rhythm."
+			]},
+		{"id": "concert", "name": "Concert", "cost": 80, "min_age": 13, "happiness": 7, "alone": 5, "closeness": 8, "offer": 0.12,
+			"with_texts": [
+				"{target} and I lost our voices before the first song. It was the sound check.",
+				"I saw the whole concert through a stranger's phone. {target} says the stranger filmed it well.",
+				"The band said they love this city. {target} and I believed them, like everyone in every city."
+			],
+			"alone_texts": [
+				"I danced like nobody was watching. Somebody was. They asked if I needed help.",
+				"I went alone and left with four hundred people humming the same song."
+			]},
+		{"id": "museum", "name": "Museum", "cost": 18, "min_age": 4, "happiness": 2, "alone": 2, "closeness": 5, "xp": {"creativity": 1.5, "logic": 1.0},
+			"with_texts": [
+				"{target} and I admired a bench for ten minutes. It was a bench.",
+				"{target} read every sign out loud. I now know a lot about spoons.",
+				"We got lost between the Bronze Age and the gift shop. {target} bought a pencil."
+			],
+			"alone_texts": [
+				"I nodded at a painting until it felt mutual.",
+				"I walked through four thousand years in forty minutes. My feet noticed every one."
+			]}
+	],
+	"walks": [
+		{"id": "downtown", "name": "Downtown", "fact": "Loud and bright · Happiness +3", "min_age": 0},
+		{"id": "old_town", "name": "Old town", "fact": "Odd little shops · finds for my shelf", "min_age": 0},
+		{"id": "suburbs", "name": "Suburbs", "fact": "Quiet · I might meet someone", "min_age": 0},
+		{"id": "rough_end", "name": "Rough end", "fact": "The best finds, or no wallet", "min_age": 14}
+	],
+	"books": [
+		{"id": "whodunit", "name": "Whodunit", "xp": "perception", "text": "It was the gardener. I knew it on page nine, and told everyone on the bus."},
+		{"id": "science", "name": "Science book", "xp": "logic", "text": "I learned that glass is odd, time is odder, and the librarian knows the sound of a crisp packet."},
+		{"id": "poetry", "name": "Poetry", "xp": "creativity", "text": "Half of it didn't rhyme and all of it was about me. I returned it slightly damp."},
+		{"id": "survival", "name": "Survival guide", "xp": "willpower", "text": "I can now live for a week on bark. I've decided to keep that for emergencies."},
+		{"id": "star", "name": "Life of a star", "xp": "charisma", "text": "She was discovered in a queue. I now stand in queues with my best side out."},
+		{"id": "jokes", "name": "Joke book", "happiness": 3, "text": "I was asked to leave the reading room. Twice. Page 40 is that good."}
+	]
+}

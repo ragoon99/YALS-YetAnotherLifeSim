@@ -66,6 +66,8 @@ static func _hint(option: Dictionary) -> Dictionary:
 			mood = "good"
 		"bad":
 			mood = "bad"
+		"risky":
+			mood = "risky"
 	return {"text": text, "mood": mood}
 
 

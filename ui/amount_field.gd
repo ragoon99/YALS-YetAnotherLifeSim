@@ -12,19 +12,21 @@ const RULE := 2
 const HOLD_SECONDS := 0.4
 const REPEAT_SECONDS := 0.12
 const MAX_DIGITS := 12
-const LIFT_SPEED := 14.0  # how quickly the page gets out of the keyboard's way
 
 var value := 0
 var least := 0  # − stops here
 var most := 0  # + stops here
 ## Design px below the field that must stay above the keyboard too: the buttons.
-var keep_below := 0
+var keep_below := 0:
+	set(amount):
+		keep_below = amount
+		_room.keep_below = amount
 
 var _input_line := LineEdit.new()
 var _held: Button
 var _held_up := false
 var _wait := 0.0
-var _lift := 0.0
+var _room := KeyboardRoom.new(_input_line)
 
 
 ## spoken: what the amount is, for a screen reader.
@@ -56,14 +58,11 @@ func _init(spoken: String) -> void:
 	_input_line.focus_exited.connect(_show_value)
 	add_child(_input_line)
 	add_child(_key("More", "+", TextFormat.line("More"), true))
+	add_child(_room)
 
 
 func _enter_tree() -> void:
 	_input_line.add_theme_font_override("font", get_theme_font("font", &"StatValue"))
-
-
-func _exit_tree() -> void:
-	_set_lift(0.0)
 
 
 # On a phone a held button can miss the finger lifting, so any lifted finger ends the hold.
@@ -75,7 +74,6 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	_make_room(delta)
 	if _held == null:
 		return
 	if not _held.is_pressed():
@@ -119,29 +117,6 @@ func _on_typed(text: String) -> void:
 		_input_line.caret_column = maxi(0, caret)
 	value = digits.to_int()
 	changed.emit(value)
-
-
-# Not while a finger is down: the button under it would move away.
-func _make_room(delta: float) -> void:
-	var goal := 0.0
-	if _input_line.has_focus():
-		var window := float(DisplayServer.window_get_size().y)
-		var screen := get_viewport_rect().size.y
-		var keyboard := DisplayServer.virtual_keyboard_get_height() * screen / maxf(window, 1.0)
-		var bottom := get_global_rect().end.y + Palette.px(keep_below)
-		goal = clampf(bottom - (screen - keyboard), 0.0, keyboard)
-	elif Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		return
-	if not is_equal_approx(goal, _lift):
-		_set_lift(goal if Settings.reduce_motion or absf(goal - _lift) < 1.0
-				else lerpf(_lift, goal, minf(1.0, delta * LIFT_SPEED)))
-
-
-func _set_lift(lift: float) -> void:
-	if lift == _lift:
-		return
-	_lift = lift
-	get_viewport().canvas_transform.origin.y = -lift
 
 
 func _key(node_name: String, sign: String, spoken: String, up: bool) -> Button:

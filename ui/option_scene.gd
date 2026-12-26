@@ -78,7 +78,8 @@ func _process(delta: float) -> void:
 		_picture.queue_redraw()
 
 
-# mood: how I look here at best (nobody grins at a break-in).
+# mood: how I look here at best (nobody grins at a break-in). info's "scene_mood" is how I look
+# whatever my happiness says.
 func _stand(info: Dictionary, mood: String) -> void:
 	var player := info["player"] as LifeCharacter
 	var stage_me: Dictionary = StickerSets.stage_data(Skins.for_age(player.age))["me"]
@@ -86,6 +87,7 @@ func _stand(info: Dictionary, mood: String) -> void:
 	var mine := StickerRoom.my_mood(info)
 	if mine == "happy" and not mood.is_empty():
 		mine = mood
+	mine = String(info.get("scene_mood", mine))
 	var size_here := StickerRoom.my_size(player, stage_me) * ME_SCALE
 	_me = {
 		"textures": StickerRoom.person(look, mine, size_here),

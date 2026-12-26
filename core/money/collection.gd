@@ -47,6 +47,8 @@ var attic: Dictionary = {}
 var attic_age: int = -1
 ## What was left to me when this life began: {} or {"ids", "gender" (of who left it), "seen"}.
 var left: Dictionary = {}
+## Pieces of mine, or of my family, in a time capsule: like pieces.
+var buried: Dictionary = {}
 var _levels: Dictionary = {}  # kind id -> how much it's worth against the start, last years'
 var _rng := LifeRng.new()
 
@@ -98,7 +100,7 @@ func has(id: String) -> bool:
 
 ## Mine, for sale somewhere or on its way back: there's only one of each piece.
 func is_taken(id: String) -> bool:
-	return has(id) or stock_index(id) >= 0 or lot_index(id) >= 0 or returned.get("id", "") == id \
+	return has(id) or buried.has(id) or stock_index(id) >= 0 or lot_index(id) >= 0 or returned.get("id", "") == id \
 			or attic.get("id", "") == id or box.any(func(b: Dictionary) -> bool: return b["id"] == id)
 
 
@@ -142,6 +144,7 @@ func to_dict() -> Dictionary:
 		"attic": attic.duplicate(true),
 		"attic_age": attic_age,
 		"left": left.duplicate(true),
+		"buried": buried.duplicate(true),
 		"levels": _levels.duplicate(true),
 		"rng": _rng.to_dict(),
 	}
@@ -161,6 +164,9 @@ static func from_dict(d: Dictionary) -> Collection:
 	var saved_stock: Array = d.get("stock", [])
 	for item: Dictionary in saved_stock:
 		c.stock.append(_find_from(item))
+	var in_ground: Dictionary = d.get("buried", {})
+	for id: String in in_ground:
+		c.buried[id] = _piece_from(in_ground[id])
 	c.covered = bool(d.get("covered", false))
 	c.played_age = int(d.get("played_age", -1))
 	c.full_sets = DataLoader.int_values(d.get("full_sets", {}))

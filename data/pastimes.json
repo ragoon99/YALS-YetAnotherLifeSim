@@ -1,0 +1,163 @@
+{
+	"parties": [
+		{"id": "dinner", "name": "Dinner at my place", "cost": 110, "from": 13, "to": 120, "invited": 4, "closeness": 8, "happiness": 6,
+			"texts": [
+				"The starter burned, the main course was the starter, and everybody asked for the recipe.",
+				"We talked until the candles gave up. Somebody did the dishes. I'll never know who.",
+				"I cooked for six hours and they ate for nine minutes. They said it was the best nine minutes."
+			],
+			"empty": "Nobody came. I ate dinner for four. Three of us were very quiet."},
+		{"id": "home", "name": "House party", "cost": 330, "from": 13, "to": 120, "invited": 12, "closeness": 5, "happiness": 7, "moment": true,
+			"texts": [
+				"There are still coats here that belong to nobody I know.",
+				"Everybody ended up in the kitchen. I have four other rooms' worth of snacks.",
+				"We danced until the shelf joined in."
+			],
+			"empty": "Nobody came. I turned the music up, so the neighbors would think somebody had."},
+		{"id": "hall", "name": "Rent a hall", "cost": 1900, "from": 18, "to": 120, "invited": 60, "closeness": 2, "happiness": 9, "moment": true,
+			"texts": [
+				"I shook every hand twice. One of them belonged to the caterer, who is a friend now.",
+				"There was a disco ball. For one song, I was seventeen and could dance.",
+				"The band played the only song they know. They played it eleven times. It got better."
+			],
+			"empty": "Nobody came. The hall is very big when you're the only one in it. The echo was good company."},
+		{"id": "cake", "name": "Ask for cake and games", "from": 5, "to": 12, "invited": 6, "closeness": 4, "happiness": 6, "yes": 0.72,
+			"texts": [
+				"We played musical chairs. I won, because it's my chair.",
+				"There was cake on the wall, on the dog next door and in me."
+			],
+			"empty": "Nobody could come. So there was more cake for me, and I ate it like somebody who doesn't mind."},
+		{"id": "costume", "name": "Ask for a costume party", "from": 5, "to": 12, "invited": 6, "closeness": 4, "happiness": 4, "yes": 0.61, "xp": "creativity",
+			"texts": [
+				"I was a shark. There were three other sharks, but I was the one with a hat.",
+				"Somebody came as a sandwich and nobody dared to laugh, because it was a very good sandwich."
+			],
+			"empty": "Nobody could come. I was a shark, all alone in a big sea with a small cake."},
+		{"id": "sleepover", "name": "Ask for a sleepover", "from": 5, "to": 12, "invited": 2, "closeness": 10, "happiness": 4, "yes": 0.44,
+			"texts": [
+				"We promised to sleep at nine. At three we were still promising.",
+				"We told ghost stories until we all had to go to the bathroom together."
+			],
+			"empty": "Nobody could come. I slept in a tent in my own room, and kept watch."}
+	],
+	"no_shows": [
+		"{target} had 'a thing'. I've seen a picture of the thing. It's a sofa.",
+		"{target} said 'on my way' and has been on the way ever since.",
+		"{target} came a day early, saw nobody, and went home hurt.",
+		"{target} sent a cake instead. The cake was better company than some.",
+		"{target} forgot. I've been told this four times now, by {target}."
+	],
+	"asked": {
+		"no": ["'Maybe next year,' said {who}. We had cake at the kitchen table, just us. I blew out the candles twice.",
+			"'We'll see,' said {who}, which is grown-up for no. I got the first piece of a very small cake."]
+	},
+	"helping": [
+		{"id": "soup", "name": "Soup kitchen", "xp": "charisma", "fact": "Charisma · they need someone who smiles", "later": "Charisma · I hold the big spoon now",
+			"texts": [
+				"I served two hundred bowls. A man asked for the recipe. The recipe is 'everything'.",
+				"I cut onions for four hours. Everybody asked what was wrong. It was the onions, mostly.",
+				"Somebody came back for a third bowl and called me chef. I'm keeping that."
+			]},
+		{"id": "shelter", "name": "Animal shelter", "xp": "willpower", "fact": "Willpower · I will want to take one home", "later": "Willpower · they bark when I come in",
+			"texts": [
+				"I cleaned forty cages. A cat watched me do it, like a boss.",
+				"I walked the old dogs. They set the pace. We were overtaken by a leaf.",
+				"A parrot learned a word from me. I'm not allowed near the parrot now."
+			]},
+		{"id": "park", "name": "Clean up the park", "xp": "endurance", "fact": "Endurance · people lose odd things there", "later": "Endurance · the ducks know me",
+			"texts": [
+				"I filled nine bags. One of them was only gloves, all left.",
+				"I found a shoe, a second shoe, and then a man who was glad about both.",
+				"I pulled a bicycle out of the pond. The ducks had plans for it."
+			],
+			"found": "Under a bench I found %s and nobody to give it to."},
+		{"id": "home", "name": "Read at the retirement home", "xp": "perception", "fact": "Perception · their stories beat the book", "later": "Perception · they save me a chair",
+			"texts": [
+				"%s, who is %d, corrected my reading twice, and was right three times.",
+				"%s, who is %d, slept through the whole chapter and asked for it again.",
+				"%s, who is %d, told me how the book ends, and how three wars did."
+			],
+			"gift": "%s, who is %d, liked how I read, and gave me this to keep: %s."}
+	],
+	"keepsakes": ["late_watch", "love_letter", "gone_coin", "one_eyed_bear", "sum_watch", "lost_train"],
+	"odd_jobs": [
+		{"id": "dogs", "name": "Walk five dogs at once", "icon": "dog1", "pay": 90, "xp": "agility", "fact": "Agility · they each have a plan", "career": "dog_walker", "offer": "A kennel saw five dogs walk in a straight line. I was holding the leashes, so they think it was me.",
+			"texts": ["Five dogs, five directions, one of me. We went where the big one wanted.", "All five came back. One of them isn't from the list, but the list was wet."]},
+		{"id": "move", "name": "Help a stranger move", "icon": "move_in", "pay": 220, "xp": "endurance", "fact": "Endurance · fourth floor, no elevator", "min_age": 16, "career": "warehouse_worker", "offer": "The moving company saw me carry a fridge. Alone. By mistake.",
+			"texts": ["Forty boxes of books. I asked if they'd read them. They laughed.", "The sofa didn't fit through the door, the window or our friendship. It's the neighbor's now."]},
+		{"id": "wardrobe", "name": "Build someone's wardrobe", "icon": "wrench", "pay": 310, "xp": "logic", "fact": "Logic · no pay if it falls over", "attr": "logic", "dc": 45, "career": "construction_worker", "offer": "A foreman leaned on the wardrobe I built. It held. He looked at it, and then at me.",
+			"texts": ["It stands. There were four screws left, so I must have done it better than the factory."],
+			"fails": ["It stood for eleven seconds. They were beautiful seconds."]},
+		{"id": "lawns", "name": "Mow three lawns", "icon": "mower", "pay": 60, "xp": "endurance", "fact": "Endurance · one of them is a jungle",
+			"texts": ["In the third lawn I found a garden chair, and in the chair a cat, who had been there first.", "I mowed three lawns and one flower. We don't talk about the flower."]},
+		{"id": "twins", "name": "Babysit the twins", "icon": "bottle", "pay": 75, "xp": "willpower", "fact": "Willpower · they work as a team",
+			"texts": ["One of them distracted me while the other one ate the crayon. Then they switched.", "They were asleep by eight. I was asleep by ten past. One of us had been bitten."]},
+		{"id": "flyers", "name": "Hand out flyers", "icon": "flyer", "pay": 40, "xp": "charisma", "fact": "Charisma · dressed as a chicken", "career": "retail_associate", "offer": "A shop owner took a flyer from me and then bought the thing on it. She wasn't going to. She says I have a gift.",
+			"texts": ["I was a chicken for six hours. A child hugged me. A dog did not.", "I handed out three hundred flyers, and later picked up two hundred and ninety."]},
+		{"id": "leaves", "name": "Rake somebody's leaves", "icon": "rake", "pay": 45, "xp": "endurance", "fact": "Endurance · the wind has opinions",
+			"texts": ["I raked it all into one big pile. Then the wind asked for a turn.", "The pile was perfect. Three children and I agreed on that, from inside it."]},
+		{"id": "drive", "name": "Bring parcels around", "icon": "box", "pay": 180, "xp": "agility", "fact": "Agility · forty doors, one bell that works", "min_age": 18, "career": "delivery_driver", "offer": "The parcel company says I'm the first one who came back with fewer parcels and no story.",
+			"texts": ["Forty parcels, thirty-nine doors. The last one lives on my chair now. We wait.", "One lady signed with a drawing of a horse. It was a good horse."]},
+		{"id": "paint", "name": "Paint a stranger's fence", "icon": "brush", "pay": 120, "xp": "creativity", "fact": "Creativity · they said 'surprise us'",
+			"texts": ["They said white. I heard 'surprise us'. We're all getting used to the tiger.", "I painted the fence, the gate and, for a while, the cat."]},
+		{"id": "computer", "name": "Rescue a slow computer", "icon": "code", "pay": 260, "xp": "logic", "fact": "Logic · no pay if it gets worse", "attr": "logic", "dc": 50, "from_year": 1995,
+			"texts": ["I turned it off and on again. They called me a genius, and I let them."],
+			"fails": ["I fixed the sound. There's no picture now, but you can hear exactly where it was."]},
+		{"id": "kitchen", "name": "Peel potatoes at a wedding", "icon": "pot", "pay": 100, "xp": "willpower", "fact": "Willpower · there are three hundred guests", "min_age": 14, "career": "fry_cook", "offer": "The cook watched me peel three hundred potatoes without a word. He cried a little. He says that was the onions.",
+			"texts": ["Three hundred guests, nine hundred potatoes. I see them when I close my eyes.", "I peeled until the bride came to look for a quiet place. We peeled together."]},
+		{"id": "extra", "name": "Stand around in a film", "icon": "film", "pay": 140, "xp": "charisma", "fact": "Charisma · I'm 'person with bag'", "attr": "charisma", "dc": 45,
+			"texts": ["I walked past a window eleven times. In the film it's four seconds. They're the good ones."],
+			"fails": ["I looked into the camera. All eleven times. They kept the bag and sent me home."]},
+		{"id": "statue", "name": "Be a statue at the market", "icon": "coin", "pay": 150, "xp": "willpower", "fact": "Willpower · no pay if I sneeze", "attr": "willpower", "dc": 48,
+			"texts": ["I didn't move for five hours. A pigeon has started to think of me as home."],
+			"fails": ["I sneezed. A woman screamed, a dog fainted, and the hat stayed empty."]}
+	],
+	"moods": [
+		{"id": "best", "name": "The best one yet.", "icon": "happy"},
+		{"id": "fine", "name": "Fine. Suspiciously fine.", "icon": "chat"},
+		{"id": "lot", "name": "A lot. I need a nap.", "icon": "storm"},
+		{"id": "secret", "name": "None of your business.", "icon": "lock"}
+	],
+	"quiet": {
+		"meditate": [
+			"I sat still for an hour. For a few seconds of it, so did my head.",
+			"I breathed in, I breathed out. In between I remembered a letter I never answered.",
+			"I became one with the carpet. The carpet needs cleaning."
+		],
+		"phone": [
+			"On Saturday I looked at my empty hand forty times. On Sunday I noticed the hand.",
+			"I read half a book, talked to a tree and slept like a stone. Nobody knows, because I couldn't post it."
+		]
+	},
+	"letters": [
+		{"ask": "Dear old me: did we ever get rich?", "when": "net_worth() >= 1000000", "yes": "We did. It's mostly paperwork.", "no": "We did not. But we know a good soup."},
+		{"ask": "Dear old me: do we have a dog now?", "when": "has_pet()", "yes": "We're never alone in the bathroom, so yes.", "no": "We have a plant. It's trying its best."},
+		{"ask": "Dear old me: are we married?", "when": "has_relation('spouse')", "yes": "Yes. We share a blanket, in theory.", "no": "No. We have the whole blanket."},
+		{"ask": "Dear old me: did we become famous?", "when": "peak_fame() >= 55", "yes": "Yes. It's louder than we thought.", "no": "The baker knows our name. That's enough."},
+		{"ask": "Dear old me: did we see the world?", "when": "countries_lived() > 1", "yes": "We even moved. The world has a lot of stairs.", "no": "We saw the end of our street. It's nice there."}
+	],
+	"heir_letters": [
+		"“If you're reading this, I was right about the roof.”",
+		"“Be kind. Drink water. Don't sell the good chair.”",
+		"“I hope you're older than I am now. You'll like it. It hurts a bit.”"
+	],
+	"drawings": [
+		"It's either a horse or a table. It has five legs.",
+		"Everybody I know, holding hands. I gave myself the biggest hands.",
+		"A house with a smile. The chimney is on the wrong side of the house."
+	],
+	"fortunes": [
+		{"id": "umbrella", "about": "love", "name": "The Umbrella", "icon": "parasol", "says": "“Two people, one umbrella. One of them gets wet.”", "means": "Within three years, I'll meet somebody new, and it will be raining.", "brings": "friend"},
+		{"id": "letter", "when": "has_relation('ex') or has_relation('friend') or has_relation('classmate') or has_relation('sibling')", "about": "love", "name": "The Letter", "icon": "letter", "says": "“Somebody never finished a sentence.”", "means": "Within three years, somebody I lost touch with will write to me."},
+		{"id": "chairs", "when": "has_relation('partner') or has_relation('spouse')", "about": "love", "name": "The Two Chairs", "icon": "chairs", "says": "“One is taken. The other one is warm.”", "means": "Within three years, the person I'm with will ask me to sit down for something."},
+		{"id": "cup", "when": "has_relation('partner') or has_relation('spouse') or has_relation('mother') or has_relation('father') or has_relation('sibling') or has_relation('child')", "about": "love", "name": "The Broken Cup", "icon": "mugs", "says": "“It breaks. It's glued. It still holds tea.”", "means": "Within three years, I'll fight with somebody I love, and it can be mended."},
+		{"id": "coin", "about": "money", "name": "The Coin", "icon": "coin", "says": "“It was yours before you found it.”", "means": "Within three years, money will come from where I left it."},
+		{"id": "hole", "about": "money", "name": "The Pocket", "icon": "wallet", "says": "“Every pocket has two ends.”", "means": "Within three years, some of my money will go for a walk without me."},
+		{"id": "ladder", "when": "has_job()", "about": "money", "name": "The Ladder", "icon": "climb", "says": "“Somebody holds it. Be nice to them.”", "means": "Within three years, somebody at work will notice me."},
+		{"id": "fish", "when": "age >= 18", "about": "money", "name": "The Fish", "icon": "goldfish", "says": "“It's a very big fish. Or it's very close.”", "means": "Within three years, I'll be offered a small chance at a big thing."},
+		{"id": "suitcase", "when": "has_relation('sibling') or has_relation('child') or has_relation('friend') or has_relation('grandchild')", "about": "years", "name": "The Suitcase", "icon": "suitcase", "says": "“Someone packs. Someone else carries.”", "means": "Within three years, somebody I love will move away, or come back."},
+		{"id": "cat", "when": "pet_count() < 3", "about": "years", "name": "The Cat", "icon": "cat", "says": "“It has already decided.”", "means": "Within three years, an animal will choose me."},
+		{"id": "candle", "about": "years", "name": "The Candle", "icon": "candle", "says": "“It burns low. It doesn't go out.”", "means": "Within three years, there will be a hard week, and I'll get through it."},
+		{"id": "moon", "about": "years", "name": "The Quiet Moon", "icon": "moon", "says": "“I see nothing. It's a very nice nothing.”", "means": "Within three years, there will be a day on which nothing at all goes wrong."}
+	]
+}

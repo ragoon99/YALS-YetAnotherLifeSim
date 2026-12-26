@@ -1,0 +1,155 @@
+{
+	"events": [
+		{"id": "party_neighbor", "manual": true, "scene": "party", "open": "Go to the door", "title": "Somebody rings the bell", "text": "It's the lady from downstairs. She's in slippers.", "choices": [
+			{"label": "'Come in, there's cake!'", "icon": "people", "fact": "Charisma · she may stay until three", "check": {"attr": "charisma", "dc": 38},
+				"success": {"text": "She came in for a minute and won the dancing. We have to invite her now, forever.", "effects": [{"stat": "happiness", "add": 4}]},
+				"fail": {"text": "She took the cake and called the landlord from my own phone.", "effects": [{"stat": "happiness", "add": -3}]}},
+			{"label": "Turn the music down", "icon": "phone", "fact": "Safe · some guests go home early", "text": "We danced to very quiet music. From outside it must have looked worrying.", "effects": [{"stat": "happiness", "add": 1}]},
+			{"label": "Lights off, nobody move", "icon": "moon", "fact": "Ten people behind one sofa", "chance": 0.28,
+				"success": {"text": "She left. We stayed behind the sofa a while longer, because it was nice there.", "effects": [{"stat": "happiness", "add": 6}]},
+				"fail": {"text": "Somebody sneezed. She wished them good health through the door, and wrote down the time.", "effects": [{"stat": "happiness", "add": -3}]}}
+		]},
+		{"id": "party_cake", "manual": true, "scene": "party", "open": "Look at the floor", "title": "The cake is on the floor", "text": "It landed the right way up, mostly. Everybody is looking at me.", "choices": [
+			{"label": "'It's served on the floor now'", "icon": "cake", "fact": "Creativity · I hand out spoons", "check": {"attr": "creativity", "dc": 38},
+				"success": {"text": "We ate it sitting around it like a campfire. Two people asked where I'd learned that.", "effects": [{"stat": "happiness", "add": 5}]},
+				"fail": {"text": "I ate alone, on the floor, with eleven people watching. It was good cake.", "effects": [{"stat": "happiness", "add": -2}]}},
+			{"label": "Order pizza for everybody", "icon": "coin", "fact": "Safe · about $60", "text": "Nobody remembers the cake. Everybody remembers the pizza. There's a lesson in there, and it's cheese.", "effects": [{"money": -60}, {"stat": "happiness", "add": 3}]},
+			{"label": "Say the neighbor's cat did it", "icon": "cat", "fact": "The cat is not here to defend itself", "chance": 0.4,
+				"success": {"text": "Everybody was furious with the cat. It's a goldfish-free house, so nobody could check.", "effects": [{"stat": "happiness", "add": 3}]},
+				"fail": {"text": "The neighbor was standing behind me. So was the cat.", "effects": [{"stat": "happiness", "add": -3}]}}
+		]},
+		{"id": "party_lights", "manual": true, "scene": "party", "open": "Feel my way there", "title": "The lights go out", "text": "The whole house is dark. Somebody is holding my hand. I don't know who.", "choices": [
+			{"label": "Find the fuse box", "icon": "wrench", "fact": "Logic · it's behind the coats", "check": {"attr": "logic", "dc": 38},
+				"success": {"text": "I fixed it. When the light came back, everybody was holding somebody's hand and nobody let go first.", "effects": [{"stat": "happiness", "add": 5}]},
+				"fail": {"text": "I turned off the freezer, the doorbell and, somehow, the house next door.", "effects": [{"stat": "happiness", "add": -2}]}},
+			{"label": "Tell a ghost story", "icon": "masks", "fact": "Charisma · the hand squeezes back", "check": {"attr": "charisma", "dc": 42},
+				"success": {"text": "At the worst moment the fridge started up. Three people left through the window. Best party of the year.", "effects": [{"stat": "happiness", "add": 6}]},
+				"fail": {"text": "I forgot the ending. The ghost just went home. So did some of the guests.", "effects": [{"stat": "happiness", "add": -2}]}},
+			{"label": "Light all the candles", "icon": "candle", "fact": "Safe · everybody looks better", "text": "We talked by candlelight until morning. Everybody looked ten years younger and one looked guilty.", "effects": [{"stat": "happiness", "add": 3}]}
+		]},
+		{"id": "party_speech", "manual": true, "scene": "party", "open": "Stand on the chair", "title": "'Speech! Speech!'", "text": "Somebody is hitting a glass with a spoon. They all want one from me.", "choices": [
+			{"label": "Speak from the heart", "icon": "chat", "fact": "Charisma · I have no notes", "check": {"attr": "charisma", "dc": 42},
+				"success": {"text": "I said two sentences and three people cried. One of them was the pizza man.", "effects": [{"stat": "happiness", "add": 6}]},
+				"fail": {"text": "I thanked everybody by name. I got four of the names right.", "effects": [{"stat": "happiness", "add": -3}]}},
+			{"label": "Sing it instead", "icon": "mic", "fact": "There are only two outcomes", "chance": 0.35,
+				"success": {"text": "They joined in at the second line. There is no recording, and we all agree it was beautiful.", "effects": [{"stat": "happiness", "add": 7}]},
+				"fail": {"text": "The glass broke by itself. The spoon was nowhere near it.", "effects": [{"stat": "happiness", "add": -3}]}},
+			{"label": "'Thank you. Eat something.'", "icon": "dinner", "fact": "Safe · the best speech there is", "text": "They clapped for a whole minute. People really like short speeches.", "effects": [{"stat": "happiness", "add": 3}]}
+		]},
+		{"id": "party_guitar", "manual": true, "scene": "party", "open": "Follow the sound", "title": "{target} brought a guitar", "text": "{target} knows one song. {target} is looking for a chair.", "target": ["sibling", "child", "friend", "partner", "spouse", "classmate", "coworker", "boss", "mother", "father", "grandmother", "grandfather", "grandchild"], "choices": [
+			{"label": "Sing along", "icon": "act", "fact": "{target} +6", "text": "We sang it nine times. By the end it had harmonies, and a story about a horse.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]},
+			{"label": "Make the guitar disappear", "icon": "closet", "fact": "Agility · there's room behind the washing machine", "check": {"attr": "agility", "dc": 38},
+				"success": {"text": "{target} looked for it all evening and met everybody that way. A success for both of us.", "effects": [{"stat": "happiness", "add": 5}]},
+				"fail": {"text": "I was seen, with the guitar, halfway into the washing machine.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": -2}]}}
+		]},
+		{"id": "party_secret", "manual": true, "scene": "party", "open": "Go to the kitchen", "title": "{target} has to tell me something", "text": "It's always the kitchen. {target} has closed the door and is holding a sausage.", "target": ["sibling", "child", "friend", "partner", "spouse", "classmate", "coworker", "boss", "mother", "father", "grandmother", "grandfather", "grandchild"], "choices": [
+			{"label": "Listen, and tell nobody", "icon": "lock", "fact": "{target} +8", "text": "It was a big one. I'll take it to my grave. {target} also finished the sausages.", "effects": [{"closeness": 8}]},
+			{"label": "Trade it for one of mine", "icon": "chat", "fact": "Willpower · I must not laugh", "check": {"attr": "willpower", "dc": 38},
+				"success": {"text": "We now own each other completely. It's the best friendship I have.", "effects": [{"closeness": 12}, {"stat": "happiness", "add": 3}]},
+				"fail": {"text": "I laughed. It wasn't that kind of secret.", "effects": [{"closeness": -6}]}}
+		]},
+		{"id": "party_balcony", "manual": true, "scene": "party", "open": "Go outside", "title": "{target} is outside, alone", "text": "{target} says it's the onions. We didn't have onions.", "target": ["sibling", "child", "friend", "partner", "spouse", "classmate", "coworker", "boss", "mother", "father", "grandmother", "grandfather", "grandchild"], "choices": [
+			{"label": "Sit down and say nothing", "icon": "moon", "fact": "{target} +8 · I miss the dancing", "text": "We sat there until it was cold, and then a bit longer. {target} said it was a good party.", "effects": [{"closeness": 8}]},
+			{"label": "Make {target} laugh", "icon": "joke", "fact": "Charisma · I know a face", "check": {"attr": "charisma", "dc": 40},
+				"success": {"text": "I did the face. {target} laughed so hard that the neighbors laughed too.", "effects": [{"closeness": 12}, {"stat": "happiness", "add": 3}]},
+				"fail": {"text": "I did the face. It turns out the onions had made the same face.", "effects": [{"closeness": -3}]}},
+			{"label": "Close the door quietly", "icon": "door", "fact": "Not my onions", "text": "I went back in and danced badly. I kept looking at the door.", "effects": [{"closeness": -4}, {"stat": "happiness", "add": 2}]}
+		]},
+		{"id": "party_parents", "manual": true, "scene": "party", "open": "Turn around slowly", "title": "My {target_title} is home early", "text": "There are eleven people in the living room, and one in the bath with his shoes on.", "target": ["mother", "father"], "choices": [
+			{"label": "'It's a study group'", "icon": "book", "fact": "Charisma · somebody hold a book", "check": {"attr": "charisma", "dc": 45},
+				"success": {"text": "My {target_title} asked what we were studying. 'People,' I said. I got ten more minutes.", "effects": [{"stat": "happiness", "add": 5}]},
+				"fail": {"text": "The book was upside down. It was also a cookbook.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": -3}]}},
+			{"label": "Tell the truth and clean up", "icon": "heart", "fact": "Safe · My {target_title} respects a mop", "text": "I mopped until two. My {target_title} sat on the stairs and told me about a party in the old days. It was worse.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": -1}]},
+			{"label": "Everybody out the window", "icon": "climb", "fact": "It's the ground floor, almost", "chance": 0.35,
+				"success": {"text": "Gone in forty seconds. My {target_title} only found one shoe, and thinks it's art.", "effects": [{"stat": "happiness", "add": 6}]},
+				"fail": {"text": "The one in the bath got stuck. My {target_title} had to pull from the other side.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -2}]}}
+		]},
+		{"id": "party_uninvited", "manual": true, "scene": "party", "open": "Go and look", "title": "{target} is here, too", "text": "I didn't invite {target}. {target} knows that. {target} brought a salad.", "target": ["rival", "ex", "sibling", "child", "friend", "partner", "spouse", "classmate", "coworker", "boss", "mother", "father", "grandmother", "grandfather", "grandchild", "affair"], "choices": [
+			{"label": "Hand {target} a plate", "icon": "hands", "fact": "{target} +12 · the salad is awful", "text": "We talked about the weather, and then not about the weather. I ate all of the salad. That's how sorry I was.", "effects": [{"closeness": 12}]},
+			{"label": "'The dishes are over there'", "icon": "dinner", "fact": "Charisma · a job for a guest nobody asked", "check": {"attr": "charisma", "dc": 45},
+				"success": {"text": "{target} washed everything, twice, and thanked me. I'm still thinking about it.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 5}]},
+				"fail": {"text": "{target} washed one glass, very slowly, while looking at me.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -2}]}},
+			{"label": "Ask {target} to leave", "icon": "door", "fact": "Happiness +2 · {target} −8", "text": "{target} left, and took the salad. Everybody cheered for the second part.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": 2}]}
+		]},
+		{"id": "volunteer_thanks", "manual": true, "scene": "helpers", "open": "Go to the town hall", "title": "The town says thank you", "text": "Five years at the same place, for nothing. There's a certificate, and cake.", "choices": [
+			{"label": "Frame it anyway", "icon": "star", "fact": "Family name +3 · Happiness +5", "text": "'For our volunteer, who never spilled.' They forgot which one, so three of us got it.", "effects": [{"family_name": 3}, {"stat": "happiness", "add": 5}]}
+		]},
+		{"id": "shelter_dog", "manual": true, "scene": "pets", "open": "Look down", "title": "One of them picked me", "text": "A dog with one ear and no plan. The dog is sitting on my foot.", "choices": [
+			{"label": "Take the dog home", "icon": "home", "fact": "Free · a new dog, about $900 a year", "text": "We walked home. One of us knew the way, and it wasn't me.", "effects": [{"pet": "dog"}, {"stat": "happiness", "add": 6}]},
+			{"label": "Find the dog a family", "icon": "people", "fact": "Charisma · I know somebody with a garden", "check": {"attr": "charisma", "dc": 42},
+				"success": {"text": "They have three children and a garden. The dog looked back once. I looked back nine times.", "effects": [{"stat": "happiness", "add": 5}, {"family_name": 1}]},
+				"fail": {"text": "They took a lamp instead. The dog and I agree that it's a stupid lamp.", "effects": [{"stat": "happiness", "add": -1}]}},
+			{"label": "Get my foot back", "icon": "door", "fact": "Happiness −2 · an ear waves goodbye", "text": "I got my foot back. It's been cold ever since.", "effects": [{"stat": "happiness", "add": -2}]}
+		]},
+		{"id": "fortune_umbrella", "manual": true, "scene": "meet", "open": "Look up", "title": "She was right about the umbrella", "text": "It's raining. Somebody holds half an umbrella over me. That's {target}.", "target": ["friend"], "choices": [
+			{"label": "Walk on together", "icon": "parasol", "fact": "{target} +10 · my left side gets wet", "text": "We went the wrong way for an hour, both of us, and neither said so.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 4}]},
+			{"label": "'A lady told me about you'", "icon": "orb", "fact": "Charisma · that needs a good smile", "check": {"attr": "charisma", "dc": 40},
+				"success": {"text": "{target} laughed and wanted to know everything. I left out the price.", "effects": [{"closeness": 16}, {"stat": "happiness", "add": 5}]},
+				"fail": {"text": "{target} gave me the umbrella and walked on in the rain, quite fast.", "effects": [{"closeness": -8}]}}
+		]},
+		{"id": "fortune_letter", "manual": true, "scene": "nook", "open": "Open it", "title": "She was right about the letter", "text": "It's from {target}. It starts in the middle of a sentence, as if we'd never stopped.", "target": ["ex", "friend", "classmate", "sibling"], "target_age": [16, 120], "choices": [
+			{"label": "Write back tonight", "icon": "pen", "fact": "{target} +14", "text": "I wrote nine pages. I sent one. It was the right one.", "effects": [{"closeness": 14}, {"stat": "happiness", "add": 3}]},
+			{"label": "Put it in the good drawer", "icon": "letter", "fact": "Happiness +4 · I read it again on Sundays", "text": "I never answered. I know it by heart.", "effects": [{"stat": "happiness", "add": 4}]}
+		]},
+		{"id": "fortune_chairs", "manual": true, "scene": "nook", "open": "Sit down", "title": "She was right about the chairs", "text": "'Can you sit down for a moment?' says {target}. Nobody has ever said that about something small.", "target": ["spouse", "partner"], "choices": [
+			{"label": "Sit down and listen", "icon": "chairs", "fact": "{target} +10", "text": "{target} only wanted to say that it's good, us two. Then we didn't know where to look.", "effects": [{"closeness": 10}, {"stat": "happiness", "add": 5}]},
+			{"label": "'Is it about the chair?'", "icon": "joke", "fact": "Charisma · it might be about the chair", "check": {"attr": "charisma", "dc": 42},
+				"success": {"text": "It was about the chair. It squeaks. We laughed until the chair joined in.", "effects": [{"closeness": 13}, {"stat": "happiness", "add": 6}]},
+				"fail": {"text": "It was not about the chair.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -2}]}}
+		]},
+		{"id": "fortune_cup", "manual": true, "scene": "nook", "open": "Find the glue", "title": "She was right about the cup", "text": "It was {target}'s favorite. It was also full. We both said things about each other's cups.", "target": ["spouse", "partner", "mother", "father", "sibling", "child"], "target_age": [6, 120], "choices": [
+			{"label": "Glue it, and say sorry", "icon": "mugs", "fact": "Willpower · first the sorry, then the glue", "check": {"attr": "willpower", "dc": 35},
+				"success": {"text": "It leaks a little. {target} drinks faster now and says the tea is better.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]},
+				"fail": {"text": "I glued it to the table. I said sorry to the cup.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": -2}]}},
+			{"label": "Buy a better one", "icon": "coin", "fact": "About $40 · {target} −2", "text": "{target} says it's a lovely cup, and keeps pens in it.", "effects": [{"money": -40}, {"closeness": -2}]}
+		]},
+		{"id": "fortune_coin", "manual": true, "scene": "nook", "open": "Look in the pocket", "title": "She was right about the coin", "text": "There's an envelope in my old coat. It says 'for later', in my handwriting. There's $300 in it.", "choices": [
+			{"label": "It's later. Take it.", "icon": "coin", "fact": "+$300", "text": "I thanked myself, and I meant it.", "effects": [{"money": 300}, {"stat": "happiness", "add": 3}]},
+			{"label": "Take half, put the rest back", "icon": "closet", "fact": "+$150 · Happiness +7", "text": "Some day I'll find it again and think I'm wonderful.", "effects": [{"money": 150}, {"stat": "happiness", "add": 7}]}
+		]},
+		{"id": "fortune_hole", "manual": true, "scene": "yard", "open": "Check the other pocket", "title": "She was right about the pocket", "text": "My pocket has a hole. My money found it before I did.", "choices": [
+			{"label": "Walk all the way back", "icon": "search", "fact": "Perception · it's four kilometers of looking down", "check": {"attr": "perception", "dc": 40},
+				"success": {"text": "I found all of it, and a button I'd been missing since the winter.", "effects": [{"stat": "happiness", "add": 5}]},
+				"fail": {"text": "I found a glove, another glove, and somebody else who was looking down.", "effects": [{"money": -120}, {"stat": "happiness", "add": -2}]}},
+			{"label": "Let it go, sew the hole", "icon": "wrench", "fact": "−$120 · somebody has a good day now", "text": "I sewed the pocket shut. All of it. I noticed the next morning.", "effects": [{"money": -120}, {"stat": "happiness", "add": 1}]}
+		]},
+		{"id": "fortune_ladder", "manual": true, "scene": "yard", "when": "has_job()", "open": "Look up", "title": "She was right about the ladder", "text": "Somebody important at work asked for my name. The right one, too.", "choices": [
+			{"label": "Say something clever", "icon": "spark", "fact": "Logic · I have four seconds", "check": {"attr": "logic", "dc": 42},
+				"success": {"text": "I said a number with a decimal in it. They wrote it down.", "effects": [{"performance": 14}, {"stat": "happiness", "add": 4}]},
+				"fail": {"text": "I said 'you too'. Nobody had said anything yet.", "effects": [{"performance": 2}, {"stat": "happiness", "add": -2}]}},
+			{"label": "Say who did it with me", "icon": "people", "fact": "Performance +7 · Happiness +4", "text": "I named everybody, even the one who only brings the plants. There was cake on Friday.", "effects": [{"performance": 7}, {"stat": "happiness", "add": 4}]}
+		]},
+		{"id": "fortune_fish", "manual": true, "scene": "yard", "when": "age >= 18", "open": "Hear the plan", "title": "She was right about the fish", "text": "A man I trust, mostly, is starting a business: umbrellas for dogs. He needs $200 and one believer.", "choices": [
+			{"label": "Believe him", "icon": "goldfish", "fact": "−$200 · it may come back as $700", "chance": 0.3,
+				"success": {"text": "It rained for a month. There isn't a wet dog left in town.", "effects": [{"money": 500}, {"stat": "happiness", "add": 6}]},
+				"fail": {"text": "The dogs hated them. All of the dogs. He sent me one, signed.", "effects": [{"money": -200}, {"stat": "happiness", "add": -3}]}},
+			{"label": "Wish him a lot of rain", "icon": "hands", "fact": "Happiness +2 · I keep my money", "text": "I shook his hand and kept mine in my pocket afterwards.", "effects": [{"stat": "happiness", "add": 2}]}
+		]},
+		{"id": "fortune_suitcase", "manual": true, "scene": "move", "open": "Open the door", "title": "She was right about the suitcase", "text": "{target} is at my door, back from far away, with three suitcases.", "target": ["sibling", "child", "friend", "ex", "classmate", "grandchild"], "target_life": ["away"], "choices": [
+			{"label": "'Stay as long as you want'", "icon": "home", "fact": "{target} +12 · it's taken literally", "text": "{target} stayed for a month and found a place around the corner. One suitcase was full of cheese.", "effects": [{"set_life": "away", "value": false}, {"closeness": 12}, {"stat": "happiness", "add": 5}]},
+			{"label": "'I knew it. A lady told me.'", "icon": "orb", "fact": "Happiness +7 · {target} looks for the hidden camera", "text": "{target} moved back to town, and checks the lamps whenever we meet.", "effects": [{"set_life": "away", "value": false}, {"closeness": 4}, {"stat": "happiness", "add": 7}]}
+		]},
+		{"id": "fortune_suitcase_other", "manual": true, "scene": "move", "open": "Go and help", "title": "She was right about the suitcase", "text": "{target} is moving far away. There are nine boxes, and one of them says 'us'.", "target": ["sibling", "child", "friend", "grandchild"], "target_age": [18, 120], "choices": [
+			{"label": "Carry the heavy one", "icon": "box", "fact": "{target} +12 · Happiness −3", "text": "I carried it down myself. Then we stood next to the car and talked about the car.", "effects": [{"set_life": "away", "value": true}, {"closeness": 12}, {"stat": "happiness", "add": -3}]},
+			{"label": "Hide in one of the boxes", "icon": "hide", "fact": "Agility · it says 'winter clothes'", "check": {"attr": "agility", "dc": 42},
+				"success": {"text": "I got as far as the first traffic light. {target} laughed, cried, and drove me home.", "effects": [{"set_life": "away", "value": true}, {"closeness": 16}, {"stat": "happiness", "add": 2}]},
+				"fail": {"text": "I got stuck. They had to cut me out, and I still said goodbye with tape on.", "effects": [{"set_life": "away", "value": true}, {"closeness": 6}, {"stat": "happiness", "add": -3}]}}
+		]},
+		{"id": "fortune_cat", "manual": true, "scene": "pets", "when": "pet_count() < 3", "open": "Look at my chair", "title": "She was right about the cat", "text": "There's a cat on my chair. The windows are closed. The cat isn't surprised.", "choices": [
+			{"label": "It lives here now", "icon": "cat", "fact": "Free · a new cat", "text": "I bought a second chair. For me.", "effects": [{"pet": "cat"}, {"stat": "happiness", "add": 5}]},
+			{"label": "Ask around whose it is", "icon": "chat", "fact": "Happiness +2 · somebody misses this face", "text": "It belonged to the baker, who also has no idea how it does that.", "effects": [{"stat": "happiness", "add": 2}]}
+		]},
+		{"id": "fortune_candle", "manual": true, "scene": "nook", "open": "Get through it", "title": "She was right about the candle", "text": "It's one of those weeks. The heating, the tooth, the bill, the other tooth.", "choices": [
+			{"label": "One thing at a time", "icon": "candle", "fact": "Willpower · the tooth goes first", "check": {"attr": "willpower", "dc": 38},
+				"success": {"text": "By Sunday everything worked, me included. I lit a candle because I wanted to.", "effects": [{"stat": "happiness", "add": 6}]},
+				"fail": {"text": "I did all of it at once and called the dentist about the heating.", "effects": [{"stat": "happiness", "add": -4}]}},
+			{"label": "Go to bed until it's over", "icon": "moon", "fact": "Health +3 · Happiness −1", "text": "I slept for eleven hours. The week was still there, but smaller.", "effects": [{"stat": "health", "add": 3}, {"stat": "happiness", "add": -1}]}
+		]},
+		{"id": "fortune_moon", "manual": true, "scene": "garden", "open": "Notice it", "title": "She was right about the moon", "text": "It's evening. Nothing went wrong today. I checked, and then I checked who else was in on it.", "choices": [
+			{"label": "Sit outside until it's dark", "icon": "moon", "fact": "Happiness +8", "text": "The moon came up, on time. We looked at each other for a while.", "effects": [{"stat": "happiness", "add": 8}]},
+			{"label": "Call somebody about it", "icon": "phone", "fact": "Charisma · how do I put this?", "check": {"attr": "charisma", "dc": 35},
+				"success": {"text": "'Nothing happened,' I said. 'Tell me everything,' they said.", "effects": [{"stat": "happiness", "add": 11}]},
+				"fail": {"text": "They thought somebody had died. It took an hour to explain that nobody had.", "effects": [{"stat": "happiness", "add": 2}]}}
+		]}
+	]
+}

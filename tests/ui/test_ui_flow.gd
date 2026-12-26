@@ -1062,12 +1062,18 @@ func test_person_sheet_shows_every_action() -> void:
 func test_activity_groups_keep_the_design_order() -> void:
 	var page := (load("res://ui/activities_page.tscn") as PackedScene).instantiate() as ActivitiesPage
 	add_child_autofree(page)
-	page.show_activities([{"id": "pets", "label": "Pets"}, {"id": "crime", "label": "Crime"},
-			{"id": "meet", "label": "Meet"}, {"id": "doctor", "label": "Doctor"}] as Array[Dictionary])
-	var titles: Array[String] = []
-	for section in page.get_node("%List").get_children():
-		titles.append((section.get_child(0) as Label).text)
-	assert_eq(titles, ["Mind & body", "Love", "Crime", "Leisure"] as Array[String])
+	var rows: Array[Dictionary] = [{"id": "pets", "label": "Pets"}, {"id": "crime", "label": "Crime"},
+			{"id": "meet", "label": "Meet"}, {"id": "doctor", "label": "Doctor"}]
+	page.show_activities(rows)
+	assert_eq(_group_names(page), ["Group_people", "Group_pace", "Group_money", "Group_body"])
+	page.show_activities(rows, true)
+	assert_eq(_group_names(page), ["Group_pace", "Group_people", "Group_money", "Group_body"])
+
+
+func _group_names(page: ActivitiesPage) -> Array:
+	return page.get_node("%List").get_children().filter(func(section: Node) -> bool:
+		return not section.is_queued_for_deletion()).map(func(section: Node) -> String:
+			return section.name)
 
 
 func test_my_portrait_matches_my_stage() -> void:

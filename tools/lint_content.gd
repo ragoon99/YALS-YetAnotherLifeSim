@@ -18,6 +18,7 @@ const CRIMES_PATH := "res://data/crimes.json"
 const AILMENTS_PATH := "res://data/ailments.json"
 const PETS_PATH := "res://data/pets.json"
 const HOBBIES_PATH := "res://data/hobbies.json"
+const OUTINGS_PATH := "res://data/outings.json"
 const PLATFORMS_PATH := "res://data/platforms.json"
 const GIFTS_PATH := "res://data/gifts.json"
 const RIBBONS_PATH := "res://data/ribbons.json"
@@ -43,6 +44,8 @@ const ERA_GATES: Array[String] = ["year >=", "on_social_media(", "on_platform(",
 var _errors: Array[String] = []
 ## Ailment ids from ailments.json, for effects and conditions that name one.
 var _ailment_ids := {}
+## Ailment id -> its treatment ids.
+var _treatment_ids := {}
 ## Pet kind and hobby ids, for effects and conditions that name one.
 var _pet_ids := {}
 var _hobby_ids := {}
@@ -61,6 +64,8 @@ func _init() -> void:
 	_lint_ailments()
 	_lint_pets()
 	_lint_hobbies()
+	_lint_outings()
+	_lint_pastimes()
 	_lint_platforms()
 	_lint_gifts()
 	_lint_ribbons()
@@ -169,6 +174,19 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 			_err(where, "art without target: the object stands in front of them")
 		elif not ResourceLoader.exists(Icons.ART_DIR % ev["art"]):
 			_err(where, "no icon for art '%s'" % ev["art"])
+	if ev.has("topic") and ev["topic"] not in GameState.TOPICS:
+		_err(where, "unknown topic '%s'" % ev["topic"])
+	if ev.has("scene"):
+		if not OptionScene.has_scene(String(ev["scene"])):
+			_err(where, "no scene '%s' in option_scenes.json" % ev["scene"])
+		for key: String in ["title", "open"]:
+			if String(ev.get(key, "")).is_empty():
+				_err(where, "an event with a scene needs '%s'" % key)
+		for choice: Variant in _array_or_empty(ev.get("choices")):
+			var card: Dictionary = choice if typeof(choice) == TYPE_DICTIONARY else {}
+			if String(card.get("fact", "")).is_empty() \
+					or not ResourceLoader.exists(Icons.ART_DIR % card.get("icon", "")):
+				_err(where, "every choice under a scene needs a 'fact' and an 'icon' that exists")
 	if ev.has("target_age"):
 		if not has_target:
 			_err(where, "target_age without target")
@@ -268,6 +286,12 @@ func _lint_choice(where: String, choice: Dictionary, has_target: bool, when: Str
 	if String(choice.get("label", "")).is_empty():
 		_err(where, "missing label")
 	var rolled := choice.has("check") or choice.has("chance")
+	if choice.has("treat"):
+		var treat: Dictionary = choice["treat"]
+		var parts := String(treat.get("id", "")).split(":")
+		var known: Array = _treatment_ids.get(parts[0], [])
+		if parts.size() != 2 or parts[1] not in known:
+			_err(where, "treat names an unknown treatment '%s'" % treat.get("id"))
 	if choice.has("check"):
 		if typeof(choice["check"]) != TYPE_DICTIONARY:
 			_err(where, "check must be an object")
@@ -725,6 +749,9 @@ func _lint_ailments() -> void:
 	for def: Variant in list:
 		if typeof(def) == TYPE_DICTIONARY:
 			_ailment_ids[(def as Dictionary).get("id")] = true
+			_treatment_ids[(def as Dictionary).get("id")] = _array_or_empty(
+					(def as Dictionary).get("treatments")).map(
+					func(t: Variant) -> String: return String((t as Dictionary).get("id")))
 	print("lint_content: checked %d ailments" % list.size())
 
 
@@ -815,3 +842,49 @@ func _lint_hobbies() -> void:
 		if typeof(def) == TYPE_DICTIONARY:
 			_hobby_ids[(def as Dictionary).get("id")] = true
 	print("lint_content: checked %d hobbies" % list.size())
+
+
+func _lint_pastimes() -> void:
+	var data := DataLoader.load_dict(Pastimes.PATH)
+	var events := {}
+	for def: Dictionary in _array_or_empty(DataLoader.load_dict(EVENTS_DIR + "/pastimes.json").get("events")):
+		events[def.get("id")] = true
+	var careers := {}
+	for def: Dictionary in _array_or_empty(DataLoader.load_dict(CAREERS_PATH).get("careers")):
+		careers[def.get("id")] = true
+	for problem in Pastimes.validate(data, events, careers):
+		_err("pastimes.json", problem)
+	var prefixes := {"parties": "party:", "helping": "help:", "odd_jobs": "", "moods": "", "fortunes": ""}
+	for list: String in prefixes:
+		for def: Dictionary in _array_or_empty(data.get(list)):
+			var prefix := String(prefixes[list])
+			var picture := String(def.get("icon", "")) if prefix.is_empty() \
+					else OptionSheets.picture_of(prefix + String(def.get("id")))
+			if picture == Icons.ART_FALLBACK or not ResourceLoader.exists(Icons.ART_DIR % picture):
+				_err("pastimes.json", "no picture for '%s'" % def.get("id"))
+	var valuables := Valuables.new()
+	valuables.load_file()
+	for id: String in _array_or_empty(data.get("keepsakes")):
+		if valuables.piece(id).is_empty():
+			_err("pastimes.json", "unknown keepsake '%s'" % id)
+	for text in _strings(data):
+		var found := _era_words.search(text)
+		if found != null:
+			_err("pastimes.json", "'%s' is too modern (lives start from %d)"
+					% [found.get_string(1), LifeGenerator.MIN_BIRTH_YEAR])
+	print("lint_content: checked %d pastimes" % events.size())
+
+
+func _lint_outings() -> void:
+	var data := DataLoader.load_dict(OUTINGS_PATH)
+	for problem in Outings.validate(data):
+		_err("outings.json", problem)
+	var prefixes := {"places": "go:", "walks": "walk:", "books": "read:"}
+	for list: String in prefixes:
+		for def: Variant in _array_or_empty(data.get(list)):
+			if typeof(def) != TYPE_DICTIONARY:
+				continue
+			var id := String((def as Dictionary).get("id"))
+			if OptionSheets.picture_of(String(prefixes[list]) + id) == Icons.ART_FALLBACK:
+				_err("outings.json", "no picture for '%s'" % id)
+	print("lint_content: checked %d places to go" % _array_or_empty(data.get("places")).size())

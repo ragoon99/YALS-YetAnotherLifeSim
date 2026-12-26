@@ -58,7 +58,7 @@ func test_contract_chance_is_resisted_by_the_attribute() -> void:
 
 
 func test_cure_starts_a_sober_streak_for_addictions() -> void:
-	ailments.contract(state, "alcohol")
+	state.health.add("alcohol", 30, true)
 	ailments.contract(state, "flu")
 	ailments.cure(state, "alcohol")
 	ailments.cure(state, "flu")
@@ -149,7 +149,7 @@ func test_treatment_risk_can_cause_an_addiction() -> void:
 	state.ailments = custom
 	custom.contract(state, "ache")
 	var text := Clinic.do_option(state, "health:treat:ache:balm")
-	assert_true(state.health.has("hooked"))
+	assert_eq(state.health.stage_of("hooked"), Health.HABIT)
 	assert_string_contains(text, "pills")
 
 
@@ -271,13 +271,16 @@ func test_effects_and_conditions() -> void:
 	assert_ne(Effects.validate({"ailment": "flu", "chance": 0}), "")
 	assert_ne(Effects.validate({"cure": 3}), "")
 	Effects.apply(state, {"ailment": "nicotine"})
+	assert_true(Conditions.evaluate("addiction_stage('nicotine') == 1 and not addicted()", state))
+	state.player.age += 1
+	Effects.apply(state, {"ailment": "nicotine"})
 	assert_true(Conditions.evaluate("has_ailment('nicotine') and addicted()", state))
 	assert_true(Conditions.evaluate("ailment_count() == 1 and ailments_had() == 1", state))
 	Effects.apply(state, {"cure": "nicotine"})
 	assert_true(Conditions.evaluate("not addicted() and had_ailment('nicotine')", state))
 	assert_true(Conditions.evaluate("sober_years() == 0 and not cured('nicotine')", state))
 	state.health.workout_years = 3
-	state.health.last_workout = 30
+	state.health.last_workout = 31
 	state.health.surgeries = 2
 	assert_true(Conditions.evaluate("workout_years() == 3 and fit() and surgeries() == 2", state))
 

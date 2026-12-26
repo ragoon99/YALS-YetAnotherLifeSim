@@ -24,6 +24,11 @@ const MAX_AGE := 130
 const PP_CHECKPOINTS: Array[int] = [10, 25, 50, 75, 100, 150, 200, 300]
 const CRIMINAL_SHARE := 0.1
 const SOCIAL_SHARE := 0.6
+const GAMBLER_SHARE := 0.1
+## How often an outing, a kid game or a book is done in a year it could be.
+const FUN_SHARE := 0.4
+## How often a sensible player says no to drugs.
+const SAYS_NO := 0.9
 ## Coworker actions a sensible player mostly avoids.
 const UNKIND_AT_WORK: Array[String] = ["take_credit", "argue_boss", "argue_coworker"]
 
@@ -64,6 +69,10 @@ func _init() -> void:
 	gifts.load_file("res://data/gifts.json")
 	var headlines := Headlines.new()
 	headlines.load_file("res://data/headlines.json")
+	var outings := Outings.new()
+	outings.load_file("res://data/outings.json")
+	var pastimes := Pastimes.new()
+	pastimes.load_file()
 	var social := Social.new()
 	social.load_file("res://data/platforms.json")
 	var ribbons := Ribbons.new()
@@ -178,6 +187,8 @@ func _init() -> void:
 		var birth_country := state.country
 		state.gift_data = null if args.has("no-gifts") else gifts
 		state.school_data = school
+		state.outing_data = outings
+		state.pastime_data = pastimes
 		state.office_data = null if args.has("no-office") else office
 		state.headline_data = headlines
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
@@ -188,6 +199,7 @@ func _init() -> void:
 					func(s: LifeSystem) -> bool: return not s is WorldSystem)
 		var criminal := state.rng.chance(CRIMINAL_SHARE)
 		var poster := state.rng.chance(SOCIAL_SHARE)
+		var gambler := state.rng.chance(GAMBLER_SHARE)
 		var favorites: Array[String] = []  # hobbies this life sticks with
 		for n in state.rng.randi_range(0, 2):
 			favorites.append(String(state.rng.pick(hobbies.defs)["id"]))
@@ -198,6 +210,9 @@ func _init() -> void:
 		var manual_seen := {}  # manual events (reactions) resolved this life; the engine only counts rolls
 		while not session.is_over() and session.state.player.age < MAX_AGE:
 			var before := _money_situation(session.state)
+			_answer_events(session, company_cards, manual_seen)  # what last year's outings led to
+			if session.is_over():
+				break
 			session.age_up()
 			for told in session.notices:
 				if told.has("card"):
@@ -221,18 +236,7 @@ func _init() -> void:
 				_prison_turn(session)
 			elif season in [-1, 1]:
 				_social_turn(session)
-			while session.has_pending() and not session.is_over():
-				var current := session.current_event()
-				if current.has("card"):
-					company_cards[current["id"]] = int(company_cards.get(current["id"], 0)) + 1
-				if current.get("manual", false):
-					manual_seen[current["id"]] = true
-				var choices: Array = current["choices"]
-				var pick := session.state.rng.randi_range(0, choices.size() - 1)
-				if current.get("office", "") == "race" and session.state.rng.chance(0.85):
-					pick = 0  # most players outwork the rival
-				session.choose(pick)
-				_court_turn(session)
+			_answer_events(session, company_cards, manual_seen)
 			if session.is_over():
 				break
 			if season in [-1, 0]:
@@ -241,6 +245,7 @@ func _init() -> void:
 				break
 			if season in [-1, 2]:
 				_leisure_turn(session, favorites)
+				_fun_turn(session, gambler)
 				if poster:
 					_fame_turn(session)
 			if session.state.legal.in_prison():
@@ -593,7 +598,7 @@ func _health_turn(session: LifeSession) -> void:
 			var t := state.ailments.get_treatment(parts[2], parts[3])
 			if Ailments.price(state, int(t["cost"])) > state.player.money / 2:
 				continue
-			var odds := Ailments.treatment_chance(state, t)
+			var odds := Ailments.treatment_chance(state, t, parts[2])
 			if odds > float((best.get(parts[2], [0.0, ""]) as Array)[0]):
 				best[parts[2]] = [odds, o["id"]]
 		for id: String in best:
@@ -636,6 +641,59 @@ func _leisure_turn(session: LifeSession, favorites: Array[String]) -> void:
 			session.do_activity("pets:play:%d" % pet["id"])
 		if int(pet["health"]) < 60:
 			session.do_activity("pets:vet:%d" % pet["id"])
+
+
+## Answers the waiting events at random, mostly sensibly for a race and a drug offer. Counts what came
+## up in company_cards and manual_seen.
+func _answer_events(session: LifeSession, company_cards: Dictionary,
+		manual_seen: Dictionary) -> void:
+	while session.has_pending() and not session.is_over():
+		var current := session.current_event()
+		if current.has("card"):
+			company_cards[current["id"]] = int(company_cards.get(current["id"], 0)) + 1
+		if current.get("manual", false):
+			manual_seen[current["id"]] = true
+		var choices: Array = current["choices"]
+		var pick := session.state.rng.randi_range(0, choices.size() - 1)
+		if current.get("office", "") == "race" and session.state.rng.chance(0.85):
+			pick = 0  # most players outwork the rival
+		if String(current["id"]).begins_with("drugs_offer") \
+				and session.state.rng.chance(SAYS_NO):
+			pick = 0
+		session.choose(pick)
+		_court_turn(session)
+
+
+## Goes out, walks, reads and plays the kid games now and then, keeps going to the group after a
+## cure, and visits the casino: a gambler every year, others rarely.
+func _fun_turn(session: LifeSession, gambler: bool) -> void:
+	var state := session.state
+	var rng := state.rng
+	for row in session.activities():
+		var id := String(row["id"])
+		if id == Casino.ID:
+			for i in Casino.BETS:
+				if Casino.can_bet(state, 0) and state.player.money > 2000 \
+						and rng.chance(0.8 if gambler else 0.03):
+					session.casino(String(rng.pick(["red", "slots"])), 0)
+			continue
+		if not (id in Outings.ACTIVITIES or PlayTime.is_activity(id)
+				or id in Pastimes.ACTIVITIES or id.begins_with(Addiction.CLEAN_PREFIX)) \
+				or not rng.chance(FUN_SHARE):
+			continue
+		var option := _fun_option(session, id)
+		if option.has("open"):  # a second step: the diary's mood, the fortune teller's card
+			option = _fun_option(session, option["open"])
+		if not option.is_empty() and not session.is_over():
+			session.do_activity(String(option["id"]))
+
+
+# One of the options I can take and afford, {} without any.
+func _fun_option(session: LifeSession, id: String) -> Dictionary:
+	var state := session.state
+	var options := session.activity_options(id).filter(func(o: Dictionary) -> bool:
+		return not o.get("off", false) and int(o.get("cost", 0)) * 20 <= state.player.money)
+	return {} if options.is_empty() else state.rng.pick(options)
 
 
 ## Joins one or two platforms and posts once a year on each, mostly wholesome.

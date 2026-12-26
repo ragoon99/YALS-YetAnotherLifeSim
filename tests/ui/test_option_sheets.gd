@@ -83,8 +83,13 @@ func test_every_option_has_its_own_picture() -> void:
 func test_every_scene_can_be_drawn() -> void:
 	for source: String in OptionSheets.SCENES:
 		assert_true(OptionScene.has_scene(OptionSheets.SCENES[source]), source)
+	var used: Array = OptionSheets.SCENES.values()
+	for event in GameManager.session.events.events:
+		if event.has("scene"):
+			assert_true(OptionScene.has_scene(event["scene"]), String(event["id"]))
+			used.append(event["scene"])
 	for scene: String in OptionScene.names():
-		assert_has(OptionSheets.SCENES.values(), scene)
+		assert_has(used, scene)
 		var picture := OptionScene.new(scene, LifeLook.room(_state()), Vector2(20, 10))
 		add_child_autofree(picture)
 		picture.size.x = 310.0
@@ -188,7 +193,7 @@ func test_hobby_cards_stay_in_pairs_after_a_tap() -> void:
 func test_not_now_closes_without_doing_anything() -> void:
 	var lines := _state().life_log.size()
 	_life.activity_selected.emit("fitness")
-	(_modal().get_node("%Footer/NotNow") as Button).pressed.emit()
+	(_modal().find_child("NotNow", true, false) as Button).pressed.emit()
 	assert_false(_modal().visible)
 	assert_eq(_state().life_log.size(), lines)
 	assert_true(_state().health.used_this_year.is_empty())

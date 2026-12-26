@@ -7,7 +7,7 @@ extends Control
 ## safe area.
 
 enum PopupMode { EVENT, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
-		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE }
+		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE, FUN, SCENE }
 
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
@@ -60,6 +60,8 @@ var _last_back_ms := -BACK_DEBOUNCE_MS
 var _confirm_interaction := ""
 # Activity, work or money action whose options are in the popup.
 var _source := ""
+# The sheet that stays open: going out, kid games, the casino or an addiction.
+var _desk: FunDesk
 # The thing whose sheet is open (Money asset id), and its option waiting for "yes".
 var _asset_id := ""
 var _confirm_option: Dictionary = {}
@@ -193,6 +195,12 @@ func _connect_menu(menu: MainMenu) -> void:
 	menu.pure_life_toggled.connect(ProfileManager.set_pure_life)
 	menu.vibration_toggled.connect(Settings.set_vibration)
 	menu.time_slots_toggled.connect(Settings.set_time_slots)
+	menu.gambling_toggled.connect(func(on: bool) -> void:
+		Settings.set_gambling(on)
+		GameManager.update_topics())
+	menu.drugs_toggled.connect(func(on: bool) -> void:
+		Settings.set_drugs(on)
+		GameManager.update_topics())
 	menu.text_size_changed.connect(_on_text_size_changed)
 	menu.language_changed.connect(_on_language_changed)
 	menu.reduce_motion_toggled.connect(Settings.set_reduce_motion)
@@ -436,6 +444,8 @@ func _close_popup() -> void:
 		_open_asset(_asset_id)
 	elif _mode == PopupMode.COURSE:
 		_open_work(_source)
+	elif _mode == PopupMode.FUN:
+		_desk.go_back()
 	else:
 		_life.hide_modal()
 
@@ -586,8 +596,46 @@ func _on_answer(index: int) -> void:
 	if office == "offer":
 		_open_offer()
 		return
+	if session.current_event().has("scene"):
+		_open_scene()
+		return
 	_before = session.snapshot(target)
 	_answered(event, choice, GameManager.choose(index), target)
+
+
+# An event with a sheet of its own, which stays unanswered when I close it.
+func _open_scene() -> void:
+	var session: LifeSession = GameManager.session
+	_mode = PopupMode.SCENE
+	_life.show_sheet(FunSheets.event(session.state, session.current_event(),
+			session.current_target(), LifeLook.room(session.state)))
+
+
+func _answer_scene(index: int) -> void:
+	var session: LifeSession = GameManager.session
+	var event := _card_event()
+	var data := session.current_event()
+	var target := session.current_target()
+	var choice: Dictionary = data["choices"][index]
+	_before = session.snapshot(target)
+	var party := session.state.leisure.party
+	if Party.is_waiting(session.state):  # its moment ends it: what the whole evening did
+		var stats: Dictionary = _before["stats"]
+		stats["happiness"] = int(stats["happiness"]) - int(party["change"]["happiness"])
+		_before["money"] = int(_before["money"]) - int(party["change"]["money"])
+	var result := GameManager.choose(index)
+	_answered(event, FunSheets.say(session.state, data, choice["label"], target), result, target)
+	if session.is_over():
+		return
+	_mode = PopupMode.EVENT
+	var chips := _changes_since(_before)
+	if target != null and target.closeness != int(_before["closeness"]):
+		var change := target.closeness - int(_before["closeness"])
+		chips.push_front(_chip(target.person.first_name, change, _signed(change)))
+	chips.append_array((result.get("party", {}) as Dictionary).get("chips", []) as Array)
+	chips.append_array(session.state.leisure.extra.get("chips", []) as Array)
+	_life.show_sheet(FunSheets.event_result(session.state, data, choice, result, chips, target,
+			LifeLook.room(session.state)))
 
 
 # A promotion race or job offer, answered on its own screen; the outcome follows in the popup.
@@ -792,6 +840,10 @@ func _on_choice(index: int) -> void:
 			_show_outcome(GameManager.interact(_person_id, RAISE_ACTIONS[index]))
 		PopupMode.OFFER:
 			_answer_office(index)
+		PopupMode.SCENE:
+			_answer_scene(index)
+		PopupMode.FUN:
+			_desk.choose(index)
 		PopupMode.GIFTS:
 			if index >= _options.size():  # the back arrow
 				_open_person(_person_id)
@@ -1248,12 +1300,38 @@ func _open_activity(activity_id: String) -> void:
 	if activity_id == "hobbies":
 		_open_hobbies("")
 		return
+	if FunDesk.handles(activity_id):
+		_open_desk(activity_id)
+		return
 	var session: LifeSession = GameManager.session
 	_mode = PopupMode.ACTIVITY
 	_source = activity_id
 	_options = session.activity_options(activity_id)
 	_show_options(session.activities(), session.activity_prompt(activity_id),
-			String(Icons.activity(activity_id)[0]))
+			String(ActivitiesPage.look(activity_id)[0]))
+
+
+# An activity whose sheet stays open after a choice.
+func _open_desk(activity_id: String) -> void:
+	var waiting := GameManager.session.state.pending_events.size()
+	var was_party := Party.is_waiting(GameManager.session.state)
+	_mode = PopupMode.FUN
+	_desk = FunDesk.new(_life, _changes_since)
+	_desk.changed.connect(_refresh)
+	_desk.picked.connect(func(source: String, option_id: String) -> void:
+		_mode = PopupMode.ACTIVITY  # so Repeat replays it like any other activity
+		_source = source
+		_remember(option_id)
+		_mode = PopupMode.FUN)
+	_desk.closed.connect(func() -> void:
+		_next_step()
+		if GameManager.session.is_over():
+			return
+		if not was_party and Party.is_waiting(GameManager.session.state):
+			_open_scene()  # it's still going on
+		elif GameManager.session.state.pending_events.size() > waiting:
+			_point_to_card())
+	_desk.open(activity_id)
 
 
 # The options of _source as picture cards. actions: the page's rows, one of which I tapped.
@@ -1270,8 +1348,11 @@ func _show_options(actions: Array[Dictionary], prompt: String, picture: String) 
 			title = TextFormat.line("Cash out")
 		"mod":
 			title = TextFormat.line("Mod it")
-	_life.show_sheet(OptionSheets.build(state, _source, title, prompt, picture, _options,
-			LifeLook.room(state)))
+	var sheet := OptionSheets.build(state, _source, title, prompt, picture, _options,
+			LifeLook.room(state))
+	if _mode == PopupMode.ACTIVITY and not _source.begins_with("prison:"):
+		FunSheets.add_favorite(sheet, _source, _refresh)
+	_life.show_sheet(sheet)
 
 
 # A year of studying without a popup: the row on the page gets its stamp.
@@ -1883,7 +1964,7 @@ func _card_event() -> Dictionary:
 			event["text"] = data["text"]
 			event["choices"] = data["choices"]
 			return event
-		event["text"] = StoryText.format(state, data["text"], target)
+		event["text"] = FunSheets.say(state, data, data["text"], target)
 		var choices: Array[Dictionary] = []
 		if data.has("office"):
 			# Its choices are on their own screen, which this one button opens.
@@ -1892,6 +1973,14 @@ func _card_event() -> Dictionary:
 			choices.append({"label": open, "hint": {}})
 			event["choices"] = choices
 			event["kicker"] = TextFormat.line("Work")
+			event.merge(_about(target))
+			return event
+		if data.has("scene"):
+			var title := FunSheets.say(state, data, data["title"], target)
+			var end := "" if title.right(1) in ["!", "?", "'"] else "."
+			event["text"] = "%s%s %s" % [title, end, event["text"]]
+			choices.append({"label": FunSheets.say(state, data, data["open"], target), "hint": {}})
+			event["choices"] = choices
 			event.merge(_about(target))
 			return event
 		for choice: Dictionary in data["choices"]:
@@ -2011,7 +2100,9 @@ func _open_hobbies(banner: String) -> void:
 	_source = "hobbies"
 	var hobbies := state.hobby_data.sheet(state)
 	_options = HobbySheet.options(hobbies)
-	_life.show_sheet(HobbySheet.build(state, hobbies, banner, LifeLook.room(state)))
+	var sheet := HobbySheet.build(state, hobbies, banner, LifeLook.room(state))
+	FunSheets.add_favorite(sheet, "hobbies", _refresh)
+	_life.show_sheet(sheet)
 
 
 func _on_hobby_option(option_id: String) -> void:
@@ -2063,7 +2154,8 @@ func _repeat_option() -> Dictionary:
 		return {}
 	for o in _repeat_options():
 		if o["id"] == _last_action["id"]:
-			return {} if o.get("short", false) else o
+			var out_of_reach := int(o.get("cost", 0)) > GameManager.session.state.player.money
+			return {} if o.get("short", out_of_reach) or o.get("off", false) else o
 	return {}
 
 

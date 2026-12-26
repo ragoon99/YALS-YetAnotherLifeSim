@@ -10,21 +10,6 @@ const ART_FALLBACK := "star"
 ## Companies.FUND, spelled out: the menu needs icons before companies have loaded.
 const FUND := "index_fund"
 
-## Activity id (or its prefix before ":") -> [illustrated icon, group].
-const ACTIVITIES := {
-	"care": ["mugs", "body"],
-	"doctor": ["doc", "body"],
-	"fitness": ["gym", "body"],
-	"surgery": ["looks", "body"],
-	"meet": ["people", "love"],
-	"date": ["heart", "love"],
-	"adopt": ["bottle", "love"],
-	"crime": ["mask", "crime"],
-	"prison": ["lock", "crime"],
-	"pets": ["paw", "fun"],
-	"hobbies": ["palette", "fun"],
-	"social": ["phone", "fame"],
-}
 ## Money action id -> illustrated icon.
 const MONEY := {
 	"rent_home": "home",
@@ -207,14 +192,6 @@ const HOBBIES := {
 	"cooking": "pot",
 	"acting": "masks",
 }
-## Activity groups in the order they are listed.
-const GROUP_NAMES := {
-	"body": "Mind & body",
-	"love": "Love",
-	"crime": "Crime",
-	"fun": "Leisure",
-	"fame": "Fame",
-}
 
 
 static func named(icon: String) -> Texture2D:
@@ -222,14 +199,6 @@ static func named(icon: String) -> Texture2D:
 	if not ResourceLoader.exists(path):
 		path = DIR % FALLBACK
 	return load(path) as Texture2D
-
-
-## Icon and group for an activity id such as "doctor" or "prison:work_out".
-static func activity(activity_id: String) -> Array:
-	var key := activity_id.get_slice(":", 0)
-	if ACTIVITIES.has(key):
-		return ACTIVITIES[key]
-	return [ART_FALLBACK, "fun"]
 
 
 ## The icon of a career, a briefcase for one without its own.

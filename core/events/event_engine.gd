@@ -15,7 +15,12 @@ extends RefCounted
 ## Choice: {"label", "text"?, "effects"?}, or a roll with
 ##   "check": {"attr": "agility", "dc": 55} or {"closeness": true, "dc": 60} (target's closeness),
 ##   or "chance": 0.3, and "success" / "fail" outcomes, each {"text"?, "effects"?}.
+## An addiction's "treat": {"id": "drugs:rehab", "bonus"} is a try to quit (see Clinic.treat_now).
+## "scene": the picture of a sheet of its own ("title", and "open": the button that leads there); its
+## choices then also have an "icon" and a "fact", and may have a "title", "line", "note" and "ok"
+## for the result.
 ## Events without choices apply their effects at once and log their text.
+## "topic": "gambling" or "drugs" events never come up when that is switched off in the settings.
 ## "prison": true events fire only in prison; the rest only outside it.
 ## "manual": true events never roll; a system queues them (e.g. GiftSystem). "office": "race" or
 ## "offer" events have their own screens, and Advancement resolves their choices.
@@ -58,7 +63,7 @@ func eligible(state: GameState) -> Array[Dictionary]:
 	for ev in events:
 		if ev.get("manual", false):
 			continue
-		if is_prison_event(ev) != in_prison:
+		if is_prison_event(ev) != in_prison or not state.shows(ev):
 			continue
 		if ev.get("once", false) and state.seen_events.has(ev["id"]):
 			continue
@@ -160,6 +165,8 @@ func resolve(state: GameState, ev: Dictionary, choice_index: int,
 ## Resolves one choice-shaped dictionary (also used by person interactions).
 static func resolve_choice(state: GameState, choice: Dictionary, target: Relationship = null,
 		gain_scale := 1.0) -> Dictionary:
+	if choice.has("treat"):
+		return _treat(state, choice["treat"])
 	var outcome := choice
 	var rolled := false
 	var success := true
@@ -172,6 +179,13 @@ static func resolve_choice(state: GameState, choice: Dictionary, target: Relatio
 		state.log_entry(text)
 	Effects.apply_all(state, outcome.get("effects", []), target, gain_scale)
 	return {"text": text, "success": success, "rolled": rolled}
+
+
+static func _treat(state: GameState, treat: Dictionary) -> Dictionary:
+	var id := String(treat["id"])
+	var text := Clinic.treat_now(state, id, float(treat.get("bonus", 0.0)))
+	state.log_entry(text)
+	return {"text": text, "success": not state.health.has(id.get_slice(":", 0)), "rolled": true}
 
 
 ## What a choice rolls or costs, for the line under it: {"text", "mood"}, or {} when there is

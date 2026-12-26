@@ -60,6 +60,7 @@
 			"id": "drug_deal",
 			"name": "Sell drugs",
 			"charge": "drug dealing",
+			"topic": "drugs",
 			"min_age": 15,
 			"attrs": ["charisma", "perception"],
 			"dc": 45,
@@ -132,5 +133,9 @@
 	"copy": {
 		"charge": "selling a copy as real",
 		"sentence": [0, 2]
+	},
+	"possession": {
+		"charge": "possession of drugs",
+		"sentence": [0, 1]
 	}
 }

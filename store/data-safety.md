@@ -47,7 +47,7 @@ You: Contact Info, User Content".
 |---|---|
 | Ads | No, my app does not contain ads |
 | App access | All functionality is available without special access |
-| Target audience | 13+ (the game has crime, alcohol, gambling and relationship themes; see content-rating.md) |
+| Target audience | 18+ (the game has a playable casino with in-game money, and drug, alcohol, crime and relationship themes; see content-rating.md) |
 | News app | No |
 | Government app | No |
 | Financial features | None |

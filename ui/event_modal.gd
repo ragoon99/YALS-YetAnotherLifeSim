@@ -17,6 +17,8 @@ const BAR_SECONDS := 0.7
 const STAMP_FROM := 1.8
 const STAMP_SECONDS := 0.45
 const HIGH_ATTRIBUTE := 70
+## Meta on a button in a sheet's footer that does something of its own instead of answering.
+const OWN_ACTION := &"own_action"
 ## Design px of a person's actions: how tall and how far apart.
 const ACTION_HEIGHT := 52
 const ACTION_GAP := 8
@@ -266,6 +268,8 @@ func show_sheet(sheet: Dictionary) -> void:
 		if footer is Button:
 			footer_buttons.append(footer)
 		for button: Button in footer_buttons:
+			if button.has_meta(OWN_ACTION):
+				continue
 			button.pressed.connect(choice_selected.emit.bind(index))
 			index += 1
 		_footer.add_child(footer)

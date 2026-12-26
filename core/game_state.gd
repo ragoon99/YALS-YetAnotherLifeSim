@@ -2,6 +2,8 @@ class_name GameState
 extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
+## Grown-up themes with a switch in the settings: an event, ailment or crime can have a "topic".
+const TOPICS: Array[String] = ["gambling", "drugs"]
 const SAVE_VERSION := SavePreview.VERSION
 const RECENT_PEOPLE_SIZE := 3
 ## Answered events kept to look back at.
@@ -24,7 +26,8 @@ var log_limit: int = MAX_LOG_ENTRIES
 var seen_events: Dictionary = {}  # event id -> times seen
 var event_last_age: Dictionary = {}  # event id -> player age when last seen
 ## Choice events waiting for the player: {"id": String, "target": int (person id, 0 = none),
-## "company"?: the company it's about (see CompanyEvents), "piece"?: what's in the attic}.
+## "company"?: the company it's about (see CompanyEvents), "piece"?: what's in the attic,
+## "pastime"?: see Pastimes}.
 ## Saved so an app kill loses nothing.
 var pending_events: Array[Dictionary] = []
 var relations: Array[Relationship] = []
@@ -93,6 +96,10 @@ var ailments: Ailments = null
 ## Pet kinds and hobby definitions. Runtime only, not saved.
 var pet_data: Pets = null
 var hobby_data: Hobbies = null
+## Places to go, walks and library books. Runtime only, not saved.
+var outing_data: Outings = null
+## Parties, volunteering, odd jobs, the diary... Runtime only, not saved.
+var pastime_data: Pastimes = null
 ## Social media platforms and post styles. Runtime only, not saved.
 var social_data: Social = null
 ## School clubs. Runtime only, not saved.
@@ -107,6 +114,8 @@ var quiz_data: Quiz = null
 var dating_data: Dating = null
 ## Heist planner steps. Runtime only, not saved.
 var heist_data: Heist = null
+## Themes (see TOPICS) switched off in the settings. Runtime only, not saved.
+var hidden_topics: Array[String] = []
 ## World headlines and shocks. Runtime only, not saved.
 var headline_data: Headlines = null
 
@@ -122,6 +131,11 @@ static func new_life(seed_value: int, birth_year: int) -> GameState:
 ## on: platforms, gadgets, investments...). Without one it has always been around.
 func launched(def: Dictionary) -> bool:
 	return year >= int(def.get("from_year", 0))
+
+
+## False when def's "topic" (events, ailments, crimes) is switched off in the settings.
+func shows(def: Dictionary) -> bool:
+	return hidden_topics.is_empty() or String(def.get("topic", "")) not in hidden_topics
 
 
 ## Remembers the stats the current year starts with (once per year).
@@ -295,6 +309,8 @@ static func from_dict(d: Dictionary) -> GameState:
 			pending["company"] = String(e["company"])
 		if e.has("piece"):
 			pending["piece"] = String(e["piece"])
+		if e.has("pastime"):
+			pending["pastime"] = String(e["pastime"])
 		s.pending_events.append(pending)
 	var saved_relations: Array = d.get("relations", [])
 	for r: Dictionary in saved_relations:
@@ -340,7 +356,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.country = String(d.get("country", ""))
 	s.city = String(d.get("city", ""))
 	s.legal = Legal.from_dict(d.get("legal", {}))
-	s.health = Health.from_dict(d.get("health", {}))
+	s.health = Health.from_dict(d.get("health", {}), s.player.age)
 	s.leisure = Leisure.from_dict(d.get("leisure", {}))
 	s.fame = Fame.from_dict(d.get("fame", {}))
 	s.slots = Slots.from_dict(d.get("slots", {}))

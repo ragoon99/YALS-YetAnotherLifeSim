@@ -376,7 +376,8 @@ func show_state(state: GameState, again := {}) -> void:
 	_fill_page(_people, _people.show_people.bind(state, again))
 	_fit_name()
 	_fill_page(_activities, func() -> void:
-		_activities.show_activities(Activities.available(state)))
+		_activities.show_activities(Activities.available(state),
+				p.age < Outings.ALONE_AGE))
 
 
 ## My job or school under the name.

@@ -87,6 +87,7 @@
 		},
 		{
 			"id": "health_casino_night",
+			"topic": "gambling",
 			"when": "age >= 18 and law('gambling') and not has_ailment('gambling') and money >= 500",
 			"weight": 5,
 			"cooldown": 5,
@@ -232,6 +233,7 @@
 		},
 		{
 			"id": "health_loan_shark",
+			"topic": "gambling",
 			"when": "has_ailment('gambling') and age >= 18",
 			"cooldown": 4,
 			"text": "A man named Knuckles says I owe his employer money. He seems to know where I live, because he's in my kitchen.",
@@ -282,6 +284,7 @@
 		},
 		{
 			"id": "health_pill_shopping",
+			"topic": "drugs",
 			"when": "has_ailment('painkillers')",
 			"cooldown": 3,
 			"text": "My prescription ran out. The pharmacist is looking at me like she's read my file, because she has.",

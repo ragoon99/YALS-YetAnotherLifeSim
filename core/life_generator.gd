@@ -142,10 +142,13 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 	var careers: Careers = options.get("careers", null)
 	if careers != null:
 		_give_heir_job(s, careers)
+	var parent_id := s.take_person_id()
+	QuietTime.pass_on(old, s)
+	TimeCapsule.pass_on(old, s, heir_id, parent_id)  # first: the dealer can't have what's in it
 	Heirlooms.move_in(old, s, Succession.things(old, heir_id))
 
 	var parent := _copy(old.player)
-	parent.id = s.take_person_id()
+	parent.id = parent_id
 	s.add_relation(Relationship.create(parent, _parent_kind(parent), heir_rel.closeness, 0))
 	for r in old.living(["spouse"]):
 		s.add_relation(Relationship.create(_copy(r.person), _parent_kind(r.person), 60, 0))

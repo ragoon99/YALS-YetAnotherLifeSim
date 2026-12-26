@@ -24,6 +24,8 @@ extends RefCounted
 ## Prison only: {"behavior": -10}   {"prison_time": 1} (years added)   {"gang": true/false}
 ## Health (ailments.json ids): {"ailment": "flu"} (optional "chance": 0–1, resisted by the
 ##   ailment's attribute, e.g. Willpower for addictions)   {"cure": "flu"}
+##   {"no_casino": 1} (years the casinos stay shut for me)
+##   {"help": true} (the target person helps with my next try to beat an addiction)
 ## Pets (pets.json kinds): {"pet": "dog"} (a new pet, if there's room)
 ##   On the favorite pet (ignored without pets): {"pet_bond": 10}   {"pet_health": -30}
 ##   {"lose_pet": "ran away"} (the pet leaves; the text is only for the writer)
@@ -31,18 +33,19 @@ extends RefCounted
 ##   {"hobby_xp": "guitar", "amount": 1.0} (years of practice; ignored without the hobby)
 ## Fame: {"fame": 5} (0–100)   {"followers": 1000} or {"followers": 0.5} (a share of current
 ##   followers when between -1 and 1)   {"scandal": true} (see Social.scandal)
+## Family: {"family_name": 3} (its reputation; at most +10 in one life, see Volunteer)
 
 const KINDS: PackedStringArray = [
 	"stat", "attr", "xp", "money", "flag", "unflag", "trait", "log", "die",
 	"closeness", "set_kind", "divorce", "target_dies", "set_life", "mark", "unmark",
 	"grades", "performance", "fired", "debt",
 	"home_condition", "car_condition", "investments", "credit", "lose_car",
-	"heat", "arrest", "behavior", "prison_time", "gang", "ailment", "cure",
+	"heat", "arrest", "behavior", "prison_time", "gang", "ailment", "cure", "no_casino", "help",
 	"pet", "pet_bond", "pet_health", "lose_pet", "hobby", "hobby_xp",
-	"fame", "followers", "scandal",
+	"fame", "followers", "scandal", "family_name",
 ]
 const TARGET_KINDS: PackedStringArray = [
-	"closeness", "set_kind", "divorce", "target_dies", "set_life", "mark", "unmark",
+	"closeness", "set_kind", "divorce", "target_dies", "set_life", "mark", "unmark", "help",
 ]
 const SCHOOL_KINDS: PackedStringArray = ["grades"]
 const JOB_KINDS: PackedStringArray = ["performance", "fired"]
@@ -195,12 +198,20 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 				fame.add_followers(roundi(value))
 		"scandal":
 			Social.scandal(state)
+		"family_name":
+			Volunteer.add_name(state, int(effect["family_name"]))
 		"ailment":
 			if state.ailments != null:
 				state.ailments.contract(state, effect["ailment"], float(effect.get("chance", 1.0)))
 		"cure":
 			if state.ailments != null:
 				state.ailments.cure(state, effect["cure"])
+		"no_casino":
+			Addiction.ban(state, int(effect["no_casino"]))
+		"help":
+			for a in state.health.known():
+				if state.ailments != null and state.ailments.is_addiction(a["id"]):
+					state.health.helpers[a["id"]] = target.person.id
 		_:
 			push_error("Effects: unknown effect %s" % effect)
 
@@ -235,7 +246,7 @@ static func validate(effect: Dictionary) -> String:
 						or (young as Array).size() != 2:
 					return "under needs {age: [min, max]}"
 		"closeness", "grades", "performance", "debt", "home_condition", "car_condition", "credit", \
-				"investments", "heat", "behavior", "prison_time":
+				"investments", "heat", "behavior", "prison_time", "no_casino":
 			if typeof(effect[kind]) not in [TYPE_INT, TYPE_FLOAT]:
 				return "%s must be a number" % kind
 		"gang":
@@ -258,10 +269,10 @@ static func validate(effect: Dictionary) -> String:
 			var chance := float(effect.get("chance", 1.0))
 			if chance <= 0.0 or chance > 1.0:
 				return "chance must be above 0 and at most 1"
-		"fame", "followers":
+		"fame", "followers", "family_name":
 			if typeof(effect[kind]) not in [TYPE_INT, TYPE_FLOAT]:
 				return "%s must be a number" % kind
-		"fired", "lose_car", "arrest", "scandal":
+		"fired", "lose_car", "arrest", "scandal", "help":
 			if typeof(effect[kind]) != TYPE_BOOL or not effect[kind]:
 				return "%s must be true" % kind
 		"set_kind":

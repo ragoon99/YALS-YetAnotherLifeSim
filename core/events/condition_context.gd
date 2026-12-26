@@ -286,6 +286,11 @@ func has_ailment(id: String) -> bool:
 	return _state.health.has(id)
 
 
+## How far an addiction has come: 0 none, 1 a habit, 2 a problem, 3 out of control.
+func addiction_stage(id: String) -> int:
+	return _state.health.stage_of(id)
+
+
 ## True if the player has had the ailment at any point in this life.
 func had_ailment(id: String) -> bool:
 	return id in _state.health.history

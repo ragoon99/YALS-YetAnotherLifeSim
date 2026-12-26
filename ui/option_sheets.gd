@@ -29,6 +29,23 @@ const SCENES := {
 	"emigrate": "abroad",
 	"vacation": "vacation",
 	"hobbies": "hobbies",
+	"goout": "goout",
+	"explore": "city",
+	"library": "library",
+	"playground": "kids",
+	"hide": "kids",
+	"lemonade": "kids",
+	"fort": "kids",
+	"casino": "casino",
+	"mind": "circle",
+	"mind:alcohol": "bar",
+	"clean": "circle",
+	"party": "party",
+	"volunteer": "helpers",
+	"oddjobs": "yard",
+	"quiet": "nook",
+	"capsule": "garden",
+	"fortune": "tent",
 }
 ## Option id, or the start of it up to a ":" -> its picture. The longest match counts.
 const PICTURES := {
@@ -52,6 +69,60 @@ const PICTURES := {
 	"crime:heist": "safe",
 	"health:checkup": "checkup",
 	"health:treat": "pills",
+	"health:treat:alcohol": "chairs",
+	"health:treat:alcohol:rehab": "doc",
+	"health:treat:gambling": "chairs",
+	"health:treat:gambling:rehab": "doc",
+	"health:treat:painkillers:rehab": "doc",
+	"health:treat:drugs:rehab": "doc",
+	"health:treat:drugs:meetings": "chairs",
+	"health:treat:nicotine:cold_turkey": "ban",
+	"clean:group": "chairs",
+	"clean:call": "phone",
+	"clean:help": "hands",
+	"clean:ban": "ban",
+	"go:cinema": "film",
+	"go:karaoke": "mic",
+	"go:concert": "band",
+	"go:museum": "museum",
+	"walk:downtown": "street_downtown",
+	"walk:old_town": "street_old_town",
+	"walk:suburbs": "street_suburbs",
+	"walk:rough_end": "street_rough_end",
+	"read:whodunit": "search",
+	"read:science": "spark",
+	"read:poetry": "pen",
+	"read:survival": "medal",
+	"read:star": "people",
+	"read:jokes": "joke",
+	"play:slide": "slide",
+	"play:swing": "swing",
+	"play:climb": "climb",
+	"hide:curtain": "curtain",
+	"hide:closet": "closet",
+	"hide:bush": "bush",
+	"lemon": "lemon",
+	"fort:build": "hammer",
+	"fort:meet": "people",
+	"casino:blackjack": "cards",
+	"casino:red": "wheel",
+	"casino:slots": "slots",
+	"party:dinner": "dinner",
+	"party:home": "home",
+	"party:hall": "disco",
+	"party:cake": "cake",
+	"party:costume": "masks",
+	"party:sleepover": "moon",
+	"help:soup": "soup",
+	"help:shelter": "dog1",
+	"help:park": "rake",
+	"help:home": "book",
+	"quiet:meditate": "candle",
+	"quiet:diary": "diary",
+	"quiet:phone": "quietphone",
+	"capsule:dig": "spade",
+	"capsule:bury": "spade",
+	"fortune": "ball8",
 	"health:gym": "gym",
 	"health:run": "shoe",
 	"health:diet": "apple",
@@ -153,7 +224,7 @@ static func build(state: GameState, source: String, title: String, prompt: Strin
 
 
 static func scene_of(source: String) -> String:
-	return SCENES.get(source.get_slice(":", 0), "")
+	return SCENES.get(source, SCENES.get(source.get_slice(":", 0), ""))
 
 
 ## The picture of an option; a country has its flag instead ("").
@@ -168,6 +239,8 @@ static func picture_of(id: String) -> String:
 	if id.begins_with("social:post:"):
 		return POSTS.get(id.get_slice(":", 3), Icons.ART_FALLBACK)
 	var key := id
+	if id.begins_with("clean:"):  # "clean:<ailment>:<what>"
+		key = "clean:" + id.get_slice(":", 2)
 	while not PICTURES.has(key):
 		var cut := key.rfind(":")
 		if cut < 0:
@@ -251,7 +324,9 @@ static func heading(text: String, note: String) -> HBoxContainer:
 
 
 ## An option's card. alone: the only option of its sheet. An option with "off" can't be chosen,
-## and "room_for" has the other hints it can get, so its place stays the same.
+## and "room_for" has the other hints it can get, so its place stays the same. "chance" (0-100) or
+## "price" (a text) stands on the right, or both, "picture" is an icon for an id without one, and
+## "wide" takes the whole row.
 static func card(state: GameState, option: Dictionary, alone: bool) -> Button:
 	var id := String(option["id"])
 	var cost := int(option.get("cost", -1))
@@ -270,7 +345,8 @@ static func card(state: GameState, option: Dictionary, alone: bool) -> Button:
 	var price_right := not price.is_empty() and (alone or not hint.is_empty())
 	if not price.is_empty() and not price_right:
 		hint = {"text": price, "mood": "plain"}
-	var lead := _picture(id)
+	var lead := Icons.art_slot(option["picture"], PICTURE, PICTURE) if option.has("picture") \
+			else _picture(id)
 	var button := UiKit.choice(String(option.get("name", option["label"])), hint, lead,
 			&"ChoiceButton", CARD_HEIGHT)
 	# The label mostly has the price and the odds in it.
@@ -281,7 +357,8 @@ static func card(state: GameState, option: Dictionary, alone: bool) -> Button:
 		button.accessibility_name += ", " + price
 	button.disabled = bool(option.get("off", false))
 	button.set_meta(ChoiceGrid.ROOM_FOR, option.get("room_for", []))
-	button.set_meta(ChoiceGrid.WHOLE_ROW, price_right or play or not fact.is_empty())
+	button.set_meta(ChoiceGrid.WHOLE_ROW, price_right or play or bool(option.get("wide", false)) or not fact.is_empty()
+			or option.has("chance") or option.has("price"))
 	var content := button.get_node("Margin/Content") as HBoxContainer
 	(content.get_node("Chevron") as Control).visible = option.has("open")
 	var amount: Label = null
@@ -290,6 +367,29 @@ static func card(state: GameState, option: Dictionary, alone: bool) -> Button:
 		amount.name = "CardPrice"
 		amount.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		content.add_child(amount)
+	elif option.has("chance") or option.has("price"):
+		amount = UiKit.label(String(option.get("price", "")), &"Strong")
+		if option.has("chance"):
+			amount.text = "%d%%" % int(option["chance"])
+			amount.theme_type_variation = StringName(
+					"Chance" + String(odds_hint(int(option["chance"]))["mood"]).capitalize())
+		amount.name = "CardEnd"
+		amount.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.accessibility_name += ", " + amount.text
+		if option.has("chance") and option.has("price"):
+			button.accessibility_name += ", " + String(option["price"])
+			var both := UiKit.vbox(0)
+			both.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			var pay := UiKit.label(String(option["price"]), &"Strong")
+			amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			pay.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			if button.disabled:
+				pay.add_theme_color_override("font_color", Palette.muted)
+			both.add_child(pay)
+			both.add_child(amount)
+			content.add_child(both)
+		else:
+			content.add_child(amount)
 	elif play:
 		content.add_child(Icons.art_slot("dice", 22, 22))
 	if short:

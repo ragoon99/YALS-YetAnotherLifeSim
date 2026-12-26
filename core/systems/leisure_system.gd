@@ -15,6 +15,8 @@ func _init(pet_data: Pets, hobby_data: Hobbies) -> void:
 func on_year(state: GameState) -> void:
 	var leisure := state.leisure
 	leisure.used_this_year.clear()
+	leisure.party = {}
+	leisure.hand = {}  # the dealer got tired of waiting
 	for pet: Dictionary in leisure.pets.duplicate():
 		_age_pet(state, pet)
 	for id: String in leisure.hobbies:
