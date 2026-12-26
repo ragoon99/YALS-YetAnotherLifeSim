@@ -128,7 +128,8 @@ static func _heist_finish(state: GameState, plan: Dictionary, result: Dictionary
 	var picks: Dictionary = result.get("picks", {})
 	var summary := Heist.summarize(plan, picks)
 	var p := state.player
-	if result.get("cancel", false) or not summary["complete"] or summary["cost"] > p.money:
+	if result.get("cancel", false) or not summary["complete"] \
+			or not p.can_pay(int(summary["cost"])):
 		return TextFormat.line("I called off the heist. Wisdom or cowardice, who's to say.")
 	p.money -= int(summary["cost"])
 	var text := state.crimes.commit(state, String(plan["crime"]), summary["mods"])

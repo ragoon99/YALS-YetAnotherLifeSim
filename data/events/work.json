@@ -2,7 +2,7 @@
 	"events": [
 		{
 			"id": "work_reply_all",
-			"when": "has_job() and age >= 18 and year >= 1998",
+			"when": "desk_job() and age >= 18 and year >= 1998",
 			"once": true,
 			"weight": 7,
 			"text": "I accidentally hit 'reply all' on an email calling my manager 'a human screensaver'.",
@@ -17,7 +17,7 @@
 		},
 		{
 			"id": "work_boss_credit",
-			"when": "has_job() and age >= 18",
+			"when": "desk_job() and age >= 18",
 			"cooldown": 5,
 			"weight": 7,
 			"text": "My boss presented my idea at the all-hands meeting. As their idea. With my slides.",
@@ -56,7 +56,7 @@
 		},
 		{
 			"id": "work_lunch_thief",
-			"when": "has_job() and age >= 16",
+			"when": "desk_job() and age >= 16",
 			"cooldown": 6,
 			"weight": 6,
 			"text": "Someone keeps stealing my lunch from the office fridge. Today they took the one labeled 'CONTAINS SADNESS'.",
@@ -84,7 +84,7 @@
 		},
 		{
 			"id": "work_caught_slacking",
-			"when": "has_job() and performance() < 25",
+			"when": "desk_job() and performance() < 25 and age >= 18",
 			"cooldown": 3,
 			"weight": 9,
 			"text": "My manager caught me watching a 40-minute cheese-rolling documentary. During a meeting I was hosting.",
@@ -183,7 +183,7 @@
 		},
 		{
 			"id": "work_loan_letter",
-			"when": "has_job() and has_degree('bachelor') and age >= 22 and age <= 45",
+			"when": "has_job() and has_degree('bachelor') and age >= 22 and age <= 45 and student_debt() > 0",
 			"once": true,
 			"weight": 5,
 			"text": "A letter says my student loans may qualify for 'partial forgiveness' if I fill out a 34-page form by hand.",
@@ -467,7 +467,7 @@
 		},
 		{
 			"id": "work_layoff_rumors",
-			"when": "has_job() and age >= 18 and age <= 70",
+			"when": "desk_job() and age >= 18 and age <= 70",
 			"cooldown": 6,
 			"weight": 7,
 			"text": "There are rumors of layoffs. The evidence: the CEO bought a yacht and the office coffee got worse.",
@@ -506,7 +506,7 @@
 		},
 		{
 			"id": "work_meeting_about_meetings",
-			"when": "has_job() and age >= 18 and age <= 75",
+			"when": "desk_job() and age >= 18 and age <= 75",
 			"cooldown": 4,
 			"weight": 8,
 			"text": "I'm in a two-hour meeting about reducing the number of meetings. A follow-up has been scheduled.",
@@ -519,7 +519,7 @@
 		},
 		{
 			"id": "work_remote_camera",
-			"when": "has_job() and age >= 18 and age <= 75 and year >= 2010",
+			"when": "desk_job() and age >= 18 and age <= 75 and year >= 2010",
 			"cooldown": 5,
 			"weight": 7,
 			"text": "My camera turned on in a video call while I was eating cereal in bed, wearing a shirt and no dignity.",
@@ -547,7 +547,7 @@
 		},
 		{
 			"id": "work_mystery_birthday_card",
-			"when": "has_job() and age >= 18 and age <= 75",
+			"when": "desk_job() and age >= 18 and age <= 75",
 			"cooldown": 4,
 			"weight": 7,
 			"text": "The office is collecting for a birthday gift for Brenda. The card has 40 signatures. Nobody knows Brenda.",
@@ -586,7 +586,7 @@
 		},
 		{
 			"id": "work_open_office",
-			"when": "has_job() and age >= 18 and age <= 70",
+			"when": "desk_job() and age >= 18 and age <= 70",
 			"cooldown": 6,
 			"weight": 6,
 			"text": "Management removed all the walls to 'foster collaboration'. Now everyone wears noise-canceling headphones.",
@@ -599,7 +599,7 @@
 		},
 		{
 			"id": "work_ai_assistant",
-			"when": "has_job() and age >= 18 and age <= 75 and year >= 2023",
+			"when": "desk_job() and age >= 18 and age <= 75 and year >= 2023",
 			"cooldown": 5,
 			"weight": 7,
 			"text": "Management rolled out an AI assistant that summarizes my emails into slightly wrong emails.",
@@ -612,7 +612,7 @@
 		},
 		{
 			"id": "work_thermostat_war",
-			"when": "has_job() and age >= 18 and age <= 75",
+			"when": "desk_job() and age >= 18 and age <= 75",
 			"cooldown": 5,
 			"weight": 6,
 			"text": "The office thermostat war has escalated. Someone installed a lock box. Someone else brought a space heater.",

@@ -136,7 +136,7 @@ static func throw_one(state: GameState, people: People, kind: String) -> String:
 	if def.is_empty() or is_done(state):
 		return ""
 	var cost := Countries.scale_money(state, int(def.get("cost", 0)))
-	if cost > p.money and cost > 0:
+	if not p.can_pay(cost):
 		return TextFormat.line("I counted my money, and then the guests. It's one or the other.")
 	state.leisure.used_this_year.append(ID)
 	var before := {"happiness": p.get_stat("happiness"), "money": p.money}
@@ -157,7 +157,7 @@ static func throw_one(state: GameState, people: People, kind: String) -> String:
 			came.append(r)
 		else:
 			missed.append(r)
-	if came.is_empty() and not invited.is_empty():
+	if came.is_empty():  # or there was nobody to ask
 		p.add_stat("happiness", EMPTY_HAPPINESS)
 		return TextFormat.line(String(def["empty"]))
 	if def.has("xp"):

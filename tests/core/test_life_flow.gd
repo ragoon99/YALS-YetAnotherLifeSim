@@ -107,6 +107,7 @@ func test_random_name_uses_gender_pool() -> void:
 func test_modern_events_wait_for_their_year() -> void:
 	var s := generator.create(4, 1950)
 	s.player.age = 15
+	s.education.stage = "secondary"
 	var ids := func() -> Array:
 		return engine.eligible(s).map(func(ev: Dictionary) -> String: return String(ev["id"]))
 	s.year = 1965
@@ -162,6 +163,45 @@ func test_death_chance_rises_with_age_and_frailty() -> void:
 	assert_lt(old, frail)
 
 
+func test_a_child_never_owes_money_or_gets_grown_up_news() -> void:
+	var too_young := {}
+	var adult_only: Array[String] = ["npc_wedding_invite", "npc_new_baby", "npc_fired_help",
+			"npc_retirement_party"]
+	var least := 0
+	var played := 0
+	for life in 30:
+		var session := _session(generator.create(900 + life, 2000))
+		var state := session.state
+		while state.player.age < 17 and not session.is_over():
+			session.age_up()
+			while session.has_pending():
+				var id := String(session.state.pending_events[0].get("id", ""))
+				if id in adult_only:
+					too_young[id] = state.player.age
+				session.choose(played % maxi((session.current_event()["choices"] as Array).size(), 1))
+				played += 1
+				least = mini(least, state.player.money)
+			least = mini(least, state.player.money)
+	assert_gt(played, 100)
+	assert_eq(least, 0, "the family pays what a child can't")
+	assert_eq(too_young, {}, "nobody asks a child for a wedding present")
+
+
+func test_an_old_save_forgives_a_childs_debt() -> void:
+	var state := generator.create(5, 2000)
+	state.player.age = 3
+	state.player.money = -150
+	var mom := state.living(["mother"])[0]
+	state.pending_events.append({"id": "npc_retirement_party", "target": mom.person.id})
+	var session := _session(state)
+	assert_eq(state.player.money, 0)
+	assert_false(session.has_pending(), "a party for grown-ups is dropped")
+	state.player.age = 30
+	state.player.money = -150
+	_session(state)
+	assert_eq(state.player.money, -150, "an adult's debt stays")
+
+
 func test_full_life_ends_in_death() -> void:
 	var session := _play_life(3)
 	assert_true(session.is_over())
@@ -190,6 +230,7 @@ func test_npcs_age_with_player() -> void:
 
 func test_pending_event_survives_save_and_resolves() -> void:
 	var state := generator.create(1, 2000)
+	state.player.age = 4
 	state.pending_events.append({"id": "crayon_wall", "target": 0})
 	var restored := GameState.from_dict(
 			JSON.parse_string(JSON.stringify(state.to_dict(), "", true, true)))
@@ -201,6 +242,7 @@ func test_pending_event_survives_save_and_resolves() -> void:
 
 func test_pending_targeted_event_keeps_target() -> void:
 	var state := generator.create(1, 2000)
+	state.player.age = 12
 	var mom := state.living(["mother"])[0]
 	state.pending_events.append({"id": "garage_cleanup", "target": mom.person.id})
 	var session := _session(GameState.from_dict(

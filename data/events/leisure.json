@@ -2,7 +2,7 @@
 	"events": [
 		{
 			"id": "leisure_beg_for_puppy",
-			"when": "age >= 6 and age <= 14 and not has_pet()",
+			"when": "age >= 6 and age <= 14 and not has_pet() and has_parent()",
 			"weight": 6,
 			"once": true,
 			"text": "I want a puppy more than I've ever wanted anything, including dessert.",
@@ -84,7 +84,7 @@
 		},
 		{
 			"id": "leisure_pet_ate_something",
-			"when": "has_pet()",
+			"when": "age >= 18 and has_pet()",
 			"weight": 6,
 			"cooldown": 4,
 			"text": "{pet} ate something off the floor. I don't know what it was, and neither does {pet}.",
@@ -206,7 +206,7 @@
 		},
 		{
 			"id": "leisure_couch_destroyed",
-			"when": "has_pet_kind('dog') or has_pet_kind('cat') or has_pet_kind('raccoon')",
+			"when": "age >= 18 and (has_pet_kind('dog') or has_pet_kind('cat') or has_pet_kind('raccoon'))",
 			"weight": 5,
 			"cooldown": 5,
 			"text": "I came home to find the couch turned inside out. {pet} is sitting in the middle of it, proud.",
@@ -426,7 +426,7 @@
 		},
 		{
 			"id": "leisure_recital",
-			"when": "age >= 6 and age <= 17 and (has_hobby('piano') or has_hobby('guitar'))",
+			"when": "(age >= 6 and age <= 17 and (has_hobby('piano') or has_hobby('guitar'))) and has_parent()",
 			"weight": 5,
 			"cooldown": 3,
 			"text": "The school recital is tonight. My parents are filming from the front row.",

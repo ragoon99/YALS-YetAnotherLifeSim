@@ -138,7 +138,7 @@
 		},
 		{
 			"id": "health_drinking_wakeup",
-			"when": "has_ailment('alcohol')",
+			"when": "has_ailment('alcohol') and age >= 18",
 			"cooldown": 4,
 			"text": "I woke up on a stranger's lawn wearing one shoe. The shoe isn't mine either.",
 			"choices": [
@@ -189,7 +189,7 @@
 			"id": "health_smokers_cough",
 			"when": "has_ailment('nicotine') and age >= 30",
 			"cooldown": 5,
-			"text": "My morning cough has a morning cough. The dog leaves the room when I wake up.",
+			"text": "My morning cough has a morning cough. The pigeons leave the windowsill when I wake up.",
 			"choices": [
 				{
 					"label": "Quit for real this time",
@@ -264,7 +264,7 @@
 						]
 					},
 					"fail": {
-						"text": "Tails. Knuckles took my car keys and my dignity.",
+						"text": "Tails. Knuckles took my watch and my dignity.",
 						"effects": [
 							{
 								"money": -6000
@@ -285,7 +285,7 @@
 		{
 			"id": "health_pill_shopping",
 			"topic": "drugs",
-			"when": "has_ailment('painkillers')",
+			"when": "has_ailment('painkillers') and age >= 18",
 			"cooldown": 3,
 			"text": "My prescription ran out. The pharmacist is looking at me like she's read my file, because she has.",
 			"choices": [
@@ -389,7 +389,7 @@
 		},
 		{
 			"id": "health_ski_trip",
-			"when": "age >= 16 and age <= 65 and money >= 2000 and not has_ailment('broken_bone')",
+			"when": "age >= 18 and age <= 65 and money >= 2000 and not has_ailment('broken_bone')",
 			"cooldown": 6,
 			"text": "Friends invite me on a ski trip. I've skied once, if a toboggan counts.",
 			"choices": [
@@ -577,6 +577,9 @@
 					"success": {
 						"text": "I finished! I'll be mentioning this at every party for the rest of my life.",
 						"effects": [
+							{
+								"flag": "marathon"
+							},
 							{
 								"stat": "happiness",
 								"add": 8
@@ -782,7 +785,7 @@
 					"text": "The doctor said it was a rash and charged me for saying so.",
 					"effects": [
 						{
-							"money": -100
+							"money": -100, "under": {"18": [0, 0]}
 						},
 						{
 							"stat": "happiness",
@@ -836,7 +839,7 @@
 		},
 		{
 			"id": "health_chickenpox",
-			"when": "age >= 3 and age <= 10",
+			"when": "age >= 3 and age <= 10 and not seen('chickenpox')",
 			"weight": 4,
 			"once": true,
 			"text": "I got chickenpox. I'm covered in spots and forbidden to scratch any of them.",
@@ -853,7 +856,7 @@
 		},
 		{
 			"id": "health_juice_cleanse",
-			"when": "age >= 18 and age <= 65",
+			"when": "age >= 18 and age <= 65 and has_job()",
 			"weight": 4,
 			"cooldown": 8,
 			"text": "A coworker swears by a seven-day juice cleanse. She has never looked hungrier.",

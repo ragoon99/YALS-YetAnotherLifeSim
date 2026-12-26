@@ -10,7 +10,7 @@
 				{"label": "One drink, then home", "text": "I had one drink, said something wise, and went to bed at ten. A legend in my own mind.", "effects": [{"stat": "happiness", "add": 3}]},
 				{"label": "Celebrate properly", "check": {"attr": "endurance", "dc": 45},
 					"success": {"text": "I danced until sunrise and still made it to brunch. My liver sent a strongly worded memo.", "effects": [{"stat": "happiness", "add": 8}, {"stat": "health", "add": -2}]},
-					"fail": {"text": "I woke up in a fountain wearing someone else's jacket. The jacket was nicer than mine.", "effects": [{"stat": "happiness", "add": -2}, {"stat": "health", "add": -5}, {"money": [-300, -80]}]}}
+					"fail": {"text": "I woke up in a fountain wearing someone else's jacket. The jacket was nicer than mine.", "effects": [{"stat": "happiness", "add": -2}, {"stat": "health", "add": -5}, {"money": [-300, -80], "under": {"18": [-40, -10]}}]}}
 			]
 		},
 		{
@@ -29,7 +29,7 @@
 		{
 			"id": "world_casino_night",
 			"topic": "gambling",
-			"when": "age >= 21 and law('gambling') and money >= 2000",
+			"when": "age >= 21 and law('gambling') and money >= 2000 and has_job()",
 			"cooldown": 8,
 			"weight": 2,
 			"text": "Some coworkers drag me to a casino. The carpet is designed to keep you awake and poor.",
@@ -84,7 +84,7 @@
 			"weight": 4,
 			"text": "It's December in northern Sweden. The sun rose at 10:40 and left at 2:15 without saying goodbye.",
 			"choices": [
-				{"label": "Buy a sunlight lamp", "text": "I sat in front of a very bright lamp every morning. It's not the sun, but it tries.", "effects": [{"money": -150}, {"stat": "happiness", "add": 4}]},
+				{"label": "Buy a sunlight lamp", "text": "I sat in front of a very bright lamp every morning. It's not the sun, but it tries.", "effects": [{"money": -150, "under": {"18": [0, 0]}}, {"stat": "happiness", "add": 4}]},
 				{"label": "Embrace the cozy", "text": "Candles, blankets, cinnamon buns. I've hibernated before, but never this stylishly.", "effects": [{"stat": "happiness", "add": 2}, {"stat": "health", "add": -1}]}
 			]
 		},
@@ -101,7 +101,7 @@
 		},
 		{
 			"id": "world_neon_overtime",
-			"when": "country() == 'jp' and has_job()",
+			"when": "country() == 'jp' and desk_job()",
 			"cooldown": 3,
 			"weight": 6,
 			"text": "It's 9 PM. Nobody in the office has left, because the boss hasn't left, because his boss hasn't left.",
@@ -112,7 +112,7 @@
 		},
 		{
 			"id": "world_tiger_bay_fine",
-			"when": "country() == 'sg' and age >= 12",
+			"when": "country() == 'sg' and age >= 18",
 			"cooldown": 6,
 			"weight": 4,
 			"text": "A police officer saw me drop a gum wrapper. In Singapore, that's basically a heist.",
@@ -133,12 +133,12 @@
 				{"label": "Evict it", "check": {"attr": "agility", "dc": 40},
 					"success": {"text": "I flung the shoe into the yard with one move. The spider has taken the shoe. I let it.", "effects": [{"xp": "agility", "amount": 2}, {"stat": "happiness", "add": 2}]},
 					"fail": {"text": "The spider ran up my arm. I screamed so loud the neighbors called to check on me.", "effects": [{"stat": "happiness", "add": -4}]}},
-				{"label": "Buy new shoes", "text": "I bought new shoes. The spider kept the old ones. We have an understanding.", "effects": [{"money": -90}]}
+				{"label": "Buy new shoes", "text": "I bought new shoes. The spider kept the old ones. We have an understanding.", "effects": [{"money": -90, "under": {"18": [0, 0]}}]}
 			]
 		},
 		{
 			"id": "world_borschtovia_pothole",
-			"when": "country() == 'ru' and has_car()",
+			"when": "country() == 'ru' and has_car() and age >= 18",
 			"cooldown": 4,
 			"weight": 6,
 			"text": "I hit a pothole so deep it had its own weather. My {car} made a noise I can't spell.",
@@ -214,7 +214,7 @@
 		},
 		{
 			"id": "world_neon_isles_capsule",
-			"when": "country() == 'jp' and age >= 18 and age <= 40",
+			"when": "country() == 'jp' and age >= 18 and age <= 40 and rents() and has_job()",
 			"cooldown": 8,
 			"weight": 4,
 			"text": "Rent went up again, so a coworker suggests a capsule hotel. It's a bed in a drawer, with a tiny TV.",
@@ -319,7 +319,7 @@
 		{
 			"id": "world_gambling_ban",
 			"topic": "gambling",
-			"when": "not law('gambling') and age >= 18 and age <= 70",
+			"when": "not law('gambling') and age >= 18 and age <= 50",
 			"cooldown": 6,
 			"weight": 4,
 			"text": "Gambling is illegal here, so my uncle runs a 'card appreciation society' in his garage. Membership is cash only.",

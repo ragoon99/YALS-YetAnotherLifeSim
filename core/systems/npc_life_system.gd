@@ -72,5 +72,7 @@ func _maybe_react(state: GameState, news: Array[Dictionary]) -> void:
 			id = GRANDCHILD_REACTION
 		if events == null or events.get_event(id).is_empty():
 			return
+		if not Conditions.evaluate(String(events.get_event(id).get("when", "")), state):
+			continue
 		state.pending_events.append({"id": id, "target": r.person.id})
 		return

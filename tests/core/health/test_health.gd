@@ -57,6 +57,20 @@ func test_contract_chance_is_resisted_by_the_attribute() -> void:
 	assert_between(hooked, 30, 70)
 
 
+func test_free_care_works_in_debt() -> void:
+	state.player.age = 4
+	state.player.money = -150
+	ailments.contract(state, "flu")
+	assert_string_contains(Clinic.do_option(state, "checkup"), "The")
+	assert_has(state.health.used_this_year, "checkup")
+	assert_eq(state.player.money, -150)
+	var id := String(ailments.treatments("flu")[0]["id"])
+	Clinic.treat_now(state, "flu:" + id, 0.0)
+	assert_has(state.health.used_this_year, "treat:flu", "free medicine is given")
+	state.player.age = 30
+	assert_false(state.player.can_pay(1), "but nothing that costs money")
+
+
 func test_cure_starts_a_sober_streak_for_addictions() -> void:
 	state.health.add("alcohol", 30, true)
 	ailments.contract(state, "flu")

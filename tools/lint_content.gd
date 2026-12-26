@@ -28,7 +28,7 @@ const HEIST_PATH := "res://data/heist.json"
 const HEADLINES_PATH := "res://data/headlines.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
-const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
+const JOB_CONDITIONS: Array[String] = ["desk_job()", "has_job(", "career(", "job_level(", "performance("]
 ## Condition functions that show an event only fires with a home / car / investments.
 const HOME_CONDITIONS: Array[String] = ["owns_home(", "rents(", "home_tier(", "has_mortgage("]
 const CAR_CONDITIONS: Array[String] = ["has_car(", "car_tier("]

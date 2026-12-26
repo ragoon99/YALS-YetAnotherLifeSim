@@ -2154,7 +2154,8 @@ func _repeat_option() -> Dictionary:
 		return {}
 	for o in _repeat_options():
 		if o["id"] == _last_action["id"]:
-			var out_of_reach := int(o.get("cost", 0)) > GameManager.session.state.player.money
+			var out_of_reach := not GameManager.session.state.player.can_pay(
+					int(o.get("cost", 0)))
 			return {} if o.get("short", out_of_reach) or o.get("off", false) else o
 	return {}
 

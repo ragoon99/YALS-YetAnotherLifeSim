@@ -267,7 +267,7 @@
 		},
 		{
 			"id": "school_honor_roll",
-			"when": "in_school() and grades() >= 75",
+			"when": "in_school() and grades() >= 75 and has_parent() and (school_stage() == 'primary' or school_stage() == 'secondary')",
 			"cooldown": 3,
 			"weight": 6,
 			"text": "I made the honor roll. My parents put a bumper sticker on the car about it, which I will never recover from.",

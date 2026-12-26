@@ -194,7 +194,7 @@ static func _cost_text(state: GameState, base: int, medical: bool = true) -> Str
 
 # Charges the player; false (and nothing paid) when they can't afford it.
 static func _pay(state: GameState, amount: int) -> bool:
-	if amount > state.player.money:
+	if not state.player.can_pay(amount):
 		return false
 	state.player.money -= amount
 	state.health.spent += amount
@@ -267,7 +267,7 @@ static func _fitness(state: GameState, action: String) -> String:
 	var xp_mult := Bonuses.xp_multiplier(state.bonuses)
 	if action == "gym":
 		var cost := Countries.scale_money(state, GYM_COST) if p.age >= 18 else 0
-		if cost > p.money:
+		if not p.can_pay(cost):
 			return TextFormat.line("I can't afford a gym membership. Push-ups are free, in theory.")
 		p.money -= cost
 	health.used_this_year.append(action)
@@ -306,7 +306,7 @@ static func _surgery(state: GameState, kind: String) -> String:
 	var def: Dictionary = SURGERY[kind]
 	var p := state.player
 	var cost := Countries.scale_money(state, int(def["cost"]))
-	if cost > p.money:
+	if not p.can_pay(cost):
 		return TextFormat.line("The surgeon looked at my bank balance and suggested a hat.")
 	p.money -= cost
 	state.health.spent += cost

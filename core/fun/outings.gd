@@ -203,7 +203,7 @@ func price(state: GameState, def: Dictionary) -> int:
 func _go(state: GameState, def: Dictionary) -> String:
 	var p := state.player
 	var cost := price(state, def)
-	if cost > p.money:
+	if not p.can_pay(cost):
 		return TextFormat.line("I counted my money outside and went home. The poster was nice.")
 	p.money -= cost
 	state.leisure.used_this_year.append("go:" + String(def["id"]))

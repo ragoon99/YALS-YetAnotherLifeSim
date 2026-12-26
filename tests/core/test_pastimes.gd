@@ -88,6 +88,7 @@ func test_a_party_moment_comes_first_and_survives_a_save() -> void:
 func test_nobody_to_invite_and_nobody_comes() -> void:
 	state.relations.clear()
 	assert_true(_option("party", "party:dinner")["off"])
+	assert_string_contains(session.do_activity("party:home"), "Nobody came.")
 	var asleep := _person("friend", 30)
 	var empty := 0
 	for i in 40:

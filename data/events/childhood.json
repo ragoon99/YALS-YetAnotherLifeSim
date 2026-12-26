@@ -67,7 +67,7 @@
 		},
 		{
 			"id": "science_fair",
-			"when": "age >= 9 and age <= 13",
+			"when": "age >= 9 and age <= 13 and in_school()",
 			"text": "The science fair is next week. The parents are already competing harder than the kids.",
 			"choices": [
 				{"label": "Build a volcano (a classic)", "text": "My volcano erupted on cue. So did the judge's coffee.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 2}]},
@@ -85,7 +85,7 @@
 		},
 		{
 			"id": "piano_lessons",
-			"when": "age >= 6 and age <= 12",
+			"when": "age >= 6 and age <= 12 and has_parent()",
 			"once": true,
 			"text": "My parents signed me up for piano lessons, to live out a dream they gave up on.",
 			"choices": [
@@ -95,7 +95,7 @@
 		},
 		{
 			"id": "chickenpox",
-			"when": "age >= 3 and age <= 10",
+			"when": "age >= 3 and age <= 10 and not seen('health_chickenpox')",
 			"once": true,
 			"weight": 5,
 			"text": "I got chickenpox and looked like a connect-the-dots puzzle for two weeks.",
@@ -128,7 +128,7 @@
 			"choices": [
 				{"label": "Eat it", "text": "It tasted like a tiny sad tree. I grew stronger out of spite.", "effects": [{"stat": "health", "add": 2}, {"xp": "willpower", "amount": 2}]},
 				{"label": "Hide it somewhere clever", "check": {"attr": "perception", "dc": 20},
-					"success": {"text": "The broccoli vanished. The dog was an accessory after the fact.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "perception", "amount": 2}]},
+					"success": {"text": "The broccoli vanished. The houseplant was an accessory after the fact.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "perception", "amount": 2}]},
 					"fail": {"text": "Weeks later, my mom found eleven florets in my sock drawer. Charges were filed.", "effects": [{"stat": "happiness", "add": -3}]}}
 			]
 		},
@@ -215,7 +215,7 @@
 		},
 		{
 			"id": "child_hand_me_downs",
-			"target": ["sibling"],
+			"target": ["sibling"], "target_age": [12, 30],
 			"art": "box",
 			"when": "age >= 4 and age <= 11",
 			"weight": 6,
@@ -241,7 +241,7 @@
 		},
 		{
 			"id": "child_first_day_school",
-			"when": "age >= 5 and age <= 6",
+			"when": "age >= 5 and age <= 6 and has_parent()",
 			"once": true,
 			"text": "First day of school. I have a new backpack and no idea I'm signing up for the next thirteen years.",
 			"choices": [
@@ -263,7 +263,7 @@
 		},
 		{
 			"id": "child_goldfish",
-			"when": "age >= 5 and age <= 9",
+			"when": "age >= 5 and age <= 9 and has_parent()",
 			"once": true,
 			"weight": 8,
 			"text": "My parents got me a goldfish to teach me responsibility. The goldfish did not consent.",
@@ -374,7 +374,7 @@
 		},
 		{
 			"id": "child_lost_in_store",
-			"when": "age >= 3 and age <= 7",
+			"when": "age >= 3 and age <= 7 and has_parent()",
 			"once": true,
 			"weight": 6,
 			"text": "I let go of my parent's hand for one second. Now I'm alone in Frozen Foods.",
@@ -401,7 +401,7 @@
 		},
 		{
 			"id": "child_game_console",
-			"when": "age >= 8 and age <= 12",
+			"when": "age >= 8 and age <= 12 and year >= 1980",
 			"once": true,
 			"text": "I got a game console. It is, scientifically, the best thing that has ever happened.",
 			"choices": [
@@ -411,7 +411,7 @@
 		},
 		{
 			"id": "child_bike_no_training",
-			"when": "age >= 5 and age <= 9",
+			"when": "age >= 5 and age <= 9 and has_parent()",
 			"once": true,
 			"text": "The training wheels are coming off. My parent is holding the seat. Allegedly.",
 			"choices": [
@@ -423,7 +423,7 @@
 		},
 		{
 			"id": "child_cookie_quota",
-			"when": "age >= 8 and age <= 12",
+			"when": "age >= 8 and age <= 12 and has_parent()",
 			"weight": 6,
 			"cooldown": 3,
 			"text": "My scout troop is selling cookies door to door. The quota was set by someone in a distant office.",
@@ -503,7 +503,7 @@
 		},
 		{
 			"id": "child_chore_allowance",
-			"when": "age >= 7 and age <= 12",
+			"when": "age >= 7 and age <= 12 and has_parent()",
 			"once": true,
 			"text": "My parents are offering an allowance for chores. My first job, and the pay is criminal.",
 			"choices": [

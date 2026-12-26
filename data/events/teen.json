@@ -2,7 +2,7 @@
 	"events": [
 		{
 			"id": "school_dance",
-			"when": "age >= 13 and age <= 17",
+			"when": "age >= 13 and age <= 17 and in_school()",
 			"text": "The school dance is tonight. My crush is standing alone by the snack table.",
 			"choices": [
 				{"label": "Ask them to dance", "check": {"attr": "charisma", "dc": 30},
@@ -13,7 +13,7 @@
 		},
 		{
 			"id": "tryouts",
-			"when": "age >= 13 and age <= 17 and not has_flag('on_team')",
+			"when": "age >= 13 and age <= 17 and not has_flag('on_team') and in_school()",
 			"text": "Sports tryouts are this week. The coach has a whistle and something to prove.",
 			"choices": [
 				{"label": "Go all out", "check": {"attr": "endurance", "dc": 30},
@@ -32,7 +32,7 @@
 		},
 		{
 			"id": "cheat_exam",
-			"when": "age >= 13 and age <= 18",
+			"when": "age >= 13 and age <= 18 and in_school()",
 			"text": "A classmate is selling the answers to the final exam.",
 			"choices": [
 				{"label": "Buy the answers", "chance": 0.6,
@@ -57,7 +57,7 @@
 		},
 		{
 			"id": "first_job_offer",
-			"when": "age >= 15 and age <= 18",
+			"when": "age >= 15 and age <= 18 and not has_job()",
 			"once": true,
 			"text": "The local burger place is hiring teenagers who can survive a deep fryer.",
 			"choices": [
@@ -83,7 +83,7 @@
 		},
 		{
 			"id": "teen_first_phone",
-			"when": "age >= 13 and age <= 14 and year >= 2008",
+			"when": "age >= 13 and age <= 14 and year >= 2008 and has_parent()",
 			"once": true,
 			"text": "I finally got my own phone. My parents installed an app that tracks me like a parcel.",
 			"choices": [
@@ -133,7 +133,7 @@
 		},
 		{
 			"id": "teen_first_heartbreak",
-			"when": "age >= 14 and age <= 17",
+			"when": "age >= 14 and age <= 17 and in_school()",
 			"once": true,
 			"weight": 6,
 			"text": "The person I've been seeing for three whole weeks dumped me with a note passed in class. A lifetime, at my age.",
@@ -224,7 +224,7 @@
 		},
 		{
 			"id": "teen_lawn_business",
-			"when": "age >= 13 and age <= 16",
+			"when": "age >= 13 and age <= 16 and has_parent()",
 			"weight": 6,
 			"once": true,
 			"text": "I could start a lawn-mowing business. My only capital is my parents' mower.",
@@ -271,7 +271,7 @@
 		},
 		{
 			"id": "teen_braces_off",
-			"when": "age >= 15 and age <= 17 and has_flag('braces')",
+			"when": "age >= 15 and age <= 17 and has_flag('braces') and has_parent()",
 			"once": true,
 			"weight": 12,
 			"text": "The braces came off. My teeth are perfectly straight and my parents are noticeably poorer.",
@@ -331,7 +331,7 @@
 		},
 		{
 			"id": "teen_report_card",
-			"when": "in_school() and age >= 13 and age <= 17 and grades() < 45",
+			"when": "in_school() and age >= 13 and age <= 17 and grades() < 45 and has_parent()",
 			"weight": 8,
 			"text": "My report card came home. It is not a document anyone will be framing.",
 			"choices": [
@@ -393,7 +393,7 @@
 		},
 		{
 			"id": "teen_art_contest",
-			"when": "age >= 13 and age <= 17",
+			"when": "age >= 13 and age <= 17 and in_school()",
 			"weight": 6,
 			"cooldown": 5,
 			"text": "My art teacher says I have 'a voice'. She hasn't said whether it's a good one.",
@@ -490,7 +490,7 @@
 		},
 		{
 			"id": "teen_summer_camp",
-			"when": "age >= 13 and age <= 15",
+			"when": "age >= 13 and age <= 15 and has_parent()",
 			"once": true,
 			"weight": 6,
 			"text": "My parents sent me to summer camp to 'connect with nature'. Nature is mostly mosquitoes.",
