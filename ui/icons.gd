@@ -105,6 +105,8 @@ const CAREERS := {
 const PERSON := {
 	"befriend": "people",
 	"ask_out": "heart",
+	"ask_out_friend": "heart",
+	"ask_out_ex": "heart",
 	"study_together": "book",
 	"copy_homework": "pen",
 	"suck_up": "flower",

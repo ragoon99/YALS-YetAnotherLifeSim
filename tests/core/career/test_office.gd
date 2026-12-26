@@ -149,6 +149,39 @@ func test_take_credit_makes_an_enemy_once_a_year() -> void:
 	assert_does_not_have(_ids(Crew.coworkers(state)[1]), "take_credit")
 
 
+func test_friends_and_exes_can_be_asked_out_when_the_ages_fit() -> void:
+	for kind: String in ["friend", "ex", "classmate"]:
+		var id: String = {"friend": "ask_out_friend", "ex": "ask_out_ex", "classmate": "ask_out"}[kind]
+		for ages: Array in [[30, 45, true], [18, 18, true], [30, 17, false], [17, 18, false],
+				[17, 15, true], [17, 14, false], [13, 13, true], [13, 12, false], [12, 13, false]]:
+			state.player.age = ages[0]
+			var other := LifeCharacter.new()
+			other.age = ages[1]
+			var r := Relationship.create(other, kind, 80, 10)
+			assert_eq(_ids(r).has(id), ages[2], "%s: %d and %d" % [kind, ages[0], ages[1]])
+	state.player.age = 30
+	var friend := Relationship.create(LifeCharacter.new(), "friend", 100, 10)
+	friend.person.age = 30
+	friend.partner_name = "Sam"
+	assert_does_not_have(_ids(friend), "ask_out_friend", "they're taken")
+	friend.partner_name = ""
+	friend.person.id = 501
+	state.add_relation(friend)
+	for i in 40:
+		friend.kind = "friend"
+		friend.closeness = 100
+		friend.interactions_this_year = 0
+		interactions.perform(state, people, friend, "ask_out_friend")
+		if friend.kind == "partner":
+			break
+	assert_eq(friend.kind, "partner")
+	for kind: String in Relationship.FAMILY:
+		var family := Relationship.create(LifeCharacter.new(), kind, 100, 0)
+		family.person.age = 30
+		assert_eq(_ids(family).filter(func(id: String) -> bool: return id.begins_with("ask_out")), [],
+				kind)
+
+
 func test_ask_out_needs_two_singles() -> void:
 	_hire("clerk")
 	var r := Crew.coworkers(state)[0]

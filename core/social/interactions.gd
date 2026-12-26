@@ -3,7 +3,8 @@ extends RefCounted
 ## Things the player can do with one person, loaded from data/interactions.json.
 ## An interaction is shaped like an event choice (text/effects, or check/chance with
 ## success/fail), plus filters: "kinds", "min_age" (player), "target_min_age", "requires_money",
-## "singles_only" (neither of us is taken) and "once_a_year" (with anyone). "memory" (also on
+## "singles_only" (neither of us is taken), "same_age" (two grown-ups, or two teenagers at most
+## TEEN_YEARS apart) and "once_a_year" (with anyone). "memory" (also on
 ## success/fail) is what they remember instead of the label.
 ## People at work (Crew.KINDS) only take interactions made for them, one a year each.
 ## Repeating interactions with the same person in one year has diminishing returns:
@@ -13,6 +14,7 @@ extends RefCounted
 
 const DIMINISHING_FACTOR := 0.5
 const ASK_MONEY := "ask_money"
+const TEEN_YEARS := 2
 
 var interactions: Array[Dictionary] = []
 var _by_id: Dictionary = {}
@@ -76,6 +78,8 @@ static func is_allowed(state: GameState, r: Relationship, i: Dictionary) -> bool
 	if i.get("singles_only", false) and not (r.partner_name.is_empty()
 			and state.living(Relationship.ROMANTIC).is_empty()):
 		return false
+	if i.get("same_age", false) and not _is_my_age(state.player.age, r.person.age):
+		return false
 	if i.get("once_a_year", false) and _done_this_year(state, i["id"]):
 		return false
 	if i["id"] == ASK_MONEY and asked_money(state, r):
@@ -86,6 +90,12 @@ static func is_allowed(state: GameState, r: Relationship, i: Dictionary) -> bool
 		return false
 	return not i.has("requires_money") \
 			or state.player.money >= Countries.scale_money(state, int(i["requires_money"]))
+
+
+static func _is_my_age(mine: int, theirs: int) -> bool:
+	if mine < Attributes.ADULT_AGE and theirs < Attributes.ADULT_AGE:
+		return absi(mine - theirs) <= TEEN_YEARS
+	return mine >= Attributes.ADULT_AGE and theirs >= Attributes.ADULT_AGE
 
 
 ## Whether this person was already asked for money this year.
