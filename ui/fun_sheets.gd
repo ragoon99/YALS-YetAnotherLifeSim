@@ -441,6 +441,22 @@ static func _event_option(state: GameState, data: Dictionary, choice: Dictionary
 	return option
 
 
+## Its answers for an EventCard (see EventCard.show_event).
+static func card_choices(state: GameState, data: Dictionary,
+		target: Relationship) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for choice: Dictionary in data["choices"]:
+		var option := _event_option(state, data, choice, target)
+		var hint := {"text": option["fact"], "mood": "plain"}
+		if option.has("price"):
+			hint["text"] += " · " + String(option["price"])
+		if option.has("chance"):
+			hint = OptionSheets.odds_hint(int(option["chance"]))
+			hint["text"] = "%s · %s" % [hint["text"], option["fact"]]
+		out.append({"label": option["name"], "hint": hint})
+	return out
+
+
 ## What came of it. choice: the answer from the event's data.
 static func event_result(state: GameState, data: Dictionary, choice: Dictionary, result: Dictionary,
 		chips: Array[Dictionary], target: Relationship, info: Dictionary) -> Dictionary:

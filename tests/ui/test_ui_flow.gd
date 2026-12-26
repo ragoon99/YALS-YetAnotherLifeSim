@@ -266,7 +266,7 @@ func test_hobbies_sheet_practices_and_shows_the_outcome() -> void:
 	assert_eq((practice[0] as Button).accessibility_name, "Guitar: Practice, Done this year")
 	assert_eq(state.hobby_data.practices_left(state), 1)
 	var done := modal.find_child("NotNow", true, false) as Button
-	assert_eq(done.text, "Done")
+	assert_eq(done.text, "Close")
 	done.pressed.emit()
 	assert_false(modal.visible)
 
@@ -589,6 +589,35 @@ func test_new_stage_and_holding_show_a_recap() -> void:
 	life.hold_ended.emit(10)
 	assert_true(life.is_recap_open())
 	assert_string_contains(_texts(life), "3 years passed · ages 10–13")
+
+
+func test_the_recap_has_a_picture_for_each_moment() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	var state := GameManager.session.state
+	var friend := state.relations[0]
+	var since := state.log_dropped + state.life_log.size()
+	var photos: Array[Control] = main.call("_moments", since)
+	assert_eq(photos.size(), 0, "never an empty one")
+	state.log_with({"person": friend.person.id}, "We met.")
+	state.log_entry("For my birthday, Ann gave me a pen. Also socks.")
+	photos = main.call("_moments", since)
+	assert_eq(photos.size(), 2)
+	assert_eq((photos[1].find_children("*", "Label", true, false)[0] as Label).text,
+			"Ann gave me a pen")
+	_free_all(photos)
+	state.log_with({"art": "home"}, "I moved.")
+	state.log_entry("Milestone: One (+1 PP)", "milestone")
+	state.log_entry("Milestone: Two (+1 PP)", "milestone")
+	state.log_entry("The world went on.", "news")
+	photos = main.call("_moments", since)
+	var words: Array = photos.map(func(photo: Control) -> String:
+		return (photo.find_children("*", "Label", true, false)[0] as Label).text)
+	assert_eq(words, ["We met", "I moved", "Two (+1 PP)"], "one medal, in the order they happened")
+	_free_all(photos)
+	var gone := MomentPhoto.picture(state, {"age": 1, "text": "Hm.", "person": 99999})
+	assert_true(gone.has_meta("on_edge"), "me, when I've lost touch with them")
+	gone.free()
 
 
 func test_page_turns_only_with_motion() -> void:
@@ -1106,7 +1135,9 @@ func test_activity_meet_people() -> void:
 	(buttons[0] as Button).pressed.emit()
 	assert_eq(GameManager.session.state.life_log.size(), log_size + 1, "result logged")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
-	assert_false(_modal(life).visible)
+	assert_eq(_modal_buttons(life).size(), buttons.size(), "back on the sheet")
+	(_modal_buttons(life)[0] as Button).pressed.emit()
+	assert_eq(GameManager.session.state.life_log.size(), log_size + 2, "and again")
 
 
 func test_repeat_pill_redoes_last_activity() -> void:
@@ -1119,6 +1150,7 @@ func test_repeat_pill_redoes_last_activity() -> void:
 	var label := _label_of(_modal_buttons(life)[0])
 	(_modal_buttons(life)[0] as Button).pressed.emit()
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
+	_tap_outside(life)
 	life.show_tab(0)
 	assert_true(repeat.visible)
 	assert_eq(repeat.text, "Repeat: " + label)
@@ -1226,8 +1258,7 @@ func test_work_find_job_logs_result() -> void:
 	assert_eq(state.applications, [options[-1]["id"]], "the row tapped, below both headings")
 	assert_eq(state.life_log.size(), log_size + 1, "result logged")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
-	if not GameManager.session.is_over() and not GameManager.session.has_pending():
-		assert_false(_modal(life).visible)
+	assert_eq(_modal(life).visible, state.job == null, "back to the list, unless I've got it")
 
 
 func test_studying_takes_one_tap_and_stamps_the_row() -> void:
@@ -2055,6 +2086,75 @@ func test_court_case_then_prison_actions() -> void:
 	assert_does_not_have(activities, "Meet new people")
 
 
+func test_a_result_leads_back_to_the_sheet_it_came_from() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.player.money = 100000
+	life.show_tab(4, false)
+	var tried := 0
+	for activity in GameManager.session.activities():
+		var id := String(activity["id"])
+		if FunDesk.handles(id) or id == "hobbies":
+			continue
+		state.legal.case = {}
+		var options := GameManager.session.activity_options(id)
+		if options.size() < 2 or Minigames.is_minigame(options[0]["id"]):
+			continue
+		life.show_tab(4, false)  # a court case moved me to its card
+		life.activity_selected.emit(id)
+		assert_true(_modal(life).visible, id)
+		_modal(life).choice_selected.emit(0)
+		assert_true(life.is_showing_result(), id)
+		var more := GameManager.session.activity_options(id).any(func(o: Dictionary) -> bool:
+			return not o.get("off", false) and not o.get("short", false))
+		var goes_on := not GameManager.session.in_court() and more \
+				and GameManager.session.activities().any(func(a: Dictionary) -> bool: return a["id"] == id)
+		life.result_closed.emit()
+		if GameManager.session.is_over():
+			break
+		assert_eq(life.is_modal_open(), goes_on, id)
+		assert_false(life.is_showing_result(), id)
+		if goes_on:
+			assert_eq(life.current_tab(), 4, id)
+			tried += 1
+			life.modal_outside_pressed.emit()
+		assert_false(life.is_modal_open(), id)
+		state.legal.case = {}
+		state.pending_events.clear()
+	assert_gt(tried, 1)
+
+
+func test_studying_and_a_new_job_do_not_open_a_sheet_again() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	main.set("_mode", main.get("PopupMode")["WORK"])
+	main.set("_source", WorkPage.STUDY)
+	assert_false((main.call("_sheet_again") as Callable).is_valid(), "opening it would study")
+	main.set("_source", WorkPage.FIND_JOB)
+	main.set("_place", main.call("_my_place"))
+	assert_true((main.call("_sheet_again") as Callable).is_valid(), "the next one, then")
+	state.job = Job.new()
+	assert_false((main.call("_sheet_again") as Callable).is_valid(), "I've got one")
+	state.job = null
+	assert_false(life.is_modal_open())
+
+
+func test_a_court_case_comes_before_the_sheet() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 30
+	life.activity_selected.emit("meet")
+	main.call("_present", "I met somebody.", "")
+	GameManager.session.state.legal.case = {"crime": "shoplift"}
+	life.result_closed.emit()
+	assert_false(life.is_modal_open())
+	assert_true(_card(life).needs_answer())
+
+
 func test_continue_as_heir_and_family_tree() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
@@ -2118,7 +2218,11 @@ func _step(life: LifeScreen) -> void:
 	elif life.is_recap_open():
 		life.close_recap()
 	elif _modal(life).visible:
-		(_modal_buttons(life)[0] as Button).pressed.emit()
+		var buttons := _modal_buttons(life)
+		if buttons.is_empty():  # a birthday present or a burglary
+			life.modal_outside_pressed.emit()
+		else:
+			(buttons[0] as Button).pressed.emit()
 	elif life.needs_answer():
 		_card(life).choices()[0].pressed.emit()
 	else:
@@ -2222,6 +2326,8 @@ func _start_life_without_pending(main: Control) -> LifeScreen:
 	var life := _screen(main) as LifeScreen
 	while _modal(life).visible or life.needs_answer():
 		_step(life)
+	for r in GameManager.session.state.relations:
+		r.closeness = mini(r.closeness, 60)  # no birthday present, which has a sheet of its own
 	return life
 
 
@@ -2261,3 +2367,8 @@ func _money_button_labels(life: LifeScreen) -> Array[String]:
 # What an option sheet says under its title.
 func _prompt(life: LifeScreen) -> String:
 	return (_modal(life).find_child("SheetPrompt", true, false) as Label).text
+
+
+func _free_all(controls: Array[Control]) -> void:
+	for control in controls:
+		control.free()

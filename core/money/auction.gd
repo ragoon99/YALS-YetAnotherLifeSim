@@ -581,14 +581,16 @@ static func _sale_result(state: GameState, assets: Assets) -> Dictionary:
 				"go": TextFormat.line("Back on the shelf"), "then": "shelves"}
 	var rival := assets.valuables.rival(sale["who"])
 	var share := my_share(price)
+	var facts: Array[Array] = [[TextFormat.line("The hammer fell at"), TextFormat.money(price)],
+			[TextFormat.line("The house keeps"), TextFormat.money(price - share)],
+			[TextFormat.line("I get"), TextFormat.money(share)]]
+	if int(sale["paid"]) > 0:  # else it was a present or a find
+		facts.append([TextFormat.line("I paid"), TextFormat.money(sale["paid"])])
+		facts.append([TextFormat.line("That makes"),
+				TextFormat.money(absi(share - int(sale["paid"]))), signi(share - int(sale["paid"]))])
 	return {"title": TextFormat.line(String(rival["sold"])), "art": "auction/" + String(rival["id"]),
 			"text": TextFormat.line(String(rival["took"])),
-			"facts": [[TextFormat.line("The hammer fell at"), TextFormat.money(price)],
-			[TextFormat.line("The house keeps"), TextFormat.money(price - share)],
-			[TextFormat.line("I get"), TextFormat.money(share)],
-			[TextFormat.line("I paid"), TextFormat.money(sale["paid"])],
-			[TextFormat.line("That makes"), TextFormat.money(absi(share - int(sale["paid"]))),
-			signi(share - int(sale["paid"]))]],
+			"facts": facts,
 			"go": TextFormat.line("OK"), "then": "auction"}
 
 

@@ -5,6 +5,7 @@ extends RefCounted
 ## A gift that matches what the person likes counts for more and reveals that like.
 ## Once a year (GiftSystem) people give the player birthday gifts: whether and how much
 ## depends on closeness, their kind, and whether the player gave them a gift lately.
+## Now and then somebody really close gives a piece for my collection instead (see Presents).
 ## When a parent or grandparent dies, the player inherits a share weighted by closeness.
 ##
 ## Data: "givers": {kind: base yearly chance}, "cash": [cheap, thoughtful, generous] amounts,
@@ -48,8 +49,8 @@ const MIN_GIVER_AGE := 4
 const CASH_KINDS: Array[String] = ["mother", "father", "grandmother", "grandfather"]
 const CASH_MIN_AGE := 10
 const CASH_SHARE := 0.5
-## Gifts logged one per line; the rest share one line.
-const LOGGED_GIFTS := 3
+## Small gifts all share one line: the best one, then this many by name.
+const NAMED_GIFTS := 3
 ## Inheritance: estate range (default economy) per kind, the share the player gets while the
 ## deceased's partner (the other parent or grandparent) lives, and the closeness rules.
 const ESTATES := {
@@ -210,16 +211,19 @@ func birthday(state: GameState) -> Array[Dictionary]:
 	if not is_ready() or state.player.age < 1:
 		return received
 	var happiness_before := state.player.get_stat("happiness")
+	var giver := Presents.maybe(state)
 	for r in state.living():
 		ensure_like(state, r)
-		if state.rng.chance(give_chance(state, r)):
+		if r != giver and state.rng.chance(give_chance(state, r)):
 			received.append(_receive(state, r, received))
 	var gained := state.player.get_stat("happiness") - happiness_before
 	if gained > MAX_YEAR_HAPPINESS:
 		state.player.add_stat("happiness", MAX_YEAR_HAPPINESS - gained)
 	received.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			return int(a["tier"]) > int(b["tier"]))
-	_log_received(state, received)
+	_log_received(state, received, giver != null)
+	if giver != null:
+		Presents.note(state, giver)  # last, so it's on top
 	return received
 
 
@@ -285,36 +289,74 @@ func _receive(state: GameState, r: Relationship, so_far: Array[Dictionary]) -> D
 	return out
 
 
-func _log_received(state: GameState, received: Array[Dictionary]) -> void:
-	for i in mini(received.size(), LOGGED_GIFTS):
-		var g := received[i]
-		var r: Relationship = g["relation"]
-		var who := r.person.first_name
-		if int(g["tier"]) < 0:
-			state.log_entry(TextFormat.line("For my birthday, %s gave me %s. Message received.")
-					% [who, TextFormat.line(g["item"])])
-		elif int(g["cash"]) > 0:
-			state.log_entry(TextFormat.line("For my birthday, %s slipped me %s.")
-					% [who, TextFormat.money(int(g["cash"]))])
-		elif int(g["tier"]) == Tier.GENEROUS:
-			state.log_entry(TextFormat.line("For my birthday, %s went all out: %s!")
-					% [who, TextFormat.line(g["item"])])
+# "For my birthday, Imani gave me a novel. Also socks, $20 in cash and 2 cards."; a snub has a line
+# of its own. present: a real one is logged above it.
+func _log_received(state: GameState, received: Array[Dictionary], present: bool) -> void:
+	var kind := received.filter(func(g: Dictionary) -> bool: return int(g["tier"]) >= 0)
+	if kind.size() < received.size():
+		var snub: Dictionary = received[kind.size()]
+		_log_gift(state, snub, TextFormat.line("For my birthday, %s gave me %s. Message received.")
+				% [_giver_name(snub), TextFormat.line(snub["item"])])
+	if kind.is_empty():
+		return
+	var text := ""
+	var also := kind
+	if not present:
+		text = _best_text(kind[0])
+		also = kind.slice(1)
+	if not also.is_empty():
+		text = (text + " " + TextFormat.line("Also %s.") % _listed(also)).strip_edges()
+	if present:
+		state.log_entry(text)
+	else:
+		_log_gift(state, kind[0], text)
+
+
+func _best_text(g: Dictionary) -> String:
+	if int(g["cash"]) > 0:
+		return TextFormat.line("For my birthday, %s slipped me %s.") \
+				% [_giver_name(g), TextFormat.money(int(g["cash"]))]
+	return (TextFormat.line("For my birthday, %s went all out: %s!") if int(g["tier"]) == Tier.GENEROUS
+			else TextFormat.line("For my birthday, %s gave me %s.")) \
+			% [_giver_name(g), TextFormat.line(g["item"])]
+
+
+static func _giver_name(g: Dictionary) -> String:
+	return (g["relation"] as Relationship).person.first_name
+
+
+static func _log_gift(state: GameState, g: Dictionary, text: String) -> void:
+	state.log_with({"person": (g["relation"] as Relationship).person.id}, text)
+
+
+# "a sweatband, socks, $30 in cash and 2 cards". What doesn't fit came as a card.
+static func _listed(list: Array[Dictionary]) -> String:
+	var parts: Array[String] = []
+	var money := 0
+	var cards := 0
+	for g in list:
+		if int(g["cash"]) > 0:
+			money += int(g["cash"])
+		elif parts.size() < NAMED_GIFTS:
+			parts.append(TextFormat.line(g["item"]))
 		else:
-			state.log_entry(TextFormat.line("For my birthday, %s gave me %s.")
-					% [who, TextFormat.line(g["item"])])
-	var rest := received.size() - LOGGED_GIFTS
-	if rest == 1:
-		state.log_entry(TextFormat.line("One more card arrived, with a gift inside."))
-	elif rest > 1:
-		state.log_entry(TextFormat.line("%d more cards arrived, with gifts inside.") % rest)
+			cards += 1
+	if money > 0:
+		parts.append(TextFormat.line("%s in cash") % TextFormat.money(money))
+	if cards > 0:
+		parts.append(TextFormat.line("a card") if cards == 1 else TextFormat.line("%d cards") % cards)
+	if parts.size() == 1:
+		return parts[0]
+	return TextFormat.line("%s and %s") % [", ".join(parts.slice(0, -1)), parts[-1]]
 
 
 func _inherit(state: GameState, r: Relationship) -> int:
+	var about := {"person": r.person.id}
 	var name := r.person.first_name
 	var title := r.title().to_lower()
 	var weight := estate_weight(r)
 	if weight <= 0.0:
-		state.log_entry(TextFormat.line("My %s %s left me out of the will. We weren't close.")
+		state.log_with(about, TextFormat.line("My %s %s left me out of the will. We weren't close.")
 				% [title, name])
 		return 0
 	var range_: Array = ESTATES[r.kind]
@@ -333,10 +375,10 @@ func _inherit(state: GameState, r: Relationship) -> int:
 		if count >= FAVORITE_WILLS:
 			state.player.flags["favorite_heir"] = true
 	if weight >= 0.75:
-		state.log_entry(TextFormat.line("My %s %s left me %s in the will, and a note that made me cry.")
+		state.log_with(about, TextFormat.line("My %s %s left me %s in the will, and a note that made me cry.")
 				% [title, name, TextFormat.money(amount)])
 	else:
-		state.log_entry(TextFormat.line("My %s %s left me %s in the will.")
+		state.log_with(about, TextFormat.line("My %s %s left me %s in the will.")
 				% [title, name, TextFormat.money(amount)])
 	return amount
 

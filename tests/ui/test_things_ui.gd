@@ -324,6 +324,41 @@ func test_my_things_are_shared_out_and_one_is_special() -> void:
 	assert_false(_state.finances.gifts.has("late_watch"), "taken back")
 
 
+func test_my_things_open_on_the_last_tab() -> void:
+	_own("late_watch")
+	_pick("mine")
+	assert_true((_one("Tab_wear") as Button).button_pressed, "the mirror, the first time")
+	_press("Tab_shelves")
+	_pick("close")
+	_pick("mine")
+	assert_true((_one("Tab_shelves") as Button).button_pressed)
+	_press("Tab_stuff")
+	Settings.things_tab = ""
+	Settings.load_settings()
+	assert_eq(Settings.things_tab, "stuff", "also after a restart")
+	_press("Tab_wear")
+	_state.player.age = 12
+	_pick("mine")
+	assert_null(_one("Tab_wear"))
+	assert_true((_one("Tab_shelves") as Button).button_pressed, "no mirror yet")
+
+
+func test_a_find_leads_back_to_the_shops_and_a_sale_to_my_shelves() -> void:
+	_own("late_watch")
+	_own("toast")
+	_pick("shops")
+	_press("Shop_flea")
+	_pick("take")
+	if _life.is_showing_result():
+		_life.result_closed.emit()
+		assert_not_null(_one("Shop_flea"))
+	_pick("piece:toast")
+	_pick("do:sell:toast")
+	assert_true(_life.is_showing_result())
+	_life.result_closed.emit()
+	assert_not_null(_one("Stand_late_watch"), "what I still have")
+
+
 func test_without_children_things_cannot_be_shared_out() -> void:
 	_state.relations.clear()
 	_add("friend", 30)

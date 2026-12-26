@@ -7,8 +7,9 @@ extends Control
 ## safe area.
 
 enum PopupMode { EVENT, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
-		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE, FUN, SCENE }
+		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE, FUN, SCENE, HERE }
 
+const ASSETS_TAB := 3
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
 # Loaded when first opened, so the menu shows sooner.
@@ -31,6 +32,11 @@ const MINIGAMES := {
 const CONFIRM_INTERACTIONS := {
 	"break_up": "Break up with %s? There's no taking it back.",
 	"divorce": "Divorce %s? Lawyers will be involved.",
+}
+## Activity -> what an event that came out of it says it's from.
+const CAME_FROM := {
+	"volunteer": "From volunteering",
+	"oddjobs": "From my odd jobs",
 }
 # Android can deliver one back press as two requests a few ms apart; the second is ignored.
 const BACK_DEBOUNCE_MS := 250
@@ -73,6 +79,14 @@ var _last_action: Dictionary = {}
 var _repeating := false
 # Stats, money and closeness before the current choice, to list what changed on its result.
 var _before: Dictionary = {}
+# The page of the hobbies sheet (see _open_hobbies), and whether I'm asked if I want its job.
+var _hobby := ""
+var _going_pro := false
+# How many events waited before the last choice, and the one that came out of it (see _open_here).
+var _waiting := 0
+var _here: Dictionary = {}
+# My job, home, school and country before it: a sheet doesn't come back once I've moved on from it.
+var _place: Array = []
 # The answer just given, shown on the card until Next or the next year: {"event", "choice",
 # "bond_change", what EventCard.show_done needs and "result": arguments of
 # LifeScreen.show_result}; {} = none.
@@ -396,6 +410,7 @@ func _reset_life() -> void:
 
 
 func _start_year() -> void:
+	_waiting = GameManager.session.state.pending_events.size() if GameManager.session != null else 0
 	_outcome = {}
 	_handled = 0
 	_next_notice = 0
@@ -447,7 +462,13 @@ func _close_popup() -> void:
 	elif _mode == PopupMode.FUN:
 		_desk.go_back()
 	else:
-		_life.hide_modal()
+		_leave_sheet()
+
+
+# Closes a sheet nothing was picked on, or no more.
+func _leave_sheet() -> void:
+	_life.hide_modal()
+	if not _show_year_sheet():
 		_show_new_clothes()
 
 
@@ -482,7 +503,7 @@ func _on_age_up() -> void:
 		_birthday["age"] = state.player.age
 		_birthday["log"] = state.log_dropped + state.life_log.size()
 	if not _life.is_fast_forward():
-		_show_burglary()
+		_show_year_sheet()
 
 
 # Age Up with something still to answer: show where.
@@ -527,7 +548,7 @@ func _on_hold_ended(from_age: int) -> void:
 		})
 	elif not _stage_if_new(from_age, age).is_empty():
 		_show_stage_recap(start)
-	_show_burglary()
+	_show_year_sheet()
 
 
 ## before: snapshot with "age" and "log" from a year ago.
@@ -551,22 +572,27 @@ func _stage_if_new(from_age: int, age: int) -> String:
 	return "" if stage == Skins.for_age(from_age) else Skins.stage_name(stage)
 
 
-# Up to three log lines written since then, milestones first.
-func _moments(since: int) -> Array[String]:
+# Photos of up to three log lines written since then, in the order they happened: a milestone, then
+# the latest about somebody or something, then whatever else there was.
+func _moments(since: int) -> Array[Control]:
 	var state: GameState = GameManager.session.state
-	var out: Array[String] = []
-	var others: Array[String] = []
-	for i in range(state.life_log.size() - 1, maxi(since - state.log_dropped, 0) - 1, -1):
+	var from := maxi(since - state.log_dropped, 0)
+	var ranked: Array[Array] = [[], [], [], []]
+	for i in range(state.life_log.size() - 1, from - 1, -1):
 		var entry := state.life_log[i]
-		match String(entry.get("kind", "")):
-			"milestone":
-				out.append(LifeLog.text_of(entry))
-			"news":
-				pass
-			_:
-				others.append(String(entry["text"]))
-	out.append_array(others)
-	return out.slice(0, RecapScreen.MAX_MOMENTS)
+		var kind := String(entry.get("kind", ""))
+		if Presents.is_secret(state, entry):
+			continue  # its own sheet comes after this page
+		if kind == "milestone":
+			ranked[0 if ranked[0].is_empty() else 3].append(i)
+		elif kind != "news":
+			ranked[0 if kind == "present" else 1 if MomentPhoto.is_about(state, entry) else 2].append(i)
+	var picked := (ranked[0] + ranked[1] + ranked[2] + ranked[3]).slice(0, RecapScreen.MAX_MOMENTS)
+	picked.sort()
+	var out: Array[Control] = []
+	for i: int in picked:
+		out.append(MomentPhoto.build(state, state.life_log[i], out.size()))
+	return out
 
 
 # The biggest changes since a birthday, for the tag on the room.
@@ -610,6 +636,56 @@ func _open_scene() -> void:
 	_mode = PopupMode.SCENE
 	_life.show_sheet(FunSheets.event(session.state, session.current_event(),
 			session.current_target(), LifeLook.room(session.state)))
+
+
+# An event that just came out of something I did, over the page I'm on; it waits on Life when I
+# close it. activity: what I did, or "" with again, which opens the sheet I came from.
+func _open_here(activity: String, again: Callable) -> void:
+	var session: LifeSession = GameManager.session
+	var state := session.state
+	state.pending_events.push_front(state.pending_events.pop_back())
+	_waiting = state.pending_events.size()
+	_show_card()
+	var data := session.current_event()
+	if data.is_empty() or data.has("office"):
+		return
+	var target := session.current_target()
+	var choices: Array = data["choices"]
+	if data.has("body") or choices.any(func(c: Dictionary) -> bool: return c.has("treat")):
+		_open_scene()
+		return
+	var event := _card_event()
+	event["total"] = 1
+	event["art"] = data.get("art", "")
+	if data.has("scene"):
+		event["text"] = FunSheets.say(state, data, data["text"], target)
+		event["choices"] = FunSheets.card_choices(state, data, target)
+	if CAME_FROM.has(activity):
+		event["from"] = TextFormat.line(String(CAME_FROM[activity]))
+	_mode = PopupMode.HERE
+	_here = {"event": event, "activity": activity, "again": again}
+	_life.show_event_here(event)
+
+
+func _answer_here(index: int) -> void:
+	var session: LifeSession = GameManager.session
+	var event: Dictionary = _here["event"]
+	var target := session.current_target()
+	var options: Array = event["choices"]
+	_before = session.snapshot(target)
+	_answered(event, TextFormat.without_price(String((options[index] as Dictionary)["label"])),
+			GameManager.choose(index), target)
+	if session.is_over():
+		return
+	if session.in_court():
+		_next_step()
+		return
+	_mode = PopupMode.HERE
+	(_outcome["chips"] as Array).append_array(session.state.leisure.extra.get("chips", []) as Array)
+	var info := _outcome.duplicate()
+	info["next"] = false
+	info["button"] = TextFormat.line("Continue")
+	_life.show_event_here(info, true)
 
 
 func _answer_scene(index: int) -> void:
@@ -806,6 +882,7 @@ static func _price_of(label: String) -> String:
 
 func _on_choice(index: int) -> void:
 	_before = _snapshot()
+	_place = _my_place()
 	match _mode:
 		PopupMode.ASSET:
 			_on_asset_choice(index)
@@ -859,7 +936,7 @@ func _on_choice(index: int) -> void:
 				_open_person(_person_id)
 		PopupMode.ACTIVITY:
 			if index >= _options.size():  # "Cancel"
-				_life.hide_modal()
+				_leave_sheet()
 				return
 			_remember(_options[index]["id"])
 			if Minigames.is_minigame(_options[index]["id"]):
@@ -869,13 +946,12 @@ func _on_choice(index: int) -> void:
 			_refresh()
 			_present(text, "")
 		PopupMode.HOBBIES:
-			if index >= _options.size():  # "Not now" / "Done"
-				_life.hide_modal()
-				return
-			_on_hobby_option(_options[index]["id"])
+			_on_hobby_choice(index)
+		PopupMode.HERE:
+			_answer_here(index)
 		PopupMode.WORK:
 			if index >= _options.size():  # "Cancel" / "OK"
-				_life.hide_modal()
+				_leave_sheet()
 				return
 			if _options[index].has("course"):
 				_course = _options[index]
@@ -902,7 +978,7 @@ func _on_choice(index: int) -> void:
 			_present(text, "")
 		PopupMode.MONEY:
 			if index >= _options.size():  # "Cancel" / "OK"
-				_life.hide_modal()
+				_leave_sheet()
 				return
 			if _options[index].has("open"):  # a neighbourhood, then its homes
 				_open_money(_options[index]["open"])
@@ -1018,6 +1094,7 @@ func _in_person_mode() -> bool:
 
 func _snapshot() -> Dictionary:
 	var session: LifeSession = GameManager.session
+	_waiting = session.state.pending_events.size()
 	return session.snapshot(
 			session.state.find_relation(_person_id) if _in_person_mode() else null)
 
@@ -1098,17 +1175,97 @@ func _open_character() -> void:
 	})
 
 
-## After a person interaction, return to that person so the player can keep going.
+## Goes back to the sheet I picked something on, so I can keep going, or else to the page.
 func _on_result_closed() -> void:
 	var session: LifeSession = GameManager.session
 	var repeated := _repeating
 	_repeating = false
-	if not repeated and _in_person_mode() and not session.is_over():
-		var r := session.state.find_relation(_person_id)
-		if r != null and r.is_alive():
-			_open_person(_person_id)
+	if _mode != PopupMode.HERE and not session.is_over() and not session.in_court() \
+			and session.state.pending_events.size() > _waiting:
+		if _life.current_tab() == 0:  # its card is right here
+			_next_step()
+			return
+		var after := Callable() if repeated else _sheet_again()
+		_next_step()
+		_open_here("", after)
+		return
+	if not repeated and not session.is_over() and not session.in_court():
+		var open_again := _sheet_again()
+		if open_again.is_valid():
+			_show_card()
+			open_again.call()
 			return
 	_next_step()
+
+
+# Opens the sheet of the last choice; not valid when there is nothing more to pick on it.
+func _sheet_again() -> Callable:
+	var session: LifeSession = GameManager.session
+	match _mode:
+		PopupMode.PERSON, PopupMode.GIFTS, PopupMode.CONFIRM, PopupMode.RAISE:
+			var r := session.state.find_relation(_person_id)
+			if r != null and r.is_alive():
+				return _open_person.bind(_person_id)
+		PopupMode.ACTIVITY:
+			if _has_id(session.activities(), _source) \
+					and _can_pick_one(session.activity_options(_source)):
+				return _open_activity.bind(_source)
+		PopupMode.HOBBIES:
+			return _open_hobbies.bind(_hobby)
+		PopupMode.HERE:
+			var activity: String = _here["activity"]
+			if activity.is_empty():
+				return _here["again"]
+			if _has_id(session.activities(), activity) \
+					and _can_pick_one(session.activity_options(activity)):
+				return _open_activity.bind(activity)
+		PopupMode.WORK:
+			# Studying has no sheet: opening it is doing it.
+			if _source != WorkPage.STUDY and _place == _my_place() \
+					and _has_id(session.work_actions(), _source) \
+					and _can_pick_one(session.work_options(_source)):
+				return _open_work.bind(_source)
+		PopupMode.MONEY:
+			var action := _source.get_slice("@", 0)
+			if action in ["invest", "withdraw", "mod"] and action != _source:
+				return _asset_again()  # amounts or mods, from the sheet of something I own
+			if _place == _my_place() and _has_id(session.money_actions(), action) \
+					and (Shop.has_view(_source) or _can_pick_one(session.money_options(_source))):
+				return _open_money.bind(_source)
+		PopupMode.ASSET, PopupMode.ASSET_CONFIRM:
+			return _asset_again()
+		PopupMode.SHOP:
+			if _source.begins_with("valuables:"):
+				return _collection_again(_source.trim_prefix("valuables:"))
+	return Callable()
+
+
+func _asset_again() -> Callable:
+	return Callable() if GameManager.session.money_sheet(_asset_id).is_empty() \
+			else _open_asset.bind(_asset_id)
+
+
+# what: the sheet a piece was bought or sold on.
+func _collection_again(what: String) -> Callable:
+	var state: GameState = GameManager.session.state
+	match what:
+		"dealer" when Collecting.can_collect(state):
+			return _open_collection.bind("dealer")
+		"flea" when Things.can_go(state):
+			return _open_collection.bind("shops")
+		_ when not state.finances.collection.pieces.is_empty():
+			return _open_collection.bind("shelves")
+	return Callable()
+
+
+static func _can_pick_one(options: Array[Dictionary]) -> bool:
+	return options.any(func(o: Dictionary) -> bool:
+		return not o.get("off", false) and not o.get("short", false))
+
+
+func _my_place() -> Array:
+	var state: GameState = GameManager.session.state
+	return [state.job, state.home, state.education.stage, state.country, state.legal.in_prison()]
 
 
 func _open_news() -> void:
@@ -1299,7 +1456,7 @@ func _open_activity(activity_id: String) -> void:
 	if _court_first():
 		return
 	if activity_id == "hobbies":
-		_open_hobbies("")
+		_open_hobbies()
 		return
 	if FunDesk.handles(activity_id):
 		_open_desk(activity_id)
@@ -1331,7 +1488,7 @@ func _open_desk(activity_id: String) -> void:
 		if not was_party and Party.is_waiting(GameManager.session.state):
 			_open_scene()  # it's still going on
 		elif GameManager.session.state.pending_events.size() > waiting:
-			_point_to_card())
+			_open_here(activity_id, Callable()))
 	_desk.open(activity_id)
 
 
@@ -1478,7 +1635,8 @@ func _on_market_pick(pick: String) -> bool:
 	return true
 
 
-## A sheet about my things: "mine" (the mirror first; "shelves" and "stuff" are its other tabs),
+## A sheet about my things: "mine" (its last open tab, at first the mirror), "shelves" and "stuff"
+## (that tab of it),
 ## "shops", "flea", "home" (from the flea market, with nothing), "copy" (done: who says it is one), or
 ## the collection's "offer" and "consign" (what to sell the dealer and at the auction), "dealer", "auction", "regulars", "odd" or "checked" (id: a lot), "piece", "sell",
 ## "where" or "least" (id: a piece).
@@ -1499,10 +1657,14 @@ func _open_collection(what: String, id := "", done := "") -> void:
 					mirror = MirrorPage.new(Wardrobe.view(state), _wear)
 				var open := what
 				if what == "mine":
-					open = "wear" if mirror != null \
-							else "stuff" if c.pieces.is_empty() and not stuff.is_empty() else "shelves"
+					open = Settings.things_tab
+					if open.is_empty() or (open == "wear" and mirror == null):
+						open = "wear" if mirror != null \
+								else "stuff" if c.pieces.is_empty() and not stuff.is_empty() \
+								else "shelves"
 				sheet = ThingsSheets.mine(view, Collecting.section_view(state, assets),
-						Collecting.shelves(state, assets), stuff, _cover_info(), mirror, open, on_pick)
+						Collecting.shelves(state, assets), stuff, _cover_info(), mirror, open, on_pick,
+						Settings.set_things_tab)
 		"shops" when Things.can_go(state):
 			sheet = ThingsSheets.shops(Things.shops(state, assets), state.player.money, on_pick)
 		"flea" when FleaMarket.is_open(state):
@@ -1512,7 +1674,9 @@ func _open_collection(what: String, id := "", done := "") -> void:
 		"home":
 			sheet = FleaSheet.over(on_pick)
 		"flea":
-			_life.show_toast(TextFormat.line("Zoya has sold the box. She'll have a new one next year."))
+			_life.show_toast(TextFormat.line("Nothing in Zoya's box is new to me this year.")
+					if FleaMarket.has_nothing_new(state) else TextFormat.line(
+					"Zoya has sold the box. She'll have a new one next year."))
 			return
 		"offer", "consign":
 			if not c.pieces.is_empty():
@@ -1650,9 +1814,12 @@ func _on_collection_pick(pick: String) -> bool:
 		return false
 	var parts := pick.trim_prefix(CollectionSheets.PICK).split(":")
 	if parts[0] == "close":
-		_life.hide_modal()
+		_leave_sheet()
 	elif _court_first():
 		pass
+	elif parts[0] == "look":
+		_life.show_tab(ASSETS_TAB)
+		_open_collection("piece", parts[1])
 	elif parts[0].begins_with("will") or parts[0] in ["gift", "who"]:
 		_open_will(parts[0], parts[1] if parts.size() > 1 else "")
 	elif parts[0] == "set":
@@ -1837,19 +2004,30 @@ func _show_left() -> void:
 	_life.show_collection(CollectionSheets.left(view, _life.shop_picked.emit))
 
 
-# A burglar took a piece, this year or while Age Up was held: shown once, over the new year.
-func _show_burglary() -> void:
-	var state: GameState = GameManager.session.state
+# What happened to my collection this year or while Age Up was held, the latest of each shown once
+# over the new year: a birthday present, then a burglar. False when there's nothing (more).
+func _show_year_sheet() -> bool:
+	var session: LifeSession = GameManager.session
+	if _life == null or session == null or session.in_court() or session.is_over():
+		return false
+	var state := session.state
 	var c := state.finances.collection
-	if c.stolen.is_empty() or c.stolen["seen"] or GameManager.session.in_court():
-		return
-	GameManager.see_theft()
-	var left: Array[String] = []
-	left.assign(c.pieces.keys().slice(0, 2))
+	var present := Presents.view(state)
+	var sheet := {}
+	if not present.is_empty():
+		GameManager.see_present()
+		sheet = PresentSheet.build(present, _life.shop_picked.emit)
+	elif not c.stolen.is_empty() and not c.stolen["seen"]:
+		GameManager.see_theft()
+		var left: Array[String] = []
+		left.assign(c.pieces.keys().slice(0, 2))
+		sheet = CollectionSheets.burglary(c.stolen, state.assets.valuables.name_of(c.stolen["id"]),
+				left, _cover_info(), _life.shop_picked.emit)
+	if sheet.is_empty():
+		return false
 	_mode = PopupMode.SHOP
-	_life.show_collection(CollectionSheets.burglary(c.stolen,
-			state.assets.valuables.name_of(c.stolen["id"]), left, _cover_info(),
-			_life.shop_picked.emit))
+	_life.show_collection(sheet)
+	return true
 
 
 func _on_shop_pick(pick: String) -> void:
@@ -1859,6 +2037,7 @@ func _on_shop_pick(pick: String) -> void:
 		_open_money(pick.trim_prefix("open:"))
 		return
 	_before = _snapshot()
+	_place = _my_place()
 	_mode = PopupMode.MONEY  # so Repeat finds it among the money options
 	_remember(pick)
 	var text := GameManager.do_money_option(pick)
@@ -2118,25 +2297,71 @@ func _refresh() -> void:
 			else TextFormat.line("Repeat: %s") % _repeat_label(option))
 
 
-# banner: the outcome of the action just taken, shown at the top of the sheet.
-func _open_hobbies(banner: String) -> void:
+# page: "" for my hobbies, HobbySheet.NEW, or the id of one. banner: see HobbySheet.one.
+func _open_hobbies(page := "", banner := {}) -> void:
 	var state: GameState = GameManager.session.state
 	_mode = PopupMode.HOBBIES
 	_source = "hobbies"
+	_hobby = page
+	_going_pro = false
 	var hobbies := state.hobby_data.sheet(state)
-	_options = HobbySheet.options(hobbies)
-	var sheet := HobbySheet.build(state, hobbies, banner, LifeLook.room(state))
-	FunSheets.add_favorite(sheet, "hobbies", _refresh)
-	_life.show_sheet(sheet)
+	if page.is_empty():
+		_options = HobbySheet.list_options(hobbies)
+		var sheet := HobbySheet.list(state, hobbies, banner, LifeLook.room(state))
+		FunSheets.add_favorite(sheet, "hobbies", _refresh)
+		_life.show_sheet(sheet)
+	elif page == HobbySheet.NEW:
+		_options = HobbySheet.new_options(hobbies)
+		_life.show_sheet(HobbySheet.fresh(state, hobbies, banner, _open_hobbies))
+	else:
+		var hobby := _hobby_view(page)
+		_options = HobbySheet.one_options(hobby)
+		_life.show_sheet(HobbySheet.one(state, hobbies, hobby, banner, _open_hobbies))
+
+
+func _hobby_view(id: String) -> Dictionary:
+	var state: GameState = GameManager.session.state
+	for hobby: Dictionary in state.hobby_data.sheet(state)["owned"]:
+		if hobby["id"] == id:
+			return hobby
+	return {}
+
+
+func _on_hobby_choice(index: int) -> void:
+	if _going_pro:
+		if index == 0:
+			_open_hobbies(_hobby)
+			return
+		# Not remembered: Repeat would give up my job without asking.
+		var text := GameManager.do_work_option("job:" + String(_hobby_view(_hobby)["pro"]["career"]))
+		_refresh()
+		_present(text, "")
+	elif index >= _options.size():  # "Not now" / "Close"
+		_leave_sheet()
+	elif _options[index].get("open", "") == HobbySheet.PRO:
+		_going_pro = true
+		_life.show_sheet(HobbySheet.go_pro(GameManager.session.state, _hobby_view(_hobby),
+				_open_hobbies.bind(_hobby)))
+	elif _options[index].has("open"):
+		_open_hobbies(_options[index]["open"])
+	else:
+		_on_hobby_option(_options[index]["id"])
 
 
 func _on_hobby_option(option_id: String) -> void:
+	var leisure: Leisure = GameManager.session.state.leisure
+	var id := option_id.get_slice(":", 2)
+	var skill := leisure.skill(id)
 	_mode = PopupMode.ACTIVITY  # so Repeat replays it like any other activity
 	_source = "hobbies"
 	_remember(option_id)
-	var text := GameManager.do_activity(option_id)
+	var banner := {"text": GameManager.do_activity(option_id), "icon": Icons.HOBBIES.get(id, ""),
+			"chip": ""}
+	if leisure.skill(id) > skill:
+		banner["chip"] = "%s +%d" % [GameManager.session.state.hobby_data.name_of(id).capitalize(),
+				leisure.skill(id) - skill]
 	_refresh()
-	_open_hobbies(text)
+	_open_hobbies(id if leisure.hobbies.has(id) else _hobby, banner)
 
 
 func _remember(option_id: String) -> void:

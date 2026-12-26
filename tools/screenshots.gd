@@ -157,7 +157,10 @@ func _shoot_date(life: LifeScreen) -> void:
 
 func _resolve_modals() -> void:
 	while _screen() is LifeScreen and _modal().visible:
-		(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
+		if _modal().get_node("%Choices").get_child_count() == 0:
+			(_screen() as LifeScreen).modal_outside_pressed.emit()
+		else:
+			(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
 		await process_frame
 
 
@@ -182,8 +185,12 @@ func _step() -> void:
 		var answers := _card().choices()
 		answers[_rng.randi() % answers.size()].pressed.emit()
 	elif modal.visible:
-		var choices := modal.get_node("%Choices")
-		(choices.get_child(_rng.randi() % choices.get_child_count()) as Button).pressed.emit()
+		var choices := modal.get_node("%Choices").get_children().filter(
+				func(n: Node) -> bool: return n is Button and not (n as Button).disabled)
+		if choices.is_empty():
+			life.modal_outside_pressed.emit()  # a sheet to look at
+		else:
+			(choices[_rng.randi() % choices.size()] as Button).pressed.emit()
 	else:
 		_routine()
 		_press(_screen(), "AgeUpButton")

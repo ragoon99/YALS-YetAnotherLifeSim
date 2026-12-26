@@ -13,7 +13,8 @@ extends RefCounted
 ## and a mint piece.
 ## "auction": what is said at the auction: "hello", "over" and "won" (lists), "none" (a lot nobody
 ## wants), "unmoved" (nobody minds a big jump) and "odd" (one per lot: that one is odd).
-## "flea": {"piece", "line"}: what can be in the box at the flea market. "zoya": what its owner says.
+## "flea": {"piece", "line"}: what can be in the box at the flea market. "gifts":
+## {"piece", "says", "log"}: what can be a birthday present (see Presents). "zoya": what its owner says.
 ## "attic": {"piece", "text"}: what can be in the attic.
 ## "owners": where a piece came from -> what the family says about whoever had it ("heir": it was
 ## left to them, "me": it was left to me). "notes": what lay beside the things left to me.
@@ -32,6 +33,7 @@ var experts: Array[String] = []
 var rivals: Array[Dictionary] = []
 var flea: Array[Dictionary] = []
 var attic: Array[Dictionary] = []
+var gifts: Array[Dictionary] = []
 var zoya: Array[String] = []
 var notes: Array[String] = []
 
@@ -54,6 +56,7 @@ func set_data(data: Dictionary) -> void:
 	rivals.assign(data.get("rivals", []))
 	flea.assign(data.get("flea", []))
 	attic.assign(data.get("attic", []))
+	gifts.assign(data.get("gifts", []))
 	zoya.assign(data.get("zoya", []))
 	notes.assign(data.get("notes", []))
 	_owners = data.get("owners", {})
@@ -185,8 +188,17 @@ static func _find_problems(errors: Array[String], data: Dictionary, piece_ids: D
 			_need_texts(errors, list[0], def, ["piece", list[1]] as Array[String])
 			if not piece_ids.has(def.get("piece")):
 				errors.append("%s: unknown piece '%s'" % [list[0], def.get("piece")])
+	var values := {}
+	for def: Dictionary in _list(data, "pieces"):
+		values[def.get("id")] = int(def.get("value", 0))
+	for def: Dictionary in _list(data, "gifts"):
+		_need_texts(errors, "gifts", def, ["piece", "says", "log"] as Array[String])
+		if int(values.get(def.get("piece"), Presents.MAX_VALUE + 1)) > Presents.MAX_VALUE:
+			errors.append("gifts: unknown or too dear '%s'" % def.get("piece"))
+		if String(def.get("log", "")).count("%s") != 1:
+			errors.append("gifts: log must name the giver once (%s)")
 	var owners: Dictionary = data.get("owners", {})
-	for key: String in ["dealer", "auction", "flea", "attic", "heir", "me"]:
+	for key: String in ["dealer", "auction", "flea", "attic", "gift", "heir", "me"]:
 		if _list(owners, key).is_empty():
 			errors.append("owners: missing or empty %s" % key)
 

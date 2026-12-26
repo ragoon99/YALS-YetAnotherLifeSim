@@ -238,7 +238,26 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	life.activity_selected.emit("hobbies")
 	_main.call("_on_hobby_option", "hobby:practice:cooking")
 	await _check(size_name, "Hobbies after practicing at %d" % _age())
+	for id: String in state.hobby_data.defs.map(func(def: Dictionary) -> String: return def["id"]):
+		state.leisure.hobbies[id] = 71.0
+		state.leisure.last_practice[id] = state.player.age
+	for page: String in ["", "photography", "painting"]:
+		_main.call("_open_hobbies", page)
+		await _check(size_name, "Hobbies, all of them " + page)
+	(_modal().find_child("GoPro", true, false) as Button).pressed.emit()
+	await _check(size_name, "Hobbies, going pro")
+	state.leisure.hobbies = {"cooking": 34.0}
+	_main.call("_open_hobbies", HobbySheet.NEW)
+	await _check(size_name, "Hobbies, a new one")
 	life.hide_modal()
+	var waiting := state.pending_events.duplicate()
+	for id: String in ["volunteer_thanks", "shelter_dog"]:
+		state.pending_events.append({"id": id, "target": 0})
+		_main.call("_open_here", "volunteer", Callable())
+		await _check(size_name, "Event over my tab, " + id)
+		life.hide_modal()
+		state.pending_events.assign(waiting)
+	_main.call("_next_step")
 	state.job = GameManager.session.careers.hire(state,
 			GameManager.session.careers.get_career("accountant"))
 	state.job.salary = 123456
@@ -444,9 +463,22 @@ func _check_collection(size_name: String, life: LifeScreen, state: GameState) ->
 		life.shop_picked.emit(CollectionSheets.PICK + pick)
 		await _check(size_name, "Collection, " + pick)
 	c.stolen = {"id": "tiara", "worth": 123456, "paid": 10000, "age": state.player.age, "seen": false}
-	_main.call("_show_burglary")
+	_main.call("_show_year_sheet")
 	await _check(size_name, "Collection, burglary")
 	life.modal_outside_pressed.emit()
+	var giver := state.relations[0]
+	for def in state.assets.valuables.gifts:
+		if def["piece"] == "ocean_duck":
+			Presents.give(state, giver, def)
+			Presents.note(state, giver)
+	_main.call("_show_year_sheet")
+	await _check(size_name, "A birthday present")
+	life.shop_picked.emit(CollectionSheets.PICK + "piece:ocean_duck")
+	await _check(size_name, "Collection, a present")
+	life.modal_outside_pressed.emit()
+	_main.call("_show_stage_recap", GameManager.session.snapshot().merged({"age": 29, "log": 0}))
+	await _check(size_name, "Recap with photos")
+	life.close_recap()
 	await _check_auction(size_name, life, state)
 	await _check_copies(size_name, life, state)
 	await _check_will(size_name, life, state)
@@ -669,6 +701,10 @@ func _step() -> void:
 			(choices.get_child(0) as Button).pressed.emit()
 		else:
 			life.modal_outside_pressed.emit()  # a sheet to look at, such as clothes I've earned
+	elif GameManager.session.in_court():  # news that leads to a case: "Go to court"
+		var buttons := card.find_children("*", "Button", true, false).filter(
+				func(b: Button) -> bool: return b.is_visible_in_tree())
+		(buttons[-1] as Button).pressed.emit()
 	else:
 		(_screen().get_node("%AgeUpButton") as Button).pressed.emit()
 	await process_frame

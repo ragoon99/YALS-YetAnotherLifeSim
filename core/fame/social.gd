@@ -28,7 +28,8 @@ const SPONSOR_MIN := 10000
 ## Yearly sponsorship income per follower (default economy).
 const SPONSOR_RATE := 0.03
 ## Careers that bring fame with each level; fame helps get hired in them.
-const FAME_CAREERS: Array[String] = ["actor", "musician", "pro_athlete", "politician", "journalist"]
+const FAME_CAREERS: Array[String] = ["actor", "musician", "pro_athlete", "politician", "journalist",
+		"concert_pianist", "painter", "novelist", "chess_pro", "photographer"]
 const HOBBY_WIN_FAME := 2.0
 
 var platforms: Array[Dictionary] = []

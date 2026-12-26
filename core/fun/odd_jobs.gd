@@ -114,16 +114,17 @@ static func can_take(state: GameState, career_id: String) -> bool:
 static func view(state: GameState, career_id: String) -> Dictionary:
 	var career := state.careers.get_career(career_id)
 	var def := _job_for(state, career_id)
-	var salary := Careers.local_salary(state, career, 1, Careers.player_fit(state, career))
+	var salary := Careers.local_salary(state, career, state.careers.start_level(state, career),
+			Careers.player_fit(state, career))
 	return {
-		"id": "pastime_job", "scene": "yard", "ready": true,
+		"id": "pastime_job", "scene": "yard", "ready": true, "art": "work",
 		"open": TextFormat.line("Hear them out"),
 		"title": TextFormat.line("'Do you do this full time?'"),
 		"text": TextFormat.line(String(def["offer"])),
 		"choices": [
 			{"label": TextFormat.line("Take the job"), "icon": "work", "price": TextFormat.money(salary),
 				"fact": TextFormat.line("%s · a year's pay") % TextFormat.line(
-						String((career["levels"] as Array)[0]["title"]))},
+						state.careers.level_title(career_id, state.careers.start_level(state, career)))},
 			{"label": TextFormat.line("Just the weekend, thanks"), "icon": "coin",
 				"fact": TextFormat.line("My back sends its regards"),
 				"price": "+" + TextFormat.money(_thanks(state, def))},

@@ -26,6 +26,33 @@ static func grown() -> float:
 	return 1.0 + 2.0 * EDGE
 
 
+## The sticker as a control, its icon design_size px square; the edge reaches over it.
+static func rect(icon: String, design_size: int) -> Control:
+	var place := Control.new()
+	place.custom_minimum_size = Vector2.ONE * Palette.px(design_size)
+	place.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	place.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var textures := pair(icon)
+	for i: int in [1, 0]:
+		var image := TextureRect.new()
+		image.texture = textures[i]
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		image.set_anchors_preset(Control.PRESET_FULL_RECT)
+		image.anchor_left = -EDGE
+		image.anchor_right = 1.0 + EDGE
+		image.anchor_top = -EDGE
+		image.anchor_bottom = 1.0 + EDGE
+		if i == 1:
+			image.modulate = StickerRoom.SHADOW
+			image.offset_top = Palette.px(design_size) * StickerRoom.SHADOW_FALL / 100.0
+			image.offset_bottom = image.offset_top
+		place.add_child(image)
+	return place
+
+
 static func _make(icon: String) -> Array[Texture2D]:
 	var picture := Icons.art(icon).get_image()
 	if picture.is_compressed():

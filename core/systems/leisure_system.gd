@@ -1,7 +1,8 @@
 class_name LeisureSystem
 extends LifeSystem
 ## Yearly pet and hobby changes: pets age, cost upkeep, cheer the player up when close, get
-## sick and eventually die; unpracticed hobbies rust.
+## sick and eventually die; unpracticed hobbies rust,
+## unless one is my job.
 
 var pets: Pets
 var hobbies: Hobbies
@@ -20,6 +21,8 @@ func on_year(state: GameState) -> void:
 	for pet: Dictionary in leisure.pets.duplicate():
 		_age_pet(state, pet)
 	for id: String in leisure.hobbies:
+		if state.job != null and state.job.career_id == String(hobbies.get_def(id).get("pro", "")):
+			leisure.last_practice[id] = state.player.age
 		var last := int(leisure.last_practice.get(id, state.player.age))
 		if state.player.age - last > Hobbies.RUST_AFTER:
 			leisure.add_skill(id, -Hobbies.RUST)
@@ -41,8 +44,8 @@ func _age_pet(state: GameState, pet: Dictionary) -> void:
 	if state.rng.chance(float(def.get("sick", 0.0))):
 		pet["health"] = maxi(0, int(pet["health"]) + Pets.SICK_HEALTH)
 		if int(pet["health"]) > 0:
-			state.log_entry(TextFormat.line("%s is sick and moping around the house.")
-					% pet["name"])
+			state.log_with({"art": String(pet["kind"])},
+					TextFormat.line("%s is sick and moping around the house.") % pet["name"])
 	else:
 		pet["health"] = mini(100, int(pet["health"]) + Pets.HEAL_PER_YEAR)
 	if int(pet["age"]) < int(pet["lifespan"]) and int(pet["health"]) > 0:
@@ -50,5 +53,6 @@ func _age_pet(state: GameState, pet: Dictionary) -> void:
 	leisure.remove_pet(int(pet["id"]))
 	leisure.pets_lost += 1
 	p.add_stat("happiness", -(5 + int(pet["bond"]) / 10))
-	state.log_entry(TextFormat.line("My %s %s died at %d. The house is too quiet now.")
+	state.log_with({"art": String(pet["kind"])},
+			TextFormat.line("My %s %s died at %d. The house is too quiet now.")
 			% [pets.kind_name(pet["kind"]), pet["name"], pet["age"]])

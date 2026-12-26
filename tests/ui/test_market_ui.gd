@@ -151,20 +151,20 @@ func test_the_counter_gives_way_to_what_is_beside_the_name() -> void:
 func test_buy_then_sell_on_the_same_sheet() -> void:
 	_open("blorp")
 	var price := _state.finances.stocks.price("blorp")
-	assert_eq(_label("Count"), "10 shares")
+	assert_eq(_count(), 10)
 	(_one("More") as Button).button_down.emit()
-	assert_eq(_label("Count"), "11 shares")
+	assert_eq(_count(), 11)
 	_press("Go")
 	assert_eq(_state.finances.stocks.shares("blorp"), 11)
 	assert_eq(_state.player.money, 50000 - 11 * price - Stocks.fee(11 * price))
 	assert_string_contains(_label("Done"), "11 shares")
 	assert_not_null(_one("Sides"), "can sell now")
 	(_one("Sides").get_child(0).get_child(1) as Button).pressed.emit()
-	assert_eq(_label("Count"), "11 shares", "all of them")
+	assert_eq(_count(), 11, "all of them")
 	(_one("Less") as Button).button_down.emit()
 	_press("Go")
 	assert_eq(_state.finances.stocks.shares("blorp"), 1)
-	assert_eq(_label("Count"), "1 share", "still selling")
+	assert_eq(_count(), 1, "still selling")
 	assert_true(FileAccess.file_exists(TEST_SAVE))
 
 
@@ -172,7 +172,7 @@ func test_cannot_buy_without_money() -> void:
 	_state.player.money = 0
 	_open("blorp")
 	assert_true((_one("Go") as Button).disabled)
-	assert_eq(_label("Count"), "0 shares")
+	assert_eq(_count(), 0)
 
 
 func test_fund_sets_yearly_buying() -> void:
@@ -231,13 +231,40 @@ func test_a_lifted_finger_ends_the_hold() -> void:
 	var stuck: Button = autofree(Button.new())  # a button that missed the release
 	stuck.toggle_mode = true
 	stuck.button_pressed = true
-	var sheet := _one("Company") as CompanySheet
-	sheet.set("_held", stuck)
+	var field := _one("Amount") as AmountField
+	field.set("_held", stuck)
 	var up := InputEventScreenTouch.new()
-	sheet._input(up)
-	var count := _label("Count")
+	field._input(up)
+	var count := _count()
 	await wait_seconds(0.6)
-	assert_eq(_label("Count"), count)
+	assert_eq(_count(), count)
+
+
+func test_number_of_shares_can_be_typed_and_jumped_to() -> void:
+	_open("blorp")
+	var most := Stocks.max_buy(_state, _state.assets, "blorp")
+	_press("Add50")
+	assert_eq(_count(), 60)
+	_press("Min")
+	assert_eq(_count(), 1)
+	_press("Most")
+	assert_eq(_count(), most)
+	_press("Add10")
+	assert_eq(_count(), most, "no further than I can pay")
+	var field := _one("Amount") as AmountField
+	field.call("_on_typed", str(most + 1))
+	assert_true((_one("Go") as Button).disabled)
+	assert_eq(_label("Costing"), "I can afford %d" % most)
+	field.call("_on_typed", "")
+	assert_true((_one("Go") as Button).disabled)
+	field.call("_on_typed", "7")
+	_press("Go")
+	assert_eq(_state.finances.stocks.shares("blorp"), 7)
+	(_one("Sides").get_child(0).get_child(1) as Button).pressed.emit()
+	field = _one("Amount") as AmountField
+	field.call("_on_typed", "8")
+	assert_eq(_label("Costing"), "I have 7")
+	assert_true((_one("Go") as Button).disabled)
 
 
 func test_a_value_never_lies_on_the_line() -> void:
@@ -401,3 +428,7 @@ func test_getting_caught_leads_straight_to_court() -> void:
 	_main.call("_on_notice_acknowledged")
 	assert_string_contains(_texts(card), "charged with insider trading")
 	assert_gt(card.choices().size(), 1, "how to plead")
+
+
+func _count() -> int:
+	return (_one("Amount") as AmountField).value

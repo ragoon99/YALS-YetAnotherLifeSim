@@ -3,6 +3,45 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.13.0",
+			"date": "December 2026",
+			"title": "Good at something",
+			"changes": [
+				{
+					"icon": "palette",
+					"title": "A hobby can become a job",
+					"text": "Get really good at the piano, painting, writing, chess or photography, and I can live off it. Cooking, coding, music and sport open their doors faster too."
+				},
+				{
+					"icon": "gift",
+					"title": "Real birthday presents",
+					"text": "Now and then somebody I'm really close to gives me something for my collection. It keeps their name."
+				},
+				{
+					"icon": "chart",
+					"title": "Shares, one at a time or a hundred",
+					"text": "Type how many I want, or use the new buttons for the least, 10, 50 and 100 more."
+				},
+				{
+					"icon": "photo",
+					"title": "Photos with something on them",
+					"text": "A new chapter now starts with pictures of what happened: faces, things and medals."
+				},
+				{
+					"icon": "heart",
+					"title": "Ask more people out",
+					"text": "Friends too, not only classmates and people from work."
+				}
+			],
+			"fixed": [
+				"A sheet stays open after I choose something on it.",
+				"What comes out of volunteering or an odd job is told right where I am.",
+				"The hobbies sheet stays short, however many I've tried.",
+				"The flea market has a new box every year.",
+				"What I own opens where I left it, and says where the missing pieces are."
+			]
+		},
+		{
 			"id": "0.12.0",
 			"date": "December 2026",
 			"title": "What I leave behind",

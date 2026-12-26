@@ -85,6 +85,56 @@ func test_who_cannot_take_anything() -> void:
 	assert_true(c.box.is_empty())
 
 
+func test_a_teenager_who_has_all_the_cheap_things_still_gets_a_box() -> void:
+	state.player.age = 13
+	for def in assets.valuables.pieces:
+		if Collecting.is_for_me(state, assets, def["id"]):
+			c.pieces[def["id"]] = {"luck": 1.0, "guess": 1.0, "known": true, "condition": 1,
+					"fake": false, "paid": 1, "got": 12, "how": "", "owners": []}
+	for i in 5:
+		state.player.age = 13 + i
+		Collecting.year(state, assets)
+		assert_true(FleaMarket.is_open(state), "at %d" % state.player.age)
+		assert_true(c.stock.is_empty(), "the dealer sells a child only cheap things")
+		for thing in c.box:
+			var def := assets.valuables.piece(thing["id"])
+			assert_true(assets.valuables.kind_of(thing["id"]).has("young"))
+			assert_lte(int(def["value"]), FleaMarket.YOUNG_MOST)
+
+
+func test_an_empty_box_says_so() -> void:
+	assert_false(FleaMarket.has_nothing_new(state))
+	FleaMarket.take(state, assets)
+	assert_false(FleaMarket.has_nothing_new(state), "I took something: that's another reason")
+	assert_string_contains(_flea_news(), "gone until next year")
+	for def in assets.valuables.flea:
+		c.pieces[def["piece"]] = {"luck": 1.0, "guess": 1.0, "known": true, "condition": 1,
+				"fake": false, "paid": 1, "got": 12, "how": "", "owners": []}
+	Collecting.year(state, assets)
+	assert_true(FleaMarket.has_nothing_new(state))
+	assert_string_contains(_flea_news(), "Nothing new to me")
+
+
+func _flea_news() -> String:
+	return Things.shops(state, assets).filter(
+			func(s: Dictionary) -> bool: return s["pick"] == "flea")[0]["news"]
+
+
+func test_a_gap_says_where_a_child_can_find_it() -> void:
+	state.player.age = 13
+	for id: String in ["dragon_blue", "dragon_green", "dragon_violet"]:
+		Collecting.take(state, assets, Collecting.find(c, id), 0, "flea")
+	var gaps := func() -> Dictionary:
+		var out := {}
+		for item: Dictionary in Collecting.shelves(state, assets)[0]["items"]:
+			if item.has("missing"):
+				out[item["name"]] = item["where"]
+		return out
+	assert_eq((gaps.call() as Dictionary).values(), ["flea", "flea"])
+	state.player.age = 18
+	assert_eq((gaps.call() as Dictionary).values(), ["", ""])
+
+
 func test_the_attic_needs_a_home_with_one_and_comes_once() -> void:
 	assert_eq(_years(60), 0, "on somebody's couch")
 	state.home = Home.new()

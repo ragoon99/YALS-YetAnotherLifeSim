@@ -3,6 +3,7 @@ extends HBoxContainer
 ## An amount of money between − and +, which can also be typed. The buttons go to the next round
 ## price and repeat while held; typing may leave it too low or too high for a moment, so the owner
 ## checks value. While the phone's keyboard is up, the page moves so this stays in view.
+## With counting it's a number of things instead, one at a time between −1 and +1.
 
 signal changed(amount: int)
 
@@ -11,6 +12,10 @@ const TEXT_SIZE := 28
 const RULE := 2
 const HOLD_SECONDS := 0.4
 const REPEAT_SECONDS := 0.12
+const COUNT_HEIGHT := 48
+const COUNT_WIDTH := 64
+const COUNT_SIZE := 24
+const COUNT_REPEAT := 0.06
 const MAX_DIGITS := 12
 
 var value := 0
@@ -22,6 +27,7 @@ var keep_below := 0:
 		keep_below = amount
 		_room.keep_below = amount
 
+var _counting := false
 var _input_line := LineEdit.new()
 var _held: Button
 var _held_up := false
@@ -30,11 +36,13 @@ var _room := KeyboardRoom.new(_input_line)
 
 
 ## spoken: what the amount is, for a screen reader.
-func _init(spoken: String) -> void:
+func _init(spoken: String, counting := false) -> void:
 	name = "Amount"
+	_counting = counting
 	add_theme_constant_override("separation", Palette.px(10))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_key("Less", "−", TextFormat.line("Less"), false))
+	add_child(_key("Less", "−1", TextFormat.line("One less"), false) if counting
+			else _key("Less", "−", TextFormat.line("Less"), false))
 	_input_line.name = "Number"
 	_input_line.accessibility_name = spoken
 	_input_line.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
@@ -42,9 +50,9 @@ func _init(spoken: String) -> void:
 	_input_line.context_menu_enabled = false
 	_input_line.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_input_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_input_line.custom_minimum_size = Vector2(0, Palette.px(HEIGHT))
+	_input_line.custom_minimum_size = Vector2(0, Palette.px(COUNT_HEIGHT if counting else HEIGHT))
 	_input_line.add_theme_constant_override("minimum_character_width", 0)
-	_input_line.add_theme_font_size_override("font_size", Palette.px(TEXT_SIZE))
+	_input_line.add_theme_font_size_override("font_size", Palette.px(COUNT_SIZE if counting else TEXT_SIZE))
 	_input_line.add_theme_color_override("font_selected_color", Palette.ink)
 	var rule := StyleBoxFlat.new()
 	rule.draw_center = false
@@ -57,7 +65,8 @@ func _init(spoken: String) -> void:
 	_input_line.focus_entered.connect(_show_value)
 	_input_line.focus_exited.connect(_show_value)
 	add_child(_input_line)
-	add_child(_key("More", "+", TextFormat.line("More"), true))
+	add_child(_key("More", "+1", TextFormat.line("One more"), true) if counting
+			else _key("More", "+", TextFormat.line("More"), true))
 	add_child(_room)
 
 
@@ -81,7 +90,7 @@ func _process(delta: float) -> void:
 		return
 	_wait -= delta
 	if _wait <= 0.0:
-		_wait = REPEAT_SECONDS
+		_wait = COUNT_REPEAT if _counting else REPEAT_SECONDS
 		_go(_held_up)
 
 
@@ -96,14 +105,18 @@ func set_muted(muted: bool) -> void:
 
 
 func _go(up: bool) -> void:
-	set_value(clampi(Auction.above(value) if up else Auction.below(value), least, most))
+	var next := value + (1 if up else -1) if _counting \
+			else Auction.above(value) if up else Auction.below(value)
+	set_value(clampi(next, least, most))
 	changed.emit(value)
 
 
 # Only digits while typing, so the caret stays where it is.
 func _show_value() -> void:
-	_input_line.text = ("" if value == 0 else str(value)) if _input_line.has_focus() \
-			else TextFormat.money(value)
+	if _input_line.has_focus():
+		_input_line.text = "" if value == 0 else str(value)
+	else:
+		_input_line.text = str(value) if _counting else TextFormat.money(value)
 
 
 func _on_typed(text: String) -> void:
@@ -124,8 +137,9 @@ func _key(node_name: String, sign: String, spoken: String, up: bool) -> Button:
 	button.name = node_name
 	button.text = sign
 	button.accessibility_name = spoken
-	button.add_theme_font_size_override("font_size", Palette.px(24))
-	button.custom_minimum_size = Vector2.ONE * Palette.px(HEIGHT)
+	button.add_theme_font_size_override("font_size", Palette.px(18 if _counting else 24))
+	button.custom_minimum_size = Vector2(COUNT_WIDTH, COUNT_HEIGHT) * Palette.SCALE if _counting \
+			else Vector2.ONE * Palette.px(HEIGHT)
 	button.button_down.connect(func() -> void:
 		_go(up)
 		_held = button

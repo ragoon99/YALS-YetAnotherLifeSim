@@ -13,7 +13,8 @@ const LEVEL_MAX := 8.0
 ## Piece id -> {"luck": how its real worth differs from the usual, "guess": how wrong people are
 ## about it, "known": an expert has looked at it, "condition", "fake": it's a copy (see Copies),
 ## "paid", "got": my age then (-1 = not known), "how": where from ("dealer", "auction", "flea",
-## "attic", "heir" or ""), "owners": who had it before me, oldest first (see Heirlooms)}.
+## "attic", "gift", "heir" or ""), "owners": who had it before me, oldest first (see Heirlooms)}, and
+## "giver": {"id", "name"} if it was a present (see Presents).
 var pieces: Dictionary = {}
 ## What the dealer has this year: the same without "got", with "id"; "paid" is the price.
 var stock: Array[Dictionary] = []
@@ -47,6 +48,8 @@ var attic: Dictionary = {}
 var attic_age: int = -1
 ## What was left to me when this life began: {} or {"ids", "gender" (of who left it), "seen"}.
 var left: Dictionary = {}
+## The last real birthday present: {} or {"id", "seen"} (see Presents).
+var present: Dictionary = {}
 ## Pieces of mine, or of my family, in a time capsule: like pieces.
 var buried: Dictionary = {}
 var _levels: Dictionary = {}  # kind id -> how much it's worth against the start, last years'
@@ -144,6 +147,7 @@ func to_dict() -> Dictionary:
 		"attic": attic.duplicate(true),
 		"attic_age": attic_age,
 		"left": left.duplicate(true),
+		"present": present.duplicate(),
 		"buried": buried.duplicate(true),
 		"levels": _levels.duplicate(true),
 		"rng": _rng.to_dict(),
@@ -217,6 +221,9 @@ func _read_finds(d: Dictionary) -> void:
 	if not found.is_empty():
 		attic = _find_from(found)
 	attic_age = int(d.get("attic_age", -1))
+	var got: Dictionary = d.get("present", {})
+	if not got.is_empty():
+		present = {"id": String(got["id"]), "seen": bool(got["seen"])}
 	var inherited: Dictionary = d.get("left", {})
 	if not inherited.is_empty():
 		left = {"ids": inherited["ids"], "gender": String(inherited["gender"]),
@@ -231,7 +238,7 @@ static func _find_from(d: Dictionary) -> Dictionary:
 
 static func _piece_from(d: Dictionary) -> Dictionary:
 	var owners: Array = d.get("owners", [])
-	return {
+	var piece := {
 		"luck": float(d["luck"]),
 		"guess": float(d["guess"]),
 		"known": bool(d["known"]),
@@ -244,3 +251,7 @@ static func _piece_from(d: Dictionary) -> Dictionary:
 			return {"name": String(o["name"]), "gender": String(o["gender"]), "from": int(o["from"]),
 					"to": int(o["to"]), "how": String(o["how"])}),
 	}
+	if d.has("giver"):
+		var giver: Dictionary = d["giver"]
+		piece["giver"] = {"id": int(giver["id"]), "name": String(giver["name"])}
+	return piece

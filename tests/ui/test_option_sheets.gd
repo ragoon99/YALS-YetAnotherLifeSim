@@ -145,27 +145,78 @@ func test_hobbies_practice_the_one_i_tap() -> void:
 	_own_hobbies({"guitar": 34.0, "painting": 80.0})
 	_life.activity_selected.emit("hobbies")
 	assert_string_contains(_texts(), "2 of 2 practices left")
-	assert_string_contains(_texts(), "Beginner · skill 34")
+	var rows := _modal().find_children("Hobby_*", "Button", true, false)
+	assert_eq(rows.map(func(b: Node) -> String: return String(b.name)),
+			["Hobby_painting", "Hobby_guitar"], "best first")
+	assert_string_contains(_texts(), "Beginner · 34")
+	(rows[1] as Button).pressed.emit()
+	assert_string_contains(_texts(), "Beginner · skill 34 · trains creativity and perception")
+	assert_string_contains(_texts(), "From skill 70. 36 to go")
 	var buttons := _buttons()
 	assert_true((buttons[1] as Button).disabled, "a gig needs skill 50")
 	assert_string_contains((buttons[1] as Button).accessibility_name, "From skill 50")
-	assert_string_contains((buttons[3] as Button).accessibility_name, "30% · Risky")
-	(buttons[2] as Button).pressed.emit()  # Paint, under the second heading
+	assert_true((buttons[2] as Button).disabled, "no job yet")
+	_press("BackButton")
+	_press("Hobby_painting")
+	buttons = _buttons()
+	assert_string_contains((buttons[1] as Button).accessibility_name, "30% · Risky")
+	(buttons[0] as Button).pressed.emit()
 	var skills := _state().leisure.hobbies
 	assert_gt(float(skills["painting"]), 80.0)
 	assert_eq(float(skills["guitar"]), 34.0)
 	assert_true(_modal().visible, "the sheet stays open")
 	assert_string_contains(_texts(), "1 of 2 practices left")
 	buttons = _buttons()
-	assert_true((buttons[2] as Button).disabled, "once a year")
-	(buttons[3] as Button).pressed.emit()
+	assert_true((buttons[0] as Button).disabled, "once a year")
+	(buttons[1] as Button).pressed.emit()
 	buttons = _buttons()
-	assert_true((buttons[3] as Button).disabled, "one competition a year")
-	assert_string_contains((buttons[3] as Button).accessibility_name, "Done this year")
-	(buttons[0] as Button).pressed.emit()
+	assert_true((buttons[1] as Button).disabled, "one competition a year")
+	assert_string_contains((buttons[1] as Button).accessibility_name, "Done this year")
+	_press("BackButton")
+	_press("Hobby_guitar")
+	(_buttons()[0] as Button).pressed.emit()
 	assert_string_contains(_texts(), "No practices left")
-	assert_true(_buttons().all(func(b: Node) -> bool: return (b as Button).disabled),
-			"nothing is left to do this year")
+
+
+func test_new_hobbies_wait_behind_one_row() -> void:
+	_state().player.money = 9000
+	_own_hobbies({"guitar": 34.0})
+	_life.activity_selected.emit("hobbies")
+	assert_string_contains(_texts(), "Try something new")
+	assert_false(_texts().contains("Take piano lessons"))
+	_press("NewHobby")
+	assert_string_contains(_texts(), "Take piano lessons")
+	(_buttons()[0] as Button).pressed.emit()
+	assert_eq(_state().leisure.hobbies.size(), 2)
+	assert_not_null(_modal().find_child("GoPro", true, false), "on its own sheet")
+	assert_not_null(_modal().find_child("Banner", true, false))
+	_modal().find_child("NotNow", true, false).emit_signal("pressed")
+	assert_false(_modal().visible)
+
+
+func test_going_pro_asks_first() -> void:
+	_state().player.age = 30
+	_state().education.stage = ""
+	_own_hobbies({"guitar": 100.0})
+	_state().job = GameManager.session.careers.hire(_state(),
+			GameManager.session.careers.get_career("fry_cook"))
+	_life.activity_selected.emit("hobbies")
+	_press("Hobby_guitar")
+	_press("GoPro")
+	for text: String in ["Go pro as a musician", "Session Musician", "Fry Cook", "I keep my job"]:
+		assert_string_contains(_texts(), text)
+	var buttons := _modal().find_children("*", "Button", true, false).filter(func(b: Node) -> bool:
+		return (b as Button).text in ["Not yet", "Try out"])
+	(buttons[0] as Button).pressed.emit()
+	assert_eq(_state().job.career_id, "fry_cook")
+	assert_true(_state().applications.is_empty(), "nothing happened")
+	_press("GoPro")
+	_modal().choice_selected.emit(1)
+	assert_true("job:musician" in _state().applications)
+	assert_true(_life.is_showing_result())
+	_life.result_closed.emit()
+	assert_not_null(_modal().find_child("GoPro", true, false), "back on the guitar")
+	assert_true((_modal().find_child("GoPro", true, false) as Button).disabled)
 
 
 func test_a_hobby_i_cannot_afford_costs_nothing() -> void:
@@ -183,6 +234,7 @@ func test_a_hobby_i_cannot_afford_costs_nothing() -> void:
 func test_hobby_cards_stay_in_pairs_after_a_tap() -> void:
 	_own_hobbies({"guitar": 60.0})
 	_life.activity_selected.emit("hobbies")
+	_press("Hobby_guitar")
 	await wait_process_frames(3)
 	var before := _places(2)
 	(_buttons()[0] as Button).pressed.emit()
@@ -251,6 +303,10 @@ func test_in_order_keeps_headings_and_whole_rows_in_place() -> void:
 	assert_eq(parts[3].size.x, 800.0)
 	assert_gt(parts[4].position.y, parts[3].position.y)
 	assert_eq(parts[4].position.y, parts[5].position.y)
+
+
+func _press(node_name: String) -> void:
+	(_modal().find_child(node_name, true, false) as Button).pressed.emit()
 
 
 func _own_hobbies(skills: Dictionary) -> void:

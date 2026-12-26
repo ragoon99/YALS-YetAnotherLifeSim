@@ -39,6 +39,7 @@ var _swap: Tween
 var _refill := Callable()  # puts in the words a swap is still waiting to show
 var _shift := 0.0
 var _used := false  # something was on the card before
+var _in_sheet := false
 
 
 func _init() -> void:
@@ -85,6 +86,29 @@ func _init() -> void:
 	_margin.add_child(_body)
 
 
+## Becomes the top of a sheet instead (see EventModal.show_card): no card around it, the question
+## up to the sheet's edges, and its handle.
+func fill_sheet(sheet: StyleBoxFlat, handle_size: Vector2) -> void:
+	_in_sheet = true
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var block := get_theme_stylebox("panel", &"QuestionBlock").duplicate() as StyleBoxFlat
+	block.corner_radius_top_left = sheet.corner_radius_top_left
+	block.corner_radius_top_right = sheet.corner_radius_top_right
+	block.content_margin_left = sheet.content_margin_left
+	block.content_margin_right = sheet.content_margin_right
+	block.content_margin_top = sheet.content_margin_top
+	_question.add_theme_stylebox_override("panel", block)
+	var handle := ColorRect.new()
+	handle.color = Palette.question.darkened(0.15) if not Palette.dark \
+			else Palette.question.lightened(0.2)
+	handle.custom_minimum_size = handle_size
+	handle.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	handle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var column := _scene.get_parent()
+	column.add_child(handle)
+	column.move_child(handle, 0)
+
+
 ## Whether an event's card shows who it is about as a sticker, so they needn't be in my room too.
 static func has_sticker(event: Dictionary) -> bool:
 	return event.get("person") != null and _is_plain(event)
@@ -121,7 +145,8 @@ func choices() -> Array[Button]:
 
 ## event: {"text", "kicker": shown without a person ("" for none), "person": LifeCharacter or
 ## null, "relation": "Close friend", "choices": [{"label", "hint"}], "position", "total"}, maybe
-## "art": the icon of an object beside the words, or beside the person. One about a company also
+## "art": the icon of an object beside the words, or beside the person, and "from": what it came
+## out of ("From volunteering"). One about a company also
 ## has what CompanyEvents says about a card's look.
 func show_event(event: Dictionary) -> void:
 	_fill(event)
@@ -147,7 +172,8 @@ func show_notice(event: Dictionary) -> void:
 
 
 ## What my answer led to, under the event. info: {"event", "choice" ("" for a notice), "text",
-## "tag" ("Success!", "Failed" or ""), "good", "chips", "next": more to come this year}.
+## "tag" ("Success!", "Failed" or ""), "good", "chips", "next": more to come this year}, maybe
+## "button": what leads on, instead of the next event.
 func show_done(info: Dictionary) -> void:
 	_fill(info["event"], int(info.get("bond_change", 0)), not String(info["choice"]).is_empty())
 	_pad(16, 10, 14)
@@ -162,6 +188,12 @@ func show_done(info: Dictionary) -> void:
 		_told.append(String(info["text"]))
 		_body.add_child(UiKit.label(info["text"], &"CardText", true))
 		_add_chips(info["chips"])
+	if info.has("button"):
+		var on := _wide_button(info["button"])
+		on.theme_type_variation = &"PrimaryButton"
+		on.pressed.connect(next_pressed.emit)
+		_body.add_child(on)
+		return
 	if _done:
 		return
 	var button := _wide_button("")
@@ -315,6 +347,8 @@ func _fill(event: Dictionary, bond := 0, answered := false) -> void:
 	if not who.is_empty():
 		var title := UiKit.label(who, &"CardPerson")
 		_top.add_child(title)
+	elif event.has("from"):
+		_top.add_child(UiKit.label(event["from"], &"Caption"))
 	var company := String(event.get("company", ""))
 	_scene.visible = event.has("scene")
 	if _scene.visible:
@@ -470,6 +504,10 @@ static func _wide_button(text: String) -> Button:
 
 # Space around the part under the question, in design px.
 func _pad(sides: int, top: int, bottom: int) -> void:
+	if _in_sheet:  # it has its own space below
+		sides = 20
+		top = 12
+		bottom = 0
 	_margin.add_theme_constant_override("margin_left", Palette.px(sides))
 	_margin.add_theme_constant_override("margin_right", Palette.px(sides))
 	_margin.add_theme_constant_override("margin_top", Palette.px(top))

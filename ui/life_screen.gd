@@ -496,6 +496,11 @@ func show_sheet(sheet: Dictionary) -> void:
 	_modal.show_sheet(sheet)
 
 
+## See EventModal.show_card.
+func show_event_here(event: Dictionary, answered := false) -> void:
+	_modal.show_card(event, answered)
+
+
 func show_log(state: GameState) -> void:
 	_modal.show_log(state)
 
@@ -689,6 +694,8 @@ func _show_log_rows() -> void:
 # "I won the remote.", with the stamp for a milestone; this year's lines stand out.
 func _log_line(entry: Dictionary, now: bool) -> HBoxContainer:
 	var line := UiKit.hbox(6)
+	if LifeLog.has_picture(entry):
+		line.add_child(LifeLog.picture(entry))
 	var text := UiKit.label(LifeLog.text_of(entry), &"LogTextNow" if now else &"LogText", true)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(text)

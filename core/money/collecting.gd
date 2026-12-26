@@ -251,7 +251,8 @@ static func steal(state: GameState, assets: Assets) -> bool:
 	state.player.money += paid
 	c.stolen = {"id": id, "worth": amount, "paid": paid, "age": state.player.age, "seen": false}
 	var name := assets.valuables.name_of(id)
-	state.log_entry(TextFormat.line("Someone broke into my home and took this: %s.") % name
+	state.log_with({"art": "valuables/" + id},
+			TextFormat.line("Someone broke into my home and took this: %s.") % name
 			if paid == 0 else TextFormat.line(
 			"Someone broke into my home and took this: %s. Insurance paid %s.")
 			% [name, TextFormat.money(paid)])
@@ -379,7 +380,8 @@ static func _wear(state: GameState, assets: Assets, id: String) -> void:
 	if int(piece["condition"]) == Collection.Condition.WORN:
 		return
 	piece["condition"] -= 1
-	state.log_entry(TextFormat.line("Time has been at my collection. This is less shiny now: %s.")
+	state.log_with({"art": "valuables/" + id},
+			TextFormat.line("Time has been at my collection. This is less shiny now: %s.")
 			% assets.valuables.name_of(id))
 
 
@@ -511,7 +513,8 @@ static func span_text(low: int, high: int) -> String:
 
 
 ## The shelves: one for each kind I have something of, the fullest first: {"title", "note",
-## "items": rows, or {"missing": true, "name"} for a gap}.
+## "items": rows, or {"missing": true, "name", "where": a child can't get it from the dealer: "flea"
+## or "grown" (not before I'm 18), else ""} for a gap}.
 static func shelves(state: GameState, assets: Assets) -> Array[Dictionary]:
 	var c := state.finances.collection
 	var data := assets.valuables
@@ -525,7 +528,9 @@ static func shelves(state: GameState, assets: Assets) -> Array[Dictionary]:
 		var items: Array[Dictionary] = []
 		for id in data.set_of(kind["id"]) if is_set else mine:
 			items.append(row(state, assets, id) if c.has(id)
-					else {"missing": true, "name": data.name_of(id)})
+					else {"missing": true, "name": data.name_of(id),
+					"where": "" if is_for_me(state, assets, id)
+					else "flea" if FleaMarket.is_for_me(state, assets, id) else "grown"})
 		out.append({
 			"count": mine.size(),
 			"title": TextFormat.line(String(kind["set" if is_set else "name"])),
@@ -577,6 +582,7 @@ static func piece_view(state: GameState, assets: Assets, id: String) -> Dictiona
 		"story": TextFormat.line(String(data.piece(id)["story"])),
 		"condition": int(piece["condition"]),
 		"paid": int(piece["paid"]),
+		"giver": Presents.giver_view(state, piece),
 		"got": int(piece["got"]),
 		"insured": insured,
 		"can_act": can_collect(state),

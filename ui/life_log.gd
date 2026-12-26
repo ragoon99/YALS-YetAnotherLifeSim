@@ -5,6 +5,7 @@ extends VBoxContainer
 
 ## Log lines added per page (whole years).
 const PAGE_LINES := 60
+const PICTURE := 36  # design px
 
 var _state: GameState
 var _next := 0  # index after the last entry not shown yet
@@ -92,6 +93,17 @@ static func stamp(entry: Dictionary) -> Control:
 	return tilted(box, -4.0)
 
 
+## A real present is shown beside its line (see Presents).
+static func has_picture(entry: Dictionary) -> bool:
+	return entry.get("kind", "") == "present" and entry.has("art")
+
+
+static func picture(entry: Dictionary) -> Control:
+	var icon := IconSticker.rect(entry["art"], PICTURE)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	return icon
+
+
 ## A container resets its children's rotation, so the tilted control sits in a plain one.
 static func tilted(control: Control, degrees: float) -> Control:
 	var holder := Control.new()
@@ -138,6 +150,8 @@ func _add_year(age: int, entries: Array[Dictionary]) -> void:
 			icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			icon.accessibility_name = TextFormat.line("News")
 			row.add_child(icon)
+		elif has_picture(entry):
+			row.add_child(picture(entry))
 		var line := UiKit.label(text_of(entry), &"NewsText" if news else &"LogText", true)
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(line)

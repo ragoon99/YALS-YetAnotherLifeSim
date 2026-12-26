@@ -147,6 +147,9 @@ func _init() -> void:
 	var gym_lives := 0  # lives with 10+ workout years
 	var pet_lives := 0
 	var pets_total := 0
+	var presents: Array[int] = []  # real birthday presents per life
+	var pro_ages: Array[int] = []  # my age when a hobby was first good enough for a job
+	var pro_jobs := 0  # lives that made a job of one
 	var hobby_50 := 0  # lives with a hobby at 50+
 	var hobby_90 := 0
 	var hobby_wins := 0
@@ -207,6 +210,7 @@ func _init() -> void:
 		var years_by_career := {}
 		var stints: Array[Dictionary] = []  # {"job": Job, "stars": int, "max_level": int}
 		var went_bankrupt := false
+		var pro_age := -1
 		var manual_seen := {}  # manual events (reactions) resolved this life; the engine only counts rolls
 		while not session.is_over() and session.state.player.age < MAX_AGE:
 			var before := _money_situation(session.state)
@@ -214,6 +218,8 @@ func _init() -> void:
 			if session.is_over():
 				break
 			session.age_up()
+			if pro_age < 0 and session.state.leisure.max_skill() >= Hobbies.PRO_SKILL:
+				pro_age = session.state.player.age
 			for told in session.notices:
 				if told.has("card"):
 					var card: Dictionary = told["card"]
@@ -327,6 +333,12 @@ func _init() -> void:
 		var leisure := session.state.leisure
 		pet_lives += int(leisure.pets_had > 0)
 		pets_total += leisure.pets_had
+		presents.append(session.state.life_log.filter(func(entry: Dictionary) -> bool:
+			return entry.get("kind", "") == "present").size())
+		if pro_age >= 0:
+			pro_ages.append(pro_age)
+		pro_jobs += int(years_by_career.keys().any(func(id: String) -> bool:
+			return bool(careers.get_career(id).get("hobby_only", false))))
 		hobby_50 += int(leisure.max_skill() >= 50)
 		hobby_90 += int(leisure.max_skill() >= 90)
 		hobby_wins += leisure.wins
@@ -464,6 +476,12 @@ func _init() -> void:
 	print(("Leisure: had a pet %.1f%%, pets per life %.2f; best hobby 50+ %.1f%%, 90+ %.1f%%, "
 			+ "wins per life %.2f") % [100.0 * pet_lives / lives, float(pets_total) / lives,
 		100.0 * hobby_50 / lives, 100.0 * hobby_90 / lives, float(hobby_wins) / lives])
+	pro_ages.sort()
+	presents.sort()
+	print("Hobby at %d+ in %.1f%% of lives, at %d (median); a job only from a hobby in %.1f%%" % [
+		Hobbies.PRO_SKILL, 100.0 * pro_ages.size() / lives,
+		_pct(pro_ages, 0.5) if not pro_ages.is_empty() else -1, 100.0 * pro_jobs / lives])
+	print("Real birthday presents per life: median %d, most %d" % [_pct(presents, 0.5), presents[-1]])
 	for def in hobbies.defs:
 		print("  %-12s taken up in %5.1f%% of lives" % [
 			def["id"], 100.0 * int(hobby_lives.get(def["id"], 0)) / lives])

@@ -147,14 +147,68 @@ func test_a_burglary_is_told_once_and_offers_cover() -> void:
 	_own("cursed_ruby")
 	assert_true(Collecting.steal(_state, _state.assets))
 	_own("toast")
-	_main.call("_show_burglary")
+	_main.call("_show_year_sheet")
 	assert_eq(_label("SheetTitle"), "Someone was in my home")
 	_press("Pick_do_cover_on")
 	assert_true(_collection().covered)
 	assert_not_null(_one("Pick_do_cover_off"))
 	_life.modal_outside_pressed.emit()
-	_main.call("_show_burglary")
+	_main.call("_show_year_sheet")
 	assert_false((_life.get("_modal") as Control).visible, "told already")
+
+
+func test_a_present_is_shown_once_and_then_the_burglary() -> void:
+	_give("late_watch")
+	_own("cursed_ruby")
+	_state.home = Home.new()
+	_state.home.def_id = "studio"
+	assert_true(Collecting.steal(_state, _state.assets))
+	if not _collection().has("late_watch"):
+		_give("late_watch")
+	_life.show_tab(0, false)
+	_main.call("_show_year_sheet")
+	assert_eq(_label("SheetTitle"), "A real present from Yonas")
+	assert_eq((_one("Pick_close") as Button).text, "Thank Yonas")
+	_press("Pick_close")
+	assert_eq(_label("SheetTitle"), "Someone was in my home")
+	_press("Pick_close")
+	assert_false((_life.get("_modal") as Control).visible, "both are told once")
+
+
+func test_a_present_leads_to_its_piece_which_says_who_gave_it() -> void:
+	_give("late_watch")
+	_life.show_tab(0, false)
+	_main.call("_show_year_sheet")
+	_press("Pick_look_late_watch")
+	assert_eq(_label("SheetTitle"), "Pocket watch, always late")
+	var texts: Array = _find("*").filter(func(n: Node) -> bool: return n is Label).map(
+			func(n: Node) -> String: return (n as Label).text)
+	assert_has(texts, "Yonas, when I turned 30")
+	assert_does_not_have(texts, "Paid")
+	_main.call("_open_collection", "sell", "late_watch")
+	assert_not_null(_one("Pick_do_sell_late_watch"), "I can sell it like any other")
+
+
+func test_the_recap_does_not_give_the_present_away() -> void:
+	_give("late_watch")
+	var log_at := _state.log_dropped + _state.life_log.size() - 1
+	var photos: Array[Control] = _main.call("_moments", log_at)
+	assert_eq(photos.size(), 0, "its sheet comes after the recap")
+	_main.call("_show_stage_recap", GameManager.session.snapshot().merged({"age": 29, "log": log_at}))
+	assert_true(_main.call("_show_year_sheet"))
+	_life.close_recap()
+	assert_eq(_label("SheetTitle"), "A real present from Yonas")
+	photos = _main.call("_moments", log_at)
+	assert_eq(photos.size(), 1, "once I've seen it")
+	photos[0].free()
+
+
+func test_a_present_has_its_picture_in_the_log() -> void:
+	_give("late_watch")
+	var entry: Dictionary = _state.life_log[-1]
+	assert_true(LifeLog.has_picture(entry))
+	_state.log_entry("A quiet day.")
+	assert_false(LifeLog.has_picture(_state.life_log[-1]))
 
 
 func test_ageing_up_shows_the_burglary() -> void:
@@ -223,12 +277,27 @@ func _robbed_next_year(age: int) -> void:
 	hood["breakin"] = 1.0
 	_restore = func() -> void: hood["breakin"] = odds
 	_main.set("_birthday", {})
+	for r in _state.relations:
+		r.closeness = mini(r.closeness, 60)  # no birthday present first
 
 
 func _assert_burglary_shown() -> void:
 	assert_false(_collection().has("cursed_ruby"))
 	assert_true((_life.get("_modal") as Control).visible)
 	assert_eq(_label("SheetTitle"), "Someone was in my home")
+
+
+func _give(piece_id: String) -> void:
+	var person := LifeCharacter.new()
+	person.first_name = "Yonas"
+	person.gender = "male"
+	person.age = 33
+	person.id = _state.take_person_id()
+	var r := _state.add_relation(Relationship.create(person, "friend", 90, 0))
+	for def in _state.assets.valuables.gifts:
+		if def["piece"] == piece_id:
+			Presents.give(_state, r, def)
+			Presents.note(_state, r)
 
 
 func _collection() -> Collection:

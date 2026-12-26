@@ -25,6 +25,7 @@ static func pass_on(old: GameState, piece: Dictionary, heir_age: int) -> Diction
 	owners.append({"name": old.player.first_name, "gender": old.player.gender,
 			"from": since(old, piece), "to": old.year, "how": out["how"]})
 	out.merge({"paid": 0, "got": heir_age, "how": "heir"}, true)
+	out.erase("giver")  # somebody from the old life
 	return out
 
 

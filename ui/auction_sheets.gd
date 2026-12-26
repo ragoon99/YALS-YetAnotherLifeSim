@@ -136,6 +136,9 @@ static func _where_copy(mine: Dictionary, least: Dictionary, can_sell: bool,
 
 ## The piece a sheet is about. least: Auction.least_view().
 static func piece(least: Dictionary) -> HBoxContainer:
+	if int(least["paid"]) == 0:  # a present, or a find
+		return thing(least["id"], least["name"], (TextFormat.line("Worth %s") if least["known"]
+				else TextFormat.line("I guess %s")) % least["guess"])
 	return thing(least["id"], least["name"], (TextFormat.line("Worth %s, paid %s") if least["known"]
 			else TextFormat.line("I guess %s, paid %s"))
 			% [least["guess"], TextFormat.money(least["paid"])])

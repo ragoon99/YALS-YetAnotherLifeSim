@@ -98,13 +98,20 @@ const CAREERS := {
 	"management_consultant": "chart",
 	"pro_athlete": "soccer",
 	"actor": "masks",
-	"musician": "piano",
+	"musician": "mic",
+	"concert_pianist": "piano",
+	"painter": "palette",
+	"novelist": "pen",
+	"chess_pro": "pawn",
+	"photographer": "photo",
 	"politician": "flag",
 }
 ## Person action id -> illustrated icon.
 const PERSON := {
 	"befriend": "people",
 	"ask_out": "heart",
+	"ask_out_friend": "heart",
+	"ask_out_ex": "heart",
 	"study_together": "book",
 	"copy_homework": "pen",
 	"suck_up": "flower",
@@ -182,13 +189,13 @@ const BUY := {
 const HOBBIES := {
 	"guitar": "act",
 	"piano": "piano",
-	"painting": "brush",
+	"painting": "palette",
 	"writing": "pen",
 	"coding": "code",
-	"chess": "dice2",
+	"chess": "pawn",
 	"soccer": "soccer",
 	"running": "shoe",
-	"photography": "camera",
+	"photography": "photo",
 	"cooking": "pot",
 	"acting": "masks",
 }

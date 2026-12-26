@@ -15,7 +15,11 @@ const MAX_LOG_ENTRIES := 1500
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
 var rng: LifeRng = LifeRng.new()
-var life_log: Array[Dictionary] = []  # {"age", "text", "kind"?: "news"|"milestone", "changes"?}
+## {"age", "text", "kind"?: "news"|"milestone"|"present", "changes"?} and what picture belongs to it:
+## "person"? (id), "art"? (icon) and "thing"? (id of something from a shop).
+var life_log: Array[Dictionary] = []
+## The picture for whatever is logged while something is told: see log_with(). Not saved.
+var log_about: Dictionary = {}
 ## Lines dropped from the front of life_log so far: the feed counts lines across drops.
 var log_dropped: int = 0
 ## Sum of the basic stats at the start of each year (index = age), UNKNOWN_YEAR for years lived
@@ -167,11 +171,21 @@ func log_entry(text: String, kind: String = "", changes: Dictionary = {}) -> voi
 		entry["kind"] = kind
 	if not changes.is_empty():
 		entry["changes"] = changes
+	if kind not in ["news", "milestone"]:
+		entry.merge(log_about)
 	life_log.append(entry)
 	var extra := life_log.size() - log_limit
 	if log_limit > 0 and extra > 0:
 		life_log = life_log.slice(extra)
 		log_dropped += extra
+
+
+## Logs a line about somebody or something: "person", "art" and "thing" as in life_log.
+func log_with(about: Dictionary, text: String, kind := "") -> void:
+	var before := log_about
+	log_about = about
+	log_entry(text, kind)
+	log_about = before
 
 
 func take_person_id() -> int:
@@ -300,6 +314,11 @@ static func from_dict(d: Dictionary) -> GameState:
 			for key: String in saved_changes:
 				changes[key] = int(saved_changes[key])
 			entry["changes"] = changes
+		if e.has("person"):
+			entry["person"] = int(e["person"])
+		for key: String in ["art", "thing"]:
+			if e.has(key):
+				entry[key] = String(e[key])
 		s.life_log.append(entry)
 	s.log_dropped = int(d.get("log_dropped", 0))
 	# Added without a save version bump: older saves start at the current year.

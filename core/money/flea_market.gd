@@ -8,6 +8,7 @@ const THINGS := 5
 const PRICE_MIN := 0.05  # of what such a thing is usually worth
 const PRICE_MAX := 0.13
 const LEAST := 5
+const YOUNG_MOST := 1500  # what the dearest thing a child finds here is usually worth
 
 
 ## A new box for this year.
@@ -22,7 +23,7 @@ static func fill(state: GameState, assets: Assets) -> void:
 	var from: Array[String] = []
 	for def in data.flea:
 		var id := String(def["piece"])
-		if not c.is_taken(id) and Collecting.is_for_me(state, assets, id):
+		if not c.is_taken(id) and is_for_me(state, assets, id):
 			from.append(id)
 	while c.box.size() < THINGS and not from.is_empty():
 		var id := String(c.choose(from))
@@ -32,6 +33,17 @@ static func fill(state: GameState, assets: Assets) -> void:
 		var usual := float(data.piece(id)["value"]) * c.levels(data.piece(id)["kind"])[-1]
 		thing["paid"] = maxi(LEAST, Auction.rounded(usual * c.between(PRICE_MIN, PRICE_MAX)))
 		c.box.append(thing)
+
+
+## A child may find more here than the dealer sells to one: it's cheap, and may well be a copy.
+static func is_for_me(state: GameState, assets: Assets, id: String) -> bool:
+	return Collecting.is_for_me(state, assets, id) or (assets.valuables.kind_of(id).has("young")
+			and int(assets.valuables.piece(id)["value"]) <= YOUNG_MOST)
+
+
+## The box came in empty, because everything Zoya could have is mine or somewhere else for sale.
+static func has_nothing_new(state: GameState) -> bool:
+	return state.finances.collection.box.is_empty() and state.finances.collection.box_at == 0
 
 
 static func is_open(state: GameState) -> bool:
@@ -55,7 +67,7 @@ static func take(state: GameState, assets: Assets) -> String:
 	if state.player.money < price:
 		return ""
 	c.box.clear()
-	c.box_at = 0
+	c.box_at = THINGS  # not 0, which is a box that came in empty
 	Collecting.take(state, assets, thing, price, "flea")
 	return TextFormat.line("I found this at the flea market for %s: %s.") % [
 			TextFormat.money(price), assets.valuables.name_of(thing["id"])]
