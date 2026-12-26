@@ -58,15 +58,16 @@ const RELATION_KINDS: PackedStringArray = [
 ]
 
 
-## closeness_scale multiplies closeness changes (used for diminishing returns).
+## gain_scale multiplies closeness changes, and what I gain in stats, XP and grades (used for
+## diminishing returns). What I lose stays the same.
 static func apply_all(state: GameState, effects: Array, target: Relationship = null,
-		closeness_scale := 1.0) -> void:
+		gain_scale := 1.0) -> void:
 	for effect: Dictionary in effects:
-		apply(state, effect, target, closeness_scale)
+		apply(state, effect, target, gain_scale)
 
 
 static func apply(state: GameState, effect: Dictionary, target: Relationship = null,
-		closeness_scale := 1.0) -> void:
+		gain_scale := 1.0) -> void:
 	var p := state.player
 	var kind := _kind(effect)
 	if kind in TARGET_KINDS and target == null:
@@ -88,12 +89,12 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 		return
 	match kind:
 		"stat":
-			p.add_stat(effect["stat"], int(effect.get("add", 0)))
+			p.add_stat(effect["stat"], _gain(int(effect.get("add", 0)), gain_scale))
 		"attr":
 			p.add_attr(effect["attr"], int(effect.get("add", 0)))
 		"xp":
 			var xp := float(effect.get("amount", 0)) * Bonuses.xp_multiplier(state.bonuses)
-			Attributes.add_xp(p, effect["xp"], xp)
+			Attributes.add_xp(p, effect["xp"], xp * gain_scale)
 		"money":
 			p.money += Countries.scale_money(state, _amount(state, _money_for_age(p.age, effect)))
 		"flag":
@@ -109,7 +110,7 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 			p.alive = false
 			p.flags["death_cause"] = effect["die"]
 		"closeness":
-			target.add_closeness(roundi(int(effect["closeness"]) * closeness_scale))
+			target.add_closeness(roundi(int(effect["closeness"]) * gain_scale))
 		"set_kind":
 			if effect["set_kind"] == "rival":
 				School.make_rival(state, target)
@@ -128,7 +129,7 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 			target.person.flags["death_cause"] = effect["target_dies"]
 		"grades":
 			var e := state.education
-			e.grades = clampi(e.grades + int(effect["grades"]), 0, 100)
+			e.grades = clampi(e.grades + _gain(int(effect["grades"]), gain_scale), 0, 100)
 		"performance":
 			state.job.add_performance(int(effect["performance"]))
 		"fired":
@@ -330,3 +331,7 @@ static func _kind(effect: Dictionary) -> String:
 		if effect.has(k):
 			return k
 	return ""
+
+
+static func _gain(amount: int, gain_scale: float) -> int:
+	return roundi(amount * gain_scale) if amount > 0 else amount

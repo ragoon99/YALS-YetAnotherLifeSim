@@ -7,7 +7,8 @@ extends RefCounted
 ## success/fail) is what they remember instead of the label.
 ## People at work (Crew.KINDS) only take interactions made for them, one a year each.
 ## Repeating interactions with the same person in one year has diminishing returns:
-## closeness changes are scaled by DIMINISHING_FACTOR ^ (interactions so far this year).
+## closeness changes, and what I gain in stats, XP and grades, are scaled by
+## DIMINISHING_FACTOR ^ (interactions so far this year).
 ## Asking for money works once a year with each person, and always costs its full closeness.
 
 const DIMINISHING_FACTOR := 0.5
