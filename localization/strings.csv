@@ -33,6 +33,7 @@ keys,en
 %d of %d lots still to come,%d of %d lots still to come
 %d of %d milestones earned,%d of %d milestones earned
 "%d of %d people, closest first.","%d of %d people, closest first."
+"%d of %d people. Love life first, then closest.","%d of %d people. Love life first, then closest."
 %d of %d practices left,%d of %d practices left
 %d of %d weekends left,%d of %d weekends left
 %d of %d · a copy doesn't count,%d of %d · a copy doesn't count
@@ -121,6 +122,7 @@ keys,en
 %s had a terrible year.,%s had a terrible year.
 %s had a wonderful year.,%s had a wonderful year.
 %s has doubled.,%s has doubled.
+%s has had a good year with me already. Next year it counts again.,%s has had a good year with me already. Next year it counts again.
 %s has it,%s has it
 "%s has read every report. Twice, for fun. The tip adds up.","%s has read every report. Twice, for fun. The tip adds up."
 %s has seen a lot of you this year. Each visit counts for less until your next birthday.,%s has seen a lot of you this year. Each visit counts for less until your next birthday.
@@ -435,6 +437,7 @@ A gas station clerk insists today is my lucky day and offers me a lottery ticket
 A genealogy website revealed something shocking: a great-grandparent of mine had a whole second family.,A genealogy website revealed something shocking: a great-grandparent of mine had a whole second family.
 A gift for %s,A gift for %s
 "A gift for me, from someone with better knees.","A gift for me, from someone with better knees."
+"A gift, a dinner or a good chat makes people happier, a little each year. Being mean does the opposite. Happy people forget me more slowly, and an unhappy partner may leave sooner.","A gift, a dinner or a good chat makes people happier, a little each year. Being mean does the opposite. Happy people forget me more slowly, and an unhappy partner may leave sooner."
 A gnome goes missing from the front garden. The fishing rod stays.,A gnome goes missing from the front garden. The fishing rod stays.
 A goat that screams like a person is the most-watched video of the year.,A goat that screams like a person is the most-watched video of the year.
 A good answer earns a heart. A bad one earns a look.,A good answer earns a heart. A bad one earns a look.
@@ -520,6 +523,7 @@ A pack,A pack
 "A parking officer was writing me a ticket as I ran back to the {car}, waving a coffee.","A parking officer was writing me a ticket as I ran back to the {car}, waving a coffee."
 A parrot learned a word from me. I'm not allowed near the parrot now.,A parrot learned a word from me. I'm not allowed near the parrot now.
 A party hat,A party hat
+A party where only small children came now gets its big moment too.,A party where only small children came now gets its big moment too.
 A pentagon trying its best,A pentagon trying its best
 "A perfect exam in secondary school makes university half price. Where it's free, you get cash.","A perfect exam in secondary school makes university half price. Where it's free, you get cash."
 A perfect turn. {target} applauded with visible relief.,A perfect turn. {target} applauded with visible relief.
@@ -578,6 +582,7 @@ A scarf,A scarf
 A security camera caught me. I paid it back plus 'emotional damages'.,A security camera caught me. I paid it back plus 'emotional damages'.
 "A senior cruise offers bridge tournaments, early dinners and 'gentle excitement'.","A senior cruise offers bridge tournaments, early dinners and 'gentle excitement'."
 A shark,A shark
+"A sheet I opened from another one says where it leads back to, at the top left. The phone's Back button goes there too.","A sheet I opened from another one says where it leads back to, at the top left. The phone's Back button goes there too."
 A sheet stays open after I choose something on it.,A sheet stays open after I choose something on it.
 A shop owner hears my last name and moves the expensive stuff behind the counter.,A shop owner hears my last name and moves the expensive stuff behind the counter.
 A shop owner took a flyer from me and then bought the thing on it. She wasn't going to. She says I have a gift.,A shop owner took a flyer from me and then bought the thing on it. She wasn't going to. She says I have a gift.
@@ -626,6 +631,7 @@ A vet now takes gravel. It's always the same advice: rest.,A vet now takes grave
 A video I posted is getting a suspicious number of views.,A video I posted is getting a suspicious number of views.
 A visiting 'repairman' read the note. My account bought a jet ski.,A visiting 'repairman' read the note. My account bought a jet ski.
 A visiting grandmaster is playing 30 people at once. I've signed up.,A visiting grandmaster is playing 30 people at once. I've signed up.
+A way back,A way back
 A week in the hospital fixed me. The jello did not.,A week in the hospital fixed me. The jello did not.
 "A week of shaking and sweating, and then it was over. I'm clean.","A week of shaking and sweating, and then it was over. I'm clean."
 A weekend without my phone,A weekend without my phone
@@ -1018,6 +1024,7 @@ Back,Back
 "Back from vacation, tanned and generous.","Back from vacation, tanned and generous."
 Back on the sheet.,Back on the sheet.
 Back on the shelf,Back on the shelf
+Back to %s,Back to %s
 Back to menu,Back to menu
 Back to my will,Back to my will
 Back to school,Back to school
@@ -1151,6 +1158,7 @@ Beige paint,Beige paint
 Beige paint hit %s. A man on TV cried with joy.,Beige paint hit %s. A man on TV cried with joy.
 "Beige, somehow","Beige, somehow"
 Beijing,Beijing
+Being nice does them good,Being nice does them good
 Beira,Beira
 Beirut,Beirut
 Beirut Governorate,Beirut Governorate
@@ -5387,6 +5395,7 @@ Loud and bright · Happiness +3,Loud and bright · Happiness +3
 Loud sound system,Loud sound system
 Love,Love
 "Love letter, wrong address","Love letter, wrong address"
+Love life first,Love life first
 "Loved to bits, and here are the bits. Still, a real one.","Loved to bits, and here are the bits. Still, a real one."
 Low risk,Low risk
 Lower Juba,Lower Juba
@@ -6122,6 +6131,7 @@ Niamey,Niamey
 Niari,Niari
 Nicaragua,Nicaragua
 "Nice work. Our work. My work, mostly.","Nice work. Our work. My work, mostly."
+Nicer to people,Nicer to people
 Nickerie District,Nickerie District
 Nicosia,Nicosia
 Nicosia District,Nicosia District
@@ -9244,6 +9254,7 @@ Undermine him,Undermine him
 Undetected. I abandoned the ice cream. A worthy sacrifice.,Undetected. I abandoned the ice cream. A worthy sacrifice.
 Unemployed,Unemployed
 Unemployment hits a record low. Companies now hire anyone who can hold a pen. Holding it correctly is a bonus.,Unemployment hits a record low. Companies now hire anyone who can hold a pen. Holding it correctly is a bonus.
+Unhappy,Unhappy
 Union of the Comoros,Union of the Comoros
 United Arab Emirates,United Arab Emirates
 United Kingdom,United Kingdom
@@ -9635,6 +9646,7 @@ What's your biggest fear?,What's your biggest fear?
 What's your idea of a perfect weekend?,What's your idea of a perfect weekend?
 Whatever the textbook wants,Whatever the textbook wants
 Whatever they give,Whatever they give
+"When I pick who comes along, my partner is in front. They're always invited to my parties too.","When I pick who comes along, my partner is in front. They're always invited to my parties too."
 When I'm bigger,When I'm bigger
 When do we open it?,When do we open it?
 When the economy is bad,When the economy is bad
