@@ -42,10 +42,7 @@ func _init(state: GameState, id: String, side := "buy", done := "") -> void:
 	_id = id
 	var view := Stocks.company_view(state, state.assets, id)
 	_unit = view["unit"]
-	var top := UiKit.vbox(0)
-	top.add_child(_back())
-	top.add_child(_title(view))
-	add_child(top)
+	add_child(_title(view))
 	if not String(view.get("story", "")).is_empty():
 		add_child(_story(view["story"]))
 	var past: Array[int] = view["past"]
@@ -149,19 +146,6 @@ func _update() -> void:
 				TextFormat.money(Stocks.fee(_count * price))]
 		_go.text = TextFormat.line("Buy for %s") % TextFormat.money(
 				Stocks.buy_cost(_state, _id, _count))
-
-
-func _back() -> Button:
-	var back := Button.new()
-	back.name = "BackButton"
-	back.theme_type_variation = &"TextButton"
-	back.text = TextFormat.line("The market")
-	back.icon = Icons.named("back")
-	back.add_theme_constant_override("icon_max_width", Palette.px(18))
-	back.custom_minimum_size.y = Palette.px(48)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	back.pressed.connect(picked.emit.bind("market"))
-	return back
 
 
 func _title(view: Dictionary) -> Control:

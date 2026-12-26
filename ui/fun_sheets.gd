@@ -121,9 +121,10 @@ static func add_favorite(sheet: Dictionary, activity_id: String, changed: Callab
 # Who's coming ---------------------------------------------------------------------------------
 
 ## "Who's coming?" over a tile for nobody, for the people closest to me and for everybody I know.
+## near: Outings.nearest when the sheet opened, so nobody moves when I pick.
 ## on_pick: called with a person's id or Outings.ALONE; on_all: called for the whole list.
-static func company(state: GameState, activity_id: String, on_pick: Callable,
-		on_all: Callable) -> VBoxContainer:
+static func company(state: GameState, activity_id: String, near: Array[Relationship],
+		on_pick: Callable, on_all: Callable) -> VBoxContainer:
 	var column := UiKit.vbox(6)
 	column.name = "Company"
 	column.add_child(UiKit.section(TextFormat.line("Who's coming?")))
@@ -135,7 +136,7 @@ static func company(state: GameState, activity_id: String, on_pick: Callable,
 		alone.name = "Alone"
 		alone.pressed.connect(on_pick.bind(Outings.ALONE))
 		row.add_child(alone)
-	for r in Outings.nearest(state, activity_id):
+	for r in near:
 		var tile := _tile(Portrait.rect(r.person, FACE), r.person.first_name, r == who)
 		tile.pressed.connect(on_pick.bind(r.person.id))
 		row.add_child(tile)
@@ -174,8 +175,8 @@ static func _tile(picture: Control, text: String, on: bool) -> Button:
 
 
 ## Everybody I know as a list with a search field and filters. Its buttons are the people in the
-## order of Outings.known; those who can't come say why.
-static func everybody(state: GameState, activity_id: String) -> Dictionary:
+## order of Outings.known; those who can't come say why. back: see EventModal.show_sheet.
+static func everybody(state: GameState, activity_id: String, back: Array) -> Dictionary:
 	var people := Outings.known(state, activity_id)
 	var rows: Array[Control] = []
 	for r in people:
@@ -185,6 +186,7 @@ static func everybody(state: GameState, activity_id: String) -> Dictionary:
 	var picked := {"group": "", "text": ""}
 	var apply := func() -> void:
 		var shown := 0
+		var love := false
 		for i in people.size():
 			var r := people[i]
 			var fits := (String(picked["group"]).is_empty() or r.kind in _kinds(picked["group"])) \
@@ -192,8 +194,11 @@ static func everybody(state: GameState, activity_id: String) -> Dictionary:
 					or r.person.full_name().containsn(String(picked["text"])))
 			rows[i].visible = fits
 			shown += int(fits)
+			love = love or (fits and r.is_romantic()
+					and Outings.reason_not(r, activity_id).is_empty())
 		line.text = TextFormat.line("Nobody I know is called that.") if shown == 0 \
-				else TextFormat.line("%d of %d people, closest first.") % [shown, people.size()]
+				else (TextFormat.line("%d of %d people. Love life first, then closest.") if love
+				else TextFormat.line("%d of %d people, closest first.")) % [shown, people.size()]
 	apply.call()
 	var search := _search()
 	(search.find_child("Search", true, false) as LineEdit).text_changed.connect(
@@ -219,10 +224,8 @@ static func everybody(state: GameState, activity_id: String) -> Dictionary:
 			picked["group"] = filter[0]
 			apply.call())
 		filters.add_child(chip)
-	var back := OptionSheets.not_now()
-	back.text = TextFormat.line("Back")
 	return {"header": header, "body": [search, filters] as Array[Control], "buttons": rows,
-			"footer": back, "tall": true, "fade": true}
+			"back": back, "tall": true, "fade": true}
 
 
 static func _kinds(group: String) -> Array[String]:

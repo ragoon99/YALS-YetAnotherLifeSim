@@ -77,6 +77,44 @@ func test_the_sheet_shows_three_people_and_the_list_everybody() -> void:
 	assert_ne(Outings.company(state, Outings.GO), last)
 
 
+func test_my_love_life_comes_first() -> void:
+	var mother := _person("mother", 95)
+	var best := _person("friend", 90)
+	var last := _person("friend", 40)
+	var secret := _person("affair", 30)
+	assert_eq(Outings.company(state, Outings.GO), secret)
+	var wife := _person("spouse", 20)
+	_person("ex", 99)
+	assert_eq(Outings.company(state, Outings.GO), wife, "in front, and picked")
+	assert_null(Outings.company(state, Outings.WALK), "a walk still starts alone")
+	_do("go:cinema")
+	assert_false(state.leisure.company.has(Outings.GO), "I didn't pick her")
+	wife.away = true
+	assert_eq(Outings.known(state, Outings.GO)[-1], wife)
+	assert_eq(Outings.company(state, Outings.GO), secret)
+	wife.away = false
+	Outings.pick_company(state, Outings.GO, last.person.id)
+	assert_eq(Outings.nearest(state, Outings.GO), [wife, secret, last] as Array[Relationship])
+	assert_eq(Outings.company(state, Outings.GO), last, "my pick stays")
+	secret.kind = "ex"
+	assert_eq(Outings.nearest(state, Outings.GO)[1], last)
+	assert_eq(Outings.known(state, Outings.GO).slice(0, 1), [wife] as Array[Relationship])
+	assert_gt(mother.closeness, best.closeness)
+
+
+func test_my_pick_shows_even_with_a_busy_love_life() -> void:
+	for i in 4:
+		_person("affair", 50 + i)
+	var friend := _person("friend", 40)
+	Outings.pick_company(state, Outings.GO, friend.person.id)
+	var near := Outings.nearest(state, Outings.GO)
+	assert_eq(near.size(), 3)
+	assert_eq(near[2], friend)
+	var third := state.living(["affair"])[0]
+	Outings.pick_company(state, Outings.GO, third.person.id)
+	assert_has(Outings.nearest(state, Outings.GO), third)
+
+
 func test_a_child_goes_with_somebody_and_pays_nothing() -> void:
 	state.player.age = 8
 	assert_false(_ids(outings.activities(state)).has(Outings.GO), "nobody to go with")

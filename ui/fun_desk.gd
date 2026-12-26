@@ -39,6 +39,8 @@ var _came := false
 # What's going into the time capsule, and for how long.
 var _things: Array[String] = []
 var _years := TimeCapsule.USUAL_YEARS
+# The faces under "Who's coming?".
+var _near: Array[Relationship] = []
 
 
 static func handles(activity_id: String) -> bool:
@@ -62,6 +64,9 @@ func open(activity_id: String) -> void:
 	_done = false
 	_came = false
 	_things = []
+	_near.clear()
+	if _activity in PICKERS:
+		_near = Outings.nearest(_state(), _activity)
 	_show()
 
 
@@ -72,6 +77,8 @@ func choose(index: int) -> void:
 		_people = []
 		if who != null:
 			GameManager.pick_company(_activity, who.person.id)
+			if who not in _near:
+				_near = Outings.nearest(_state(), _activity)
 		_show()
 		return
 	if _activity == Casino.ID:
@@ -175,15 +182,12 @@ func _show() -> void:
 	var state := _state()
 	var info := LifeLook.room(state)
 	var prompt := GameManager.session.activity_prompt(_activity)
-	var title := ""
-	for row in GameManager.session.activities():
-		if row["id"] == _activity:
-			title = row["label"]
+	var title := _name()
 	_options = GameManager.session.activity_options(_activity)
 	var parts: Array[Control] = []
 	var chip: Control = null
 	if _activity in PICKERS:
-		parts.append(FunSheets.company(state, _activity, _on_company, _show_everybody))
+		parts.append(FunSheets.company(state, _activity, _near, _on_company, _show_everybody))
 	match _activity:
 		Outings.GO:
 			if state.player.age >= Outings.ALONE_AGE:
@@ -249,6 +253,14 @@ func _show() -> void:
 	_life.show_sheet(sheet)
 
 
+# What the activity is called on its page.
+func _name() -> String:
+	for row in GameManager.session.activities():
+		if row["id"] == _activity:
+			return row["label"]
+	return ""
+
+
 func _on_company(person_id: int) -> void:
 	GameManager.pick_company(_activity, person_id)
 	_show()
@@ -256,7 +268,7 @@ func _on_company(person_id: int) -> void:
 
 func _show_everybody() -> void:
 	_people = Outings.known(_state(), _activity)
-	_life.show_sheet(FunSheets.everybody(_state(), _activity))
+	_life.show_sheet(FunSheets.everybody(_state(), _activity, [_name(), go_back]))
 
 
 # Parties, quiet time and the rest --------------------------------------------------------------
@@ -390,15 +402,16 @@ func _show_step() -> void:
 		title = TextFormat.line("Pick a card")
 		line = TextFormat.line("“Not that one,” she says, before I move.")
 		body.append(PastimeSheets.table(_options, choose))
-	var close := OptionSheets.not_now()
-	close.text = TextFormat.line("Done") if _done else TextFormat.line("Back")
-	# The cards on the table answer by themselves, so the button below is not the first one.
-	if not _done and _step != QuietTime.DIARY:
-		close.set_meta(EventModal.OWN_ACTION, true)
-		close.pressed.connect(_go_to.bind(""))
-	_life.show_sheet({"scene": scene, "info": LifeLook.room(state), "body": body,
-			"buttons": buttons, "grid": true, "fade": true, "footer": close,
-			"header": OptionSheets.header(title, line, scene, "", null)})
+	var sheet := {"scene": scene, "info": LifeLook.room(state), "body": body,
+			"buttons": buttons, "grid": true, "fade": true,
+			"header": OptionSheets.header(title, line, scene, "", null)}
+	if _done:
+		var close := OptionSheets.not_now()
+		close.text = TextFormat.line("Done")
+		sheet["footer"] = close
+	else:
+		sheet["back"] = [_name(), go_back]
+	_life.show_sheet(sheet)
 
 
 # The casino -----------------------------------------------------------------------------------

@@ -77,6 +77,8 @@ var _course: Dictionary = {}
 var _last_action: Dictionary = {}
 # The current result came from the repeat pill, so closing it doesn't reopen the person.
 var _repeating := false
+# What I just did was kind, but doesn't count any more this year (see Kindness).
+var _used_up := false
 # Stats, money and closeness before the current choice, to list what changed on its result.
 var _before: Dictionary = {}
 # The page of the hobbies sheet (see _open_hobbies), and whether I'm asked if I want its job.
@@ -85,6 +87,8 @@ var _going_pro := false
 # How many events waited before the last choice, and the one that came out of it (see _open_here).
 var _waiting := 0
 var _here: Dictionary = {}
+# The sheets I came through, the open one last: {"key", "name", "open": opens it again}.
+var _trail: Array[Dictionary] = []
 # My job, home, school and country before it: a sheet doesn't come back once I've moved on from it.
 var _place: Array = []
 # The answer just given, shown on the card until Next or the next year: {"event", "choice",
@@ -185,7 +189,9 @@ func handle_back() -> bool:
 	if _life.is_recap_open():
 		_life.close_recap()
 	elif _life.is_modal_open():
-		_close_popup()
+		if _life.is_showing_result() or _mode == PopupMode.FUN or not _life.has_back() \
+				or not _go_back():
+			_close_popup()
 	elif _life.current_tab() != 0:
 		_life.show_tab(0)
 	else:
@@ -419,6 +425,10 @@ func _start_year() -> void:
 func _show_life(tab: int = 0) -> void:
 	_apply_life_skin()
 	_life = _swap(LIFE_SCREEN) as LifeScreen
+	_trail.clear()
+	for tap: Signal in [_life.person_selected, _life.again_requested, _life.activity_selected,
+			_life.work_action_selected, _life.money_action_selected, _life.asset_selected]:
+		tap.connect(_trail.clear.unbind(1))  # from a page: no sheet to go back to
 	_life.age_up_requested.connect(_on_age_up)
 	_life.choice_made.connect(_on_choice)
 	_life.answer_made.connect(_on_answer)
@@ -447,8 +457,8 @@ func _show_life(tab: int = 0) -> void:
 	_next_step()
 
 
-## Back or a tap outside the sheet: a result counts as Continue, a confirm as "Never mind",
-## other sheets just close.
+## A tap outside the sheet, or Back on one without a way back: a result counts as Continue, a
+## confirm as "Never mind", other sheets just close.
 func _close_popup() -> void:
 	if _life.is_showing_result():
 		_life.hide_modal()
@@ -463,6 +473,37 @@ func _close_popup() -> void:
 		_desk.go_back()
 	else:
 		_leave_sheet()
+
+
+# A sheet opens. title: what the way back to it says, "" for one that nothing leads back to.
+# open: how to come back to it. One I came through already drops those after it.
+func _enter(key: String, title: String, open: Callable) -> void:
+	var at := _trail.find_custom(func(step: Dictionary) -> bool: return step["key"] == key)
+	if at >= 0:
+		_trail.resize(at)
+	elif not _trail.is_empty() and String(_trail[-1]["name"]).is_empty():
+		_trail.pop_back()
+	_trail.append({"key": key, "name": title, "open": open})
+
+
+# The same for a sheet that always leads back to one certain sheet.
+func _enter_under(parent: Array, key: String, title: String, open: Callable) -> void:
+	_enter(parent[0], parent[1], parent[2])
+	_enter(key, title, open)
+
+
+# Puts the way back on the sheet just shown, if it was opened from another one.
+func _show_back(end: Control = null) -> void:
+	if _trail.size() > 1:
+		_life.show_back(_trail[-2]["name"], _go_back, end)
+
+
+func _go_back() -> bool:
+	if _trail.size() < 2:
+		return false
+	_trail.pop_back()
+	(_trail[-1]["open"] as Callable).call()
+	return true
 
 
 # Closes a sheet nothing was picked on, or no more.
@@ -780,6 +821,8 @@ func _open_raise() -> void:
 	for id in RAISE_ACTIONS:
 		shares.append(float(GameManager.session.interactions.get_def(id)["share"]))
 	_life.show_sheet(WorkSheets.raise_talk(state, state.find_relation(_person_id), shares))
+	_enter_under(_person_step(), "raise", "", _open_raise)
+	_show_back()
 
 
 func _on_work_style(style: String) -> void:
@@ -923,9 +966,6 @@ func _on_choice(index: int) -> void:
 		PopupMode.FUN:
 			_desk.choose(index)
 		PopupMode.GIFTS:
-			if index >= _options.size():  # the back arrow
-				_open_person(_person_id)
-				return
 			_mode = PopupMode.PERSON
 			_remember(_options[index]["id"])
 			_show_result(GameManager.interact(_person_id, _options[index]["id"]))
@@ -957,6 +997,10 @@ func _on_choice(index: int) -> void:
 				_course = _options[index]
 				_mode = PopupMode.COURSE
 				_life.show_sheet(CourseSheets.page(GameManager.session.state, _course))
+				_enter_under(["courses", TextFormat.line("Choose a course")
+						if _source == "university" else TextFormat.line("Choose a program"),
+						_open_work.bind(_source)], "course", "", Callable())
+				_show_back()
 				return
 			_remember(_options[index]["id"])
 			if Minigames.is_minigame(_options[index]["id"]):
@@ -977,8 +1021,9 @@ func _on_choice(index: int) -> void:
 			_refresh()
 			_present(text, "")
 		PopupMode.MONEY:
-			if index >= _options.size():  # "Cancel" / "OK"
-				_leave_sheet()
+			if index >= _options.size():  # "Not now" / "OK"
+				if not _go_back():
+					_leave_sheet()
 				return
 			if _options[index].has("open"):  # a neighbourhood, then its homes
 				_open_money(_options[index]["open"])
@@ -996,6 +1041,8 @@ func _ask_interaction(interaction: String, label: String) -> void:
 	var prompt := TextFormat.line(String(CONFIRM_INTERACTIONS[interaction])) % r.person.first_name
 	var labels: Array[String] = [label, TextFormat.line("Never mind")]
 	_life.show_event(prompt, labels)
+	_enter_under(_person_step(), "ask", "", _ask_interaction.bind(interaction, label))
+	_show_back()
 
 
 # The boss's answer, with a face and what changed.
@@ -1051,6 +1098,7 @@ func _close_minigame() -> void:
 
 func _show_result(result: Dictionary) -> void:
 	_refresh()
+	_used_up = result.get("used_up", false)
 	_present(result["text"], _roll_tag(result), bool(result["success"]))
 
 
@@ -1077,15 +1125,35 @@ func _present(text: String, tag: String, good := true, celebrate := {}) -> void:
 		var change := r.closeness - int(_before["closeness"])
 		chips.append(_chip(TextFormat.line("Closeness"), change,
 				_signed(change) if change != 0 else "±0"))
+		chips.append_array(_their_changes(r))
 	var note := ""
+	var good_year := r != null and _used_up
+	_used_up = false
+	if good_year:
+		note = TextFormat.line("%s has had a good year with me already. "
+				+ "Next year it counts again.") \
+				% r.person.first_name
 	# Asking for money always costs the same, so the note would be wrong there.
-	if r != null and r.interactions_this_year >= 2 \
+	if not good_year and r != null and r.interactions_this_year >= 2 \
 			and r.last_interaction() != Interactions.ASK_MONEY:
 		chips.append({"kind": "neutral", "text": TextFormat.line("%s time this year")
 				% TextFormat.ordinal(r.interactions_this_year)})
 		note = TextFormat.line("%s has seen a lot of you this year. Each visit counts for "
 				+ "less until your next birthday.") % r.person.first_name
-	_life.show_result(text, tag, chips, note, {"good": good, "celebrate": celebrate})
+	_life.show_result(text, tag, chips, note, {"good": good, "celebrate": celebrate,
+			"quiet_note": good_year})
+
+
+# What it did to them, "Grace: Happiness +5".
+func _their_changes(r: Relationship) -> Array[Dictionary]:
+	var chips: Array[Dictionary] = []
+	var before: Dictionary = _before["them"]
+	for stat in Kindness.STATS:
+		var change := r.person.get_stat(stat) - int(before.get(stat, r.person.get_stat(stat)))
+		if change != 0:
+			chips.append(_chip("%s: %s" % [r.person.first_name, TextFormat.line(stat.capitalize())],
+					change, _signed(change)))
+	return chips
 
 
 func _in_person_mode() -> bool:
@@ -1272,6 +1340,8 @@ func _open_news() -> void:
 	_mode = PopupMode.LOG  # only read, like the log
 	GameManager.read_news()
 	_life.update_news()
+	_trail.clear()
+	_enter("news", TextFormat.line("World news"), _open_news)
 	_life.show_news(GameManager.session.state)
 
 
@@ -1280,12 +1350,19 @@ func _open_log() -> void:
 	_life.show_log(GameManager.session.state)
 
 
+# Where a sheet about a person leads back to, see _enter_under.
+func _person_step() -> Array:
+	var r := GameManager.session.state.find_relation(_person_id)
+	return ["person:%d" % _person_id, r.person.first_name, _open_person.bind(_person_id)]
+
+
 func _open_person(person_id: int) -> void:
 	if _court_first():
 		return
 	var r := GameManager.session.state.find_relation(person_id)
 	_mode = PopupMode.PERSON
 	_person_id = person_id
+	_enter("person:%d" % person_id, r.person.first_name, _open_person.bind(person_id))
 	_options = _grouped_actions(GameManager.session.person_actions(person_id, true))
 	var state: GameState = GameManager.session.state
 	if r.kind in Crew.KINDS:
@@ -1317,6 +1394,9 @@ func _open_person(person_id: int) -> void:
 			opens.append(i)
 		if _options[i].get("used", false):
 			used.append(i)
+	var life := NpcLife.facts(state, r)
+	if Kindness.is_unhappy(r):
+		life.append({"chip": TextFormat.line("Unhappy"), "bad": true})
 	var info := {
 		"person": r.person,
 		"role": "%s · %d" % [r.title(), r.person.age],
@@ -1324,7 +1404,7 @@ func _open_person(person_id: int) -> void:
 		"bar": PeoplePage.closeness_bar(r.closeness),
 		"history": history,
 		"likes": GameManager.likes_name(r) if r.likes_known else "",
-		"life": NpcLife.facts(state, r),
+		"life": life,
 		"hints": hints,
 		"icons": icons,
 		"danger": danger,
@@ -1446,10 +1526,12 @@ func _open_gifts() -> void:
 				"icon": Icons.PERSON.get(option["id"], Icons.ART_FALLBACK)})
 	_life.show_gifts({
 		"title": TextFormat.line("A gift for %s") % r.person.first_name,
-		"bank": TextFormat.line("Bank %s") % TextFormat.money(state.player.money),
 		"likes": GameManager.likes_name(r) if r.likes_known else "",
 		"gifts": gifts,
 	})
+	_enter_under(_person_step(), "gifts", "", _open_gifts)
+	_show_back(UiKit.label(TextFormat.line("Bank %s") % TextFormat.money(state.player.money),
+			&"Caption"))
 
 
 func _open_activity(activity_id: String) -> void:
@@ -1571,6 +1653,8 @@ func _open_money(action_id: String) -> void:
 	_options = session.money_options(action_id)
 	_show_options(session.money_actions(), session.money_prompt(action_id),
 			AssetSheets.icon_for(action_id))
+	_enter("money:" + action_id, "", _open_money.bind(action_id))
+	_show_back()
 
 
 ## A buying screen: car lot, neighbourhoods and their homes, funds or fancy things.
@@ -1579,12 +1663,16 @@ func _open_shop(action_id: String) -> void:
 	_mode = PopupMode.SHOP
 	_source = action_id
 	_life.show_shop(shop, Shop.first_mode(shop))
+	_enter("money:" + action_id, shop["title"], _open_shop.bind(action_id))
+	_show_back()
 
 
 func _open_market() -> void:
 	_mode = PopupMode.SHOP
 	_source = "market"
 	_life.show_market(GameManager.session.state)
+	_enter("market", TextFormat.line("The market"), _open_market)
+	_show_back()
 
 
 ## A company's sheet; closed again if it isn't on the market any more.
@@ -1596,6 +1684,10 @@ func _open_company(id: String, side := "buy", done := "") -> void:
 	_mode = PopupMode.SHOP
 	_source = "company:" + id
 	_life.show_company(state, id, side, done)
+	if _trail.is_empty():
+		_enter("market", TextFormat.line("The market"), _open_market)
+	_enter("company:" + id, Stocks.row(state, state.assets, id)["name"], _open_company.bind(id))
+	_show_back()
 
 
 ## Who runs a company, and their story so far.
@@ -1608,6 +1700,8 @@ func _open_boss(id: String) -> void:
 	_mode = PopupMode.SHOP
 	_source = "boss:" + id
 	_life.show_sheet(BossSheet.sheet(boss, Stocks.row(state, state.assets, id)["mood"]))
+	_enter("boss:" + id, "", _open_boss.bind(id))
+	_show_back()
 
 
 # A pick on the market, a company's sheet or My shares. False if it's none of them.
@@ -1708,6 +1802,26 @@ func _open_collection(what: String, id := "", done := "") -> void:
 	_mode = PopupMode.SHOP
 	_source = "valuables:" + what
 	_life.show_collection(sheet)
+	if what in ["mine", "shelves", "stuff"]:
+		_trail.clear()  # it's only on the page
+		if what != "mine":
+			Settings.set_things_tab(what)  # the tab to come back to
+		_enter("mine", TextFormat.line("My things"), _open_collection.bind("mine"))
+		return
+	if what in ["home", "checked"] and not _trail.is_empty() \
+			and _trail[-1]["key"] in ["flea", "odd"]:
+		_trail.pop_back()  # the box is gone, or the lot isn't odd any more
+	if what in ["piece", "copy"] and _trail.is_empty():
+		_enter("mine", TextFormat.line("My things"), _open_collection.bind("mine"))
+	var names := {"shops": TextFormat.line("Shops and sales"),
+			"dealer": TextFormat.line("The dealer"), "auction": TextFormat.line("The auction"),
+			"flea": TextFormat.line("The flea market"),
+			"offer": TextFormat.line("What shall I sell?"),
+			"consign": TextFormat.line("What shall I sell?"),
+			"where": TextFormat.line("Where shall I sell it?")}
+	_enter(what, assets.valuables.name_of(id) if what in ["piece", "odd"] else names.get(what, ""),
+			_open_collection.bind(what, id))
+	_show_back()
 
 
 func _auction_sheet(what: String, id: String, on_pick: Callable) -> Dictionary:
@@ -1956,6 +2070,13 @@ func _open_will(page: String, what := "") -> void:
 	_mode = PopupMode.SHOP
 	_source = "valuables:" + page
 	_life.show_collection(sheet)
+	var names := {"willmoney": TextFormat.line("Who gets my money?"),
+			"willthings": TextFormat.line("What happens to my things?"),
+			"willshares": TextFormat.line("My own shares"),
+			"gift": TextFormat.line("Leave something special")}
+	_enter("who" if page == "who" else page if names.has(page) else "will",
+			names.get(page, TextFormat.line("My will")), _open_will.bind(page, what))
+	_show_back()
 
 
 func _who_sheet(what: String, on_pick: Callable) -> Dictionary:
@@ -1990,6 +2111,7 @@ func _who_sheet(what: String, on_pick: Callable) -> Dictionary:
 func _write_will(what: String, value: String) -> void:
 	GameManager.write_will(what, value)
 	_refresh()
+	_trail.pop_back()  # that question is answered
 	_open_will("willshares" if what == "share" else "will" if what in ["money", "things"] else "gift")
 
 
@@ -2000,6 +2122,7 @@ func _show_left() -> void:
 	if view.is_empty() or GameManager.session.is_over():
 		return
 	GameManager.see_left()
+	_trail.clear()
 	_mode = PopupMode.SHOP
 	_life.show_collection(CollectionSheets.left(view, _life.shop_picked.emit))
 
@@ -2025,12 +2148,15 @@ func _show_year_sheet() -> bool:
 				left, _cover_info(), _life.shop_picked.emit)
 	if sheet.is_empty():
 		return false
+	_trail.clear()
 	_mode = PopupMode.SHOP
 	_life.show_collection(sheet)
 	return true
 
 
 func _on_shop_pick(pick: String) -> void:
+	if not _life.is_modal_open():
+		_trail.clear()  # from a page
 	if _on_market_pick(pick) or _on_collection_pick(pick):
 		return
 	if pick.begins_with("open:"):
@@ -2077,6 +2203,8 @@ func _open_asset(asset_id: String) -> void:
 	_source = "sheet:" + asset_id
 	_options.assign(info["actions"])
 	_life.show_sheet(AssetSheets.sheet(info))
+	_enter("asset:" + asset_id, info["title"], _open_asset.bind(asset_id))
+	_show_back()
 
 
 func _on_asset_choice(index: int) -> void:
@@ -2090,6 +2218,8 @@ func _on_asset_choice(index: int) -> void:
 		_confirm_option = option
 		var labels: Array[String] = [ask["yes"], ask["no"]]
 		_life.show_event("%s %s" % [ask["title"], ask["text"]], labels)
+		_enter("ask", "", Callable())
+		_show_back()
 		return
 	_do_asset_option(option["id"])
 
@@ -2305,6 +2435,10 @@ func _open_hobbies(page := "", banner := {}) -> void:
 	_hobby = page
 	_going_pro = false
 	var hobbies := state.hobby_data.sheet(state)
+	_trail.clear()
+	_enter("hobbies", TextFormat.line("Hobbies"), _open_hobbies)
+	if not page.is_empty():
+		_enter("hobby", page, _open_hobbies.bind(page))
 	if page.is_empty():
 		_options = HobbySheet.list_options(hobbies)
 		var sheet := HobbySheet.list(state, hobbies, banner, LifeLook.room(state))
@@ -2340,6 +2474,7 @@ func _on_hobby_choice(index: int) -> void:
 		_leave_sheet()
 	elif _options[index].get("open", "") == HobbySheet.PRO:
 		_going_pro = true
+		_enter("pro", "", Callable())
 		_life.show_sheet(HobbySheet.go_pro(GameManager.session.state, _hobby_view(_hobby),
 				_open_hobbies.bind(_hobby)))
 	elif _options[index].has("open"):

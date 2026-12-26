@@ -207,7 +207,7 @@ func test_the_fortune_teller_turns_over_one_card() -> void:
 	_card("Money").pressed.emit()
 	assert_not_null(_button("Card2"))
 	assert_eq(_state().player.money, 100000, "looking is free")
-	_button("NotNow").pressed.emit()
+	_button("BackButton").pressed.emit()
 	assert_not_null(_card("Love"), "back one step")
 	_card("Money").pressed.emit()
 	_button("Card1").pressed.emit()

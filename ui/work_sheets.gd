@@ -23,7 +23,10 @@ static func person(state: GameState, r: Relationship, actions: Array[Dictionary]
 		body.append(speech(saying))
 	body.append(UiKit.meter(TextFormat.line("Closeness"), r.closeness,
 			PeoplePage.closeness_bar(r.closeness), 5))
-	body.append(_pills(Crew.chips(state, r)))
+	var chips := Crew.chips(state, r)
+	if Kindness.is_unhappy(r):
+		chips.append({"text": TextFormat.line("Unhappy"), "kind": "negative"})
+	body.append(_pills(chips))
 	var buttons: Array[Button] = []
 	if actions.is_empty():
 		body.append(_done_row(TextFormat.line("That's it with %s until I turn %d.")

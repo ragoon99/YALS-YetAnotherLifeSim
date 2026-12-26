@@ -3,6 +3,31 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.14.0",
+			"date": "December 2026",
+			"title": "Nicer to people",
+			"changes": [
+				{
+					"icon": "heart",
+					"title": "Being nice does them good",
+					"text": "A gift, a dinner or a good chat makes people happier, a little each year. Being mean does the opposite. Happy people forget me more slowly, and an unhappy partner may leave sooner."
+				},
+				{
+					"icon": "door",
+					"title": "A way back",
+					"text": "A sheet I opened from another one says where it leads back to, at the top left. The phone's Back button goes there too."
+				},
+				{
+					"icon": "people",
+					"title": "Love life first",
+					"text": "When I pick who comes along, my partner is in front. They're always invited to my parties too."
+				}
+			],
+			"fixed": [
+				"A party where only small children came now gets its big moment too."
+			]
+		},
+		{
 			"id": "0.13.0",
 			"date": "December 2026",
 			"title": "Good at something",

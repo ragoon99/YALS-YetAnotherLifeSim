@@ -260,6 +260,8 @@ func _lint_interactions() -> void:
 		for kind: Variant in _array_or_empty(i.get("kinds", [])):
 			if kind not in Effects.RELATION_KINDS:
 				_err(where, "unknown kind '%s'" % kind)
+		for part: Dictionary in [i, i.get("success", {}), i.get("fail", {})]:
+			_lint_them(where, part)
 		if i.has("special"):
 			if i["special"] not in ["try_for_baby", "gift", "raise", "promotion", "improve"]:
 				_err(where, "unknown special '%s'" % i["special"])
@@ -278,6 +280,19 @@ func _lint_interactions() -> void:
 		var when := "in_school()" if school_only else "has_job()" if work_only else ""
 		_lint_choice(where, i, true, when)
 	print("lint_content: checked %d interactions" % ids.size())
+
+
+# What an interaction does to their own stats (see Kindness).
+func _lint_them(where: String, part: Dictionary) -> void:
+	if typeof(part.get("them", {})) != TYPE_DICTIONARY:
+		_err(where, "them must be an object")
+		return
+	var them: Dictionary = part.get("them", {})
+	for stat: String in them:
+		if stat not in Kindness.STATS:
+			_err(where, "them can't change '%s'" % stat)
+		elif typeof(them[stat]) not in [TYPE_INT, TYPE_FLOAT] or int(them[stat]) == 0:
+			_err(where, "them needs a number other than 0 for '%s'" % stat)
 
 
 ## `when` is the event's condition, used to check school/job effects are guarded.

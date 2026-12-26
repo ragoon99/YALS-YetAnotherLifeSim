@@ -496,6 +496,15 @@ func show_sheet(sheet: Dictionary) -> void:
 	_modal.show_sheet(sheet)
 
 
+## See EventModal.show_back.
+func show_back(to: String, on_back: Callable, end: Control = null) -> void:
+	_modal.show_back(to, on_back, end)
+
+
+func has_back() -> bool:
+	return _modal.has_back()
+
+
 ## See EventModal.show_card.
 func show_event_here(event: Dictionary, answered := false) -> void:
 	_modal.show_card(event, answered)

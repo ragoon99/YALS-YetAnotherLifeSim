@@ -18,7 +18,7 @@
 			"fail": {"text": "I asked {target} out again. They reminded me how it went last time. They had a list.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -4}]}},
 		{"id": "study_together", "label": "Study together", "kinds": ["classmate"], "min_age": 6,
 			"text": "{target} and I studied together. Mostly studied. Some snacks.",
-			"effects": [{"grades": 2}, {"closeness": 4}, {"xp": "logic", "amount": 1}]},
+			"them": {"smarts": 1}, "effects": [{"grades": 2}, {"closeness": 4}, {"xp": "logic", "amount": 1}]},
 		{"id": "copy_homework", "label": "Copy homework", "kinds": ["classmate"], "min_age": 8,
 			"chance": 0.7,
 			"success": {"text": "I copied {target}'s homework. I even changed a few answers to look natural.", "effects": [{"grades": 3}, {"closeness": -2}]},
@@ -44,13 +44,13 @@
 			"fail": {"text": "I stood up to {target}. Then I was lying down. On the ground.", "effects": [{"stat": "health", "add": -5}, {"stat": "happiness", "add": -4}]}},
 		{"id": "spend_time", "label": "Spend time together", "min_age": 2,
 			"text": "I spent quality time with {target}.",
-			"effects": [{"closeness": 8}, {"stat": "happiness", "add": 3}]},
+			"them": {"happiness": 2}, "effects": [{"closeness": 8}, {"stat": "happiness", "add": 3}]},
 		{"id": "chat", "label": "Chat", "min_age": 3, "target_min_age": 3,
 			"text": "I had a nice chat with {target}.",
-			"effects": [{"closeness": 4}, {"stat": "happiness", "add": 1}]},
+			"them": {"happiness": 1}, "effects": [{"closeness": 4}, {"stat": "happiness", "add": 1}]},
 		{"id": "compliment", "label": "Compliment", "min_age": 4, "target_min_age": 3,
 			"check": {"attr": "charisma", "dc": 30},
-			"success": {"text": "I told {target} they looked great. They beamed.", "effects": [{"closeness": 6}, {"xp": "charisma", "amount": 1}]},
+			"success": {"them": {"happiness": 1}, "text": "I told {target} they looked great. They beamed.", "effects": [{"closeness": 6}, {"xp": "charisma", "amount": 1}]},
 			"fail": {"text": "I complimented {target}'s haircut. It was a hat.", "effects": [{"closeness": -2}]}},
 		{"id": "gift_cheap", "label": "Small gift ($20)", "min_age": 6, "target_min_age": 3, "requires_money": 20,
 			"special": "gift", "tier": 0},
@@ -60,15 +60,15 @@
 			"special": "gift", "tier": 2},
 		{"id": "romantic_dinner", "label": "Romantic dinner ($100)", "kinds": ["partner", "spouse", "affair"], "min_age": 16, "requires_money": 100,
 			"text": "I took {target} out for a romantic dinner. Candles were involved.",
-			"effects": [{"money": -100}, {"closeness": 10}, {"stat": "happiness", "add": 4}]},
+			"them": {"happiness": 3}, "effects": [{"money": -100}, {"closeness": 10}, {"stat": "happiness", "add": 4}]},
 		{"id": "ask_money", "label": "Ask for money", "kinds": ["mother", "father", "grandmother", "grandfather"], "min_age": 6,
 			"check": {"closeness": true, "dc": 60},
 			"success": {"text": "{target} slipped me some cash and told me not to tell anyone.", "effects": [{"money": [20, 300], "under": {"13": [5, 20], "18": [20, 100]}}, {"closeness": -2}]},
 			"fail": {"text": "{target} laughed for a full minute, then said no.", "effects": [{"closeness": -3}]}},
 		{"id": "prank", "label": "Prank", "kinds": ["friend", "sibling", "classmate", "rival"], "min_age": 6, "target_min_age": 5,
 			"check": {"attr": "creativity", "dc": 30},
-			"success": {"text": "My prank on {target} was legendary. Even they laughed.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 4}]},
-			"fail": {"text": "I pranked {target}. They did not find it funny. At all.", "effects": [{"closeness": -8}]}},
+			"success": {"them": {"happiness": 2}, "text": "My prank on {target} was legendary. Even they laughed.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 4}]},
+			"fail": {"them": {"happiness": -2}, "text": "I pranked {target}. They did not find it funny. At all.", "effects": [{"closeness": -8}]}},
 		{"id": "propose", "label": "Propose", "kinds": ["partner"], "min_age": 18, "target_min_age": 18,
 			"check": {"closeness": true, "dc": 65},
 			"success": {"text": "I proposed to {target} and they said yes! The wedding cost a fortune.", "effects": [{"set_kind": "spouse"}, {"money": -4000}, {"closeness": 10}, {"stat": "happiness", "add": 15}]},
@@ -76,16 +76,16 @@
 		{"id": "try_for_baby", "label": "Try for a baby", "kinds": ["partner", "spouse", "affair"], "min_age": 18, "target_min_age": 18, "special": "try_for_baby"},
 		{"id": "argue", "label": "Argue", "min_age": 4, "target_min_age": 3,
 			"text": "I got into a shouting match with {target}. I won, I think.",
-			"effects": [{"closeness": -10}, {"stat": "happiness", "add": -2}, {"xp": "willpower", "amount": 1}]},
+			"them": {"happiness": -3}, "effects": [{"closeness": -10}, {"stat": "happiness", "add": -2}, {"xp": "willpower", "amount": 1}]},
 		{"id": "insult", "label": "Insult", "min_age": 5, "target_min_age": 3,
 			"text": "I insulted {target}. It felt great for about four seconds.",
-			"effects": [{"closeness": -15}, {"stat": "happiness", "add": 1}]},
+			"them": {"happiness": -5}, "effects": [{"closeness": -15}, {"stat": "happiness", "add": 1}]},
 		{"id": "break_up", "label": "Break up", "kinds": ["partner", "affair"], "min_age": 13,
 			"text": "I broke up with {target}. We agreed to stay friends (we won't).",
-			"effects": [{"set_kind": "ex"}, {"closeness": -30}, {"stat": "happiness", "add": -3}]},
+			"them": {"happiness": -10}, "effects": [{"set_kind": "ex"}, {"closeness": -30}, {"stat": "happiness", "add": -3}]},
 		{"id": "divorce", "label": "Divorce", "kinds": ["spouse"], "min_age": 18,
 			"text": "I divorced {target}. My lawyer bought a new boat.",
-			"effects": [{"divorce": true}]},
+			"them": {"happiness": -15}, "effects": [{"divorce": true}]},
 		{
 			"id": "ask_raise", "label": "Ask for a raise", "kinds": ["boss"], "special": "raise", "share": 0.05
 		},
@@ -102,24 +102,24 @@
 			"id": "do_favour", "label": "Do them a favor", "kinds": ["boss"], "note": "Costs me an evening", "mood": "good",
 			"memory": "I gave up an evening to help.",
 			"text": "I spent my evening fixing {target}'s slides. There were 94 of them.",
-			"effects": [{"closeness": 12}, {"stat": "happiness", "add": -2}]
+			"them": {"happiness": 3}, "effects": [{"closeness": 12}, {"stat": "happiness", "add": -2}]
 		},
 		{
 			"id": "argue_boss", "label": "Argue", "kinds": ["boss"], "check": {"attr": "charisma", "dc": 60},
 			"success": {"memory": "I argued, and I was right.", "text": "I told {target} exactly what's wrong here. They wrote it down. They never write things down.", "effects": [{"closeness": 3}, {"performance": 4}, {"stat": "happiness", "add": 3}]},
-			"fail": {"memory": "I argued in front of everyone.", "text": "I argued with {target} in front of everyone. The printer stopped to listen.", "effects": [{"closeness": -14}, {"performance": -4}, {"stat": "happiness", "add": -2}]}
+			"fail": {"them": {"happiness": -3}, "memory": "I argued in front of everyone.", "text": "I argued with {target} in front of everyone. The printer stopped to listen.", "effects": [{"closeness": -14}, {"performance": -4}, {"stat": "happiness", "add": -2}]}
 		},
 		{
 			"id": "work_lunch", "label": "Grab lunch", "kinds": ["coworker"], "note": "A little closer",
 			"memory": "We had lunch together.",
 			"text": "{target} and I had lunch. We talked about work, then about how we shouldn't.",
-			"effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]
+			"them": {"happiness": 2}, "effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]
 		},
 		{
 			"id": "help_work", "label": "Help with their work", "kinds": ["coworker"], "note": "They'll owe me one", "mood": "good",
 			"memory": "I fixed their project and said nothing.",
 			"text": "I stayed late and fixed {target}'s project. They said they owe me one. I said I know.",
-			"effects": [{"closeness": 12}, {"mark": "owes_me"}, {"unmark": "grudge"}, {"performance": -2}]
+			"them": {"happiness": 3}, "effects": [{"closeness": 12}, {"mark": "owes_me"}, {"unmark": "grudge"}, {"performance": -2}]
 		},
 		{
 			"id": "ask_out_work", "label": "Ask out", "kinds": ["coworker"], "min_age": 18, "target_min_age": 18, "singles_only": true,
@@ -138,7 +138,7 @@
 			"id": "argue_coworker", "label": "Argue", "kinds": ["coworker"],
 			"memory": "We argued about the thermostat.",
 			"text": "{target} and I argued about the thermostat for an hour. It was never about the thermostat.",
-			"effects": [{"closeness": -12}, {"stat": "happiness", "add": 1}]
+			"them": {"happiness": -3}, "effects": [{"closeness": -12}, {"stat": "happiness", "add": 1}]
 		}
 	]
 }
