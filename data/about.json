@@ -3,6 +3,44 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.12.0",
+			"date": "December 2026",
+			"title": "What I leave behind",
+			"changes": [
+				{
+					"icon": "medal",
+					"title": "Clothes I earn",
+					"text": "A cap for a degree, a hat for years in a kitchen, a medal for a hobby mastered. Twelve pieces to earn, and they stay mine in every later life."
+				},
+				{
+					"icon": "candle",
+					"title": "A proper goodbye",
+					"text": "The last page shows me with the people, pets and things I had, and my family with their faces."
+				},
+				{
+					"icon": "hammer",
+					"title": "The auction room",
+					"text": "The bidders, the auctioneer and the lot are now stickers in one room."
+				},
+				{
+					"icon": "door",
+					"title": "Prison as a place",
+					"text": "My cell and everybody in it, drawn like the rest of my life."
+				},
+				{
+					"icon": "gift",
+					"title": "Events have things in them",
+					"text": "What an event is about is now stuck on its card."
+				}
+			],
+			"fixed": [
+				"A child never owes money: the family pays what's missing.",
+				"The doctor and the vet are free for children, also with an empty wallet.",
+				"Over a hundred events now wait for the right age, job, home or family.",
+				"Moving abroad opens much faster."
+			]
+		},
+		{
 			"id": "0.11.0",
 			"date": "December 2026",
 			"title": "Something to celebrate",
