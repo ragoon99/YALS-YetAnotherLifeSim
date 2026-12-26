@@ -270,14 +270,6 @@ static func _buttons(t: Theme, f: Dictionary) -> void:
 	_button(t, "SmallButton", Palette.surface_alt, Palette.button, Palette.accent_text, 12, 12, 6,
 			Palette.border)
 	_font_for(t, "SmallButton", semi, 14)
-	_button(t, "CardAction", Palette.button, Palette.button_hover, Palette.accent_text, 12, 12, 8)
-	_font_for(t, "CardAction", semi, 16)
-	_button(t, "CompeteButton", Palette.surface_alt, Palette.button, Palette.accent_text, 12, 12, 8,
-			Palette.border)
-	for action: String in ["CardAction", "CompeteButton"]:
-		var flat := _outline(_box(Color.TRANSPARENT, 12, 12, 8), Palette.line)
-		t.set_stylebox("disabled", action, flat)
-		t.set_color("font_disabled_color", action, Palette.muted)
 	# Centre of the tab bar: Age Up on Life, "Life" on the other pages.
 	# Age Up is pale while the event card has the main button, solid (AgeUpReady) otherwise.
 	_button(t, "AgeUpButton", Palette.button, Palette.button_hover, Palette.accent_text, 26, 8, 0)

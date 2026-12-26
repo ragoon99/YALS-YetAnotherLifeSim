@@ -225,9 +225,16 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	state.pet_data.give(state, "dog", 9)
 	state.fame.platforms.append("glimpse")
 	state.fame.followers = 5000000
+	state.leisure.hobbies = {"cooking": 34.0, "piano": 56.0}
+	state.leisure.last_practice = {"cooking": age, "piano": age - 3}
+	state.leisure.used_this_year.clear()
 	state.slots.enabled = true
 	await _check_actions(size_name, life, 2, GameManager.session.activities())
 	state.slots.enabled = false
+	life.activity_selected.emit("hobbies")
+	_main.call("_on_hobby_option", "hobby:practice:cooking")
+	await _check(size_name, "Hobbies after practicing at %d" % _age())
+	life.hide_modal()
 	state.job = GameManager.session.careers.hire(state,
 			GameManager.session.careers.get_career("accountant"))
 	state.job.salary = 123456

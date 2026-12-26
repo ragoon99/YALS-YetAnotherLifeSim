@@ -67,6 +67,9 @@ func test_every_option_has_its_own_picture() -> void:
 		ids.append("social:post:glimpse:" + String(style["id"]))
 	for club in state.school_data.clubs:
 		ids.append("club:" + String(club["id"]))
+	for hobby in state.hobby_data.defs:
+		for action: String in ["start", "practice", "compete"]:
+			ids.append("hobby:%s:%s" % [action, hobby["id"]])
 	for home in state.assets.homes:
 		ids.append("rent:" + String(home["id"]))
 	for trip in state.assets.vacations:
@@ -133,6 +136,55 @@ func test_a_card_does_what_it_says() -> void:
 	assert_eq(_state().player.get_stat("health"), mini(health + 1, 100))
 
 
+func test_hobbies_practice_the_one_i_tap() -> void:
+	_own_hobbies({"guitar": 34.0, "painting": 80.0})
+	_life.activity_selected.emit("hobbies")
+	assert_string_contains(_texts(), "2 of 2 practices left")
+	assert_string_contains(_texts(), "Beginner · skill 34")
+	var buttons := _buttons()
+	assert_true((buttons[1] as Button).disabled, "a gig needs skill 50")
+	assert_string_contains((buttons[1] as Button).accessibility_name, "From skill 50")
+	assert_string_contains((buttons[3] as Button).accessibility_name, "30% · Risky")
+	(buttons[2] as Button).pressed.emit()  # Paint, under the second heading
+	var skills := _state().leisure.hobbies
+	assert_gt(float(skills["painting"]), 80.0)
+	assert_eq(float(skills["guitar"]), 34.0)
+	assert_true(_modal().visible, "the sheet stays open")
+	assert_string_contains(_texts(), "1 of 2 practices left")
+	buttons = _buttons()
+	assert_true((buttons[2] as Button).disabled, "once a year")
+	(buttons[3] as Button).pressed.emit()
+	buttons = _buttons()
+	assert_true((buttons[3] as Button).disabled, "one competition a year")
+	assert_string_contains((buttons[3] as Button).accessibility_name, "Done this year")
+	(buttons[0] as Button).pressed.emit()
+	assert_string_contains(_texts(), "No practices left")
+	assert_true(_buttons().all(func(b: Node) -> bool: return (b as Button).disabled),
+			"nothing is left to do this year")
+
+
+func test_a_hobby_i_cannot_afford_costs_nothing() -> void:
+	_state().player.money = 0
+	_life.activity_selected.emit("hobbies")
+	var guitar := _buttons()[0] as Button
+	assert_string_contains(guitar.accessibility_name, "Learn the guitar")
+	assert_string_contains(guitar.accessibility_name, "I can't afford it")
+	guitar.pressed.emit()
+	assert_true(_state().leisure.hobbies.is_empty())
+	assert_eq(_state().player.money, 0)
+	assert_string_contains(_texts(), "I can't afford the gear")
+
+
+func test_hobby_cards_stay_in_pairs_after_a_tap() -> void:
+	_own_hobbies({"guitar": 60.0})
+	_life.activity_selected.emit("hobbies")
+	await wait_process_frames(3)
+	var before := _places(2)
+	(_buttons()[0] as Button).pressed.emit()
+	await wait_process_frames(3)
+	assert_eq(_places(2), before)
+
+
 func test_not_now_closes_without_doing_anything() -> void:
 	var lines := _state().life_log.size()
 	_life.activity_selected.emit("fitness")
@@ -170,6 +222,20 @@ func test_in_order_keeps_headings_and_whole_rows_in_place() -> void:
 	assert_eq(parts[3].size.x, 800.0)
 	assert_gt(parts[4].position.y, parts[3].position.y)
 	assert_eq(parts[4].position.y, parts[5].position.y)
+
+
+func _own_hobbies(skills: Dictionary) -> void:
+	for id: String in skills:
+		_state().leisure.hobbies[id] = skills[id]
+		_state().leisure.last_practice[id] = _state().player.age
+
+
+# Left edge and width of the first cards.
+func _places(count: int) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for button: Button in _buttons().slice(0, count):
+		out.append(Vector2(button.position.x, button.size.x))
+	return out
 
 
 func _state() -> GameState:

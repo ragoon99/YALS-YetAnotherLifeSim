@@ -31,8 +31,6 @@ signal character_requested
 signal log_requested
 signal news_requested
 signal modal_outside_pressed
-## An action on the hobbies sheet, by option id.
-signal hobby_option_selected(option_id: String)
 signal shop_picked(pick: String)
 signal shares_seen
 
@@ -176,7 +174,6 @@ func _ready() -> void:
 	_modal.dismissed.connect(result_closed.emit)
 	_modal.visibility_changed.connect(_hold_stickers)
 	_modal.outside_pressed.connect(modal_outside_pressed.emit)
-	_modal.option_selected.connect(hobby_option_selected.emit)
 	_modal.shop_picked.connect(shop_picked.emit)
 	_people.person_selected.connect(person_selected.emit)
 	_people.family_tree_requested.connect(family_tree_requested.emit)
@@ -529,10 +526,6 @@ func show_company(state: GameState, id: String, side: String, done: String) -> v
 ## See EventModal.show_shop.
 func show_shop(shop: Dictionary, mode: int) -> void:
 	_modal.show_shop(shop, mode)
-
-
-func show_hobbies(info: Dictionary, banner: String) -> void:
-	_modal.show_hobbies(info, banner)
 
 
 func show_character(info: Dictionary) -> void:

@@ -282,10 +282,6 @@ static func art_slot(icon: String, design_size: int, design_slot: int) -> Center
 	return slot
 
 
-static func hobby_slot(hobby_id: String, design_size: int, design_slot: int) -> CenterContainer:
-	return art_slot(String(HOBBIES.get(hobby_id, ART_FALLBACK)), design_size, design_slot)
-
-
 ## A line icon in one colour, for controls.
 static func line_rect(icon: String, design_size: int, color: Color) -> TextureRect:
 	var image := _rect(named(icon), design_size)

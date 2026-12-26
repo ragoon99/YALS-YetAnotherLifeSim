@@ -28,6 +28,7 @@ const SCENES := {
 	"move_city": "move",
 	"emigrate": "abroad",
 	"vacation": "vacation",
+	"hobbies": "hobbies",
 }
 ## Option id, or the start of it up to a ":" -> its picture. The longest match counts.
 const PICTURES := {
@@ -130,11 +131,11 @@ static func build(state: GameState, source: String, title: String, prompt: Strin
 	for option in options:
 		var its_group := String(option.get("group", ""))
 		if its_group != group:
-			buttons.append(_heading(its_group, String(option.get("group_note", ""))))
+			buttons.append(heading(its_group, String(option.get("group_note", ""))))
 			group = its_group
-		buttons.append(_card(state, option, options.size() == 1))
+		buttons.append(card(state, option, options.size() == 1))
 	var sheet := {
-		"header": _header(title, prompt, scene, picture,
+		"header": header(title, prompt, scene, picture,
 				_chip(state, source, options)),
 		"body": [] as Array[Control],
 		"buttons": buttons,
@@ -145,9 +146,9 @@ static func build(state: GameState, source: String, title: String, prompt: Strin
 		sheet["scene"] = scene
 		sheet["info"] = info
 	if options.is_empty():
-		buttons.append(_ok())
+		buttons.append(ok())
 	else:
-		sheet["footer"] = _not_now()
+		sheet["footer"] = not_now()
 	return sheet
 
 
@@ -161,6 +162,9 @@ static func picture_of(id: String) -> String:
 		return ""
 	if id.begins_with("rent:"):
 		return Icons.BUY.get(id.trim_prefix("rent:"), "home")
+	if id.begins_with("hobby:"):
+		return "trophy" if id.begins_with("hobby:compete:") \
+				else Icons.HOBBIES.get(id.get_slice(":", 2), Icons.ART_FALLBACK)
 	if id.begins_with("social:post:"):
 		return POSTS.get(id.get_slice(":", 3), Icons.ART_FALLBACK)
 	var key := id
@@ -185,8 +189,8 @@ static func odds_hint(odds: int) -> Dictionary:
 	return {"text": "%d%% · %s" % [odds, words], "mood": mood}
 
 
-# The title with a chip on the right, over what I think of it.
-static func _header(title: String, prompt: String, scene: String, picture: String,
+## The title with a chip on the right (or null), over what I think of it.
+static func header(title: String, prompt: String, scene: String, picture: String,
 		chip: Control) -> Control:
 	var words := UiKit.vbox(2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -215,25 +219,27 @@ static func _header(title: String, prompt: String, scene: String, picture: Strin
 # How much the police want me, or what I have to spend.
 static func _chip(state: GameState, source: String, options: Array[Dictionary]) -> Control:
 	if source == "crime":
-		return _pill("flame", TextFormat.line("Heat %d") % state.legal.heat, "ChipNeutral")
+		return pill("flame", TextFormat.line("Heat %d") % state.legal.heat, &"ChipNeutral",
+				&"ChipNeutralText")
 	if options.any(func(o: Dictionary) -> bool: return int(o.get("cost", 0)) > 0):
-		return _pill("coin", TextFormat.money(state.player.money), "ChipGold")
+		return pill("coin", TextFormat.money(state.player.money), &"ChipGold", &"ChipGoldText")
 	return null
 
 
-static func _pill(icon: String, text: String, look: String) -> PanelContainer:
+static func pill(icon: String, text: String, look: StringName,
+		text_look: StringName) -> PanelContainer:
 	var box := PanelContainer.new()
 	box.name = "SheetChip"
-	box.theme_type_variation = StringName(look)
+	box.theme_type_variation = look
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var row := UiKit.hbox(5)
 	row.add_child(Icons.art_slot(icon, 16, 16))
-	row.add_child(UiKit.label(text, StringName(look + "Text")))
+	row.add_child(UiKit.label(text, text_look))
 	box.add_child(row)
 	return box
 
 
-static func _heading(text: String, note: String) -> HBoxContainer:
+static func heading(text: String, note: String) -> HBoxContainer:
 	var row := UiKit.hbox(8)
 	var title := UiKit.section(text)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -244,8 +250,9 @@ static func _heading(text: String, note: String) -> HBoxContainer:
 	return row
 
 
-# alone: the only option of its sheet.
-static func _card(state: GameState, option: Dictionary, alone: bool) -> Button:
+## An option's card. alone: the only option of its sheet. An option with "off" can't be chosen,
+## and "room_for" has the other hints it can get, so its place stays the same.
+static func card(state: GameState, option: Dictionary, alone: bool) -> Button:
 	var id := String(option["id"])
 	var cost := int(option.get("cost", -1))
 	var short := cost > 0 and cost > state.player.money
@@ -272,6 +279,8 @@ static func _card(state: GameState, option: Dictionary, alone: bool) -> Button:
 		button.accessibility_name += ", " + fact
 	if cost > 0 and not String(option["label"]).contains(price):
 		button.accessibility_name += ", " + price
+	button.disabled = bool(option.get("off", false))
+	button.set_meta(ChoiceGrid.ROOM_FOR, option.get("room_for", []))
 	button.set_meta(ChoiceGrid.WHOLE_ROW, price_right or play or not fact.is_empty())
 	var content := button.get_node("Margin/Content") as HBoxContainer
 	(content.get_node("Chevron") as Control).visible = option.has("open")
@@ -284,8 +293,9 @@ static func _card(state: GameState, option: Dictionary, alone: bool) -> Button:
 	elif play:
 		content.add_child(Icons.art_slot("dice", 22, 22))
 	if short:
-		lead.modulate.a = FADE
 		button.accessibility_name += ", " + TextFormat.line("I can't afford it")
+	if short or button.disabled:
+		lead.modulate.a = FADE
 		var name := content.get_node("Words").get_child(0) as Label
 		for text: Label in ([name, amount] if amount != null else [name]):
 			text.add_theme_color_override("font_color", Palette.muted)
@@ -302,7 +312,7 @@ static func _picture(id: String) -> Control:
 	return slot
 
 
-static func _not_now() -> Button:
+static func not_now() -> Button:
 	var button := Button.new()
 	button.name = "NotNow"
 	button.text = TextFormat.line("Not now")
@@ -311,7 +321,7 @@ static func _not_now() -> Button:
 	return button
 
 
-static func _ok() -> Button:
+static func ok() -> Button:
 	var button := Button.new()
 	button.text = TextFormat.line("OK")
 	button.theme_type_variation = &"ChoiceButton"
