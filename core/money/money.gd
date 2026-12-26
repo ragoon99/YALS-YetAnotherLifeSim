@@ -46,9 +46,9 @@ const OPTION_ACTIONS := {
 
 ## {"net_worth": int, "lines": Array[String]}: cash, home, cars, investments, items, debts,
 ## credit score and living situation. Also the same data in parts for the Money page:
-## "change" (net worth since a year ago), "cash", "investments" and "debt" (ints), "groups"
-## (what's owned by kind: see _groups()) and "notes" (living situation, credit score, brand
-## deals, bankruptcy).
+## "closed" (why there is nothing to do with money, "" when there is), "change" (net worth since
+## a year ago), "cash", "investments" and "debt" (ints), "groups" (what's owned by kind: see
+## _groups()) and "notes" (living situation, credit score, brand deals, bankruptcy).
 static func summary(state: GameState, assets: Assets) -> Dictionary:
 	var f := state.finances
 	var lines: Array[String] = []
@@ -80,6 +80,7 @@ static func summary(state: GameState, assets: Assets) -> Dictionary:
 	var net_worth := Estate.net_worth(state, assets)
 	return {
 		"net_worth": net_worth,
+		"closed": _closed(state),
 		"change": net_worth - f.last_net_worth if f.knows_last_net_worth else 0,
 		"lines": lines,
 		"cash": state.player.money,
@@ -88,6 +89,15 @@ static func summary(state: GameState, assets: Assets) -> Dictionary:
 		"groups": _groups(state, assets),
 		"notes": _notes(state),
 	}
+
+
+# Why there are no actions.
+static func _closed(state: GameState) -> String:
+	if state.legal.in_prison():
+		return TextFormat.line("No banks in here. Money stuff waits until I'm out.")
+	if state.player.age < MIN_AGE:
+		return TextFormat.line("Money stuff starts at 18.")
+	return ""
 
 
 ## [{"id", "label"}] actions available right now.
@@ -107,7 +117,7 @@ static func actions(state: GameState, assets: Assets) -> Array[Dictionary]:
 		out.append({"id": "invest", "label": TextFormat.line("Invest")})
 	if not FinanceSystem.personal_loan_offers(state).is_empty():
 		out.append({"id": "borrow", "label": TextFormat.line("Borrow money")})
-	if not options(state, assets, "vacation").is_empty():
+	if not assets.vacations.is_empty():
 		out.append({"id": "vacation", "label": TextFormat.line("Go on vacation")})
 	if not state.living().is_empty():
 		out.append({"id": "write_will", "label": TextFormat.line("Write my will")})
@@ -134,17 +144,17 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 		"move_city", "emigrate":
 			return Relocation.options(state, action_id)
 		"rent_home":
-			var budget := maxi(money, 0) + FinanceSystem.net_income(state)
 			for def in assets.homes:
 				var rent := home_rent(state, def)
-				if (state.home != null and state.home.def_id == def["id"]) or rent > budget:
+				if state.home != null and state.home.def_id == def["id"]:
 					continue
 				var label := TextFormat.line("%s · %s a year") % [
 					assets.name_of("homes", def["id"]),
 					TextFormat.money(rent),
 				]
 				out.append(_card("rent:" + String(def["id"]), label, assets.name_of("homes", def["id"]),
-						{"hint": TextFormat.line("%s a year") % TextFormat.money(rent)}))
+						{"hint": TextFormat.line("%s a year") % TextFormat.money(rent),
+						"short": rent > _rent_budget(state)}))
 		"buy_home":
 			# Where first; each neighbourhood then lists its homes (buy_home@<hood>).
 			for def in assets.hoods:
@@ -260,13 +270,13 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 		"vacation":
 			for def in assets.vacations:
 				var price := int(def.get("price", 0))
-				if price <= money:
-					var label := "%s · %s" % [
+				var label := "%s · %s" % [
+					assets.name_of("vacations", def["id"]),
+					TextFormat.money(price),
+				]
+				out.append(_card("vac:" + String(def["id"]), label,
 						assets.name_of("vacations", def["id"]),
-						TextFormat.money(price),
-					]
-					out.append(_card("vac:" + String(def["id"]), label,
-							assets.name_of("vacations", def["id"]), {"cost": price}))
+						{"cost": price, "short": price > money}))
 		"pay_debt":
 			for debt in _debts(state, assets):
 				var balance: int = debt["balance"]
@@ -286,10 +296,11 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 	return out
 
 
-## Short description shown above the options; explains why a list is empty.
+## Short description shown above the options; explains why there is nothing I can pick.
 static func prompt(state: GameState, assets: Assets, action_id: String) -> String:
 	var f := state.finances
-	var empty := options(state, assets, action_id).is_empty()
+	var empty := options(state, assets, action_id).all(
+			func(o: Dictionary) -> bool: return bool(o.get("short", false)))
 	if action_id.begins_with("buy_home@"):
 		return _mortgage_prompt(state, empty)
 	if action_id.begins_with("invest@"):
@@ -707,7 +718,14 @@ static func _amount(text: String, all: int) -> int:
 	return all if text == "all" else text.to_int()
 
 
+# What I have plus what I earn has to cover a year.
+static func _rent_budget(state: GameState) -> int:
+	return maxi(state.player.money, 0) + FinanceSystem.net_income(state)
+
+
 static func _rent(state: GameState, assets: Assets, home_id: String) -> String:
+	if home_rent(state, assets.home(home_id)) > _rent_budget(state):
+		return TextFormat.line("The landlord read my bank statement twice, then showed me the door.")
 	var home := Home.new()
 	home.def_id = home_id
 	home.rented = true
@@ -856,7 +874,10 @@ static func _sell_item(state: GameState, assets: Assets, id: String) -> String:
 
 static func _vacation(state: GameState, assets: Assets, id: String) -> String:
 	var def := assets.vacation(id)
-	state.player.money -= int(def.get("price", 0))
+	var price := int(def.get("price", 0))
+	if price > state.player.money:
+		return TextFormat.line("I can't afford that trip. I looked at the photos for an hour instead.")
+	state.player.money -= price
 	state.player.add_stat("happiness", int(def.get("happiness", 0)))
 	var name := assets.name_of("vacations", id)
 	# "abroad" trips name a random other country.

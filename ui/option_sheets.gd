@@ -255,7 +255,7 @@ static func heading(text: String, note: String) -> HBoxContainer:
 static func card(state: GameState, option: Dictionary, alone: bool) -> Button:
 	var id := String(option["id"])
 	var cost := int(option.get("cost", -1))
-	var short := cost > 0 and cost > state.player.money
+	var short := bool(option.get("short", cost > 0 and cost > state.player.money))
 	var play := bool(option.get("play", false))
 	var fact := String(option.get("fact", ""))
 	var hint := AssetSheets.hint_of(option)

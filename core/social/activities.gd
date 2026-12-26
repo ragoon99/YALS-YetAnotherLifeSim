@@ -7,7 +7,8 @@ extends RefCounted
 ## Besides "id" and "label", an option may say what its picture card shows (see OptionSheets):
 ## "name" (shorter than the label, without the price and odds), "cost" (what I pay, 0 when free),
 ## "odds" (0-100), "fact" (a short line; the card then takes a whole row), "group" and
-## "group_note" (the heading it goes under) and "play" (a mini-game).
+## "group_note" (the heading it goes under), "play" (a mini-game) and "short" (greyed out: I
+## can't afford it; from the cost when it isn't given).
 
 const MIN_DATING_AGE := 16
 const ADULT_AGE := 18

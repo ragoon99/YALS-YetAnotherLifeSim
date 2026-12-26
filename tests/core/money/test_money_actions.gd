@@ -41,8 +41,18 @@ func test_minors_have_no_actions() -> void:
 	assert_eq(_option_ids("vacation"), [])
 
 
+func test_says_why_there_is_nothing_to_do() -> void:
+	assert_eq(Money.summary(state, assets)["closed"], "")
+	state.legal.imprison(3)
+	assert_eq(_action_ids(), [])
+	assert_string_contains(Money.summary(state, assets)["closed"], "No banks in here")
+	state.legal.release()
+	state.player.age = 17
+	assert_eq(Money.summary(state, assets)["closed"], "Money stuff starts at 18.")
+
+
 func test_broke_adult_actions() -> void:
-	assert_eq(_action_ids(), ["rent_home", "buy_home", "buy_car"])
+	assert_eq(_action_ids(), ["rent_home", "buy_home", "buy_car", "vacation"])
 	_add("mother")
 	assert_has(_action_ids(), "write_will")
 
@@ -52,15 +62,18 @@ func test_actions_with_cash_and_assets() -> void:
 	assert_eq(_action_ids(), ["rent_home", "buy_home", "buy_car", "invest", "vacation"])
 
 
-func test_rent_options_fit_budget() -> void:
+func test_rent_options_over_budget_are_greyed_out() -> void:
 	state.player.money = 10000
-	assert_eq(_option_ids("rent_home"), ["rent:studio"])
+	assert_eq(_option_ids("rent_home").size(), assets.homes.size())
+	assert_eq(_within_reach("rent_home"), ["rent:studio"])
 	_give_job(50000)  # budget 10000 + 40000
-	assert_eq(_option_ids("rent_home").size(), 6)
+	assert_eq(_within_reach("rent_home").size(), 6)
 	state.player.money = 0
 	state.job = null
-	assert_eq(_option_ids("rent_home"), [])
+	assert_eq(_within_reach("rent_home"), [])
 	assert_string_contains(Money.prompt(state, assets, "rent_home"), "fits my budget")
+	assert_string_contains(Money.do_option(state, assets, "rent:studio"), "landlord")
+	assert_null(state.home, "no lease")
 
 
 func test_rent_then_move_back_with_parents() -> void:
@@ -191,7 +204,10 @@ func test_invest_and_withdraw() -> void:
 func test_items_and_vacations() -> void:
 	state.player.money = 9000
 	assert_eq(_option_ids("buy_item"), ["item:designer_watch"])
-	assert_eq(_option_ids("vacation"), ["vac:camping"])
+	assert_gt(_option_ids("vacation").size(), 1)
+	assert_eq(_within_reach("vacation"), ["vac:camping"])
+	assert_string_contains(Money.do_option(state, assets, "vac:" + _too_dear()), "can't afford")
+	assert_eq(state.player.money, 9000, "and it costs nothing")
 	var happiness := state.player.get_stat("happiness")
 	Money.do_option(state, assets, "item:designer_watch")
 	assert_eq(state.finances.items, ["designer_watch"] as Array[String])
@@ -255,7 +271,7 @@ func test_session_wrappers() -> void:
 	state.player.money = 1000
 	var action_ids := session.money_actions().map(func(a: Dictionary) -> String: return a["id"])
 	assert_has(action_ids, "vacation")
-	assert_eq(session.money_options("vacation").size(), 1)
+	assert_eq(_within_reach("vacation"), ["vac:camping"])
 	assert_ne(session.money_prompt("vacation"), "")
 	var log_size := state.life_log.size()
 	var text := session.do_money_option("vac:camping")
@@ -285,6 +301,20 @@ func _action_ids() -> Array:
 func _option_ids(action_id: String) -> Array:
 	return Money.options(state, assets, action_id).map(
 			func(o: Dictionary) -> String: return o["id"])
+
+
+# The options that aren't greyed out.
+func _within_reach(action_id: String) -> Array:
+	return Money.options(state, assets, action_id).filter(
+			func(o: Dictionary) -> bool: return not o.get("short", false)).map(
+			func(o: Dictionary) -> String: return o["id"])
+
+
+func _too_dear() -> String:
+	for o in Money.options(state, assets, "vacation"):
+		if o["short"]:
+			return String(o["id"]).trim_prefix("vac:")
+	return ""
 
 
 func _offered(real: Assets, action: String) -> String:
