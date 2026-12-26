@@ -669,6 +669,12 @@ func _step() -> void:
 func _settle() -> void:
 	for i in 8:
 		await process_frame
+	for i in 90:  # a long list is still filling
+		var before := get_node_count()
+		await process_frame
+		if get_node_count() == before:
+			break
+	await process_frame
 
 
 func _check(size_name: String, where: String) -> void:

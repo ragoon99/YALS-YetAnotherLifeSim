@@ -12,6 +12,8 @@ signal dismissed
 signal outside_pressed
 
 const SLIDE_SECONDS := 0.3
+## How many cards of a long list are made in one frame.
+const LATER_PER_FRAME := 4
 const BAR_SECONDS := 0.7
 ## The roll's stamp lands from this size.
 const STAMP_FROM := 1.8
@@ -50,6 +52,7 @@ const CLOSE_DRAG := 140
 const DIM_FADE_DRAG := 400
 
 var _result := false
+var _sheet := 0  # counts the sheets shown, so a long list knows when to stop growing
 var _tween: Tween
 var _drag_from := Vector2.INF
 var _dragging := false
@@ -140,6 +143,7 @@ func _input(event: InputEvent) -> void:
 
 ## A prompt over a list of options. hints: one EventEngine.choice_hint per label, or [].
 func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = []) -> void:
+	_sheet += 1
 	_text.text = text
 	_text.theme_type_variation = &"EventText"
 	_text.show()
@@ -260,6 +264,11 @@ func show_sheet(sheet: Dictionary) -> void:
 					else choice_selected.emit.bind(index))
 			index += 1
 		_choices.add_child(row)
+	var later: Array[Callable] = []
+	later.assign(sheet.get("later", []) as Array)
+	if not later.is_empty():
+		_add_later(later, index)
+		index += later.size()
 	_choices.visible = not buttons.is_empty()
 	_full_height = bool(sheet.get("tall", false))
 	var footer := sheet.get("footer") as Control
@@ -277,6 +286,19 @@ func show_sheet(sheet: Dictionary) -> void:
 	var history: Array = sheet.get("history", [])
 	if not history.is_empty():
 		_show_history(sheet["history_title"], history)
+
+
+# The rest of a long list, some cards a frame, until another sheet takes its place.
+func _add_later(later: Array[Callable], index: int) -> void:
+	var sheet := _sheet
+	for i in later.size():
+		if i % LATER_PER_FRAME == 0:
+			await get_tree().process_frame
+			if not is_inside_tree() or sheet != _sheet or not visible:
+				return
+		var button := later[i].call() as Button
+		button.pressed.connect(choice_selected.emit.bind(index + i))
+		_choices.add_child(button)
 
 
 func _show_scene(scene: String, info: Dictionary) -> void:
