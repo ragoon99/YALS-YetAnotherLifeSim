@@ -302,6 +302,10 @@ static func prompt(state: GameState, careers: Careers, action_id: String) -> Str
 				) % state.education.grades
 			return TextFormat.line("More school, more debt, more letters after my name.")
 		"find_job":
+			if options(state, careers, action_id).is_empty():
+				if state.applications.any(func(a: String) -> bool: return a.begins_with("job:")):
+					return TextFormat.line("I've applied for every job I can get this year.")
+				return TextFormat.line("Nobody is hiring someone like me right now.")
 			if state.education.in_school():
 				return TextFormat.line("Only part-time work fits around school.")
 			return TextFormat.line("Stars show how well each job suits me.")
