@@ -35,7 +35,6 @@ const LOOKS := {
 	"capsule": ["capsule", "pace"],
 	"oddjobs": ["coin", "money"],
 	"crime": ["mask", "money"],
-	"prison": ["lock", "prison"],
 	"care": ["mugs", "body"],
 	"doctor": ["doc", "body"],
 	"fitness": ["gym", "body"],
@@ -61,6 +60,8 @@ const CHILD_ORDER: Array[String] = [FAVORITES, "mind", "play", "prison", "out", 
 
 ## [illustrated icon, group] of an activity.
 static func look(activity_id: String) -> Array:
+	if activity_id.begins_with("prison:"):
+		return [OptionSheets.PICTURES.get(activity_id, Icons.ART_FALLBACK), "prison"]
 	return LOOKS.get(activity_id.get_slice(":", 0), [Icons.ART_FALLBACK, "pace"])
 
 

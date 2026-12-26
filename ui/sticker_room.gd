@@ -1,6 +1,6 @@
 class_name StickerRoom
 extends RefCounted
-## The grown-up Life room in the sticker style: a quiet flat room, with a white edge only on
+## The Life room in the sticker style, or my cell in prison: a quiet flat room, with a white edge only on
 ## people, pets and things I own. Something new is stuck on, and what goes is peeled off.
 ## RoomScene keeps the tapping, the weather and the tags, and calls these draw functions in
 ## its own _draw.
@@ -40,7 +40,7 @@ const SIZES := {"grown": [0.66, 106.0], "man": [0.66, 106.0], "child": [0.6, 87.
 ## White edge of a sticker, both sides together, in grid units of the room.
 const EDGE := 2.8
 const SMALL_EDGE := 2.6
-## The window per season (see RoomScene.SKIES) and at night in dark mode: three bands of sky,
+## The window per season and at night in dark mode: three bands of sky,
 ## sun or moon, cloud, far and near houses.
 const SKIES := [
 	["#C9DEEA", "#DDE6EC", "#EFE8E4", "#FBF0D3", "#FBFCFD", "#BCCBD8", "#A3B6C8"],
@@ -60,6 +60,7 @@ const NEAR := Rect2(90, 72, 172, 52)
 const GREYING := Vector2(35, Portrait.GREY_AGE)
 const DYE_GREYS := 0.5  # how much of that shows in dyed hair
 const WEDDING_AGE := 30
+const MOST_MARKS := 40  # two rows on the wall
 const CLOUD := Rect2(290, 28, 44, 18)
 const TAIL_AREA := Rect2(300, 78, 16, 18)
 const TAIL_ROOT := Vector2(303.2, 91.0)
@@ -68,7 +69,7 @@ var _player: LifeCharacter
 var _stage := ""
 var _my_seat := {}  # "size" and "cut", see _draw_person
 var _back: Texture2D  # wall, floor and sky
-var _cloud: Texture2D
+var _cloud: Texture2D  # null in my cell
 var _front: Texture2D  # houses, window bars, lamp and furniture
 var _near: Texture2D  # what I sit at or in, and what stands on it
 var _guest: Array[Texture2D] = []  # sticker, edge
@@ -80,6 +81,8 @@ var _tail: Array[Texture2D] = []
 var _coming: Dictionary = {}  # thing or "guest" -> seconds since it began to be stuck on
 var _going: Dictionary = {}  # the same, being peeled off
 var _guest_x := GUEST_X
+var _my_x := MY_X
+var _guest_place := GUEST_X  # where a guest I'm close to sits
 var _old_guest: Dictionary = {}  # the guest being peeled off, see draw_person
 
 
@@ -88,7 +91,7 @@ var _old_guest: Dictionary = {}  # the guest being peeled off, see draw_person
 ## place, and so does any without animate.
 func show_life(info: Dictionary, dark: bool, animate := true) -> void:
 	var player := info["player"] as LifeCharacter
-	var stage := Skins.for_age(player.age)
+	var stage := Skins.PRISON if info["skin"] == Skins.PRISON else Skins.for_age(player.age)
 	var known := player == _player and stage == _stage
 	_player = player
 	_stage = stage
@@ -100,11 +103,22 @@ func show_life(info: Dictionary, dark: bool, animate := true) -> void:
 	var set_up := StickerSets.stage_data(stage)
 	var sky := sky_of(int(info["season"]), dark)
 	var walls: Array = (set_up["walls"] as Dictionary)["dark" if dark else "light"]
-	_back = texture(walls_svg(walls) + window_svg(sky, walls))
-	_cloud = cloud(sky)
-	_front = texture(houses_svg(sky, walls) + drawing(set_up["behind"] as Array))
-	_near = texture(drawing(set_up["in_front"] as Array), NEAR)
-	_show_me(info, set_up["me"] as Dictionary)
+	var me: Dictionary = set_up["me"]
+	var behind := drawing(StickerSets.steps(set_up, "behind", dark))
+	if stage == Skins.PRISON:  # the window is in the drawing
+		me = me.merged(StickerSets.stage_data(Skins.for_age(player.age))["me"] as Dictionary)
+		me["cut"] = DESK_TOP
+		_back = texture(walls_svg(walls))
+		_cloud = null
+		_front = texture(behind + _years_svg(set_up, int(info.get("served", 0))))
+	else:
+		_back = texture(walls_svg(walls) + window_svg(sky, walls))
+		_cloud = cloud(sky)
+		_front = texture(houses_svg(sky, walls) + behind)
+	_near = texture(drawing(StickerSets.steps(set_up, "in_front", dark)), NEAR)
+	_my_x = float(set_up.get("x", MY_X))
+	_guest_place = float(set_up.get("guest_x", GUEST_X))
+	_show_me(info, me)
 	var wanted := StickerSets.things(stage, info)
 	var moving := known and animate and not Settings.reduce_motion
 	for thing: String in _things.keys():
@@ -178,7 +192,8 @@ func tick(delta: float) -> void:
 ## The wall and the sky; the weather comes on top of it.
 func draw_outside(canvas: CanvasItem, time: float) -> void:
 	canvas.draw_texture_rect(_back, AREA, false)
-	draw_cloud(canvas, _cloud, time)
+	if _cloud != null:
+		draw_cloud(canvas, _cloud, time)
 
 
 static func sky_of(season: int, dark: bool) -> Array:
@@ -220,7 +235,7 @@ func draw_inside(canvas: CanvasItem, page: Transform2D, time: float, shift: floa
 	if not _old_guest.is_empty():
 		_draw_person(canvas, page, _old_guest, guest_breath, time + 2.0, -0.5, "guest", _going)
 	if has_guest():
-		_guest_x = GUEST_X + minf(shift, MAX_SHIFT)
+		_guest_x = _guest_place + minf(shift, MAX_SHIFT)
 		_draw_person(canvas, page, {"textures": _guest, "face": _guest_face, "mood": _guest_mood,
 				"ink": _guest_ink, "x": _guest_x}, guest_breath, time + 2.0, -0.5, "guest")
 	canvas.draw_set_transform_matrix(page)
@@ -232,19 +247,20 @@ func draw_inside(canvas: CanvasItem, page: Transform2D, time: float, shift: floa
 
 ## Where the guest's words and feelings go: beside the head, higher for a grown-up.
 func bubble_spot() -> Vector2:
+	var place := Vector2(_guest_place - GUEST_X, 0)
 	match _guest_face:
 		"child":
-			return Vector2(-5, 14)
+			return place + Vector2(-5, 14)
 		"baby":
-			return Vector2(-6, 26)
-	return Vector2.ZERO
+			return place + Vector2(-6, 26)
+	return place
 
 
 ## Where I am, for tapping me.
 func my_area() -> Rect2:
 	var size := float(_my_seat["size"]) / float((SIZES["grown"] as Array)[0])
 	var tall := minf(64.0 * size, float(_my_seat["cut"]))
-	return Rect2(MY_X - 27.0, float(_my_seat["cut"]) - tall, 54, tall)
+	return Rect2(_my_x - 27.0, float(_my_seat["cut"]) - tall, 54, tall)
 
 
 ## The layers of a person (see StickerArt.person), from the look they have everywhere else.
@@ -332,7 +348,7 @@ func _show_me(info: Dictionary, stage_me: Dictionary) -> void:
 	var size := my_size(_player, stage_me)
 	_my_seat = {"textures": person(look, mood, size), "face": look["face"], "mood": mood,
 			"area": area_of(look), "hidden": hides_eyes(look), "ink": StickerArt.ink_on(String(look["skin"])),
-			"x": MY_X, "size": size, "cut": stage_me.get("cut", DESK_TOP)}
+			"x": _my_x, "size": size, "cut": stage_me.get("cut", DESK_TOP)}
 
 
 # Whether something that is just coming off still sticks where this goes.
@@ -563,6 +579,26 @@ func _draw_mine(thing: String, info: Dictionary) -> StickerArt:
 		_:
 			art.draw(StickerSets.thing_data(thing)["drawing"] as Array)
 	return art
+
+
+# In the cell: one mark on the wall for every year, and a mouse after the first.
+static func _years_svg(cell: Dictionary, served: int) -> String:
+	var marks := ""
+	for year in mini(served, MOST_MARKS):
+		@warning_ignore("integer_division")
+		var five := year / 5
+		@warning_ignore("integer_division")
+		var corner := Vector2i(24 + five % 4 * 22, 14 + five / 4 * 16)
+		if year % 5 == 4:
+			marks += "M%d %dl18 -7" % [corner.x - 3, corner.y + 9]
+		else:
+			marks += "M%d %dv11" % [corner.x + year % 5 * 4, corner.y]
+	var art := StickerArt.new()
+	if not marks.is_empty():
+		art.line(marks, "#7C8696", 1.5)
+	if served > 0:
+		art.draw(cell["mouse"] as Array)
+	return art.svg()
 
 
 # The two of us, as we looked when we were young.

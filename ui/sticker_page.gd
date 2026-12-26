@@ -9,6 +9,7 @@ const PHOTO := Vector2(30, 34)
 const PHOTO_EDGE := 2.6
 const BUBBLE := Rect2(-1, -1, 30, 22)
 const PUPIL_AGE := 9
+const STRANGER_AGE := 40
 
 static var _data: Dictionary = {}
 
@@ -31,7 +32,7 @@ func show_page(page: String, info: Dictionary, people: Array, dark: bool) -> voi
 	var stage_walls: Dictionary = StickerSets.stage_data(Skins.for_age(player.age))["walls"]
 	var walls: Array = (_page.get("walls", stage_walls) as Dictionary)["dark" if dark else "light"]
 	var sky := StickerRoom.sky_of(int(info["season"]), dark)
-	var behind := StickerRoom.drawing(_page["behind"] as Array)
+	var behind := StickerRoom.drawing(StickerSets.steps(_page, "behind", dark))
 	_cloud = null
 	if _page.get("window") is String:
 		_back = StickerRoom.texture(StickerRoom.walls_svg(walls) + StickerRoom.window_svg(sky, walls))
@@ -42,7 +43,7 @@ func show_page(page: String, info: Dictionary, people: Array, dark: bool) -> voi
 		_front = null
 	_near = null
 	if _page.has("in_front"):
-		_near = StickerRoom.texture(StickerRoom.drawing(_page["in_front"] as Array))
+		_near = StickerRoom.texture(StickerRoom.drawing(StickerSets.steps(_page, "in_front", dark)))
 	_stuck = _stickers("stuck", info)
 	_last = _stickers("last", info)
 	_hang_photos(info)
@@ -121,8 +122,12 @@ func _seat(seat: Dictionary, info: Dictionary, people: Array) -> void:
 		look = StickerRoom.my_look(player, stage_me)
 		mood = StickerRoom.my_mood(info)
 		row = {"size": StickerRoom.my_size(player, stage_me)}
+	elif spot is String and String(spot).begins_with("stranger"):
+		look = StickerRoom.look_of(_nobody(int(String(spot).trim_prefix("stranger")), player.country,
+				STRANGER_AGE))
 	elif spot is String:
-		look = StickerRoom.look_of(_pupil(int(String(spot).trim_prefix("pupil")), player.country))
+		look = StickerRoom.look_of(_nobody(int(String(spot).trim_prefix("pupil")), player.country,
+				PUPIL_AGE))
 	else:
 		if int(spot) >= people.size() or (people[int(spot)] as Dictionary)["person"] == null:
 			return
@@ -213,15 +218,20 @@ func _beam(dark: bool) -> String:
 	return '<path d="%s" fill="#FFFFFF" fill-opacity="%s"/>' % [_page["beam"], 0.12 if dark else 0.45]
 
 
-# The same children every year; nobody I know.
-static func _pupil(index: int, country: String) -> LifeCharacter:
-	var pupil := LifeCharacter.new()
-	pupil.id = index + 1
-	pupil.first_name = "pupil"
-	pupil.country = country
-	pupil.gender = "female" if index % 2 == 1 else "male"
-	pupil.age = PUPIL_AGE
-	return pupil
+# The same people every year; nobody I know.
+static func _nobody(index: int, country: String, age: int) -> LifeCharacter:
+	var somebody := LifeCharacter.new()
+	somebody.id = index + 1
+	somebody.first_name = "pupil"
+	somebody.country = country
+	somebody.gender = "female" if index % 2 == 1 else "male"
+	somebody.age = age
+	return somebody
+
+
+## A picture's data by its name.
+static func page(name: String) -> Dictionary:
+	return (_all()["pages"] as Dictionary)[name]
 
 
 static func _all() -> Dictionary:

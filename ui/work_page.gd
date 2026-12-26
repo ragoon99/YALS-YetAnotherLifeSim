@@ -131,7 +131,8 @@ func play_study() -> void:
 			.set_delay(GAIN_DELAY)
 
 
-## The picture on top: my workplace or class with the people there, or my own room without any.
+## The picture on top: my workplace or class with the people there, the laundry in prison, or my
+## own room without any.
 ## info: see LifeLook.room.
 func show_place(state: GameState, info: Dictionary) -> void:
 	var place := ""
@@ -139,7 +140,9 @@ func show_place(state: GameState, info: Dictionary) -> void:
 	if Crew.works_here(state) and state.job.crew:
 		place = state.office_data.place(state.job.career_id)
 		people = Crew.rows(state)
-	elif LifeLook.for_state(state) != Skins.PRISON:
+	elif LifeLook.for_state(state) == Skins.PRISON:
+		place = WorkplaceScene.PRISON
+	else:
 		people = School.rows(state)
 		if not people.is_empty():
 			place = WorkplaceScene.SCHOOL
