@@ -263,6 +263,7 @@ static func _rect(texture: Texture2D, design_size: int) -> TextureRect:
 	image.texture = texture
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	image.custom_minimum_size = Vector2.ONE * Palette.px(design_size)
 	image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	image.size_flags_vertical = Control.SIZE_SHRINK_CENTER

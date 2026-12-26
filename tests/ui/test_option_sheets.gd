@@ -208,6 +208,30 @@ func test_the_scene_leaves_with_its_sheet() -> void:
 	assert_true((_modal().get_node("%Handle") as Control).visible)
 
 
+func test_a_long_list_fills_up_while_it_is_open() -> void:
+	var options: Array[Dictionary] = []
+	for i in 60:
+		options.append({"id": "visa:fr", "label": "Place %d" % i, "name": "Place %d" % i})
+	var picked: Array[int] = []
+	_modal().choice_selected.connect(func(index: int) -> void: picked.append(index))
+	var show := func() -> void:
+		_modal().show_sheet(OptionSheets.build(_state(), "emigrate", "Move abroad", "", "", options,
+				LifeLook.room(_state())))
+	show.call()
+	assert_eq(_buttons().size(), OptionSheets.FIRST_CARDS)
+	await wait_process_frames(20)
+	assert_eq(_buttons().size(), 60)
+	assert_string_contains((_buttons()[59] as Button).accessibility_name, "Place 59")
+	(_buttons()[59] as Button).pressed.emit()
+	(_modal().find_child("NotNow", true, false) as Button).pressed.emit()
+	assert_eq(picked, [59, 60] as Array[int], "each does what it says")
+	show.call()
+	await wait_process_frames(3)
+	_modal().show_event("Something else", ["OK"] as Array[String])
+	await wait_process_frames(10)
+	assert_eq(_buttons().size(), 1, "the old list stops growing")
+
+
 func test_in_order_keeps_headings_and_whole_rows_in_place() -> void:
 	var grid := ChoiceGrid.new()
 	grid.paired = true

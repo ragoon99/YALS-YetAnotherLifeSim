@@ -65,6 +65,10 @@ func test_a_house_party_goes_straight_to_its_moment() -> void:
 	assert_string_contains(_texts(), "of 12 came")
 	assert_string_contains(_texts(), "guests +5")
 	assert_true(_state().leisure.party.is_empty())
+	var hat_earned := "party" in GameManager.new_clothes
+	_life.modal_outside_pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(_modal().visible, hat_earned, "what the party earned comes after it")
 	_life.modal_outside_pressed.emit()
 	_life.activity_selected.emit("party")
 	assert_string_contains(_texts(), "Done this year")
@@ -78,7 +82,7 @@ func test_a_party_left_waiting_keeps_to_itself() -> void:
 	assert_lt(cost, 0)
 	_state().pending_events[0] = {"id": "party_cake", "target": 0}
 	_life.modal_outside_pressed.emit()
-	assert_false(_modal().visible)
+	assert_false(_modal().visible, _texts())
 	_life.activity_selected.emit("volunteer")
 	_card("Soup kitchen").pressed.emit()
 	assert_not_null(_modal().find_child("Banner", true, false), "the sheet stays open")

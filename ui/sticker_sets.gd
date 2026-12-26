@@ -27,10 +27,26 @@ static func things(stage: String, info: Dictionary) -> Array[String]:
 	for thing: String in stage_data(stage)["things"]:
 		if not info.get(thing_data(thing).get("gives_way_to", ""), false):
 			out.append(thing)
+	if stage_data(stage).has("bare"):
+		return out
 	for thing in MINE:
 		if info[thing]:
 			out.append(thing)
 	return out
+
+
+## The drawing "behind" or "in_front" of the people. "night" has other colours for some at night.
+static func steps(of: Dictionary, part: String, dark: bool) -> Array:
+	var drawing: Array = of[part]
+	var night: Dictionary = of.get("night", {})
+	if not dark or night.is_empty():
+		return drawing
+	return drawing.map(func(step: Array) -> Array:
+		if step.size() < 3 or not night.has(step[2]):
+			return step
+		var changed := step.duplicate()
+		changed[2] = night[step[2]]
+		return changed)
 
 
 ## Where this thing is, with room for its edge.

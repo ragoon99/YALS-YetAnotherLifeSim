@@ -65,6 +65,18 @@ func test_buy_play_vet_rehome() -> void:
 	assert_eq(state.leisure.pets.size(), 0)
 
 
+func test_my_parents_pay_the_vet_while_i_am_a_child() -> void:
+	Activities.do_option(state, People.new(), "pets:buy:dog")
+	var pet := state.leisure.pets[0]
+	for at: Array in [[12, 100], [30, 30]]:
+		state.player.age = at[0]
+		state.player.money = 0
+		state.leisure.used_this_year.clear()
+		pet["health"] = 30
+		Activities.do_option(state, People.new(), "pets:vet:%d" % int(pet["id"]))
+		assert_eq(pet["health"], at[1])
+
+
 func test_adopt_picks_a_shelter_kind_and_respects_the_limit() -> void:
 	for i in Pets.MAX_PETS:
 		Activities.do_option(state, People.new(), "pets:adopt")

@@ -61,11 +61,11 @@
 			"check": {"attr": "creativity", "dc": 30},
 			"success": {"text": "My prank on {target} was legendary. Even they laughed.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 4}]},
 			"fail": {"text": "I pranked {target}. They did not find it funny. At all.", "effects": [{"closeness": -8}]}},
-		{"id": "propose", "label": "Propose", "kinds": ["partner"], "min_age": 18,
+		{"id": "propose", "label": "Propose", "kinds": ["partner"], "min_age": 18, "target_min_age": 18,
 			"check": {"closeness": true, "dc": 65},
 			"success": {"text": "I proposed to {target} and they said yes! The wedding cost a fortune.", "effects": [{"set_kind": "spouse"}, {"money": -4000}, {"closeness": 10}, {"stat": "happiness", "add": 15}]},
 			"fail": {"text": "I proposed to {target}. They said 'let's talk about this later'. Ouch.", "effects": [{"closeness": -10}, {"stat": "happiness", "add": -10}]}},
-		{"id": "try_for_baby", "label": "Try for a baby", "kinds": ["partner", "spouse", "affair"], "min_age": 18, "special": "try_for_baby"},
+		{"id": "try_for_baby", "label": "Try for a baby", "kinds": ["partner", "spouse", "affair"], "min_age": 18, "target_min_age": 18, "special": "try_for_baby"},
 		{"id": "argue", "label": "Argue", "min_age": 4, "target_min_age": 3,
 			"text": "I got into a shouting match with {target}. I won, I think.",
 			"effects": [{"closeness": -10}, {"stat": "happiness", "add": -2}, {"xp": "willpower", "amount": 1}]},
@@ -114,7 +114,7 @@
 			"effects": [{"closeness": 12}, {"mark": "owes_me"}, {"unmark": "grudge"}, {"performance": -2}]
 		},
 		{
-			"id": "ask_out_work", "label": "Ask out", "kinds": ["coworker"], "min_age": 18, "singles_only": true,
+			"id": "ask_out_work", "label": "Ask out", "kinds": ["coworker"], "min_age": 18, "target_min_age": 18, "singles_only": true,
 			"check": {"closeness": true, "dc": 65},
 			"success": {"text": "I asked {target} out by the coffee machine. They said yes before I finished.", "effects": [{"set_kind": "partner"}, {"closeness": 10}, {"stat": "happiness", "add": 8}]},
 			"fail": {"memory": "I asked them out. It got quiet.", "text": "I asked {target} out. They said they don't date coworkers, or me.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": -5}]}

@@ -155,7 +155,7 @@ func draw(steps: Array) -> void:
 ## Head and shoulders on the 100 grid.
 ## look: {"face": "grown", "man", "child" or "baby", "style": see _HAIR, "hair", "coat",
 ## "skin", "old": bool, "wear": "shirt", "hoodie" (with headphones), "hood" (without), "roll",
-## "blanket", "blazer", "sequins" or "", and pieces of an Outfit: "glasses", and if they have any
+## "blanket", "blazer", "sequins", "stripes", "vest" or "", and pieces of an Outfit: "glasses", and if they have any
 ## "hat" and "jewels"}. mood: "happy", "calm", "sad", "tired" or "angry".
 ## eyes: draws them too, for pictures that don't blink.
 func person(look: Dictionary, mood: String, eyes := false) -> void:
@@ -300,6 +300,10 @@ func _details(coat: String, wear: String) -> void:
 				shape(lapel, mix(coat, "#000000", 0.14), true)
 		"sequins":
 			draw(Outfit.drawing(wear))
+		"stripes", "vest":
+			var pattern := StickerArt.new()
+			pattern.draw(Outfit.drawing(wear))
+			picture(_BODY, pattern.svg())
 		_:
 			line("M26 95V105M74 95V105", mix(coat, SHADE, 0.45), 1.1)
 	if wear == "roll":

@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "npc_wedding_invite",
+			"when": "age >= 18",
 			"manual": true,
 			"target": ["sibling", "child", "grandchild", "friend", "ex", "classmate", "rival"],
 			"art": "letter",
@@ -18,6 +19,7 @@
 		},
 		{
 			"id": "npc_new_baby",
+			"when": "age >= 18",
 			"manual": true,
 			"target": ["sibling", "friend", "grandchild", "classmate"],
 			"art": "bottle",
@@ -34,6 +36,7 @@
 		},
 		{
 			"id": "npc_grandchild_born",
+			"when": "age >= 18",
 			"manual": true,
 			"target": ["child"],
 			"art": "bottle",
@@ -50,7 +53,7 @@
 		},
 		{
 			"id": "npc_fired_help",
-			"when": "year >= 2008",
+			"when": "age >= 18 and year >= 2008",
 			"manual": true,
 			"target": ["mother", "father", "sibling", "child", "friend", "spouse", "partner"],
 			"art": "box",
@@ -68,6 +71,7 @@
 		},
 		{
 			"id": "npc_promotion_party",
+			"when": "age >= 13",
 			"manual": true,
 			"target": ["mother", "father", "sibling", "child", "friend", "spouse", "partner", "rival"],
 			"art": "trophy",
@@ -84,6 +88,7 @@
 		},
 		{
 			"id": "npc_retirement_party",
+			"when": "age >= 18",
 			"manual": true,
 			"target": ["mother", "father", "grandmother", "grandfather", "sibling", "friend", "spouse", "teacher"],
 			"art": "retired",
@@ -100,6 +105,7 @@
 		},
 		{
 			"id": "npc_moving_away",
+			"when": "age >= 13",
 			"manual": true,
 			"target": ["sibling", "child", "friend", "grandchild"],
 			"art": "plane",
@@ -107,8 +113,8 @@
 			"choices": [
 				{"label": "Help them pack", "text": "I wrapped every mug in newspaper and carried a couch down four floors. We laughed the whole time.",
 					"effects": [{"closeness": 10}, {"stat": "health", "add": -2}, {"stat": "happiness", "add": 2}]},
-				{"label": "Throw a goodbye party ($100)", "text": "The goodbye party had a banner, a cake and one person who thought it was a birthday.",
-					"effects": [{"money": -100}, {"closeness": 8}, {"stat": "happiness", "add": 3}]},
+				{"label": "Throw a goodbye party ($50)", "text": "The goodbye party had a banner, a cake and one person who thought it was a birthday.",
+					"effects": [{"money": -50}, {"closeness": 8}, {"stat": "happiness", "add": 3}]},
 				{"label": "Beg them to stay", "check": {"closeness": true, "dc": 80},
 					"success": {"text": "{target} cancelled the move. They said I'm the reason. I feel powerful and a little guilty.", "effects": [{"closeness": 6}, {"set_life": "away", "value": false}]},
 					"fail": {"text": "{target} moved anyway. The last thing I heard was 'it's only a flight away'.", "effects": [{"closeness": -2}, {"stat": "happiness", "add": -3}]}}
@@ -116,6 +122,7 @@
 		},
 		{
 			"id": "npc_moved_back",
+			"when": "age >= 6",
 			"manual": true,
 			"target": ["sibling", "child", "friend", "grandchild"],
 			"art": "home",
@@ -130,6 +137,7 @@
 		},
 		{
 			"id": "npc_divorce_comfort",
+			"when": "age >= 16",
 			"manual": true,
 			"target": ["mother", "father", "sibling", "child", "friend", "grandchild"],
 			"art": "broken",
@@ -137,8 +145,8 @@
 			"choices": [
 				{"label": "Be there for them", "text": "I listened for three hours. I'm now firmly on the side of {target} and the blender.",
 					"effects": [{"closeness": 10}, {"stat": "happiness", "add": -1}]},
-				{"label": "Take them out ($80)", "text": "I took {target} out. They sang karaoke about their ex. It was cathartic for one of us.",
-					"effects": [{"money": -80}, {"closeness": 8}, {"stat": "happiness", "add": 3}]},
+				{"label": "Take them out ($50)", "text": "I took {target} out. They sang karaoke about their ex. It was cathartic for one of us.",
+					"effects": [{"money": -50}, {"closeness": 8}, {"stat": "happiness", "add": 3}]},
 				{"label": "Say 'I always knew'", "check": {"closeness": true, "dc": 65},
 					"success": {"text": "{target} laughed and said they knew too. We toasted to knowing.", "effects": [{"closeness": 4}]},
 					"fail": {"text": "{target} asked why I didn't say anything for ten years. Good question.", "effects": [{"closeness": -10}]}}
@@ -146,6 +154,7 @@
 		},
 		{
 			"id": "npc_illness_visit",
+			"when": "age >= 10",
 			"manual": true,
 			"target": ["mother", "father", "grandmother", "grandfather", "sibling", "child", "friend", "spouse", "partner", "grandchild"],
 			"art": "flower",
@@ -161,6 +170,7 @@
 		},
 		{
 			"id": "npc_grandkid_visit",
+			"art": "candy",
 			"target": ["grandchild"],
 			"target_age": [4, 14],
 			"when": "age >= 40",
@@ -233,6 +243,7 @@
 		},
 		{
 			"id": "npc_double_date",
+			"art": "dinner",
 			"target": ["friend", "sibling"],
 			"target_life": ["married"],
 			"when": "age >= 20 and (has_relation('spouse') or has_relation('partner'))",
@@ -252,7 +263,7 @@
 			"target": ["friend", "sibling", "child", "grandchild"],
 			"art": "phone",
 			"target_life": ["away"],
-			"when": "age >= 14",
+			"when": "age >= 18 and year >= 2005",
 			"weight": 6,
 			"cooldown": 3,
 			"text": "{target} video-called from far away. The connection freezes every time they say something important.",
@@ -320,6 +331,7 @@
 		},
 		{
 			"id": "npc_child_partner_meet",
+			"art": "door",
 			"target": ["child"],
 			"target_life": ["dating"],
 			"target_age": [18, 40],
@@ -340,9 +352,10 @@
 		},
 		{
 			"id": "npc_sibling_kids_babysit",
+			"art": "crayon",
 			"target": ["sibling"],
 			"target_life": ["parent"],
-			"when": "age >= 16 and age <= 60 and year >= 2008",
+			"when": "age >= 18 and age <= 60 and year >= 2008",
 			"weight": 5,
 			"cooldown": 5,
 			"text": "{target} needs a babysitter for their kids tonight. They said 'they're angels'. They were lying.",
@@ -356,6 +369,7 @@
 		},
 		{
 			"id": "npc_friend_promotion_envy",
+			"art": "trophy",
 			"target": ["friend", "sibling", "rival"],
 			"target_life": ["employed"],
 			"when": "age >= 22 and age <= 65 and has_job()",
@@ -375,7 +389,7 @@
 			"target": ["mother", "father", "grandmother", "grandfather", "sibling", "friend", "spouse", "partner", "child"],
 			"art": "doc",
 			"target_life": ["ill"],
-			"when": "age >= 8",
+			"when": "age >= 18",
 			"weight": 10,
 			"cooldown": 2,
 			"text": "{target} is still sick. They say they're fine, then cough for a full minute.",
@@ -394,7 +408,7 @@
 			"target": ["ex"],
 			"art": "phone",
 			"target_life": ["dating"],
-			"when": "age >= 16",
+			"when": "age >= 16 and year >= 2006",
 			"weight": 4,
 			"cooldown": 6,
 			"text": "My ex {target} posted a photo with their new partner, {target_partner}. They're on a beach. I'm eating cereal for dinner.",

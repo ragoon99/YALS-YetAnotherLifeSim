@@ -58,17 +58,23 @@ func test_every_page_draws_at_every_age_by_day_and_night() -> void:
 				assert_eq(room._lamp_button.visible, page == "activities", page)
 
 
-func test_the_cell_keeps_its_look() -> void:
+func test_every_tab_has_a_place_in_prison() -> void:
 	var room := _room()
+	for dark: bool in [false, true]:
+		Palette.use(dark)
+		for stage: String in ["child", "teen", "adult", "elder"]:
+			for visitor: LifeCharacter in [null, _person(5, "male", 70), _person(6, "female", 3)]:
+				for page: String in ["people", "assets", "activities"]:
+					room.show_room(page, _info(AGES[stage] as int,
+							{"skin": Skins.PRISON, "closest": visitor, "cat": true, "served": 2}))
+					await wait_process_frames(1)
+					assert_true(Rect2(0, 0, RoomScene.WIDTH, RoomScene.HEIGHT).encloses(room._my_area()))
+					assert_eq(room._me_button.visible, page != "assets", "%s in prison" % page)
+					assert_false(room._cat_button.visible or room._lamp_button.visible, page)
+					assert_eq(room._picture._seats.size(),
+							2 if page == "people" and visitor != null else 1, page)
 	room.show_room("assets", _info(30))
-	assert_not_null(room._picture)
-	room.show_room("assets", _info(30, {"skin": Skins.PRISON}))
-	await wait_process_frames(2)
-	assert_null(room._picture)
-	assert_false(room._sticker_style)
-	assert_true(room._lamp_button.visible)
-	room.show_room("assets", _info(30))
-	assert_not_null(room._picture, "free again")
+	assert_true(room._me_button.visible, "free again")
 
 
 func test_only_what_i_have_is_on_the_sideboard() -> void:
@@ -190,7 +196,6 @@ func test_skin_and_hair_show_on_every_kind_of_portrait() -> void:
 	for skin in Looks.SKINS:
 		person.look = {"skin": skin, "hair": "black", "curl": 2, "cut": "braids"}
 		pictures.append(Portrait.texture(person).get_image().get_data())
-		pictures.append(Portrait.bust(person).get_image().get_data())
 	for i in pictures.size():
 		assert_eq(pictures.find(pictures[i]), i)
 	person.age = 7

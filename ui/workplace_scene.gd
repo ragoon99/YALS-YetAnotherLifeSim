@@ -8,6 +8,7 @@ const WIDTH := RoomScene.WIDTH
 const HEIGHT := RoomScene.HEIGHT
 const RACE := "race"
 const SCHOOL := "school"
+const PRISON := "laundry"
 const OFFICE := "office"  # also for places without a picture of their own
 
 var _picture: StickerPage
@@ -45,7 +46,7 @@ func _draw() -> void:
 	draw_style_box(get_theme_stylebox("panel", "RoomFrame"), Rect2(Vector2.ZERO, size))
 
 
-## place: an Office place, SCHOOL or RACE. info: see LifeLook.room. people: see
+## place: an Office place, SCHOOL, PRISON or RACE. info: see LifeLook.room. people: see
 ## StickerPage.show_page; at work Crew.rows(), of which the first ones are in the picture, at
 ## school School.rows(), for a race only the rival.
 func show_place(place: String, info: Dictionary, people: Array) -> void:

@@ -388,6 +388,7 @@ static func _hammer(state: GameState, assets: Assets, live: Dictionary,
 		lot["result"] = {"who": live["leader"], "price": price, "last": live["last"]}
 		if live["leader"] == ME:
 			Collecting.take(state, assets, lot, price, "auction")
+			state.count("auction")
 		elif price == 0:
 			said = TextFormat.line("Klonk. Back in the van.")
 	c.live = {}

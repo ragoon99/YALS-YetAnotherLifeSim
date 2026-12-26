@@ -1606,6 +1606,88 @@ func test_obituary_shows_net_worth_and_heirs() -> void:
 	assert_string_contains(text, "Heirs")
 
 
+func test_obituary_shows_me_at_every_stage() -> void:
+	for want: Array in [[1, 0], [8, 2], [34, 4], [81, 6]]:
+		GameManager.new_life(13)
+		var me := GameManager.session.state.player
+		me.age = want[0]
+		me.alive = false
+		me.outfit = {"cut": "bun"}
+		var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
+		obituary.show_summary(GameManager.summary())
+		var faces := obituary.get_node("%Faces") as Control
+		assert_eq(faces.visible, int(want[1]) > 0)
+		if faces.visible:
+			assert_eq(faces.get_child_count(), want[1])
+			assert_string_contains(_texts(faces), "At 2")
+			assert_string_ends_with(_texts(faces).strip_edges(), str(want[0]))
+	var now := GameManager.session.state.player
+	assert_true(Obituary.at_age(now, 17).alive, "not in grey")
+	assert_eq(Obituary.at_age(now, 17).outfit, {})
+	assert_eq(Obituary.at_age(now, now.age).outfit, now.outfit)
+	assert_false(now.alive)
+
+
+func test_the_farewell_picture_has_what_i_had() -> void:
+	GameManager.new_life(13)
+	var state := GameManager.session.state
+	assert_eq(LifeSummary.keepsakes(state), {})
+	state.leisure.add_pet("cat", "Biscuit", 1, 15, 80)
+	var child := Relationship.new()
+	child.person = LifeCharacter.new()
+	child.person.id = 9001
+	child.kind = "child"
+	state.add_relation(child)
+	state.milestones_this_life.append({"id": "x", "name": "X", "tier": "gold", "reward": 1})
+	assert_eq(LifeSummary.keepsakes(state), {"pet": "cat", "photo": true, "treasure": "trophy"})
+	var obituary: Obituary = add_child_autofree(OBITUARY.instantiate())
+	obituary.show_summary(GameManager.summary())
+	var picture := obituary.get_node("%Farewell") as FarewellScene
+	assert_eq((picture.get("_things") as Array).size(), 3)
+	assert_string_contains(_texts(obituary.get_node("%ThingsBox")), "Biscuit\nThe family")
+	var kinds: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/pets.json"))
+			as Dictionary)["kinds"]
+	for kind: Dictionary in kinds:
+		assert_not_null(Icons.art(kind["id"]), kind["id"])
+	assert_eq(obituary.get_node("%MilestoneRows").get_child_count(), 2)
+
+
+func test_what_i_earn_is_shown_once_and_stays_mine() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_start_life_without_pending(main)
+	var life := _screen(main) as LifeScreen
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.tally["cinema"] = 5
+	state.count("served")
+	GameManager.wear("cut", "bob")  # anything that saves
+	assert_eq(ProfileManager.profile.clothes, ["cinema", "stripes"] as Array[String])
+	main.call("_show_new_clothes")
+	assert_string_contains(_texts(_modal(life)), "3D glasses")
+	(_modal(life).find_child("PutOn", true, false) as Button).pressed.emit()
+	assert_eq(state.player.outfit["glasses"], "cinema")
+	assert_string_contains(_texts(_modal(life)), "A striped suit", "one after the other")
+	(_modal(life).find_child("Later", true, false) as Button).pressed.emit()
+	assert_false(life.is_modal_open())
+	assert_false(state.player.outfit.has("top"))
+	GameManager.new_life(5)
+	assert_eq(GameManager.session.state.earned_clothes, ["cinema", "stripes"] as Array[String])
+	state = GameManager.session.state
+	state.player.age = 30
+	state.tally["cinema"] = 7
+	GameManager.wear("cut", "bob")
+	assert_eq(GameManager.new_clothes, [] as Array[String], "once, ever")
+
+
+func test_an_older_life_gets_its_clothes_without_a_fuss() -> void:
+	GameManager.new_life(5)
+	GameManager.session.state.player.age = 85
+	assert_eq(SaveIO.save(GameManager.session.state, GameManager.save_path), OK)
+	assert_true(GameManager.continue_life())
+	assert_eq(GameManager.new_clothes, [] as Array[String])
+	assert_eq(ProfileManager.profile.clothes, ["nightcap"] as Array[String])
+
+
 func test_obituary_never_cuts_the_net_worth() -> void:
 	GameManager.new_life(13)
 	var summary := GameManager.summary()

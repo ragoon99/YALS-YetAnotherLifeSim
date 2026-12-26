@@ -362,7 +362,7 @@ static func ways_out(state: GameState, activity_id: String) -> Array[Dictionary]
 		if option.has("odds"):
 			option["chance"] = option["odds"]
 			option.erase("odds")
-			option["short"] = int(option["cost"]) > state.player.money
+			option["short"] = not state.player.can_pay(int(option["cost"]))
 			option["fact"] = TextFormat.line("Free") if int(option["cost"]) == 0 \
 					else TextFormat.money(int(option["cost"]))
 		option.erase("cost")
@@ -435,7 +435,7 @@ static func _event_option(state: GameState, data: Dictionary, choice: Dictionary
 		option["chance"] = roundi(100 * Ailments.treatment_chance(state, way, id,
 				float(treat["bonus"])))
 		option["fact"] += " · " + TextFormat.money(cost)
-		option["short"] = cost > state.player.money
+		option["short"] = not state.player.can_pay(cost)
 		# The event asks only once, so a try I can't have must not use it up.
 		option["off"] = option["short"] or "treat:" + id in state.health.used_this_year
 	return option

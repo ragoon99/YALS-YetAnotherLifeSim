@@ -148,13 +148,13 @@ const PICTURES := {
 	"social:join:linkedout": "linkedout",
 	"social:sponsors": "coin",
 	"social:delete": "door",
-	"prison:behave": "moon",
+	"prison:behave": "leaf",
 	"prison:workout": "gym",
-	"prison:study": "lib",
+	"prison:study": "book",
 	"prison:join_gang": "people",
 	"prison:leave_gang": "door",
 	"prison:parole": "will",
-	"prison:escape": "door",
+	"prison:escape": "spade",
 	"prison:appeal": "scroll",
 	"skip_class": "moon",
 	"club:drama": "masks",
@@ -193,13 +193,21 @@ const POSTS := {
 }
 
 
+## Lists longer than this have no groups and show FIRST_CARDS at once, more than fit on a screen.
+const LONG_LIST := 40
+const FIRST_CARDS := 16
+
+
 ## picture: the icon the page shows for this action. info: see RoomScene.show_room.
+## A long list (every country) has only its first cards in "buttons"; "later" makes the others,
+## which EventModal adds while the sheet is already open.
 static func build(state: GameState, source: String, title: String, prompt: String,
 		picture: String, options: Array[Dictionary], info: Dictionary) -> Dictionary:
 	var scene := scene_of(source)
 	var buttons: Array[Control] = []
 	var group := ""
-	for option in options:
+	var first := FIRST_CARDS if options.size() > LONG_LIST else options.size()
+	for option: Dictionary in options.slice(0, first):
 		var its_group := String(option.get("group", ""))
 		if its_group != group:
 			buttons.append(heading(its_group, String(option.get("group_note", ""))))
@@ -213,6 +221,10 @@ static func build(state: GameState, source: String, title: String, prompt: Strin
 		"grid": true,
 		"fade": true,
 	}
+	var later: Array[Callable] = []
+	for option: Dictionary in options.slice(first):
+		later.append(card.bind(state, option, false))
+	sheet["later"] = later
 	if not scene.is_empty():
 		sheet["scene"] = scene
 		sheet["info"] = info

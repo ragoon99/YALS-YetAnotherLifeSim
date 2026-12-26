@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "reading_glasses",
+			"art": "looks",
 			"when": "age >= 45 and age <= 60",
 			"once": true,
 			"weight": 8,
@@ -10,6 +11,7 @@
 		},
 		{
 			"id": "back_pain",
+			"art": "plaster",
 			"when": "age >= 40",
 			"weight": 6,
 			"text": "I threw out my back picking up a sock. The sock is fine.",
@@ -20,6 +22,7 @@
 		},
 		{
 			"id": "crossword_champion",
+			"art": "pen",
 			"when": "age >= 55",
 			"text": "The neighborhood crossword tournament is this weekend. The rivalries go back decades.",
 			"choices": [
@@ -31,6 +34,7 @@
 		},
 		{
 			"id": "health_scare",
+			"art": "stethoscope",
 			"when": "age >= 50",
 			"weight": 6,
 			"text": "My doctor wants to run 'a few tests'. Doctors never want just a few.",
@@ -43,6 +47,7 @@
 		},
 		{
 			"id": "memoir",
+			"art": "book",
 			"when": "age >= 60",
 			"once": true,
 			"text": "I've decided my life story deserves a book, and possibly a trilogy.",
@@ -55,6 +60,7 @@
 		},
 		{
 			"id": "elder_retirement_party",
+			"art": "cake",
 			"when": "retired() and age >= 60 and age <= 75",
 			"once": true,
 			"weight": 8,
@@ -68,6 +74,7 @@
 		},
 		{
 			"id": "elder_spice_rack",
+			"art": "spoon",
 			"when": "retired() and age >= 62 and age <= 90",
 			"cooldown": 5,
 			"weight": 8,
@@ -82,6 +89,7 @@
 		},
 		{
 			"id": "elder_golf",
+			"art": "golf",
 			"when": "age >= 60 and age <= 85",
 			"cooldown": 5,
 			"weight": 7,
@@ -95,6 +103,7 @@
 		},
 		{
 			"id": "elder_senior_cruise",
+			"art": "ship",
 			"when": "age >= 65 and age <= 90 and money >= 4000",
 			"cooldown": 8,
 			"weight": 4,
@@ -108,8 +117,9 @@
 		},
 		{
 			"id": "elder_grandkid_drop_off",
+			"art": "crayon",
 			"target": ["child"],
-			"target_age": [25, 60],
+			"target_age": [25, 60], "target_life": ["parent"],
 			"when": "age >= 55",
 			"cooldown": 4,
 			"weight": 8,
@@ -142,7 +152,8 @@
 		},
 		{
 			"id": "elder_social_media",
-			"when": "age >= 65 and year >= 2008",
+			"art": "phone",
+			"when": "age >= 65 and year >= 2008 and not on_social_media()",
 			"cooldown": 6,
 			"weight": 6,
 			"text": "I've joined social media. I comment 'Happy birthday!' on everything, including the news.",
@@ -150,12 +161,13 @@
 				{"label": "Learn the etiquette", "check": {"attr": "logic", "dc": 45},
 					"success": {"text": "I've mastered the like button and stopped signing every comment with my full name.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "I posted my bank PIN asking if it was a good number. It was, briefly.", "effects": [{"money": -400}, {"stat": "happiness", "add": -5}]}},
-				{"label": "Keep commenting freely", "text": "My grandchildren are horrified. Strangers love me. I have 3,000 followers.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 1}]},
+				{"label": "Keep commenting freely", "text": "My family is horrified. Strangers love me. I have 3,000 followers.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 1}]},
 				{"label": "Log off forever", "text": "I deleted my account and went to feed some ducks, the original social network.", "effects": [{"stat": "happiness", "add": 1}]}
 			]
 		},
 		{
 			"id": "elder_pill_for_pills",
+			"art": "pills",
 			"when": "age >= 70",
 			"cooldown": 5,
 			"weight": 7,
@@ -172,6 +184,7 @@
 		},
 		{
 			"id": "elder_rug_fall",
+			"art": "plaster",
 			"when": "age >= 72",
 			"cooldown": 6,
 			"weight": 5,
@@ -186,6 +199,7 @@
 		},
 		{
 			"id": "elder_hearing_aid",
+			"art": "ear",
 			"when": "age >= 65",
 			"once": true,
 			"weight": 7,
@@ -197,6 +211,7 @@
 		},
 		{
 			"id": "elder_forgot_why",
+			"art": "spoon",
 			"when": "age >= 70",
 			"cooldown": 5,
 			"weight": 7,
@@ -205,24 +220,26 @@
 				{"label": "Do daily puzzles", "check": {"attr": "willpower", "dc": 40},
 					"success": {"text": "A puzzle a day. My brain is a well-oiled, slightly squeaky machine.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "smarts", "add": 2}]},
 					"fail": {"text": "I started the puzzle book three times. Each time it felt brand new.", "effects": [{"stat": "happiness", "add": -1}]}},
-				{"label": "Label everything", "text": "Everything has a sticky note now, including the cat, who's furious.", "effects": [{"money": -10}, {"stat": "happiness", "add": 2}]},
+				{"label": "Label everything", "text": "Everything has a sticky note now, including the sticky notes.", "effects": [{"money": -10}, {"stat": "happiness", "add": 2}]},
 				{"label": "Laugh it off", "text": "I laughed, made a sandwich, and decided that was why I came in.", "effects": [{"stat": "happiness", "add": 3}]}
 			]
 		},
 		{
 			"id": "elder_will",
-			"when": "age >= 62",
+			"art": "will",
+			"when": "age >= 62 and has_relation('child')",
 			"once": true,
 			"weight": 7,
 			"text": "My lawyer says I need a will. My children agree, slightly too eagerly.",
 			"choices": [
 				{"label": "Write a fair will", "text": "Everyone gets an equal share. Everyone is equally disappointed.", "effects": [{"money": -800}, {"stat": "happiness", "add": 4}, {"flag": "wrote_will"}]},
-				{"label": "Leave everything to the cat", "text": "The cat is now my sole heir. The cat has not thanked me.", "effects": [{"money": -800}, {"stat": "happiness", "add": 6}, {"flag": "wrote_will"}]},
+				{"label": "Leave everything to the neighbor's cat", "text": "The cat is now my sole heir. The cat has not thanked me.", "effects": [{"money": -800}, {"stat": "happiness", "add": 6}, {"flag": "wrote_will"}]},
 				{"label": "Refuse to think about it", "text": "I'm planning to live forever. The lawyer wrote that down, skeptically.", "effects": [{"xp": "willpower", "amount": 1}]}
 			]
 		},
 		{
 			"id": "elder_porch_legacy",
+			"art": "tree",
 			"when": "age >= 70",
 			"once": true,
 			"weight": 6,
@@ -237,6 +254,7 @@
 		},
 		{
 			"id": "elder_thursday_dance",
+			"art": "disco",
 			"when": "age >= 65 and not has_relation('spouse') and not has_relation('partner')",
 			"cooldown": 6,
 			"weight": 6,
@@ -250,6 +268,7 @@
 		},
 		{
 			"id": "elder_still_married",
+			"art": "heart",
 			"target": ["spouse"],
 			"when": "age >= 65",
 			"cooldown": 5,
@@ -265,20 +284,22 @@
 		},
 		{
 			"id": "elder_grandson_scam",
+			"art": "phone",
 			"when": "age >= 65",
 			"cooldown": 6,
 			"weight": 6,
 			"text": "A caller claims to be my grandson, stuck abroad, needing $3,000 in gift cards. He sounds like a man named Steve.",
 			"choices": [
-				{"label": "Send the money", "text": "I sent $3,000. My real grandson called later, confused, and not in prison.", "effects": [{"money": -3000}, {"stat": "happiness", "add": -8}]},
+				{"label": "Send the money", "text": "I sent $3,000. Then I called my family. Nobody was abroad, and nobody was called Steve.", "effects": [{"money": -3000}, {"stat": "happiness", "add": -8}]},
 				{"label": "Ask a question only he'd know", "check": {"attr": "perception", "dc": 40},
-					"success": {"text": "I asked my dog's name. 'Grandson' said 'Rex'. My dog is a cat named Pamela.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 5}]},
+					"success": {"text": "I asked what he always calls me. 'Grandson' said 'Grandparent'. We were both embarrassed.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 5}]},
 					"fail": {"text": "He guessed right. Or I gave him the answer. I'm out $3,000.", "effects": [{"money": -3000}, {"stat": "happiness", "add": -8}]}},
-				{"label": "Hang up", "text": "I hung up. Then I called my grandson just to hear his voice. He was busy.", "effects": [{"stat": "happiness", "add": 1}]}
+				{"label": "Hang up", "text": "I hung up. Then I called my family just to hear a voice. They were busy.", "effects": [{"stat": "happiness", "add": 1}]}
 			]
 		},
 		{
 			"id": "elder_foreign_lottery",
+			"art": "letter",
 			"when": "age >= 62",
 			"cooldown": 6,
 			"weight": 6,
@@ -293,7 +314,8 @@
 		},
 		{
 			"id": "elder_tech_support_popup",
-			"when": "age >= 62",
+			"art": "broken",
+			"when": "age >= 62 and year >= 1998",
 			"cooldown": 6,
 			"weight": 6,
 			"text": "A pop-up says my computer has 47 viruses and lists a number to call. It's flashing red, which seems official.",
@@ -306,6 +328,7 @@
 		},
 		{
 			"id": "elder_miracle_supplement",
+			"art": "bottle",
 			"when": "age >= 60",
 			"cooldown": 6,
 			"weight": 6,
@@ -319,6 +342,7 @@
 		},
 		{
 			"id": "elder_model_trains",
+			"art": "valuables/lost_train",
 			"when": "age >= 62",
 			"cooldown": 6,
 			"weight": 6,
@@ -332,6 +356,7 @@
 		},
 		{
 			"id": "elder_giant_vegetable",
+			"art": "turnip",
 			"when": "age >= 62",
 			"cooldown": 5,
 			"weight": 6,
@@ -347,6 +372,7 @@
 		},
 		{
 			"id": "elder_bingo_night",
+			"art": "dice2",
 			"when": "age >= 62",
 			"cooldown": 4,
 			"weight": 8,
@@ -360,6 +386,7 @@
 		},
 		{
 			"id": "elder_mall_walkers",
+			"art": "shoe",
 			"when": "age >= 65",
 			"cooldown": 5,
 			"weight": 6,
@@ -373,6 +400,7 @@
 		},
 		{
 			"id": "elder_aqua_aerobics",
+			"art": "duck",
 			"when": "age >= 62",
 			"cooldown": 5,
 			"weight": 6,
@@ -386,6 +414,7 @@
 		},
 		{
 			"id": "elder_book_club",
+			"art": "book",
 			"when": "age >= 60",
 			"cooldown": 5,
 			"weight": 7,
@@ -399,6 +428,7 @@
 		},
 		{
 			"id": "elder_senior_discount",
+			"art": "percent",
 			"when": "age >= 60 and age <= 70",
 			"once": true,
 			"weight": 7,
@@ -407,6 +437,7 @@
 		},
 		{
 			"id": "elder_driving_test",
+			"art": "wheel",
 			"when": "has_car() and age >= 75",
 			"cooldown": 5,
 			"weight": 6,
@@ -420,7 +451,8 @@
 		},
 		{
 			"id": "elder_downsizing",
-			"when": "owns_home() and age >= 68",
+			"art": "box",
+			"when": "owns_home() and age >= 68 and has_relation('child')",
 			"cooldown": 8,
 			"weight": 5,
 			"text": "My kids think I should downsize. My stuff thinks I should stay.",
@@ -434,6 +466,7 @@
 		},
 		{
 			"id": "elder_balloon_ride",
+			"art": "balloon",
 			"when": "age >= 85",
 			"once": true,
 			"weight": 2,
@@ -447,14 +480,15 @@
 		},
 		{
 			"id": "elder_long_nap",
+			"art": "moon",
 			"when": "age >= 88",
 			"cooldown": 6,
 			"weight": 2,
-			"text": "After a wonderful lunch, my favorite chair is calling. The sun is warm and the cat approves.",
+			"text": "After a wonderful lunch, my favorite chair is calling. The sun is warm and nobody needs me before dinner.",
 			"choices": [
 				{"label": "Take a long nap", "chance": 0.94,
 					"success": {"text": "I woke up refreshed, slightly judgmental and covered in cat.", "effects": [{"stat": "health", "add": 1}, {"stat": "happiness", "add": 4}]},
-					"fail": {"text": "I didn't wake up. The cat stayed with me all afternoon.", "effects": [{"die": "peacefully in a favorite chair, after a wonderful lunch"}]}},
+					"fail": {"text": "I didn't wake up. The sun stayed with me all afternoon.", "effects": [{"die": "peacefully in a favorite chair, after a wonderful lunch"}]}},
 				{"label": "Go for a short walk", "text": "I walked around the block and told every neighbor about lunch.", "effects": [{"stat": "health", "add": 1}, {"xp": "endurance", "amount": 1}]}
 			]
 		}

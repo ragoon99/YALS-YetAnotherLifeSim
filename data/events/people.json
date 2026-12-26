@@ -57,8 +57,9 @@
 		},
 		{
 			"id": "meet_the_parents",
+			"art": "flower",
 			"target": ["partner"],
-			"when": "age >= 16",
+			"when": "age >= 16 and age <= 50",
 			"text": "{target} wants me to meet their parents this weekend.",
 			"choices": [
 				{"label": "Charm them", "check": {"attr": "charisma", "dc": 35},
@@ -77,7 +78,7 @@
 			"text": "I found suspicious letters in {target}'s coat. They're signed 'the Plumber'. We do not have a plumber.",
 			"choices": [
 				{"label": "Confront them", "chance": 0.5,
-					"success": {"text": "It was a group chat planning my surprise party. I feel terrible.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": 3}]},
+					"success": {"text": "It was all about planning my surprise party. I feel terrible.", "effects": [{"closeness": -3}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "{target} confessed to an affair. I need to sit down.", "effects": [{"closeness": -30}, {"stat": "happiness", "add": -15}, {"flag": "was_cheated_on"}]}},
 				{"label": "Hire a private investigator ($500)", "check": {"attr": "perception", "dc": 30},
 					"success": {"text": "The investigator found nothing. {target} was buying me a gift. I am a monster.", "effects": [{"money": -500}, {"closeness": 2}]},
@@ -124,6 +125,7 @@
 		},
 		{
 			"id": "parent_hospital",
+			"when": "age >= 16",
 			"target": ["mother", "father"],
 			"art": "doc",
 			"target_age": [55, 120],
@@ -165,6 +167,7 @@
 		},
 		{
 			"id": "people_dishwasher_war",
+			"art": "spoon",
 			"target": ["partner", "spouse"],
 			"when": "age >= 18 and age <= 90",
 			"cooldown": 5,
@@ -178,8 +181,9 @@
 		},
 		{
 			"id": "people_in_laws_visit",
+			"art": "suitcase",
 			"target": ["spouse"],
-			"when": "age >= 20 and age <= 80",
+			"when": "age >= 20 and age <= 55",
 			"cooldown": 6,
 			"text": "{target}'s parents are staying with us for 'a few days'. They brought eleven suitcases and a bread maker.",
 			"choices": [
@@ -267,7 +271,7 @@
 			"id": "people_friend_betrayal",
 			"target": ["friend"],
 			"art": "chat",
-			"when": "age >= 14 and age <= 80",
+			"when": "age >= 14 and age <= 80 and year >= 2009",
 			"weight": 4,
 			"cooldown": 8,
 			"text": "I found out {target} trashed me in a group chat I'm not in. There's a group chat I'm not in.",
@@ -294,7 +298,7 @@
 			"id": "people_group_chat",
 			"target": ["friend"],
 			"art": "chat",
-			"when": "age >= 13 and age <= 65",
+			"when": "age >= 13 and age <= 65 and year >= 2009",
 			"cooldown": 4,
 			"text": "The group chat has 412 unread messages. {target} tagged me in most of them.",
 			"choices": [
@@ -325,7 +329,7 @@
 			"target": ["mother", "father"],
 			"art": "code",
 			"target_age": [50, 120],
-			"when": "age >= 18 and age <= 75 and year >= 1998",
+			"when": "age >= 18 and age <= 75 and year >= 2002",
 			"cooldown": 4,
 			"text": "My {target_title} called to say 'the internet is broken'. The internet is fine. The router is unplugged.",
 			"choices": [
@@ -337,6 +341,7 @@
 		},
 		{
 			"id": "people_parent_advice",
+			"art": "mugs",
 			"target": ["mother", "father"],
 			"when": "age >= 18 and age <= 55",
 			"cooldown": 4,
@@ -364,6 +369,7 @@
 		},
 		{
 			"id": "people_aging_parent_care",
+			"art": "flame",
 			"target": ["mother", "father"],
 			"target_age": [72, 120],
 			"when": "age >= 35 and age <= 85",
@@ -378,6 +384,7 @@
 		},
 		{
 			"id": "people_grandparent_wisdom",
+			"art": "skill",
 			"target": ["grandmother", "grandfather"],
 			"when": "age >= 15 and age <= 45",
 			"cooldown": 6,
@@ -411,7 +418,7 @@
 			"text": "Family dinner turned into a contest over which of us is doing better in life. Someone brought a scoreboard.",
 			"choices": [
 				{"label": "Embellish my achievements", "check": {"attr": "charisma", "dc": 45},
-					"success": {"text": "I won the night. My 'leadership role' is organizing the office fridge.", "effects": [{"stat": "happiness", "add": 4}, {"closeness": -3}]},
+					"success": {"text": "I won the night. My 'leadership role' is organizing the fridge.", "effects": [{"stat": "happiness", "add": 4}, {"closeness": -3}]},
 					"fail": {"text": "{target} fact-checked me live, with sources. The table went quiet.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": -5}]}},
 				{"label": "Call a truce", "text": "We agreed we're both doing fine. Our parents looked disappointed in the lack of drama.", "effects": [{"closeness": 6}]}
 			]
@@ -443,11 +450,12 @@
 				{"label": "Watch them all", "text": "We laughed until we cried, which fit the theme of the tapes.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 3}]},
 				{"label": "Destroy the evidence", "chance": 0.5,
 					"success": {"text": "The tapes are gone. History will remember me as a composed child.", "effects": [{"stat": "happiness", "add": 3}, {"closeness": -2}]},
-					"fail": {"text": "{target} had already made copies. For the family group chat.", "effects": [{"stat": "happiness", "add": -4}, {"closeness": 2}]}}
+					"fail": {"text": "{target} had already made copies. For the whole family.", "effects": [{"stat": "happiness", "add": -4}, {"closeness": 2}]}}
 			]
 		},
 		{
 			"id": "people_toddler_tantrum",
+			"art": "valuables/banana",
 			"target": ["child"],
 			"target_age": [1, 4],
 			"when": "age >= 18 and age <= 70",
@@ -462,6 +470,7 @@
 		},
 		{
 			"id": "people_toddler_why",
+			"art": "chat",
 			"target": ["child"],
 			"target_age": [3, 6],
 			"when": "age >= 18 and age <= 70",
@@ -537,6 +546,7 @@
 		},
 		{
 			"id": "people_grandkid_hints",
+			"art": "chat",
 			"target": ["child"],
 			"target_age": [25, 45],
 			"when": "age >= 50 and age <= 95 and year >= 2005",
@@ -564,6 +574,7 @@
 		},
 		{
 			"id": "people_ex_grocery",
+			"art": "bag",
 			"target": ["ex"],
 			"when": "age >= 16 and age <= 85",
 			"cooldown": 5,

@@ -3,6 +3,9 @@ extends RefCounted
 ## Functions callable from condition expressions. Keep names short and readable for writers.
 ## Unknown stat/attribute keys return 0 instead of crashing (the linter reports them).
 
+const DESK_JOBS: Array[String] = ["software_engineer", "accountant", "graphic_designer",
+		"journalist", "lawyer", "management_consultant", "politician"]
+
 ## Lives finished on this account; set by Milestones (0 for events).
 var lives: int = 0
 
@@ -40,6 +43,11 @@ func has_relation(kind: String) -> bool:
 
 func relation_count(kind: String) -> int:
 	return _state.living([kind]).size()
+
+
+## My mother or father is alive.
+func has_parent() -> bool:
+	return not _state.living(["mother", "father"]).is_empty()
 
 
 func in_school() -> bool:
@@ -80,6 +88,11 @@ func has_race() -> bool:
 
 func has_offer() -> bool:
 	return _state.job != null and not _state.job.offer.is_empty()
+
+
+## A job at a desk, with colleagues, meetings and a fridge.
+func desk_job() -> bool:
+	return career() in DESK_JOBS
 
 
 ## Career id, or "" without a job.
@@ -472,3 +485,28 @@ func reputation() -> int:
 ## Generations in a row (this one included) with the same latest career; 0 without one.
 func career_streak() -> int:
 	return _state.dynasty.career_streak(_state.last_career)
+
+
+func student_debt() -> int:
+	return _state.debt
+
+
+## See GameState.tally.
+func tally(what: String) -> int:
+	return int(_state.tally.get(what, 0))
+
+
+## Years I helped at that place (see Volunteer).
+func helped(place: String) -> int:
+	return int(_state.leisure.helped.get(place, 0))
+
+
+## Finished a degree after school, not counting one I had when I took over from a parent.
+func degree_earned() -> bool:
+	return _state.education.degrees.filter(func(id: String) -> bool:
+		return id != "high_school").size() > int(has_flag("came_with_degree"))
+
+
+## Moved to another country myself, however often.
+func moved_abroad() -> bool:
+	return not _state.countries_lived.is_empty()

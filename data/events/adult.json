@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "gym_membership",
+			"art": "gym",
 			"when": "age >= 18 and age <= 60",
 			"text": "A gym near me offers a 'new year, new you' membership. Cancellation is by notarized letter, in person, during a full moon.",
 			"choices": [
@@ -14,6 +15,7 @@
 		},
 		{
 			"id": "night_class",
+			"art": "book",
 			"when": "age >= 18 and age <= 65",
 			"text": "The community college offers night classes, taught by people who also have day jobs and regrets.",
 			"choices": [
@@ -25,6 +27,7 @@
 		},
 		{
 			"id": "lottery_ticket",
+			"art": "ticket",
 			"topic": "gambling",
 			"when": "age >= 18 and law('gambling')",
 			"weight": 6,
@@ -38,17 +41,19 @@
 		},
 		{
 			"id": "wallet_found",
+			"art": "wallet",
 			"when": "age >= 16",
 			"text": "I found a wallet on the sidewalk with $300 inside.",
 			"choices": [
 				{"label": "Return it", "text": "The owner cried and hugged me. Karma says my refund will arrive in 6 to 8 weeks.", "effects": [{"stat": "happiness", "add": 6}, {"flag": "good_samaritan"}]},
 				{"label": "Keep the cash", "chance": 0.85,
 					"success": {"text": "I kept the cash. My conscience is sending me passive-aggressive thoughts.", "effects": [{"money": 300}, {"stat": "happiness", "add": -2}]},
-					"fail": {"text": "A security camera caught me. I paid it back plus 'emotional damages'.", "effects": [{"money": -200}, {"stat": "happiness", "add": -8}]}}
+					"fail": {"text": "A security camera caught me. I paid it back plus 'emotional damages'.", "effects": [{"money": -200, "under": {"18": [-60, -20]}}, {"stat": "happiness", "add": -8}]}}
 			]
 		},
 		{
 			"id": "pickpocket_attempt",
+			"art": "bag",
 			"when": "age >= 18",
 			"text": "Someone on a crowded train is reaching for my bag with the confidence of a tax collector.",
 			"choices": [
@@ -60,6 +65,7 @@
 		},
 		{
 			"id": "viral_post",
+			"art": "phone",
 			"when": "age >= 16 and age <= 70 and year >= 2006",
 			"weight": 6,
 			"text": "A joke I posted online is going viral. Strangers are explaining it to me.",
@@ -72,6 +78,7 @@
 		},
 		{
 			"id": "skydiving",
+			"art": "plane",
 			"when": "age >= 18 and age <= 70",
 			"weight": 5,
 			"text": "A friend bought us skydiving vouchers. The waiver is longer than my lease.",
@@ -84,6 +91,7 @@
 		},
 		{
 			"id": "burnout",
+			"art": "candle",
 			"when": "age >= 22 and age <= 60 and (stat('happiness') < 40 or (has_job() and performance() >= 85))",
 			"weight": 7,
 			"text": "I'm exhausted. Everything feels gray, including my lunch, which was already gray.",
@@ -97,6 +105,7 @@
 		},
 		{
 			"id": "side_hustle",
+			"art": "box",
 			"when": "age >= 20 and age <= 65",
 			"text": "I have an idea for a side hustle: artisanal ice cubes, hand-frozen.",
 			"choices": [
@@ -108,6 +117,7 @@
 		},
 		{
 			"id": "adult_parents_charge_rent",
+			"art": "door",
 			"when": "with_parents() and age >= 18 and age <= 35",
 			"cooldown": 6,
 			"weight": 8,
@@ -122,7 +132,8 @@
 		},
 		{
 			"id": "adult_roommate_dishes",
-			"when": "rents() and age >= 18 and age <= 40",
+			"art": "pot",
+			"when": "rents() and age >= 18 and age <= 40 and not has_relation('spouse')",
 			"weight": 9,
 			"text": "My roommate's dirty dishes have formed a tower. It has its own weather now.",
 			"choices": [
@@ -137,7 +148,8 @@
 		},
 		{
 			"id": "adult_roommate_search",
-			"when": "rents() and age >= 18 and age <= 35",
+			"art": "key",
+			"when": "rents() and age >= 18 and age <= 35 and not has_relation('spouse')",
 			"cooldown": 6,
 			"weight": 6,
 			"text": "I need a roommate. Applicants include a drummer, a man with a ferret and someone who 'is between bands'.",
@@ -151,6 +163,7 @@
 		},
 		{
 			"id": "adult_strange_mole",
+			"art": "search",
 			"when": "age >= 25 and age <= 64 and year >= 1998",
 			"cooldown": 8,
 			"weight": 5,
@@ -165,6 +178,7 @@
 		},
 		{
 			"id": "adult_chest_pain",
+			"art": "heart",
 			"when": "age >= 35 and age <= 64",
 			"cooldown": 8,
 			"weight": 4,
@@ -178,19 +192,21 @@
 		},
 		{
 			"id": "adult_marathon",
+			"art": "shoe",
 			"when": "age >= 20 and age <= 60",
 			"cooldown": 8,
 			"weight": 5,
 			"text": "A friend signed us both up for a marathon. They mentioned it after the deposit cleared.",
 			"choices": [
 				{"label": "Train and run it", "check": {"attr": "endurance", "dc": 55},
-					"success": {"text": "I finished! I will now mention this in every conversation until I die.", "effects": [{"xp": "endurance", "amount": 4}, {"stat": "health", "add": 5}, {"stat": "happiness", "add": 8}]},
+					"success": {"text": "I finished! I will now mention this in every conversation until I die.", "effects": [{"flag": "marathon"}, {"xp": "endurance", "amount": 4}, {"stat": "health", "add": 5}, {"stat": "happiness", "add": 8}]},
 					"fail": {"text": "I hit the wall at mile 11. The wall was a hot dog stand.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": -4}]}},
 				{"label": "Cheer from a cafe", "text": "I held a sign that said 'You're doing great, stranger'. Strangers agreed.", "effects": [{"stat": "happiness", "add": 3}]}
 			]
 		},
 		{
 			"id": "adult_fitness_tracker",
+			"art": "clock",
 			"when": "age >= 18 and age <= 64 and year >= 2013",
 			"cooldown": 6,
 			"weight": 7,
@@ -199,11 +215,12 @@
 				{"label": "Hit 10,000 steps a day", "check": {"attr": "willpower", "dc": 45},
 					"success": {"text": "I hit my steps daily. I've started pacing during phone calls like a lawyer.", "effects": [{"money": -150}, {"stat": "health", "add": 4}, {"xp": "endurance", "amount": 3}]},
 					"fail": {"text": "I shook it while watching TV. The tracker says I ran a marathon on the couch.", "effects": [{"money": -150}, {"stat": "happiness", "add": -2}]}},
-				{"label": "Put it on the dog", "text": "The dog does 40,000 steps a day. He's insufferable about it.", "effects": [{"money": -150}, {"stat": "happiness", "add": 4}]}
+				{"label": "Put it on the neighbor's dog", "text": "The neighbor's dog does 40,000 steps a day. He's insufferable about it.", "effects": [{"money": -150}, {"stat": "happiness", "add": 4}]}
 			]
 		},
 		{
 			"id": "adult_sourdough",
+			"art": "pot",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 7,
@@ -217,6 +234,7 @@
 		},
 		{
 			"id": "adult_birdwatching",
+			"art": "parrot",
 			"when": "age >= 25 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -230,6 +248,7 @@
 		},
 		{
 			"id": "adult_climbing_gym",
+			"art": "climb",
 			"when": "age >= 18 and age <= 55",
 			"cooldown": 6,
 			"weight": 6,
@@ -246,6 +265,7 @@
 		},
 		{
 			"id": "adult_midlife_convertible",
+			"art": "car_roadster",
 			"when": "age >= 40 and age <= 55 and money >= 3000",
 			"cooldown": 10,
 			"weight": 5,
@@ -258,6 +278,7 @@
 		},
 		{
 			"id": "adult_midlife_band",
+			"art": "valuables/smashed_guitar",
 			"when": "age >= 40 and age <= 60",
 			"cooldown": 8,
 			"weight": 5,
@@ -272,19 +293,21 @@
 		},
 		{
 			"id": "adult_midlife_tattoo",
+			"art": "pen",
 			"when": "age >= 38 and age <= 58",
 			"cooldown": 10,
 			"weight": 4,
 			"text": "I'm considering a tattoo to prove I'm still spontaneous. I've been planning it for 8 months.",
 			"choices": [
 				{"label": "Get the tattoo", "chance": 0.75,
-					"success": {"text": "It's a tasteful wolf. My kids are mortified, which was half the point.", "effects": [{"money": -300}, {"stat": "happiness", "add": 6}, {"stat": "looks", "add": 1}]},
+					"success": {"text": "It's a tasteful wolf. My family is mortified, which was half the point.", "effects": [{"money": -300}, {"stat": "happiness", "add": 6}, {"stat": "looks", "add": 1}]},
 					"fail": {"text": "It was supposed to say 'Carpe Diem'. It says 'Carp Diem'. I'm a fish person now.", "effects": [{"money": -300}, {"stat": "happiness", "add": -5}]}},
 				{"label": "Get a temporary one", "text": "I wore a fake tattoo for a week. Nobody noticed, which hurt more.", "effects": [{"money": -10}, {"stat": "happiness", "add": 1}]}
 			]
 		},
 		{
 			"id": "adult_leaf_blower",
+			"art": "leaf",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 7,
@@ -301,6 +324,7 @@
 		},
 		{
 			"id": "adult_package_thief",
+			"art": "box",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -309,11 +333,12 @@
 				{"label": "Investigate", "check": {"attr": "perception", "dc": 45},
 					"success": {"text": "I found the culprit: a raccoon with a delivery-hours schedule. I got everything back.", "effects": [{"xp": "perception", "amount": 3}, {"money": 200}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "I accused the neighbor. It was the raccoon. Our relationship is now 'formal'.", "effects": [{"stat": "happiness", "add": -5}]}},
-				{"label": "Ship to the office", "text": "My packages arrive at work now, where they get stolen by colleagues instead.", "effects": [{"money": -100}]}
+				{"label": "Ship to a pickup shop", "text": "My packages arrive at a shop now. It closes one minute before I get there.", "effects": [{"money": -100}]}
 			]
 		},
 		{
 			"id": "adult_neighbor_barbecue",
+			"art": "grill",
 			"when": "age >= 22 and age <= 64",
 			"cooldown": 6,
 			"weight": 7,
@@ -328,6 +353,7 @@
 		},
 		{
 			"id": "adult_hoa_fine",
+			"art": "mower",
 			"when": "owns_home() and age >= 25 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -342,6 +368,7 @@
 		},
 		{
 			"id": "adult_license_office",
+			"art": "work",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 7,
@@ -358,6 +385,7 @@
 		},
 		{
 			"id": "adult_government_letter",
+			"art": "letter",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -374,6 +402,7 @@
 		},
 		{
 			"id": "adult_shed_permit",
+			"art": "hammer",
 			"when": "owns_home() and age >= 25 and age <= 64",
 			"cooldown": 8,
 			"weight": 5,
@@ -390,6 +419,7 @@
 		},
 		{
 			"id": "adult_password_reset",
+			"art": "lock",
 			"when": "age >= 18 and age <= 64 and year >= 2000",
 			"cooldown": 5,
 			"weight": 8,
@@ -405,7 +435,8 @@
 		},
 		{
 			"id": "adult_smart_fridge",
-			"when": "age >= 22 and age <= 64 and money >= 1000",
+			"art": "apple",
+			"when": "age >= 22 and age <= 64 and money >= 1000 and year >= 2014",
 			"cooldown": 8,
 			"weight": 5,
 			"text": "My new smart fridge has started ordering groceries based on its own values.",
@@ -419,6 +450,7 @@
 		},
 		{
 			"id": "adult_phone_update",
+			"art": "phone",
 			"when": "age >= 18 and age <= 64 and year >= 2008",
 			"cooldown": 5,
 			"weight": 8,
@@ -426,7 +458,7 @@
 			"choices": [
 				{"label": "Learn the new layout", "check": {"attr": "perception", "dc": 35},
 					"success": {"text": "I found everything. Next week's update will move it all back.", "effects": [{"xp": "perception", "amount": 2}]},
-					"fail": {"text": "I accidentally called my boss while trying to set an alarm.", "effects": [{"stat": "happiness", "add": -4}]}},
+					"fail": {"text": "I accidentally called my dentist while trying to set an alarm.", "effects": [{"stat": "happiness", "add": -4}]}},
 				{"label": "Complain to support", "check": {"attr": "charisma", "dc": 40},
 					"success": {"text": "The support bot escalated me to a human. The human agreed with me, off the record.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "The support bot asked me to rate the conversation. I gave it zero stars and it said 'thanks!'", "effects": [{"stat": "happiness", "add": -3}]}},
@@ -435,6 +467,7 @@
 		},
 		{
 			"id": "adult_backpacking",
+			"art": "backpack",
 			"when": "age >= 18 and age <= 35 and money >= 1500",
 			"cooldown": 8,
 			"weight": 6,
@@ -448,6 +481,7 @@
 		},
 		{
 			"id": "adult_lost_luggage",
+			"art": "suitcase",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -464,6 +498,7 @@
 		},
 		{
 			"id": "adult_cruise",
+			"art": "ship",
 			"when": "age >= 30 and age <= 64 and money >= 3000",
 			"cooldown": 8,
 			"weight": 4,
@@ -477,6 +512,7 @@
 		},
 		{
 			"id": "adult_couch_stairs",
+			"art": "valuables/royal_chair",
 			"when": "(owns_home() or rents()) and age >= 18 and age <= 60",
 			"cooldown": 8,
 			"weight": 5,
@@ -490,6 +526,7 @@
 		},
 		{
 			"id": "adult_bathroom_mold",
+			"art": "brush",
 			"when": "rents() and age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -504,6 +541,7 @@
 		},
 		{
 			"id": "adult_diy_shelf",
+			"art": "hammer",
 			"when": "owns_home() and age >= 20 and age <= 64",
 			"cooldown": 6,
 			"weight": 7,
@@ -520,6 +558,7 @@
 		},
 		{
 			"id": "adult_vegetable_garden",
+			"art": "turnip",
 			"when": "(owns_home() or rents()) and age >= 22 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -533,6 +572,7 @@
 		},
 		{
 			"id": "adult_car_noise",
+			"art": "wrench",
 			"when": "has_car() and age >= 18 and age <= 64",
 			"cooldown": 5,
 			"weight": 7,
@@ -549,6 +589,7 @@
 		},
 		{
 			"id": "adult_parking_dent",
+			"art": "car",
 			"when": "has_car() and age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -563,6 +604,7 @@
 		},
 		{
 			"id": "adult_road_trip",
+			"art": "map",
 			"when": "has_car() and age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -576,6 +618,7 @@
 		},
 		{
 			"id": "adult_flat_tire",
+			"art": "tire",
 			"when": "has_car() and age >= 18 and age <= 64",
 			"cooldown": 5,
 			"weight": 7,
@@ -608,6 +651,7 @@
 		},
 		{
 			"id": "adult_kid_tantrum",
+			"art": "valuables/banana",
 			"target": ["child"],
 			"target_age": [2, 6],
 			"when": "age >= 20 and age <= 64",
@@ -657,6 +701,7 @@
 		},
 		{
 			"id": "adult_kid_big_question",
+			"art": "chat",
 			"target": ["child"],
 			"target_age": [4, 9],
 			"when": "age >= 22 and age <= 64",
@@ -675,6 +720,7 @@
 		},
 		{
 			"id": "adult_kid_teen_silence",
+			"art": "quietphone",
 			"target": ["child"],
 			"target_age": [13, 17],
 			"when": "age >= 28 and age <= 64",
@@ -691,6 +737,7 @@
 		},
 		{
 			"id": "adult_language_app",
+			"art": "phone",
 			"when": "age >= 18 and age <= 64 and year >= 2012",
 			"cooldown": 5,
 			"weight": 7,
@@ -704,6 +751,7 @@
 		},
 		{
 			"id": "adult_meditation",
+			"art": "leaf",
 			"when": "age >= 18 and age <= 64 and year >= 2014",
 			"cooldown": 5,
 			"weight": 7,
@@ -717,6 +765,7 @@
 		},
 		{
 			"id": "adult_lost_phone",
+			"art": "phone",
 			"when": "age >= 18 and age <= 64 and year >= 2008",
 			"cooldown": 6,
 			"weight": 6,
@@ -730,6 +779,7 @@
 		},
 		{
 			"id": "adult_class_action",
+			"art": "valuables/toast",
 			"when": "age >= 22 and age <= 64",
 			"cooldown": 8,
 			"weight": 4,
@@ -738,6 +788,7 @@
 		},
 		{
 			"id": "adult_spatula_warranty",
+			"art": "spoon",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -751,6 +802,7 @@
 		},
 		{
 			"id": "adult_timeshare",
+			"art": "palm",
 			"when": "age >= 28 and age <= 64",
 			"cooldown": 8,
 			"weight": 5,
@@ -764,6 +816,7 @@
 		},
 		{
 			"id": "adult_essential_oils",
+			"art": "bottle",
 			"when": "age >= 20 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -771,14 +824,15 @@
 			"choices": [
 				{"label": "Join the opportunity", "chance": 0.15,
 					"success": {"text": "I was early enough to be near the top. I'm not proud. I am $2,000 richer.", "effects": [{"money": 2000}, {"stat": "happiness", "add": 3}]},
-					"fail": {"text": "My garage is full of lavender oil I can't sell. My car smells like a spa.", "effects": [{"money": -1500}, {"stat": "happiness", "add": -6}]}},
+					"fail": {"text": "My hallway is full of lavender oil I can't sell. My coat smells like a spa.", "effects": [{"money": -1500}, {"stat": "happiness", "add": -6}]}},
 				{"label": "Decline politely", "check": {"attr": "charisma", "dc": 40},
 					"success": {"text": "I declined so warmly we're still friends. A rare feat.", "effects": [{"xp": "charisma", "amount": 2}]},
-					"fail": {"text": "They added me to a group chat called 'Oil Bosses'. I can't leave.", "effects": [{"stat": "happiness", "add": -3}]}}
+					"fail": {"text": "They put me on a mailing list called 'Oil Bosses'. I can't leave.", "effects": [{"stat": "happiness", "add": -3}]}}
 			]
 		},
 		{
 			"id": "adult_dance_class",
+			"art": "disco",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 6,
 			"weight": 6,
@@ -792,6 +846,7 @@
 		},
 		{
 			"id": "adult_park_chess",
+			"art": "pawn",
 			"when": "age >= 18 and age <= 64",
 			"cooldown": 5,
 			"weight": 6,
@@ -805,6 +860,7 @@
 		},
 		{
 			"id": "adult_arm_wrestling",
+			"art": "glove",
 			"when": "age >= 18 and age <= 60",
 			"cooldown": 6,
 			"weight": 5,

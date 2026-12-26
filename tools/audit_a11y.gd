@@ -79,6 +79,10 @@ func _audit_all(size_name: String) -> void:
 	while _screen() is LifeScreen and _age() < AUDIT_AGE:
 		await _step()
 	if _screen() is LifeScreen:
+		(_screen() as LifeScreen).show_collection(MirrorPage.earned_sheet("medal", Callable(), Callable()))
+		await _check(size_name, "Clothes I've earned")
+		(_screen() as LifeScreen).hide_modal()
+	if _screen() is LifeScreen:
 		await _check_event_about_someone(size_name)
 		var life := _screen() as LifeScreen
 		while _modal().visible or life.needs_answer() or life.is_recap_open():
@@ -660,7 +664,11 @@ func _step() -> void:
 	elif not _modal().visible and card.needs_answer():
 		card.choices()[0].pressed.emit()
 	elif _modal().visible:
-		(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
+		var choices := _modal().get_node("%Choices")
+		if choices.get_child_count() > 0 and choices.get_child(0) is Button:
+			(choices.get_child(0) as Button).pressed.emit()
+		else:
+			life.modal_outside_pressed.emit()  # a sheet to look at, such as clothes I've earned
 	else:
 		(_screen().get_node("%AgeUpButton") as Button).pressed.emit()
 	await process_frame
@@ -669,6 +677,12 @@ func _step() -> void:
 func _settle() -> void:
 	for i in 8:
 		await process_frame
+	for i in 90:  # a long list is still filling
+		var before := get_node_count()
+		await process_frame
+		if get_node_count() == before:
+			break
+	await process_frame
 
 
 func _check(size_name: String, where: String) -> void:

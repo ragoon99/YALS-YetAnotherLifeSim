@@ -142,17 +142,32 @@ func test_a_peel_bends_only_the_loose_part() -> void:
 	assert_eq(half._cut([Vector2(0, 0), Vector2(100, 0), Vector2(100, 40), Vector2(0, 40)], 50.0, 1.0).size(), 4)
 
 
-func test_every_room_is_a_sticker_room_but_the_cell() -> void:
+func test_my_cell() -> void:
 	var room := _room()
+	var mine := {"skin": Skins.PRISON, "cat": true, "car": true, "degree": true, "wedding": true}
 	for stage: String in AGES:
 		var me := _person(1, "female", AGES[stage] as int)
 		room.show_room("life", _info(me))
-		assert_true(room._sticker_style, stage)
 		assert_eq(room._stickers._stage, stage)
-		room.show_room("life", _info(me, {"skin": Skins.PRISON}))
-		assert_false(room._sticker_style, "%s in prison" % stage)
-		room.show_room("work", _info(me))
-		assert_true(room._sticker_style, "%s at work" % stage)
+		assert_true(room._lamp_button.visible)
+		for served: int in [0, 1, 7, 90]:
+			room.show_room("life", _info(me, mine.merged({"served": served})))
+			room.show_visitor(_person(3, "male", 40), 90)
+			await wait_process_frames(1)
+			assert_eq(room._stickers._stage, Skins.PRISON, stage)
+			assert_true(room._stickers._things.is_empty(), "my things aren't allowed in")
+			assert_false(room._lamp_button.visible or room._cat_button.visible)
+		room.clear_visitor()
+
+
+func test_a_mark_a_year_on_the_wall() -> void:
+	var cell := StickerSets.stage_data(Skins.PRISON)
+	assert_eq(StickerRoom._years_svg(cell, 0), "")
+	var one := StickerRoom._years_svg(cell, 1)
+	assert_eq(one.count("v11"), 1)
+	assert_gt(one.count("<path"), 1, "the mouse moved in")
+	assert_eq(StickerRoom._years_svg(cell, 5).count("v11"), 4, "the fifth goes across")
+	assert_eq(StickerRoom._years_svg(cell, 90), StickerRoom._years_svg(cell, 40), "the wall is full")
 
 
 func test_every_drawing_fits_its_place() -> void:

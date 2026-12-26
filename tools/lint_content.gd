@@ -28,7 +28,7 @@ const HEIST_PATH := "res://data/heist.json"
 const HEADLINES_PATH := "res://data/headlines.json"
 ## Condition functions that show an event only fires in school / with a job.
 const SCHOOL_CONDITIONS: Array[String] = ["in_school(", "school_stage(", "grades("]
-const JOB_CONDITIONS: Array[String] = ["has_job(", "career(", "job_level(", "performance("]
+const JOB_CONDITIONS: Array[String] = ["desk_job()", "has_job(", "career(", "job_level(", "performance("]
 ## Condition functions that show an event only fires with a home / car / investments.
 const HOME_CONDITIONS: Array[String] = ["owns_home(", "rents(", "home_tier(", "has_mortgage("]
 const CAR_CONDITIONS: Array[String] = ["has_car(", "car_tier("]
@@ -170,10 +170,10 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 			if kind not in Effects.RELATION_KINDS:
 				_err(where, "unknown target kind '%s'" % kind)
 	if ev.has("art"):
-		if not has_target:
-			_err(where, "art without target: the object stands in front of them")
-		elif not ResourceLoader.exists(Icons.ART_DIR % ev["art"]):
+		if not ResourceLoader.exists(Icons.ART_DIR % ev["art"]):
 			_err(where, "no icon for art '%s'" % ev["art"])
+	elif not ev.has("scene"):
+		_err(where, "needs a picture: 'art' or 'scene'")
 	if ev.has("topic") and ev["topic"] not in GameState.TOPICS:
 		_err(where, "unknown topic '%s'" % ev["topic"])
 	if ev.has("scene"):

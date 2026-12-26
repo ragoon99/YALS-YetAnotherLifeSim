@@ -99,7 +99,7 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 			var xp := float(effect.get("amount", 0)) * Bonuses.xp_multiplier(state.bonuses)
 			Attributes.add_xp(p, effect["xp"], xp * gain_scale)
 		"money":
-			p.money += Countries.scale_money(state, _amount(state, _money_for_age(p.age, effect)))
+			p.money += Countries.scale_money(state, _amount(state, money_for_age(p.age, effect)))
 		"flag":
 			p.flags[effect["flag"]] = true
 		"unflag":
@@ -321,8 +321,9 @@ static func needs_investments(effect: Dictionary) -> bool:
 	return _kind(effect) in INVESTMENT_KINDS
 
 
-# The amount for the lowest age in "under" the player hasn't reached yet, else the usual one.
-static func _money_for_age(age: int, effect: Dictionary) -> Variant:
+## An effect's money at that age: the amount for the lowest age in "under" I haven't reached yet,
+## else the usual one.
+static func money_for_age(age: int, effect: Dictionary) -> Variant:
 	var under: Dictionary = effect.get("under", {})
 	var limit := 0
 	for key: String in under:

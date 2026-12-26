@@ -110,8 +110,8 @@
 		{"id": "fortune_hole", "manual": true, "scene": "yard", "open": "Check the other pocket", "title": "She was right about the pocket", "text": "My pocket has a hole. My money found it before I did.", "choices": [
 			{"label": "Walk all the way back", "icon": "search", "fact": "Perception · it's four kilometers of looking down", "check": {"attr": "perception", "dc": 40},
 				"success": {"text": "I found all of it, and a button I'd been missing since the winter.", "effects": [{"stat": "happiness", "add": 5}]},
-				"fail": {"text": "I found a glove, another glove, and somebody else who was looking down.", "effects": [{"money": -120}, {"stat": "happiness", "add": -2}]}},
-			{"label": "Let it go, sew the hole", "icon": "wrench", "fact": "−$120 · somebody has a good day now", "text": "I sewed the pocket shut. All of it. I noticed the next morning.", "effects": [{"money": -120}, {"stat": "happiness", "add": 1}]}
+				"fail": {"text": "I found a glove, another glove, and somebody else who was looking down.", "effects": [{"money": -120, "under": {"18": [-30, -10]}}, {"stat": "happiness", "add": -2}]}},
+			{"label": "Let it go, sew the hole", "icon": "wrench", "fact": "−$120 · somebody has a good day now", "text": "I sewed the pocket shut. All of it. I noticed the next morning.", "effects": [{"money": -120, "under": {"18": [-30, -10]}}, {"stat": "happiness", "add": 1}]}
 		]},
 		{"id": "fortune_ladder", "manual": true, "scene": "yard", "when": "has_job()", "open": "Look up", "title": "She was right about the ladder", "text": "Somebody important at work asked for my name. The right one, too.", "choices": [
 			{"label": "Say something clever", "icon": "spark", "fact": "Logic · I have four seconds", "check": {"attr": "logic", "dc": 42},

@@ -1,8 +1,9 @@
 class_name EventSticker
 extends Control
 ## Whoever an event is about, as a sticker beside its words, with an object that belongs to the
-## story in front of them. They're stuck on once, when the event comes up. How they take my
-## answer shows on their face, and somebody who liked it gets a heart stuck on.
+## story in front of them; the object alone when it's about nobody. They're stuck on once, when the
+## event comes up. How they take my answer shows on their face, and somebody who liked it gets a
+## heart stuck on.
 
 ## How much closer or further away an answer has to bring us before it shows.
 const LIKED := 4
@@ -22,6 +23,13 @@ const SMALL := {"child": [87.0, 1.0], "baby": [81.0, 1.15]}
 const EDGE := 4.6
 const THING := Rect2(-4, 62, 38, 38)
 const THING_TILT := -8.0
+## An object alone: design px at most and what the words' row is tall at least, its area on a grid
+## of its own, and how crooked it sits, before my answer and how much more after it.
+const ALONE := 74
+const ALONE_ROW := 60
+const ALONE_AREA := Rect2(0, 0, 100, 100)
+const ALONE_TILTS: Array[float] = [-7.0, 5.0, -4.0, 7.0]
+const ANSWERED_TILT := 9.0
 const HEART := Rect2(66, -2, 28, 26)
 const HEART_SECONDS := 0.55
 const HEART_WAIT := 0.35
@@ -37,6 +45,7 @@ var reach_down := 0.0
 var _key := ""  # which event it is
 var _mood := ""
 var _held := false
+var _tilt := 0.0  # of an object alone
 var _person: Array[Texture2D] = []  # sticker, edge
 var _thing: Array[Texture2D] = []
 var _heart: Array[Texture2D] = []
@@ -64,16 +73,17 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _person.is_empty() or _since < 0.0:
+	if _since < 0.0:
+		return
+	if _person.is_empty():
+		_draw_alone()
 		return
 	var tall := clampf(size.y + reach_down + (Palette.px(OVER_TOP) if can_reach_up else 0),
 			Palette.px(int(TALL.x)), minf(Palette.px(int(TALL.y)), size.x + Palette.px(OVER_RIGHT)))
 	var zoom := tall / CUT
 	var page := Transform2D(0.0, Vector2.ONE * zoom, 0.0,
 			Vector2(size.x + Palette.px(OVER_RIGHT) - AREA.end.x * zoom, size.y + reach_down - tall))
-	var stuck := 1.0
-	if is_finite(_since):
-		stuck = pow(minf(_since / (StickerRoom.STICK_SECONDS * StickerRoom.PRESS_FROM), 1.0), 1.4)
+	var stuck := _stuck()
 	_draw_sticker(page, _person, AREA, stuck, StickerRoom.SHADOW)
 	if not _thing.is_empty():
 		var middle := THING.get_center()
@@ -82,6 +92,42 @@ func _draw() -> void:
 	if not _heart.is_empty() and _heart_since >= 0.0:
 		_draw_sticker(page, _heart, HEART, minf(_heart_since / HEART_SECONDS, 1.0),
 				StickerRoom.SHADOW)
+
+
+func _draw_alone() -> void:
+	if _thing.is_empty():
+		return
+	var side := minf(size.x, Palette.px(ALONE))
+	var middle := ALONE_AREA.get_center()
+	var page := Transform2D(deg_to_rad(_tilt), Vector2.ONE * side / ALONE_AREA.size.x, 0.0,
+			Vector2(size.x - side / 2.0, size.y / 2.0)) * Transform2D(0.0, -middle)
+	_draw_sticker(page, _thing, ALONE_AREA, _stuck(), StickerRoom.SHADOW)
+
+
+# How much of it is on the page, 0 to 1.
+func _stuck() -> float:
+	if is_inf(_since):
+		return 1.0
+	return pow(minf(_since / (StickerRoom.STICK_SECONDS * StickerRoom.PRESS_FROM), 1.0), 1.4)
+
+
+## Shows an object alone. key: which event it is, answered: whether that is over, moving: it is
+## stuck on instead of just there.
+func show_object(key: String, art: String, answered: bool, moving := false) -> void:
+	if key != _key:
+		_since = -StickerRoom.WAIT if moving else INF
+	_person = []
+	_heart = []
+	_heart_since = INF
+	_thing = IconSticker.pair(art)
+	_tilt = ALONE_TILTS[absi(key.hash()) % ALONE_TILTS.size()]
+	if answered:
+		_tilt += ANSWERED_TILT * signf(_tilt)
+	_key = key
+	_mood = ""
+	set_process(is_finite(_since))
+	show()
+	queue_redraw()
 
 
 ## Shows someone, or what changed about them. key: which event it is, art: the object's icon or

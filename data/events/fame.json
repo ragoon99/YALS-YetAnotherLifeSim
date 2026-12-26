@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "fame_recognized",
+			"art": "star",
 			"when": "fame() >= 30",
 			"weight": 6,
 			"cooldown": 3,
@@ -29,6 +30,7 @@
 		},
 		{
 			"id": "fame_troll_pileon",
+			"art": "flame",
 			"when": "on_social_media() and followers() >= 1000 and year >= 2006",
 			"weight": 6,
 			"cooldown": 3,
@@ -78,6 +80,7 @@
 		},
 		{
 			"id": "fame_diet_tea",
+			"art": "mugs",
 			"when": "followers() >= 5000 and age >= 16 and year >= 2010",
 			"weight": 5,
 			"cooldown": 4,
@@ -109,6 +112,7 @@
 		},
 		{
 			"id": "fame_paparazzi",
+			"art": "camera",
 			"when": "fame() >= 55",
 			"weight": 6,
 			"cooldown": 3,
@@ -139,6 +143,7 @@
 		},
 		{
 			"id": "fame_apology",
+			"art": "mic",
 			"when": "scandals() >= 1 and fame() >= 20",
 			"cooldown": 5,
 			"text": "My publicist says I need to apologize for the thing. Everyone still remembers the thing.",
@@ -186,6 +191,7 @@
 		},
 		{
 			"id": "fame_comeback",
+			"art": "flyer",
 			"when": "scandals() >= 1 and followers() >= 10000 and not has_flag('comeback')",
 			"cooldown": 5,
 			"text": "A promoter thinks the public is ready to love me again. He has a tour poster ready.",
@@ -236,6 +242,7 @@
 		},
 		{
 			"id": "fame_fan_mail",
+			"art": "letter",
 			"when": "fame() >= 30",
 			"weight": 5,
 			"cooldown": 4,
@@ -252,7 +259,8 @@
 		},
 		{
 			"id": "fame_stalker",
-			"when": "fame() >= 50",
+			"art": "search",
+			"when": "fame() >= 50 and age >= 18",
 			"cooldown": 6,
 			"text": "An obsessed fan keeps showing up wherever I go, including my dentist.",
 			"choices": [
@@ -294,6 +302,7 @@
 		},
 		{
 			"id": "fame_talk_show",
+			"art": "mic",
 			"when": "fame() >= 45 and age >= 18",
 			"cooldown": 4,
 			"text": "I've been invited on a late-night talk show. I get one anecdote and a couch.",
@@ -341,6 +350,7 @@
 		},
 		{
 			"id": "fame_reality_show",
+			"art": "film",
 			"when": "age >= 18 and age <= 50 and fame() >= 15 and year >= 2000",
 			"weight": 4,
 			"cooldown": 8,
@@ -387,6 +397,7 @@
 		},
 		{
 			"id": "fame_memoir",
+			"art": "pen",
 			"when": "peak_fame() >= 55 and age >= 40",
 			"once": true,
 			"text": "A publisher wants my memoir. A ghostwriter is already 'finding my voice'.",
@@ -451,7 +462,8 @@
 		},
 		{
 			"id": "fame_doxxed",
-			"when": "followers() >= 50000 and year >= 2006",
+			"art": "door",
+			"when": "followers() >= 50000 and year >= 2006 and age >= 18",
 			"cooldown": 8,
 			"text": "Someone posted my home address online. My doorbell hasn't stopped.",
 			"choices": [
@@ -482,7 +494,8 @@
 		},
 		{
 			"id": "fame_old_post",
-			"when": "on_social_media() and age >= 25",
+			"art": "phone",
+			"when": "on_social_media() and age >= 25 and year - age >= 1992",
 			"weight": 4,
 			"cooldown": 8,
 			"text": "Someone is digging through my old posts. Teenage me was not a careful person.",
@@ -519,6 +532,7 @@
 		},
 		{
 			"id": "fame_meet_celebrity",
+			"art": "star",
 			"when": "age >= 16",
 			"weight": 3,
 			"cooldown": 10,
@@ -548,6 +562,7 @@
 		},
 		{
 			"id": "fame_screen_time",
+			"art": "phone",
 			"when": "on_social_media() and stat('happiness') < 50 and year >= 2008",
 			"weight": 5,
 			"cooldown": 4,
@@ -577,7 +592,8 @@
 		},
 		{
 			"id": "fame_charity_gala",
-			"when": "fame() >= 40 and money >= 50000",
+			"art": "tie",
+			"when": "fame() >= 40 and money >= 50000 and age >= 18",
 			"cooldown": 5,
 			"text": "I'm invited to a charity gala. The tickets cost more than my first car.",
 			"choices": [
@@ -606,7 +622,8 @@
 		},
 		{
 			"id": "fame_checkmark",
-			"when": "followers() >= 10000 and not has_flag('verified')",
+			"art": "shield",
+			"when": "followers() >= 10000 and not has_flag('verified') and age >= 18",
 			"once": true,
 			"text": "I can get a blue checkmark next to my name for $100. It means I'm important, or that I paid.",
 			"choices": [
@@ -639,7 +656,8 @@
 		},
 		{
 			"id": "fame_buy_followers",
-			"when": "age >= 13 and age <= 25 and on_social_media() and year >= 2006",
+			"art": "people",
+			"when": "age >= 13 and age <= 25 and on_social_media() and year >= 2006 and in_school()",
 			"weight": 4,
 			"cooldown": 5,
 			"text": "Everyone at school has more followers than me. A website sells 1,000 followers for $20.",
@@ -684,6 +702,7 @@
 		},
 		{
 			"id": "fame_shoe_deal",
+			"art": "valuables/court_shoes",
 			"when": "career() == 'pro_athlete' and fame() >= 30",
 			"once": true,
 			"text": "A sneaker company wants to name a shoe after me. It's ugly, but it's mine.",
@@ -723,6 +742,7 @@
 		},
 		{
 			"id": "fame_hot_mic",
+			"art": "mic",
 			"when": "career() == 'politician'",
 			"cooldown": 6,
 			"text": "A microphone I thought was off was not off. The whole country heard what I think of the farm lobby.",

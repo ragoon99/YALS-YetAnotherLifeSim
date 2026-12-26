@@ -89,9 +89,9 @@ func options(state: GameState) -> Array[Dictionary]:
 				"name": TextFormat.line("Play"), "cost": 0})
 		if int(pet["health"]) < 100 and "vet:%d" % id not in leisure.used_this_year:
 			out.append({"id": "pets:vet:%d" % id, "label": "%s (%s)" % [
-				TextFormat.line("Take %s to the vet") % pet_name, _price_text(state, VET_COST)],
+				TextFormat.line("Take %s to the vet") % pet_name, _price_text(state, _vet_cost(state))],
 				"name": TextFormat.line("See the vet"),
-				"cost": Countries.scale_money(state, VET_COST)})
+				"cost": Countries.scale_money(state, _vet_cost(state))})
 		out.append({"id": "pets:rehome:%d" % id,
 			"label": TextFormat.line("Find %s a new home") % pet_name,
 			"name": TextFormat.line("Find a new home")})
@@ -198,7 +198,7 @@ func _price_text(state: GameState, base: int) -> String:
 
 func _pay(state: GameState, base: int) -> bool:
 	var amount := Countries.scale_money(state, base)
-	if amount > state.player.money:
+	if not state.player.can_pay(amount):
 		return false
 	state.player.money -= amount
 	return true
@@ -238,10 +238,15 @@ func _play(state: GameState, id: int) -> String:
 	return TextFormat.line(String(def.get("play", ""))).format({"name": pet["name"]})
 
 
+## My parents pay for my pets while I'm a child, as they do for my doctor.
+static func _vet_cost(state: GameState) -> int:
+	return 0 if state.player.age < Attributes.ADULT_AGE else VET_COST
+
+
 func _vet(state: GameState, id: int) -> String:
 	var leisure := state.leisure
 	var pet := leisure.get_pet(id)
-	if not _pay(state, VET_COST):
+	if not _pay(state, _vet_cost(state)):
 		return TextFormat.line("I can't afford the vet. %s gave me a look of pure betrayal.") \
 				% pet["name"]
 	leisure.used_this_year.append("vet:%d" % id)

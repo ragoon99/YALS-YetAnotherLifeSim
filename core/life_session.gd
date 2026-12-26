@@ -76,9 +76,8 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	School.sync_people(state, people)
 	Stocks.sync(state, assets)
 	Collecting.sync(state, assets)
-	_seed_new_people()
-	# Drop pending events removed from the data, or whose target is gone, since the save.
-	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
+	# Also drops pending events removed from the data, or whose target is gone, since the save.
+	_drop_stale_pending()
 	if not is_over():
 		state.mark_year()
 
@@ -108,6 +107,7 @@ func snapshot(r: Relationship = null) -> Dictionary:
 ## In time-slot mode this ends a season; the yearly tick only runs after Winter.
 func age_up() -> Array[String]:
 	var texts := _advance()
+	_cover_child()
 	state.stamp_deaths()
 	_seed_new_people()
 	return texts
@@ -552,6 +552,7 @@ func _seed_new_people() -> void:
 # After an action, drops pending events whose condition no longer holds
 # (e.g. a work event queued in the same year as a choice that got me fired).
 func _drop_stale_pending() -> void:
+	_cover_child()
 	state.stamp_deaths()
 	_seed_new_people()
 	state.pending_events.assign(state.pending_events.filter(func(p: Dictionary) -> bool:
@@ -561,6 +562,12 @@ func _drop_stale_pending() -> void:
 	if not state.leisure.party.is_empty() and not state.pending_events.any(
 			func(p: Dictionary) -> bool: return String(p.get("id", "")) in Party.moment_ids()):
 		state.leisure.party = {}
+
+
+# A child can't owe anybody: the family pays what's missing.
+func _cover_child() -> void:
+	if state.player.age < Attributes.ADULT_AGE:
+		state.player.money = maxi(state.player.money, 0)
 
 
 func _pending_is_valid(p: Dictionary) -> bool:

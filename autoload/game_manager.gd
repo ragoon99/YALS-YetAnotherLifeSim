@@ -12,6 +12,8 @@ static var signals := Signals.new()
 
 static var save_path := DEFAULT_SAVE_PATH
 static var session: LifeSession
+## Clothes earned and not shown yet (see ProfileManager.earn_clothes).
+static var new_clothes: Array[String] = []
 
 static var _generator := LifeGenerator.new()
 static var _events := EventEngine.new()
@@ -153,6 +155,7 @@ static func continue_life() -> bool:
 		return false
 	session = _make_session(state)
 	_final_check_done = false
+	ProfileManager.earn_clothes(state)  # by a life from before there were any: no fuss
 	return true
 
 
@@ -363,6 +366,7 @@ static func _make_session(state: GameState) -> LifeSession:
 	var made := LifeSession.new(state, _events, _generator.people, _interactions, _careers, _assets,
 			_generator.countries, _crimes, _ailments,
 			_pets, _hobbies, _social)
+	new_clothes.clear()
 	made.drop_hidden_events()  # a theme may have been switched off since
 	return made
 
@@ -370,6 +374,7 @@ static func _make_session(state: GameState) -> LifeSession:
 # A finished life has nothing to continue, so its save is removed.
 static func _save() -> void:
 	_check_milestones()
+	new_clothes.append_array(ProfileManager.earn_clothes(session.state))
 	if session.is_over():
 		SaveIO.delete(save_path)
 		return

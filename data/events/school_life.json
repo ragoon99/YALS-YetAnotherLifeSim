@@ -1,7 +1,7 @@
 {
 	"events": [
 		{
-			"id": "club_drama_lead", "when": "in_school() and club() == 'drama'", "cooldown": 3,
+			"id": "club_drama_lead", "art": "masks", "when": "in_school() and club() == 'drama'", "cooldown": 3,
 			"text": "Auditions for the school play. The lead role has a sword fight and a death scene.",
 			"choices": [
 				{"label": "Go for the lead", "check": {"attr": "charisma", "dc": 40},
@@ -11,7 +11,7 @@
 			]
 		},
 		{
-			"id": "club_sports_final", "when": "in_school() and club() == 'sports'", "cooldown": 3,
+			"id": "club_sports_final", "art": "trophy", "when": "in_school() and club() == 'sports'", "cooldown": 3,
 			"text": "Championship game. Last minute. The ball is coming to me.",
 			"choices": [
 				{"label": "Take the shot", "check": {"attr": "agility", "dc": 45},
@@ -21,7 +21,7 @@
 			]
 		},
 		{
-			"id": "club_band_gig", "when": "in_school() and club() == 'band'", "cooldown": 3,
+			"id": "club_band_gig", "art": "band", "when": "in_school() and club() == 'band'", "cooldown": 3,
 			"text": "The school band got a gig at the spring fair. I have a solo.",
 			"choices": [
 				{"label": "Rock the solo", "check": {"attr": "creativity", "dc": 40},
@@ -31,7 +31,7 @@
 			]
 		},
 		{
-			"id": "club_debate_final", "when": "in_school() and club() == 'debate'", "cooldown": 3,
+			"id": "club_debate_final", "art": "mic", "when": "in_school() and club() == 'debate'", "cooldown": 3,
 			"text": "Debate finals. The topic: 'Homework should be banned.' I'm arguing against it.",
 			"choices": [
 				{"label": "Argue like a lawyer", "check": {"attr": "logic", "dc": 45},
@@ -40,7 +40,7 @@
 			]
 		},
 		{
-			"id": "club_chess_tournament", "when": "in_school() and club() == 'chess'", "cooldown": 3,
+			"id": "club_chess_tournament", "art": "pawn", "when": "in_school() and club() == 'chess'", "cooldown": 3,
 			"text": "Regional chess tournament. My opponent is nine and has a coach.",
 			"choices": [
 				{"label": "Play carefully", "check": {"attr": "logic", "dc": 45},
@@ -52,7 +52,7 @@
 			]
 		},
 		{
-			"id": "club_greek_hazing", "when": "in_school() and club() == 'greek'", "once": true,
+			"id": "club_greek_hazing", "art": "people", "when": "in_school() and club() == 'greek'", "once": true,
 			"text": "My fraternity or sorority wants me to do something 'traditional' involving a goat.",
 			"choices": [
 				{"label": "Go along with it", "chance": 0.6,
@@ -62,7 +62,7 @@
 			]
 		},
 		{
-			"id": "club_lab_paper", "when": "in_school() and club() == 'lab'", "cooldown": 4,
+			"id": "club_lab_paper", "art": "scroll", "when": "in_school() and club() == 'lab'", "cooldown": 4,
 			"text": "My lab's experiment worked. Possibly by accident. The professor wants to publish.",
 			"choices": [
 				{"label": "Ask to be an author", "check": {"attr": "charisma", "dc": 40},
@@ -72,7 +72,7 @@
 			]
 		},
 		{
-			"id": "classmate_party", "target": ["classmate"], "when": "in_school() and age >= 13", "cooldown": 3,
+			"id": "classmate_party", "art": "balloon", "target": ["classmate"], "when": "in_school() and age >= 13", "cooldown": 3,
 			"text": "{target} invited me to a party. Their parents are 'out of town'.",
 			"choices": [
 				{"label": "Go", "chance": 0.75,
@@ -102,7 +102,7 @@
 			]
 		},
 		{
-			"id": "classmate_bully", "target": ["classmate"], "when": "in_school() and age <= 16", "cooldown": 4,
+			"id": "classmate_bully", "art": "apple", "target": ["classmate"], "when": "in_school() and age <= 16", "cooldown": 4,
 			"text": "{target} keeps taking my lunch. Today it was my good sandwich.",
 			"choices": [
 				{"label": "Fight back", "check": {"attr": "strength", "dc": 40},
@@ -113,7 +113,7 @@
 			]
 		},
 		{
-			"id": "rival_showdown", "target": ["rival"], "when": "in_school()", "cooldown": 2,
+			"id": "rival_showdown", "art": "glove", "target": ["rival"], "when": "in_school()", "cooldown": 2,
 			"text": "{target} challenged me in front of the whole class. Everyone's watching.",
 			"choices": [
 				{"label": "Accept the challenge", "check": {"attr": "willpower", "dc": 40},
@@ -123,7 +123,7 @@
 			]
 		},
 		{
-			"id": "teacher_favorite", "target": ["teacher"], "when": "in_school() and grades() >= 60", "cooldown": 3,
+			"id": "teacher_favorite", "art": "star", "target": ["teacher"], "when": "in_school() and grades() >= 60 and age >= 13", "cooldown": 3,
 			"text": "{target} asked me to stay after class. 'You have real potential,' they said.",
 			"choices": [
 				{"label": "Ask for advice", "text": "{target} gave me a reading list and a speech. I'll read one of them.", "effects": [{"closeness": 8}, {"xp": "logic", "amount": 2}]},
@@ -133,7 +133,7 @@
 			]
 		},
 		{
-			"id": "teacher_bad_day", "target": ["teacher"], "when": "in_school()", "cooldown": 4,
+			"id": "teacher_bad_day", "art": "storm", "target": ["teacher"], "when": "in_school() and age >= 13", "cooldown": 4,
 			"text": "{target} is having a terrible day. They just cried a little at the whiteboard.",
 			"choices": [
 				{"label": "Bring them a coffee", "text": "I brought {target} a coffee. They looked at me like I'd saved their life.", "effects": [{"closeness": 12}, {"money": -5}]},
@@ -143,7 +143,7 @@
 			]
 		},
 		{
-			"id": "school_prom", "when": "school_stage() == 'secondary' and age >= 16", "once": true,
+			"id": "school_prom", "art": "disco", "when": "school_stage() == 'secondary' and age >= 16", "once": true,
 			"text": "Prom night. The gym has been transformed into 'Under the Sea'. It smells like gym.",
 			"choices": [
 				{"label": "Go with my date", "check": {"attr": "charisma", "dc": 30},
@@ -154,11 +154,11 @@
 			]
 		},
 		{
-			"id": "school_president_scandal", "when": "class_president()", "once": true,
+			"id": "school_president_scandal", "art": "pizza", "when": "class_president()", "once": true,
 			"text": "As class president, I promised a pizza day. The budget covers one pizza.",
 			"choices": [
 				{"label": "Cut it into 400 slices", "text": "Everyone got a crumb. They called it the Crumb Day Massacre.", "effects": [{"stat": "happiness", "add": -2}, {"xp": "creativity", "amount": 2}]},
-				{"label": "Pay for it myself", "text": "I paid for pizza for the entire school. Democracy is expensive.", "effects": [{"money": -200}, {"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 2}]},
+				{"label": "Pay for it myself", "text": "I paid for pizza for the entire school. Democracy is expensive.", "effects": [{"money": -200, "under": {"18": [-40, -20]}}, {"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 2}]},
 				{"label": "Blame the vice president", "check": {"attr": "charisma", "dc": 45},
 					"success": {"text": "The vice president took the fall. Politics is easy.", "effects": [{"stat": "happiness", "add": 3}]},
 					"fail": {"text": "Nobody believed me. My approval rating is now 'lunch-lady level'.", "effects": [{"stat": "happiness", "add": -4}]}}

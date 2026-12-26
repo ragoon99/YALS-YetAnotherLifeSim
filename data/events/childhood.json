@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "first_word",
+			"art": "chat",
 			"when": "age == 1",
 			"once": true,
 			"text": "My first word was \"no\". My parents called it leadership potential and told everyone at brunch.",
@@ -9,6 +10,7 @@
 		},
 		{
 			"id": "crayon_wall",
+			"art": "crayon",
 			"when": "age >= 2 and age <= 5",
 			"text": "I found a box of crayons and a very large, very white, very unguarded wall.",
 			"choices": [
@@ -18,6 +20,7 @@
 		},
 		{
 			"id": "tall_tree",
+			"art": "tree",
 			"when": "age >= 6 and age <= 11",
 			"text": "The neighborhood kids dared me to climb the tallest tree on the block.",
 			"choices": [
@@ -29,6 +32,7 @@
 		},
 		{
 			"id": "lemonade_stand",
+			"art": "lemon",
 			"when": "age >= 7 and age <= 12",
 			"text": "I opened a lemonade stand. Business plan: sugar, water, charm.",
 			"choices": [
@@ -42,6 +46,7 @@
 		},
 		{
 			"id": "spelling_bee",
+			"art": "medal",
 			"when": "age >= 8 and age <= 12",
 			"text": "I made it to the final round of the school spelling bee. The word was 'onomatopoeia'.",
 			"choices": [
@@ -53,6 +58,7 @@
 		},
 		{
 			"id": "bully_lunch",
+			"art": "coin",
 			"when": "age >= 7 and age <= 13",
 			"text": "A bigger kid demanded my lunch money.",
 			"choices": [
@@ -67,7 +73,8 @@
 		},
 		{
 			"id": "science_fair",
-			"when": "age >= 9 and age <= 13",
+			"art": "code",
+			"when": "age >= 9 and age <= 13 and in_school()",
 			"text": "The science fair is next week. The parents are already competing harder than the kids.",
 			"choices": [
 				{"label": "Build a volcano (a classic)", "text": "My volcano erupted on cue. So did the judge's coffee.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 2}]},
@@ -78,6 +85,7 @@
 		},
 		{
 			"id": "stray_kitten",
+			"art": "cat",
 			"when": "age >= 5 and age <= 12",
 			"weight": 6,
 			"text": "A stray kitten followed me home and stared at me like it paid rent.",
@@ -85,7 +93,8 @@
 		},
 		{
 			"id": "piano_lessons",
-			"when": "age >= 6 and age <= 12",
+			"art": "piano",
+			"when": "age >= 6 and age <= 12 and has_parent()",
 			"once": true,
 			"text": "My parents signed me up for piano lessons, to live out a dream they gave up on.",
 			"choices": [
@@ -95,7 +104,8 @@
 		},
 		{
 			"id": "chickenpox",
-			"when": "age >= 3 and age <= 10",
+			"art": "thermometer",
+			"when": "age >= 3 and age <= 10 and not seen('health_chickenpox')",
 			"once": true,
 			"weight": 5,
 			"text": "I got chickenpox and looked like a connect-the-dots puzzle for two weeks.",
@@ -103,6 +113,7 @@
 		},
 		{
 			"id": "child_first_steps",
+			"art": "shoe",
 			"when": "age == 1",
 			"once": true,
 			"weight": 8,
@@ -111,6 +122,7 @@
 		},
 		{
 			"id": "child_bath_escape",
+			"art": "duck",
 			"when": "age >= 2 and age <= 4",
 			"weight": 8,
 			"text": "Bath time. I am wet, soapy and, for the first time in my life, fast.",
@@ -123,17 +135,19 @@
 		},
 		{
 			"id": "child_broccoli_standoff",
+			"art": "bush",
 			"when": "age >= 2 and age <= 6",
 			"text": "There is broccoli on my plate. I've been told I can't leave the table until it's gone.",
 			"choices": [
 				{"label": "Eat it", "text": "It tasted like a tiny sad tree. I grew stronger out of spite.", "effects": [{"stat": "health", "add": 2}, {"xp": "willpower", "amount": 2}]},
 				{"label": "Hide it somewhere clever", "check": {"attr": "perception", "dc": 20},
-					"success": {"text": "The broccoli vanished. The dog was an accessory after the fact.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "perception", "amount": 2}]},
+					"success": {"text": "The broccoli vanished. The houseplant was an accessory after the fact.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "perception", "amount": 2}]},
 					"fail": {"text": "Weeks later, my mom found eleven florets in my sock drawer. Charges were filed.", "effects": [{"stat": "happiness", "add": -3}]}}
 			]
 		},
 		{
 			"id": "child_daycare_truck",
+			"art": "car",
 			"when": "age >= 2 and age <= 4",
 			"text": "A kid at daycare took my toy truck. I am two feet tall and have teeth.",
 			"choices": [
@@ -145,6 +159,7 @@
 		},
 		{
 			"id": "child_imaginary_friend",
+			"art": "mask",
 			"when": "age >= 3 and age <= 6",
 			"once": true,
 			"weight": 6,
@@ -156,6 +171,7 @@
 		},
 		{
 			"id": "child_candy_aisle",
+			"art": "candy",
 			"when": "age >= 2 and age <= 5",
 			"text": "The store put the candy at exactly toddler eye level. Someone with an MBA did this.",
 			"choices": [
@@ -169,6 +185,7 @@
 		},
 		{
 			"id": "child_cardboard_box",
+			"art": "box",
 			"when": "age >= 2 and age <= 6",
 			"once": true,
 			"weight": 6,
@@ -177,6 +194,7 @@
 		},
 		{
 			"id": "child_stair_discovery",
+			"art": "slide",
 			"when": "age >= 1 and age <= 3",
 			"once": true,
 			"weight": 6,
@@ -215,7 +233,7 @@
 		},
 		{
 			"id": "child_hand_me_downs",
-			"target": ["sibling"],
+			"target": ["sibling"], "target_age": [12, 30],
 			"art": "box",
 			"when": "age >= 4 and age <= 11",
 			"weight": 6,
@@ -229,6 +247,7 @@
 		},
 		{
 			"id": "child_remote_war",
+			"art": "film",
 			"target": ["sibling"],
 			"when": "age >= 4 and age <= 12",
 			"text": "{target} and I are fighting over the TV remote. There is one remote and no mercy.",
@@ -241,7 +260,8 @@
 		},
 		{
 			"id": "child_first_day_school",
-			"when": "age >= 5 and age <= 6",
+			"art": "backpack",
+			"when": "age >= 5 and age <= 6 and has_parent()",
 			"once": true,
 			"text": "First day of school. I have a new backpack and no idea I'm signing up for the next thirteen years.",
 			"choices": [
@@ -253,6 +273,7 @@
 		},
 		{
 			"id": "child_tooth_fairy",
+			"art": "tooth",
 			"when": "age >= 5 and age <= 8",
 			"once": true,
 			"text": "My first tooth fell out. I've heard rumors of a fairy running a cash-for-teeth program.",
@@ -263,7 +284,8 @@
 		},
 		{
 			"id": "child_goldfish",
-			"when": "age >= 5 and age <= 9",
+			"art": "goldfish",
+			"when": "age >= 5 and age <= 9 and has_parent()",
 			"once": true,
 			"weight": 8,
 			"text": "My parents got me a goldfish to teach me responsibility. The goldfish did not consent.",
@@ -276,6 +298,7 @@
 		},
 		{
 			"id": "child_class_hamster",
+			"art": "hamster",
 			"when": "in_school() and age >= 6 and age <= 9",
 			"weight": 6,
 			"cooldown": 6,
@@ -289,6 +312,7 @@
 		},
 		{
 			"id": "child_recess_tag",
+			"art": "shoe",
 			"when": "age >= 5 and age <= 9",
 			"text": "Recess. A game of tag is forming, and the rules change every thirty seconds.",
 			"choices": [
@@ -300,6 +324,7 @@
 		},
 		{
 			"id": "child_first_sleepover",
+			"art": "pizza",
 			"when": "age >= 7 and age <= 11",
 			"once": true,
 			"text": "I'm at my first sleepover. There's pizza and a horror movie we are much too young for.",
@@ -314,6 +339,7 @@
 		},
 		{
 			"id": "child_swim_lessons",
+			"art": "parasol",
 			"when": "age >= 5 and age <= 9",
 			"once": true,
 			"text": "I'm enrolled in swimming lessons at the public pool, which is 40% chlorine and 60% other kids.",
@@ -326,6 +352,7 @@
 		},
 		{
 			"id": "child_school_play",
+			"art": "tree",
 			"when": "in_school() and age >= 6 and age <= 10",
 			"text": "Our class is doing a play. I've been cast as Tree #3.",
 			"choices": [
@@ -339,6 +366,7 @@
 		},
 		{
 			"id": "child_homework_excuse",
+			"art": "exam",
 			"when": "in_school() and age >= 6 and age <= 11",
 			"text": "I didn't do my homework, and the teacher is walking down the row collecting it.",
 			"choices": [
@@ -350,6 +378,7 @@
 		},
 		{
 			"id": "child_broken_vase",
+			"art": "flower",
 			"target": ["mother", "father"],
 			"when": "age >= 5 and age <= 11",
 			"weight": 8,
@@ -363,6 +392,7 @@
 		},
 		{
 			"id": "child_birthday_clown",
+			"art": "balloon",
 			"when": "age >= 4 and age <= 9",
 			"weight": 6,
 			"cooldown": 5,
@@ -374,7 +404,8 @@
 		},
 		{
 			"id": "child_lost_in_store",
-			"when": "age >= 3 and age <= 7",
+			"art": "bag",
+			"when": "age >= 3 and age <= 7 and has_parent()",
 			"once": true,
 			"weight": 6,
 			"text": "I let go of my parent's hand for one second. Now I'm alone in Frozen Foods.",
@@ -387,6 +418,7 @@
 		},
 		{
 			"id": "child_book_report",
+			"art": "book",
 			"when": "in_school() and age >= 9 and age <= 12",
 			"cooldown": 3,
 			"text": "A book report is due tomorrow. The book is 300 pages. I have read the cover.",
@@ -401,7 +433,8 @@
 		},
 		{
 			"id": "child_game_console",
-			"when": "age >= 8 and age <= 12",
+			"art": "item_rig",
+			"when": "age >= 8 and age <= 12 and year >= 1980",
 			"once": true,
 			"text": "I got a game console. It is, scientifically, the best thing that has ever happened.",
 			"choices": [
@@ -411,7 +444,8 @@
 		},
 		{
 			"id": "child_bike_no_training",
-			"when": "age >= 5 and age <= 9",
+			"art": "bike",
+			"when": "age >= 5 and age <= 9 and has_parent()",
 			"once": true,
 			"text": "The training wheels are coming off. My parent is holding the seat. Allegedly.",
 			"choices": [
@@ -423,7 +457,8 @@
 		},
 		{
 			"id": "child_cookie_quota",
-			"when": "age >= 8 and age <= 12",
+			"art": "box",
+			"when": "age >= 8 and age <= 12 and has_parent()",
 			"weight": 6,
 			"cooldown": 3,
 			"text": "My scout troop is selling cookies door to door. The quota was set by someone in a distant office.",
@@ -436,6 +471,7 @@
 		},
 		{
 			"id": "child_trading_cards",
+			"art": "valuables/dragon_red",
 			"when": "age >= 8 and age <= 12",
 			"text": "Every kid at school is trading collectible cards. A rare one is worth more than my bike.",
 			"choices": [
@@ -447,6 +483,7 @@
 		},
 		{
 			"id": "child_passing_notes",
+			"art": "act_note",
 			"when": "in_school() and age >= 9 and age <= 12",
 			"text": "I got caught passing a note in class. The note was a drawing of the teacher as a potato.",
 			"choices": [
@@ -458,6 +495,7 @@
 		},
 		{
 			"id": "child_flu_week",
+			"art": "thermometer",
 			"when": "age >= 5 and age <= 12",
 			"weight": 8,
 			"text": "I have the flu. A week off school sounds great until you remember you have the flu.",
@@ -470,6 +508,7 @@
 		},
 		{
 			"id": "child_allergy_test",
+			"art": "plaster",
 			"when": "age >= 4 and age <= 10",
 			"once": true,
 			"weight": 3,
@@ -478,6 +517,7 @@
 		},
 		{
 			"id": "child_moving_house",
+			"art": "move_in",
 			"when": "age >= 5 and age <= 12",
 			"once": true,
 			"weight": 4,
@@ -503,7 +543,8 @@
 		},
 		{
 			"id": "child_chore_allowance",
-			"when": "age >= 7 and age <= 12",
+			"art": "broom",
+			"when": "age >= 7 and age <= 12 and has_parent()",
 			"once": true,
 			"text": "My parents are offering an allowance for chores. My first job, and the pay is criminal.",
 			"choices": [

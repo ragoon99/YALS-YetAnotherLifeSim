@@ -2,6 +2,7 @@
 	"events": [
 		{
 			"id": "health_first_cigarette",
+			"art": "flame",
 			"when": "age >= 14 and age <= 30 and not has_ailment('nicotine') and not cured('nicotine')",
 			"weight": 5,
 			"cooldown": 6,
@@ -50,6 +51,7 @@
 		},
 		{
 			"id": "health_another_round",
+			"art": "bottle",
 			"when": "can_drink() and age <= 65 and not has_ailment('alcohol')",
 			"weight": 6,
 			"cooldown": 3,
@@ -87,6 +89,7 @@
 		},
 		{
 			"id": "health_casino_night",
+			"art": "slots",
 			"topic": "gambling",
 			"when": "age >= 18 and law('gambling') and not has_ailment('gambling') and money >= 500",
 			"weight": 5,
@@ -138,7 +141,8 @@
 		},
 		{
 			"id": "health_drinking_wakeup",
-			"when": "has_ailment('alcohol')",
+			"art": "shoe",
+			"when": "has_ailment('alcohol') and age >= 18",
 			"cooldown": 4,
 			"text": "I woke up on a stranger's lawn wearing one shoe. The shoe isn't mine either.",
 			"choices": [
@@ -187,9 +191,10 @@
 		},
 		{
 			"id": "health_smokers_cough",
+			"art": "storm",
 			"when": "has_ailment('nicotine') and age >= 30",
 			"cooldown": 5,
-			"text": "My morning cough has a morning cough. The dog leaves the room when I wake up.",
+			"text": "My morning cough has a morning cough. The pigeons leave the windowsill when I wake up.",
 			"choices": [
 				{
 					"label": "Quit for real this time",
@@ -233,6 +238,7 @@
 		},
 		{
 			"id": "health_loan_shark",
+			"art": "glove",
 			"topic": "gambling",
 			"when": "has_ailment('gambling') and age >= 18",
 			"cooldown": 4,
@@ -264,7 +270,7 @@
 						]
 					},
 					"fail": {
-						"text": "Tails. Knuckles took my car keys and my dignity.",
+						"text": "Tails. Knuckles took my watch and my dignity.",
 						"effects": [
 							{
 								"money": -6000
@@ -284,8 +290,9 @@
 		},
 		{
 			"id": "health_pill_shopping",
+			"art": "pills",
 			"topic": "drugs",
-			"when": "has_ailment('painkillers')",
+			"when": "has_ailment('painkillers') and age >= 18",
 			"cooldown": 3,
 			"text": "My prescription ran out. The pharmacist is looking at me like she's read my file, because she has.",
 			"choices": [
@@ -342,6 +349,7 @@
 		},
 		{
 			"id": "health_pickup_game",
+			"art": "basketball",
 			"when": "age >= 12 and age <= 45 and not has_ailment('broken_bone')",
 			"weight": 5,
 			"cooldown": 4,
@@ -389,7 +397,8 @@
 		},
 		{
 			"id": "health_ski_trip",
-			"when": "age >= 16 and age <= 65 and money >= 2000 and not has_ailment('broken_bone')",
+			"art": "climb",
+			"when": "age >= 18 and age <= 65 and money >= 2000 and not has_ailment('broken_bone')",
 			"cooldown": 6,
 			"text": "Friends invite me on a ski trip. I've skied once, if a toboggan counts.",
 			"choices": [
@@ -448,6 +457,7 @@
 		},
 		{
 			"id": "health_moving_day",
+			"art": "box",
 			"when": "age >= 25 and relation_count('friend') >= 1 and not has_ailment('back_injury')",
 			"weight": 5,
 			"cooldown": 5,
@@ -490,6 +500,7 @@
 		},
 		{
 			"id": "health_crunch_time",
+			"art": "clock",
 			"when": "has_job() and age >= 21 and not has_ailment('burnout')",
 			"weight": 6,
 			"cooldown": 4,
@@ -529,6 +540,7 @@
 		},
 		{
 			"id": "health_flu_shot",
+			"art": "plaster",
 			"when": "age >= 5 and not has_ailment('flu')",
 			"weight": 6,
 			"cooldown": 3,
@@ -564,6 +576,7 @@
 		},
 		{
 			"id": "health_marathon",
+			"art": "shoe",
 			"when": "fit() and age >= 18 and age <= 65",
 			"cooldown": 5,
 			"text": "I've been training, and now there's a marathon. It's 42 kilometers, which seems excessive.",
@@ -577,6 +590,9 @@
 					"success": {
 						"text": "I finished! I'll be mentioning this at every party for the rest of my life.",
 						"effects": [
+							{
+								"flag": "marathon"
+							},
 							{
 								"stat": "happiness",
 								"add": 8
@@ -619,6 +635,7 @@
 		},
 		{
 			"id": "health_wellness_retreat",
+			"art": "leaf",
 			"when": "age >= 25 and money >= 8000",
 			"weight": 4,
 			"cooldown": 8,
@@ -655,6 +672,7 @@
 		},
 		{
 			"id": "health_open_up",
+			"art": "coffee",
 			"when": "has_ailment('depression') or has_ailment('anxiety')",
 			"weight": 6,
 			"cooldown": 3,
@@ -684,6 +702,7 @@
 		},
 		{
 			"id": "health_charity_run",
+			"art": "medal",
 			"when": "cured('cancer')",
 			"once": true,
 			"text": "The hospital asked survivors to lead its charity run. I'm a survivor. I'm leading something.",
@@ -716,6 +735,7 @@
 		},
 		{
 			"id": "health_sober_party",
+			"art": "glass",
 			"when": "(cured('alcohol') or cured('painkillers')) and sober_years() >= 1 and not addicted()",
 			"cooldown": 4,
 			"text": "My old crowd is throwing a party. 'You can just have one,' they say. They always say that.",
@@ -762,6 +782,7 @@
 		},
 		{
 			"id": "health_symptom_search",
+			"art": "laptop",
 			"when": "age >= 13 and year >= 1998",
 			"weight": 5,
 			"cooldown": 6,
@@ -782,7 +803,7 @@
 					"text": "The doctor said it was a rash and charged me for saying so.",
 					"effects": [
 						{
-							"money": -100
+							"money": -100, "under": {"18": [0, 0]}
 						},
 						{
 							"stat": "happiness",
@@ -794,6 +815,7 @@
 		},
 		{
 			"id": "health_slippery_floor",
+			"art": "broom",
 			"when": "age >= 70 and not has_ailment('broken_bone')",
 			"weight": 5,
 			"cooldown": 5,
@@ -836,7 +858,8 @@
 		},
 		{
 			"id": "health_chickenpox",
-			"when": "age >= 3 and age <= 10",
+			"art": "thermometer",
+			"when": "age >= 3 and age <= 10 and not seen('chickenpox')",
 			"weight": 4,
 			"once": true,
 			"text": "I got chickenpox. I'm covered in spots and forbidden to scratch any of them.",
@@ -853,7 +876,8 @@
 		},
 		{
 			"id": "health_juice_cleanse",
-			"when": "age >= 18 and age <= 65",
+			"art": "lemon",
+			"when": "age >= 18 and age <= 65 and has_job()",
 			"weight": 4,
 			"cooldown": 8,
 			"text": "A coworker swears by a seven-day juice cleanse. She has never looked hungrier.",
@@ -902,6 +926,7 @@
 		},
 		{
 			"id": "health_energy_drinks",
+			"art": "bottle",
 			"when": "in_school() and age >= 14 and age <= 25",
 			"weight": 5,
 			"cooldown": 3,
@@ -941,6 +966,7 @@
 		},
 		{
 			"id": "health_gym_supplements",
+			"art": "baggie",
 			"when": "fit() and age >= 16 and age <= 50",
 			"weight": 4,
 			"cooldown": 5,

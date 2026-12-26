@@ -272,7 +272,7 @@ func _price(state: GameState, base: int) -> int:
 func _start(state: GameState, id: String) -> String:
 	var def := get_def(id)
 	var cost := _price(state, int(def.get("cost", 0)))
-	if cost > state.player.money:
+	if not state.player.can_pay(cost):
 		return TextFormat.line("I can't afford the gear. I'll admire it through the shop window.")
 	state.player.money -= cost
 	state.leisure.hobbies[id] = START_SKILL

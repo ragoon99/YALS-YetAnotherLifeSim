@@ -160,3 +160,85 @@ func test_a_surprise_uses_what_i_have_and_no_luck_of_my_life() -> void:
 			assert_true(needs == "tiara", needs)
 		assert_ne(_state.player.outfit["cut"], "")
 	assert_eq(str(_state.rng.to_dict()), dice)
+
+
+# Earned clothes ------------------------------------------------------------------------------
+
+func _earned() -> Array[String]:
+	return EarnedClothes.new_ones(_state, _state.earned_clothes)
+
+
+func test_every_earned_piece_has_its_words_and_a_condition_that_runs() -> void:
+	var count := 0
+	for def: Dictionary in Outfit.data()["pieces"]:
+		if not def.has("earn"):
+			continue
+		count += 1
+		var earned: Dictionary = def["earn"]
+		assert_eq(Conditions.validate(earned["when"]), "", def["id"])
+		assert_string_contains(def["missing"], "Not mine yet. ")
+		for key: String in ["title", "why"]:
+			assert_ne(String(earned[key]), "", def["id"])
+	assert_eq(count, 12)
+	assert_eq(_earned(), [] as Array[String], "none for just being 30")
+
+
+func test_what_each_piece_is_earned_with() -> void:
+	var spouse := Relationship.create(LifeCharacter.new(), "spouse", 80, 30)
+	spouse.person.id = 77
+	var deeds := {
+		"gradcap": func() -> void: _state.education.add_degree("law"),
+		"chef": func() -> void: _state.tally["kitchen"] = 5,
+		"party": func() -> void: _state.tally["guests"] = 10,
+		"flowers": func() -> void: _state.leisure.helped["park"] = 5,
+		"nightcap": func() -> void: _state.player.age = 80,
+		"cinema": func() -> void: _state.tally["cinema"] = 5,
+		"monocle": func() -> void: _state.count("auction"),
+		"stripes": func() -> void: _state.count("served"),
+		"vest": func() -> void: _state.player.flags["marathon"] = true,
+		"medal": func() -> void: _state.leisure.hobbies["guitar"] = 95.0,
+		"bow": func() -> void: _state.add_relation(spouse),
+		"scarf": func() -> void: _state.countries_lived.append("japan"),
+	}
+	for id: String in deeds:
+		(deeds[id] as Callable).call()
+		assert_eq(_earned(), [id] as Array[String])
+		assert_string_contains(Wardrobe.wear(_state, Outfit.piece(id)["slot"], id), "Not mine yet")
+		_state.earned_clothes.append(id)
+		Wardrobe.wear(_state, Outfit.piece(id)["slot"], id)
+		assert_eq(_on(Outfit.piece(id)["slot"]), [id])
+
+
+func test_school_and_a_degree_i_came_with_earn_nothing() -> void:
+	_state.education.add_degree("high_school")
+	assert_eq(_earned(), [] as Array[String])
+	_state.education.add_degree("bachelor")
+	_state.player.flags["came_with_degree"] = true
+	assert_eq(_earned(), [] as Array[String])
+	_state.education.add_degree("mba")
+	assert_eq(_earned(), ["gradcap"] as Array[String])
+
+
+func test_children_wait_until_they_have_a_mirror() -> void:
+	_state.tally["cinema"] = 9
+	_state.player.age = 12
+	assert_eq(_earned(), [] as Array[String])
+	_state.player.age = 13
+	assert_eq(_earned(), ["cinema"] as Array[String])
+
+
+func test_the_years_and_visits_are_counted_and_saved() -> void:
+	var careers := Careers.new()
+	careers.load_files("res://data/careers.json", "res://data/majors.json")
+	for id in CareerSystem.KITCHENS:
+		assert_false(careers.get_career(id).is_empty(), id)
+	_state.legal.imprison(1)
+	CrimeSystem.new(Crimes.new())._serve_year(_state)
+	assert_eq(_state.tally, {"served": 1})
+	_state.legal.imprison(3)
+	Prison.escaped(_state)
+	assert_eq(_state.tally, {"served": 1}, "running away isn't serving")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(_state.to_dict()))
+	assert_eq(GameState.from_dict(saved).tally, {"served": 1})
+	saved.erase("tally")
+	assert_eq(GameState.from_dict(saved).tally, {}, "an old save")

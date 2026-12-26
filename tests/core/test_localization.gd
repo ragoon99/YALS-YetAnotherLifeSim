@@ -63,7 +63,8 @@ func _play(rng: RandomNumberGenerator) -> void:
 func _show_event(session: LifeSession) -> int:
 	var ev := session.current_event()
 	var choices: Array = ev.get("choices", [])
-	if ev.has("card"):  # about a company: ready to show
+	# About a company or a pastime: ready to show.
+	if ev.has("card") or session.state.pending_events[0].has("pastime"):
 		return choices.size()
 	for choice: Dictionary in choices:
 		StoryText.format(session.state, choice["label"], session.current_target())

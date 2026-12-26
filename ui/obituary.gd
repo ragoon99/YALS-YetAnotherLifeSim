@@ -1,7 +1,7 @@
 class_name Obituary
 extends PanelContainer
-## End-of-life summary: name and dates, a short paragraph, stat tiles, milestones earned,
-## ribbons, heirs and who gets my things; then a card to continue as the first heir (a list for the
+## End-of-life summary: name and dates, a farewell picture, a short paragraph, my face at every
+## stage, three numbers, milestones earned, ribbons, heirs and who gets my things; then a card to continue as the first heir (a list for the
 ## others), the family tree or a new life.
 
 signal new_life_requested
@@ -12,11 +12,19 @@ signal family_tree_requested
 ## Design width of the paragraph under the name.
 const DETAILS_WIDTH := 372
 const ROW_HEIGHT := 48
-const THING_HEIGHT := 40
+const FACE_ROW_HEIGHT := 56
+const FACE := 42
+## Design px of my faces through the years, at most, and of the space each takes.
+const PAST_FACE := 54
+const PAST_FACE_ROOM := 62
+## [an age in each stage, my mood then].
+const AGES := [[2, "happy"], [8, "happy"], [17, "tired"], [34, "happy"], [58, "calm"]]
 const SHOWN := 3  # people in a list; the others are counted
 
 @onready var _name: Label = %Name
 @onready var _sub: Label = %Sub
+@onready var _farewell: FarewellScene = %Farewell
+@onready var _faces: HBoxContainer = %Faces
 @onready var _details: Label = %Details
 @onready var _stats: GridContainer = %Stats
 @onready var _milestones_card: Control = %MilestonesCard
@@ -62,6 +70,8 @@ func show_summary(summary: Dictionary) -> void:
 		sub.append(summary["city"])
 	_sub.text = " · ".join(sub)
 	_details.text = _paragraph(summary)
+	_farewell.show_farewell(summary)
+	_show_faces(summary)
 	UiKit.clear(_stats)
 	_add_stat(str(summary["score"]), TextFormat.line("Life score"))
 	_add_stat(TextFormat.money_short(summary["net_worth"]), TextFormat.line("Net worth"))
@@ -82,30 +92,60 @@ func show_summary(summary: Dictionary) -> void:
 		_estate_rows.add_child(HSeparator.new())
 		_estate_rows.add_child(UiKit.label(_others(paid.size() - SHOWN), &"Small"))
 	_estate_card.visible = not paid.is_empty()
-	_show_things(summary.get("things", []))
+	_show_things(summary.get("things", []), summary.get("pets", []))
 
 
-# "The five dragons and 6 more ... Misha", one line for each person. list: WillView.left_lines().
-func _show_things(list: Array) -> void:
+# Me at every stage I reached, the last time as I was at the end.
+func _show_faces(summary: Dictionary) -> void:
+	UiKit.clear(_faces)
+	var me := summary["person"] as LifeCharacter
+	var faces: Array = AGES.filter(func(past: Array) -> bool:
+		return Skins.for_age(past[0]) != Skins.for_age(me.age) and int(past[0]) < me.age)
+	faces.append([me.age, StickerRoom.my_mood({"health": 100, "happiness": summary["happiness"]})])
+	_faces.visible = faces.size() > 1  # else it's the picture above again
+	var room := minf(Palette.px(PAST_FACE_ROOM), floorf((get_viewport_rect().size.x
+			- get_theme_stylebox("panel").get_minimum_size().x) / faces.size()))
+	for i in faces.size():
+		var past: Array = faces[i]
+		var cell := UiKit.vbox(5)
+		cell.custom_minimum_size.x = room
+		if faces.size() > 3:
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_child(Portrait.rect(at_age(me, past[0]),
+				mini(PAST_FACE, int((room / Palette.SCALE) * PAST_FACE / PAST_FACE_ROOM)), true, past[1]))
+		var label := UiKit.label((TextFormat.line("At %d") if i == 0 else "%d") % int(past[0]), &"Small")
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(label)
+		_faces.add_child(cell)
+
+
+## Me as I was, alive, in what everybody that old wears; at the end in my own clothes.
+static func at_age(me: LifeCharacter, age: int) -> LifeCharacter:
+	var past := LifeCharacter.from_dict(me.to_dict())
+	past.alive = true
+	if age != me.age:
+		past.outfit = {}
+	past.age = age
+	return past
+
+
+# "The five dragons and 6 more ... Misha", one line for each person, then the pets.
+# list: WillView.left_lines(). pets: LifeSummary.pets_left().
+func _show_things(list: Array, pets: Array) -> void:
 	UiKit.clear(_things_box)
-	_things_box.visible = not list.is_empty()
-	if list.is_empty():
+	_things_box.visible = not list.is_empty() or not pets.is_empty()
+	if not _things_box.visible:
 		return
 	_things_box.add_child(CollectionSheets.head(TextFormat.line("My things go to"),
 			_others(list.size() - SHOWN) if list.size() > SHOWN else ""))
 	for line: Dictionary in list.slice(0, SHOWN):
 		_things_box.add_child(HSeparator.new())
-		var row := UiKit.hbox(10)
-		row.custom_minimum_size.y = Palette.px(THING_HEIGHT)
-		row.add_child(Icons.valuable(line["icon"], 32))
-		var text := UiKit.label(line["text"], &"RowTitle", true)
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(text)
-		var who := UiKit.label((line["person"] as LifeCharacter).first_name, &"Small")
-		who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(who)
-		_things_box.add_child(row)
+		_things_box.add_child(_row(Icons.valuable(line["icon"], 34), line["text"], "",
+				(line["person"] as LifeCharacter).first_name))
+	for pet: Dictionary in pets:
+		_things_box.add_child(HSeparator.new())
+		_things_box.add_child(_row(Icons.art_slot(pet["icon"], 34, 34), pet["text"], "",
+				TextFormat.line("The family")))
 
 
 static func _others(count: int) -> String:
@@ -152,18 +192,29 @@ func _show_milestones(summary: Dictionary) -> void:
 	var short: String = summary.get("currency_short", "PP")
 	_pp_earned.text = TextFormat.line("+%d %s") % [summary.get("pp_earned", 0), short]
 	for m: Dictionary in milestones:
-		var row := HBoxContainer.new()
-		row.custom_minimum_size.y = Palette.px(ROW_HEIGHT)
-		row.add_theme_constant_override("separation", Palette.px(10))
 		var tier := String(m.get("tier", "bronze"))
-		row.add_child(PrestigeScreen.tier_badge(TextFormat.line(String(
-				PrestigeView.TIER_NAMES.get(tier, tier.capitalize())))))
-		var name := UiKit.label(m["name"], &"RowTitle", true)
-		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name)
-		row.add_child(UiKit.label("+%d" % int(m["reward"]), &"GoldChip"))
 		_milestone_rows.add_child(HSeparator.new())
-		_milestone_rows.add_child(row)
+		_milestone_rows.add_child(_row(Icons.art_slot("tier_" + tier, 26, 30), m["name"],
+				TextFormat.line(String(PrestigeView.TIER_NAMES.get(tier, tier.capitalize()))),
+				"+%d" % int(m["reward"])))
+
+
+# A picture, a name with something small under it, and a value at the end.
+static func _row(picture: Control, title: String, sub: String, value: String) -> HBoxContainer:
+	var row := UiKit.hbox(10)
+	row.custom_minimum_size.y = Palette.px(ROW_HEIGHT)
+	row.add_child(picture)
+	var text := UiKit.vbox(0)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	text.add_child(UiKit.label(title, &"RowTitle", true))
+	if not sub.is_empty():
+		text.add_child(UiKit.label(sub, &"Caption", true))
+	row.add_child(text)
+	var end := UiKit.label(value, &"Small")
+	end.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(end)
+	return row
 
 
 func _add_stat(value: String, caption: String) -> void:
@@ -190,17 +241,13 @@ static func _chip(text: String) -> PanelContainer:
 	return chip
 
 
-# "Jane Doe (Child) ......... $50,000"; the state has no relation kind.
+# Whoever gets some of the money; the state has no face and no relation.
 static func _estate_row(heir: Dictionary) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.custom_minimum_size.y = Palette.px(ROW_HEIGHT)
-	var kind: String = heir["kind"]
-	var who: String = heir["name"] if kind == "state" else TextFormat.line("%s (%s)") % [
-		heir["name"], TextFormat.line(kind.capitalize())]
-	var name := UiKit.label(who, &"RowTitle", true)
-	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(name)
-	row.add_child(UiKit.label(TextFormat.money(heir["amount"]), &"Small"))
+	var person := heir.get("person") as LifeCharacter
+	var picture: Control = Icons.art_slot("museum", 34, FACE) if person == null \
+			else Portrait.rect(person, FACE, false, "sad")
+	var row := _row(picture, heir["name"], heir.get("title", ""), TextFormat.money(heir["amount"]))
+	row.custom_minimum_size.y = Palette.px(FACE_ROW_HEIGHT)
 	return row
 
 
@@ -212,7 +259,7 @@ func _heir_card(heir: Dictionary) -> Button:
 	button.accessibility_name = title
 	button.pressed.connect(heir_chosen.emit.bind(heir["id"]))
 	var content := UiKit.card_button(button, &"HeirButton", 60, 14, 8)
-	content.add_child(Portrait.rect(heir["person"] as LifeCharacter, 38))
+	content.add_child(Portrait.rect(heir["person"] as LifeCharacter, FACE, false, "sad"))
 	var text := UiKit.vbox(2)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER

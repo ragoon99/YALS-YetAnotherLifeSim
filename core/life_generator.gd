@@ -134,6 +134,7 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 	s.education = Education.from_dict(SaveIO.education_for_age(p.age))
 	if p.age >= HEIR_DEGREE_AGE and p.get_stat("smarts") >= HEIR_DEGREE_SMARTS:
 		s.education.add_degree("bachelor")
+		p.flags["came_with_degree"] = true
 	var inherited := _inherit(old, s, heir_id)
 	# The family pets stay with the family.
 	for pet in old.leisure.pets:

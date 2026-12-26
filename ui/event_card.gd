@@ -87,8 +87,12 @@ func _init() -> void:
 
 ## Whether an event's card shows who it is about as a sticker, so they needn't be in my room too.
 static func has_sticker(event: Dictionary) -> bool:
-	return event.get("person") != null and not (event.has("company") or event.has("icon")
-			or event.has("scene") or event.has("boss"))
+	return event.get("person") != null and _is_plain(event)
+
+
+# Whether it has no picture of its own yet.
+static func _is_plain(event: Dictionary) -> bool:
+	return not (event.has("company") or event.has("icon") or event.has("scene") or event.has("boss"))
 
 
 ## True while an answer is needed before the next year.
@@ -116,9 +120,9 @@ func choices() -> Array[Button]:
 
 
 ## event: {"text", "kicker": shown without a person ("" for none), "person": LifeCharacter or
-## null, "relation": "Close friend", "choices": [{"label", "hint"}], "position", "total"}. One about
-## a company also has what CompanyEvents says about a card's look, one about a person maybe "art":
-## the icon of an object beside them.
+## null, "relation": "Close friend", "choices": [{"label", "hint"}], "position", "total"}, maybe
+## "art": the icon of an object beside the words, or beside the person. One about a company also
+## has what CompanyEvents says about a card's look.
 func show_event(event: Dictionary) -> void:
 	_fill(event)
 	_pad(10, 8, 10)
@@ -145,7 +149,7 @@ func show_notice(event: Dictionary) -> void:
 ## What my answer led to, under the event. info: {"event", "choice" ("" for a notice), "text",
 ## "tag" ("Success!", "Failed" or ""), "good", "chips", "next": more to come this year}.
 func show_done(info: Dictionary) -> void:
-	_fill(info["event"], int(info.get("bond_change", 0)))
+	_fill(info["event"], int(info.get("bond_change", 0)), not String(info["choice"]).is_empty())
 	_pad(16, 10, 14)
 	_done = not info["next"]
 	if String(info["choice"]).is_empty():
@@ -302,7 +306,7 @@ static func _attic(icon: String) -> Control:
 
 
 # bond: the change in how close I am to whoever it's about.
-func _fill(event: Dictionary, bond := 0) -> void:
+func _fill(event: Dictionary, bond := 0, answered := false) -> void:
 	var moving := _used and is_inside_tree() and not Settings.reduce_motion
 	_clear()
 	_question.show()
@@ -361,12 +365,18 @@ func _fill(event: Dictionary, bond := 0) -> void:
 	_chart.visible = event.has("chart")
 	_top.visible = _top.get_child_count() > 0
 	_text.text = event["text"]
-	if has_sticker(event):
+	var art := String(event.get("art", ""))
+	_sticker.custom_minimum_size.y = 0
+	if person == null and not art.is_empty() and _is_plain(event):
+		_sticker.show_object("%s %s" % [event["position"], event["text"]], art, answered, moving)
+		_sticker.custom_minimum_size.y = Palette.px(EventSticker.ALONE_ROW)
+		_fit_sticker()
+	elif has_sticker(event):
 		if bond > 0 and int(event.get("closeness", 0)) >= 100:
 			bond = maxi(bond, EventSticker.LIKED)  # it couldn't rise any further
 		# With the age: an event may come back years later.
 		_sticker.show_person(person, "%d %d %s" % [person.id, person.age, event["text"]],
-				event.get("art", ""), bond, moving)
+				art, bond, moving)
 		_fit_sticker()
 	_told.append(String(event.get("logged", event["text"])))
 
@@ -375,6 +385,7 @@ func _fill(event: Dictionary, bond := 0) -> void:
 func _fit_sticker() -> void:
 	if not _sticker.visible:
 		return
+	_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var line := _question.get_theme_stylebox("panel") as StyleBoxFlat
 	_sticker.reach_down = line.content_margin_bottom - line.border_width_bottom
 	var width := clampf(_asked.size.x * EventSticker.SHARE, Palette.px(int(EventSticker.WIDTH.x)),

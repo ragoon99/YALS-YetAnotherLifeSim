@@ -26,7 +26,8 @@ static func view(state: GameState) -> Dictionary:
 		var note := ""
 		for def in _defs(part):
 			options.append({"id": def["id"], "name": TextFormat.line(String(def["name"])),
-					"mine": is_mine(state, def), "special": def.has("needs"), "on": def["id"] == on})
+					"mine": is_mine(state, def), "special": def.has("needs") or def.has("earn"),
+					"on": def["id"] == on})
 			if def["id"] == on:
 				note = TextFormat.line(String(def["note"]))
 		parts.append({"id": part, "name": names[part], "options": options, "note": note})
@@ -40,6 +41,8 @@ static func view(state: GameState) -> Dictionary:
 
 
 static func is_mine(state: GameState, def: Dictionary) -> bool:
+	if def.has("earn"):
+		return def["id"] in state.earned_clothes
 	return not def.has("needs") or state.finances.collection.has(def["needs"])
 
 

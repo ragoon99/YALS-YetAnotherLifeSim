@@ -30,6 +30,11 @@ func _init() -> void:
 		attr_progress[a] = 0
 
 
+## Free things are always within reach, even in debt.
+func can_pay(amount: int) -> bool:
+	return amount <= 0 or amount <= money
+
+
 func full_name() -> String:
 	return ("%s %s" % [first_name, last_name]).strip_edges()
 

@@ -448,6 +448,7 @@ func _close_popup() -> void:
 		_desk.go_back()
 	else:
 		_life.hide_modal()
+		_show_new_clothes()
 
 
 func _on_age_up() -> void:
@@ -1676,6 +1677,28 @@ func _on_collection_pick(pick: String) -> bool:
 	return true
 
 
+# Something I've just earned, one at a time and only when nothing else is open.
+func _show_new_clothes() -> void:
+	var session: LifeSession = GameManager.session
+	if GameManager.new_clothes.is_empty() or _life == null or session == null or session.is_over() \
+			or session.in_court() or _life.is_modal_open() or _life.is_recap_open() \
+			or _life.is_fast_forward() or Party.is_waiting(session.state):
+		return
+	var id: String = GameManager.new_clothes.pop_front()
+	var slot := String(Outfit.piece(id)["slot"])
+	var later := func() -> void:
+		_life.hide_modal()
+		_show_new_clothes()
+	var put_on := func() -> void:
+		if String(Outfit.worn(session.state.player)[slot]) != id:
+			GameManager.wear(slot, id)
+		_refresh()
+		later.call()
+	_mode = PopupMode.SHOP
+	_life.show_collection(MirrorPage.earned_sheet(id,
+			put_on if Wardrobe.can_open(session.state) else Callable(), later))
+
+
 # A tap at the mirror, see MirrorPage.
 func _wear(part: String, id: String) -> Array:
 	var said := GameManager.wear(part, id)
@@ -1911,6 +1934,7 @@ func _next_step() -> void:
 	_show_card()
 	if GameManager.session.in_court():
 		_life.scroll_to_card()
+	_show_new_clothes.call_deferred()  # after whatever else the new year opens
 
 
 # This year's card: the court case, the answer just given, the next event, something that
@@ -1973,6 +1997,7 @@ func _card_event() -> Dictionary:
 			choices.append({"label": open, "hint": {}})
 			event["choices"] = choices
 			event["kicker"] = TextFormat.line("Work")
+			event["art"] = data.get("art", "")
 			event.merge(_about(target))
 			return event
 		if data.has("scene"):
@@ -2154,7 +2179,8 @@ func _repeat_option() -> Dictionary:
 		return {}
 	for o in _repeat_options():
 		if o["id"] == _last_action["id"]:
-			var out_of_reach := int(o.get("cost", 0)) > GameManager.session.state.player.money
+			var out_of_reach := not GameManager.session.state.player.can_pay(
+					int(o.get("cost", 0)))
 			return {} if o.get("short", out_of_reach) or o.get("off", false) else o
 	return {}
 

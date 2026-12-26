@@ -163,6 +163,7 @@ static func _parole(state: GameState) -> String:
 		return TextFormat.line(
 				"Parole denied. The board said I 'lack remorse'. I lack a lot of things.")
 	state.legal.release()
+	state.count("served")
 	state.player.add_stat("happiness", 15)
 	return TextFormat.line("Parole granted! I walked out with a bus ticket and a plastic bag.")
 

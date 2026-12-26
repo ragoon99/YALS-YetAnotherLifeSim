@@ -11,7 +11,7 @@ extends RefCounted
 ## "target_life": ["married", "parent"…] to people whose life has all those tags
 ## (see Relationship.life_tags and NpcLife.TAGS); "target_marks": ["grudge"] to people at work
 ## who remember all of those (see Crew.MARKS).
-## "art": the icon of an object in front of the target on the event card.
+## "art": the icon of an object on the event card, in front of the target if there is one.
 ## Choice: {"label", "text"?, "effects"?}, or a roll with
 ##   "check": {"attr": "agility", "dc": 55} or {"closeness": true, "dc": 60} (target's closeness),
 ##   or "chance": 0.3, and "success" / "fail" outcomes, each {"text"?, "effects"?}.
@@ -215,7 +215,7 @@ static func choice_hint(state: GameState, choice: Dictionary,
 		mood = "risky"
 		parts.append(TextFormat.line("Chance"))
 		short = [TextFormat.line("Chance"), _odds_word(float(choice["chance"]))]
-	var cost := _cost(choice)
+	var cost := _cost(choice, state.player.age)
 	if cost > 0 and not String(choice.get("label", "")).contains("$"):
 		parts.append(TextFormat.line("Costs %s")
 				% TextFormat.money(Countries.scale_money(state, cost)))
@@ -262,18 +262,21 @@ static func success_chance(state: GameState, choice: Dictionary,
 
 
 # Money that is lost however the choice turns out (a range counts as unknown).
-static func _cost(choice: Dictionary) -> int:
+static func _cost(choice: Dictionary, age: int) -> int:
 	if not (choice.has("check") or choice.has("chance")):
-		return _money_lost(choice)
+		return _money_lost(choice, age)
 	var won: Dictionary = choice.get("success", {})
 	var lost: Dictionary = choice.get("fail", {})
-	return mini(_money_lost(won), _money_lost(lost))
+	return mini(_money_lost(won, age), _money_lost(lost, age))
 
 
-static func _money_lost(outcome: Dictionary) -> int:
+static func _money_lost(outcome: Dictionary, age: int) -> int:
 	var lost := 0
 	var effects: Array = outcome.get("effects", [])
 	for effect: Dictionary in effects:
-		if typeof(effect.get("money")) in [TYPE_INT, TYPE_FLOAT]:
-			lost -= int(effect["money"])
+		if not effect.has("money"):
+			continue
+		var money: Variant = Effects.money_for_age(age, effect)
+		if typeof(money) in [TYPE_INT, TYPE_FLOAT]:
+			lost -= int(money)
 	return maxi(lost, 0)
