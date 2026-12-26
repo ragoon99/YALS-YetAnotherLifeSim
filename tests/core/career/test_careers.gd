@@ -128,6 +128,14 @@ func test_applying_twice_in_a_year_is_blocked() -> void:
 	assert_false(ids.has("job:athlete"))
 
 
+func test_find_a_job_says_why_the_list_is_empty() -> void:
+	var nobody := Careers.new()
+	assert_string_contains(Work.prompt(state, nobody, "find_job"), "Nobody is hiring")
+	for listing in careers.listings(state):
+		state.applications.append("job:" + String((listing["career"] as Dictionary)["id"]))
+	assert_string_contains(Work.prompt(state, careers, "find_job"), "applied for every job")
+
+
 func test_ineligible_job_is_rejected() -> void:
 	assert_eq(Work.do_option(state, careers, "job:lawyer"), "")
 	assert_push_error("not eligible")

@@ -192,6 +192,7 @@ func test_fitness_counts_one_workout_year() -> void:
 	assert_eq(p.get_stat("health"), mini(100, health_before + 5))
 	assert_eq(p.money, 100000 - Clinic.GYM_COST)
 	assert_eq(Clinic.options(state, "fitness"), [] as Array[Dictionary])
+	assert_string_contains(Clinic.prompt(state, "fitness"), "all the healthy things I can this year")
 	assert_true(state.health.fit(31))
 	assert_false(state.health.fit(32))
 
@@ -203,6 +204,7 @@ func test_surgery_changes_looks_and_counts() -> void:
 	assert_eq(state.player.money, 100000 - 4000)
 	assert_ne(state.player.get_stat("looks"), looks)
 	assert_eq(Clinic.options(state, "surgery"), [] as Array[Dictionary])
+	assert_string_contains(Clinic.prompt(state, "surgery"), "One operation a year")
 
 
 func test_yearly_harm_scaled_when_managed() -> void:
@@ -336,3 +338,15 @@ func _custom_ailments() -> Ailments:
 			"death": "doom itself", "treatments": []},
 	]})
 	return custom
+
+
+func test_the_doctor_says_why_nothing_is_left() -> void:
+	assert_string_contains(Clinic.prompt(state, "doctor"), "A checkup would know better")
+	state.health.used_this_year.append("checkup")
+	assert_string_contains(Clinic.prompt(state, "doctor"), "I've had my checkup this year")
+	state.health.add("migraine", 30, true)
+	assert_false(Clinic.prompt(state, "doctor").contains("all she can"), "a treatment is left")
+	state.health.used_this_year.append("treat:migraine")
+	var text := Clinic.prompt(state, "doctor")
+	assert_string_contains(text, "My chart says")
+	assert_string_contains(text, "all she can this year")

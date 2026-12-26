@@ -84,20 +84,34 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 	return out
 
 
+## Short description shown above the options; says why when none are left.
 static func prompt(state: GameState, activity_id: String) -> String:
+	var empty := options(state, activity_id).is_empty()
 	match activity_id:
 		"doctor":
 			var known := state.health.known()
 			if known.is_empty():
+				if empty:
+					return TextFormat.line(
+							"I've had my checkup this year. Twice would just be attention seeking.")
 				return TextFormat.line(
 						"As far as I know, I'm healthy. A checkup would know better.")
 			var names := known.map(func(a: Dictionary) -> String:
 				var text := state.ailments.name_of(a["id"])
 				return text + " " + TextFormat.line("(managed)") if a["managed"] else text)
-			return TextFormat.line("My chart says: %s.") % ", ".join(names)
+			var chart := TextFormat.line("My chart says: %s.") % ", ".join(names)
+			if empty:
+				chart += " " + TextFormat.line("The doctor has done all she can this year.")
+			return chart
 		"fitness":
+			if empty:
+				return TextFormat.line(
+						"I've done all the healthy things I can this year. The sofa missed me.")
 			return TextFormat.line("My body is a temple. A temple with a sofa.")
 		"surgery":
+			if empty:
+				return TextFormat.line(
+						"One operation a year is the limit. My face needs time to settle.")
 			return TextFormat.line(
 					"Looks: %d/100. A surgeon could change that, in either direction.") \
 					% state.player.get_stat("looks")
