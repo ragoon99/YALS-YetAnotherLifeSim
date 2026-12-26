@@ -126,8 +126,9 @@ func _audit_all(size_name: String) -> void:
 			if r.is_alive():
 				life.person_selected.emit(r.person.id)
 				await _check(size_name, "Person sheet")
+				await _check_kindness(size_name, r)
 				break
-		life.modal_outside_pressed.emit()
+		life.hide_modal()
 		if world.player.age >= Money.MIN_AGE:
 			await _check_options(size_name, life, world)
 	var recap_seen := false
@@ -385,6 +386,27 @@ func _check_actions(size_name: String, life: LifeScreen, kind: int,
 		opened.emit(action["id"])
 		await _check(size_name, "Options %s at %d" % [action["id"], _age()])
 		life.hide_modal()
+
+
+# What I do for somebody, and the sheets that lead back to them.
+func _check_kindness(size_name: String, r: Relationship) -> void:
+	if GameManager.session.state.player.age < 8 or r.kind in Crew.KINDS or r.person.age < 3:
+		return
+	var happiness := r.person.get_stat("happiness")
+	r.person.set_stat("happiness", 20)
+	GameManager.session.state.player.money = maxi(GameManager.session.state.player.money, 1000)
+	_main.call("_open_person", r.person.id)
+	await _check(size_name, "Person sheet, unhappy")
+	_main.call("_ask_interaction", "break_up", "Break up")
+	await _check(size_name, "Break up?")
+	_main.call("_open_gifts")
+	await _check(size_name, "Gifts")
+	_modal().choice_selected.emit(0)
+	await _check(size_name, "A gift given")
+	_main.call("_open_gifts")
+	_modal().choice_selected.emit(0)
+	await _check(size_name, "Another gift")
+	r.person.set_stat("happiness", happiness)
 
 
 # The sheets with a second step, and the events made from my life.

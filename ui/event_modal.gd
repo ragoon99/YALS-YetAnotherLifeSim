@@ -45,6 +45,8 @@ const SCENE_CHOICES_HEIGHT := 190
 ## Design px of choices that always show, however tall the rest of the sheet is.
 const CHOICES_MIN_HEIGHT := 150
 const NO_HISTORY_HEIGHT := 64
+## Design px that the row with the way back moves into the space around it.
+const BACK_TIGHT := 10
 ## Design px: a drag this far starts moving the sheet; past CLOSE_DRAG it closes on release.
 const DRAG_START := 12
 const CLOSE_DRAG := 140
@@ -65,6 +67,7 @@ var _full_height := false
 var _fit_queued := false
 var _scene: OptionScene  # on top of an option sheet, or null
 var _card: EventCard  # the event that fills the sheet, or null
+var _back: Control  # the way back at the top, or null
 
 @onready var _chosen: HBoxContainer = %Chosen
 @onready var _text: Label = %Text
@@ -229,8 +232,8 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 ## "buttons": [Button], "history": [{"age", "label"}], "history_title", "result": one button that
 ## dismisses it, as an outcome does}, "footer": a control with buttons that stays below the
 ## scrolling ones, "tall": always as tall as the sheet may get, "grid": the buttons stand two to a
-## row, "scene" and "info": see OptionScene}. Other buttons emit choice_selected with their index,
-## the footer's last.
+## row, "scene" and "info": see OptionScene, "back": [name, callable] for show_back}. Other
+## buttons emit choice_selected with their index, the footer's last.
 func show_sheet(sheet: Dictionary) -> void:
 	show_event("", [])
 	_max_share = PERSON_MAX_SHARE
@@ -284,6 +287,8 @@ func show_sheet(sheet: Dictionary) -> void:
 			index += 1
 		_footer.add_child(footer)
 		_footer.show()
+	if sheet.has("back"):
+		show_back(sheet["back"][0], sheet["back"][1])
 	var history: Array = sheet.get("history", [])
 	if not history.is_empty():
 		_show_history(sheet["history_title"], history)
@@ -311,6 +316,36 @@ func _show_scene(scene: String, info: Dictionary) -> void:
 	column.move_child(_scene, 0)
 	_scene.minimum_size_changed.connect(_queue_fit)
 	_handle.hide()
+
+
+## The way back to the sheet that this one was opened from, over what it shows now. end: at the
+## right of its row, or null.
+func show_back(to: String, on_back: Callable, end: Control = null) -> void:
+	_clear_back()
+	# As tall as a finger needs, but close to the notch and the title.
+	var edges := MarginContainer.new()
+	edges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edges.add_theme_constant_override("margin_top", -Palette.px(BACK_TIGHT))
+	edges.add_theme_constant_override("margin_bottom", -Palette.px(BACK_TIGHT))
+	edges.add_child(UiKit.back_row(to, on_back, end))
+	_back = edges
+	var column := _handle.get_parent()
+	column.add_child(_back)
+	column.move_child(_back, _chosen.get_index())
+	_queue_fit()
+
+
+## Whether it has a way back (some sheets come with their own).
+func has_back() -> bool:
+	var link := _panel.find_child("BackButton", true, false) as Button
+	return link != null and link.is_visible_in_tree()
+
+
+func _clear_back() -> void:
+	if _back != null:
+		_back.get_parent().remove_child(_back)
+		_back.queue_free()
+		_back = null
 
 
 ## An event over the page I'm on, or what my answer led to (see EventCard.show_event and show_done).
@@ -363,24 +398,11 @@ func show_gifts(info: Dictionary) -> void:
 	_text.hide()
 	UiKit.clear(_person)
 	var gifts: Array = info["gifts"]
-	var back := Button.new()
-	back.name = "BackButton"
-	back.accessibility_name = TextFormat.line("Back")
-	back.theme_type_variation = &"IconButton"
-	back.icon = Icons.named("back")
-	back.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	back.add_theme_constant_override("icon_max_width", Palette.px(22))
-	back.custom_minimum_size = Vector2.ONE * Palette.px(48)
-	back.pressed.connect(choice_selected.emit.bind(gifts.size()))
-	_person.add_child(back)
 	var title := UiKit.label(info["title"], &"StatValue", true)
 	title.name = "PersonName"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_person.add_child(title)
-	var bank := UiKit.label(info["bank"], &"Caption")
-	bank.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_person.add_child(bank)
 	_person.show()
 	var likes := String(info["likes"])
 	if not likes.is_empty():
@@ -783,12 +805,16 @@ func _show_body(body: Control, max_share: float) -> void:
 # Tall sheets scroll inside instead of running off the top of the screen.
 func _fit_details(share: float) -> void:
 	var needed := _details.get_combined_minimum_size().y
-	_details_scroll.custom_minimum_size.y = minf(needed, get_viewport_rect().size.y * share)
+	var most := get_viewport_rect().size.y * share
+	if _back != null:
+		most -= _back.get_combined_minimum_size().y
+	_details_scroll.custom_minimum_size.y = minf(needed, most)
 	_update_fade.call_deferred()  # the scroll bar says nothing when its range stays the same
 
 
 func _hide_extras() -> void:
 	_log = null
+	_clear_back()
 	_clear_scene()
 	_fade_details = false
 	_fade_choices = false

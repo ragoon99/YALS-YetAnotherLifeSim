@@ -174,8 +174,8 @@ static func _tile(picture: Control, text: String, on: bool) -> Button:
 
 
 ## Everybody I know as a list with a search field and filters. Its buttons are the people in the
-## order of Outings.known; those who can't come say why.
-static func everybody(state: GameState, activity_id: String) -> Dictionary:
+## order of Outings.known; those who can't come say why. back: see EventModal.show_sheet.
+static func everybody(state: GameState, activity_id: String, back: Array) -> Dictionary:
 	var people := Outings.known(state, activity_id)
 	var rows: Array[Control] = []
 	for r in people:
@@ -219,10 +219,8 @@ static func everybody(state: GameState, activity_id: String) -> Dictionary:
 			picked["group"] = filter[0]
 			apply.call())
 		filters.add_child(chip)
-	var back := OptionSheets.not_now()
-	back.text = TextFormat.line("Back")
 	return {"header": header, "body": [search, filters] as Array[Control], "buttons": rows,
-			"footer": back, "tall": true, "fade": true}
+			"back": back, "tall": true, "fade": true}
 
 
 static func _kinds(group: String) -> Array[String]:

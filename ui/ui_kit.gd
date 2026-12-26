@@ -40,6 +40,31 @@ static func label(text: String, variation: StringName, wrap := false) -> Label:
 	return l
 
 
+## The way back at the top left of a sheet, named after the sheet it leads to.
+static func back_link(to: String, on_back: Callable) -> Button:
+	var link := Button.new()
+	link.name = "BackButton"
+	link.theme_type_variation = &"TextButton"
+	link.text = to
+	link.accessibility_name = TextFormat.line("Back to %s") % to
+	link.icon = Icons.named("back")
+	link.add_theme_constant_override("icon_max_width", Palette.px(18))
+	link.custom_minimum_size.y = Palette.px(48)
+	link.pressed.connect(on_back)
+	return link
+
+
+## The same with something at the right end of its row, or null.
+static func back_row(to: String, on_back: Callable, end: Control) -> HBoxContainer:
+	var row := hbox(8)
+	row.add_child(back_link(to, on_back))
+	if end != null:
+		end.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+		end.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(end)
+	return row
+
+
 ## Rounded square with centred text (avatar initials, asset marks).
 static func tile(text: String, design_size: int, panel: StringName, text_variation: StringName,
 		text_color := Color.TRANSPARENT) -> PanelContainer:

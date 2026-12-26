@@ -84,7 +84,7 @@ static func fresh(state: GameState, hobbies: Dictionary, banner: Dictionary,
 		back: Callable) -> Dictionary:
 	var column := UiKit.vbox(6)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(_top(TextFormat.line("Hobbies"), back, _chip(int(hobbies["left"]))))
+	column.add_child(UiKit.back_row(TextFormat.line("Hobbies"), back, _chip(int(hobbies["left"]))))
 	column.add_child(UiKit.label(TextFormat.line("Try something new"), &"CardTitle", true))
 	return {"header": column, "body": _told(banner), "buttons": _new_cards(state, hobbies),
 			"grid": true, "fade": true, "footer": _close()}
@@ -105,7 +105,7 @@ static func one(state: GameState, hobbies: Dictionary, hobby: Dictionary, banner
 				% int(hobby["idle"]), &"Warning", true))
 	var column := UiKit.vbox(8)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(_top(TextFormat.line("Hobbies"), back, _chip(int(hobbies["left"]))))
+	column.add_child(UiKit.back_row(TextFormat.line("Hobbies"), back, _chip(int(hobbies["left"]))))
 	column.add_child(_title(String(Icons.HOBBIES.get(hobby["id"], Icons.ART_FALLBACK)),
 			hobby["name"], words))
 	column.add_child(UiKit.bar(skill, _bar_look(hobby), SKILL_BAR))
@@ -125,7 +125,7 @@ static func go_pro(state: GameState, hobby: Dictionary, back: Callable) -> Dicti
 	var odds := OptionSheets.odds_hint(int(pro["odds"]))
 	var column := UiKit.vbox(8)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(_top(hobby["name"], back, null))
+	column.add_child(UiKit.back_row(hobby["name"], back, null))
 	column.add_child(_title(Icons.career(pro["career"]), pro["label"], [UiKit.label(odds["text"],
 			StringName("Hint" + String(odds["mood"]).capitalize()))] as Array[Control]))
 	var keeps := TextFormat.line("I can try again next year")
@@ -251,24 +251,6 @@ static func _job_row(pro: Dictionary) -> Button:
 		if bool(pro["locked"]):
 			content.add_child(Icons.art_slot("lock", 20, 20))
 	return button
-
-
-static func _top(back_to: String, back: Callable, chip: Control) -> HBoxContainer:
-	var row := UiKit.hbox(8)
-	var link := Button.new()
-	link.name = "BackButton"
-	link.theme_type_variation = &"TextButton"
-	link.text = back_to
-	link.icon = Icons.named("back")
-	link.add_theme_constant_override("icon_max_width", Palette.px(18))
-	link.custom_minimum_size.y = Palette.px(48)
-	link.pressed.connect(back)
-	row.add_child(link)
-	if chip != null:
-		chip.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
-		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(chip)
-	return row
 
 
 static func _title(icon: String, text: String, lines: Array[Control]) -> HBoxContainer:
