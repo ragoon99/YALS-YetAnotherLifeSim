@@ -582,6 +582,7 @@ static func piece_view(state: GameState, assets: Assets, id: String) -> Dictiona
 		"story": TextFormat.line(String(data.piece(id)["story"])),
 		"condition": int(piece["condition"]),
 		"paid": int(piece["paid"]),
+		"giver": Presents.giver_view(state, piece),
 		"got": int(piece["got"]),
 		"insured": insured,
 		"can_act": can_collect(state),

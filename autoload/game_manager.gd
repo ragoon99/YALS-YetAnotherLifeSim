@@ -316,6 +316,12 @@ static func see_theft() -> void:
 	_save()
 
 
+## I've unwrapped my birthday present.
+static func see_present() -> void:
+	session.state.finances.collection.present["seen"] = true
+	_save()
+
+
 ## Money for the index fund every year (see Stocks.AUTO_AMOUNTS).
 static func set_auto_invest(amount: int) -> void:
 	Stocks.set_auto(session.state, amount)

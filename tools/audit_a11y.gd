@@ -444,9 +444,22 @@ func _check_collection(size_name: String, life: LifeScreen, state: GameState) ->
 		life.shop_picked.emit(CollectionSheets.PICK + pick)
 		await _check(size_name, "Collection, " + pick)
 	c.stolen = {"id": "tiara", "worth": 123456, "paid": 10000, "age": state.player.age, "seen": false}
-	_main.call("_show_burglary")
+	_main.call("_show_year_sheet")
 	await _check(size_name, "Collection, burglary")
 	life.modal_outside_pressed.emit()
+	var giver := state.relations[0]
+	for def in state.assets.valuables.gifts:
+		if def["piece"] == "ocean_duck":
+			Presents.give(state, giver, def)
+			Presents.note(state, giver)
+	_main.call("_show_year_sheet")
+	await _check(size_name, "A birthday present")
+	life.shop_picked.emit(CollectionSheets.PICK + "piece:ocean_duck")
+	await _check(size_name, "Collection, a present")
+	life.modal_outside_pressed.emit()
+	_main.call("_show_stage_recap", GameManager.session.snapshot().merged({"age": 29, "log": 0}))
+	await _check(size_name, "Recap with photos")
+	life.close_recap()
 	await _check_auction(size_name, life, state)
 	await _check_copies(size_name, life, state)
 	await _check_will(size_name, life, state)
@@ -669,6 +682,10 @@ func _step() -> void:
 			(choices.get_child(0) as Button).pressed.emit()
 		else:
 			life.modal_outside_pressed.emit()  # a sheet to look at, such as clothes I've earned
+	elif GameManager.session.in_court():  # news that leads to a case: "Go to court"
+		var buttons := card.find_children("*", "Button", true, false).filter(
+				func(b: Button) -> bool: return b.is_visible_in_tree())
+		(buttons[-1] as Button).pressed.emit()
 	else:
 		(_screen().get_node("%AgeUpButton") as Button).pressed.emit()
 	await process_frame

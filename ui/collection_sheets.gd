@@ -160,7 +160,10 @@ static func piece(view: Dictionary, done: String, on_pick: Callable) -> Dictiona
 		body.add_child(UiKit.label(view["story"], &"StoryText", true))
 	var facts := UiKit.vbox(0)
 	facts.add_child(fact(TextFormat.line("Condition"), _condition(int(view["condition"]))))
-	if family.is_empty():
+	var giver: Dictionary = view["giver"]
+	if not giver.is_empty():
+		facts.add_child(PresentSheet.from_row(giver))
+	elif family.is_empty():
 		facts.add_child(fact(TextFormat.line("Paid"), value_label(paid_text(view))))
 	if view["copy"]:
 		facts.add_child(fact(TextFormat.line("As a real one"),
@@ -296,7 +299,9 @@ static func sale(view: Dictionary, says: String, on_pick: Callable) -> Dictionar
 	body.add_child(thing)
 	var facts := UiKit.vbox(0)
 	facts.add_child(fact(TextFormat.line("She pays"), value_label(TextFormat.money(price))))
-	facts.add_child(fact(TextFormat.line("I paid"), value_label(paid_text(view))))
+	var giver: Dictionary = view["giver"]
+	facts.add_child(PresentSheet.from_row(giver) if not giver.is_empty()
+			else fact(TextFormat.line("I paid"), value_label(paid_text(view))))
 	var made := price - int(view["paid"])
 	facts.add_child(fact(TextFormat.line("That makes"),
 			MarketSheet.delta(made, TextFormat.money(absi(made)))))

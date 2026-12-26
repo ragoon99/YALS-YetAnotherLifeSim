@@ -23,7 +23,8 @@ func test_data_is_valid() -> void:
 	assert_eq(Valuables.validate(data), [] as Array[String])
 	assert_eq(assets.valuables.kinds.size(), 12)
 	(data["pieces"] as Array).pop_back()
-	assert_eq(Valuables.validate(data).size(), 2, "a set of four, and a box that has the fifth")
+	assert_eq(Valuables.validate(data).size(), 3,
+			"a set of four, and a box and a present that have the fifth")
 
 
 func test_opens_with_a_past_and_a_full_shop() -> void:

@@ -2251,6 +2251,8 @@ func _start_life_without_pending(main: Control) -> LifeScreen:
 	var life := _screen(main) as LifeScreen
 	while _modal(life).visible or life.needs_answer():
 		_step(life)
+	for r in GameManager.session.state.relations:
+		r.closeness = mini(r.closeness, 60)  # no birthday present, which has a sheet of its own
 	return life
 
 

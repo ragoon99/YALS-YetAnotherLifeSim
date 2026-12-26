@@ -136,7 +136,7 @@ func test_birthday_logs_and_pays() -> void:
 	var received := gifts.birthday(state)
 	assert_gt(received.size(), 0)
 	var lines := state.life_log.size() - log_before
-	assert_lte(lines, Gifts.LOGGED_GIFTS + 1, "extra gifts share one line")
+	assert_between(lines, 1, 2, "all gifts share one line, a snub has its own")
 
 
 func test_inheritance_weighted_by_closeness() -> void:

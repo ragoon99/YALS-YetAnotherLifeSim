@@ -9,6 +9,7 @@ extends Control
 enum PopupMode { EVENT, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
 		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE, FUN, SCENE }
 
+const ASSETS_TAB := 3
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
 const LIFE_SCREEN := preload("res://ui/life_screen.tscn")
 # Loaded when first opened, so the menu shows sooner.
@@ -447,7 +448,13 @@ func _close_popup() -> void:
 	elif _mode == PopupMode.FUN:
 		_desk.go_back()
 	else:
-		_life.hide_modal()
+		_leave_sheet()
+
+
+# Closes a sheet nothing was picked on, or no more.
+func _leave_sheet() -> void:
+	_life.hide_modal()
+	if not _show_year_sheet():
 		_show_new_clothes()
 
 
@@ -482,7 +489,7 @@ func _on_age_up() -> void:
 		_birthday["age"] = state.player.age
 		_birthday["log"] = state.log_dropped + state.life_log.size()
 	if not _life.is_fast_forward():
-		_show_burglary()
+		_show_year_sheet()
 
 
 # Age Up with something still to answer: show where.
@@ -527,7 +534,7 @@ func _on_hold_ended(from_age: int) -> void:
 		})
 	elif not _stage_if_new(from_age, age).is_empty():
 		_show_stage_recap(start)
-	_show_burglary()
+	_show_year_sheet()
 
 
 ## before: snapshot with "age" and "log" from a year ago.
@@ -560,6 +567,8 @@ func _moments(since: int) -> Array[Control]:
 	for i in range(state.life_log.size() - 1, from - 1, -1):
 		var entry := state.life_log[i]
 		var kind := String(entry.get("kind", ""))
+		if Presents.is_secret(state, entry):
+			continue  # its own sheet comes after this page
 		if kind == "milestone":
 			ranked[0 if ranked[0].is_empty() else 3].append(i)
 		elif kind != "news":
@@ -862,7 +871,7 @@ func _on_choice(index: int) -> void:
 				_open_person(_person_id)
 		PopupMode.ACTIVITY:
 			if index >= _options.size():  # "Cancel"
-				_life.hide_modal()
+				_leave_sheet()
 				return
 			_remember(_options[index]["id"])
 			if Minigames.is_minigame(_options[index]["id"]):
@@ -878,7 +887,7 @@ func _on_choice(index: int) -> void:
 			_on_hobby_option(_options[index]["id"])
 		PopupMode.WORK:
 			if index >= _options.size():  # "Cancel" / "OK"
-				_life.hide_modal()
+				_leave_sheet()
 				return
 			if _options[index].has("course"):
 				_course = _options[index]
@@ -905,7 +914,7 @@ func _on_choice(index: int) -> void:
 			_present(text, "")
 		PopupMode.MONEY:
 			if index >= _options.size():  # "Cancel" / "OK"
-				_life.hide_modal()
+				_leave_sheet()
 				return
 			if _options[index].has("open"):  # a neighbourhood, then its homes
 				_open_money(_options[index]["open"])
@@ -1660,9 +1669,12 @@ func _on_collection_pick(pick: String) -> bool:
 		return false
 	var parts := pick.trim_prefix(CollectionSheets.PICK).split(":")
 	if parts[0] == "close":
-		_life.hide_modal()
+		_leave_sheet()
 	elif _court_first():
 		pass
+	elif parts[0] == "look":
+		_life.show_tab(ASSETS_TAB)
+		_open_collection("piece", parts[1])
 	elif parts[0].begins_with("will") or parts[0] in ["gift", "who"]:
 		_open_will(parts[0], parts[1] if parts.size() > 1 else "")
 	elif parts[0] == "set":
@@ -1847,19 +1859,30 @@ func _show_left() -> void:
 	_life.show_collection(CollectionSheets.left(view, _life.shop_picked.emit))
 
 
-# A burglar took a piece, this year or while Age Up was held: shown once, over the new year.
-func _show_burglary() -> void:
-	var state: GameState = GameManager.session.state
+# What happened to my collection this year or while Age Up was held, the latest of each shown once
+# over the new year: a birthday present, then a burglar. False when there's nothing (more).
+func _show_year_sheet() -> bool:
+	var session: LifeSession = GameManager.session
+	if _life == null or session == null or session.in_court() or session.is_over():
+		return false
+	var state := session.state
 	var c := state.finances.collection
-	if c.stolen.is_empty() or c.stolen["seen"] or GameManager.session.in_court():
-		return
-	GameManager.see_theft()
-	var left: Array[String] = []
-	left.assign(c.pieces.keys().slice(0, 2))
+	var present := Presents.view(state)
+	var sheet := {}
+	if not present.is_empty():
+		GameManager.see_present()
+		sheet = PresentSheet.build(present, _life.shop_picked.emit)
+	elif not c.stolen.is_empty() and not c.stolen["seen"]:
+		GameManager.see_theft()
+		var left: Array[String] = []
+		left.assign(c.pieces.keys().slice(0, 2))
+		sheet = CollectionSheets.burglary(c.stolen, state.assets.valuables.name_of(c.stolen["id"]),
+				left, _cover_info(), _life.shop_picked.emit)
+	if sheet.is_empty():
+		return false
 	_mode = PopupMode.SHOP
-	_life.show_collection(CollectionSheets.burglary(c.stolen,
-			state.assets.valuables.name_of(c.stolen["id"]), left, _cover_info(),
-			_life.shop_picked.emit))
+	_life.show_collection(sheet)
+	return true
 
 
 func _on_shop_pick(pick: String) -> void:
