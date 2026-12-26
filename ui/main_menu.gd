@@ -23,6 +23,9 @@ signal bug_written(message: String, email: String)
 signal news_read
 signal delete_requested
 
+## PrestigeScreen.MILESTONES and TREE, without loading that screen for the menu.
+const MILESTONES := 0
+const TREE := 1
 const LEAD_ICON := 22
 ## Design width of the tagline under the title.
 const TAGLINE_WIDTH := 240
@@ -31,8 +34,6 @@ const PORTRAIT := 44
 const STRANGER_AGE := 30
 
 var _continue_name := ""
-# Covers the menu while a tap waits for the rest of the game.
-var _wait: Control
 # Which new life the overwrite dialog is asking about.
 var _custom := false
 # What "yes" does in the open dialog.
@@ -51,6 +52,7 @@ var _language_codes: Array[String] = []
 @onready var _settings_button: Button = %SettingsButton
 @onready var _settings: Control = %Settings
 @onready var _cover: Control = %Cover
+@onready var _hero: Control = %Hero
 @onready var _room: RoomScene = %Room
 @onready var _pure_life: CheckButton = %PureLifeToggle
 @onready var _vibration: CheckButton = %VibrationToggle
@@ -70,11 +72,11 @@ func _ready() -> void:
 	_dialog.confirmed.connect(func() -> void: _confirmed.call())
 	_continue.pressed.connect(continue_requested.emit)
 	(%Chevron as CanvasItem).modulate = Palette.on_accent
-	_prestige.pressed.connect(prestige_requested.emit.bind(PrestigeScreen.TREE))
+	_prestige.pressed.connect(prestige_requested.emit.bind(TREE))
 	(%SkillTreeButton as Button).pressed.connect(
-			prestige_requested.emit.bind(PrestigeScreen.TREE))
+			prestige_requested.emit.bind(TREE))
 	(%MilestonesButton as Button).pressed.connect(
-			prestige_requested.emit.bind(PrestigeScreen.MILESTONES))
+			prestige_requested.emit.bind(MILESTONES))
 	for link: Array in [[%SkillTreeButton, "skill"], [%MilestonesButton, "medal"]]:
 		(link[0] as Button).icon = Icons.art(link[1])
 		UiKit.keep_icon_colors(link[0] as Button)
@@ -142,34 +144,9 @@ func show_saved_settings() -> void:
 	set_unread_news(Settings.seen_version != HelpPage.latest())
 
 
-## Something was tapped before the rest of the game had loaded: says so on the button, and
-## takes no more taps. false: ready again.
-func set_waiting(on: bool, button: Button = null) -> void:
-	if not on:
-		if _wait != null:
-			_wait.queue_free()
-			_wait = null
-		return
-	if _wait != null:
-		return
-	_wait = Control.new()
-	add_child(_wait)
-	if button == null:
-		return
-	if button == _continue:
-		(%ContinueSub as Label).text = TextFormat.line("Opening...")
-	else:
-		button.text = TextFormat.line("Opening...")
-
-
-## The button that asks for a screen of the game.
-func button_for(asked: StringName, custom: bool) -> Button:
-	match asked:
-		&"continue_requested":
-			return _continue
-		&"new_life_requested":
-			return %CustomLifeButton as Button if custom else _new_life
-	return null
+## Hidden, the title keeps its place: the loading screen shows a bigger one.
+func show_title(on: bool) -> void:
+	_hero.modulate.a = 1.0 if on else 0.0
 
 
 ## A list is open or something is being typed: not the moment to move the menu.
