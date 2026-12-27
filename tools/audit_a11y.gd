@@ -7,6 +7,7 @@ extends SceneTree
 ## Add `-- --shots <dir>` to save a PNG of every screen that has a problem.
 ## Exits 1 when it finds problems. Uses throwaway save, profile and settings files.
 
+const LONG_LINE := "I got a job as a Popcorn Supervisor at Half a Pair. My mother has told everyone."
 const MAIN_PATH := "res://ui/main.tscn"
 const TMP_DIR := "user://a11y_tmp"
 const SEED := 7
@@ -322,6 +323,14 @@ func _check_pets(size_name: String, life: LifeScreen, state: GameState) -> void:
 			(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
 			await _check(size_name, "Pets, after a walk")
 		life.hide_modal()
+	for def in data.kinds:  # "Rescue raccoon · less than a year old" beside "2 of 2 times left"
+		state.leisure.pets.clear()
+		var young := data.give(state, def["id"], 0)
+		young["name"] = "Mr. Whiskers"
+		life.pet_selected.emit(PetDesk.PAGE, int(young["id"]))
+		await _check(size_name, "Pets, a young %s" % def["id"])
+		life.hide_modal()
+	state.leisure.pets.assign([dog, old])
 	PetMoments.on_grown_up(state)
 	old["bond"] = 90
 	PetMoments.on_died(state, old, false)
@@ -470,6 +479,9 @@ func _check_pastimes(size_name: String, life: LifeScreen, state: GameState) -> v
 	state.pending_events.clear()
 	state.leisure.used_this_year.clear()
 	state.player.money = 1000000
+	state.leisure.diary.clear()
+	for i in 12:
+		state.leisure.diary.append({"age": 14 + i, "mood": "lot", "line": LONG_LINE})
 	life.activity_selected.emit(QuietTime.ID)
 	await _check(size_name, "Quiet time")
 	for button: Button in _modal().get_node("%Choices").find_children("*", "Button", true, false):
@@ -495,8 +507,8 @@ func _check_pastimes(size_name: String, life: LifeScreen, state: GameState) -> v
 	await _check(size_name, "The card")
 	life.hide_modal()
 	state.leisure.capsule["open"] = state.year
-	state.dynasty.parent_diary = {"name": "Maximiliane", "gender": "female", "pages": [
-			{"age": 24, "mood": "lot", "line": ""}, {"age": 27, "mood": "best", "line": ""}]}
+	state.dynasty.parent_diary = {"name": "Maximiliane", "gender": "female",
+			"pages": state.leisure.diary.duplicate(true)}
 	for id: String in ["diary", "capsule", "job:warehouse_worker"]:
 		state.pending_events.clear()
 		Pastimes.queue(state, id)
@@ -807,13 +819,17 @@ func _check(size_name: String, where: String) -> void:
 	if extra > 1.0:
 		_problems["[%s] %s: %d px too wide, because of %s" % [size_name, where,
 				ceili(extra / Palette.SCALE), _widest(screen)]] = true
-	# A sheet grows over the edges without making the screen wider.
+	# A sheet grows over the edges without making the screen larger.
 	var panel := screen.get_node_or_null("%EventModal/%Panel") as Control
 	if panel != null and panel.is_visible_in_tree():
 		extra = panel.get_combined_minimum_size().x - root.get_visible_rect().size.x
 		if extra > 1.0:
 			_problems["[%s] %s: sheet %d px too wide, because of %s" % [size_name, where,
 					ceili(extra / Palette.SCALE), _widest(panel)]] = true
+		extra = panel.size.y - root.get_visible_rect().size.y
+		if extra > 1.0:
+			_problems["[%s] %s: sheet %d px too tall" % [size_name, where,
+					ceili(extra / Palette.SCALE)]] = true
 	for node in _main.find_children("*", "Control", true, false):
 		var control := node as Control
 		if not control.is_visible_in_tree():
