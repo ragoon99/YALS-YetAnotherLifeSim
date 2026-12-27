@@ -206,9 +206,9 @@ func test_the_recap_does_not_give_the_present_away() -> void:
 func test_a_present_has_its_picture_in_the_log() -> void:
 	_give("late_watch")
 	var entry: Dictionary = _state.life_log[-1]
-	assert_true(LifeLog.has_picture(entry))
+	assert_not_null(autofree(LifeLog.picture(entry, _state)))
 	_state.log_entry("A quiet day.")
-	assert_false(LifeLog.has_picture(_state.life_log[-1]))
+	assert_null(LifeLog.picture(_state.life_log[-1], _state))
 
 
 func test_ageing_up_shows_the_burglary() -> void:

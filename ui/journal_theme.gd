@@ -56,6 +56,7 @@ static func build() -> Theme:
 		"display": _font(TITLE_FONT, 600, false, 22),
 		"title": _font(TITLE_FONT, 600, false, 22),
 		"story": _font(TITLE_FONT, 400, false, 16),
+		"story_strong": _font(TITLE_FONT, 600, false, 16),
 		"italic": _font(TITLE_ITALIC_FONT, 400, false, 16),
 		"hand": _font(HAND_FONT, 600),
 	}
@@ -177,6 +178,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["LogAgeNow", "semi", 14, Palette.accent_text],
 		["LogText", "story", 16, Palette.muted],
 		["LogTextNow", "story", 16, Palette.ink],
+		["LogTextBig", "story_strong", 16, Palette.ink],
 		["LogYear", "semi", 14, Palette.accent_text],
 		["LogYearTone", "body", 14, Palette.muted],
 		["CardText", "story", 16, Palette.ink],
@@ -501,6 +503,9 @@ static func _panels(t: Theme) -> void:
 	story.content_margin_top = Palette.px(8)
 	story.content_margin_bottom = Palette.px(8)
 	_panel(t, "StoryCard", story)
+	var sad := question.duplicate() as StyleBoxFlat
+	sad.bg_color = Palette.surface.lerp(Palette.ink, 0.1)
+	_panel(t, "SadBlock", sad)
 	var past := question.duplicate() as StyleBoxFlat
 	past.bg_color = Palette.surface.lerp(Palette.button, 0.45)
 	_panel(t, "PastBlock", past)

@@ -1,0 +1,313 @@
+{
+	"kinds": {
+		"died": {
+			"tone": "sad",
+			"weight": 90,
+			"more": {
+				"parent": [
+					"The house is too quiet now.",
+					"I keep saving up things to tell {target_call}.",
+					"I found my old school drawings in a drawer. All of them.",
+					"There's a pan on the stove nobody wants to move."
+				],
+				"grandparent": [
+					"There's one chair nobody sits in now.",
+					"I got the recipe. It says 'enough flour'.",
+					"The sewing box had cookies in it, just this once.",
+					"The clock in the hall stopped. Nobody winds it."
+				],
+				"love": [
+					"I still make two cups of coffee.",
+					"The other side of the bed is very tidy.",
+					"I keep starting sentences and turning around."
+				],
+				"child": [
+					"I don't have words for it. Nobody does.",
+					"The room stays the way it was."
+				],
+				"sibling": [
+					"Nobody else knows what our kitchen smelled like.",
+					"I won every argument we ever had. I'd give them all back."
+				],
+				"friend": [
+					"We had plans for a Tuesday.",
+					"I still owe {target} a coffee.",
+					"I know how the joke ends, but nobody asks."
+				],
+				"other": [
+					"The flowers said 'from all of us'. I brought my own.",
+					"I didn't know I'd mind this much."
+				]
+			},
+			"answers": [
+				{
+					"label": "Say a few words at the funeral",
+					"needs": ["outside"],
+					"from_age": 6,
+					"check": {"attr": "charisma", "dc": 45},
+					"success": {
+						"text": "I said a few words about {target}. One of them was 'lasagna'. People cried, then laughed, then ate.",
+						"effects": [{"stat": "happiness", "add": 5}]
+					},
+					"fail": {
+						"text": "I said a few words about {target} and forgot the rest. Somebody took my hand. That was the speech.",
+						"effects": [{"stat": "happiness", "add": 2}]
+					}
+				},
+				{
+					"label": "Draw a picture for {target}",
+					"needs": ["outside"],
+					"to_age": 5,
+					"hint": "With very long arms",
+					"text": "I drew {target} with very long arms. For hugging, I said. It's on the fridge now.",
+					"effects": [{"stat": "happiness", "add": 4}]
+				},
+				{
+					"label": "Write a few words from in here",
+					"needs": ["inside"],
+					"hint": "Somebody reads them out",
+					"text": "I wrote a few words about {target}, and somebody read them out for me. They say it was quiet for a while.",
+					"effects": [{"stat": "happiness", "add": 3}]
+				},
+				{
+					"label": "Sit with {target_call}",
+					"needs": ["outside", "company"],
+					"with": true,
+					"closer": "we don't say much",
+					"text": "I sat with {target_call} until it got dark. We didn't say much. It was the right amount.",
+					"effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]
+				},
+				{
+					"label": "Call {target_call}",
+					"needs": ["inside", "company"],
+					"with": true,
+					"closer": "ten minutes, one phone",
+					"text": "I called {target_call}. We had ten minutes, and used nine of them to breathe.",
+					"effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]
+				},
+				{
+					"label": "Go for a long walk",
+					"needs": ["outside"],
+					"hint": "Until I know no street",
+					"text": "I walked until I didn't know the streets anymore. Then I asked somebody for the way home.",
+					"effects": [{"stat": "happiness", "add": 3}]
+				},
+				{
+					"label": "Look at the ceiling",
+					"needs": ["inside"],
+					"hint": "It has seen this before",
+					"text": "I looked at the ceiling of my cell for a day. My cellmate was quiet, as a present.",
+					"effects": [{"stat": "happiness", "add": 2}]
+				}
+			]
+		},
+		"left": {
+			"tone": "sad",
+			"weight": 80,
+			"more": [
+				"It wasn't me, apparently. There was a list, and I was on it.",
+				"I got the couch, the lid of the good pan, and the blame.",
+				"We both keep going to the same bakery. On purpose, I think.",
+				"The plant chose a side. It wasn't mine."
+			],
+			"answers": [
+				{
+					"label": "Ask for another chance",
+					"needs": ["was:partner", "free"],
+					"check": {"closeness": true, "dc": 30},
+					"success": {
+						"text": "I asked {target} for another chance. We talked until the chairs were on the tables. We're trying again.",
+						"effects": [{"set_kind": "partner"}, {"closeness": 25}, {"stat": "happiness", "add": 6}]
+					},
+					"fail": {
+						"text": "I asked {target} for another chance. {target} asked me for the spare key."
+					}
+				},
+				{
+					"label": "Ask for another chance",
+					"needs": ["was:affair"],
+					"check": {"closeness": true, "dc": 30},
+					"success": {
+						"text": "I asked {target} for another chance, in a parking lot, in the rain. We're a secret again.",
+						"effects": [{"set_kind": "affair"}, {"closeness": 25}, {"stat": "happiness", "add": 6}]
+					},
+					"fail": {
+						"text": "I asked {target} for another chance. {target} asked me who I was, for practice."
+					}
+				},
+				{
+					"label": "Let {target} go",
+					"needs": ["outside"],
+					"closer": "we stay on good terms",
+					"text": "I helped {target} carry the boxes. One of them was mine. I let it go too.",
+					"effects": [{"closeness": 15}]
+				},
+				{
+					"label": "Write a letter, and mean it",
+					"needs": ["inside"],
+					"closer": "no answer needed",
+					"text": "I wrote {target} a letter with no request in it. It's the longest one I've ever written.",
+					"effects": [{"closeness": 12}]
+				},
+				{
+					"label": "Say nothing for a while",
+					"hint": "The couch understands",
+					"text": "I said nothing for a while. It was the most honest thing I'd said all year.",
+					"effects": [{"stat": "happiness", "add": 2}]
+				}
+			]
+		},
+		"dumped": {
+			"tone": "sad",
+			"weight": 85,
+			"more": [
+				"I had it coming. It had been on its way for a while.",
+				"There was no scene. That was the worst part."
+			],
+			"answers": [
+				{
+					"label": "Say sorry",
+					"closer": "without a 'but' in it",
+					"text": "I said sorry to {target}, without a 'but' in it. It was the hardest sentence of my year.",
+					"effects": [{"closeness": 12}]
+				},
+				{
+					"label": "Say nothing for a while",
+					"hint": "The couch understands",
+					"text": "I said nothing for a while. It was the most honest thing I'd said all year.",
+					"effects": [{"stat": "happiness", "add": 2}]
+				}
+			]
+		},
+		"fired": {
+			"tone": "sad",
+			"weight": 70,
+			"art": "box",
+			"more": [
+				"It wasn't my stapler.",
+				"My plant got a better reference than I did.",
+				"They're keeping my mug as evidence.",
+				"The cake in the kitchen wasn't for me. I checked."
+			],
+			"answers": [
+				{
+					"label": "Look for a new job",
+					"needs": ["jobs"],
+					"hint": "Opens the job list",
+					"opens": "jobs",
+					"text": "I opened the job list before my coat was off."
+				},
+				{
+					"label": "Not today",
+					"hint": "The couch and I need to talk",
+					"text": "The couch and I had a long talk. It's a very good listener.",
+					"effects": [{"stat": "happiness", "add": 3}]
+				},
+				{
+					"label": "Send my mug a goodbye card",
+					"hint": "It would have wanted that",
+					"text": "I wrote my old mug a goodbye card. A former colleague says it's on the shelf, face out.",
+					"effects": [{"stat": "happiness", "add": 2}]
+				}
+			]
+		},
+		"laid_off": {
+			"tone": "sad",
+			"weight": 69,
+			"art": "box",
+			"more": [],
+			"answers_of": "fired"
+		},
+		"burned_out": {
+			"tone": "sad",
+			"weight": 60,
+			"art": "candle",
+			"more": [],
+			"answers": [
+				{
+					"label": "Sleep for a week",
+					"hint": "The phone stays in a drawer",
+					"text": "I slept for a week, with my phone in a drawer. My pillow and I have never been closer.",
+					"effects": [{"stat": "health", "add": 2}, {"stat": "happiness", "add": 3}]
+				},
+				{
+					"label": "Tell {target_call} about it",
+					"needs": ["company"],
+					"with": true,
+					"closer": "it helps to say it",
+					"text": "I told {target_call} everything. {target_call} made soup, which is a kind of answer.",
+					"effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]
+				},
+				{
+					"label": "Say it out loud, to nobody",
+					"hint": "A start",
+					"text": "I said 'I'm tired' out loud in an empty kitchen. The fridge hummed. I took it as a yes.",
+					"effects": [{"stat": "happiness", "add": 2}]
+				}
+			]
+		},
+		"ill": {
+			"tone": "sad",
+			"weight": 75,
+			"art": "stethoscope",
+			"more": [],
+			"answers": [
+				{
+					"label": "Talk to a doctor",
+					"needs": ["doctor"],
+					"hint": "Opens the treatments",
+					"opens": "doctor",
+					"text": "I asked the doctor everything twice. The answers stayed the same, but slower."
+				},
+				{
+					"label": "Tell {target_call} first",
+					"needs": ["company"],
+					"with": true,
+					"closer": "I don't want to be alone with it",
+					"text": "I told {target_call} first. Neither of us said anything clever. It was the best talk of the year.",
+					"effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]
+				},
+				{
+					"label": "Keep it to myself for now",
+					"hint": "One quiet weekend",
+					"text": "I kept it to myself for one weekend. I cleaned things that were already clean.",
+					"effects": [{"stat": "happiness", "add": 1}]
+				}
+			]
+		},
+		"caught": {
+			"tone": "sad",
+			"weight": 78,
+			"art": "lock",
+			"more": [
+				"They found me in line for a sandwich. I didn't even get the sandwich.",
+				"The mustache fooled nobody. It wasn't even straight."
+			]
+		},
+		"released": {
+			"tone": "good",
+			"weight": 40,
+			"art": "door",
+			"more": [
+				"The first coffee cost twice what I remembered.",
+				"I stood at a crosswalk and waited for somebody to tell me to go."
+			]
+		},
+		"graduated": {
+			"tone": "good",
+			"weight": 30,
+			"art": "school_cap",
+			"more": []
+		},
+		"promoted": {
+			"tone": "good",
+			"weight": 20,
+			"art": "medal",
+			"more": [
+				"The chair squeaks at a higher salary now.",
+				"I get to approve things. I've approved lunch.",
+				"My old title is still on the door. Nobody has the key to the sign."
+			]
+		}
+	}
+}

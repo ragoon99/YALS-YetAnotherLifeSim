@@ -75,16 +75,14 @@ func on_year(state: GameState) -> void:
 		if not racing:
 			promote(state, careers, career, fit)
 	elif job.performance < FIRING_PERFORMANCE and state.rng.chance(FIRING_CHANCE):
-		state.job = null
-		state.player.add_stat("happiness", -10)
-		state.log_entry(TextFormat.line("I got fired. Security walked me out holding my stapler."))
+		_lose_job(state, "fired", -10,
+				TextFormat.line("I got fired. Security walked me out holding my stapler."))
 	elif state.rng.chance(World.layoff_chance(state)):
-		state.job = null
-		state.player.add_stat("happiness", -8)
-		state.log_entry(TextFormat.line(
-				"The recession hit my company. I was 'restructured'. I was the structure."))
 		var severance := roundi(job.salary * SEVERANCE_SHARE)
 		state.player.money += severance
+		_lose_job(state, "laid_off", -8, TextFormat.line(
+				"The recession hit my company. I was 'restructured'. I was the structure."),
+				[BigMoments.chip(TextFormat.line("Severance +%s") % TextFormat.money(severance), true)])
 		state.log_entry(TextFormat.line(
 				"They paid me %s in severance to leave quietly. It's working.") \
 				% TextFormat.money(severance))
@@ -95,6 +93,25 @@ func on_year(state: GameState) -> void:
 	if not racing and _has_event(Advancement.OFFER_EVENT):
 		Advancement.maybe_offer(state, people)
 	Crew.on_year(state, people, racing or not job.offer.is_empty())
+
+
+func _lose_job(state: GameState, how: String, happiness: int, text: String,
+		more: Array[Dictionary] = []) -> void:
+	var about := job_about(state, careers)
+	state.job = null
+	var chips: Array[Dictionary] = [BigMoments.chip(TextFormat.line("Job gone"), false)]
+	about["chips"] = chips + BigMoments.feel(state, happiness) + more
+	BigMoments.tell(state, how, text, about)
+
+
+## My job on a card: "My job", and "Senior Associate, 3 years" beside it.
+static func job_about(state: GameState, career_data: Careers) -> Dictionary:
+	var title := career_data.title(state.job)
+	var years := state.player.age - state.job.started_age
+	var sub := title if years < 1 or state.job.started_age < 0 \
+			else TextFormat.line("%s, 1 year") % title if years == 1 \
+			else TextFormat.line("%s, %d years") % [title, years]
+	return {"name": TextFormat.line("My job"), "sub": sub}
 
 
 ## Years at a level needed before a promotion; better fit climbs faster.
@@ -133,14 +150,19 @@ static func promote(state: GameState, career_data: Careers, career: Dictionary, 
 	job.level += 1
 	job.years_in_level = 0
 	job.performance = PERFORMANCE_AFTER_PROMOTION
+	var salary_before := job.salary
 	# Never a pay cut: boom raises can lift a salary past the next level's base.
 	job.salary = maxi(job.salary, Careers.local_salary(state, career, job.level, fit))
 	if job.level >= career_data.level_count(job.career_id):
 		state.player.flags["reached_top"] = true
-	state.player.add_stat("happiness", 5)
+	var chips := BigMoments.feel(state, 5)
 	if told:
-		state.log_entry(TextFormat.line("I was promoted to %s. New title, same chair.")
-				% career_data.title(job))
+		var raise := job.salary - salary_before
+		if raise > 0:
+			chips.append(BigMoments.chip(TextFormat.line("+%s a year") % TextFormat.money(raise), true))
+		BigMoments.tell(state, "promoted", TextFormat.line("I was promoted to %s. New title, same chair.")
+				% career_data.title(job), {"name": TextFormat.line("My job"),
+				"sub": career_data.title(job), "chips": chips})
 
 
 # Boom: a raise each year for solid work. Recession: a pay freeze, said once when it starts.
@@ -174,11 +196,14 @@ func _live_style(state: GameState, job: Job, style: Dictionary) -> int:
 	if job.style == Job.ALL_IN and job.style_years > SAFE_YEARS \
 			and state.rng.chance(BURNOUT_CHANCE):
 		delta += BURNOUT_PERFORMANCE
-		p.add_stat("happiness", BURNOUT_HAPPINESS)
+		var chips := BigMoments.feel(state, BURNOUT_HAPPINESS)
 		job.style = Job.STEADY
 		job.style_years = 0
-		state.log_entry(TextFormat.line(
-				"I burned out. I cried at a spreadsheet, and it was a happy spreadsheet. Back to steady."))
+		var about := job_about(state, careers)
+		about["chips"] = chips
+		BigMoments.tell(state, "burned_out", TextFormat.line(
+				"I burned out. I cried at a spreadsheet, and it was a happy spreadsheet. Back to steady."),
+				about)
 		if state.ailments != null:
 			state.ailments.contract(state, "burnout")
 	return delta

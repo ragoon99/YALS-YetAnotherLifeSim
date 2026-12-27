@@ -122,6 +122,7 @@ func current_event() -> Dictionary:
 	return CompanyEvents.view(state, assets, pending) if pending.has("company") \
 			else Attic.view(state, assets) if pending.has("piece") \
 			else Pastimes.view(state, pending["pastime"]) if pending.has("pastime") \
+			else state.moment_data.view(state, pending) if pending.has("moment") \
 			else events.get_event(pending["id"])
 
 
@@ -150,6 +151,8 @@ func choose(choice_index: int) -> Dictionary:
 		result = Attic.resolve(state, assets, choice_index)
 	elif pending.has("pastime"):
 		result = Pastimes.resolve(state, pending["pastime"], choice_index)
+	elif pending.has("moment"):
+		result = state.moment_data.resolve(state, pending, choice_index)
 	else:
 		var ev := events.get_event(pending["id"])
 		result = Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
@@ -436,6 +439,8 @@ func _advance() -> Array[String]:
 			state.log_entry(text)
 		if not state.player.alive or not year_over:
 			return auto_texts
+	state.moments.clear()
+	state.fame.happened.clear()
 	time.advance(state)
 	# Systems may queue events whose target a later system removed (e.g. a classmate's news).
 	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
@@ -444,6 +449,11 @@ func _advance() -> Array[String]:
 		return auto_texts
 	state.mark_year()
 	Stocks.invest_yearly(state, assets)
+	var big := BigMoments.offer(state)
+	for notice: Dictionary in big["tell"]:
+		notices.append({"text": notice["text"], "target": 0, "art": notice["art"],
+				"before": snapshot(null), "after": snapshot(null), "card": notice["card"]})
+		auto_texts.append(notice["text"])
 	for bust in _asset_system.busts:
 		auto_texts.append(_tell_bust(bust))
 	if Employer.is_gone(state):  # without shares of it
@@ -491,6 +501,8 @@ func _advance() -> Array[String]:
 			})
 			if is_over():
 				break
+	if not is_over():
+		state.pending_events.assign((big["ask"] as Array[Dictionary]) + state.pending_events)
 	return auto_texts
 
 
@@ -580,7 +592,8 @@ func _drop_stale_pending() -> void:
 	state.pending_events.assign(state.pending_events.filter(func(p: Dictionary) -> bool:
 		if not _pending_is_valid(p):
 			return false
-		return p.has("company") or p.has("piece") or p.has("pastime") or Conditions.evaluate(events.get_event(p["id"]).get("when", ""), state)))
+		return p.has("company") or p.has("piece") or p.has("pastime") or p.has("moment") \
+				or Conditions.evaluate(events.get_event(p["id"]).get("when", ""), state)))
 	if not state.leisure.party.is_empty() and not state.pending_events.any(
 			func(p: Dictionary) -> bool: return String(p.get("id", "")) in Party.moment_ids()):
 		state.leisure.party = {}
@@ -599,6 +612,8 @@ func _pending_is_valid(p: Dictionary) -> bool:
 		return Attic.is_valid(state, p["piece"])
 	if p.has("pastime"):
 		return Pastimes.is_valid(state, p["pastime"])
+	if p.has("moment"):
+		return state.moment_data != null
 	var ev := events.get_event(p["id"])
 	if ev.is_empty() or EventEngine.is_prison_event(ev) != state.legal.in_prison() \
 			or not state.shows(ev):

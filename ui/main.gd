@@ -531,6 +531,9 @@ func _on_age_up() -> void:
 	var session: LifeSession = GameManager.session
 	if not _outcome.is_empty() and (session.has_pending() or session.in_court()):
 		_on_next_event()  # Age Up on an answered card also means "next"
+	elif _good_news_first():
+		_on_notice_acknowledged()  # and so it does on good news before a question
+		return
 	if session.in_court() or session.has_pending():
 		_point_to_card()
 		return
@@ -682,8 +685,15 @@ func _on_answer(index: int) -> void:
 		_open_scene()
 		return
 	_before = session.snapshot(target)
-	_answered(event, choice, GameManager.choose(index), target)
+	var result := GameManager.choose(index)
+	_answered(event, choice, result, target)
 	_name_new_pet(String(_outcome["text"]))
+	if result.has("opens") and not session.is_over():
+		_trail.clear()
+		if result["opens"] == "jobs":
+			_open_work("find_job")
+		else:
+			_open_activity("doctor")
 
 
 # An event with a sheet of its own, which stays unanswered when I close it.
@@ -864,6 +874,10 @@ func _answered(event: Dictionary, choice: String, result: Dictionary,
 	if bond_change != 0:
 		chips.push_front(_chip(target.person.first_name, bond_change,
 				TextFormat.line("%s closeness") % _signed(bond_change)))
+	if result.has("bond") and int(result["bond"]["change"]) != 0:
+		var closer := int(result["bond"]["change"])
+		chips.push_front(_chip(result["bond"]["who"], closer,
+				TextFormat.line("%s closeness") % _signed(closer)))
 	_outcome = {
 		"event": event,
 		"choice": choice,
@@ -900,8 +914,8 @@ func _on_notice_acknowledged() -> void:
 	var chips: Array[Dictionary] = event["chips"]
 	_remember_event(event, "", "", "", true, chips)
 	_handled += 1
-	if _next_notice_leads_to_court():
-		_outcome = {}  # its button goes straight to the case
+	if _next_notice_leads_to_court() or _good_news_first():
+		_outcome = {}  # its button goes straight to the case, or to the question
 	_next_notice += 1
 	_show_card()
 
@@ -2364,11 +2378,21 @@ func _show_card() -> void:
 
 
 func _next_notice_leads_to_court() -> bool:
+	return GameManager.session.in_court() and _next_notice_has("court")
+
+
+# Whether the card shows something big that asks nothing, before a question: good news comes after
+# the bad, but before the year's events.
+func _good_news_first() -> bool:
 	var session: LifeSession = GameManager.session
-	if not session.in_court() or _next_notice >= session.notices.size():
-		return false
-	var card: Dictionary = session.notices[_next_notice].get("card", {})
-	return card.has("court")
+	return _next_notice_has("first") and session.has_pending() and not session.in_court() \
+			and not session.state.pending_events[0].has("moment")
+
+
+func _next_notice_has(key: String) -> bool:
+	var notices: Array[Dictionary] = GameManager.session.notices
+	return _next_notice < notices.size() \
+			and (notices[_next_notice].get("card", {}) as Dictionary).has(key)
 
 
 # What the card shows next (see EventCard.show_event and show_notice), or {}.
@@ -2386,7 +2410,7 @@ func _card_event() -> Dictionary:
 				"choices": options, "position": 1, "total": 1}
 	var event := {"position": _handled + 1,
 			"total": _handled + waiting + notices}
-	if waiting > 0 and not to_court:
+	if waiting > 0 and not to_court and not _good_news_first():
 		var data := session.current_event()
 		var target := session.current_target()
 		if data.has("card"):

@@ -27,6 +27,7 @@ static var _hobbies := Hobbies.new()
 static var _social := Social.new()
 static var _outings := Outings.new()
 static var _pastimes := Pastimes.new()
+static var _big := BigMoments.new()
 static var _quiz := Quiz.new()
 static var _dating := Dating.new()
 static var _heist := Heist.new()
@@ -55,6 +56,7 @@ static func _static_init() -> void:
 	_social.load_file("res://data/platforms.json")
 	_outings.load_file("res://data/outings.json")
 	_pastimes.load_file()
+	_big.load_file()
 	_quiz.load_file("res://data/quiz.json")
 	_dating.load_file("res://data/dating.json")
 	_heist.load_file("res://data/heist.json")
@@ -369,6 +371,7 @@ static func _make_session(state: GameState) -> LifeSession:
 	state.dating_data = _dating
 	state.outing_data = _outings
 	state.pastime_data = _pastimes
+	state.moment_data = _big
 	state.hidden_topics = Settings.hidden_topics()
 	state.heist_data = _heist
 	state.gift_data = _gifts

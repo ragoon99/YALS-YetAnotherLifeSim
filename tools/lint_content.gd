@@ -66,6 +66,7 @@ func _init() -> void:
 	_lint_hobbies()
 	_lint_outings()
 	_lint_pastimes()
+	_lint_moments()
 	_lint_platforms()
 	_lint_gifts()
 	_lint_ribbons()
@@ -895,6 +896,26 @@ func _lint_pastimes() -> void:
 			_err("pastimes.json", "'%s' is too modern (lives start from %d)"
 					% [found.get_string(1), LifeGenerator.MIN_BIRTH_YEAR])
 	print("lint_content: checked %d pastimes" % events.size())
+
+
+func _lint_moments() -> void:
+	var data := DataLoader.load_dict(BigMoments.PATH)
+	for problem in BigMoments.validate(data):
+		_err("moments.json", problem)
+	var kinds: Dictionary = data.get("kinds", {})
+	for kind: String in kinds:
+		var def: Dictionary = kinds[kind]
+		if def.has("art") and not ResourceLoader.exists(Icons.ART_DIR % String(def["art"])):
+			_err("moments.json", "%s: no picture '%s'" % [kind, def["art"]])
+		for answer: Dictionary in _array_or_empty(def.get("answers")):
+			for outcome: Dictionary in [answer, answer.get("success", {}), answer.get("fail", {})]:
+				_lint_effects("moments.json", outcome.get("effects", []), true)
+	for text in _strings(data):
+		var found := _era_words.search(text)
+		if found != null:
+			_err("moments.json", "'%s' is too modern (lives start from %d)"
+					% [found.get_string(1), LifeGenerator.MIN_BIRTH_YEAR])
+	print("lint_content: checked %d big moments" % kinds.size())
 
 
 func _lint_outings() -> void:

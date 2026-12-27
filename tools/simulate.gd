@@ -73,6 +73,8 @@ func _init() -> void:
 	outings.load_file("res://data/outings.json")
 	var pastimes := Pastimes.new()
 	pastimes.load_file()
+	var big := BigMoments.new()
+	big.load_file()
 	var social := Social.new()
 	social.load_file("res://data/platforms.json")
 	var ribbons := Ribbons.new()
@@ -192,6 +194,7 @@ func _init() -> void:
 		state.school_data = school
 		state.outing_data = outings
 		state.pastime_data = pastimes
+		state.moment_data = big
 		state.office_data = null if args.has("no-office") else office
 		state.headline_data = headlines
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
@@ -682,7 +685,7 @@ func _answer_events(session: LifeSession, company_cards: Dictionary,
 		manual_seen: Dictionary) -> void:
 	while session.has_pending() and not session.is_over():
 		var current := session.current_event()
-		if current.has("card") and not session.state.pending_events[0].has("pastime"):
+		if current.has("card") and session.state.pending_events[0].has("company"):
 			company_cards[current["id"]] = int(company_cards.get(current["id"], 0)) + 1
 		if current.get("manual", false):
 			manual_seen[current["id"]] = true

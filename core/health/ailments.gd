@@ -7,7 +7,7 @@ extends RefCounted
 ## "chance" (yearly onset at min_age; 0 = only from events), "per_decade"? (onset multiplier
 ## per decade past min_age), "attr"? (high values protect), "mood"? (unhappiness raises the
 ## onset), "lifestyle"? (workouts and diets lower it), "risk"? ({ailment id: multiplier}),
-## "hidden"? (unknown until diagnosed), "health"/"happiness"/"looks"/"money"? (yearly, <= 0;
+## "hidden"? (unknown until diagnosed), "serious"? (it gets a card of its own), "health"/"happiness"/"looks"/"money"? (yearly, <= 0;
 ## money in the default economy), "recover" (yearly chance it goes away by itself),
 ## "fatal"? (yearly death chance), "death"? (cause of death), "onset" (log text),
 ## "treatments": [Treatment]}.
@@ -135,8 +135,17 @@ func contract(state: GameState, id: String, chance: float = 1.0) -> bool:
 	var known := not bool(def.get("hidden", false))
 	health.add(id, state.player.age, known)
 	if known:
-		state.log_entry(TextFormat.line(String(def.get("onset", ""))))
+		tell(state, def, TextFormat.line(String(def.get("onset", ""))))
 	return true
+
+
+## Logs that I have it. A "serious" one is something big (see BigMoments).
+func tell(state: GameState, def: Dictionary, text: String) -> void:
+	if not bool(def.get("serious", false)):
+		state.log_entry(text)
+		return
+	BigMoments.tell(state, "ill", text, {"name": TextFormat.upper_first(name_of(def["id"])),
+			"sub": TextFormat.line("Diagnosis")})
 
 
 ## A habit doesn't fade in a year I gave in to it.

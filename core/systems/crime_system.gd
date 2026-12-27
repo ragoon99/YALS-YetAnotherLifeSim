@@ -67,12 +67,10 @@ func _serve_year(state: GameState) -> void:
 	legal.release()
 	state.count("served")
 	legal.heat = 0
-	p.add_stat("happiness", RELEASE_HAPPINESS)
-	if served == 1:
-		state.log_entry(TextFormat.line("I was released after 1 year. The air smells different."))
-	else:
-		state.log_entry(TextFormat.line("I was released after %d years. The air smells different.")
-				% served)
+	BigMoments.tell(state, "released",
+			TextFormat.line("I was released after 1 year. The air smells different.") if served == 1
+			else TextFormat.line("I was released after %d years. The air smells different.") % served,
+			{"name": TextFormat.line("Free again"), "chips": BigMoments.feel(state, RELEASE_HAPPINESS)})
 
 
 func _recapture(state: GameState) -> void:
@@ -84,5 +82,6 @@ func _recapture(state: GameState) -> void:
 	state.job = null
 	if state.home != null and state.home.rented:
 		state.home = null
-	state.player.add_stat("happiness", -20)
-	state.log_entry(TextFormat.line("The police found me. I'm back inside for %d years.") % years)
+	BigMoments.tell(state, "caught",
+			TextFormat.line("The police found me. I'm back inside for %d years.") % years,
+			{"name": TextFormat.line("Caught"), "chips": BigMoments.feel(state, -20)})

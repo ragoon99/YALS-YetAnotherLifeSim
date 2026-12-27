@@ -47,11 +47,20 @@ func _age_person(state: GameState, r: Relationship) -> void:
 	c.alive = false
 	var cause := AgingSystem.death_cause(c)
 	c.flags["death_cause"] = cause
-	state.log_with({"person": c.id}, TextFormat.line("My %s %s died of %s at %d.") % [
+	var text := TextFormat.line("My %s %s died of %s at %d.") % [
 			r.title().to_lower(), c.first_name, cause, c.age,
-	])
+	]
+	var chips: Array[Dictionary] = []
+	var before := state.player.get_stat("happiness")
 	if r.is_family() or r.is_romantic():
-		state.player.add_stat("happiness", -roundi(r.closeness / 6.0))
+		chips = BigMoments.feel(state, -roundi(r.closeness / 6.0))
+	if not BigMoments.matters(r):
+		state.log_with({"person": c.id}, text)
+		return
+	BigMoments.tell(state, BigMoments.DIED, text, {"person": c.id, "was": r.kind,
+			"name": c.first_name, "chips": chips,
+			"loss": before - state.player.get_stat("happiness"),
+			"sub": "%s, %d – %d" % [r.title(), state.year - c.age, state.year]})
 
 
 func _drop_faded_friends(state: GameState) -> void:
@@ -65,9 +74,11 @@ func _maybe_partner_leaves(state: GameState) -> void:
 	for r in state.living(["partner", "affair"]):
 		var least := UNHAPPY_BREAKUP_CLOSENESS if Kindness.is_unhappy(r) else BREAKUP_CLOSENESS
 		if r.closeness < least and state.rng.chance(0.4):
+			var about := _about(state, r)
 			r.kind = "ex"
-			state.player.add_stat("happiness", -8)
-			state.log_with({"person": r.person.id}, TextFormat.line("%s broke up with me.") % r.person.first_name)
+			about["chips"] = BigMoments.feel(state, -8)
+			BigMoments.tell(state, "left", TextFormat.line("%s broke up with me.") % r.person.first_name,
+					about)
 
 
 func _maybe_affair_discovered(state: GameState) -> void:
@@ -78,18 +89,28 @@ func _maybe_affair_discovered(state: GameState) -> void:
 	var r := committed[0]
 	var lover := affairs[0]
 	r.add_closeness(-40)
-	state.player.add_stat("happiness", -10)
+	var about := _about(state, r)
+	about["chips"] = BigMoments.feel(state, -10)
 	state.log_with({"person": r.person.id}, TextFormat.line("%s found out about my affair with %s.") % [
 			r.person.first_name, lover.person.first_name,
 	])
 	if r.closeness < 20:
 		if r.kind == "spouse":
 			Family.divorce(state, r)
-			state.log_with({"person": r.person.id}, TextFormat.line(
-					"%s filed for divorce and took half of everything.") % r.person.first_name)
+			BigMoments.tell(state, "dumped", TextFormat.line(
+					"%s filed for divorce and took half of everything.") % r.person.first_name, about)
 		else:
 			r.kind = "ex"
-			state.log_with({"person": r.person.id}, TextFormat.line("%s dumped me.") % r.person.first_name)
+			BigMoments.tell(state, "dumped", TextFormat.line("%s dumped me.") % r.person.first_name,
+					about)
+
+
+# Somebody I'm with, on a card: "Zuri", and "Girlfriend, 4 years" beside it.
+static func _about(state: GameState, r: Relationship) -> Dictionary:
+	var years := state.player.age - r.met_age
+	return {"person": r.person.id, "was": r.kind, "name": r.person.first_name,
+			"sub": r.title() if years < 1 else TextFormat.line("%s, 1 year") % r.title() if years == 1
+			else TextFormat.line("%s, %d years") % [r.title(), years]}
 
 
 func _maybe_new_sibling(state: GameState) -> void:
