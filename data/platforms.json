@@ -7,7 +7,9 @@
 			"from_year": 2010,
 			"growth": 1.0,
 			"risk": 0.8,
-			"blurb": "It's photos of breakfast, filtered until the breakfast looks sad."
+			"blurb": "It's photos of breakfast, filtered until the breakfast looks sad.",
+			"tagline": "Photos of breakfast",
+			"prompt": "Nothing happened until it's on here."
 		},
 		{
 			"id": "clipclop",
@@ -16,7 +18,9 @@
 			"from_year": 2016,
 			"growth": 1.4,
 			"risk": 1.0,
-			"blurb": "Fifteen-second videos, an algorithm that knows me better than my mother."
+			"blurb": "Fifteen-second videos, an algorithm that knows me better than my mother.",
+			"tagline": "Fifteen seconds at a time",
+			"prompt": "If it takes sixteen seconds, it didn't happen."
 		},
 		{
 			"id": "yapper",
@@ -25,7 +29,9 @@
 			"from_year": 2006,
 			"growth": 0.8,
 			"risk": 1.6,
-			"blurb": "Everyone here is angry, including the bots, especially the bots."
+			"blurb": "Everyone here is angry, including the bots, especially the bots.",
+			"tagline": "Everyone is angry",
+			"prompt": "I have an opinion. That's the whole requirement."
 		},
 		{
 			"id": "linkedout",
@@ -34,61 +40,1218 @@
 			"from_year": 2003,
 			"growth": 0.5,
 			"risk": 0.3,
-			"blurb": "I'm now 'humbled and excited' by things that are neither."
+			"blurb": "I'm now 'humbled and excited' by things that are neither.",
+			"tagline": "Humbled and excited",
+			"prompt": "I'm thrilled to announce that I'm thrilled."
+		}
+	],
+	"trends": [
+		{
+			"id": "soup",
+			"icon": "soup",
+			"text": "Everyone is posting about soup this year"
+		},
+		{
+			"id": "sleep",
+			"icon": "moon",
+			"text": "Everyone is posting about sleep this year. At 3 a.m."
+		},
+		{
+			"id": "rain",
+			"icon": "parasol",
+			"text": "Everyone is posting about the weather this year"
+		},
+		{
+			"id": "mondays",
+			"icon": "tie",
+			"text": "Everyone is posting about Mondays this year"
+		},
+		{
+			"id": "running",
+			"icon": "shoe",
+			"text": "Everyone is posting about running this year"
+		},
+		{
+			"id": "throwback",
+			"icon": "photo",
+			"text": "Everyone is posting old photos this year"
+		},
+		{
+			"id": "plants",
+			"icon": "leaf",
+			"text": "Everyone is posting about plants this year"
+		},
+		{
+			"id": "birds",
+			"icon": "feather",
+			"text": "Everyone is posting about birds this year"
 		}
 	],
 	"styles": [
 		{
-			"id": "wholesome",
-			"label": "Post something wholesome",
+			"id": "warm",
 			"attr": "charisma",
 			"dc": 40,
 			"gain": 1.0,
 			"viral": 0.02,
-			"scandal": 0.0,
-			"success": "I posted a photo of my grandma laughing. The internet adopted her.",
-			"fail": "I posted a heartfelt message. It got four likes, two from my aunt.",
-			"viral_text": "It went viral. Strangers in three countries are crying about my grandma.",
-			"scandal_text": "Someone found an old post of mine from years ago. Wholesome was not the word."
+			"scandal": 0.002,
+			"viral_texts": [
+				"It went viral. Strangers in three countries are being nice to each other about it.",
+				"It went viral. A morning show read it out loud and somebody clapped.",
+				"It went viral. My old teacher shared it and corrected one comma."
+			],
+			"scandal_texts": [
+				"Then someone found an old post of mine. Wholesome was not the word.",
+				"Then it turned out a brand I'd never heard of owned the phrase. They have lawyers.",
+				"Then the replies found out what I said about a small town once. The town replied too."
+			]
 		},
 		{
-			"id": "edgy",
-			"label": "Post something edgy",
+			"id": "craft",
+			"attr": "creativity",
+			"dc": 45,
+			"gain": 1.1,
+			"viral": 0.04,
+			"scandal": 0.002,
+			"viral_texts": [
+				"It went viral. Somebody has it as a tattoo now. I've seen it. It's crooked.",
+				"It went viral. A museum asked how big it is. It's four inches.",
+				"It went viral. People are making their own, and some of them are better."
+			],
+			"scandal_texts": [
+				"Then someone posted the same thing, but older. I'd never seen it. Nobody believes me.",
+				"Then people noticed what was in the background. I'd like to talk about the foreground.",
+				"Then it became the logo of something awful. I'm explaining a lot this week."
+			]
+		},
+		{
+			"id": "bold",
 			"attr": "creativity",
 			"dc": 50,
 			"gain": 1.5,
 			"viral": 0.08,
 			"scandal": 0.015,
-			"success": "My hot take got the reaction I wanted: everyone reacted.",
-			"fail": "My edgy joke landed like a dropped tray in a quiet cafeteria.",
-			"viral_text": "It went viral. I'm trending, and my mother has called twice.",
-			"scandal_text": "The joke went too far. I'm being 'held accountable' by two million strangers."
+			"viral_texts": [
+				"It went viral. I'm trending, and my family has called twice.",
+				"It went viral. There's a remix. There's a remix of the remix.",
+				"It went viral. Someone I admire shared it, laughing. I think at it. Maybe at me."
+			],
+			"scandal_texts": [
+				"The joke went too far. I'm being 'held accountable' by two million strangers.",
+				"It landed on the one person it was about. They had a reply ready.",
+				"People took it seriously. A politician quoted me. I'd like to leave the internet now."
+			]
 		},
 		{
-			"id": "thirst",
-			"label": "Post a thirst trap",
-			"stat": "looks",
-			"dc": 55,
-			"gain": 1.3,
-			"viral": 0.05,
-			"scandal": 0.008,
-			"success": "I posted a photo in good lighting. The comments are mostly fire emojis.",
-			"fail": "The lighting was bad and so were the comments.",
-			"viral_text": "It went viral. A brand slid into my messages with a discount code.",
-			"scandal_text": "My boss saw the photo. So did my boss's boss. So did HR."
+			"id": "smart",
+			"attr": "logic",
+			"dc": 45,
+			"gain": 0.9,
+			"viral": 0.04,
+			"scandal": 0.004,
+			"viral_texts": [
+				"It went viral. A professor used it in a lecture, as an example of something.",
+				"It went viral. People are arguing about my third point. I only had two.",
+				"It went viral. I'm now an expert. It took one afternoon."
+			],
+			"scandal_texts": [
+				"Then somebody checked my numbers. There were two of them, and both were wrong.",
+				"Then an actual expert turned up. They were very polite. That made it worse.",
+				"Then it came out that I'd quoted myself as a source."
+			]
 		},
 		{
 			"id": "rant",
-			"label": "Rant about something",
 			"attr": "willpower",
 			"dc": 45,
 			"gain": 0.8,
 			"viral": 0.06,
 			"scandal": 0.02,
-			"success": "I ranted about self-checkout machines. Thousands agreed with me, loudly.",
-			"fail": "I ranted for 40 posts. Nobody read past the second one.",
-			"viral_text": "My rant went viral. I'm now a spokesperson for people who hate self-checkout.",
-			"scandal_text": "I ranted about the wrong person. They had a lawyer and a lot of followers."
+			"viral_texts": [
+				"My rant went viral. I'm a spokesperson now. I don't know for what.",
+				"My rant went viral. There's a petition, and it has my typo in it.",
+				"My rant went viral. The thing I was angry about has apologized."
+			],
+			"scandal_texts": [
+				"I ranted about the wrong person. They had a lawyer and a lot of followers.",
+				"I meant one company and named another. The other one is very large.",
+				"Somebody read it out in court. It wasn't even my case."
+			]
+		},
+		{
+			"id": "look",
+			"stat": "looks",
+			"dc": 55,
+			"gain": 1.3,
+			"viral": 0.05,
+			"scandal": 0.008,
+			"min_age": 18,
+			"viral_texts": [
+				"It went viral. A brand slid into my messages with a discount code.",
+				"It went viral. My barber has raised his prices and thanks me.",
+				"It went viral. My good side has its own fan page. The other side is taking it well."
+			],
+			"scandal_texts": [
+				"My boss saw the photo. So did my boss's boss. So did HR.",
+				"Someone found the unedited one. I look like a different, honest person.",
+				"It turned out I was standing in front of a memorial. I hadn't read the sign."
+			]
 		}
-	]
+	],
+	"ideas": [
+		{
+			"id": "g_soup",
+			"on": "glimpse",
+			"style": "warm",
+			"icon": "soup",
+			"trend": "soup",
+			"name": "Soup I made myself, almost",
+			"good": [
+				"I posted my soup. Forty people want the recipe. It's a packet.",
+				"My soup has fans now. One of them asked how the bowl is doing."
+			],
+			"bad": [
+				"I posted my soup. Someone asked if it was a puddle. It was a fair question."
+			]
+		},
+		{
+			"id": "g_sleep",
+			"on": "glimpse",
+			"style": "warm",
+			"icon": "coffee",
+			"trend": "sleep",
+			"name": "Breakfast in bed, crumbs cropped out",
+			"good": [
+				"Breakfast in bed did well. Nobody knows I'm still finding the breakfast.",
+				"People called my morning 'goals'. It was four in the afternoon."
+			],
+			"bad": [
+				"The crumbs were in the picture. The crumbs were most of the picture."
+			]
+		},
+		{
+			"id": "g_sunset",
+			"on": "glimpse",
+			"style": "craft",
+			"icon": "palm",
+			"trend": "rain",
+			"name": "A sunset. No filter. Two filters.",
+			"good": [
+				"My sunset got called 'unreal'. That's also what it was.",
+				"People loved the sunset. The sun did most of the work and got no credit."
+			],
+			"bad": [
+				"Everybody had the same sunset. Mine had a thumb in it."
+			]
+		},
+		{
+			"id": "g_desk",
+			"on": "glimpse",
+			"style": "craft",
+			"icon": "work",
+			"trend": "mondays",
+			"name": "My desk, after I tidied one corner",
+			"good": [
+				"I posted the tidy corner. People asked for tips. I said 'commitment'.",
+				"My corner inspired three other corners."
+			],
+			"bad": [
+				"Someone zoomed out in their imagination and described the rest of my desk. Correctly."
+			]
+		},
+		{
+			"id": "g_shoes",
+			"on": "glimpse",
+			"style": "craft",
+			"icon": "shoe",
+			"trend": "running",
+			"name": "My running shoes, still white",
+			"good": [
+				"My running shoes got a lot of hearts. They've never been outside.",
+				"People believe I run now. I may have to start."
+			],
+			"bad": [
+				"'Nice slippers,' wrote somebody who runs."
+			]
+		},
+		{
+			"id": "g_cake",
+			"on": "glimpse",
+			"style": "warm",
+			"icon": "cake",
+			"trend": "throwback",
+			"name": "A baby photo of me, wearing the cake",
+			"good": [
+				"Everybody agreed that I peaked at one year old.",
+				"My baby photo did well. The cake got its own comments."
+			],
+			"bad": [
+				"Someone asked which one was me. There were two of us in the picture. The other was a cake."
+			]
+		},
+		{
+			"id": "g_plant",
+			"on": "glimpse",
+			"style": "craft",
+			"icon": "leaf",
+			"trend": "plants",
+			"name": "My plant, from its living side",
+			"good": [
+				"My plant is popular. I've turned the pot so it can't see its other side.",
+				"Somebody named my plant. It's now called Denise, and it looks better."
+			],
+			"bad": [
+				"A botanist wrote: 'I'm so sorry for your loss.'"
+			]
+		},
+		{
+			"id": "g_pigeon",
+			"on": "glimpse",
+			"style": "craft",
+			"icon": "feather",
+			"trend": "birds",
+			"name": "A pigeon with a strong profile",
+			"good": [
+				"The pigeon did better than any picture of me ever has.",
+				"People asked who the pigeon is. I said we just met."
+			],
+			"bad": [
+				"The pigeon moved. It's a photo of a windowsill, with intent."
+			]
+		},
+		{
+			"id": "g_quote",
+			"on": "glimpse",
+			"style": "bold",
+			"icon": "storm",
+			"name": "A sad quote over a window",
+			"good": [
+				"My sad quote helped a lot of people. I found it on a tea bag.",
+				"Eight strangers wrote 'this'. I've never been so understood."
+			],
+			"bad": [
+				"Three people asked if I was okay. One asked about the window frame."
+			]
+		},
+		{
+			"id": "g_light",
+			"on": "glimpse",
+			"style": "look",
+			"icon": "sparkle_mod",
+			"name": "Me, in good light, by accident",
+			"good": [
+				"I posted a photo in good lighting. It took ninety tries to look like an accident.",
+				"The comments are mostly fire. One is from an actual firefighter."
+			],
+			"bad": [
+				"The lighting was bad, and so were the comments."
+			]
+		},
+		{
+			"id": "c_soup",
+			"on": "clipclop",
+			"style": "craft",
+			"icon": "pot",
+			"trend": "soup",
+			"name": "Soup in fifteen seconds",
+			"good": [
+				"I cut two hours of soup to fifteen seconds. People say it tastes better that way.",
+				"My soup video has a beat now. The carrots come in on the chorus."
+			],
+			"bad": [
+				"Fifteen seconds of soup is long, it turns out."
+			]
+		},
+		{
+			"id": "c_morning",
+			"on": "clipclop",
+			"style": "warm",
+			"icon": "clock",
+			"trend": "sleep",
+			"name": "My morning routine, the honest version",
+			"good": [
+				"I filmed my real morning. Thousands wrote 'finally'.",
+				"My morning routine is mostly a ceiling. It's my best video."
+			],
+			"bad": [
+				"I fell asleep during my own morning routine. Nobody stayed to check on me."
+			]
+		},
+		{
+			"id": "c_umbrella",
+			"on": "clipclop",
+			"style": "bold",
+			"icon": "parasol",
+			"trend": "rain",
+			"name": "Me against an umbrella",
+			"good": [
+				"The umbrella won. The video did very well for both of us.",
+				"People slowed down the part where it turns inside out. So did I."
+			],
+			"bad": [
+				"It was just rain, in the end. People have rain at home."
+			]
+		},
+		{
+			"id": "c_monday",
+			"on": "clipclop",
+			"style": "bold",
+			"icon": "tie",
+			"trend": "mondays",
+			"name": "Monday, performed as a dance",
+			"good": [
+				"My Monday dance is being done in offices. Mostly the part where I lie down.",
+				"Someone's whole accounting team danced my Monday. They look free."
+			],
+			"bad": [
+				"I danced Monday. Someone asked if I needed help. Someone else sent a number."
+			]
+		},
+		{
+			"id": "c_run",
+			"on": "clipclop",
+			"style": "craft",
+			"icon": "sparkle_mod",
+			"trend": "running",
+			"name": "Running, in slow motion, also in real life",
+			"good": [
+				"I ran in slow motion. A lot of people asked for the speed settings. There are none.",
+				"My running video is used to calm down horses now. It works."
+			],
+			"bad": [
+				"Somebody walked past me in the video. With shopping."
+			]
+		},
+		{
+			"id": "c_yearbook",
+			"on": "clipclop",
+			"style": "warm",
+			"icon": "book",
+			"trend": "throwback",
+			"name": "My old yearbook, read out loud",
+			"good": [
+				"I read my yearbook out loud. 'Never change,' it said. The comments agreed that I should.",
+				"People loved my yearbook quote. I'd spelled my own name wrong."
+			],
+			"bad": [
+				"Someone from my old class wrote: 'Who is this?'"
+			]
+		},
+		{
+			"id": "c_leaf",
+			"on": "clipclop",
+			"style": "smart",
+			"icon": "spade",
+			"trend": "plants",
+			"name": "I watered a plant, and it moved",
+			"good": [
+				"Forty seconds of a leaf, cut to fifteen. The leaf is a star.",
+				"I explained why the plant moved. A teacher asked if she may use it."
+			],
+			"bad": [
+				"It was the wind. It took the comments four seconds."
+			]
+		},
+		{
+			"id": "c_gull",
+			"on": "clipclop",
+			"style": "warm",
+			"icon": "feather",
+			"trend": "birds",
+			"name": "A seagull takes my lunch",
+			"good": [
+				"The seagull took my sandwich and my whole audience with it. They want more of the seagull.",
+				"A stranger drew the seagull with a tiny crown. I've printed it."
+			],
+			"bad": [
+				"The seagull declined. It's a video of a person offering lunch to the sky."
+			]
+		},
+		{
+			"id": "c_dance",
+			"on": "clipclop",
+			"style": "bold",
+			"icon": "mic",
+			"name": "A dance I saw once",
+			"good": [
+				"I did the dance almost right. 'Almost' is a trend now.",
+				"My cousin says I dance like I'm being attacked. The internet likes that."
+			],
+			"bad": [
+				"I hit the lamp. The lamp got the likes."
+			]
+		},
+		{
+			"id": "c_walk",
+			"on": "clipclop",
+			"style": "look",
+			"icon": "shoe",
+			"name": "Me, walking away in slow motion",
+			"good": [
+				"I walked away in slow motion. Everybody wanted to know from what.",
+				"A shampoo company says my hair 'has a story'. It's about wind."
+			],
+			"bad": [
+				"I walked away, tripped, and came back into the picture. In slow motion."
+			]
+		},
+		{
+			"id": "y_soup",
+			"on": "yapper",
+			"style": "bold",
+			"icon": "soup",
+			"trend": "soup",
+			"name": "Soup is a drink. Discuss.",
+			"good": [
+				"I said soup is a drink. Two countries aren't speaking.",
+				"People have picked sides about soup. My side has better hats."
+			],
+			"bad": [
+				"I said soup is a drink. A chef answered. It was one word long."
+			]
+		},
+		{
+			"id": "y_nap",
+			"on": "yapper",
+			"style": "rant",
+			"icon": "moon",
+			"trend": "sleep",
+			"name": "Naps should be a right",
+			"good": [
+				"I demanded naps for everyone. Thousands agreed and then went quiet for an hour.",
+				"Somebody made a flag for the nap movement. It's a pillowcase."
+			],
+			"bad": [
+				"I ranted about naps for forty posts. People said I sounded tired."
+			]
+		},
+		{
+			"id": "y_weather",
+			"on": "yapper",
+			"style": "rant",
+			"icon": "storm",
+			"trend": "rain",
+			"name": "The weather has an attitude",
+			"good": [
+				"I told the weather what I think of it. A meteorologist pressed the heart.",
+				"My complaint about the rain was the most popular thing about the rain."
+			],
+			"bad": [
+				"I yelled at a cloud. There's already a name for that, people tell me."
+			]
+		},
+		{
+			"id": "y_meeting",
+			"on": "yapper",
+			"style": "rant",
+			"icon": "chairs",
+			"trend": "mondays",
+			"name": "Meetings that could've been silence",
+			"good": [
+				"I ranted about meetings. It's been read out loud in several meetings.",
+				"People sent me their worst meetings. One is still going on."
+			],
+			"bad": [
+				"My rant about meetings was too long and had no agenda."
+			]
+		},
+		{
+			"id": "y_runners",
+			"on": "yapper",
+			"style": "bold",
+			"icon": "shoe",
+			"trend": "running",
+			"name": "Nobody looks happy while running",
+			"good": [
+				"Runners are furious, but they're out of breath.",
+				"I said nobody smiles while running. People sent photos. They're not smiling."
+			],
+			"bad": [
+				"A ninety-year-old marathon runner answered with a photo. She looks delighted."
+			]
+		},
+		{
+			"id": "y_before",
+			"on": "yapper",
+			"style": "smart",
+			"icon": "photo",
+			"trend": "throwback",
+			"name": "Things weren't better before. I have photos",
+			"good": [
+				"I posted three photos of the good old days. In all of them somebody is cold.",
+				"My thread about the past was 'a gift', says a historian. The haircuts helped."
+			],
+			"bad": [
+				"People explained the past to me. Some of them had been there."
+			]
+		},
+		{
+			"id": "y_plant",
+			"on": "yapper",
+			"style": "craft",
+			"icon": "leaf",
+			"trend": "plants",
+			"name": "My plant has been lying to me",
+			"good": [
+				"It was plastic. I'd watered it for two years. Eleven thousand people have been there too.",
+				"People want updates about the plant. There won't be any. That's the point."
+			],
+			"bad": [
+				"I told the story of my plastic plant. People asked how I am in general."
+			]
+		},
+		{
+			"id": "y_goose",
+			"on": "yapper",
+			"style": "bold",
+			"icon": "feather",
+			"trend": "birds",
+			"name": "Geese know something",
+			"good": [
+				"I said geese know something. The replies are full of people who've met one.",
+				"Somebody answered with a drawing of a goose holding my address."
+			],
+			"bad": [
+				"I warned people about geese. A goose farmer took it personally."
+			]
+		},
+		{
+			"id": "y_checkout",
+			"on": "yapper",
+			"style": "rant",
+			"icon": "bag",
+			"name": "Self-checkout machines, again",
+			"good": [
+				"I ranted about self-checkout machines. Thousands agreed with me, loudly.",
+				"'Unexpected item' is now what my followers call themselves."
+			],
+			"bad": [
+				"I ranted for forty posts. Nobody read past the second one."
+			]
+		},
+		{
+			"id": "y_wrong",
+			"on": "yapper",
+			"style": "warm",
+			"icon": "scroll",
+			"name": "I was wrong about something. A thread.",
+			"good": [
+				"I admitted I was wrong. People didn't know what to do. Some of them tried it.",
+				"My apology to a stranger was called 'the only nice thing on here today'."
+			],
+			"bad": [
+				"I said I was wrong. The replies said I was wrong about that too."
+			]
+		},
+		{
+			"id": "l_soup",
+			"on": "linkedout",
+			"style": "bold",
+			"icon": "pot",
+			"trend": "soup",
+			"name": "What soup taught me about leadership",
+			"good": [
+				"'Stir early,' I wrote. Four managers have it on a slide.",
+				"My soup post got shared by a real CEO. He added a comma and took the credit."
+			],
+			"bad": [
+				"Someone asked what the soup did before leadership. Consulting, I said."
+			]
+		},
+		{
+			"id": "l_early",
+			"on": "linkedout",
+			"style": "rant",
+			"icon": "clock",
+			"trend": "sleep",
+			"name": "I get up at 4, and other lies",
+			"good": [
+				"I wrote that I get up at 4. People wrote that they get up at 3. Nobody blinked.",
+				"My rant about early risers was liked only after 10 a.m. By thousands."
+			],
+			"bad": [
+				"My boss answered: 'See you at 4 then.'"
+			]
+		},
+		{
+			"id": "l_rain",
+			"on": "linkedout",
+			"style": "warm",
+			"icon": "parasol",
+			"trend": "rain",
+			"name": "It rained on my commute. I grew.",
+			"good": [
+				"I got wet and called it resilience. People were moved. I was damp.",
+				"A stranger offered me an umbrella and a job. The umbrella was better."
+			],
+			"bad": [
+				"It rained, I posted, nobody grew."
+			]
+		},
+		{
+			"id": "l_monday",
+			"on": "linkedout",
+			"style": "warm",
+			"icon": "tie",
+			"trend": "mondays",
+			"name": "I'm humbled to announce that it's Monday",
+			"good": [
+				"Nine hundred people congratulated me on Monday.",
+				"My Monday announcement was called 'authentic'. It was Tuesday."
+			],
+			"bad": [
+				"One reaction. It was the lightbulb. I don't know what the lightbulb means."
+			]
+		},
+		{
+			"id": "l_run",
+			"on": "linkedout",
+			"style": "smart",
+			"icon": "shoe",
+			"trend": "running",
+			"name": "I ran to a meeting. Five learnings.",
+			"good": [
+				"Learning three was 'breathe'. It's on a mug in an office in Oslo.",
+				"I ran to a meeting and wrote five learnings. The meeting had been moved. That was the sixth."
+			],
+			"bad": [
+				"Somebody asked for the learnings in a spreadsheet. I had to make up two more."
+			]
+		},
+		{
+			"id": "l_badge",
+			"on": "linkedout",
+			"style": "warm",
+			"icon": "act_note",
+			"trend": "throwback",
+			"name": "My first badge photo, then and now",
+			"good": [
+				"Then: hope. Now: also a badge. People found it touching.",
+				"Former colleagues remembered me. One of them remembered a stapler."
+			],
+			"bad": [
+				"Someone from security asked me to take the badge down. It still opens a door."
+			]
+		},
+		{
+			"id": "l_plant",
+			"on": "linkedout",
+			"style": "craft",
+			"icon": "leaf",
+			"trend": "plants",
+			"name": "The office plant got a promotion",
+			"good": [
+				"I congratulated the office plant. It has more endorsements than I do.",
+				"The plant's career post did well. HR wants to know who approved it."
+			],
+			"bad": [
+				"The plant's manager wasn't amused. The plant has a manager, it turns out."
+			]
+		},
+		{
+			"id": "l_pigeon",
+			"on": "linkedout",
+			"style": "bold",
+			"icon": "feather",
+			"trend": "birds",
+			"name": "A pigeon interviewed me. Here's what it asked",
+			"good": [
+				"The pigeon asked where I see myself in five years. Recruiters called it 'fresh'.",
+				"My pigeon post brought me three job offers and some breadcrumbs."
+			],
+			"bad": [
+				"A recruiter wrote: 'Did you get the job?' I think they meant it."
+			]
+		},
+		{
+			"id": "l_email",
+			"on": "linkedout",
+			"style": "smart",
+			"icon": "letter",
+			"name": "Ten lessons from one email",
+			"good": [
+				"Lesson one was 'best regards'. The other nine were also 'best regards'.",
+				"My ten lessons were printed and hung in a kitchen. Above the sink. About the sink."
+			],
+			"bad": [
+				"The person who wrote the email found the post. There was an eleventh lesson."
+			]
+		},
+		{
+			"id": "l_crying",
+			"on": "linkedout",
+			"style": "bold",
+			"icon": "heart",
+			"name": "I cried at work. A slideshow",
+			"good": [
+				"Slide seven is just a tissue. It got the most hearts.",
+				"I was vulnerable in eight slides. A bank would like to sponsor the ninth."
+			],
+			"bad": [
+				"I cried at work, posted it, and then cried at the comments. There were two."
+			]
+		},
+		{
+			"id": "my_baby",
+			"style": "warm",
+			"icon": "bottle",
+			"year": "baby",
+			"name": "The new baby, asleep at last",
+			"good": [
+				"I posted the baby. Everybody says it has my eyes. They're closed.",
+				"The baby has more fans than I do, and has done nothing. I respect it."
+			],
+			"bad": [
+				"The baby screamed through the whole thing. People could hear the photo."
+			]
+		},
+		{
+			"id": "my_love",
+			"style": "warm",
+			"icon": "heart",
+			"year": "love",
+			"min_age": 18,
+			"name": "{target} and me, almost in focus",
+			"good": [
+				"I posted {target} and me. My old school friends are typing. All of them.",
+				"People like us. Somebody asked who took the photo. It was a waiter, eleven times."
+			],
+			"bad": [
+				"{target} was blinking. {target} has seen it. We're talking about it."
+			]
+		},
+		{
+			"id": "my_door",
+			"style": "craft",
+			"icon": "key",
+			"year": "home",
+			"name": "My new front door, with me in front of it",
+			"good": [
+				"Everybody congratulated me on the door. There's a home behind it, too.",
+				"People loved the door. A door company loved it as well."
+			],
+			"bad": [
+				"Someone read the house number out loud in the comments. I've blurred it now."
+			]
+		},
+		{
+			"id": "my_car",
+			"style": "craft",
+			"icon": "car",
+			"year": "car",
+			"name": "My new car, from its good side",
+			"good": [
+				"My car got a lot of hearts. It has a bad side too, but that's between us.",
+				"A stranger asked to buy it. Another asked what it was. Mixed, but warm."
+			],
+			"bad": [
+				"Someone wrote: 'My grandfather had that one.' He's still driving it, it says."
+			]
+		},
+		{
+			"id": "my_job",
+			"style": "warm",
+			"icon": "work",
+			"year": "job",
+			"min_age": 18,
+			"name": "First day at the new job, badge crooked",
+			"good": [
+				"I posted my first day. Three hundred people told me I'll be great. I've believed two.",
+				"My badge photo was liked by my new boss. At four in the morning."
+			],
+			"bad": [
+				"I tagged the wrong company. They wrote back: 'Welcome?'"
+			]
+		},
+		{
+			"id": "my_promotion",
+			"style": "smart",
+			"icon": "medal",
+			"year": "promoted",
+			"name": "My new title, casually",
+			"good": [
+				"I mentioned my promotion in half a sentence. The other half did well too.",
+				"People congratulated me. One of them is after my old desk."
+			],
+			"bad": [
+				"I wrote 'humbled'. My team answered with a single emoji. I've been looking at it for hours."
+			]
+		},
+		{
+			"id": "my_cap",
+			"style": "warm",
+			"icon": "school_cap",
+			"year": "graduated",
+			"name": "The cap in the air, and one second later",
+			"good": [
+				"I posted the cap, going up. The part where it hits somebody is private.",
+				"Everybody's proud of me. An aunt has printed it, large."
+			],
+			"bad": [
+				"In the photo I'm the one behind the cap. It's a good photo of a cap."
+			]
+		},
+		{
+			"id": "my_box",
+			"style": "bold",
+			"icon": "box",
+			"year": "fired",
+			"name": "Me and the box with my things",
+			"good": [
+				"I posted my box. Thousands of people have had that box.",
+				"People asked about the plant in the box. It's doing fine. It has savings."
+			],
+			"bad": [
+				"My old boss pressed the heart. I don't know how to feel about the heart."
+			]
+		},
+		{
+			"id": "my_couch",
+			"style": "rant",
+			"icon": "home",
+			"year": "left",
+			"min_age": 18,
+			"name": "The couch, now with more room",
+			"good": [
+				"I posted my empty couch. Strangers told me theirs is the best thing they ever got back.",
+				"'More blanket,' somebody wrote. It got me through the week."
+			],
+			"bad": [
+				"I posted my empty couch. My ex pressed the heart, then unpressed it."
+			]
+		},
+		{
+			"id": "my_pet",
+			"style": "warm",
+			"icon": "paw",
+			"year": "pet",
+			"name": "{pet} in a raincoat",
+			"good": [
+				"{pet} in a raincoat. It's the most dignified picture on the internet today.",
+				"People asked where {pet} buys clothes. {pet} doesn't know they're clothes."
+			],
+			"bad": [
+				"{pet} ate the raincoat. The photo is of the evidence."
+			]
+		},
+		{
+			"id": "my_parent",
+			"style": "warm",
+			"icon": "cake",
+			"year": "birthday",
+			"name": "{target_call}'s birthday, with {target_call} mid-blink",
+			"good": [
+				"Everybody wished {target_call} a happy birthday. {target_call} answered every one. By name. Slowly.",
+				"I posted {target_call} and the cake. The internet would like to be adopted."
+			],
+			"bad": [
+				"{target_call} has asked me to take it down, and also to print it."
+			]
+		},
+		{
+			"id": "my_friend",
+			"style": "warm",
+			"icon": "people",
+			"year": "friend",
+			"name": "{target} and me, doing the face",
+			"good": [
+				"{target} and I did the face. We've done it since we met. People get it.",
+				"Somebody wrote that everyone needs a {target}. {target} has it saved."
+			],
+			"bad": [
+				"I looked good. {target} didn't. I posted it anyway, and now I know what {target} thinks about that."
+			]
+		}
+	],
+	"extras": [
+		{
+			"id": "live",
+			"name": "Go live",
+			"icon": "mic",
+			"good": [
+				"I went live for an hour. People stayed. One of them was making dinner and showed me.",
+				"I went live with no plan. By the end we had a song.",
+				"I went live and answered every question. My favorite was 'why?'"
+			],
+			"bad": [
+				"I went live for an hour. It was me, my aunt and a man who thought it was a call.",
+				"I went live on mute. It was my best received opinion yet.",
+				"I went live and froze. The picture didn't. That was me."
+			]
+		},
+		{
+			"id": "friend",
+			"name": "With a friend",
+			"icon": "people",
+			"good": [
+				"{target} and I made one together. We laughed for four minutes and used eleven seconds.",
+				"I posted with {target}. {target}'s followers are nicer than mine. We're swapping.",
+				"{target} held the phone, I held {target}. It's crooked and it's my favorite."
+			]
+		},
+		{
+			"id": "reply",
+			"name": "Reply to fans",
+			"icon": "chat",
+			"good": [
+				"I answered everybody by name. It took a weekend and a lot of tea.",
+				"I wrote back to a fan. She'd bet a friend I would. We split it.",
+				"I answered all of them. Even the one that just said 'eggs'. I said 'eggs'."
+			]
+		},
+		{
+			"id": "old",
+			"name": "Old posts",
+			"icon": "search",
+			"good": [
+				"I read all my old posts and deleted the ones with opinions. Both are gone.",
+				"I cleaned up my old posts. Past me spelled 'definitely' five ways.",
+				"I found a post I don't remember writing. Now nobody will."
+			]
+		}
+	],
+	"comments": {
+		"good": [
+			{
+				"by": "soup_dad_88",
+				"text": "This healed something in me. A knee, I think."
+			},
+			{
+				"by": "real_not_bot",
+				"text": "Great content friend, buy my course"
+			},
+			{
+				"by": "quiet_linda",
+				"text": "I don't usually comment. I still don't."
+			},
+			{
+				"by": "tuba_tom",
+				"text": "First! Wait, no. Hello."
+			},
+			{
+				"by": "moss_enjoyer",
+				"text": "Saving this for a bad day. So, for later."
+			},
+			{
+				"by": "nana_online",
+				"text": "How do I print this"
+			},
+			{
+				"by": "gary.but.nice",
+				"text": "I showed my dentist"
+			},
+			{
+				"by": "two_left_shoes",
+				"text": "Why am I crying at a bus stop"
+			},
+			{
+				"by": "the_real_spoon",
+				"text": "10/10, no notes. One note. Never mind."
+			},
+			{
+				"by": "kevin_from_maps",
+				"text": "This is better than the thing I was looking for"
+			},
+			{
+				"by": "late_for_work",
+				"text": "I'm late because of this. Worth it."
+			},
+			{
+				"by": "beans_on_boat",
+				"text": "Posting this on my fridge, the old way"
+			},
+			{
+				"by": "night_owl_nora",
+				"text": "It's 3 a.m. and I've watched this eleven times"
+			},
+			{
+				"by": "polite_pete",
+				"text": "Very good. Have a pleasant day."
+			},
+			{
+				"by": "cousin_of_a_cousin",
+				"text": "I know this person! Sort of!"
+			},
+			{
+				"by": "mild_salsa",
+				"text": "My cat sat on the screen. That's a yes."
+			},
+			{
+				"by": "okay_oskar",
+				"text": "Okay, this is actually good"
+			},
+			{
+				"by": "hat_collector",
+				"text": "More of this and less of everything else"
+			},
+			{
+				"by": "library_ghost",
+				"text": "I laughed in the library. I had to leave the library."
+			},
+			{
+				"by": "one_sock_left",
+				"text": "I've sent this to everyone I have a number for"
+			}
+		],
+		"bad": [
+			{
+				"by": "soup_dad_88",
+				"text": "I've unfollowed, then followed again to say it"
+			},
+			{
+				"by": "real_not_bot",
+				"text": "Terrible content friend, buy my course"
+			},
+			{
+				"by": "quiet_linda",
+				"text": "No."
+			},
+			{
+				"by": "tuba_tom",
+				"text": "I had this idea in 1998"
+			},
+			{
+				"by": "gary.but.nice",
+				"text": "I'm sure you tried"
+			},
+			{
+				"by": "the_real_spoon",
+				"text": "2/10, and both points are for the wall"
+			},
+			{
+				"by": "late_for_work",
+				"text": "I got to work on time because of this"
+			},
+			{
+				"by": "polite_pete",
+				"text": "This is not for me. Have a pleasant day."
+			},
+			{
+				"by": "mild_salsa",
+				"text": "My cat looked away"
+			},
+			{
+				"by": "okay_oskar",
+				"text": "Okay."
+			},
+			{
+				"by": "moss_enjoyer",
+				"text": "The background is nice"
+			},
+			{
+				"by": "nana_online",
+				"text": "How do I remove this"
+			},
+			{
+				"by": "hat_collector",
+				"text": "Is this an ad? I'd feel better if it was"
+			},
+			{
+				"by": "one_sock_left",
+				"text": "Wrong person, sorry. Actually no, you."
+			}
+		],
+		"viral": [
+			{
+				"by": "news_at_nine",
+				"text": "Hi! May we use this? We already have."
+			},
+			{
+				"by": "brand_of_crackers",
+				"text": "We're just some crackers, but WOW"
+			},
+			{
+				"by": "everyone_is_here",
+				"text": "I'm from the future. You're still talking about this."
+			},
+			{
+				"by": "your_old_bus",
+				"text": "I drove this person to school"
+			},
+			{
+				"by": "tiny_museum",
+				"text": "We'd like to frame this"
+			}
+		],
+		"scandal": [
+			{
+				"by": "i_have_receipts",
+				"text": "I have receipts. Also, a scanner."
+			},
+			{
+				"by": "disappointed_dan",
+				"text": "I had your poster. It was small, but still."
+			},
+			{
+				"by": "angry_since_9am",
+				"text": "I haven't read it and I'm furious"
+			},
+			{
+				"by": "brand_of_crackers",
+				"text": "We're just some crackers, and we're out"
+			},
+			{
+				"by": "former_fan_4",
+				"text": "I used to be former fan 3"
+			},
+			{
+				"by": "calm_carla",
+				"text": "Everyone breathe. Not you."
+			}
+		],
+		"work": [
+			{
+				"by": "synergy_steve",
+				"text": "So true. Let's connect."
+			},
+			{
+				"by": "hr_but_human",
+				"text": "Congrats on the everything!"
+			},
+			{
+				"by": "agile_agnes",
+				"text": "I'd love to pick your brain. When is it free?"
+			},
+			{
+				"by": "vp_of_nothing",
+				"text": "This. (I haven't read it.)"
+			},
+			{
+				"by": "recruiter_rita",
+				"text": "Are you open to a role that's worse?"
+			}
+		],
+		"mine": {
+			"mother": [
+				"Lovely. Who is this for?",
+				"Call me when you see this",
+				"I showed it to the whole street"
+			],
+			"father": [
+				"Nice. Is the car okay?",
+				"How do I zoom",
+				"Your mother says it's good, and I agree"
+			],
+			"partner": [
+				"I was standing right there",
+				"I took this and I'd like that known",
+				"You said you wouldn't post it. I love it."
+			],
+			"sibling": [
+				"I have worse ones of you",
+				"Mom is going to print this",
+				"Finally, proof"
+			],
+			"friend": [
+				"Who allowed this",
+				"I'm in the background, look",
+				"I'm telling everyone I know you"
+			],
+			"child": [
+				"Please stop",
+				"Everyone at school has seen this",
+				"Okay, this one's fine"
+			]
+		}
+	}
 }

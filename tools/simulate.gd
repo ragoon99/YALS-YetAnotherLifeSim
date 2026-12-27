@@ -73,6 +73,8 @@ func _init() -> void:
 	outings.load_file("res://data/outings.json")
 	var pastimes := Pastimes.new()
 	pastimes.load_file()
+	var big := BigMoments.new()
+	big.load_file()
 	var social := Social.new()
 	social.load_file("res://data/platforms.json")
 	var ribbons := Ribbons.new()
@@ -192,6 +194,7 @@ func _init() -> void:
 		state.school_data = school
 		state.outing_data = outings
 		state.pastime_data = pastimes
+		state.moment_data = big
 		state.office_data = null if args.has("no-office") else office
 		state.headline_data = headlines
 		var session := LifeSession.new(state, engine, generator.people, interactions, careers,
@@ -682,7 +685,7 @@ func _answer_events(session: LifeSession, company_cards: Dictionary,
 		manual_seen: Dictionary) -> void:
 	while session.has_pending() and not session.is_over():
 		var current := session.current_event()
-		if current.has("card") and not session.state.pending_events[0].has("pastime"):
+		if current.has("card") and session.state.pending_events[0].has("company"):
 			company_cards[current["id"]] = int(company_cards.get(current["id"], 0)) + 1
 		if current.get("manual", false):
 			manual_seen[current["id"]] = true
@@ -744,8 +747,15 @@ func _fame_turn(session: LifeSession) -> void:
 			session.do_activity(String(rng.pick(joins)["id"]))
 	for id: String in fame.platforms.duplicate():
 		if rng.chance(0.5):
-			var style: String = rng.pick(["wholesome", "wholesome", "edgy", "thirst", "rant"])
-			session.do_activity("social:post:%s:%s" % [id, style])
+			var lists := state.social_data.ideas_for(state, id)
+			var ideas: Array = (lists["mine"] as Array) + (lists["any"] as Array)
+			if not ideas.is_empty() and not state.social_data.has_posted(state, id):
+				session.do_activity((rng.pick(ideas) as Dictionary)["id"])
+	if rng.chance(0.3):
+		var extras := state.social_data.extra_options(state).filter(
+				func(o: Dictionary) -> bool: return not o["off"])
+		if not extras.is_empty():
+			session.do_activity((rng.pick(extras) as Dictionary)["id"])
 
 
 ## Behaves, works out, asks for parole when it can and sometimes tries to escape.

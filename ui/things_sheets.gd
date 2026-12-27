@@ -108,7 +108,7 @@ static func _tabs(pages: Dictionary, open: String, place: Control,
 	track.add_child(row)
 	var group := ButtonGroup.new()
 	var names := {"wear": TextFormat.line("Wear"), "shelves": TextFormat.line("Collection"),
-			"stuff": TextFormat.line("Stuff")}
+			"stuff": TextFormat.line("Big things")}
 	for id: String in pages:
 		var segment := Button.new()
 		segment.name = "Tab_" + id

@@ -3,6 +3,7 @@ extends GutTest
 
 const MAIN := preload("res://ui/main.tscn")
 const OBITUARY := preload("res://ui/obituary.tscn")
+const _POPUPS := preload("res://ui/main.gd").PopupMode
 const TEST_SAVE := "user://test_saves/ui_flow.json"
 const TEST_PROFILE := "user://test_saves/ui_profile.json"
 const TEST_SETTINGS := "user://test_saves/ui_settings.cfg"
@@ -387,10 +388,11 @@ func test_people_page_sorts_memory() -> void:
 	life.show_tab(1, false)
 	var page := life.get_node("%PeoplePage") as PeoplePage
 	var memory := _people_section(page, "In memory")
-	assert_eq(memory.size(), 7, "everyone shows")
 	assert_string_starts_with(_row_name(memory[0]), "Dead9", "newest death first")
-	assert_string_starts_with(_row_name(memory[4]), "Dead3")
-	assert_string_starts_with(_row_name(memory[6]), "Dead-2", "unknown death last")
+	var all := PeoplePage.people_in(state, "In memory")
+	assert_eq(all.size(), 7, "the rest is behind Show all")
+	assert_eq(all[4].person.first_name, "Dead3")
+	assert_eq(all[6].person.first_name, "Dead-2", "unknown death last")
 	assert_false(_people_section(page, "Family").is_empty())
 
 
@@ -1573,6 +1575,10 @@ func test_money_buy_home_logs_result() -> void:
 	life.money_action_selected.emit("buy_home")
 	var hoods := _shop_rows(life, "Hood_")
 	assert_gt(hoods.size(), 1, "neighbourhoods listed first")
+	for hood: Button in hoods:  # a copy of the box would keep the colours of another theme
+		assert_false(hood.has_theme_stylebox_override("normal"), hood.name)
+		assert_eq((hood.get_theme_stylebox("normal") as StyleBoxFlat).bg_color,
+				((hoods[0] as Button).get_theme_stylebox("normal") as StyleBoxFlat).bg_color)
 	(hoods[0] as Button).pressed.emit()  # opens that neighbourhood's homes
 	var homes := _shop_rows(life, "Item_")
 	assert_gt(homes.size(), 1, "at least one home listed")
@@ -2096,7 +2102,7 @@ func test_a_result_leads_back_to_the_sheet_it_came_from() -> void:
 	var tried := 0
 	for activity in GameManager.session.activities():
 		var id := String(activity["id"])
-		if FunDesk.handles(id) or id == "hobbies":
+		if FunDesk.handles(id) or id in ["hobbies", SocialDesk.ID]:
 			continue
 		state.legal.case = {}
 		var options := GameManager.session.activity_options(id)
@@ -2219,7 +2225,9 @@ func _step(life: LifeScreen) -> void:
 		life.close_recap()
 	elif _modal(life).visible:
 		var buttons := _modal_buttons(life)
-		if buttons.is_empty():  # a birthday present or a burglary
+		# A birthday present or a burglary, or the doctor or job list an answer led to: that sheet
+		# stays open for as long as I pick something on it.
+		if buttons.is_empty() or life.get_parent().get("_mode") in [_POPUPS.ACTIVITY, _POPUPS.WORK]:
 			life.modal_outside_pressed.emit()
 		else:
 			(buttons[0] as Button).pressed.emit()

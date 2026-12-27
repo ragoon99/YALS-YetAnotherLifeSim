@@ -495,7 +495,7 @@
 		{
 			"id": "fame_old_post",
 			"art": "phone",
-			"when": "on_social_media() and age >= 25 and year - age >= 1992",
+			"when": "on_social_media() and age >= 25 and year - age >= 1992 and not tidied_posts()",
 			"weight": 4,
 			"cooldown": 8,
 			"text": "Someone is digging through my old posts. Teenage me was not a careful person.",

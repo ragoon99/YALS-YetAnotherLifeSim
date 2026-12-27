@@ -1,0 +1,619 @@
+{
+	"events": [
+		{
+			"id": "soc_soup",
+			"art": "yapper",
+			"app": "yapper",
+			"reach": "2 million views",
+			"when": "on_platform('yapper') and age >= 20 and not tidied_posts()",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "Someone found a post of mine from years ago. It's about soup. People are furious.",
+			"choices": [
+				{
+					"label": "Film an apology",
+					"check": {
+						"attr": "charisma",
+						"dc": 50
+					},
+					"success": {
+						"text": "I apologized to soup, and to everyone who has ever made one. A spoon company cried.",
+						"effects": [
+							{
+								"followers": 0.1
+							},
+							{
+								"stat": "happiness",
+								"add": 3
+							}
+						]
+					},
+					"fail": {
+						"text": "I apologized in front of a stove. People noticed the stove was off.",
+						"effects": [
+							{
+								"followers": -0.1
+							},
+							{
+								"stat": "happiness",
+								"add": -5
+							}
+						]
+					}
+				},
+				{
+					"label": "Blame a hacker",
+					"check": {
+						"attr": "logic",
+						"dc": 75
+					},
+					"success": {
+						"text": "I blamed a hacker. A hacker confirmed it. I don't know this person.",
+						"effects": [
+							{
+								"followers": 0.05
+							},
+							{
+								"fame": 2
+							}
+						]
+					},
+					"fail": {
+						"text": "Nobody has ever believed the hacker. The hacker has a nickname now, and it's mine.",
+						"effects": [
+							{
+								"followers": -0.15
+							},
+							{
+								"stat": "happiness",
+								"add": -6
+							}
+						]
+					}
+				},
+				{
+					"label": "Post the soup recipe",
+					"check": {
+						"attr": "creativity",
+						"dc": 40
+					},
+					"success": {
+						"text": "I posted the recipe. The angry people are cooking. It has gone very quiet.",
+						"effects": [
+							{
+								"followers": 0.12
+							},
+							{
+								"stat": "happiness",
+								"add": 5
+							}
+						]
+					},
+					"fail": {
+						"text": "I posted the recipe. There was a mistake in it. Now there are two scandals and some smoke.",
+						"effects": [
+							{
+								"followers": -0.05
+							},
+							{
+								"stat": "happiness",
+								"add": -3
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "soc_background",
+			"art": "glimpse",
+			"app": "glimpse",
+			"reach": "900,000 views",
+			"when": "on_platform('glimpse') and age >= 13",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "I'm in the background of somebody's holiday photo, and I'm the reason it's famous. I'm eating a very large sandwich.",
+			"choices": [
+				{
+					"label": "Say it's me",
+					"text": "I raised my hand. I'm 'Sandwich Person' in eleven languages.",
+					"effects": [
+						{
+							"followers": 1500
+						},
+						{
+							"fame": 2
+						},
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				},
+				{
+					"label": "Say nothing",
+					"text": "I said nothing. A stranger in a hat has claimed it. They seem happy.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				},
+				{
+					"label": "Recreate it, with a bigger sandwich",
+					"check": {
+						"attr": "creativity",
+						"dc": 50
+					},
+					"success": {
+						"text": "The second sandwich needed two people. It did even better.",
+						"effects": [
+							{
+								"followers": 3000
+							},
+							{
+								"fame": 3
+							},
+							{
+								"stat": "happiness",
+								"add": 5
+							}
+						]
+					},
+					"fail": {
+						"text": "You can't plan a sandwich like that. People could tell.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -3
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "soc_twin",
+			"art": "clipclop",
+			"app": "clipclop",
+			"reach": "400,000 views",
+			"when": "on_platform('clipclop') and age >= 13",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "There's an account that looks like me, talks like me and is better at being me.",
+			"choices": [
+				{
+					"label": "Make a video together",
+					"text": "We met. We have the same laugh. We've agreed to use it on different days.",
+					"effects": [
+						{
+							"followers": 2000
+						},
+						{
+							"stat": "happiness",
+							"add": 4
+						}
+					]
+				},
+				{
+					"label": "Prove I'm the real one",
+					"check": {
+						"attr": "charisma",
+						"dc": 55
+					},
+					"success": {
+						"text": "I showed my worst drawer. Nobody could fake that drawer.",
+						"effects": [
+							{
+								"followers": 0.1
+							},
+							{
+								"stat": "happiness",
+								"add": 3
+							}
+						]
+					},
+					"fail": {
+						"text": "People voted. I came second.",
+						"effects": [
+							{
+								"followers": -0.05
+							},
+							{
+								"stat": "happiness",
+								"add": -6
+							}
+						]
+					}
+				},
+				{
+					"label": "Learn from them",
+					"text": "I've copied two of their jokes. It feels fair. It feels strange.",
+					"effects": [
+						{
+							"xp": "creativity",
+							"amount": 4
+						},
+						{
+							"stat": "happiness",
+							"add": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "soc_fridge",
+			"art": "yapper",
+			"app": "yapper",
+			"reach": "60,000 replies",
+			"when": "on_platform('yapper') and age >= 13",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "I wrote 'ok' and went to sleep. By morning it had become a movement.",
+			"choices": [
+				{
+					"label": "Lead it",
+					"text": "I'm the head of Ok. We've no goals. Membership is up.",
+					"effects": [
+						{
+							"followers": 4000
+						},
+						{
+							"fame": 3
+						}
+					]
+				},
+				{
+					"label": "Explain that I meant 'ok'",
+					"text": "I explained. They nodded, and wrote it on a flag.",
+					"effects": [
+						{
+							"followers": 1000
+						},
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				},
+				{
+					"label": "Write 'no'",
+					"text": "I wrote 'no'. The movement split. Both halves blame me.",
+					"effects": [
+						{
+							"followers": -0.05
+						},
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "soc_bakery",
+			"art": "glimpse",
+			"app": "glimpse",
+			"reach": "one very sad bakery",
+			"when": "on_platform('glimpse') and age >= 16 and followers() >= 500",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "I wrote that a bakery's rolls were 'fine'. The bakery has read it, and has questions.",
+			"choices": [
+				{
+					"label": "Go back and try again",
+					"text": "The second roll was wonderful. The baker watched me chew. I'd have said so anyway.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 4
+						},
+						{
+							"followers": 100
+						}
+					]
+				},
+				{
+					"label": "Stand by 'fine'",
+					"check": {
+						"attr": "willpower",
+						"dc": 50
+					},
+					"success": {
+						"text": "I stood by it. The bakery sells a roll called Fine now. It's their best one.",
+						"effects": [
+							{
+								"followers": 0.08
+							},
+							{
+								"stat": "happiness",
+								"add": 3
+							}
+						]
+					},
+					"fail": {
+						"text": "I stood by it alone. The rolls have more friends than I do.",
+						"effects": [
+							{
+								"followers": -0.08
+							},
+							{
+								"stat": "happiness",
+								"add": -4
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "soc_mapped",
+			"art": "clipclop",
+			"app": "clipclop",
+			"reach": "a line around the block",
+			"when": "on_platform('clipclop') and age >= 13 and followers() >= 1000",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "I showed my favorite quiet bench in a video. It isn't quiet any more. There's a line.",
+			"choices": [
+				{
+					"label": "Wait in line",
+					"text": "I waited forty minutes for my own bench. The person before me cried on it. It's a good bench.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				},
+				{
+					"label": "Recommend a worse bench",
+					"text": "I sent everyone to a bench by the bins. They say it's 'real'.",
+					"effects": [
+						{
+							"followers": 500
+						},
+						{
+							"stat": "happiness",
+							"add": 4
+						}
+					]
+				},
+				{
+					"label": "Say goodbye to the bench",
+					"text": "I let it go. We'll always have the Tuesdays.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": -3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "soc_endorsed",
+			"art": "linkedout",
+			"app": "linkedout",
+			"reach": "41 people agree",
+			"when": "on_platform('linkedout') and age >= 18",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "Forty-one people have confirmed on LinkedOut that I'm good at 'forklift'. I've never met a forklift.",
+			"choices": [
+				{
+					"label": "Leave it there",
+					"text": "A warehouse has written. They sound desperate and very friendly.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				},
+				{
+					"label": "Learn to drive a forklift",
+					"check": {
+						"attr": "agility",
+						"dc": 45
+					},
+					"success": {
+						"text": "I can drive a forklift now. The forty-one people were early, not wrong.",
+						"effects": [
+							{
+								"xp": "agility",
+								"amount": 4
+							},
+							{
+								"stat": "happiness",
+								"add": 6
+							}
+						]
+					},
+					"fail": {
+						"text": "I met a forklift. It went backwards. So did I, faster.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -3
+							}
+						]
+					}
+				},
+				{
+					"label": "Confirm something for them, too",
+					"text": "I've confirmed that all forty-one are good at 'weather'. It's the least I could do.",
+					"effects": [
+						{
+							"followers": 41
+						},
+						{
+							"stat": "happiness",
+							"add": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "soc_oldboss",
+			"art": "linkedout",
+			"app": "linkedout",
+			"reach": "seen by everybody",
+			"when": "on_platform('linkedout') and age >= 25 and jobs_held() >= 2",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "A former boss wrote a long post about 'the difficult employee who taught me patience'. There's a photo. It's me.",
+			"choices": [
+				{
+					"label": "Press the heart",
+					"text": "I pressed the heart. It was the most frightening thing I've ever done to anyone.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 4
+						}
+					]
+				},
+				{
+					"label": "Answer with my own story",
+					"check": {
+						"attr": "charisma",
+						"dc": 50
+					},
+					"success": {
+						"text": "I told my side. It had fewer words and more stapler. People chose me.",
+						"effects": [
+							{
+								"followers": 0.1
+							},
+							{
+								"stat": "happiness",
+								"add": 6
+							},
+							{
+								"fame": 1
+							}
+						]
+					},
+					"fail": {
+						"text": "I answered at length. I may have proved a point. It wasn't mine.",
+						"effects": [
+							{
+								"followers": -0.05
+							},
+							{
+								"stat": "happiness",
+								"add": -5
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "soc_typo",
+			"art": "yapper",
+			"app": "yapper",
+			"reach": "in a newspaper",
+			"when": "on_platform('yapper') and age >= 13 and followers() >= 2000",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "A newspaper printed my post. There's a typo in it. It says I 'love wars'. I wrote 'love jars'.",
+			"choices": [
+				{
+					"label": "Post forty jars",
+					"text": "I posted forty jars, one by one. By jar twelve, people understood.",
+					"effects": [
+						{
+							"followers": 800
+						},
+						{
+							"stat": "happiness",
+							"add": 4
+						}
+					]
+				},
+				{
+					"label": "Ask for a correction",
+					"check": {
+						"attr": "logic",
+						"dc": 45
+					},
+					"success": {
+						"text": "They corrected it, on page nineteen, next to an advertisement for jars.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": 4
+							}
+						]
+					},
+					"fail": {
+						"text": "They corrected it to 'loves tsars'.",
+						"effects": [
+							{
+								"stat": "happiness",
+								"add": -4
+							},
+							{
+								"fame": 1
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "soc_silence",
+			"art": "glimpse",
+			"app": "glimpse",
+			"reach": "worried messages",
+			"when": "on_platform('glimpse') and age >= 13 and followers() >= 300",
+			"weight": 4,
+			"cooldown": 10,
+			"text": "I didn't post for nine days. People have made a candle page for me.",
+			"choices": [
+				{
+					"label": "Say I'm alive",
+					"text": "I wrote 'I'm alive'. The candle page is a little disappointed.",
+					"effects": [
+						{
+							"followers": 300
+						},
+						{
+							"stat": "happiness",
+							"add": 3
+						}
+					]
+				},
+				{
+					"label": "Enjoy the nice things they say",
+					"text": "I read all of it. I was generous, it says, and good with doors.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 6
+						}
+					]
+				},
+				{
+					"label": "Light a candle too",
+					"text": "I wrote 'they'd have wanted snacks'. Nobody noticed. There were snacks.",
+					"effects": [
+						{
+							"stat": "happiness",
+							"add": 4
+						},
+						{
+							"followers": 100
+						}
+					]
+				}
+			]
+		}
+	]
+}

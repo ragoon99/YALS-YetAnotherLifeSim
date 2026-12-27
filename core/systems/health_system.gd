@@ -85,7 +85,7 @@ func _progress(state: GameState, a: Dictionary) -> void:
 		return
 	if not a["known"] and state.rng.chance(SYMPTOM_CHANCE):
 		a["known"] = true
-		state.log_entry(TextFormat.line("I felt awful and finally saw a doctor. Diagnosis: %s.")
+		ailments.tell(state, def, TextFormat.line("I felt awful and finally saw a doctor. Diagnosis: %s.")
 				% ailments.name_of(a["id"]))
 
 

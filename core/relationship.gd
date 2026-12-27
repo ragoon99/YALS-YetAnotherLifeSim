@@ -114,6 +114,12 @@ func title() -> String:
 	return TextFormat.line(_title_source())
 
 
+## What I call them: "Dad", or their first name.
+func call_name() -> String:
+	return title() if kind in ["mother", "father", "grandmother", "grandfather"] \
+			else person.first_name
+
+
 func to_dict() -> Dictionary:
 	return {
 		"person": person.to_dict(),

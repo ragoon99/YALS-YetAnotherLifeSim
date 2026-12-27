@@ -115,8 +115,9 @@ func _finish_secondary(state: GameState) -> void:
 	e.years_in_stage = 0
 	if e.grades >= DIPLOMA_GRADES:
 		e.add_degree("high_school")
-		state.log_entry(TextFormat.line(
-				"I graduated from secondary school. Mom cried. I think from relief."))
+		BigMoments.tell(state, "graduated", TextFormat.line(
+				"I graduated from secondary school. Mom cried. I think from relief."),
+				{"name": TextFormat.line("Graduated"), "sub": Work.degree_name("high_school")})
 	else:
 		state.player.add_stat("happiness", -5)
 		state.log_entry(TextFormat.line(
@@ -147,9 +148,10 @@ func _advance_degree(state: GameState, years: int, degree: String, fee: int) -> 
 	e.stage = ""
 	e.program = ""
 	e.years_in_stage = 0
-	state.player.add_stat("happiness", 6)
-	var text := TextFormat.line("I graduated: %s! Now to find out what it's for.")
-	state.log_entry(text % Work.degree_name(degree))
+	BigMoments.tell(state, "graduated",
+			TextFormat.line("I graduated: %s! Now to find out what it's for.") % Work.degree_name(degree),
+			{"name": TextFormat.line("Graduated"), "sub": Work.degree_name(degree),
+			"chips": BigMoments.feel(state, 6)})
 
 
 func _expel(state: GameState) -> void:

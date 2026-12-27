@@ -142,7 +142,8 @@ func choices() -> Array[Button]:
 	var out: Array[Button] = []
 	if _waiting:
 		for child in _body.get_children():
-			out.append(child as Button)
+			if child is Button:  # not what it cost me
+				out.append(child as Button)
 	return out
 
 
@@ -151,11 +152,15 @@ func choices() -> Array[Button]:
 ## "art": the icon of an object beside the words, or beside the person, and "from": what it came
 ## out of ("From volunteering"). One about a company also
 ## has what CompanyEvents says about a card's look; one about a pet a "relation" too, and maybe
-## "photo": the pet that died, in a frame. An answer may have an "icon".
+## "photo": the pet that died, in a frame. A big moment (see BigMoments.card) has a "tone", "cost"
+## (chips over the answers) and maybe "framed" or "torn". An answer may have an "icon".
 func show_event(event: Dictionary) -> void:
 	_fill(event)
 	_pad(10, 8, 10)
 	_waiting = true
+	var cost: Array[Dictionary] = []
+	cost.assign(event.get("cost", []) as Array)
+	_add_chips(cost)
 	var answers: Array = event["choices"]
 	for i in answers.size():
 		var answer: Dictionary = answers[i]
@@ -347,6 +352,8 @@ func _fill(event: Dictionary, bond := 0, answered := false) -> void:
 	var moving := _used and is_inside_tree() and not Settings.reduce_motion
 	_clear()
 	_question.show()
+	if event.get("tone", "") == "sad":
+		_question.theme_type_variation = &"SadBlock"
 	var person := event.get("person") as LifeCharacter
 	var who := person.first_name if person != null else String(event.get("kicker", ""))
 	if not who.is_empty():
@@ -406,7 +413,9 @@ func _fill(event: Dictionary, bond := 0, answered := false) -> void:
 	_text.text = event["text"]
 	var art := String(event.get("art", ""))
 	_sticker.custom_minimum_size.y = 0
-	if person == null and not art.is_empty() and _is_plain(event):
+	if event.has("framed") or event.has("torn"):
+		_text.get_parent().add_child(_photo(event))
+	elif person == null and not art.is_empty() and _is_plain(event):
 		_sticker.show_object("%s %s" % [event["position"], event["text"]], art, answered, moving)
 		_sticker.custom_minimum_size.y = Palette.px(EventSticker.ALONE_ROW)
 		_fit_sticker()
@@ -420,13 +429,27 @@ func _fill(event: Dictionary, bond := 0, answered := false) -> void:
 		_sticker.show_person(person, "%d %d %s" % [person.id, person.age, event["text"]],
 				art, bond, moving)
 		_fit_sticker()
-	_told.append(String(event.get("logged", event["text"])))
+	if event.has("told"):
+		_told.assign(event["told"] as Array)
+	else:
+		_told.append(String(event.get("logged", event["text"])))
 
 
 # "Biscuit  Dog, 9", without a person or a company.
 static func _names_a_pet(event: Dictionary) -> bool:
 	return event.get("person") == null and event.has("kicker") \
 			and not String(event.get("relation", "")).is_empty()
+
+
+# Everybody who died this year in a frame, or my picture with somebody who left, in two.
+static func _photo(event: Dictionary) -> Control:
+	var out: Control = null
+	if event.has("framed"):
+		out = MemoryPhoto.framed(event["framed"])
+	else:
+		out = MemoryPhoto.torn(GameManager.session.state.player, event["torn"])
+	out.name = "Framed"
+	return out
 
 
 # A pet that died, grey around the nose, in a wooden frame.

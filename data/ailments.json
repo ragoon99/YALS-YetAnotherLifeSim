@@ -23,6 +23,7 @@
 		{
 			"id": "pneumonia",
 			"name": "pneumonia",
+			"serious": true,
 			"kind": "illness",
 			"min_age": 0,
 			"chance": 0.003,
@@ -66,6 +67,7 @@
 		{
 			"id": "diabetes",
 			"name": "diabetes",
+			"serious": true,
 			"kind": "illness",
 			"min_age": 30,
 			"chance": 0.0025,
@@ -91,6 +93,7 @@
 		{
 			"id": "heart_disease",
 			"name": "heart disease",
+			"serious": true,
 			"kind": "illness",
 			"min_age": 40,
 			"chance": 0.003,
@@ -117,6 +120,7 @@
 		{
 			"id": "cancer",
 			"name": "cancer",
+			"serious": true,
 			"kind": "illness",
 			"min_age": 30,
 			"chance": 0.0015,
@@ -144,6 +148,7 @@
 		{
 			"id": "dementia",
 			"name": "dementia",
+			"serious": true,
 			"kind": "illness",
 			"min_age": 65,
 			"chance": 0.005,

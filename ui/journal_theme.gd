@@ -56,6 +56,7 @@ static func build() -> Theme:
 		"display": _font(TITLE_FONT, 600, false, 22),
 		"title": _font(TITLE_FONT, 600, false, 22),
 		"story": _font(TITLE_FONT, 400, false, 16),
+		"story_strong": _font(TITLE_FONT, 600, false, 16),
 		"italic": _font(TITLE_ITALIC_FONT, 400, false, 16),
 		"hand": _font(HAND_FONT, 600),
 	}
@@ -177,6 +178,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["LogAgeNow", "semi", 14, Palette.accent_text],
 		["LogText", "story", 16, Palette.muted],
 		["LogTextNow", "story", 16, Palette.ink],
+		["LogTextBig", "story_strong", 16, Palette.ink],
 		["LogYear", "semi", 14, Palette.accent_text],
 		["LogYearTone", "body", 14, Palette.muted],
 		["CardText", "story", 16, Palette.ink],
@@ -218,8 +220,9 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 static func _lines(t: Theme, f: Dictionary) -> void:
 	t.set_type_variation("ChosenLine", "RichTextLabel")
 	t.set_font("normal_font", "ChosenLine", f["body"] as Font)
+	t.set_font("bold_font", "ChosenLine", f["semi"] as Font)
 	t.set_font("bold_italics_font", "ChosenLine", f["strong_italic"] as Font)
-	for size_name: String in ["normal_font_size", "bold_italics_font_size"]:
+	for size_name: String in ["normal_font_size", "bold_font_size", "bold_italics_font_size"]:
 		t.set_font_size(size_name, "ChosenLine", Palette.px(14))
 	t.set_color("default_color", "ChosenLine", Palette.muted)
 	# Year header in the full life log: a rule above it starts the year.
@@ -328,6 +331,8 @@ static func _choices(t: Theme, f: Dictionary) -> void:
 	_button(t, "ChoiceButton", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 8,
 			Palette.border)
 	_font_for(t, "ChoiceButton", semi, 16)
+	_button(t, "RiskyChoiceButton", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 8,
+			Palette.negative)
 	_button(t, "AgainButton", Palette.button, Palette.button_hover, Palette.accent_text, 12, 12, 4)
 	# Answers on the event card: plain tiles.
 	_button(t, "AnswerTile", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 4)
@@ -431,6 +436,7 @@ static func _panels(t: Theme) -> void:
 		["ListCard", clear, 0, 0, 0],
 		["TintCard", Palette.primary_tint, 12, 14, 12],
 		["SoftCard", clear, 0, 0, 6],
+		["GoldNote", Palette.gold_tint, 12, 14, 10],
 		["Pill", Palette.primary_tint, PILL, 10, 4],
 		["GoldPill", Palette.gold_tint, PILL, 10, 4],
 		["PlainPill", Palette.surface, PILL, 10, 4],
@@ -468,6 +474,9 @@ static func _panels(t: Theme) -> void:
 	_panel(t, "ConfirmCard", confirm)
 	_panel(t, "FieldCard", _outline(_box(Palette.surface, 12, 14, 4), Palette.control))
 	_panel(t, "FocalCard", card)
+	var post := _outline(_box(Palette.surface, 14, 0, 0), Palette.border)
+	post.set_content_margin_all(2)  # the picture must not cover the outline
+	_panel(t, "PostCard", post)
 	# What someone says, its tail at the bottom left.
 	var speech := _outline(_box(Palette.surface, 16, 13, 9), Palette.line)
 	speech.corner_radius_bottom_left = Palette.px(4)
@@ -494,6 +503,9 @@ static func _panels(t: Theme) -> void:
 	story.content_margin_top = Palette.px(8)
 	story.content_margin_bottom = Palette.px(8)
 	_panel(t, "StoryCard", story)
+	var sad := question.duplicate() as StyleBoxFlat
+	sad.bg_color = Palette.surface.lerp(Palette.ink, 0.1)
+	_panel(t, "SadBlock", sad)
 	var past := question.duplicate() as StyleBoxFlat
 	past.bg_color = Palette.surface.lerp(Palette.button, 0.45)
 	_panel(t, "PastBlock", past)

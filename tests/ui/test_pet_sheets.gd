@@ -62,6 +62,57 @@ func test_pets_have_their_own_section() -> void:
 	assert_null(_get_pet(), "a full house")
 
 
+func test_children_and_family_come_before_pets_and_friends() -> void:
+	for kind: String in ["friend", "boss", "sibling", "child", "partner"]:
+		var person := LifeCharacter.new()
+		person.id = 900 + _state.relations.size()
+		person.first_name = kind
+		var relation := Relationship.new()
+		relation.person = person
+		relation.kind = kind
+		_state.relations.append(relation)
+	_people()
+	var order := _sections().filter(func(t: String) -> bool: return t not in ["Recent", "In memory"])
+	assert_eq(order, ["Love life", "Children", "Family", "Pets", "At work", "Friends"])
+
+
+func test_activities_lead_to_a_pet_as_well() -> void:
+	_life.show_tab(4, false)
+	assert_eq(_activity_label(), "Get a pet")
+	_life.activity_selected.emit(Activities.GET_PET)
+	assert_string_contains(_texts(), "Adopt from the shelter")
+	_footer("Not now")
+	assert_eq(_life.current_tab(), 4)
+	for i in Pets.MAX_PETS:
+		_pet("cat")
+	assert_eq(_activity_label(), "", "a full house")
+	_state.leisure.pets.clear()
+	_state.player.age = 8
+	assert_eq(_activity_label(), "Ask for a pet")
+	_life.activity_selected.emit(Activities.GET_PET)
+	assert_true(_modal().visible)
+	_life.hide_modal()
+	_state.leisure.used_this_year.append("pet_ask")
+	assert_eq(_activity_label(), "", "asked this year")
+
+
+func _activity_label() -> String:
+	for row in Activities.available(_state):
+		if row["id"] == Activities.GET_PET:
+			return row["label"]
+	return ""
+
+
+func test_a_young_pet_with_a_long_kind_fits_the_screen() -> void:
+	var raccoon := _state.pet_data.give(_state, "raccoon", 0)
+	raccoon["name"] = "Mr. Whiskers"
+	_open(PetDesk.PAGE, raccoon["id"])
+	await wait_process_frames(4)
+	assert_string_contains(_texts(), "Rescue raccoon · less than a year old")
+	var panel := _modal().get_node("%Panel") as Control
+	assert_lte(panel.get_combined_minimum_size().x, 360.0 * Palette.SCALE)
+
+
 func test_children_ask_and_prison_has_no_pets_to_get() -> void:
 	_state.player.age = 3
 	_people()

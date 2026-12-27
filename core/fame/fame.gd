@@ -25,8 +25,14 @@ var last_scandal: int = -1
 var virals: int = 0
 ## Sponsorship money earned in this life.
 var sponsor_total: int = 0
-## Posts and other social actions used this year ("post:glimpse"…), reset yearly.
+## Posts and other social actions used this year ("post:glimpse", "do:live"…), reset yearly.
 var used_this_year: Array[String] = []
+## My age when I last went through my old posts (-1 = never).
+var tidied_at: int = -1
+## The year's big news I could post about (see Social.note): Social.FACTS -> person id.
+var happened: Dictionary = {}
+## The latest post as it looks (see Social). Not saved.
+var last_post: Dictionary = {}
 
 
 func level() -> int:
@@ -41,6 +47,11 @@ func add_fame(amount: float) -> void:
 func add_followers(amount: int) -> void:
 	followers = maxi(0, followers + amount)
 	peak_followers = maxi(peak_followers, followers)
+
+
+## Whether my old posts are clean enough.
+func has_tidied(age: int) -> bool:
+	return tidied_at >= 0 and age - tidied_at < Social.TIDY_YEARS
 
 
 func tier() -> String:
@@ -68,6 +79,8 @@ func to_dict() -> Dictionary:
 		"virals": virals,
 		"sponsor_total": sponsor_total,
 		"used_this_year": used_this_year.duplicate(),
+		"tidied_at": tidied_at,
+		"happened": happened.duplicate(),
 	}
 
 
@@ -85,6 +98,10 @@ static func from_dict(d: Dictionary) -> Fame:
 	f.last_scandal = int(d.get("last_scandal", -1))
 	f.virals = int(d.get("virals", 0))
 	f.sponsor_total = int(d.get("sponsor_total", 0))
+	f.tidied_at = int(d.get("tidied_at", -1))
+	var saved_happened: Dictionary = d.get("happened", {})
+	for kind: String in saved_happened:
+		f.happened[kind] = int(saved_happened[kind])
 	var saved_used: Array = d.get("used_this_year", [])
 	for u: Variant in saved_used:
 		f.used_this_year.append(String(u))

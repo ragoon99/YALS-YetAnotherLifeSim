@@ -15,7 +15,7 @@ const MAX_LOG_ENTRIES := 1500
 var year: int = 2000
 var player: LifeCharacter = LifeCharacter.new()
 var rng: LifeRng = LifeRng.new()
-## {"age", "text", "kind"?: "news"|"milestone"|"present", "changes"?} and what picture belongs to it:
+## {"age", "text", "kind"?: "news"|"milestone"|"present"|"big", "changes"?} and what picture belongs to it:
 ## "person"? (id), "art"? (icon) and "thing"? (id of something from a shop).
 var life_log: Array[Dictionary] = []
 ## The picture for whatever is logged while something is told: see log_with(). Not saved.
@@ -31,9 +31,12 @@ var seen_events: Dictionary = {}  # event id -> times seen
 var event_last_age: Dictionary = {}  # event id -> player age when last seen
 ## Choice events waiting for the player: {"id": String, "target": int (person id, 0 = none),
 ## "company"?: the company it's about (see CompanyEvents), "piece"?: what's in the attic,
-## "pastime"?: see Pastimes}.
+## "pastime"?: see Pastimes, "moment"?: see BigMoments}.
 ## Saved so an app kill loses nothing.
 var pending_events: Array[Dictionary] = []
+## The big things that happened as this year began (see BigMoments.tell). Not saved: what still has
+## to be shown is in pending_events.
+var moments: Array[Dictionary] = []
 var relations: Array[Relationship] = []
 ## Person ids the player interacted with lately, newest first (People › Recent).
 var recent_people: Array[int] = []
@@ -109,6 +112,8 @@ var hobby_data: Hobbies = null
 var outing_data: Outings = null
 ## Parties, volunteering, odd jobs, the diary... Runtime only, not saved.
 var pastime_data: Pastimes = null
+## Getting fired, a death, a promotion... Runtime only, not saved.
+var moment_data: BigMoments = null
 ## Social media platforms and post styles. Runtime only, not saved.
 var social_data: Social = null
 ## School clubs. Runtime only, not saved.
@@ -340,6 +345,9 @@ static func from_dict(d: Dictionary) -> GameState:
 			pending["piece"] = String(e["piece"])
 		if e.has("pastime"):
 			pending["pastime"] = String(e["pastime"])
+		if e.has("moment"):
+			pending.merge({"moment": e["moment"], "with": int(e["with"]),
+					"answers": (e["answers"] as Array).map(func(i: Variant) -> int: return int(i))})
 		s.pending_events.append(pending)
 	var saved_relations: Array = d.get("relations", [])
 	for r: Dictionary in saved_relations:

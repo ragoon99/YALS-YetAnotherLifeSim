@@ -88,12 +88,18 @@ static func faces(state: GameState, came: Array, of: int) -> HBoxContainer:
 
 # The diary ------------------------------------------------------------------------------------
 
-## This year's page over the earlier ones, newest first.
-static func diary(state: GameState) -> Array[Control]:
+## This year's page.
+static func diary(state: GameState) -> DiaryPaper:
+	var newest: Dictionary = state.leisure.diary[-1]
+	return DiaryPaper.new(TextFormat.line("At %d") % newest["age"],
+			QuietTime.page_text(state.pastime_data, newest))
+
+
+## The pages before it, newest first; [] without any.
+static func earlier_pages(state: GameState) -> Array[Control]:
 	var pages := state.leisure.diary
 	var data := state.pastime_data
-	var out: Array[Control] = [DiaryPaper.new(TextFormat.line("At %d") % pages[-1]["age"],
-			QuietTime.page_text(data, pages[-1]))]
+	var out: Array[Control] = []
 	if pages.size() > 1:
 		out.append(UiKit.section(TextFormat.line("Earlier pages")))
 	for i in range(pages.size() - 2, -1, -1):

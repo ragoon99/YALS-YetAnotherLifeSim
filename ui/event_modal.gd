@@ -44,6 +44,8 @@ const SCENE_MAX_SHARE := 0.86
 const SCENE_CHOICES_HEIGHT := 190
 ## Design px of choices that always show, however tall the rest of the sheet is.
 const CHOICES_MIN_HEIGHT := 150
+## The same when more would push the sheet off a short screen.
+const CHOICES_LEAST_HEIGHT := 72
 const NO_HISTORY_HEIGHT := 64
 ## Design px that the row with the way back moves into the space around it.
 const BACK_TIGHT := 10
@@ -62,6 +64,7 @@ var _log: LifeLog  # the life log being shown, or null
 var _fade_details := false
 var _fade_choices := false
 var _max_share := SHEET_MAX_SHARE
+var _details_share := 0.0  # of a body that scrolls (see _show_body)
 # The sheet always opens at its full height (a person's sheet), not just as tall as needed.
 var _full_height := false
 var _fit_queued := false
@@ -232,7 +235,8 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 ## "buttons": [Button], "history": [{"age", "label"}], "history_title", "result": one button that
 ## dismisses it, as an outcome does}, "footer": a control with buttons that stays below the
 ## scrolling ones, "tall": always as tall as the sheet may get, "grid": the buttons stand two to a
-## row, "scene" and "info": see OptionScene, "back": [name, callable] for show_back}. Other
+## row, "scene" and "info": see OptionScene, "back": [name, callable] for show_back, "more":
+## [Control] under the buttons, scrolling with them}. Other
 ## buttons emit choice_selected with their index, the footer's last.
 func show_sheet(sheet: Dictionary) -> void:
 	show_event("", [])
@@ -283,7 +287,8 @@ func show_sheet(sheet: Dictionary) -> void:
 		for button: Button in footer_buttons:
 			if button.has_meta(OWN_ACTION):
 				continue
-			button.pressed.connect(choice_selected.emit.bind(index))
+			button.pressed.connect(dismissed.emit if _result
+					else choice_selected.emit.bind(index))
 			index += 1
 		_footer.add_child(footer)
 		_footer.show()
@@ -292,6 +297,9 @@ func show_sheet(sheet: Dictionary) -> void:
 	var history: Array = sheet.get("history", [])
 	if not history.is_empty():
 		_show_history(sheet["history_title"], history)
+	for part: Control in sheet.get("more", []):
+		_history.add_child(part)
+		_history.show()
 
 
 # The rest of a long list, some cards a frame, until another sheet takes its place.
@@ -793,6 +801,7 @@ func _section_grid(title: String) -> GridContainer:
 func _show_body(body: Control, max_share: float) -> void:
 	UiKit.clear(_details)
 	_details.add_child(body)
+	_details_share = max_share
 	# Wrapped text only knows its height once laid out.
 	body.minimum_size_changed.connect(_fit_details.bind(max_share))
 	_details_scroll.scroll_vertical = 0
@@ -808,14 +817,23 @@ func _fit_details(share: float) -> void:
 	var most := get_viewport_rect().size.y * share
 	if _back != null:
 		most -= _back.get_combined_minimum_size().y
+	# On a short screen the buttons around it may leave less.
+	most = minf(most, _room_beside(_details_scroll))
 	_details_scroll.custom_minimum_size.y = minf(needed, most)
 	_update_fade.call_deferred()  # the scroll bar says nothing when its range stays the same
+
+
+# The height left for a scrolling part when the whole sheet just fits the screen.
+func _room_beside(scroll: ScrollContainer) -> float:
+	return get_viewport_rect().size.y - _panel.get_combined_minimum_size().y \
+			+ scroll.custom_minimum_size.y
 
 
 func _hide_extras() -> void:
 	_log = null
 	_clear_back()
 	_clear_scene()
+	_details_share = 0.0
 	_fade_details = false
 	_fade_choices = false
 	_fade.hide()
@@ -968,8 +986,12 @@ func _fit_choices() -> void:
 	var room := get_viewport_rect().size.y * _max_share - others
 	if _scene != null:
 		room = _fit_scene(room, needed)
-	var most := maxf(room, Palette.px(CHOICES_MIN_HEIGHT))
+	var least := clampf(_room_beside(_choices_scroll), Palette.px(CHOICES_LEAST_HEIGHT),
+			Palette.px(CHOICES_MIN_HEIGHT))
+	var most := maxf(room, least)
 	_choices_scroll.custom_minimum_size.y = most if _full_height else minf(needed, most)
+	if _details_share > 0.0:  # the buttons under it may take more now
+		_fit_details(_details_share)
 	_update_fade()
 
 

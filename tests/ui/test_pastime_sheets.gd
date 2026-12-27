@@ -166,6 +166,40 @@ func test_the_diary_asks_and_then_shows_its_pages() -> void:
 	assert_true(_card("Write in my diary").disabled)
 
 
+func test_many_pages_scroll_with_the_way_out_in_reach() -> void:
+	Settings.reduce_motion = true  # the sheet doesn't slide in
+	for i in 40:
+		_state().leisure.diary.append({"age": 14 + i, "mood": "lot", "line":
+				"I got a job as a Popcorn Supervisor. My mother has told everyone, twice."})
+	var pages := _state().leisure.diary.duplicate(true)
+	_life.activity_selected.emit("quiet")
+	_card("Write in my diary").pressed.emit()
+	_card("The best one yet.").pressed.emit()
+	await wait_process_frames(6)
+	_fits(_button("NotNow"))
+	_button("NotNow").pressed.emit()
+	_state().dynasty.parent_diary = {"name": "Grace", "gender": "female", "pages": pages}
+	Pastimes.queue(_state(), "diary")
+	_main.call("_open_scene")
+	_modal().choice_selected.emit(0)
+	await wait_process_frames(6)
+	var ok := _modal().get_node("%Footer").get_child(0) as Button
+	_fits(ok)
+	assert_true(_modal().is_result())
+	ok.pressed.emit()
+	assert_false(_modal().visible)
+	Settings.reduce_motion = false
+
+
+func _fits(way_out: Button) -> void:
+	var screen := _modal().get_viewport_rect()
+	assert_true(screen.encloses((_modal().get_node("%Panel") as Control).get_global_rect()
+			.grow(-1.0)), "the sheet")
+	assert_true(screen.encloses(way_out.get_global_rect()), "the way out")
+	assert_gt((_modal().get_node("%ChoicesScroll") as ScrollContainer).get_v_scroll_bar().max_value,
+			(_modal().get_node("%ChoicesScroll") as ScrollContainer).size.y, "the rest scrolls")
+
+
 func test_three_things_go_into_the_capsule() -> void:
 	_friends(1)
 	_life.activity_selected.emit("capsule")

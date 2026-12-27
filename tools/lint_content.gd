@@ -66,6 +66,7 @@ func _init() -> void:
 	_lint_hobbies()
 	_lint_outings()
 	_lint_pastimes()
+	_lint_moments()
 	_lint_platforms()
 	_lint_gifts()
 	_lint_ribbons()
@@ -174,6 +175,8 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 			_err(where, "no icon for art '%s'" % ev["art"])
 	elif not ev.has("scene"):
 		_err(where, "needs a picture: 'art' or 'scene'")
+	if ev.has("app") and (not _platform_ids.has(ev["app"]) or String(ev.get("reach", "")).is_empty()):
+		_err(where, "'app' must be a platform, and needs a 'reach'")
 	if ev.has("topic") and ev["topic"] not in GameState.TOPICS:
 		_err(where, "unknown topic '%s'" % ev["topic"])
 	if ev.has("scene"):
@@ -830,7 +833,12 @@ func _lint_platforms() -> void:
 	for def: Variant in list:
 		if typeof(def) == TYPE_DICTIONARY:
 			_platform_ids[(def as Dictionary).get("id")] = true
-	print("lint_content: checked %d platforms" % list.size())
+	for key: String in ["ideas", "extras", "trends"]:
+		for def: Dictionary in _array_or_empty(data.get(key)):
+			if not ResourceLoader.exists(Icons.ART_DIR % String(def.get("icon", ""))):
+				_err("platforms.json", "%s %s: no picture '%s'" % [key, def.get("id"), def.get("icon")])
+	print("lint_content: checked %d platforms and %d ideas"
+			% [list.size(), _array_or_empty(data.get("ideas")).size()])
 
 
 func _lint_pets() -> void:
@@ -888,6 +896,26 @@ func _lint_pastimes() -> void:
 			_err("pastimes.json", "'%s' is too modern (lives start from %d)"
 					% [found.get_string(1), LifeGenerator.MIN_BIRTH_YEAR])
 	print("lint_content: checked %d pastimes" % events.size())
+
+
+func _lint_moments() -> void:
+	var data := DataLoader.load_dict(BigMoments.PATH)
+	for problem in BigMoments.validate(data):
+		_err("moments.json", problem)
+	var kinds: Dictionary = data.get("kinds", {})
+	for kind: String in kinds:
+		var def: Dictionary = kinds[kind]
+		if def.has("art") and not ResourceLoader.exists(Icons.ART_DIR % String(def["art"])):
+			_err("moments.json", "%s: no picture '%s'" % [kind, def["art"]])
+		for answer: Dictionary in _array_or_empty(def.get("answers")):
+			for outcome: Dictionary in [answer, answer.get("success", {}), answer.get("fail", {})]:
+				_lint_effects("moments.json", outcome.get("effects", []), true)
+	for text in _strings(data):
+		var found := _era_words.search(text)
+		if found != null:
+			_err("moments.json", "'%s' is too modern (lives start from %d)"
+					% [found.get_string(1), LifeGenerator.MIN_BIRTH_YEAR])
+	print("lint_content: checked %d big moments" % kinds.size())
 
 
 func _lint_outings() -> void:

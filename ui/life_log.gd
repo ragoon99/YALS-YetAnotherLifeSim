@@ -93,15 +93,24 @@ static func stamp(entry: Dictionary) -> Control:
 	return tilted(box, -4.0)
 
 
-## A real present is shown beside its line (see Presents).
-static func has_picture(entry: Dictionary) -> bool:
-	return entry.get("kind", "") == "present" and entry.has("art")
+## A real present is shown beside its line (see Presents), and so is whoever or whatever a big
+## moment was about (see BigMoments). Null for the other lines.
+static func picture(entry: Dictionary, state: GameState) -> Control:
+	var big := is_big(entry)
+	if not big and entry.get("kind", "") != "present":
+		return null
+	var r := state.find_relation(int(entry["person"])) if big and entry.has("person") else null
+	if r == null and not entry.has("art"):
+		return null
+	var out: Control = Portrait.rect(r.person, PICTURE) if r != null \
+			else IconSticker.rect(entry["art"], PICTURE)
+	out.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	return out
 
 
-static func picture(entry: Dictionary) -> Control:
-	var icon := IconSticker.rect(entry["art"], PICTURE)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	return icon
+## Lines about something big stand out.
+static func is_big(entry: Dictionary) -> bool:
+	return entry.get("kind", "") == BigMoments.LOG_KIND
 
 
 ## A container resets its children's rotation, so the tilted control sits in a plain one.
@@ -150,11 +159,15 @@ func _add_year(age: int, entries: Array[Dictionary]) -> void:
 			icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			icon.accessibility_name = TextFormat.line("News")
 			row.add_child(icon)
-		elif has_picture(entry):
-			row.add_child(picture(entry))
-		var line := UiKit.label(text_of(entry), &"NewsText" if news else &"LogText", true)
+		var shown := picture(entry, _state)
+		if shown != null and not is_big(entry):
+			row.add_child(shown)
+		var line := UiKit.label(text_of(entry), &"NewsText" if news
+				else &"LogTextBig" if is_big(entry) else &"LogText", true)
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(line)
+		if shown != null and is_big(entry):
+			row.add_child(shown)
 		var mark := stamp(entry)
 		if mark != null:
 			row.add_child(mark)

@@ -373,6 +373,7 @@ func _show_step() -> void:
 	var state := _state()
 	var scene := OptionSheets.scene_of(_activity)
 	var body: Array[Control] = []
+	var more: Array[Control] = []
 	var buttons: Array[Control] = []
 	var title := ""
 	var line := ""
@@ -383,7 +384,8 @@ func _show_step() -> void:
 		title = TextFormat.line("My diary")
 		if _done:
 			line = PastimeSheets.pages_line(state.leisure.diary.size())
-			body = PastimeSheets.diary(state)
+			body.append(PastimeSheets.diary(state))
+			more = PastimeSheets.earlier_pages(state)
 			var chips: Array[Dictionary] = []
 			chips.assign(_banner["chips"])
 			if not chips.is_empty():
@@ -403,7 +405,7 @@ func _show_step() -> void:
 		line = TextFormat.line("“Not that one,” she says, before I move.")
 		body.append(PastimeSheets.table(_options, choose))
 	var sheet := {"scene": scene, "info": LifeLook.room(state), "body": body,
-			"buttons": buttons, "grid": true, "fade": true,
+			"buttons": buttons, "grid": true, "fade": true, "more": more,
 			"header": OptionSheets.header(title, line, scene, "", null)}
 	if _done:
 		var close := OptionSheets.not_now()

@@ -7,6 +7,7 @@ extends SceneTree
 ## Add `-- --shots <dir>` to save a PNG of every screen that has a problem.
 ## Exits 1 when it finds problems. Uses throwaway save, profile and settings files.
 
+const LONG_LINE := "I got a job as a Popcorn Supervisor at Half a Pair. My mother has told everyone."
 const MAIN_PATH := "res://ui/main.tscn"
 const TMP_DIR := "user://a11y_tmp"
 const SEED := 7
@@ -252,6 +253,9 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	await _check(size_name, "Hobbies, a new one")
 	life.hide_modal()
 	await _check_pets(size_name, life, state)
+	await _check_social(size_name, life, state)
+	await _check_moments(size_name, life, state)
+	await _check_many_people(size_name, life, state)
 	var waiting := state.pending_events.duplicate()
 	for id: String in ["volunteer_thanks", "shelter_dog"]:
 		state.pending_events.append({"id": id, "target": 0})
@@ -291,6 +295,120 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	await _check_fun(size_name, life, state)
 
 
+# Every sheet, and posts by the longest handle with the longest words under them.
+func _check_social(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var social := state.social_data
+	var fame := Fame.from_dict(state.fame.to_dict())
+	var year := state.year
+	var called := [state.player.first_name, state.player.last_name]
+	state.year = maxi(year, 2030)
+	state.fame.platforms.clear()
+	life.activity_selected.emit(SocialDesk.ID)
+	await _check(size_name, "Social media, new")
+	life.hide_modal()
+	state.player.first_name = "Wwwwwwwwwwwwwwww"
+	state.fame.platforms.assign(["glimpse", "yapper"])
+	state.fame.used_this_year.assign(["post:yapper"])
+	state.fame.followers = 123456789
+	state.fame.fame = 40.0
+	life.activity_selected.emit(SocialDesk.ID)
+	await _check(size_name, "Social media")
+	var desk := _main.get("_social") as SocialDesk
+	desk.set("_platform", "glimpse")
+	for step: String in [SocialDesk.IDEAS, SocialDesk.ACCOUNTS]:
+		desk.call("_go_to", step)
+		await _check(size_name, "Social media, " + step)
+	var said: Array = []
+	for pool: String in ["good", "bad", "viral", "scandal", "work"]:
+		said.append_array(social.comments[pool] as Array)
+	said.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return (String(a["by"]) + String(a["text"])).length() > (String(b["by"]) + String(b["text"])).length())
+	var long := said.slice(0, 3).map(func(line: Dictionary) -> Dictionary:
+		return {"by": line["by"], "text": line["text"], "person": 0})
+	var friend := 0
+	for r in state.living():
+		friend = r.person.id
+	for id: String in ["my_pet", "my_friend", "g_soup"]:
+		var idea := social.get_idea(id)
+		state.fame.last_post = {"platform": "glimpse", "idea": id, "icon": idea["icon"], "good": true,
+				"likes": 123456789, "count": 1234567, "comments": long, "person":
+				friend if id == "my_friend" else 0, "text": "%s\n%s" % [LONG_LINE, LONG_LINE]}
+		desk.set("_banner", {"chips": [{"kind": "positive", "text": "Followers +123,456,789"},
+				{"kind": "positive", "text": "Happiness +7"}, {"kind": "positive", "text": "Fame +9"}]
+				as Array[Dictionary]})
+		desk.set("_step", SocialDesk.POST)
+		desk.call("_show")
+		await _check(size_name, "Social media, post " + id)
+	life.hide_modal()
+	state.player.first_name = called[0]
+	state.player.last_name = called[1]
+	state.fame = fame
+	state.year = year
+
+
+# The cards of what nobody should miss: three deaths on one, a break-up, a lost job, good news.
+func _check_moments(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var waiting := state.pending_events.duplicate()
+	var notices := GameManager.session.notices.duplicate()
+	var people := state.relations.duplicate()
+	var before := state.moments.duplicate()
+	life.show_tab(0, false)
+	for kind: String in ["died", "left", "fired", "ill", "promoted"]:
+		state.moments.clear()
+		state.pending_events.clear()
+		GameManager.session.notices.clear()
+		for i in 3 if kind == "died" else 1:
+			var c := LifeCharacter.from_dict(state.player.to_dict())
+			c.id = state.take_person_id()
+			c.first_name = ["Wwwwwwwwwwww", "Mmmmmmmmmmmm", "Alexandria"][i]
+			c.age = 88
+			c.alive = kind != "died"
+			state.add_relation(Relationship.create(c, "grandmother" if kind == "died" else "ex", 60, 0))
+			BigMoments.tell(state, kind, "My grandmother %s died of a broken heart at 88." % c.first_name,
+					{"person": c.id if kind in ["died", "left"] else 0, "was": "grandmother"
+					if kind == "died" else "partner", "name": c.first_name, "loss": 10,
+					"sub": "Grandmother, 1966 – 2054", "chips": BigMoments.happiness_chips(-10)})
+		var big := BigMoments.offer(state)
+		state.pending_events.assign(big["ask"] as Array)
+		for told: Dictionary in big["tell"]:
+			GameManager.session.notices.append({"text": told["text"], "target": 0, "art": told["art"],
+					"card": told["card"], "before": GameManager.session.snapshot(),
+					"after": GameManager.session.snapshot()})
+		_main.call("_start_year")
+		_main.call("_refresh")
+		_main.call("_show_card")
+		await _check(size_name, "Big moment, " + kind)
+	life.log_requested.emit()
+	await _check(size_name, "Life log, big moments")
+	life.hide_modal()
+	state.moments.assign(before)
+	state.relations.assign(people)
+	state.pending_events.assign(waiting)
+	GameManager.session.notices.assign(notices)
+	_main.call("_start_year")
+	_main.call("_refresh")
+	_main.call("_show_card")
+
+
+# More than thirty friends: the page keeps three, and a sheet has them all.
+func _check_many_people(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var people := state.relations.duplicate()
+	for i in 34:
+		var c := LifeCharacter.from_dict(state.player.to_dict())
+		c.id = state.take_person_id()
+		c.first_name = "Wwwwwwwwwwwwwwww" if i % 5 == 0 else "Hana"
+		state.add_relation(Relationship.create(c, "friend", 3 * i, 10))
+	_main.call("_refresh")
+	life.show_tab(1, false)
+	await _check(size_name, "People, many friends")
+	life.people_requested.emit("Friends")
+	await _check(size_name, "All my friends")
+	life.hide_modal()
+	life.show_tab(0, false)
+	state.relations.assign(people)
+	_main.call("_refresh")
+
+
 # Everything about pets, with long names: the People and Assets tabs, their sheets and their cards.
 func _check_pets(size_name: String, life: LifeScreen, state: GameState) -> void:
 	var data := state.pet_data
@@ -322,6 +440,14 @@ func _check_pets(size_name: String, life: LifeScreen, state: GameState) -> void:
 			(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
 			await _check(size_name, "Pets, after a walk")
 		life.hide_modal()
+	for def in data.kinds:  # "Rescue raccoon · less than a year old" beside "2 of 2 times left"
+		state.leisure.pets.clear()
+		var young := data.give(state, def["id"], 0)
+		young["name"] = "Mr. Whiskers"
+		life.pet_selected.emit(PetDesk.PAGE, int(young["id"]))
+		await _check(size_name, "Pets, a young %s" % def["id"])
+		life.hide_modal()
+	state.leisure.pets.assign([dog, old])
 	PetMoments.on_grown_up(state)
 	old["bond"] = 90
 	PetMoments.on_died(state, old, false)
@@ -470,6 +596,9 @@ func _check_pastimes(size_name: String, life: LifeScreen, state: GameState) -> v
 	state.pending_events.clear()
 	state.leisure.used_this_year.clear()
 	state.player.money = 1000000
+	state.leisure.diary.clear()
+	for i in 12:
+		state.leisure.diary.append({"age": 14 + i, "mood": "lot", "line": LONG_LINE})
 	life.activity_selected.emit(QuietTime.ID)
 	await _check(size_name, "Quiet time")
 	for button: Button in _modal().get_node("%Choices").find_children("*", "Button", true, false):
@@ -495,8 +624,8 @@ func _check_pastimes(size_name: String, life: LifeScreen, state: GameState) -> v
 	await _check(size_name, "The card")
 	life.hide_modal()
 	state.leisure.capsule["open"] = state.year
-	state.dynasty.parent_diary = {"name": "Maximiliane", "gender": "female", "pages": [
-			{"age": 24, "mood": "lot", "line": ""}, {"age": 27, "mood": "best", "line": ""}]}
+	state.dynasty.parent_diary = {"name": "Maximiliane", "gender": "female",
+			"pages": state.leisure.diary.duplicate(true)}
 	for id: String in ["diary", "capsule", "job:warehouse_worker"]:
 		state.pending_events.clear()
 		Pastimes.queue(state, id)
@@ -775,10 +904,12 @@ func _step() -> void:
 		card.choices()[0].pressed.emit()
 	elif _modal().visible:
 		var choices := _modal().get_node("%Choices")
-		if choices.get_child_count() > 0 and choices.get_child(0) is Button:
+		var popups: Dictionary = (_main.get_script() as GDScript).get_script_constant_map()["PopupMode"]
+		if choices.get_child_count() > 0 and choices.get_child(0) is Button \
+				and _main.get("_mode") not in [popups["ACTIVITY"], popups["WORK"]]:
 			(choices.get_child(0) as Button).pressed.emit()
-		else:
-			life.modal_outside_pressed.emit()  # a sheet to look at, such as clothes I've earned
+		else:  # a sheet to look at, or the doctor an answer led to, which stays open
+			life.modal_outside_pressed.emit()
 	elif GameManager.session.in_court():  # news that leads to a case: "Go to court"
 		var buttons := card.find_children("*", "Button", true, false).filter(
 				func(b: Button) -> bool: return b.is_visible_in_tree())
@@ -807,13 +938,17 @@ func _check(size_name: String, where: String) -> void:
 	if extra > 1.0:
 		_problems["[%s] %s: %d px too wide, because of %s" % [size_name, where,
 				ceili(extra / Palette.SCALE), _widest(screen)]] = true
-	# A sheet grows over the edges without making the screen wider.
+	# A sheet grows over the edges without making the screen larger.
 	var panel := screen.get_node_or_null("%EventModal/%Panel") as Control
 	if panel != null and panel.is_visible_in_tree():
 		extra = panel.get_combined_minimum_size().x - root.get_visible_rect().size.x
 		if extra > 1.0:
 			_problems["[%s] %s: sheet %d px too wide, because of %s" % [size_name, where,
 					ceili(extra / Palette.SCALE), _widest(panel)]] = true
+		extra = panel.size.y - root.get_visible_rect().size.y
+		if extra > 1.0:
+			_problems["[%s] %s: sheet %d px too tall" % [size_name, where,
+					ceili(extra / Palette.SCALE)]] = true
 	for node in _main.find_children("*", "Control", true, false):
 		var control := node as Control
 		if not control.is_visible_in_tree():
