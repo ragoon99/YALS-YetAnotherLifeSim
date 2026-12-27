@@ -7,7 +7,7 @@ static var _amount_regex: RegEx = null
 
 ## Fills {first_name}, {name}, {age}, {year}, and with a target: {target}, {target_title},
 ## {target_name}, {target_age}, {target_gift} (their last gift to the player),
-## {target_partner} (their partner's first name) and {target_job} (their job title, "" if none).
+## {target_call} (what I call them: "Dad" or a first name), {target_partner} (their partner's first name) and {target_job} (their job title, "" if none).
 ## With career data loaded: {job_title}, {career}, {major}
 ## ("" when not applicable) and {top_careers} (the 3 best-fit careers).
 ## With asset data loaded: {home} (home name) and {car} (best car name), "" when none.
@@ -26,6 +26,7 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 	if target != null:
 		vars["target"] = target.person.first_name
 		vars["target_title"] = target.title().to_lower()
+		vars["target_call"] = target.call_name()
 		vars["target_name"] = target.person.full_name()
 		vars["target_age"] = target.person.age
 		vars["target_gift"] = TextFormat.line(target.last_gift) if not target.last_gift.is_empty() else ""

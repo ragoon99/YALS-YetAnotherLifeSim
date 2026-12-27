@@ -744,9 +744,15 @@ func _fame_turn(session: LifeSession) -> void:
 			session.do_activity(String(rng.pick(joins)["id"]))
 	for id: String in fame.platforms.duplicate():
 		if rng.chance(0.5):
-			var style: String = rng.pick(["wholesome", "wholesome", "edgy", "thirst", "rant"])
-			if state.player.age >= int(state.social_data.get_style(style).get("min_age", 0)):
-				session.do_activity("social:post:%s:%s" % [id, style])
+			var lists := state.social_data.ideas_for(state, id)
+			var ideas: Array = (lists["mine"] as Array) + (lists["any"] as Array)
+			if not ideas.is_empty() and not state.social_data.has_posted(state, id):
+				session.do_activity((rng.pick(ideas) as Dictionary)["id"])
+	if rng.chance(0.3):
+		var extras := state.social_data.extra_options(state).filter(
+				func(o: Dictionary) -> bool: return not o["off"])
+		if not extras.is_empty():
+			session.do_activity((rng.pick(extras) as Dictionary)["id"])
 
 
 ## Behaves, works out, asks for parole when it can and sometimes tries to escape.

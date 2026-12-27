@@ -70,6 +70,7 @@ var _source := ""
 var _desk: FunDesk
 # The sheets about my pets.
 var _pets: PetDesk
+var _social: SocialDesk
 # The thing whose sheet is open (Money asset id), and its option waiting for "yes".
 var _asset_id := ""
 var _confirm_option: Dictionary = {}
@@ -194,7 +195,8 @@ func handle_back() -> bool:
 	if _life.is_recap_open():
 		_life.close_recap()
 	elif _life.is_modal_open():
-		if _life.is_showing_result() or _mode in [PopupMode.FUN, PopupMode.PETS] \
+		if _life.is_showing_result() or _mode in [PopupMode.FUN, PopupMode.PETS,
+				PopupMode.SOCIAL] \
 				or not _life.has_back() \
 				or not _go_back():
 			_close_popup()
@@ -481,6 +483,8 @@ func _close_popup() -> void:
 		_desk.go_back()
 	elif _mode == PopupMode.PETS:
 		_pets.go_back()
+	elif _mode == PopupMode.SOCIAL:
+		_social.go_back()
 	else:
 		_leave_sheet()
 
@@ -983,6 +987,8 @@ func _on_choice(index: int) -> void:
 				_leave_sheet()
 		PopupMode.PETS:
 			_pets.choose(index)
+		PopupMode.SOCIAL:
+			_social.choose(index)
 		PopupMode.GIFTS:
 			_mode = PopupMode.PERSON
 			_remember(_options[index]["id"])
@@ -1587,6 +1593,9 @@ func _open_activity(activity_id: String) -> void:
 	if FunDesk.handles(activity_id):
 		_open_desk(activity_id)
 		return
+	if activity_id == SocialDesk.ID:
+		_open_social()
+		return
 	var session: LifeSession = GameManager.session
 	_mode = PopupMode.ACTIVITY
 	_source = activity_id
@@ -1616,6 +1625,21 @@ func _open_desk(activity_id: String) -> void:
 		elif GameManager.session.state.pending_events.size() > waiting:
 			_open_here(activity_id, Callable()))
 	_desk.open(activity_id)
+
+
+# Its sheets stay open after a choice too.
+func _open_social() -> void:
+	_trail.clear()
+	_mode = PopupMode.SOCIAL
+	_social = SocialDesk.new(_life, _changes_since)
+	_social.changed.connect(_refresh)
+	_social.picked.connect(func(source: String, option_id: String) -> void:
+		_mode = PopupMode.ACTIVITY  # so Repeat replays it like any other activity
+		_source = source
+		_remember(option_id)
+		_mode = PopupMode.SOCIAL)
+	_social.closed.connect(_next_step)
+	_social.open()
 
 
 # step: see PetDesk. Its sheets stay open after a choice.
@@ -2397,6 +2421,10 @@ func _card_event() -> Dictionary:
 			})
 		event["choices"] = choices
 		event["art"] = data.get("art", "")
+		if data.has("app"):  # something from the internet: "Yapper  2 million views"
+			event["kicker"] = TextFormat.line(String(
+					state.social_data.get_platform(data["app"]).get("name", "")))
+			event["relation"] = TextFormat.line(String(data["reach"]))
 		event.merge(_about(target))
 		return event
 	if notices <= 0:

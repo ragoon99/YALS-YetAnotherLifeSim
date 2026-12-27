@@ -174,6 +174,8 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 			_err(where, "no icon for art '%s'" % ev["art"])
 	elif not ev.has("scene"):
 		_err(where, "needs a picture: 'art' or 'scene'")
+	if ev.has("app") and (not _platform_ids.has(ev["app"]) or String(ev.get("reach", "")).is_empty()):
+		_err(where, "'app' must be a platform, and needs a 'reach'")
 	if ev.has("topic") and ev["topic"] not in GameState.TOPICS:
 		_err(where, "unknown topic '%s'" % ev["topic"])
 	if ev.has("scene"):
@@ -830,7 +832,12 @@ func _lint_platforms() -> void:
 	for def: Variant in list:
 		if typeof(def) == TYPE_DICTIONARY:
 			_platform_ids[(def as Dictionary).get("id")] = true
-	print("lint_content: checked %d platforms" % list.size())
+	for key: String in ["ideas", "extras", "trends"]:
+		for def: Dictionary in _array_or_empty(data.get(key)):
+			if not ResourceLoader.exists(Icons.ART_DIR % String(def.get("icon", ""))):
+				_err("platforms.json", "%s %s: no picture '%s'" % [key, def.get("id"), def.get("icon")])
+	print("lint_content: checked %d platforms and %d ideas"
+			% [list.size(), _array_or_empty(data.get("ideas")).size()])
 
 
 func _lint_pets() -> void:

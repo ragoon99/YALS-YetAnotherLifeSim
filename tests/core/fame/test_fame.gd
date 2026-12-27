@@ -26,9 +26,13 @@ func test_data_is_valid() -> void:
 func test_validate_reports_bad_data() -> void:
 	var problems := " ".join(Social.validate({
 		"platforms": [{"id": "p", "name": "P", "growth": -1}],
-		"styles": [{"id": "s", "label": "S", "attr": "luck", "stat": "looks", "viral": 2}],
+		"styles": [{"id": "s", "attr": "luck", "stat": "looks", "viral": 2}],
+		"trends": [{"id": "soup"}],
+		"ideas": [{"id": "i", "on": "p", "year": "pet", "style": "x", "trend": "tea"}],
 	}))
-	for needle: String in ["blurb", "growth", "exactly one", "viral", "scandal_text"]:
+	for needle: String in ["blurb", "growth", "tagline", "exactly one of attr", "viral", "scandal_text",
+			"are for adults", "exactly one of on", "unknown style", "unknown topic", "too few ideas",
+			"no idea about 'soup'", "extras must be", "too few 'good'"]:
 		assert_string_contains(problems, needle)
 
 
@@ -41,12 +45,13 @@ func test_tiers() -> void:
 
 func test_photos_to_look_good_in_are_for_adults() -> void:
 	state.fame.platforms.append("glimpse")
-	for age: int in [13, 17]:
+	var seen := {13: false, 17: false, 18: false}
+	for age: int in seen:
 		state.player.age = age
-		assert_has(_option_ids(), "social:post:glimpse:wholesome")
-		assert_does_not_have(_option_ids(), "social:post:glimpse:thirst")
-	state.player.age = 18
-	assert_has(_option_ids(), "social:post:glimpse:thirst")
+		for year in range(2020, 2050):  # the ideas change every year
+			state.year = year
+			seen[age] = seen[age] or "social:post:glimpse:g_light" in _option_ids()
+	assert_eq(seen, {13: false, 17: false, 18: true})
 
 
 func test_join_then_post_once_a_year_per_platform() -> void:
@@ -55,12 +60,12 @@ func test_join_then_post_once_a_year_per_platform() -> void:
 	Activities.do_option(state, People.new(), "social:join:glimpse")
 	assert_eq(state.fame.platforms, ["glimpse"] as Array[String])
 	var ids := _option_ids()
-	assert_has(ids, "social:post:glimpse:wholesome")
+	assert_has(ids, "social:post:glimpse:any")
 	assert_does_not_have(ids, "social:join:glimpse")
-	Activities.do_option(state, People.new(), "social:post:glimpse:wholesome")
+	Activities.do_option(state, People.new(), "social:post:glimpse:any")
 	assert_false(_option_ids().any(func(id: String) -> bool:
 		return id.begins_with("social:post:glimpse")), "once a year")
-	assert_eq(state.fame.used_this_year, ["post:glimpse"] as Array[String])
+	assert_has(state.fame.used_this_year, "post:glimpse")
 
 
 func test_platforms_open_in_their_launch_year() -> void:
@@ -76,13 +81,14 @@ func test_platforms_open_in_their_launch_year() -> void:
 
 
 func test_good_posts_grow_followers_and_big_accounts_saturate() -> void:
-	state.player.attributes["charisma"] = 100
+	for attr in LifeConst.ATTRIBUTES:
+		state.player.attributes[attr] = 100
 	state.fame.platforms.append("glimpse")
 	var gains: Array[int] = []
 	for start: int in [0, 1000000]:
 		state.fame.followers = start
 		state.fame.used_this_year.clear()
-		social.do_option(state, "social:post:glimpse:wholesome")
+		social.do_option(state, "social:post:glimpse:any")
 		gains.append(state.fame.followers - start)
 	assert_gt(gains[0], 0)
 	assert_lt(gains[1], 1000000 / 10, "a million followers don't grow by 20% a post")
@@ -186,6 +192,8 @@ func test_round_trip_and_migration() -> void:
 	state.fame.scandals = 1
 	state.fame.last_scandal = 24
 	state.fame.used_this_year.append("post:clipclop")
+	state.fame.tidied_at = 24
+	state.fame.happened = {"left": 7}
 	var json := JSON.stringify(state.to_dict(), "", true, true)
 	var copy := GameState.from_dict(JSON.parse_string(json))
 	assert_eq(copy.fame.to_dict(), state.fame.to_dict())

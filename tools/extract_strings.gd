@@ -14,7 +14,7 @@ const DATA_DIR := "res://data"
 const SKIP_DATA_FILES: Array[String] = ["names.json", "option_scenes.json"]
 ## JSON keys whose values are code (conditions) or symbols, never shown as text.
 const SKIP_DATA_KEYS: Array[String] = ["id", "when", "requires", "symbol", "flag", "unflag",
-	"art", "maker", "jobs", "file", "icon", "contact"]
+	"art", "maker", "jobs", "file", "icon", "contact", "by"]
 ## JSON keys whose values are shown even when they look like ids ("cat", "cancer").
 const TEXT_DATA_KEYS: Array[String] = ["name", "charge", "death", "short"]
 ## Code files with no player-facing text (crash reporting setup: DSN, release name).

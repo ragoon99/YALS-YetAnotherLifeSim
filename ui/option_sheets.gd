@@ -23,7 +23,6 @@ const SCENES := {
 	"fitness": "fitness",
 	"surgery": "surgery",
 	"pets": "pets",
-	"social": "social",
 	"prison": "prison",
 	"move_city": "move",
 	"emigrate": "abroad",
@@ -139,10 +138,6 @@ const PICTURES := {
 	"pets:buy:horse": "horse",
 	"pets:buy:tortoise": "tortoise",
 	"pets:buy:raccoon": "raccoon",
-	"social:join:glimpse": "glimpse",
-	"social:join:clipclop": "clipclop",
-	"social:join:yapper": "yapper",
-	"social:join:linkedout": "linkedout",
 	"social:sponsors": "coin",
 	"social:delete": "door",
 	"prison:behave": "leaf",
@@ -180,13 +175,6 @@ const PICTURES := {
 	"withdraw": "cash_out",
 	"mod": "sparkle_mod",
 	"stop_renting": "door",
-}
-## The last part of a post's id -> its picture.
-const POSTS := {
-	"wholesome": "heart",
-	"edgy": "flame",
-	"thirst": "looks",
-	"rant": "storm",
 }
 
 
@@ -245,8 +233,6 @@ static func picture_of(id: String) -> String:
 	if id.begins_with("hobby:"):
 		return "trophy" if id.begins_with("hobby:compete:") \
 				else Icons.HOBBIES.get(id.get_slice(":", 2), Icons.ART_FALLBACK)
-	if id.begins_with("social:post:"):
-		return POSTS.get(id.get_slice(":", 3), Icons.ART_FALLBACK)
 	var key := id
 	if id.begins_with("clean:"):  # "clean:<ailment>:<what>"
 		key = "clean:" + id.get_slice(":", 2)

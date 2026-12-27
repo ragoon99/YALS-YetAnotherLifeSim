@@ -437,6 +437,11 @@ func on_social_media() -> bool:
 	return not _state.fame.platforms.is_empty()
 
 
+## Went through my old posts lately.
+func tidied_posts() -> bool:
+	return _state.fame.has_tidied(_state.player.age)
+
+
 func scandals() -> int:
 	return _state.fame.scandals
 

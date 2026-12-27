@@ -218,8 +218,9 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 static func _lines(t: Theme, f: Dictionary) -> void:
 	t.set_type_variation("ChosenLine", "RichTextLabel")
 	t.set_font("normal_font", "ChosenLine", f["body"] as Font)
+	t.set_font("bold_font", "ChosenLine", f["semi"] as Font)
 	t.set_font("bold_italics_font", "ChosenLine", f["strong_italic"] as Font)
-	for size_name: String in ["normal_font_size", "bold_italics_font_size"]:
+	for size_name: String in ["normal_font_size", "bold_font_size", "bold_italics_font_size"]:
 		t.set_font_size(size_name, "ChosenLine", Palette.px(14))
 	t.set_color("default_color", "ChosenLine", Palette.muted)
 	# Year header in the full life log: a rule above it starts the year.
@@ -433,6 +434,7 @@ static func _panels(t: Theme) -> void:
 		["ListCard", clear, 0, 0, 0],
 		["TintCard", Palette.primary_tint, 12, 14, 12],
 		["SoftCard", clear, 0, 0, 6],
+		["GoldNote", Palette.gold_tint, 12, 14, 10],
 		["Pill", Palette.primary_tint, PILL, 10, 4],
 		["GoldPill", Palette.gold_tint, PILL, 10, 4],
 		["PlainPill", Palette.surface, PILL, 10, 4],
@@ -470,6 +472,9 @@ static func _panels(t: Theme) -> void:
 	_panel(t, "ConfirmCard", confirm)
 	_panel(t, "FieldCard", _outline(_box(Palette.surface, 12, 14, 4), Palette.control))
 	_panel(t, "FocalCard", card)
+	var post := _outline(_box(Palette.surface, 14, 0, 0), Palette.border)
+	post.set_content_margin_all(2)  # the picture must not cover the outline
+	_panel(t, "PostCard", post)
 	# What someone says, its tail at the bottom left.
 	var speech := _outline(_box(Palette.surface, 16, 13, 9), Palette.line)
 	speech.corner_radius_bottom_left = Palette.px(4)

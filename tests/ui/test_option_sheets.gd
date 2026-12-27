@@ -61,10 +61,6 @@ func test_every_option_has_its_own_picture() -> void:
 		ids.append("crime:" + String(crime["id"]))
 	for kind in state.pet_data.kinds:
 		ids.append("pets:buy:" + String(kind["id"]))
-	for platform in state.social_data.platforms:
-		ids.append("social:join:" + String(platform["id"]))
-	for style in state.social_data.styles:
-		ids.append("social:post:glimpse:" + String(style["id"]))
 	for club in state.school_data.clubs:
 		ids.append("club:" + String(club["id"]))
 	for hobby in state.hobby_data.defs:

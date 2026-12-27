@@ -2101,7 +2101,7 @@ func test_a_result_leads_back_to_the_sheet_it_came_from() -> void:
 	var tried := 0
 	for activity in GameManager.session.activities():
 		var id := String(activity["id"])
-		if FunDesk.handles(id) or id == "hobbies":
+		if FunDesk.handles(id) or id in ["hobbies", SocialDesk.ID]:
 			continue
 		state.legal.case = {}
 		var options := GameManager.session.activity_options(id)
