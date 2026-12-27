@@ -17,5 +17,6 @@ func advance(state: GameState) -> void:
 	state.player.age += 1
 	for system in systems:
 		system.on_year(state)
+		Ledger.settle(state, system.money_part())
 		if not state.player.alive:
 			break

@@ -40,22 +40,37 @@ const STRONG_CHANCE := 0.799
 const WEAK_CHANCE := 0.201
 ## Between those two, odds this far from even are not called 50/50.
 const EVEN_MARGIN := 0.1
+## File of events -> the part of the books its money belongs to.
+const MONEY_PARTS := {
+	"after_dark": "dates", "after_dark_cards": "dates", "love": "dates", "crime": "court",
+	"prison": "court", "health": "health", "gifts": "gifts", "leisure": "hobbies",
+	"pastimes": "outings", "school": "study", "school_life": "study",
+}
 
 var events: Array[Dictionary] = []
 var _by_id: Dictionary = {}
+var _money_parts := {}  # event id -> part of the books, where it isn't "event"
 
 
 func load_dir(dir: String) -> void:
 	for path in DataLoader.json_files(dir):
 		var file_events: Array = DataLoader.load_dict(path).get("events", [])
+		var file := path.get_file().get_basename()
 		for ev: Dictionary in file_events:
 			add_event(ev)
+			if MONEY_PARTS.has(file):
+				_money_parts[ev["id"]] = MONEY_PARTS[file]
 
 
 func add_event(ev: Dictionary) -> void:
 	assert(not _by_id.has(ev["id"]), "duplicate event id " + ev["id"])
 	events.append(ev)
 	_by_id[ev["id"]] = ev
+
+
+## The part of the books an event's money belongs to (see Ledger).
+func money_part(id: String) -> String:
+	return _money_parts.get(id, "event")
 
 
 func get_event(id: String) -> Dictionary:

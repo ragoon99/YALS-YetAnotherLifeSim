@@ -95,6 +95,10 @@ func on_year(state: GameState) -> void:
 	Crew.on_year(state, people, racing or not job.offer.is_empty())
 
 
+func money_part() -> String:
+	return "severance"
+
+
 func _lose_job(state: GameState, how: String, happiness: int, text: String,
 		more: Array[Dictionary] = []) -> void:
 	var about := job_about(state, careers)

@@ -21,6 +21,10 @@ func on_year(state: GameState) -> void:
 	_maybe_react(state, received)
 
 
+func money_part() -> String:
+	return "gifts"
+
+
 ## A reaction event was answered.
 static func on_answer(state: GameState, event_id: String, choice: int, from: Relationship,
 		text: String) -> void:

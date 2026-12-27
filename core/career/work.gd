@@ -482,6 +482,7 @@ static func _enroll(state: GameState, careers: Careers, stage: String, fee: int)
 	e.years_in_stage = 0
 	e.forget_studying()
 	state.debt += fee
+	Ledger.move(state, "study", -fee)
 	if state.job == null:
 		return
 	if not bool(careers.get_career(state.job.career_id).get("part_time", false)):

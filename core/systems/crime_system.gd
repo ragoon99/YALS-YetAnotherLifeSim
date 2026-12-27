@@ -45,6 +45,10 @@ func on_year(state: GameState) -> void:
 		state.log_entry(crimes.arrest(state, crimes.worst(legal.unsolved)))
 
 
+func money_part() -> String:
+	return "court"
+
+
 ## Yearly arrest chance right now (for the sim and tests).
 static func arrest_chance(state: GameState) -> float:
 	var legal := state.legal

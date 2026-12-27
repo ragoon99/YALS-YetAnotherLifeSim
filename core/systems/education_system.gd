@@ -42,6 +42,10 @@ func on_year(state: GameState) -> void:
 		School.sync_people(state, people)
 
 
+func money_part() -> String:
+	return "study"
+
+
 ## Where grades head this year: 0.6 * Smarts + 0.4 * Logic, plus a bonus for a
 ## teacher who likes the player (or minus one who doesn't). Studying adds to grades at once (Study).
 static func grade_target(state: GameState) -> int:
@@ -132,12 +136,14 @@ func _advance_degree(state: GameState, years: int, degree: String, fee: int) -> 
 	var e := state.education
 	if e.years_in_stage < years:
 		state.debt += fee
+		Ledger.move(state, "study", -fee)
 		return
 	if e.grades < PASS_GRADES:
 		if e.years_in_stage - years >= MAX_REPEATS + Bonuses.whole(state.bonuses, "extra_repeats"):
 			_expel(state)
 			return
 		state.debt += fee
+		Ledger.move(state, "study", -fee)
 		state.player.add_stat("happiness", -4)
 		state.log_entry(TextFormat.line(
 				"I failed my final year and have to repeat it. Tuition, however, did not fail."))

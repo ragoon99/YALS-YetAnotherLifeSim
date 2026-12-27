@@ -67,5 +67,6 @@ static func is_gone(state: GameState) -> bool:
 static func close(state: GameState) -> int:
 	var severance := roundi(state.job.salary * CareerSystem.SEVERANCE_SHARE)
 	state.player.money += severance
+	Ledger.note(state, "severance", severance)
 	state.job = null
 	return severance

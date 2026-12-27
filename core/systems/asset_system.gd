@@ -53,11 +53,17 @@ func on_year(state: GameState) -> void:
 	_roll_damage(state)
 	_roll_breakin(state)
 	_roll_tenants(state)
+	Ledger.settle(state, "stolen")
 	grow_investments(state, assets)
 	Stocks.sync(state, assets)
+	Ledger.settle(state, "shares")
 	busts = Stocks.year(state, assets, people)
 	Collecting.sync(state, assets)
 	Collecting.year(state, assets)
+
+
+func money_part() -> String:
+	return "things"
 
 
 ## Values at the start of the year, for the changes shown on the Assets tab.

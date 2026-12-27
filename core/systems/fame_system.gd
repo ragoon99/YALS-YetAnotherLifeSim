@@ -37,6 +37,10 @@ func on_year(state: GameState) -> void:
 		fame.sponsor_total += income
 
 
+func money_part() -> String:
+	return "fame"
+
+
 ## Fame that a following alone keeps up: 0 below 1,000, 20 at 10k, 40 at 1M, 60 at 100M.
 static func follower_fame(followers: int) -> float:
 	if followers < 1000:
