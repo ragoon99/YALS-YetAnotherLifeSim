@@ -2,7 +2,7 @@ class_name Court
 extends RefCounted
 ## Resolves the open court case (Legal.case) in one step: plead guilty for a lighter sentence,
 ## or go to trial with a public defender or a paid lawyer. A conviction goes on the record and
-## costs the job, a rented home and any university place; a partner may leave.
+## costs the job, a rented home and any university place; a partner may leave (see go_inside).
 
 const LAWYERS: Array[String] = ["public", "lawyer", "top"]
 ## Default-economy fees per lawyer tier, before the case's severity and the country.
@@ -25,6 +25,7 @@ const REPEAT_MAX := 5
 ## A fine instead of prison for a 0-year sentence: FINE_BASE × (max sentence + 1).
 const FINE_BASE := 1000
 const BREAKUP_CHANCE := 0.3
+const STUDIES: Array[String] = ["university", "grad_school"]
 ## Hiring chance multipliers for people with a record.
 const RECORD_HIRE := 0.6
 const VIOLENT_HIRE := 0.35
@@ -137,7 +138,7 @@ static func _convict(state: GameState, crime_id: String, plea: bool) -> String:
 		legal.record.append({"crime": crime_id, "age": p.age, "years": 0})
 		legal.imprison(0)
 		legal.death_row = true
-		_lose_outside_life(state)
+		_end_outside_life(state)
 		p.add_stat("happiness", -30)
 		return TextFormat.line("Guilty. The judge sentenced me to death. I'm on death row.")
 	var years := sentence_years(state, crime_id, plea)
@@ -150,38 +151,78 @@ static func _convict(state: GameState, crime_id: String, plea: bool) -> String:
 		return TextFormat.line("Guilty. I got probation and a %s fine, plus a criminal record.") \
 				% TextFormat.money(fine)
 	legal.imprison(years)
-	var outside := _lose_outside_life(state)
+	_end_outside_life(state)
 	p.add_stat("happiness", -20)
 	var place := TextFormat.line("juvenile detention") if p.age < ADULT_AGE \
 			else TextFormat.line("prison")
 	var text := TextFormat.line("Guilty. I was sentenced to %d years in %s.") % [years, place]
 	if years == 1:
 		text = TextFormat.line("Guilty. I was sentenced to 1 year in %s.") % place
-	return text + outside
+	return text
 
 
-# Job, lease and university end; a partner may leave. Returns extra text (" ..." or "").
-static func _lose_outside_life(state: GameState) -> String:
-	var text := ""
+## What going to prison would end now, as chips for the card (see go_inside).
+static func at_stake(state: GameState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if state.job != null:
+		out.append(BigMoments.chip(TextFormat.line("My job is gone"), false))
+	if state.home != null and state.home.rented:
+		out.append(BigMoments.chip(TextFormat.line("My home is gone"), false))
+	if state.education.stage in STUDIES:
+		out.append(BigMoments.chip(TextFormat.line("My studies are over"), false))
+	return out
+
+
+## The first day of a sentence, told as big moments after the verdict: the cell, and who doesn't
+## wait for me. lost: from at_stake() before the verdict.
+static func go_inside(state: GameState, lost: Array[Dictionary]) -> void:
+	var legal := state.legal
+	var about := {"name": TextFormat.line("Behind bars"), "chips": lost}
+	if legal.death_row:
+		about["sub"] = legal.status()
+		BigMoments.tell(state, "death_row",
+				TextFormat.line("My cell has a number, and now so do I."), about)
+	else:
+		about["sub"] = TextFormat.line("1 year") if legal.prison_years == 1 \
+				else TextFormat.line("%d years") % legal.prison_years
+		BigMoments.tell(state, "sentenced",
+				TextFormat.line("The door closed behind me. It only has a handle on the other side."),
+				about)
+	for r in state.living(["partner", "spouse", "affair"]):
+		if state.rng.chance(BREAKUP_CHANCE):
+			_leaves_me(state, r)
+
+
+static func _leaves_me(state: GameState, r: Relationship) -> void:
+	var about := RelationshipSystem.about(state, r)
+	if r.kind != "spouse":
+		r.kind = "ex"
+		BigMoments.tell(state, "gave_up",
+				TextFormat.line("%s stopped taking my calls.") % r.person.first_name, about)
+		return
+	var money := state.player.money
+	var happiness := state.player.get_stat("happiness")
+	Family.divorce(state, r)
+	var chips := BigMoments.happiness_chips(state.player.get_stat("happiness") - happiness)
+	if state.player.money < money:
+		chips.append(BigMoments.chip(TextFormat.line("Half my money −%s")
+				% TextFormat.money(money - state.player.money), false))
+	about["chips"] = chips
+	BigMoments.tell(state, "divorced",
+			TextFormat.line("%s filed for divorce.") % r.person.first_name, about)
+
+
+# Job, lease and university end.
+static func _end_outside_life(state: GameState) -> void:
 	state.job = null
 	if state.home != null and state.home.rented:
 		state.home = null
 	var e := state.education
-	if e.stage in ["university", "grad_school"]:
+	if e.stage in STUDIES:
 		e.stage = ""
 		e.major = ""
 		e.program = ""
 		e.years_in_stage = 0
-	for r in state.living(["partner", "spouse", "affair"]):
-		if not state.rng.chance(BREAKUP_CHANCE):
-			continue
-		if r.kind == "spouse":
-			Family.divorce(state, r)
-			text += " " + TextFormat.line("%s filed for divorce.") % r.person.first_name
-		else:
-			r.kind = "ex"
-			text += " " + TextFormat.line("%s stopped taking my calls.") % r.person.first_name
-	return text
 
 
 static func _death_possible(state: GameState, crime_id: String) -> bool:

@@ -243,6 +243,7 @@ func test_conviction_can_end_relationships() -> void:
 		var partner := s.add_relation(Relationship.create(person, "partner", 70, 30))
 		s.legal.case = {"crime": "burglary"}
 		Court.resolve(s, "court:guilty")
+		Court.go_inside(s, Court.at_stake(s))
 		if partner.kind == "ex":
 			left += 1
 	assert_between(left, 3, 20)

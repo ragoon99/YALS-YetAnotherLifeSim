@@ -357,7 +357,7 @@ func _check_moments(size_name: String, life: LifeScreen, state: GameState) -> vo
 	var people := state.relations.duplicate()
 	var before := state.moments.duplicate()
 	life.show_tab(0, false)
-	for kind: String in ["died", "left", "fired", "ill", "promoted"]:
+	for kind: String in ["died", "left", "divorced", "sentenced", "fired", "ill", "promoted"]:
 		state.moments.clear()
 		state.pending_events.clear()
 		GameManager.session.notices.clear()
@@ -369,7 +369,7 @@ func _check_moments(size_name: String, life: LifeScreen, state: GameState) -> vo
 			c.alive = kind != "died"
 			state.add_relation(Relationship.create(c, "grandmother" if kind == "died" else "ex", 60, 0))
 			BigMoments.tell(state, kind, "My grandmother %s died of a broken heart at 88." % c.first_name,
-					{"person": c.id if kind in ["died", "left"] else 0, "was": "grandmother"
+					{"person": c.id if kind in ["died", "left", "divorced"] else 0, "was": "grandmother"
 					if kind == "died" else "partner", "name": c.first_name, "loss": 10,
 					"sub": "Grandmother, 1966 – 2054", "chips": BigMoments.happiness_chips(-10)})
 		var big := BigMoments.offer(state)

@@ -120,13 +120,14 @@ static func chip(text: String, good: bool) -> Dictionary:
 # When it has passed -------------------------------------------------------------------------------
 
 ## This year's cards, biggest first: {"ask": pending events, "tell": notices for LifeSession}.
-static func offer(state: GameState) -> Dictionary:
+## from: leaves out the first ones of state.moments, which had their cards at the birthday.
+static func offer(state: GameState, from := 0) -> Dictionary:
 	var ask: Array[Dictionary] = []
 	var told: Array[Dictionary] = []
 	var data := state.moment_data
 	if data == null:
 		return {"ask": ask, "tell": told}
-	var all := _joined(state.moments)
+	var all := _joined(state.moments.slice(from))
 	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return data._weight(a) > data._weight(b))
 	for fact: Dictionary in all.slice(0, MOST):

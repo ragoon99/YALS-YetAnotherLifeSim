@@ -29,6 +29,8 @@ var milestone_event_chance := 0.6
 ## [{"text", "target": person id or 0, "art"?, "before", "after": see snapshot(), "card"?: how one
 ## about a company looks (see CompanyEvents)}].
 var notices: Array[Dictionary] = []
+## The snapshot() right after a verdict: what the sentence then costs is on cards of its own.
+var after_verdict: Dictionary = {}
 # The minigame being played: its option id and Minigames.setup() data (runtime only).
 var _minigame_id := ""
 var _minigame: Dictionary = {}
@@ -201,9 +203,17 @@ func court_options() -> Array[Dictionary]:
 
 func do_court_option(option_id: String) -> String:
 	_begin("court")
+	var was_inside := state.legal.in_prison()
+	var lost := Court.at_stake(state)
 	var text := Court.resolve(state, option_id)
 	state.log_entry(text)
 	_drop_stale_pending()
+	after_verdict = snapshot()
+	if state.legal.in_prison() and not was_inside:
+		var had_cards := state.moments.size()
+		Court.go_inside(state, lost)
+		var asked: Array[Dictionary] = BigMoments.offer(state, had_cards)["ask"]
+		state.pending_events.assign(asked + state.pending_events)
 	return text
 
 

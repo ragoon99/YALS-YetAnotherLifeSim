@@ -269,6 +269,7 @@ func _lint_interactions() -> void:
 				_err(where, "unknown kind '%s'" % kind)
 		for part: Dictionary in [i, i.get("success", {}), i.get("fail", {})]:
 			_lint_them(where, part)
+		_lint_inside(where, i)
 		if i.has("special"):
 			if i["special"] not in ["try_for_baby", "gift", "raise", "promotion", "improve"]:
 				_err(where, "unknown special '%s'" % i["special"])
@@ -287,6 +288,25 @@ func _lint_interactions() -> void:
 		var when := "in_school()" if school_only else "has_job()" if work_only else ""
 		_lint_choice(where, i, true, when)
 	print("lint_content: checked %d interactions" % ids.size())
+
+
+# What is different about an interaction from prison (see Interactions.here).
+func _lint_inside(where: String, i: Dictionary) -> void:
+	if not i.has("inside") or typeof(i["inside"]) == TYPE_BOOL and i["inside"]:
+		return
+	if typeof(i["inside"]) != TYPE_DICTIONARY:
+		_err(where, "inside must be true or an object")
+		return
+	var inside: Dictionary = i["inside"]
+	for key: String in inside:
+		if key not in ["label", "text", "success", "fail"] or not i.has(key):
+			_err(where, "inside can't change '%s'" % key)
+	var merged := i.duplicate()
+	merged.erase("inside")
+	merged.merge(inside, true)
+	for part: Dictionary in [merged, merged.get("success", {}), merged.get("fail", {})]:
+		_lint_them(where + " (inside)", part)
+	_lint_choice(where + " (inside)", merged, true, "")
 
 
 # What an interaction does to their own stats (see Kindness).

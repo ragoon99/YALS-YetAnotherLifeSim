@@ -7,6 +7,8 @@ extends RefCounted
 ## TEEN_YEARS apart) and "once_a_year" (with anyone). "memory" (also on
 ## success/fail) is what they remember instead of the label. "them" (also on success/fail) is what
 ## it does to their own stats, {"happiness": 2} (see Kindness; gifts have their own numbers).
+## "inside" says it can be done from prison: true, or what is different there (its own label, text,
+## success, fail...). Whatever has none waits until I'm out, and so do the people at school.
 ## People at work (Crew.KINDS) only take interactions made for them, one a year each.
 ## Repeating interactions with the same person in one year has diminishing returns:
 ## closeness changes, and what I gain in stats, XP and grades, are scaled by
@@ -18,6 +20,7 @@ extends RefCounted
 const DIMINISHING_FACTOR := 0.5
 const ASK_MONEY := "ask_money"
 const SPEND_TIME := "spend_time"
+const INSIDE := "inside"
 const TEEN_YEARS := 2
 
 var interactions: Array[Dictionary] = []
@@ -39,7 +42,8 @@ func available(state: GameState, r: Relationship, with_used := false) -> Array[D
 	var out: Array[Dictionary] = []
 	if not r.is_alive():
 		return out
-	for i in interactions:
+	for def in interactions:
+		var i := here(state, def)
 		if is_allowed(state, r, i):
 			var hint := _hint(state, i, r)
 			if i["id"] == ASK_MONEY:
@@ -63,7 +67,18 @@ func available(state: GameState, r: Relationship, with_used := false) -> Array[D
 	return out
 
 
+## An interaction as it is where I am now: from prison, a chat is a phone call.
+static func here(state: GameState, i: Dictionary) -> Dictionary:
+	if not state.legal.in_prison() or typeof(i.get(INSIDE)) != TYPE_DICTIONARY:
+		return i
+	var out := i.duplicate()
+	out.merge(i[INSIDE] as Dictionary, true)
+	return out
+
+
 static func is_allowed(state: GameState, r: Relationship, i: Dictionary) -> bool:
+	if state.legal.in_prison() and (not i.has(INSIDE) or r.kind in School.SCHOOL_KINDS):
+		return false
 	if i.has("kinds") and r.kind not in i["kinds"]:
 		return false
 	if r.kind in Crew.KINDS:
@@ -121,7 +136,7 @@ static func closeness_scale(r: Relationship) -> float:
 ## something good that doesn't make them any happier this year.
 func perform(state: GameState, people: People, r: Relationship,
 		interaction_id: String) -> Dictionary:
-	var i: Dictionary = _by_id.get(interaction_id, {})
+	var i := here(state, _by_id.get(interaction_id, {}))
 	assert(not i.is_empty() and is_allowed(state, r, i),
 			"interaction not allowed: " + interaction_id)
 	var before := r.closeness

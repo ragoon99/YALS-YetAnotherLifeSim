@@ -560,7 +560,6 @@ func _on_age_up() -> void:
 	GameManager.age_up()
 	_start_year()
 	Haptics.tick()
-	_apply_life_skin()
 	_refresh()
 	_next_step()
 	if session.is_over():
@@ -685,7 +684,8 @@ func _on_answer(index: int) -> void:
 	if session.in_court():
 		_before = session.snapshot()
 		var text := GameManager.do_court_option(String(session.court_options()[index]["id"]))
-		_answered(event, choice, {"text": text, "rolled": false, "success": true})
+		_answered(event, choice, {"text": text, "rolled": false, "success": true,
+				"card_chips": _changes_between(_before, session.after_verdict)})
 		return
 	var target := session.current_target()
 	var office := String(session.current_event().get("office", ""))
@@ -906,7 +906,6 @@ func _answered(event: Dictionary, choice: String, result: Dictionary,
 	}
 	_remember_event(event, choice, String(result["text"]), tag, bool(result["success"]), chips)
 	_life.clear_turned()
-	_apply_life_skin()  # prison has its own paper
 	_refresh()
 	if GameManager.session.is_over():
 		_show_last_outcome()  # nothing on the page can be used any more
@@ -2693,7 +2692,10 @@ func _show_family_tree() -> void:
 		tree.back_requested.connect(_show_life.bind(PEOPLE_TAB))
 
 
+# The skin first: going into prison or out of it can happen in the middle of a year, and the room
+# is drawn on the paper of the moment.
 func _refresh() -> void:
+	_apply_life_skin()
 	var session: LifeSession = GameManager.session
 	var again := {}
 	for r in session.state.recent_relations():
