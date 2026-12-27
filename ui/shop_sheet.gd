@@ -162,13 +162,10 @@ static func _hood(entry: Dictionary, on_pick: Callable) -> Button:
 	button.name = "Hood_" + String(entry["thing"])
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.accessibility_name = "%s, %s" % [entry["name"], entry["price_chip"]]
-	var content := UiKit.card_button(button, &"ChoiceButton", 72, 8, 8)
+	var content := UiKit.card_button(button,
+			&"RiskyChoiceButton" if entry["risky"] else &"ChoiceButton", 72, 8, 8)
 	content.add_theme_constant_override("separation", Palette.px(12))
 	UiKit.fit_height(button, content, 72, 8)
-	if bool(entry["risky"]):
-		var box := (button.get_theme_stylebox("normal") as StyleBoxFlat).duplicate() as StyleBoxFlat
-		box.border_color = Palette.negative
-		button.add_theme_stylebox_override("normal", box)
 	var street := TextureRect.new()
 	street.texture = Icons.art(Icons.BUY.get(entry["thing"], Icons.ART_FALLBACK))
 	street.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

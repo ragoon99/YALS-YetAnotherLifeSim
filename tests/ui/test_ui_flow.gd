@@ -1573,6 +1573,10 @@ func test_money_buy_home_logs_result() -> void:
 	life.money_action_selected.emit("buy_home")
 	var hoods := _shop_rows(life, "Hood_")
 	assert_gt(hoods.size(), 1, "neighbourhoods listed first")
+	for hood: Button in hoods:  # a copy of the box would keep the colours of another theme
+		assert_false(hood.has_theme_stylebox_override("normal"), hood.name)
+		assert_eq((hood.get_theme_stylebox("normal") as StyleBoxFlat).bg_color,
+				((hoods[0] as Button).get_theme_stylebox("normal") as StyleBoxFlat).bg_color)
 	(hoods[0] as Button).pressed.emit()  # opens that neighbourhood's homes
 	var homes := _shop_rows(life, "Item_")
 	assert_gt(homes.size(), 1, "at least one home listed")

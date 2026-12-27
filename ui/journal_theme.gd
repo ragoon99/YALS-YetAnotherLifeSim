@@ -328,6 +328,8 @@ static func _choices(t: Theme, f: Dictionary) -> void:
 	_button(t, "ChoiceButton", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 8,
 			Palette.border)
 	_font_for(t, "ChoiceButton", semi, 16)
+	_button(t, "RiskyChoiceButton", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 8,
+			Palette.negative)
 	_button(t, "AgainButton", Palette.button, Palette.button_hover, Palette.accent_text, 12, 12, 4)
 	# Answers on the event card: plain tiles.
 	_button(t, "AnswerTile", Palette.surface_alt, Palette.button, Palette.ink, 12, 12, 4)
