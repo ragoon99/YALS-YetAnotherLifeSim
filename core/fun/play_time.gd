@@ -15,6 +15,8 @@ const AGES := {"playground": [4, 10], "hide": [4, 10], "lemonade": [7, 12], "for
 const PARENT_AGE := 18
 const STEPS: Array[String] = ["Floor", "Walls", "Roof", "Flag"]
 const BUILD: Array[String] = ["Build the floor", "Build the walls", "Build the roof", "Raise the flag"]
+const HELP_BUILD: Array[String] = ["Help with the floor", "Help with the walls", "Help with the roof",
+		"Hold the ladder for the flag"]
 const XP := 2.0
 const KID_CLOSENESS := 5
 const FRIEND_CLOSENESS := 3
@@ -110,16 +112,26 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 	var kid := my_kid(state)
 	match activity_id:
 		"playground":
-			var together := TextFormat.line("%s +%d · Happiness +2") % [kid.person.first_name,
-					KID_CLOSENESS] if kid != null else ""
-			out = [
-				_option("play:slide", TextFormat.line("Go down the big slide"), together
-						if kid != null else TextFormat.line("Willpower · Happiness +3")),
-				_option("play:swing", TextFormat.line("Swing as high as I can"), together
-						if kid != null else TextFormat.line("Agility · I might fall off")),
-				_option("play:climb", TextFormat.line("Climb with the other kids"), together
-						if kid != null else TextFormat.line("Endurance · I might make a friend")),
-			]
+			if kid != null:
+				var together := TextFormat.line("%s +%d · Happiness +2") % [kid.person.first_name,
+						KID_CLOSENESS]
+				out = [
+					_option("play:slide", StoryText.format(state, "Take {target} down the slide", kid),
+							together),
+					_option("play:swing", StoryText.format(state, "Push {target} on the swing", kid),
+							together),
+					_option("play:climb", StoryText.format(state, "Climb after {target}", kid),
+							together),
+				]
+			else:
+				out = [
+					_option("play:slide", TextFormat.line("Go down the big slide"),
+							TextFormat.line("Willpower · Happiness +3")),
+					_option("play:swing", TextFormat.line("Swing as high as I can"),
+							TextFormat.line("Agility · I might fall off")),
+					_option("play:climb", TextFormat.line("Climb with the other kids"),
+							TextFormat.line("Endurance · I might make a friend")),
+				]
 		"hide":
 			out = [
 				_option("hide:curtain", TextFormat.line("Behind the curtain"),
@@ -146,7 +158,8 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 			var steps := fort_steps(state)
 			if steps < STEPS.size():
 				var done := FORT_STEP in state.leisure.used_this_year
-				var build := _option("fort:build", TextFormat.line(BUILD[steps]),
+				var build := _option("fort:build",
+						TextFormat.line(BUILD[steps] if kid == null else HELP_BUILD[steps]),
 						TextFormat.line("Done this year") if done
 						else TextFormat.line("Creativity · this year's step"))
 				build["off"] = done
@@ -155,7 +168,11 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 				var guest := kid if kid != null else playmate(state)
 				if guest != null:
 					out.append(_option("fort:meet", TextFormat.line("Have a club meeting"),
-							TextFormat.line("With %s · closer friends") % guest.person.first_name))
+							TextFormat.line("With %s · closer friends") % guest.person.first_name)
+							if kid == null else _option("fort:meet",
+							StoryText.format(state, "Visit {target}'s club", kid),
+							TextFormat.line("%s +%d · Happiness +2") % [kid.person.first_name,
+							KID_CLOSENESS]))
 	if afternoons_left(state) <= 0:
 		for option in out:
 			option["off"] = true
@@ -163,11 +180,16 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 
 
 static func prompt(state: GameState, activity_id: String) -> String:
+	var kid := my_kid(state)
 	if afternoons_left(state) <= 0:
-		return TextFormat.line("It's getting dark, and someone is calling my name. Next year.")
+		return TextFormat.line("It's getting dark, and someone is calling my name. Next year.") \
+				if kid == null else StoryText.format(state,
+				"It's getting dark, and I'm the one calling {target} home. Next year.", kid)
 	match activity_id:
 		"playground":
-			return TextFormat.line("The slide is hot and the line is long.")
+			return TextFormat.line("The slide is hot and the line is long.") if kid == null \
+					else StoryText.format(state,
+					"{target} is already at the top of something. I have the bags.", kid)
 		"hide":
 			return StoryText.format(state, "{target} counts to twenty, and skips eleven.",
 					playmate(state))
@@ -175,7 +197,7 @@ static func prompt(state: GameState, activity_id: String) -> String:
 			return TextFormat.line("Mom's lemons, my profit.") \
 					if not state.living(["mother"] as Array[String]).is_empty() \
 					else TextFormat.line("Someone else's lemons, my profit.")
-	return TextFormat.line("No grown-ups. Someone may bring snacks.") if my_kid(state) == null \
+	return TextFormat.line("No grown-ups. Someone may bring snacks.") if kid == null \
 			else TextFormat.line("One grown-up allowed, if I know the password.")
 
 
@@ -308,6 +330,14 @@ static func _build(state: GameState) -> String:
 		kid.add_closeness(KID_CLOSENESS)
 	_train(state, "creativity")
 	state.player.add_stat("happiness", 3)
+	if kid != null:
+		var ours: Array[String] = [
+			"{target} and I put up the floor. I measured twice. {target} jumped on it once, which counts as a test.",
+			"The walls are up. {target} left a gap for a window, and one for arguments.",
+			"I held the roof and {target} held the nails. We both still have all our fingers.",
+			"{target} raised the flag. I was told the password, and that it changes tomorrow.",
+		]
+		return StoryText.format(state, ours[step], kid)
 	var texts: Array[String] = [
 		"The floor is up. It leans a little toward the house, like it's listening.",
 		"The fort has walls now, and one window by accident.",
@@ -322,5 +352,9 @@ static func _meeting(state: GameState) -> String:
 	var guest := kid if kid != null else playmate(state)
 	guest.add_closeness(KID_CLOSENESS)
 	state.player.add_stat("happiness", 2)
+	if kid != null:
+		return StoryText.format(state,
+				"I crouched through a whole meeting of {target}'s club. I was voted in as a guest. I brought the snacks.",
+				kid)
 	return StoryText.format(state,
 			"{target} and I held a meeting. We voted on snacks. Snacks won, two to nothing.", guest)

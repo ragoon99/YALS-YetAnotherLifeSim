@@ -223,6 +223,32 @@ func test_the_fort_takes_four_years_then_my_kid_builds_one() -> void:
 	assert_eq(kid.closeness, 75)
 
 
+func test_a_parent_plays_as_a_parent() -> void:
+	var mine: Array[String] = []
+	for age: int in [8, 30]:
+		state.player.age = age
+		_person("friend" if age == 8 else "child", 70, 8)
+		state.leisure.fort = 1
+		state.leisure.used_this_year.clear()
+		var kid := PlayTime.my_kid(state)
+		if kid != null:
+			state.leisure.kid_forts[str(kid.person.id)] = 1
+		var texts: Array[String] = []
+		for id: String in ["playground", "fort"]:
+			texts.append(PlayTime.prompt(state, id))
+			for option in PlayTime.options(state, id):
+				texts.append(option["label"])
+		texts.append(_do("fort:build"))
+		texts.append(_do("fort:meet"))
+		texts.append(PlayTime.prompt(state, "playground"))
+		if age == 8:
+			mine = texts
+			continue
+		assert_eq(texts.size(), mine.size())
+		for text in texts:
+			assert_does_not_have(mine, text, "a parent's own words")
+
+
 func test_the_casino_is_for_adults_where_its_legal() -> void:
 	assert_true(Casino.is_open(state))
 	state.player.age = 17
