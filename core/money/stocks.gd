@@ -57,6 +57,7 @@ static func year(state: GameState, assets: Assets, people: People = null) -> Arr
 	var happened := stocks.move_year(assets.companies, World.investment_shift(state),
 			Bonuses.number(state.bonuses, "investment_return"), state.year)
 	state.player.money += stocks.paid_total()
+	Ledger.note(state, "dividends", stocks.paid_total())
 	for id in WildMarket.crazes(stocks, assets.companies, false):
 		if stocks.shares(id) > 0:
 			state.log_entry(TextFormat.line(String(assets.companies.get_def(id)["hit"]))

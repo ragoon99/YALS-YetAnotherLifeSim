@@ -325,6 +325,8 @@ func _inherit(state: GameState, r: Relationship) -> int:
 		share *= SURVIVING_PARTNER_SHARE
 	var amount := Countries.scale_money(state, roundi(share))
 	state.player.money += amount
+	Ledger.note(state, "inheritance", amount)
+	Ledger.move(state, "inheritance", amount, r.person.first_name)
 	if r.closeness >= FAVORITE_CLOSENESS:
 		var count := int(state.player.flags.get("favorite_wills", 0)) + 1
 		state.player.flags["favorite_wills"] = count

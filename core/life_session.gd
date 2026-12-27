@@ -33,6 +33,8 @@ var notices: Array[Dictionary] = []
 var _minigame_id := ""
 var _minigame: Dictionary = {}
 var _asset_system: AssetSystem
+# The part of the books for what happens to my money now (see Ledger).
+var _part := "rest"
 
 
 func _init(game_state: GameState, event_engine: EventEngine, people_factory: People,
@@ -76,9 +78,11 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	_asset_system = AssetSystem.new(assets, people)
 	time.register(_asset_system)
 	time.register(FinanceSystem.new(assets))
+	Ledger.open(state)
 	# Saves from before school people existed get their class now.
 	School.sync_people(state, people)
 	Stocks.sync(state, assets)
+	Ledger.settle(state, "shares")
 	Collecting.sync(state, assets)
 	# Also drops pending events removed from the data, or whose target is gone, since the save.
 	_drop_stale_pending()
@@ -111,6 +115,7 @@ func snapshot(r: Relationship = null) -> Dictionary:
 ## Returns the texts of automatic events, for the feed.
 ## In time-slot mode this ends a season; the yearly tick only runs after Winter.
 func age_up() -> Array[String]:
+	_begin("event")
 	var texts := _advance()
 	_cover_child()
 	state.stamp_deaths()
@@ -143,6 +148,9 @@ func choose(choice_index: int) -> Dictionary:
 	var target := current_target()
 	state.log_about = _about(target, String(current_event().get("art", "")))
 	var pending: Dictionary = state.pending_events.pop_front()
+	_begin("shares" if pending.has("company") else "things" if pending.has("piece")
+			else "outings" if pending.has("pastime")
+			else events.money_part(String(pending.get("id", ""))))
 	if pending.has("piece"):
 		state.log_about = {"art": "valuables/" + String(pending["piece"])}
 	var result := {}
@@ -192,6 +200,7 @@ func court_options() -> Array[Dictionary]:
 
 
 func do_court_option(option_id: String) -> String:
+	_begin("court")
 	var text := Court.resolve(state, option_id)
 	state.log_entry(text)
 	_drop_stale_pending()
@@ -210,6 +219,7 @@ func interact(person_id: int, interaction_id: String) -> Dictionary:
 		return {"text": Slots.out_of_time(), "rolled": false, "success": false}
 	Slots.spend(state)
 	state.log_about = {"person": person_id}
+	_begin("gifts")
 	var result := interactions.perform(state, people, state.find_relation(person_id), interaction_id)
 	state.log_about = {}
 	_drop_stale_pending()
@@ -219,6 +229,7 @@ func interact(person_id: int, interaction_id: String) -> Dictionary:
 ## A birthday gift (see GiftBox): "use", "back", "keep", "keep:<index of what makes room>" or
 ## "pass:<person id>". Returns what came of it.
 func do_gift(gift_id: int, option: String) -> String:
+	_begin("gifts")
 	var verb := option.get_slice(":", 0)
 	var gift := GiftBox.find(state, gift_id)
 	var takes_time: bool = verb == "pass" or (verb == "use"
@@ -241,6 +252,7 @@ func do_gift(gift_id: int, option: String) -> String:
 		text = GiftBox.act(state, gift_id, verb)
 	if takes_time and not text.is_empty():
 		Slots.spend(state)
+	Ledger.settle(state, _part)
 	return text
 
 
@@ -260,6 +272,7 @@ func love(verb: String, option := "", person_id := 0) -> Dictionary:
 			or (verb == "casual" and option in ["see", "stay"])
 	if takes_time and not Slots.can_act(state):
 		return {"text": Slots.out_of_time(), "icon": "clock"}
+	_begin("dates")
 	var what := option.get_slice(":", 0)
 	var how := option.get_slice(":", 1) if ":" in option else ""
 	var result := {}
@@ -328,6 +341,7 @@ func do_activity(option_id: String) -> String:
 	if not Slots.can_act(state):
 		return Slots.out_of_time()
 	Slots.spend(state)
+	_begin(Ledger.of_activity(option_id))
 	var text := Activities.do_option(state, people, option_id)
 	if not text.is_empty():
 		state.log_entry(text)
@@ -339,6 +353,13 @@ func do_activity(option_id: String) -> String:
 ## Casino.STAKES. Returns what came of it (see Casino.play), {} while a hand goes on.
 ## In time-slot mode each hand or spin takes a slot, unless I have a gambling problem.
 func casino(verb: String, size: int) -> Dictionary:
+	_begin("casino")
+	var result := _casino(verb, size)
+	Ledger.settle(state, _part)
+	return result
+
+
+func _casino(verb: String, size: int) -> Dictionary:
 	if verb == "hit":
 		return Casino.hit(state)
 	if verb == "stand":
@@ -392,6 +413,7 @@ func do_work_option(option_id: String) -> String:
 	if not Slots.can_act(state):
 		return Slots.out_of_time()
 	Slots.spend(state)
+	_begin("study")
 	var text := Work.do_option(state, careers, option_id)
 	if not text.is_empty():
 		state.log_entry(text)
@@ -418,6 +440,7 @@ func finish_minigame(option_id: String, result: Dictionary) -> String:
 	if option_id != _minigame_id:
 		push_error("LifeSession: minigame %s wasn't started" % option_id)
 		return ""
+	_begin(Ledger.of_minigame(option_id))
 	var text := Minigames.finish(state, careers, option_id, _minigame, result)
 	_minigame_id = ""
 	_minigame = {}
@@ -442,6 +465,7 @@ func money_options(action_id: String) -> Array[Dictionary]:
 
 ## Buys or sells shares ("buy" / "sell"). Returns what happened, "" if it can't be done.
 func trade(side: String, id: String, count: int) -> String:
+	_begin("shares")
 	var text := Stocks.trade(state, assets, side, id, count)
 	if not text.is_empty():
 		state.log_entry(text)
@@ -452,7 +476,9 @@ func trade(side: String, id: String, count: int) -> String:
 ## Does something with the collection (see Collecting.act). Returns what happened, "" if it
 ## can't be done.
 func collect(verb: String, id: String) -> String:
+	_begin("things")
 	var text := Collecting.act(state, assets, verb, id)
+	Ledger.settle(state, _part)
 	if not text.is_empty():
 		state.log_with({"art": "valuables/" + id}, text)
 	return text
@@ -465,7 +491,9 @@ func flea(verb: String) -> String:
 		return ""
 	var c := state.finances.collection
 	var id := String(c.box[c.box_at]["id"]) if FleaMarket.is_open(state) else ""
+	_begin("things")
 	var text := FleaMarket.take(state, assets)
+	Ledger.settle(state, _part)
 	if not text.is_empty():
 		state.log_with({"art": "valuables/" + id}, text)
 	return text
@@ -474,6 +502,7 @@ func flea(verb: String) -> String:
 ## At the auction: "enter" (id: a lot), "bid" (amount), "stop" or "sell" (id: my piece, amount: the
 ## least I'd take). Returns the steps to show (see Auction), none if it can't be done.
 func auction(verb: String, id := "", amount := 0) -> Array[Dictionary]:
+	_begin("things")
 	var live := state.finances.collection.live
 	var steps: Array[Dictionary] = []
 	match verb:
@@ -484,6 +513,7 @@ func auction(verb: String, id := "", amount := 0) -> Array[Dictionary]:
 			steps = Auction.bid(state, assets, amount) if verb == "bid" else Auction.stop(state, assets)
 		"sell":
 			steps = Auction.sell(state, assets, id, amount)
+	Ledger.settle(state, _part)
 	if not steps.is_empty() and int(steps[-1]["call"]) == Auction.HAMMER:
 		var text := Auction.log_text(state, assets, id, verb == "sell")
 		if not text.is_empty():
@@ -506,11 +536,14 @@ func money_prompt(action_id: String) -> String:
 
 
 func do_money_option(option_id: String) -> String:
+	_begin(Ledger.of_money(option_id))
 	var text := Money.do_option(state, assets, option_id)
 	if not text.is_empty():
 		var parts := option_id.split(":")
 		state.log_with({"thing": parts[1]} if parts[0] in ["buy", "car", "item"] else {}, text)
+	Ledger.settle(state, _part)
 	Stocks.sync(state, assets)  # I may have moved abroad
+	Ledger.settle(state, "shares")
 	_drop_stale_pending()
 	return text
 
@@ -552,6 +585,7 @@ func _advance() -> Array[String]:
 			return auto_texts
 	state.moments.clear()
 	state.fame.happened.clear()
+	Ledger.close_year(state, net_worth())
 	time.advance(state)
 	# Systems may queue events whose target a later system removed (e.g. a classmate's news).
 	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
@@ -560,6 +594,7 @@ func _advance() -> Array[String]:
 		return auto_texts
 	state.mark_year()
 	Stocks.invest_yearly(state, assets)
+	Ledger.settle(state, "shares")
 	var big := BigMoments.offer(state)
 	for notice: Dictionary in big["tell"]:
 		notices.append({"text": notice["text"], "target": 0, "art": notice["art"],
@@ -570,10 +605,12 @@ func _advance() -> Array[String]:
 	if Employer.is_gone(state):  # without shares of it
 		auto_texts.append(_tell_bust({"id": state.job.employer, "shares": 0, "lost": 0}))
 	var returned := Copies.result(state, assets)
+	Ledger.settle(state, "things")
 	if not returned.is_empty():
 		auto_texts.append(_tell(returned))
 	if state.pastime_data != null:
 		state.pastime_data.on_year(state, people, events)
+		Ledger.settle(state, "outings")
 	var found := Attic.offer(state, assets)
 	if not found.is_empty():
 		state.pending_events.append(found)
@@ -604,6 +641,7 @@ func _advance() -> Array[String]:
 			var before := snapshot(target)
 			state.log_about = _about(target, String(ev.get("art", "")))
 			auto_texts.append(events.apply_auto(state, ev, target))
+			Ledger.settle(state, events.money_part(ev["id"]))
 			state.log_about = {}
 			notices.append({
 				"text": auto_texts[-1],
@@ -621,6 +659,7 @@ func _advance() -> Array[String]:
 
 # My shares of a company became worthless, or it was where I worked: a notice for the Life page.
 func _tell_bust(bust: Dictionary) -> String:
+	Ledger.move(state, "bust", -int(bust["lost"]), assets.companies.name_of(bust["id"]))
 	var story := TextFormat.line(String(assets.companies.get_def(bust["id"])["bust"]))
 	if assets.companies.is_coin(bust["id"]):
 		state.finances.stocks.card_age = state.player.age
@@ -714,8 +753,16 @@ func _drop_stale_pending() -> void:
 
 # A child can't owe anybody: the family pays what's missing.
 func _cover_child() -> void:
+	Ledger.settle(state, _part)
 	if state.player.age < Attributes.ADULT_AGE:
 		state.player.money = maxi(state.player.money, 0)
+		Ledger.settle(state, "covered")
+
+
+# What I do next belongs to this part of the books. Whatever came before is booked first.
+func _begin(part: String) -> void:
+	Ledger.settle(state, "rest")
+	_part = part
 
 
 func _pending_is_valid(p: Dictionary) -> bool:

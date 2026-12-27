@@ -47,6 +47,10 @@ func on_year(state: GameState) -> void:
 		Addiction.maybe_offer(state, ASKED_AGAIN_CHANCE)
 
 
+func money_part() -> String:
+	return "health"
+
+
 # Whoever gave me drugs once asks again, until I've said no for a while.
 func _said_yes_lately(state: GameState) -> bool:
 	var health := state.health

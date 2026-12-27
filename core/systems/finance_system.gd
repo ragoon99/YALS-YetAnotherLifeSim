@@ -85,19 +85,26 @@ func on_year(state: GameState) -> void:
 	var net := net_salary(state.job.salary, tax_cut(state), Countries.tax_rate(state)) \
 			if state.job != null else 0
 	var income := net_income(state)
-	p.money += income + unemployment_benefit(state) + rental_income(state, assets)
-	p.money -= yearly_expenses(state, assets)
+	var yearly := incomes(state, assets)
+	yearly.merge(costs(state, assets))
+	for part: String in yearly:
+		p.money += int(yearly[part])
+		Ledger.note(state, part, int(yearly[part]))
 	_apply_living_happiness(state)
 	# Student debt is repaid from salary only (not pension), and never counts as missed.
 	var repayment := debt_repayment(state, net)
 	state.debt -= repayment
 	p.money -= repayment
+	Ledger.note(state, "student", -repayment)
 	if p.age < ADULT_AGE:
 		return
 	var had_loans := has_loans(state)
 	var due := loan_payments_due(state)
 	p.money -= due
 	if p.money >= missed_limit(income):
+		var paid := loan_payments(state)
+		for part: String in paid:
+			Ledger.note(state, part, -int(paid[part]))
 		_make_loan_payments(state)
 		f.missed_payments = 0
 		f.add_credit(PAID_CREDIT + (LOAN_CREDIT if had_loans else 0))
@@ -106,6 +113,11 @@ func on_year(state: GameState) -> void:
 	p.money += due
 	_add_unpaid_interest(state)
 	_miss_payment(state, income)
+
+
+# Everything it does is booked by its own part, so anything left would be a mistake.
+func money_part() -> String:
+	return "rest"
 
 
 ## tax is the country's rate (Countries.tax_rate); cut comes from the "tax_cut" bonus
@@ -119,6 +131,49 @@ static func net_income(state: GameState) -> int:
 	var net := net_salary(state.job.salary, tax_cut(state), Countries.tax_rate(state)) \
 			if state.job != null else 0
 	return net + (state.pension if state.retired else 0)
+
+
+## What comes in on a birthday, by its part of the books (see Ledger). Taxes are below 0.
+static func incomes(state: GameState, asset_data: Assets) -> Dictionary:
+	var out := {"benefit": unemployment_benefit(state), "tenants": rental_income(state, asset_data),
+			"pension": state.pension if state.retired else 0}
+	if state.job != null:
+		out["salary"] = state.job.salary
+		out["tax"] = net_salary(state.job.salary, tax_cut(state), Countries.tax_rate(state)) \
+				- state.job.salary
+	return out
+
+
+## What goes out on a birthday, by its part of the books, all below 0: lifestyle (not in prison),
+## children, housing and what owning things costs; not loans or student debt.
+static func costs(state: GameState, asset_data: Assets) -> Dictionary:
+	var out := {
+		"children": -children_cost(state),
+		"rent" if state.home != null and state.home.rented else "upkeep":
+				-housing_cost(state, asset_data),
+		"home_insurance": -home_insurance(state, asset_data, state.home),
+		"cover": -Collecting.cover_cost(state, asset_data),
+	}
+	for home in state.properties:
+		out["rentals"] = int(out.get("rentals", 0)) - upkeep(state, asset_data, home) \
+				- home_insurance(state, asset_data, home)
+	for car in state.cars:
+		out["car_costs"] = int(out.get("car_costs", 0)) - car_insurance(state, car) \
+				- service_plan_cost(state, car)
+	# Prison covers food and a bed.
+	if state.player.age >= ADULT_AGE and not state.education.in_school() \
+			and not state.legal.in_prison():
+		out["living"] = -lifestyle_cost(net_income(state), Countries.factor(state, "cost"))
+	return out
+
+
+## What my next birthday changes if everything stays as it is.
+static func next_year(state: GameState, asset_data: Assets) -> int:
+	var total := 0
+	for part: int in incomes(state, asset_data).values() + costs(state, asset_data).values():
+		total += part
+	var net := net_income(state) - (state.pension if state.retired else 0)
+	return total - debt_repayment(state, net) - loan_payments_due(state)
 
 
 ## This year's student debt repayment: a share of net salary above the threshold.
@@ -170,12 +225,8 @@ static func housing_cost(state: GameState, asset_data: Assets) -> int:
 ## Upkeep, insurance and service plans for rental properties and cars (not the player's home:
 ## see housing_cost()).
 static func ownership_cost(state: GameState, asset_data: Assets) -> int:
-	var total := 0
-	for home in state.properties:
-		total += upkeep(state, asset_data, home) + home_insurance(state, asset_data, home)
-	for car in state.cars:
-		total += car_insurance(state, car) + service_plan_cost(state, car)
-	return total
+	var yearly := costs(state, asset_data)
+	return -int(yearly.get("rentals", 0)) - int(yearly.get("car_costs", 0))
 
 
 static func upkeep(state: GameState, asset_data: Assets, home: Home) -> int:
@@ -243,16 +294,11 @@ static func rental_income(state: GameState, asset_data: Assets) -> int:
 	return total
 
 
-## Lifestyle (not in prison), children, housing and what owning things costs; not loans or
-## student debt.
+## All of costs() together, above 0.
 static func yearly_expenses(state: GameState, asset_data: Assets) -> int:
-	var total := children_cost(state) + housing_cost(state, asset_data) \
-			+ home_insurance(state, asset_data, state.home) + ownership_cost(state, asset_data) \
-			+ Collecting.cover_cost(state, asset_data)
-	# Prison covers food and a bed.
-	if state.player.age >= ADULT_AGE and not state.education.in_school() \
-			and not state.legal.in_prison():
-		total += lifestyle_cost(net_income(state), Countries.factor(state, "cost"))
+	var total := 0
+	for part: int in costs(state, asset_data).values():
+		total -= part
 	return total
 
 
@@ -406,22 +452,29 @@ static func car_loan_eligible(state: GameState, price: int) -> bool:
 	return can_borrow(state) and state.player.money >= car_down_payment(price)
 
 
-## This year's mortgage, car loan and personal loan payments.
-static func loan_payments_due(state: GameState) -> int:
+## This year's mortgage, car loan and personal loan payments, by their part of the books.
+static func loan_payments(state: GameState) -> Dictionary:
 	var f := state.finances
-	var score := f.credit_score
-	var cut := rate_cut(state)
-	var total := _payment_due(f.loan, f.loan_rate, f.loan_years)
+	var rate := car_loan_rate(f.credit_score, rate_cut(state))
+	var out := {"mortgage": 0, "car_loan": 0,
+			"loan": _payment_due(f.loan, f.loan_rate, f.loan_years)}
 	for home in mortgaged_homes(state):
-		total += _payment_due(home.mortgage, mortgage_rate_of(state, home), home.mortgage_years)
+		out["mortgage"] += _payment_due(home.mortgage, mortgage_rate_of(state, home),
+				home.mortgage_years)
 	for car in state.cars:
-		total += _payment_due(car.loan, car_loan_rate(score, cut), car.loan_years)
-	return total
+		out["car_loan"] += _payment_due(car.loan, rate, car.loan_years)
+	return out
+
+
+static func loan_payments_due(state: GameState) -> int:
+	var due := loan_payments(state)
+	return int(due["mortgage"]) + int(due["car_loan"]) + int(due["loan"])
 
 
 ## Clears debts, takes items and most investments, resets cash to 0 and marks the record.
 static func declare_bankruptcy(state: GameState) -> void:
 	var f := state.finances
+	var worth := Estate.net_worth(state, state.assets)
 	state.debt = 0
 	f.loan = 0
 	f.loan_years = 0
@@ -442,6 +495,8 @@ static func declare_bankruptcy(state: GameState) -> void:
 			var kept := f.stocks.shares(id) * BANKRUPT_KEEP_INVESTMENTS / total
 			f.stocks.take_shares(id, f.stocks.shares(id) - kept)
 	state.player.money = 0
+	Ledger.settle(state, "bankrupt")
+	Ledger.move(state, "bankrupt", Estate.net_worth(state, state.assets) - worth)
 	f.credit_score = BANKRUPT_CREDIT
 	f.bankrupt_years = BANKRUPT_YEARS
 	f.missed_payments = 0
@@ -509,6 +564,8 @@ func _pay_trust_fund(state: GameState) -> void:
 	if fund <= 0 or state.player.age != ADULT_AGE:
 		return
 	state.player.money += fund
+	Ledger.note(state, "trust", fund)
+	Ledger.move(state, "trust", fund)
 	state.log_entry(TextFormat.line(
 			"A trust fund I didn't know about paid out %s. Thanks, ancestors.")
 			% TextFormat.money(fund))

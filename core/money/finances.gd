@@ -31,6 +31,7 @@ var last_investments: Dictionary = {}  # investment id -> value a year ago
 var put_in: Dictionary = {}  # investment id -> money put in, less what was cashed out
 var stocks: StockMarket = StockMarket.new()  # share prices, and the shares I own
 var collection: Collection = Collection.new()  # valuables, and what they go for
+var ledger: Ledger = Ledger.new()  # what came in and went out, year by year
 
 
 func add_credit(delta: int) -> void:
@@ -115,6 +116,7 @@ func to_dict() -> Dictionary:
 		"put_in": put_in.duplicate(),
 		"stocks": stocks.to_dict(),
 		"collection": collection.to_dict(),
+		"ledger": ledger.to_dict(),
 	}
 
 
@@ -146,4 +148,5 @@ static func from_dict(d: Dictionary) -> Finances:
 	f.put_in = DataLoader.int_values(d.get("put_in", f.investments))
 	f.stocks = StockMarket.from_dict(d.get("stocks", {}))
 	f.collection = Collection.from_dict(d.get("collection", {}))
+	f.ledger = Ledger.from_dict(d.get("ledger", {}))
 	return f

@@ -32,6 +32,10 @@ func on_year(state: GameState) -> void:
 			leisure.add_skill(id, -Hobbies.RUST)
 
 
+func money_part() -> String:
+	return "pets"
+
+
 func _age_pet(state: GameState, pet: Dictionary) -> void:
 	var leisure := state.leisure
 	var p := state.player

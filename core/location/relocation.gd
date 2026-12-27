@@ -183,6 +183,7 @@ static func _leave_home(state: GameState, assets: Assets) -> String:
 	var sold := ""
 	for property: Home in state.properties:
 		state.player.money += property.value - property.mortgage
+		Ledger.note(state, "homes", property.value - property.mortgage)
 	if not state.properties.is_empty():
 		sold = " " + TextFormat.line("I sold my rental properties too.")
 		state.properties.clear()
@@ -195,6 +196,7 @@ static func _leave_home(state: GameState, assets: Assets) -> String:
 		return " " + TextFormat.line("I ended the lease on my %s.") % name + sold
 	var proceeds := home.value - home.mortgage
 	state.player.money += proceeds
+	Ledger.note(state, "homes", proceeds)
 	return " " + TextFormat.line("I sold my %s and kept %s after the mortgage.") % [
 		name,
 		TextFormat.money(proceeds),

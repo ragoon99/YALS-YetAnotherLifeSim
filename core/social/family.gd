@@ -13,7 +13,10 @@ static func divorce(state: GameState, spouse: Relationship) -> void:
 	state.player.flags["divorced"] = true
 	spouse.add_closeness(-30)
 	if state.player.money > 0:
-		state.player.money -= state.player.money / 2
+		var half := state.player.money / 2
+		state.player.money -= half
+		Ledger.note(state, "divorce", -half)
+		Ledger.move(state, "divorce", -half, spouse.person.first_name)
 	state.player.add_stat("happiness", -10)
 
 

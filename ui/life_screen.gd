@@ -32,6 +32,8 @@ signal people_requested(section: String)
 signal pet_selected(step: String, pet_id: int)
 signal repeat_requested
 signal character_requested
+## A tap on my money.
+signal books_requested
 signal log_requested
 ## My birthday gifts, from the log.
 signal gifts_requested
@@ -166,7 +168,8 @@ func _ready() -> void:
 	_age_up.button_up.connect(_on_age_up_released)
 	_repeat.pressed.connect(repeat_requested.emit)
 	_menu.pressed.connect(menu_requested.emit)
-	(%NameBox as Control).gui_input.connect(_on_identity_input)
+	(%NameBox as Control).gui_input.connect(_on_identity_input.bind(character_requested))
+	_bank_box.gui_input.connect(_on_identity_input.bind(books_requested))
 	_name_row.resized.connect(_fit_name)
 	_name.draw.connect(_underline_name)
 	(%LogAll as Button).pressed.connect(_on_log_all)
@@ -194,6 +197,7 @@ func _ready() -> void:
 	_work.company_selected.connect(func(id: String) -> void: shop_picked.emit("company:" + id))
 	_money.money_action_selected.connect(money_action_selected.emit)
 	_money.share_picked.connect(shop_picked.emit)
+	_money.books_picked.connect(books_requested.emit)
 	_money.shares_seen.connect(shares_seen.emit)
 	_money.asset_selected.connect(asset_selected.emit)
 	_activities.activity_selected.connect(activity_selected.emit)
@@ -913,8 +917,8 @@ func _set_stat(cell: Dictionary, value: int) -> void:
 	cell["tween"] = tween
 
 
-# A tap (not a drag) on the name opens the character sheet.
-func _on_identity_input(event: InputEvent) -> void:
+# A tap (not a drag) on the name opens the character sheet, one on my money its books.
+func _on_identity_input(event: InputEvent, tapped: Signal) -> void:
 	var press := event as InputEventMouseButton
 	if press == null or press.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -922,7 +926,7 @@ func _on_identity_input(event: InputEvent) -> void:
 		_tap_start = press.global_position
 	elif _tap_start != Vector2.INF:
 		if press.global_position.distance_to(_tap_start) < Palette.px(SWIPE_START):
-			character_requested.emit()
+			tapped.emit()
 		_tap_start = Vector2.INF
 
 

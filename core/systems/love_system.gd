@@ -34,6 +34,10 @@ func on_year(state: GameState) -> void:
 	Nights.on_year(state)
 
 
+func money_part() -> String:
+	return "dates"
+
+
 func _maybe_found_out(state: GameState) -> void:
 	var love := state.love
 	love.secrets.assign(love.secrets.filter(func(s: Dictionary) -> bool:

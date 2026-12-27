@@ -468,6 +468,9 @@ func _show_life(tab: int = 0) -> void:
 	_life.pet_selected.connect(_open_pets)
 	_life.repeat_requested.connect(_on_repeat)
 	_life.character_requested.connect(_open_character)
+	_life.books_requested.connect(func() -> void:
+		_trail.clear()
+		_open_books({}))
 	_life.shop_picked.connect(_on_shop_pick)
 	_life.shares_seen.connect(GameManager.see_shares)
 	_life.modal_outside_pressed.connect(_close_popup)
@@ -2004,10 +2007,12 @@ func _open_collection(what: String, id := "", done := "") -> void:
 	_source = "valuables:" + what
 	_life.show_collection(sheet)
 	if what in ["mine", "shelves", "stuff"]:
-		_trail.clear()  # it's only on the page
+		if _trail.is_empty() or _trail[0]["key"] != "books":
+			_trail.clear()  # it's only on the page, and in My money
 		if what != "mine":
 			Settings.set_things_tab(what)  # the tab to come back to
 		_enter("mine", TextFormat.line("My things"), _open_collection.bind("mine"))
+		_show_back()
 		return
 	if what in ["home", "checked"] and not _trail.is_empty() \
 			and _trail[-1]["key"] in ["flea", "odd"]:
@@ -2141,6 +2146,8 @@ func _on_collection_pick(pick: String) -> bool:
 		_write_will(parts[1], parts[2])
 	elif parts[0] == "asset":
 		_open_asset(":".join(parts.slice(1)))
+	elif parts[0] == "part":
+		_open_books_part(parts[1], parts[2].to_int())
 	elif parts[0] == "fancy":
 		_open_money("buy_item")
 	elif parts[0] == "take":
@@ -2395,6 +2402,26 @@ func _celebration(option_id: String) -> Dictionary:
 
 ## The sheet of something I own: what it's worth and what I can do with it. Gone (sold this
 ## year): just close.
+## My money (see MoneySheet). at: the tab and the year it shows, to come back to.
+func _open_books(at: Dictionary) -> void:
+	if _court_first():
+		return
+	_mode = PopupMode.SHOP
+	_source = ""
+	_life.show_collection(MoneySheet.build(GameManager.session.state, GameManager.session.net_worth(),
+			at, _life.shop_picked.emit))
+	_enter("books", TextFormat.line("My money"), _open_books.bind(at))
+	_show_back()
+
+
+func _open_books_part(group: String, age: int) -> void:
+	_mode = PopupMode.SHOP
+	_life.show_collection(MoneySheet.parts(GameManager.session.state, group, age,
+			_life.shop_picked.emit))
+	_enter("part", "", Callable())
+	_show_back()
+
+
 func _open_asset(asset_id: String) -> void:
 	if _court_first():
 		return
