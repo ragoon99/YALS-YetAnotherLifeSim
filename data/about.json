@@ -3,6 +3,41 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.19.0",
+			"date": "December 2026",
+			"title": "Better dates",
+			"changes": [
+				{
+					"icon": "dinner",
+					"title": "Dates where something happens",
+					"text": "Pick from three ideas, then say or do the right thing. 45 little scenes, about work, kids, pets, old benches and trains to somebody far away. How they feel and what they love decide what works."
+				},
+				{
+					"icon": "heart",
+					"title": "One bar, one page",
+					"text": "The spark is gone. How close we are is all that counts, and everything the two of us can do is on their own page."
+				},
+				{
+					"icon": "bed",
+					"title": "Make love",
+					"text": "It takes the place of a night in. We can be careful, or leave it to chance. Trying for a baby comes once we live together."
+				},
+				{
+					"icon": "hands",
+					"title": "Don't forget to go out",
+					"text": "After three years without a date, we say good night with a handshake."
+				}
+			],
+			"fixed": [
+				"From prison I can only call, write and ask for a visit. No more pranks through the wall.",
+				"Going to prison, and a divorce or break-up because of it, get cards of their own.",
+				"The room is mine again as soon as I'm out of prison, also over the wall.",
+				"At the playground and the tree fort with my child, I'm the parent now.",
+				"Brothers and sisters no longer get the same first name.",
+				"The People page fills in who an evening was with."
+			]
+		},
+		{
 			"id": "0.18.0",
 			"date": "December 2026",
 			"title": "My money",
