@@ -104,6 +104,23 @@ const LIGHT_TINTED := {
 	"looks_track": "#EBD0C9",
 }
 
+## The $100 note (see NoteBar) is the same paper in light and dark. White text fits on every piece.
+## They are as far apart as that allows, not enough for every eye: the list under the note has them in
+## the same order, with their names.
+const NOTE := {
+	"live": Color("#2573D8"),
+	"home": Color("#B22758"),
+	"tax": Color("#68758A"),
+	"debt": Color("#805212"),
+	"kids": Color("#6F439E"),
+	"fun": Color("#00664D"),
+	"other": Color("#578309"),
+}
+const NOTE_PAPER := Color("#FFFFFF")
+const NOTE_LINE := Color("#D3DCE8")
+const NOTE_KEPT := Color("#2C6B3C")
+const NOTE_OVER := Color("#A32C2C")
+
 
 static var dark := false
 static var skin := Skins.DEFAULT

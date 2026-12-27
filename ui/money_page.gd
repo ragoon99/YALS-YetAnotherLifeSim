@@ -10,6 +10,8 @@ signal share_picked(pick: String)
 ## The row about my pets.
 signal pets_picked
 signal shares_seen
+## The row about where my money goes.
+signal books_picked
 
 const ACTION_ICON := 24
 const ASSET_ICON := 22
@@ -22,9 +24,14 @@ const GROUP_GAP := 14
 @onready var _change: Label = %Change
 @onready var _breakdown: GridContainer = %Breakdown
 @onready var _notes: Label = %Notes
+@onready var _books: Button = %Books
 @onready var _assets_section: Control = %AssetsSection
 @onready var _assets: VBoxContainer = %Assets
 @onready var _list: GridContainer = %List
+
+
+func _ready() -> void:
+	_books.pressed.connect(books_picked.emit)
 
 
 ## summary: from Money.summary(); actions: [{"id", "label"}], both from LifeSession.
@@ -48,6 +55,11 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 	var notes: Array = summary.get("notes", [])
 	_notes.text = " · ".join(notes)
 	_notes.visible = not notes.is_empty()
+	UiKit.clear(_books)
+	var title := TextFormat.line("Where my money goes")
+	_books.accessibility_name = title
+	UiKit.list_row(_books, Icons.art_slot("scroll", ACTION_ICON, ICON_SLOT), title, "",
+			Icons.line_rect("chevron", 16, Palette.accent_text), ACTION_HEIGHT)
 	UiKit.clear(_assets)
 	_assets.add_theme_constant_override("separation", Palette.px(GROUP_GAP))
 	var groups: Array = summary.get("groups", [])

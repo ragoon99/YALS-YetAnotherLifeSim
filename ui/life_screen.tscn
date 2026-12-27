@@ -208,8 +208,9 @@ text_overrun_behavior = 3
 
 [node name="Bank" type="VBoxContainer" parent="VBox/Pages/LifePage/LifeScroll/Margin/Body/Identity"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 84)
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 1
 theme_override_constants/separation = 0
 
 [node name="BankLabel" type="Label" parent="VBox/Pages/LifePage/LifeScroll/Margin/Body/Identity/Bank"]
