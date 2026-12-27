@@ -148,6 +148,30 @@ func test_a_hand_of_blackjack_from_the_deal_to_the_door() -> void:
 	assert_false(_modal().visible)
 
 
+func test_many_cards_overlap_instead_of_widening_the_sheet() -> void:
+	for width: int in [220, 160]:
+		var fan := CasinoSheets.Fan.new()
+		add_child_autofree(fan)
+		for i in 7:
+			var card := Control.new()
+			card.custom_minimum_size = Vector2(Palette.px(CasinoSheets.CARD.x), 10)
+			fan.add_child(card)
+		fan.size = Vector2(Palette.px(width), 10)
+		await wait_process_frames(2)
+		assert_almost_eq((fan.get_child(6) as Control).get_rect().end.x, float(Palette.px(width)), 1.0)
+		assert_gt((fan.get_child(1) as Control).position.x, 0.0)
+	var two := CasinoSheets.Fan.new()
+	add_child_autofree(two)
+	for i in 2:
+		var card := Control.new()
+		card.custom_minimum_size = Vector2(Palette.px(CasinoSheets.CARD.x), 10)
+		two.add_child(card)
+	two.size = Vector2(Palette.px(220), 10)
+	await wait_process_frames(2)
+	assert_almost_eq((two.get_child(1) as Control).position.x,
+			float(Palette.px(CasinoSheets.CARD.x + CasinoSheets.CARD_GAP)), 1.0, "side by side")
+
+
 func test_a_hand_waits_for_me_when_i_close_the_sheet() -> void:
 	_legal_casino()
 	_state().leisure.hand = {"bet": 50, "me": [9, 6], "dealer": [12, 7]}
