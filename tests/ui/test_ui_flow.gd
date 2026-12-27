@@ -54,6 +54,22 @@ func test_play_full_life_to_obituary() -> void:
 	assert_false(FileAccess.file_exists(TEST_SAVE), "finished life's save removed")
 
 
+func test_a_fling_plays_to_its_end() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	Settings.set_after_dark(true)
+	var who := Nights.somebody(state, GameManager.session.people)
+	Flings.start(state, who, String((state.love_data.data["flings"] as Array)[0]["id"]))
+	main.call("_open_love", LoveDesk.FLING)
+	for i in 30:
+		if _modal(life).visible:
+			_step(life)
+	assert_false(_modal(life).visible)
+	assert_true(state.love.fling.is_empty(), "three memories and a goodbye")
+
+
 func test_continue_restores_life() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	_press(_screen(main), "NewLifeButton")
@@ -2224,7 +2240,7 @@ func _step(life: LifeScreen) -> void:
 	elif life.is_recap_open():
 		life.close_recap()
 	elif _modal(life).visible:
-		var buttons := _modal_buttons(life)
+		var buttons := _modal_buttons(life).filter(func(b: Button) -> bool: return not b.disabled)
 		# A birthday present or a burglary, or the doctor or job list an answer led to: that sheet
 		# stays open for as long as I pick something on it.
 		if buttons.is_empty() or life.get_parent().get("_mode") in [_POPUPS.ACTIVITY, _POPUPS.WORK]:
