@@ -38,7 +38,9 @@
 					"text": "The Assets tab says what my pets cost me a year."
 				}
 			],
-			"fixed": []
+			"fixed": [
+				"A hand of blackjack fits on the screen with larger text too."
+			]
 		},
 		{
 			"id": "0.14.0",
