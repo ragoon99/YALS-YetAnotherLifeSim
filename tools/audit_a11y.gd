@@ -255,6 +255,8 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	await _check(size_name, "Hobbies, a new one")
 	life.hide_modal()
 	await _check_pets(size_name, life, state)
+	await _check_gifts(size_name, life, state)
+	await _check_love(size_name, life, state)
 	await _check_social(size_name, life, state)
 	await _check_moments(size_name, life, state)
 	await _check_many_people(size_name, life, state)
@@ -409,6 +411,165 @@ func _check_many_people(size_name: String, life: LifeScreen, state: GameState) -
 	life.show_tab(0, false)
 	state.relations.assign(people)
 	_main.call("_refresh")
+
+
+# My birthday gifts with long names, and a full shelf of keepsakes.
+func _check_gifts(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var kept := state.leisure.keepsakes.duplicate()
+	var got := state.leisure.gifts.duplicate()
+	var mom := state.relations[0]
+	var list: Array[Dictionary] = [
+		{"relation": mom, "tier": 1, "item": "concert tickets", "cash": 0, "like": "music",
+			"attr": "creativity"},
+		{"relation": mom, "tier": -1, "item": "a self-help book called 'Why People Leave'", "cash": 0},
+	]
+	GiftBox.fill(state, list)
+	_main.call("_refresh")
+	life.show_tab(0, false)
+	await _check(size_name, "A birthday in the log")
+	life.gifts_requested.emit()
+	await _check(size_name, "Birthday gifts")
+	life.choice_made.emit(0)
+	await _check(size_name, "Birthday gifts, one")
+	(_main.get("_sheets") as GiftDesk).call("_go_to", GiftDesk.PASS, 1)
+	await _check(size_name, "Birthday gifts, passing on")
+	life.hide_modal()
+	state.leisure.keepsakes.clear()
+	for i in GiftBox.ROOM:
+		state.leisure.keepsakes.append({"item": "a self-help book called 'Why People Leave'",
+				"from": mom.person.id, "name": "Wwwwwwwwwww", "age": 88, "of": ""})
+	_main.call("_open_keepsakes")
+	await _check(size_name, "Keepsakes")
+	(_main.get("_sheets") as GiftDesk).call("_go_to", GiftDesk.SWAP, 1)
+	await _check(size_name, "Keepsakes, making room")
+	life.hide_modal()
+	state.leisure.keepsakes.assign(kept)
+	state.leisure.gifts = got
+	_main.call("_refresh")
+
+
+# My love life with long names: our page, every night in and out, the app and a fling.
+func _check_love(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var relations := state.relations.duplicate()
+	var waiting := state.pending_events.duplicate()
+	var was := LoveLife.from_dict(state.love.to_dict())
+	var kept := state.leisure.keepsakes.duplicate()
+	var p := state.player
+	var before := [p.age, p.money, state.year, state.home]
+	p.age = 45
+	p.money = 123456789
+	state.year = 2031
+	state.love.meets = "male"
+	state.pending_events.clear()
+	state.home = null
+	var who := _lover(state, "partner")
+	life.show_tab(1, false)
+	life.person_selected.emit(who.person.id)
+	await _check(size_name, "Love, their page")
+	var desk := LoveDesk.new(life, _main.get("_changes_since") as Callable)
+	_main.call("_use_desk", desk)
+	var id := who.person.id
+	for day in 5:  # another set of dates and another mood each
+		p.age = 45 + day
+		desk.open(LoveDesk.US, id)
+		await _check(size_name, "Love, our page %d" % day)
+		desk.call("_go_to", LoveDesk.NIGHT, id)
+		await _check(size_name, "Love, a night in %d" % day)
+	p.age = 45
+	desk.open(LoveDesk.US, id)
+	desk.set("_banner", {"text": "We danced in the kitchen until the smoke alarm joined in. Dinner was toast.",
+			"icon": "disco", "know": "Now I know: she'd take a slow dance over any present.",
+			"chips": [{"text": "Spark +18", "kind": "positive"}, {"text": "Happiness +2", "kind": "positive"},
+			{"text": "Wolfeschlegelstein +4", "kind": "relation"}] as Array[Dictionary]})
+	desk.call("_show")
+	await _check(size_name, "Love, after a date")
+	desk.call("_go_to", LoveDesk.NIGHT, id)
+	desk.set("_thing", "cards")
+	desk.call("_go_to", LoveDesk.CAREFUL, id)
+	await _check(size_name, "Love, careful or not")
+	who.kind = "casual"
+	life.person_selected.emit(id)
+	await _check(size_name, "Love, casual")
+	life.choice_made.emit(2)
+	await _check(size_name, "Love, the rules")
+	life.hide_modal()
+	state.relations.erase(who)
+	state.love.meets = ""
+	_main.call("_open_love", LoveDesk.OUT)
+	await _check(size_name, "Love, who I meet")
+	life.choice_made.emit(2)
+	await _check(size_name, "Love, a night out")
+	life.choice_made.emit(0)
+	await _check(size_name, "Love, a stranger")
+	state.love.tonight["yes"] = true
+	(_main.get("_sheets") as LoveDesk).call("_go_to", LoveDesk.WHERE)
+	await _check(size_name, "Love, where")
+	life.choice_made.emit(0)
+	await _check(size_name, "Love, the door")
+	life.choice_made.emit(0)
+	await _check(size_name, "Love, the morning")
+	life.choice_made.emit(4)
+	await _check(size_name, "Love, the end")
+	life.hide_modal()
+	_main.call("_open_love", LoveDesk.OUT)
+	life.choice_made.emit(2)
+	await _check(size_name, "Love, speed dating")
+	for i in Nights.SPEED_ROUNDS:
+		life.choice_made.emit(0)
+	await _check(size_name, "Love, one tick")
+	life.hide_modal()
+	state.love.tonight = {}
+	_main.call("_open_social")
+	await _check(size_name, "Love, the app on my phone")
+	p.attributes["perception"] = 90
+	_main.call("_open_love", LoveDesk.APP, 0, ["My phone", _main.get("_open_social")])
+	state.love.tonight["fake"] = true
+	var profiles: Array = state.love_data.data["profiles"]
+	for i in profiles.size():
+		if (profiles[i] as Dictionary).has("odd"):
+			state.love.tonight["profile"] = i
+	(_main.get("_sheets") as LoveDesk).call("_show")
+	await _check(size_name, "Love, somebody in the app")
+	life.hide_modal()
+	state.love.tonight = {}
+	for def: Dictionary in state.love_data.data["flings"]:
+		Flings.start(state, _lover(state, "stranger").person, def["id"])
+		_main.call("_open_love", LoveDesk.FLING)
+		await _check(size_name, "Love, fling %s" % def["id"])
+		state.love.fling["left"] = 0
+		(_main.get("_sheets") as LoveDesk).call("_show")
+		await _check(size_name, "Love, goodbye %s" % def["id"])
+		life.hide_modal()
+		Flings.forget(state)
+	life.show_tab(0, false)
+	var cards: Array[String] = [Love.HANDSHAKE, Arrivals.DOCTOR, Nights.TWO_LINES,
+			Nights.TWO_LINES_THEIRS, Nights.ANSWER, Flings.BACK]
+	for event_id: String in cards + Nights.COMEBACKS + Nights.MORNINGS:
+		var about := _lover(state, "stranger")
+		state.pending_events.assign([{"id": event_id, "target": about.person.id}])
+		_main.call("_next_step")
+		await _check(size_name, "Card %s" % event_id)
+		state.relations.erase(about)
+	state.pending_events.assign(waiting)
+	state.relations.assign(relations)
+	state.love = was
+	state.leisure.keepsakes.assign(kept)
+	p.age = before[0]
+	p.money = before[1]
+	state.year = before[2]
+	state.home = before[3]
+	_main.call("_next_step")
+	_main.call("_refresh")
+
+
+func _lover(state: GameState, kind: String) -> Relationship:
+	var person := LifeCharacter.new()
+	person.id = state.take_person_id()
+	person.first_name = "Wolfeschlegelstein"
+	person.last_name = "Hausenbergerdorff"
+	person.gender = "female"
+	person.age = 45
+	return state.add_relation(Relationship.create(person, kind, 82, 30))
 
 
 # Everything about pets, with long names: the People and Assets tabs, their sheets and their cards.
