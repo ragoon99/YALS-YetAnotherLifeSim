@@ -3,6 +3,50 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.16.0",
+			"date": "December 2026",
+			"title": "Hard to miss",
+			"changes": [
+				{
+					"icon": "photo",
+					"title": "Big moments",
+					"text": "Losing a job, a break-up, a death or a promotion now gets its own card, before anything else that year. Most of them ask what I want to do about it, and they stand out in the life log."
+				},
+				{
+					"icon": "glimpse",
+					"title": "Social media with an audience",
+					"text": "Every app has its own ideas for a post, and some come from my own year. I can see the post, the likes and what people wrote under it."
+				},
+				{
+					"icon": "flame",
+					"title": "A topic every year",
+					"text": "Posts about it do better. Once a year I can also go live, post with a friend, reply to fans or tidy up my old posts."
+				},
+				{
+					"icon": "yapper",
+					"title": "The internet comes to me",
+					"text": "Ten new events, and at least one of them is about soup."
+				},
+				{
+					"icon": "people",
+					"title": "Shorter lists of people",
+					"text": "Friends, coworkers and others show the closest three. The rest are behind Show all, with a search and a list of who is drifting away. Children now come right after my love life."
+				},
+				{
+					"icon": "paw",
+					"title": "Get a pet from Activities",
+					"text": "The way to a new pet is on the Activities tab too."
+				}
+			],
+			"fixed": [
+				"The Rough end card in Buy a home has the right colors in every look.",
+				"Long diaries and other tall sheets stay on the screen.",
+				"A pet with a long kind and name fits on its page.",
+				"Photos to look good in are offered from 18 on.",
+				"The Stuff tab in My things is called Big things now."
+			]
+		},
+		{
 			"id": "0.15.0",
 			"date": "December 2026",
 			"title": "Good boys and girls",
