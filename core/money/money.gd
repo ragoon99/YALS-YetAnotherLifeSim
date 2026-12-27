@@ -461,7 +461,7 @@ static func sheet(state: GameState, assets: Assets, asset_id: String) -> Diction
 			if parts[1] not in state.finances.items:
 				return {}
 			var resale := Estate.item_resale(assets, parts[1])
-			out = _sheet_base("item", assets.name_of("items", parts[1]), TextFormat.line("Stuff"),
+			out = _sheet_base("item", assets.name_of("items", parts[1]), TextFormat.line("Big things"),
 					resale, resale)
 			out["change_note"] = TextFormat.line("Holds its value")
 			out["facts"] = [_fact(TextFormat.line("Paid"),
