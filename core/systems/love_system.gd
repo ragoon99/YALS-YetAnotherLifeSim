@@ -1,6 +1,6 @@
 class_name LoveSystem
 extends LifeSystem
-## Every spark dims with the years, and what I did in the dark may come to light (see Love).
+## Years without a date add up, and what I did in the dark may come to light (see Love).
 
 var people: People
 
@@ -14,17 +14,16 @@ func on_year(state: GameState) -> void:
 		return
 	for r in state.living():
 		if not r.is_lover():
-			r.spark = Love.NO_SPARK
+			r.together_age = Relationship.NEVER
 			r.moved_in = false
 			continue
-		Love.ignite(state, r)
+		Love.begin(state, r)
 		if r.kind == "fling":
 			continue
-		if r.dates + r.nights > 0:
+		if r.dates > 0:
 			r.dull_years = 0
-		else:
+		elif not state.legal.in_prison():
 			r.dull_years += 1
-		r.add_spark(-Love.fade(r))
 		r.dates = 0
 		r.nights = 0
 	state.love.new_year()
@@ -53,11 +52,11 @@ func _maybe_found_out(state: GameState) -> void:
 			return
 
 
-# "We've become excellent roommates."
+# "We've become excellent roommates.", after years without a date.
 func _maybe_handshake(state: GameState) -> void:
 	for r in state.living(["spouse", "partner"]):
-		if Love.is_low(r) and Love.both_adults(state, r.person) and not state.legal.in_prison() \
-				and state.love.years_since("handshake", state.player.age) >= Love.HANDSHAKE_YEARS:
-			state.love.last["handshake"] = state.player.age
+		if r.dull_years >= Love.HANDSHAKE_YEARS and Love.both_adults(state, r.person) \
+				and not state.legal.in_prison():
+			r.dull_years = 0
 			state.pending_events.append({"id": Love.HANDSHAKE, "target": r.person.id})
 			return

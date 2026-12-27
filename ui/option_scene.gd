@@ -78,11 +78,20 @@ func _process(delta: float) -> void:
 		_picture.queue_redraw()
 
 
+## What I wear: prison's clothes there, else those of my age. My size is always my age's.
+static func clothes(info: Dictionary) -> Dictionary:
+	var mine: Dictionary = StickerSets.stage_data(
+			Skins.for_age((info["player"] as LifeCharacter).age))["me"]
+	if info.get("skin", "") != Skins.PRISON:
+		return mine
+	return (StickerSets.stage_data(Skins.PRISON)["me"] as Dictionary).merged(mine)
+
+
 # mood: how I look here at best (nobody grins at a break-in). info's "scene_mood" is how I look
 # whatever my happiness says.
 func _stand(info: Dictionary, mood: String) -> void:
 	var player := info["player"] as LifeCharacter
-	var stage_me: Dictionary = StickerSets.stage_data(Skins.for_age(player.age))["me"]
+	var stage_me := clothes(info)
 	var look := StickerRoom.my_look(player, stage_me)
 	var mine := StickerRoom.my_mood(info)
 	if mine == "happy" and not mood.is_empty():

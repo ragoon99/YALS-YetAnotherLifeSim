@@ -280,7 +280,8 @@ func _add_older_siblings(state: GameState, parents: Array[LifeCharacter]) -> voi
 		if age > max_age:
 			break
 		var genes := Attributes.inherit(rng, mother.potentials, parents[1].potentials)
-		var sib := people.make(state, people.random_gender(rng), age, state.player.last_name, genes)
+		var sib := people.make(state, people.random_gender(rng), age, state.player.last_name, genes,
+				Family.names_of(state, "sibling"))
 		FamilyLooks.inherit(sib, mother.look, parents[1].look)
 		state.add_relation(Relationship.create(sib, "sibling", rng.randi_range(45, 70), 0))
 
@@ -330,7 +331,8 @@ func _add_heir_family(s: GameState) -> void:
 	for i in rng.weighted_index(HEIR_KID_WEIGHTS):
 		var genes := Attributes.inherit(rng, p.potentials, mate.potentials)
 		var kid_age := rng.randi_range(0, maxi(oldest, 0))
-		var kid := people.make(s, people.random_gender(rng), kid_age, p.last_name, genes)
+		var kid := people.make(s, people.random_gender(rng), kid_age, p.last_name, genes,
+				Family.names_of(s, "child"))
 		FamilyLooks.inherit(kid, Looks.of(p), mate.look)
 		s.add_relation(Relationship.create(kid, "child", rng.randi_range(65, 85), p.age - kid_age))
 

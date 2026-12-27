@@ -41,6 +41,17 @@ func after_all() -> void:
 	Settings.load_settings()
 
 
+func test_i_wear_prison_clothes_on_a_sheet_in_prison() -> void:
+	var mine := OptionScene.clothes(LifeLook.room(_state()))
+	_state().legal.imprison(3)
+	_main.call("_refresh")
+	var theirs := OptionScene.clothes(LifeLook.room(_state()))
+	assert_ne(theirs["coat"], mine["coat"])
+	assert_eq(theirs["size"], mine["size"])
+	_life.activity_selected.emit("prison:workout")
+	assert_not_null(_modal().find_child("OptionScene", true, false))
+
+
 func test_every_option_has_its_own_picture() -> void:
 	var state := _state()
 	var ids: Array[String] = ["adopt", "meet", "date_male", "minigame:date:male",

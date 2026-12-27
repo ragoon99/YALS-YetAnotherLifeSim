@@ -121,7 +121,7 @@
 			"id": "back_one", "topic": "afterdark", "target": ["stranger"], "art": "lib", "headline": "The library", "aside": "{years_later}", "manual": true,
 			"text": "{target} is sitting across from me at the library, with the same book. We both look up on the same page.",
 			"choices": [
-				{"label": "Close the book", "hint": "We tell people we met here", "mood": "good", "cheats": true, "text": "We tell people we met at the library. It's true, in a way.", "effects": [{"pair": true}, {"spark": 10}, {"stat": "happiness", "add": 6}]},
+				{"label": "Close the book", "hint": "We tell people we met here", "mood": "good", "cheats": true, "text": "We tell people we met at the library. It's true, in a way.", "effects": [{"pair": true}, {"stat": "happiness", "add": 6}]},
 				{"label": "Pass {them} a note", "hint": "A new friend", "text": "'Page 90 gets better.' {They} wrote back: 'It did.' We read together every Thursday now.", "effects": [{"set_kind": "friend"}, {"stat": "happiness", "add": 3}]},
 				{"label": "Read on", "hint": "The same line, for an hour", "text": "I read the same line for an hour. It was a good line."}
 			]
@@ -238,7 +238,7 @@
 			"id": "fling_back", "topic": "afterdark", "target": ["stranger"], "art": "valuables/love_letter", "aside": "{years_later}", "manual": true,
 			"text": "A postcard with a boat on it. “Still laughing first. I'm in your town on Friday.” It's signed {target}.",
 			"choices": [
-				{"label": "Meet {them} on Friday", "hint": "Spark 60, right where we left it", "mood": "good", "cheats": true, "text": "{They} has more grey and the same laugh. We carried on in the middle of the sentence.", "effects": [{"pair": true}, {"spark": -18}, {"stat": "happiness", "add": 5}]},
+				{"label": "Meet {them} on Friday", "hint": "Right where we left it", "mood": "good", "cheats": true, "text": "{They} has more grey and the same laugh. We carried on in the middle of the sentence.", "effects": [{"pair": true}, {"stat": "happiness", "add": 5}]},
 				{"label": "Send a photo of my life", "hint": "Happiness +4 · it's a nice life", "mood": "good", "text": "I sent one of my kitchen, with everyone in it. {They} wrote back: 'Good.' I could hear {them} mean it.", "effects": [{"stat": "happiness", "add": 4}]},
 				{"label": "Keep the postcard", "hint": "With my keepsakes, {kept}", "text": "It's on the shelf. Some boats are best on paper.", "effects": [{"keep": {"what": "a postcard with a boat on it", "icon": "ship", "says": "From {name}. 'Still laughing first.'"}}, {"stat": "happiness", "add": 1}]}
 			]

@@ -57,10 +57,22 @@ static func have_baby(state: GameState, people: People, partner: Relationship) -
 			% [partner.person.first_name, word, child.first_name]
 
 
+## The first names in use among my children ("child"), or among us siblings ("sibling").
+static func names_of(state: GameState, kind: String) -> Array[String]:
+	var out: Array[String] = []
+	if kind == "sibling":
+		out.append(state.player.first_name)
+	for r in state.relations:
+		if r.kind == kind:
+			out.append(r.person.first_name)
+	return out
+
+
 ## A child of mine and somebody else's, with looks and talents of both.
 static func add_child(state: GameState, people: People, other: LifeCharacter) -> LifeCharacter:
 	var genes := Attributes.inherit(state.rng, state.player.potentials, other.potentials)
-	var child := people.make(state, people.random_gender(state.rng), 0, state.player.last_name, genes)
+	var child := people.make(state, people.random_gender(state.rng), 0, state.player.last_name, genes,
+			names_of(state, "child"))
 	FamilyLooks.inherit(child, Looks.of(state.player), Looks.of(other))
 	state.add_relation(Relationship.create(child, "child", state.rng.randi_range(75, 90),
 			state.player.age))
@@ -73,7 +85,8 @@ static func can_adopt(state: GameState) -> bool:
 
 static func adopt(state: GameState, people: People) -> String:
 	state.player.money -= ADOPTION_COST
-	var child := people.make(state, people.random_gender(state.rng), state.rng.randi_range(0, 6))
+	var child := people.make(state, people.random_gender(state.rng), state.rng.randi_range(0, 6), "",
+			{}, names_of(state, "child"))
 	child.last_name = state.player.last_name
 	state.add_relation(Relationship.create(child, "child", state.rng.randi_range(60, 80),
 			state.player.age))

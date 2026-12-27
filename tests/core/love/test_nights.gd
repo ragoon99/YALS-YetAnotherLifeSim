@@ -15,51 +15,69 @@ func before_each() -> void:
 
 func test_a_night_counts_once_and_happiness_three_times_a_year() -> void:
 	var zuri := LoveLab.add(state, "partner", 33, 60)
-	Love.ignite(state, zuri)
-	zuri.spark = 40
 	state.player.set_stat("happiness", 40)
 	for i in 6:
-		session.love("night", _door_thing(zuri) + ":careful", zuri.person.id)
+		assert_true(session.love("night", "careful", zuri.person.id)["door"])
 	assert_eq(state.player.get_stat("happiness"), 40 + Nights.MOST_GLAD)
-	var after := zuri.spark
-	session.love("night", _door_thing(zuri) + ":careful", zuri.person.id)
-	assert_eq(zuri.spark, after)
+	assert_eq(zuri.closeness, 60 + Nights.NIGHT_CLOSENESS)
 
 
 func test_a_film_counts_once_a_year() -> void:
 	var zuri := LoveLab.add(state, "partner", 33, 40)
-	Love.ignite(state, zuri)
 	for i in 20:
-		assert_ne(String(session.love("night", _door_thing(zuri) + ":film", zuri.person.id)["text"]), "")
+		assert_false(session.love("night", "film", zuri.person.id)["door"])
 	assert_eq(zuri.closeness, 40 + int(state.love_data.data["film"]["closeness"]))
+	assert_eq(zuri.nights, 0)
 
 
-func test_nobody_far_away_stays_in() -> void:
+func test_not_from_far_away_or_when_we_barely_talk() -> void:
 	var zuri := LoveLab.add(state, "partner", 33, 80)
-	Love.ignite(state, zuri)
 	zuri.away = true
-	assert_true(session.love("night", _door_thing(zuri) + ":careful", zuri.person.id).is_empty())
+	assert_true(session.love("night", "careful", zuri.person.id).is_empty())
+	zuri.away = false
+	zuri.closeness = Nights.LEAST_CLOSENESS - 1
+	assert_true(session.love("night", "careful", zuri.person.id).is_empty())
+	assert_eq(zuri.nights, 0)
 
 
 func test_careful_never_makes_a_baby() -> void:
-	var zuri := LoveLab.add(state, "spouse", 25, 80)
-	Love.ignite(state, zuri)
+	var zuri := LoveLab.add(state, "partner", 25, 80)
 	for i in 60:
-		zuri.closeness = 80
-		zuri.spark = 80
-		session.love("night", _door_thing(zuri) + ":careful", zuri.person.id)
+		session.love("night", "careful", zuri.person.id)
 	assert_eq(state.living(["child"]).size(), 0)
 	for i in 60:
 		if not state.living(["child"]).is_empty():
 			break
-		session.love("night", _door_thing(zuri) + ":nature", zuri.person.id)
-	assert_gt(state.living(["child"]).size(), 0)
+		session.love("night", "nature", zuri.person.id)
+	assert_gt(state.living(["child"]).size(), 0, "even before we live together")
+
+
+func test_leaving_it_to_chance_has_half_the_odds_of_trying() -> void:
+	var zuri := LoveLab.add(state, "spouse", 25, 80)
+	var rows: Array = Nights.evening(state, zuri)["rows"]
+	var chance := roundi(Family.baby_chance(state, zuri) * 50.0)
+	assert_string_contains(rows[1]["hint"], "%d%%" % chance)
+
+
+func test_trying_for_a_baby_needs_a_home_together() -> void:
+	var zuri := LoveLab.add(state, "partner", 30, 80)
+	assert_false(_can(zuri, "try_for_baby"))
+	zuri.moved_in = true
+	assert_true(_can(zuri, "try_for_baby"))
+	zuri.away = true
+	assert_false(_can(zuri, "try_for_baby"))
+	zuri.away = false
+	zuri.moved_in = false
+	zuri.kind = "spouse"
+	assert_true(_can(zuri, "try_for_baby"), "the married live together")
+	zuri.person.age = 60
+	assert_false(_can(zuri, "try_for_baby"), "only while it's possible")
 
 
 func test_two_of_a_kind_have_no_accidents() -> void:
 	state.player.gender = "female"
 	var zuri := LoveLab.add(state, "partner", 25, 80)
-	assert_false(Nights.door_rows(state, zuri, _door_thing(zuri)).any(
+	assert_false((Nights.evening(state, zuri)["rows"] as Array).any(
 			func(row: Dictionary) -> bool: return row["id"] == "nature"))
 	for i in 40:
 		_one_night("theirs", false)
@@ -240,7 +258,6 @@ func test_every_comeback_reads_well() -> void:
 
 func test_casual_without_a_farm() -> void:
 	var tomas := LoveLab.add(state, "casual", 35, 50)
-	Love.ignite(state, tomas)
 	for i in 10:
 		session.love("casual", "only", tomas.person.id)
 		session.love("casual", "open", tomas.person.id)
@@ -262,7 +279,6 @@ func test_somebody_casual_is_no_affair_until_i_see_them() -> void:
 
 func test_only_us_is_a_promise() -> void:
 	var tomas := LoveLab.add(state, "casual", 35, 50)
-	Love.ignite(state, tomas)
 	assert_null(Love.promised(state))
 	session.love("casual", "only", tomas.person.id)
 	assert_eq(Love.promised(state), tomas)
@@ -348,7 +364,7 @@ func test_switched_off_means_gone() -> void:
 	assert_false(MaybeApp.is_on(state))
 	assert_true(session.love("out", "bar").is_empty())
 	var zuri := LoveLab.add(state, "spouse", 30, 80)
-	assert_false(Nights.can_stay_in(state, zuri))
+	assert_false(Nights.can_make_love(state, zuri))
 	assert_gt(Family.baby_chance(state, zuri), 0.0, "we can still try for a baby")
 
 
@@ -378,11 +394,8 @@ func _expect_a_baby(where := "theirs") -> void:
 	fail_test("no baby in 60 nights")
 
 
-func _door_thing(r: Relationship) -> String:
-	for def: Dictionary in state.love_data.data["nights"]:
-		if Nights.leads_on(state, r, def["id"]) and int(def.get("cost", 0)) == 0:
-			return def["id"]
-	return ""
+func _can(r: Relationship, action: String) -> bool:
+	return session.person_actions(r.person.id).any(func(a: Dictionary) -> bool: return a["id"] == action)
 
 
 func _rolled() -> Array[Dictionary]:

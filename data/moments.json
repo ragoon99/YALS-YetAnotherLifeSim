@@ -179,6 +179,94 @@
 				}
 			]
 		},
+		"divorced": {
+			"tone": "sad",
+			"weight": 88,
+			"more": [
+				"The papers came with the mail, already opened.",
+				"The visiting room has no good corner for this.",
+				"We said for better or worse. This was the other thing."
+			],
+			"answers": [
+				{
+					"label": "Sign, and wish {target} well",
+					"closer": "with the pen on a chain",
+					"text": "I signed. Under my name I wrote that I was sorry. There was no line for it, so I made one.",
+					"effects": [{"closeness": 12}]
+				},
+				{
+					"label": "Keep the ring in my sock",
+					"hint": "The safest place in here",
+					"text": "I kept the ring in my sock. It isn't worth much in here. That's why it's still mine.",
+					"effects": [{"stat": "happiness", "add": 2}]
+				}
+			]
+		},
+		"gave_up": {
+			"tone": "sad",
+			"weight": 82,
+			"more": [
+				"The phone rings four times, then a nice lady says nobody's home.",
+				"I kept my place in the line for the phone anyway.",
+				"My last letter came back. Somebody had drawn a house on it."
+			],
+			"answers": [
+				{
+					"label": "Write a letter, and mean it",
+					"closer": "no answer needed",
+					"text": "I wrote {target} a letter with no request in it. It's the longest one I've ever written.",
+					"effects": [{"closeness": 12}]
+				},
+				{
+					"label": "Give up my phone time",
+					"hint": "Somebody else has a daughter",
+					"text": "I gave my ten minutes to a man with a daughter. He came back smiling, and gave me his pudding.",
+					"effects": [{"stat": "happiness", "add": 2}]
+				}
+			]
+		},
+		"sentenced": {
+			"tone": "sad",
+			"weight": 95,
+			"art": "lock",
+			"more": [
+				"The pillow is a suggestion.",
+				"They gave me a blanket, a spoon and a list of rules.",
+				"Somebody whistled all night. By morning I knew the song."
+			],
+			"answers": [
+				{
+					"label": "Call {target_call}",
+					"needs": ["company"],
+					"with": true,
+					"closer": "my one phone call",
+					"text": "I used my one call on {target_call}. Neither of us said the word. We talked about dinner.",
+					"effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]
+				},
+				{
+					"label": "Count the bricks",
+					"hint": "It's something to do",
+					"text": "I counted the bricks. There are 212, and one of them is loose. I didn't tell anybody.",
+					"effects": [{"stat": "happiness", "add": 2}]
+				},
+				{
+					"label": "Make the bed very neatly",
+					"hint": "Mom would be proud",
+					"text": "I made the bed very neatly. It took four minutes. I made it again.",
+					"effects": [{"stat": "happiness", "add": 2}]
+				}
+			]
+		},
+		"death_row": {
+			"tone": "sad",
+			"weight": 96,
+			"art": "lock",
+			"more": [
+				"The corridor is very quiet. Everybody listens to everybody's shoes.",
+				"The window is the size of a book. I've read it twice."
+			],
+			"answers_of": "sentenced"
+		},
 		"fired": {
 			"tone": "sad",
 			"weight": 70,

@@ -1474,6 +1474,8 @@ func test_escape_grid_plays_to_freedom() -> void:
 	var state := GameManager.session.state
 	state.player.age = 30
 	state.legal.imprison(10)
+	main.call("_apply_life_skin")
+	assert_eq(Palette.skin, Skins.PRISON)
 	life.activity_selected.emit("prison:escape")
 	var buttons := _modal_buttons(life)
 	assert_eq(_label_of(buttons[1]), "Sneak across the yard (play)")
@@ -1496,6 +1498,68 @@ func test_escape_grid_plays_to_freedom() -> void:
 	assert_null(screen.get_parent())
 	assert_true(state.legal.fugitive)
 	assert_true(_modal(life).visible, "result shown")
+	assert_eq(Palette.skin, Skins.for_age(30), "out of prison, the room is mine again")
+	assert_eq(LifeLook.room(state)["skin"], Palette.skin)
+	life.result_closed.emit()
+	assert_false("Another year inside" in _texts(_card(life)))
+
+
+func test_after_parole_nothing_on_the_life_page_is_from_inside() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	for way: String in ["continue", "back", "outside"]:
+		state.legal.imprison(10)
+		main.call("_start_year")
+		main.call("_refresh")
+		main.call("_next_step")
+		assert_string_contains(_texts(_card(life)), "Another year inside")
+		life.show_tab(4, false)
+		for i in 60:
+			state.legal.behavior = Legal.MAX_BEHAVIOR
+			state.legal.used_this_year.clear()
+			life.activity_selected.emit("prison:parole")
+			if state.legal.in_prison() and not life.is_showing_result():
+				(_modal_buttons(life)[0] as Button).pressed.emit()
+			if not state.legal.in_prison():
+				break
+			life.result_closed.emit()
+		assert_false(state.legal.in_prison(), "parole at last")
+		assert_true(life.is_showing_result())
+		assert_eq(Palette.skin, Skins.for_age(30))
+		match way:
+			"continue":
+				life.hide_modal()
+				life.result_closed.emit()
+			"back":
+				main.call("_close_popup")
+			"outside":
+				_tap_outside(life)
+		assert_false("Another year inside" in _texts(_card(life)), way)
+
+
+func test_the_room_changes_on_the_day_of_the_verdict_and_of_parole() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.relations.clear()
+	state.job = Job.new()
+	state.legal.case = {"crime": Crimes.MURDER}
+	main.call("_refresh")
+	assert_eq(Palette.skin, Skins.for_age(30))
+	main.call("_on_answer", 0)
+	assert_true(state.legal.in_prison())
+	assert_eq(Palette.skin, Skins.PRISON)
+	assert_string_contains(_texts(_card(life)), "Guilty")
+	main.call("_on_next_event")
+	assert_string_contains(_texts(_card(life)), "Behind bars")
+	assert_string_contains(_texts(_card(life)), "My job is gone")
+	main.call("_on_answer", 0)
+	state.legal.release()
+	main.call("_refresh")
+	assert_eq(Palette.skin, Skins.for_age(30))
 
 
 func test_heist_planner_picks_then_rolls() -> void:

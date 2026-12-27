@@ -1,19 +1,25 @@
 class_name LoveDesk
 extends Desk
-## Runs the sheets about my love life (see LoveSheets): our page, a night in, a night out and what
+## Runs the sheets about my love life (see LoveSheets): dates, making love, a night out and what
 ## comes of it, the dating app, speed dating and flings.
 
-## Steps that open: with somebody (id: their person id) our page or something casual's; a night out;
-## the app; a fling.
-const US := "us"
+## Steps that open: with somebody (id: their person id) a date, a quiet evening, making love, moving
+## in together, or something casual's page; a night out; the app; a fling. The first four are actions
+## on somebody's own page, and lead back there.
+const DATE := "date"
+const QUIET := "quiet"
+const NIGHT := "night"
+const MOVE_IN := "move_in"
+const WITH_LOVE: Array[String] = [DATE, QUIET, NIGHT, MOVE_IN]
 const CASUAL := "casual"
 const OUT := "out"
 const APP := "app"
 const FLING := "fling"
-## Steps on the way: a night in, careful or not, the closed door, who I meet, the stranger, whose
-## place, the morning, a table at speed dating, whom I ticked, the rules, the last day, an ending.
-const NIGHT := "night"
-const CAREFUL := "careful"
+## Steps on the way: the moment on a date and what came of it, the closed door, who I meet, the
+## stranger, whose place, the morning, a table at speed dating, whom I ticked, the rules, the last
+## day, an ending.
+const SCENE := "scene"
+const DONE := "done"
 const DOOR := "door"
 const ASK := "ask"
 const STRANGER := "stranger"
@@ -24,15 +30,19 @@ const BALLOT := "ballot"
 const RULES := "rules"
 const LAST := "last"
 const TOLD := "told"
+## As in interactions.json.
+const CHAT_CLOSENESS := 4
+## Not a step: somebody's own page, which isn't mine.
+const PERSON := "person"
 const MEETS := {"female": "Women", "male": "Men", "both": "Everyone"}
 
 ## A match in the app: the first date is a mini-game.
 signal play_requested(option_id: String)
-## Something about somebody that their own page does (propose, try for a baby).
-signal interaction_requested(person_id: int, interaction_id: String)
+## Somebody's own page is next.
+signal person_requested(person_id: int)
 
 var _rows: Array[Dictionary] = []
-var _thing := ""  # the evening I picked
+var _thing := ""  # the date I picked
 var _is_careful := true
 # What stands behind the door or an ending: a step, or "" to close.
 var _next := ""
@@ -40,11 +50,25 @@ var _next := ""
 var _heard := ""
 
 
+func open(step: String, id := 0) -> void:
+	if step not in [QUIET, MOVE_IN]:
+		super(step, id)
+		return
+	_steps = [[DONE, id]]  # nothing to choose
+	_banner = {}
+	if _tell(GameManager.love.bind(DATE if step == QUIET else step, "", id), _person()):
+		_show()
+
+
 func choose(index: int) -> void:
 	var id := String(_rows[index]["id"]) if index < _rows.size() else ""
 	match _step():
-		US:
-			_choose_us(id)
+		DATE:
+			_choose_date(id)
+		SCENE:
+			_answer(id)
+		DONE:
+			person_requested.emit(_id())
 		CASUAL:
 			_choose_casual(id)
 		RULES:
@@ -52,11 +76,6 @@ func choose(index: int) -> void:
 				go_back_to(CASUAL)
 		NIGHT:
 			_choose_night(id)
-		CAREFUL:
-			if id.is_empty():
-				go_back()
-			else:
-				_spend_night(_thing + ":" + id)
 		DOOR, TOLD:
 			_after()
 		ASK:
@@ -102,6 +121,9 @@ func choose(index: int) -> void:
 
 
 func go_back() -> bool:
+	if _step() == DONE:
+		person_requested.emit(_id())
+		return true
 	if _step() in [DOOR, TOLD]:  # like the button on it
 		_after()
 		return true
@@ -129,12 +151,10 @@ func go_back_to(step: String) -> void:
 func _title_of(step: String, id: int) -> String:
 	var r := _state().find_relation(id)
 	match step:
-		US:
-			return TextFormat.line("%s and me") % r.person.first_name
 		CASUAL:
 			return r.person.first_name
-		NIGHT:
-			return TextFormat.line("A night in")
+		DATE:
+			return TextFormat.line("Other ideas")
 		OUT:
 			return TextFormat.line("A night out")
 	return TextFormat.line("Back")
@@ -146,25 +166,18 @@ func _person() -> Relationship:
 
 # What I pick ---------------------------------------------------------------------------------------
 
-func _choose_us(id: String) -> void:
-	if not _banner.is_empty():  # "Nice."
-		_banner = {}
-		_show()
+func _choose_date(id: String) -> void:
+	if id.is_empty():
+		go_back()
 		return
-	match id:
-		"":
-			if not go_back():
-				return
-		"propose", "try_for_baby":
-			interaction_requested.emit(_id(), id)
-		"night_in":
-			_go_to(NIGHT, _id())
-		"move_in":
-			if _tell(GameManager.love.bind("move_in", "", _id()), _person()):
-				_show()
-		_:
-			if _tell(GameManager.love.bind("date", id, _id()), _person()):
-				_show()
+	_thing = id
+	_go_to(SCENE, _id())
+
+
+func _answer(id: String) -> void:
+	if _tell(GameManager.love.bind("date", _thing + ":" + id, _id()), _person()):
+		_steps = [[DONE, _id()]]
+		_show()
 
 
 func _choose_casual(id: String) -> void:
@@ -185,7 +198,7 @@ func _choose_casual(id: String) -> void:
 		_next = CASUAL
 		_steps.append([DOOR, _id()])
 	elif over:
-		_next = US if _person().kind == "partner" else ""
+		_next = PERSON if _person().kind == "partner" else ""
 		_steps.append([TOLD, _id()])
 	_show()
 
@@ -194,21 +207,11 @@ func _choose_night(id: String) -> void:
 	if id.is_empty():
 		go_back()
 		return
-	_thing = id
-	if Nights.leads_on(_state(), _person(), id):
-		_go_to(CAREFUL, _id())
-	else:
-		_spend_night(id)
-
-
-func _spend_night(option: String) -> void:
-	var id := _id()
-	if not _tell(GameManager.love.bind("night", option, id), _person()):
+	if not _tell(GameManager.love.bind("night", id, _id()), _person()):
 		return
-	go_back_quietly_to(US)
-	if _banner.get("door", false):
-		_next = US
-		_steps.append([DOOR, id])
+	var door: bool = _banner.get("door", false)
+	_next = PERSON if door else ""
+	_steps = [[DOOR if door else DONE, _id()]]
 	_show()
 
 
@@ -323,6 +326,8 @@ func _after() -> void:
 	match next:
 		"":
 			_close()
+		PERSON:
+			person_requested.emit(_id())
 		MaybeApp.DATE:
 			_life.hide_modal()
 			play_requested.emit(MaybeApp.DATE)
@@ -336,27 +341,33 @@ func _after() -> void:
 				_show()
 
 
-func go_back_quietly_to(step: String) -> void:
-	while _steps.size() > 1 and _step() != step:
-		_steps.pop_back()
-
-
 # Does something of LifeSession.love and keeps its words, icon and what I found out for the banner,
-# with the spark it lit. False when life went on elsewhere.
+# with what it changed for the other one. False when life went on elsewhere.
 func _tell(what: Callable, r: Relationship = null) -> bool:
-	var spark := r.spark if r != null else 0
+	var happy := r.person.get_stat(Kindness.HAPPINESS) if r != null else 0
 	var got := {}
 	var went_on := _do(func() -> String:
 		got.merge(what.call() as Dictionary)
 		return String(got.get("text", "")), r)
 	if not _banner.is_empty():
 		_banner.merge(got)
-		if r != null and r.spark != spark and r.spark >= 0:
-			var change := r.spark - maxi(spark, 0)
-			(_banner["chips"] as Array).push_front({"text": "%s %s%d" % [TextFormat.line("Spark"),
-					"+" if change > 0 else "−", absi(change)],
-					"kind": "positive" if change > 0 else "negative"})
+		if r != null:
+			_name_chips(r, r.person.get_stat(Kindness.HAPPINESS) - happy)
 	return went_on
+
+
+# We're looking at one person: "Closeness +5" first, and at the end how happy it made them.
+func _name_chips(r: Relationship, happier: int) -> void:
+	var chips := _banner["chips"] as Array[Dictionary]
+	for i in chips.size():
+		if chips[i]["kind"] == "relation":
+			var chip := chips.pop_at(i) as Dictionary
+			chip["text"] = String(chip["text"]).replace(r.person.first_name, TextFormat.line("Closeness"))
+			chips.push_front(chip)
+			break
+	if happier != 0:
+		chips.append({"text": "%s: %s %s%d" % [r.person.first_name, TextFormat.line("Happiness"),
+				"+" if happier > 0 else "−", absi(happier)], "kind": "relation"})
 
 
 # The sheets ----------------------------------------------------------------------------------------
@@ -368,8 +379,21 @@ func _show() -> void:
 	if _step() in [OUT, APP] and Nights.meets(state).is_empty():
 		_steps.append([ASK, 0])
 	match _step():
-		US:
-			sheet = _us(state)
+		DATE:
+			var left := state.love_data.dates_left(_person())
+			_rows = state.love_data.dates(state, _person())
+			sheet = LoveSheets.page({"back": _back(), "face": _person().person,
+					"chip": FunSheets.left_chip(left, TextFormat.line("%d of %d dates left")
+					% [left, Love.MOST_DATES], TextFormat.line("No dates left this year")),
+					"title": TextFormat.line("A date with %s") % _person().person.first_name,
+					"sub": _mood(state), "line": state.love_data.mood_line(state, _person()),
+					"sections": [{"rows": _rows}], "link": TextFormat.line("Not now")})
+		SCENE:
+			var moment := state.love_data.scene(state, _person(), _thing)
+			_rows.assign(moment["answers"] as Array)
+			sheet = LoveSheets.scene(_person().person, moment)
+		DONE:
+			sheet = LoveSheets.outcome(_person().person, _banner)
 		CASUAL:
 			sheet = _casual(state)
 		RULES:
@@ -382,20 +406,12 @@ func _show() -> void:
 					"line": TextFormat.line("Two adults, one table, a lot of looking at spoons."),
 					"sections": [{"rows": _rows}], "link": TextFormat.line("Not now")})
 		NIGHT:
-			var night := Nights.night_in(state, _person())
+			var night := Nights.evening(state, _person())
 			_rows.assign(night["rows"] as Array)
 			sheet = LoveSheets.page({"back": _back(), "face": _person().person,
-					"title": TextFormat.line("A night in"),
-					"sub": TextFormat.line("%s's mood: %s") % [_person().person.first_name, night["mood"]],
+					"title": TextFormat.line("Make love"), "sub": _mood(state),
 					"line": night["line"], "sections": [{"rows": _rows}],
-					"link": TextFormat.line("Just sleep")})
-		CAREFUL:
-			var def := Nights.thing(state, _thing)
-			_rows = Nights.door_rows(state, _person(), _thing)
-			sheet = LoveSheets.page({"back": _back(), "icon": def["icon"],
-					"title": TextFormat.line("A night in"),
-					"sub": StoryText.format(state, def["text"], _person()),
-					"sections": [{"rows": _rows}], "link": TextFormat.line("Not tonight")})
+					"link": TextFormat.line("Not now")})
 		DOOR:
 			sheet = LoveSheets.door(_banner, TextFormat.line("Good morning"))
 		TOLD:
@@ -456,66 +472,51 @@ func _show() -> void:
 	_life.show_sheet(sheet)
 
 
-func _us(state: GameState) -> Dictionary:
-	var r := _person()
-	Love.ignite(state, r)
-	var love := state.love_data.love_of(r)
+func _mood(state: GameState) -> String:
+	return mood_name(state, _person())
+
+
+## "Tired, but smiling".
+static func mood_name(state: GameState, r: Relationship) -> String:
+	var words := TextFormat.line(String(state.love_data.mood_of(state, r)["label"]))
+	return words.left(1).to_upper() + words.substr(1)
+
+
+## Which action on somebody's page a "love:..." in their journal came from, or "".
+static func step_of(entry: String) -> String:
+	match entry.trim_prefix("love:"):
+		"quiet":
+			return QUIET
+		"night", "film":
+			return NIGHT
+		"move_in":
+			return ""
+	return DATE
+
+
+## What a chat brings by now this year.
+static func chat_hint(r: Relationship) -> String:
+	var closer := roundi(CHAT_CLOSENESS * Interactions.closeness_scale(r))
+	return TextFormat.line("Closeness +%d") % closer if closer > 0 \
+			else TextFormat.line("Just nice this time")
+
+
+## What we can do together, for somebody's own page: their options, {"id", "label", "hint", "used"}.
+static func actions(state: GameState, r: Relationship) -> Array[Dictionary]:
 	var left := state.love_data.dates_left(r)
-	var view := {
-		"back": _back(), "face": r.person, "bars": r, "banner": _banner,
-		"chip": FunSheets.left_chip(left, TextFormat.line("%d of %d dates left") % [left, Love.MOST_DATES],
-				TextFormat.line("No dates left this year")),
-		"title": TextFormat.line("%s and me") % r.person.first_name,
-		"sub": StoryText.format(state, "{They} loves: %s", r) % (TextFormat.line(String(love["label"]))
-				if r.love_known else TextFormat.line("I'm not sure yet")),
-	}
-	if not _banner.is_empty():
-		view["main"] = TextFormat.line("Nice.")
-		return LoveSheets.page(view)
-	view["line"] = state.love_data.looks_like(state, r)
-	view["link"] = TextFormat.line("Close")
-	var dates: Array[Dictionary] = []
-	for date in state.love_data.dates(state, r):
-		var row := date.duplicate()
-		row["hint"] = TextFormat.line("Free") if int(date["cost"]) == 0 else TextFormat.money(date["cost"])
-		row["off"] = date["short"] or left == 0
-		if int(date["odds"]) < 0:
-			row.erase("odds")
-		elif int(date["cost"]) == 0:
-			row["hint"] = ""
-		dates.append(row)
-	var steps := _big_steps(state, r)
-	var dark: Array[Dictionary] = []
-	if Nights.can_stay_in(state, r):
+	var out: Array[Dictionary] = [{"id": DATE, "label": TextFormat.line("Go on a date"),
+			"hint": {"text": TextFormat.line("%d left this year") % left, "mood": "plain"}} if left > 0
+			else {"id": QUIET, "label": TextFormat.line("A quiet evening"),
+			"hint": {"text": TextFormat.line("No dates left this year"), "mood": "plain"}}]
+	if Nights.can_make_love(state, r):
 		var willing := Nights.in_the_mood(r)
-		dark.append({"id": "night_in", "label": TextFormat.line("A night in"), "icon": "moon",
-				"hint": TextFormat.line("Just us, phones in a drawer") if willing and state.year >= 2002
-				else TextFormat.line("Just us, and the door closed") if willing
-				else TextFormat.line("Lives far away. Moving in would help.") if r.away
-				else TextFormat.line("We're barely talking. A date first."), "off": not willing})
-	_rows = dates + steps + dark
-	view["sections"] = [{"title": TextFormat.line("This year"), "rows": dates, "grid": true},
-			{"title": TextFormat.line("Big steps"), "rows": steps},
-			{"title": TextFormat.line("After dark"), "rows": dark}]
-	return LoveSheets.page(view)
-
-
-func _big_steps(state: GameState, r: Relationship) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+		out.append({"id": NIGHT, "label": TextFormat.line("Make love"), "used": not willing,
+				"hint": {"text": TextFormat.line("Just the two of us") if willing
+				else TextFormat.line("Lives far away") if r.away
+				else TextFormat.line("We're barely talking"), "mood": "plain"}})
 	if Love.can_move_in(state, r):
-		out.append({"id": "move_in", "label": TextFormat.line("Move in together"), "icon": "key",
-				"odds": roundi(EventEngine.success_chance(state, {"check": Love.MOVE_IN}, r) * 100.0),
-				"hint": TextFormat.line("cheaper, and louder")})
-	for action in GameManager.session.person_actions(r.person.id):
-		if action["id"] == "propose":
-			out.append({"id": "propose", "label": action["label"], "icon": "gem",
-					"odds": roundi(EventEngine.success_chance(state,
-					GameManager.session.interactions.get_def("propose"), r) * 100.0)})
-		elif action["id"] == "try_for_baby":
-			var chance := roundi(Family.baby_chance(state, r) * 100.0)
-			if chance > 0:
-				out.append({"id": "try_for_baby", "label": action["label"], "icon": "bottle",
-						"hint": TextFormat.line("%d%% chance of a baby") % chance})
+		out.append({"id": MOVE_IN, "label": TextFormat.line("Move in together"),
+				"hint": OptionSheets.odds_hint(roundi(Love.move_in_odds(state, r) * 100.0))})
 	return out
 
 

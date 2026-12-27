@@ -183,6 +183,7 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["LogYearTone", "body", 14, Palette.muted],
 		["CardText", "story", 16, Palette.ink],
 		["StoryText", "story", 15, Palette.ink],
+		["DateText", "story", 18, Palette.ink],
 		["CardPerson", "semi", 16, Palette.ink],
 		["CardGood", "semi", 16, Palette.positive],
 		["CardBad", "semi", 16, Palette.stamp],
@@ -509,6 +510,12 @@ static func _panels(t: Theme) -> void:
 	# Love: a story on rose paper, the clues of a morning, and somebody in the app.
 	var rose := Palette.bg.lerp(Palette.looks_track, 0.5)
 	_panel(t, "LoveCard", _box(rose, 14, 14, 12))
+	var moment := _box(Palette.surface.lerp(Palette.gold_tint, 0.6), 0, 0, 12)
+	moment.border_width_bottom = 2
+	moment.border_color = Palette.line
+	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
+		moment.set_expand_margin(side, Palette.px(SHEET_PAD))
+	_panel(t, "DateBand", moment)
 	_panel(t, "ClueCard", _box(Palette.gold_tint, 14, 8, 14))
 	_panel(t, "ProfileCard", _outline(_box(Palette.surface, 18, 0, 0), Palette.line))
 	var wall := _box(Palette.looks_track, 0, 0, 0)

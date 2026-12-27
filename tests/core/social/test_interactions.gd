@@ -190,6 +190,37 @@ func test_perform_remembers_the_interaction() -> void:
 	assert_eq(state.recent_people, [friend.person.id] as Array[int])
 
 
+func test_from_prison_i_can_only_call_write_and_be_visited() -> void:
+	state.player.age = 40
+	state.player.money = 100000
+	state.legal.imprison(5)
+	var family := ["spend_time", "chat", "compliment", "argue", "insult"]
+	assert_eq(_ids(_add("friend", 40)), family)
+	assert_eq(_ids(_add("sibling", 30)), family)
+	assert_eq(_ids(_add("child", 12)), family)
+	assert_eq(_ids(_add("ex", 40)), family)
+	assert_eq(_ids(_add("mother", 70)), ["spend_time", "chat", "compliment", "ask_money", "argue",
+			"insult"])
+	assert_eq(_ids(_add("partner", 40)), family + ["break_up"])
+	assert_eq(_ids(_add("spouse", 40)), family + ["divorce"])
+	for kind: String in School.SCHOOL_KINDS + Crew.KINDS:
+		assert_eq(_ids(_add(kind, 40)), [] as Array[String], kind)
+
+
+func test_a_chat_from_prison_is_a_call_everywhere() -> void:
+	var friend := _add("friend", 20)
+	state.legal.imprison(5)
+	var chat: Dictionary = interactions.available(state, friend).filter(
+			func(a: Dictionary) -> bool: return a["id"] == "chat")[0]
+	assert_eq(chat["label"], "Call")
+	var result := interactions.perform(state, people, friend, "chat")
+	assert_string_contains(result["text"], "ten minutes")
+	assert_eq(friend.history[-1]["label"], "Call")
+	assert_eq(friend.closeness, 54, "it brings us as close as a chat")
+	state.legal.release()
+	assert_has(_ids(friend), "prank", "and outside everything is back")
+
+
 func _add(kind: String, age: int, closeness := 50) -> Relationship:
 	var c := people.make(state, "female", age)
 	return state.add_relation(Relationship.create(c, kind, closeness, state.player.age))

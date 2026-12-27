@@ -254,7 +254,7 @@ func _recent_note(r: Relationship) -> String:
 	if r.history.is_empty():
 		return ""
 	var last: Dictionary = r.history[0]
-	return "%s · %s" % [TextFormat.without_price(StoryText.format(_state, String(last["label"]))),
+	return "%s · %s" % [TextFormat.without_price(StoryText.format(_state, String(last["label"]), r)),
 			years_ago(_state, int(last["age"]))]
 
 

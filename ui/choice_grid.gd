@@ -17,7 +17,7 @@ var paired := false:
 	set(value):
 		paired = value
 		_refresh()
-## Paired: the first button that starts a new group on its own row (the unkind actions), or -1.
+## Paired: the button that starts a new group on its own row (the unkind actions), or -1.
 var split := -1:
 	set(value):
 		split = value
@@ -102,6 +102,8 @@ func _rows_in_order(buttons: Array[Control]) -> Array[Array]:
 	var rows: Array[Array] = []
 	var waiting := false  # the last row has room for another button
 	for button in buttons:
+		if split >= 0 and button == buttons[split]:
+			waiting = false
 		var half: bool = button is Button and not button.get_meta(WHOLE_ROW, false) \
 				and _fits_half(button)
 		if waiting and half:

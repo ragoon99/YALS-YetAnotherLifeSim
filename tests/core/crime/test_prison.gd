@@ -213,6 +213,75 @@ func test_session_blocks_age_up_until_court_is_done() -> void:
 	assert_true(state.legal.in_prison())
 
 
+func test_a_sentence_and_who_leaves_because_of_it_get_cards() -> void:
+	var seen := {}
+	for seed_value in 60:
+		var s := _new_state(seed_value)
+		var session := _session(s)
+		s.relations.clear()
+		s.player.money = 1000
+		s.job = Job.new()
+		BigMoments.tell(s, "ill", "I was ill this year.")
+		var spouse := _add(s, "spouse")
+		var affair := _add(s, "affair")
+		s.legal.case = {"crime": "burglary"}
+		session.do_court_option("court:guilty")
+		if not s.legal.in_prison():
+			continue
+		var ids: Array = s.pending_events.map(func(p: Dictionary) -> String: return p["id"])
+		assert_eq(ids[0], "moment_sentenced", "the biggest first")
+		assert_does_not_have(ids, "moment_ill", "that one had its card at my birthday")
+		assert_eq("moment_divorced" in ids, spouse.kind == "ex")
+		assert_eq("moment_gave_up" in ids, affair.kind == "ex")
+		var cell := session.current_event()
+		assert_eq((cell["card"]["cost"] as Array).map(func(c: Dictionary) -> String: return c["text"]),
+				["My job is gone"])
+		var texts: Array = s.life_log.map(func(e: Dictionary) -> String: return e["text"])
+		var verdict := _index_of(texts, "Guilty.")
+		assert_lt(verdict, _index_of(texts, "The door closed behind me."))
+		if spouse.kind == "ex":
+			seen["divorced"] = true
+			assert_lt(verdict, _index_of(texts, "filed for divorce"))
+			assert_eq(int(session.after_verdict["money"]), 1000, "the divorce card says what it cost")
+			assert_eq(s.player.money, 500)
+			var at := ids.find("moment_divorced")
+			var card: Dictionary = s.moment_data.view(s, s.pending_events[at])["card"]
+			assert_string_starts_with(card["relation"], spouse_title(s))
+			assert_true((card["cost"] as Array).any(func(c: Dictionary) -> bool:
+				return String(c["text"]).begins_with("Half my money")))
+		if affair.kind == "ex":
+			seen["gave_up"] = true
+		while session.has_pending():
+			session.choose(0)
+	assert_eq(seen.size(), 2, "both happened")
+
+
+func test_death_row_tells_who_left_too() -> void:
+	var left := false
+	for seed_value in 30:
+		var s := _new_state(seed_value)
+		var session := _session(s)
+		s.relations.clear()
+		var spouse := _add(s, "spouse")
+		s.legal.death_row = true
+		var none: Array[Dictionary] = []
+		Court.go_inside(s, none)
+		assert_eq(s.moments[0]["kind"], "death_row")
+		assert_eq(s.moments.size(), 2 if spouse.kind == "ex" else 1)
+		assert_not_null(session)
+		left = left or spouse.kind == "ex"
+	assert_true(left)
+
+
+func test_a_fine_has_no_card() -> void:
+	for seed_value in 20:
+		var s := _new_state(seed_value)
+		var session := _session(s)
+		s.legal.case = {"crime": "shoplift"}
+		session.do_court_option("court:guilty")
+		assert_eq(session.has_pending(), s.legal.in_prison())
+
+
 func test_conditions_see_legal_state() -> void:
 	state.legal.heat = 70
 	state.legal.escapes = 2
@@ -233,3 +302,30 @@ func _new_state(seed_value: int) -> GameState:
 	s.player.age = 30
 	s.player.money = 50000
 	return s
+
+
+func spouse_title(s: GameState) -> String:
+	return Relationship.create(LifeCharacter.new(), "spouse", 50, s.player.age).title()
+
+
+func _session(s: GameState) -> LifeSession:
+	s.moment_data = BigMoments.new()
+	s.moment_data.load_file()
+	var session := LifeSession.new(s, EventEngine.new(), People.new(), Interactions.new(),
+			Careers.new(), Assets.new(), null, crimes)
+	return session
+
+
+func _add(s: GameState, kind: String) -> Relationship:
+	var c := LifeCharacter.new()
+	c.id = s.take_person_id()
+	c.first_name = "Zuri"
+	c.age = 30
+	return s.add_relation(Relationship.create(c, kind, 60, 20))
+
+
+func _index_of(texts: Array, part: String) -> int:
+	for i in texts.size():
+		if part in String(texts[i]):
+			return i
+	return -1

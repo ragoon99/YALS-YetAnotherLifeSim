@@ -1,6 +1,6 @@
 class_name Nights
 extends RefCounted
-## After dark: a night in with somebody I love, a night out and who I meet there, the morning after
+## After dark: making love, a night out and who I meet there, the morning after
 ## one night, something casual, and speed dating. Everybody is 18 or older (Love.both_adults), the
 ## door closes, and a no costs nothing. Texts are in love.json and after_dark.json.
 ## One night a year counts; more are just nice. Rows for a sheet are {"id", "label", "icon", "hint",
@@ -9,11 +9,12 @@ extends RefCounted
 const MOST_OUT := 2
 const MOST_GLAD := 3
 const NIGHTS_THAT_COUNT := 1
-const THINGS := 6
-## Below these somebody would rather sleep.
+## Below this somebody would rather sleep.
 const LEAST_CLOSENESS := 25
-const LEAST_SPARK := 10
-const DOOR_CLOSENESS := 3
+const NIGHT_CLOSENESS := 6
+const CASUAL_CLOSENESS := 5
+## A night left to chance, of the odds of trying for a baby.
+const LEFT_TO_CHANCE := 0.5
 const NUMBER_DC := 35
 const HOME_DC := 50
 const DRAWN := 25  # how much a place has of the attribute it draws
@@ -42,119 +43,39 @@ const COMEBACKS: Array[String] = ["back_dentist", "back_landlord", "back_plumber
 const SPEED_ROUNDS := 3
 
 
-# A night in ----------------------------------------------------------------------------------------
+# Making love ---------------------------------------------------------------------------------------
 
-## Whether a night in can be on our page at all.
-static func can_stay_in(state: GameState, r: Relationship) -> bool:
-	return Love.after_dark(state) and Love.both_adults(state, r.person) \
-			and r.kind in Relationship.ROMANTIC
+## Whether making love is part of our life at all.
+static func can_make_love(state: GameState, r: Relationship) -> bool:
+	return Love.after_dark(state) and Love.both_adults(state, r.person) and r.is_romantic()
 
 
 static func in_the_mood(r: Relationship) -> bool:
-	return not r.away and r.closeness >= LEAST_CLOSENESS and r.spark >= LEAST_SPARK
+	return not r.away and r.closeness >= LEAST_CLOSENESS
 
 
-static func mood_of(state: GameState, r: Relationship) -> Dictionary:
-	var moods: Array = state.love_data.data["moods"]
-	return moods[(r.person.id * 3 + state.player.age * 5 + r.nights) % moods.size()]
-
-
-## {"mood", "line", "rows"}: what suits this evening first, what doesn't last.
-static func night_in(state: GameState, r: Relationship) -> Dictionary:
-	var mood := mood_of(state, r)
-	var things: Array = (state.love_data.data["nights"] as Array).filter(state.launched)
-	var suits: Array[Dictionary] = []
-	var others: Array[Dictionary] = []
-	var never: Array[Dictionary] = []
-	var start := r.person.id + state.player.age * 3
-	for i in things.size():
-		var def: Dictionary = things[(start + i) % things.size()]
-		if mood["id"] in (def["suits"] as Array):
-			suits.append(def)
-		elif mood["id"] in (def.get("never", []) as Array):
-			never.append(def)
-		else:
-			others.append(def)
-	var rows: Array[Dictionary] = []
-	for def: Dictionary in suits.slice(0, 3) + others.slice(0, THINGS - 3 - mini(never.size(), 1)) \
-			+ never.slice(0, 1):
-		rows.append(_thing_row(state, r, def, mood))
-	var lines: Array = mood["lines"]
-	return {"mood": TextFormat.line(String(mood["label"])),
-			"line": StoryText.format(state, lines[state.player.age % lines.size()], r), "rows": rows}
-
-
-static func _thing_row(state: GameState, r: Relationship, def: Dictionary,
-		mood: Dictionary) -> Dictionary:
-	var parts := PackedStringArray()
-	var look := "plain"
-	var cost := Countries.scale_money(state, int(def.get("cost", 0)))
-	var off := cost > maxi(state.player.money, 0)
-	if mood["id"] in (def.get("never", []) as Array):
-		parts.append(TextFormat.line("Not tonight. Read the room."))
-		look = "risky"
-	elif r.nights >= NIGHTS_THAT_COUNT:
-		parts.append(TextFormat.line("Just nice this time"))
-	else:
-		var good: bool = mood["id"] in (def["suits"] as Array)
-		if good:
-			parts.append(StoryText.format(state, "Suits {their} mood", r))
-			look = "good"
-		var gain := _gain(def, good)
-		parts.append(TextFormat.line("Spark +%d") % gain.x if gain.x >= gain.y
-				else TextFormat.line("Closeness +%d") % gain.y)
-	if cost > 0:
-		parts.append(TextFormat.money(cost))
-	if def.has("note") and look == "plain":
-		parts.append(StoryText.format(state, def["note"], r))
-	return {"id": def["id"], "label": StoryText.format(state, def["label"], r), "icon": def["icon"],
-			"hint": " · ".join(parts), "mood": look, "off": off}
-
-
-# Spark and closeness.
-static func _gain(def: Dictionary, suits: bool) -> Vector2i:
-	var part := 1 if suits else 2
-	return Vector2i(ceili(int(def.get("spark", 0)) / float(part)),
-			ceili(int(def.get("closeness", 0)) / float(part)))
-
-
-static func thing(state: GameState, id: String) -> Dictionary:
-	for def: Dictionary in state.love_data.data["nights"]:
-		if def["id"] == id:
-			return def
-	return {}
-
-
-## Whether an evening leads to the door, where I decide whether we're careful.
-static func leads_on(state: GameState, r: Relationship, id: String) -> bool:
-	var def := thing(state, id)
-	return bool(def.get("door", false)) \
-			and mood_of(state, r)["id"] not in (def.get("never", []) as Array)
-
-
-## The question at the door: careful, not, or a film.
-static func door_rows(state: GameState, r: Relationship, id: String) -> Array[Dictionary]:
-	var first := r.nights < NIGHTS_THAT_COUNT
-	var suits: bool = mood_of(state, r)["id"] in (thing(state, id)["suits"] as Array)
-	var spark := TextFormat.line("Spark +%d") % _gain(thing(state, id), suits).x if first \
+## {"mood", "line", "rows"}: careful, up to chance, or a film.
+static func evening(state: GameState, r: Relationship) -> Dictionary:
+	var lines: Array = state.love_data.data["night_lines"]
+	var gain := TextFormat.line("Closeness +%d") % NIGHT_CLOSENESS if r.nights < NIGHTS_THAT_COUNT \
 			else TextFormat.line("Just nice this time")
 	var chance := _by_nature(state, r)
-	var out: Array[Dictionary] = [{"id": "careful", "label": TextFormat.line("Be careful"),
-			"icon": "shield", "hint": "%s · %s" % [spark, TextFormat.line("no surprises")],
-			"mood": "plain"}]
+	var rows: Array[Dictionary] = []
 	if chance > 0.0:
-		out.append({"id": "nature", "label": TextFormat.line("Let nature decide"), "icon": "dice",
-				"hint": "%s · %s" % [spark, TextFormat.line("%d%% chance of a baby") % roundi(chance * 100.0)],
+		rows.append({"id": "careful", "label": TextFormat.line("Be careful"), "icon": "shield",
+				"hint": "%s · %s" % [gain, TextFormat.line("no surprises")], "mood": "plain"})
+		rows.append({"id": "nature", "label": TextFormat.line("Leave it to chance"), "icon": "dice",
+				"hint": "%s · %s" % [gain, TextFormat.line("%d%% chance of a baby") % roundi(chance * 100.0)],
 				"mood": "risky"})
 	else:
-		out[0]["label"] = TextFormat.line("Close the door")
-		out[0]["icon"] = "door"
-		out[0]["hint"] = spark
-	out.append({"id": "film", "label": TextFormat.line("Watch a film, asleep by nine"), "icon": "film",
+		rows.append({"id": "careful", "label": TextFormat.line("Close the door"), "icon": "door",
+				"hint": gain, "mood": "plain"})
+	rows.append({"id": "film", "label": TextFormat.line("Watch a film, asleep by nine"), "icon": "film",
 			"hint": TextFormat.line("Closeness +%d") % int(state.love_data.data["film"]["closeness"])
-			if not _saw_film(state, r) else TextFormat.line("Just nice this time"),
-			"mood": "plain"})
-	return out
+			if not _saw_film(state, r) else TextFormat.line("Just nice this time"), "mood": "plain"})
+	return {"mood": TextFormat.line(String(state.love_data.mood_of(state, r)["label"])),
+			"line": StoryText.format(state, lines[(state.player.age + r.person.id + r.nights) % lines.size()], r),
+			"rows": rows}
 
 
 # A film brings us closer once a year.
@@ -162,59 +83,39 @@ static func _saw_film(state: GameState, r: Relationship) -> bool:
 	return state.love.years_since("film:%d" % r.person.id, state.player.age) == 0
 
 
-# Trying for a baby can also mean a clinic. A night can't.
+# Half the odds of trying for a baby, and trying can also mean a clinic. A night can't.
 static func _by_nature(state: GameState, r: Relationship) -> float:
-	return Family.baby_chance(state, r) if r.person.gender != state.player.gender else 0.0
+	return Family.baby_chance(state, r) * LEFT_TO_CHANCE if r.person.gender != state.player.gender else 0.0
 
 
-## An evening that ends at the table, on the sofa, or behind the door. how: "" for one that doesn't
-## lead there, else "careful", "nature" or "film". {"text", "icon", "door": the door closed}.
-static func spend(state: GameState, people: People, r: Relationship, id: String,
-		how := "") -> Dictionary:
-	var def := thing(state, id)
-	if def.is_empty() or not can_stay_in(state, r) or not in_the_mood(r):
+## how: "careful", "nature" or "film". {"text", "icon", "door": the door closed}.
+static func spend(state: GameState, people: People, r: Relationship, how: String) -> Dictionary:
+	if how not in ["careful", "nature", "film"] or not can_make_love(state, r) or not in_the_mood(r):
 		return {}
-	var cost := Countries.scale_money(state, int(def.get("cost", 0)))
-	if not state.player.can_pay(cost):
-		return {}
-	state.player.money -= cost
 	var before := r.closeness
-	var mood := String(mood_of(state, r)["id"])
+	var film: Dictionary = state.love_data.data["film"]
 	var story := ""
-	var door := false
-	var lead := StoryText.format(state, def["text"], r)
-	if mood in (def.get("never", []) as Array):
-		r.add_closeness(-1)
-		story = StoryText.format(state,
-				"{target} looked at me, then at the sofa. Not tonight. We went to bed with our socks on.", r)
-	elif how == "film":
+	if how == "film":
 		if not _saw_film(state, r):
-			r.add_closeness(int(state.love_data.data["film"]["closeness"]))
+			r.add_closeness(int(film["closeness"]))
 			state.love.last["film:%d" % r.person.id] = state.player.age
-		story = StoryText.format(state, state.love_data.data["film"]["text"], r)
-	elif how.is_empty() or not def.get("door", false):
-		_count_night(state, r, _gain(def, mood in (def["suits"] as Array)), 1)
-		story = lead
+		story = StoryText.format(state, film["text"], r)
 	else:
-		door = true
-		_count_night(state, r, _gain(def, mood in (def["suits"] as Array)) + Vector2i(0, DOOR_CLOSENESS),
-				MOST_GLAD)
+		_count_night(state, r, NIGHT_CLOSENESS, MOST_GLAD)
 		story = _behind_the_door(state)
-		if how == "nature":
-			var chance := _by_nature(state, r)
-			if chance > 0.0 and state.rng.chance(chance):
-				story += " " + Family.have_baby(state, people, r)
-	state.log_with({"person": r.person.id}, story if not door else "%s %s" % [lead, story])
-	state.remember_interaction(r, "love:" + id, def["label"], r.closeness - before, story)
-	return {"text": story, "icon": def["icon"], "door": door}
+		if how == "nature" and state.rng.chance(_by_nature(state, r)):
+			story += " " + Family.have_baby(state, people, r)
+	state.log_with({"person": r.person.id}, story)
+	state.remember_interaction(r, "love:film" if how == "film" else "love:night",
+			"A film, asleep by nine" if how == "film" else "A night together", r.closeness - before, story)
+	return {"text": story, "icon": "film" if how == "film" else "bed", "door": how != "film",
+			"title": TextFormat.line("Asleep by nine"), "good": true, "know": ""}
 
 
-static func _count_night(state: GameState, r: Relationship, gain: Vector2i, happy: int) -> void:
+static func _count_night(state: GameState, r: Relationship, closer: int, happy: int) -> void:
 	if r.nights < NIGHTS_THAT_COUNT:
-		r.add_spark(gain.x)
-		r.add_closeness(gain.y)
+		r.add_closeness(closer)
 	r.nights += 1
-	r.dull_years = 0
 	be_glad(state, happy)
 
 
@@ -619,7 +520,7 @@ static func on_year(state: GameState) -> void:
 
 ## {"line", "rows"} for somebody casual's page.
 static func casual(state: GameState, r: Relationship) -> Dictionary:
-	Love.ignite(state, r)
+	Love.begin(state, r)
 	var data: Dictionary = state.love_data.data["casual"]
 	var lines: Array = data["lines"]
 	var first := r.nights < NIGHTS_THAT_COUNT
@@ -627,7 +528,7 @@ static func casual(state: GameState, r: Relationship) -> Dictionary:
 	if Love.after_dark(state) and Love.both_adults(state, r.person):
 		rows.append({"id": "see", "label": StoryText.format(state, "See {them} tonight", r),
 				"icon": "moon", "hint": TextFormat.line("Lives far away") if r.away
-				else TextFormat.line("Spark +10") if first
+				else TextFormat.line("Closeness +%d") % CASUAL_CLOSENESS if first
 				else TextFormat.line("Just nice this time"), "mood": "plain", "off": r.away})
 	rows.append({"id": "stay", "label": TextFormat.line("Stay for breakfast"), "icon": "coffee",
 			"hint": TextFormat.line("Closeness +8") if r.dates == 0 else TextFormat.line("Did that this year"),
@@ -660,7 +561,7 @@ static func official_odds(state: GameState, r: Relationship) -> float:
 static func with_casual(state: GameState, r: Relationship, what: String) -> Dictionary:
 	if r == null or r.kind != "casual":
 		return {}
-	Love.ignite(state, r)
+	Love.begin(state, r)
 	var data: Dictionary = state.love_data.data["casual"]
 	var before := r.closeness
 	var key := what
@@ -670,7 +571,7 @@ static func with_casual(state: GameState, r: Relationship, what: String) -> Dict
 		"see":
 			if r.away or not Love.after_dark(state) or not Love.both_adults(state, r.person):
 				return {}
-			_count_night(state, r, Vector2i(10, 1), MOST_GLAD)
+			_count_night(state, r, CASUAL_CLOSENESS, MOST_GLAD)
 			_break_promise(state, r)
 			icon = "moon"
 			door = true
@@ -695,7 +596,7 @@ static func with_casual(state: GameState, r: Relationship, what: String) -> Dict
 				state.player.add_stat("happiness", 5)
 			else:
 				key = "official_no"
-				r.add_spark(-10)
+				r.add_closeness(-3)
 				state.player.add_stat("happiness", -2)
 		"friends":
 			r.kind = "friend"
@@ -795,21 +696,9 @@ static func tick(state: GameState, index: int) -> Dictionary:
 static func validate(d: Dictionary) -> Array[String]:
 	var problems: Array[String] = []
 	for wanted: Array in [["doors", 40], ["openers", 24], ["mornings", 20], ["profiles", 60],
-			["nights", 14], ["flings", 6]]:
+			["flings", 6]]:
 		if (d.get(wanted[0], []) as Array).size() < int(wanted[1]):
 			problems.append("needs %d %s" % [wanted[1], wanted[0]])
-	var moods: Array = (d.get("moods", []) as Array).map(func(m: Dictionary) -> String: return m["id"])
-	for def: Dictionary in d.get("nights", []):
-		for mood: Variant in (def.get("suits", []) as Array) + (def.get("never", []) as Array):
-			if String(mood) not in moods:
-				problems.append("night %s: unknown mood '%s'" % [def.get("id", ""), mood])
-		if (def.get("suits", []) as Array).is_empty() or not (def.has("spark") or def.has("closeness")):
-			problems.append("night %s: needs 'suits' and a 'spark' or 'closeness'" % def.get("id", ""))
-	for mood: String in moods:
-		var suits := (d["nights"] as Array).filter(func(n: Dictionary) -> bool:
-			return mood in (n["suits"] as Array))
-		if suits.size() < 3:
-			problems.append("mood %s: only %d nights suit it" % [mood, suits.size()])
 	for def: Dictionary in d.get("places", []):
 		if def.has("attr") and (def["attr"] not in LifeConst.ATTRIBUTES or not def.has("met")
 				or (def.get("seen", []) as Array).is_empty()):

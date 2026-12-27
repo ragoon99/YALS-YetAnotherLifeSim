@@ -53,7 +53,8 @@ func test_a_gift_they_love_counts_more() -> void:
 
 func test_never_more_than_eight_a_year() -> void:
 	var wife := _add("spouse")
-	for id: String in ["romantic_dinner", "spend_time", "gift", "chat"]:
+	assert_true(Kindness.apply(wife, "date", {"happiness": 3}))
+	for id: String in ["spend_time", "gift", "chat"]:
 		assert_false(_do(wife, id)["used_up"])
 	assert_eq(_happiness(wife), 58)
 	assert_true(Kindness.is_used_up(wife, "compliment", {"happiness": 1}))

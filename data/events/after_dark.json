@@ -13,9 +13,9 @@
 			"id": "dark_shirt", "topic": "afterdark", "weight": 5, "cooldown": 12, "target": ["casual", "partner"], "art": "shirt", "when": "age >= 19",
 			"text": "{target} came out of the bathroom in my shirt. The good one. It looks better there.",
 			"choices": [
-				{"label": "“Keep it.”", "hint": "Closeness +5", "mood": "good", "text": "{They} kept it. I saw it at the supermarket on Tuesday. It waved.", "effects": [{"closeness": 5}, {"spark": 4}]},
+				{"label": "“Keep it.”", "hint": "Closeness +5", "mood": "good", "text": "{They} kept it. I saw it at the supermarket on Tuesday. It waved.", "effects": [{"closeness": 5}]},
 				{"label": "“That's my work shirt.”", "hint": "I do have work", "text": "{They} gave it back, warm. I went to work smelling of somebody else's good mood.", "effects": [{"closeness": 1}]},
-				{"label": "Put on {theirs}", "hint": "It won't fit. That's the point.", "mood": "good", "text": "It didn't fit me at all. I wore it all day.", "effects": [{"spark": 5}, {"stat": "happiness", "add": 1}]}
+				{"label": "Put on {theirs}", "hint": "It won't fit. That's the point.", "mood": "good", "text": "It didn't fit me at all. I wore it all day.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": 1}]}
 			]
 		},
 		{
@@ -131,7 +131,7 @@
 			"text": "We ran into a friend of {target}'s. {They} introduced me as “this is, um”.",
 			"choices": [
 				{"label": "“Um. Nice to meet you.”", "hint": "Closeness +6", "mood": "good", "text": "Everyone calls me Um now. There's a cake with it on.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 3}]},
-				{"label": "“Um, and?”", "check": {"closeness": true, "dc": 40}, "success": {"text": "{They} thought about it and said my name like it was the answer.", "effects": [{"closeness": 10}, {"spark": 4}]}, "fail": {"text": "'Um', said {target} again. It was a long walk home.", "effects": [{"spark": -8}]}},
+				{"label": "“Um, and?”", "check": {"closeness": true, "dc": 40}, "success": {"text": "{They} thought about it and said my name like it was the answer.", "effects": [{"closeness": 10}]}, "fail": {"text": "'Um', said {target} again. It was a long walk home.", "effects": [{"closeness": -4}]}},
 				{"label": "Talk about the weather", "hint": "Mild for the time of year", "text": "It's been mild for the time of year. So have I."}
 			]
 		},
@@ -139,9 +139,9 @@
 			"id": "dark_drawer", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "spoon", "when": "age >= 18", "target": ["casual"],
 			"text": "{target} cleared a drawer for me. It's the bottom one. It has a spoon in it.",
 			"choices": [
-				{"label": "Move in two T-shirts", "hint": "Closeness +8", "mood": "good", "text": "Two T-shirts and a book. The spoon stayed. We're a household of sorts.", "effects": [{"closeness": 8}, {"spark": 3}]},
+				{"label": "Move in two T-shirts", "hint": "Closeness +8", "mood": "good", "text": "Two T-shirts and a book. The spoon stayed. We're a household of sorts.", "effects": [{"closeness": 8}]},
 				{"label": "Leave the spoon alone", "hint": "It isn't my spoon", "text": "I left it empty. Every time I come over, the spoon has moved a little."},
-				{"label": "“Are we drawer people?”", "hint": "It's a big question", "mood": "risky", "text": "It was meant as a joke. We talked until two.", "effects": [{"closeness": 5}, {"spark": -3}]}
+				{"label": "“Are we drawer people?”", "hint": "It's a big question", "mood": "risky", "text": "It was meant as a joke. We talked until two.", "effects": [{"closeness": 5}]}
 			]
 		},
 		{
@@ -159,7 +159,7 @@
 			"choices": [
 				{"label": "“Was the film good?”", "hint": "Calmly. Almost.", "mood": "good", "text": "'Terrible', said {they}, relieved. We talked about it like adults. Like tired adults.", "effects": [{"closeness": 5}]},
 				{"label": "Go to the cinema with somebody, too", "hint": "My cousin is free", "text": "I took my cousin. The film was terrible. We're even.", "effects": [{"money": -12}, {"stat": "happiness", "add": 1}]},
-				{"label": "Say it stings", "hint": "The truth", "mood": "risky", "text": "I said it stings. {They} didn't know it could. Neither did I.", "effects": [{"closeness": 8}, {"spark": 4}]}
+				{"label": "Say it stings", "hint": "The truth", "mood": "risky", "text": "I said it stings. {They} didn't know it could. Neither did I.", "effects": [{"closeness": 8}]}
 			]
 		},
 		{
@@ -175,17 +175,17 @@
 			"id": "dark_shared_trip", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "tent", "when": "age >= 18", "target": ["casual"],
 			"text": "A weekend at the lake, says {target}. One tent, one mattress, no signal. 'As people who know each other.'",
 			"choices": [
-				{"label": "Pack the good socks", "hint": "Closeness +8", "mood": "good", "text": "It rained on us for two days. I have rarely been so happy to be wet and bored.", "effects": [{"money": -50}, {"closeness": 8}, {"spark": 8}, {"stat": "happiness", "add": 2}]},
-				{"label": "Bring my own tent", "hint": "for my dignity", "text": "Two tents, side by side. By midnight one was empty.", "effects": [{"money": -80}, {"spark": 6}, {"stat": "happiness", "add": 2}]},
-				{"label": "“Isn't that a couple thing?”", "hint": "It is", "mood": "bad", "text": "{They} went with a friend and sent me a photo of the lake. It looked like a couple thing.", "effects": [{"spark": -6}]}
+				{"label": "Pack the good socks", "hint": "Closeness +8", "mood": "good", "text": "It rained on us for two days. I have rarely been so happy to be wet and bored.", "effects": [{"money": -50}, {"closeness": 8}, {"stat": "happiness", "add": 2}]},
+				{"label": "Bring my own tent", "hint": "for my dignity", "text": "Two tents, side by side. By midnight one was empty.", "effects": [{"money": -80}, {"closeness": 3}, {"stat": "happiness", "add": 2}]},
+				{"label": "“Isn't that a couple thing?”", "hint": "It is", "mood": "bad", "text": "{They} went with a friend and sent me a photo of the lake. It looked like a couple thing.", "effects": [{"closeness": -3}]}
 			]
 		},
 		{
 			"id": "dark_wrong_message", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "phone", "when": "year >= 2000 and age >= 18", "target": ["casual"],
 			"text": "{target} sent me a message that wasn't for me: 'It's nothing serious, but I like this one a lot.'",
 			"choices": [
-				{"label": "“Which one?”", "hint": "Ask", "mood": "risky", "text": "Three dots, for eleven minutes. Then: 'You.'", "effects": [{"closeness": 10}, {"spark": 8}]},
-				{"label": "Pretend I didn't see it", "hint": "It says 'read'", "text": "It says I read it. We both know. We've both been smiling oddly since.", "effects": [{"closeness": 4}, {"spark": 3}]},
+				{"label": "“Which one?”", "hint": "Ask", "mood": "risky", "text": "Three dots, for eleven minutes. Then: 'You.'", "effects": [{"closeness": 10}]},
+				{"label": "Pretend I didn't see it", "hint": "It says 'read'", "text": "It says I read it. We both know. We've both been smiling oddly since.", "effects": [{"closeness": 4}]},
 				{"label": "Send one back 'by accident'", "hint": "Two can play", "mood": "good", "text": "'Mom, I like this one a lot, too.' {They} answered: 'I'm not your mom, but good.'", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 3}]}
 			]
 		},
@@ -193,7 +193,7 @@
 			"id": "dark_plant", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "leaf", "when": "age >= 18", "target": ["casual"],
 			"text": "{target} is away for two weeks and gave me the plant. The important one. It has a name.",
 			"choices": [
-				{"label": "Water it with care", "check": {"attr": "logic", "dc": 25}, "success": {"text": "It grew a leaf. {They} cried a little. Over the leaf.", "effects": [{"closeness": 8}, {"spark": 3}]}, "fail": {"text": "I drowned it with love. I bought one that looks the same. {They} knows.", "effects": [{"money": -20}, {"closeness": -3}]}},
+				{"label": "Water it with care", "check": {"attr": "logic", "dc": 25}, "success": {"text": "It grew a leaf. {They} cried a little. Over the leaf.", "effects": [{"closeness": 8}]}, "fail": {"text": "I drowned it with love. I bought one that looks the same. {They} knows.", "effects": [{"money": -20}, {"closeness": -3}]}},
 				{"label": "Sing to it, too", "hint": "It likes the old songs", "mood": "good", "text": "The plant and I are close now. {target} says it leans towards my side.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]},
 				{"label": "Give it to my neighbor", "hint": "She has the hands for it", "text": "My neighbor returned it bigger, with a bill and a diet plan.", "effects": [{"money": -10}, {"closeness": 3}]}
 			]
@@ -203,8 +203,8 @@
 			"text": "A note on our door: “So glad you two are happy. I hear it's going well. I hear everything.”",
 			"choices": [
 				{"label": "Buy her earplugs and cake", "hint": "we're friends now", "mood": "good", "text": "We ate the cake together. She told us about 1974. We're the ones who need earplugs.", "effects": [{"money": -9}, {"stat": "happiness", "add": 3}]},
-				{"label": "Buy a thicker rug", "hint": "it only muffles the shame", "text": "The rug is lovely. It only muffles the shame.", "effects": [{"money": -60}, {"spark": 2}]},
-				{"label": "Frame the note", "hint": "Spark +6 · she can see it from the stairs", "text": "It hangs in the hall. She can see it from the stairs. She's proud of it.", "effects": [{"spark": 6}]}
+				{"label": "Buy a thicker rug", "hint": "it only muffles the shame", "text": "The rug is lovely. It only muffles the shame.", "effects": [{"money": -60}, {"closeness": 1}]},
+				{"label": "Frame the note", "hint": "Closeness +3 · she can see it from the stairs", "text": "It hangs in the hall. She can see it from the stairs. She's proud of it.", "effects": [{"closeness": 3}]}
 			]
 		},
 		{
@@ -212,7 +212,7 @@
 			"text": "{target}'s mother has a key. {target}'s mother uses it. It's half past seven on a Sunday.",
 			"choices": [
 				{"label": "Pull up the blanket, say hello", "hint": "Closeness +5", "mood": "good", "text": "She sat on the edge of the bed and told us about her knee. Forty minutes.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 1}]},
-				{"label": "Change the lock", "hint": "Spark +5", "text": "She rang the bell for the first time in her life. She said it's a nice bell.", "effects": [{"money": -70}, {"spark": 5}]},
+				{"label": "Change the lock", "hint": "Closeness +3", "text": "She rang the bell for the first time in her life. She said it's a nice bell.", "effects": [{"money": -70}, {"closeness": 3}]},
 				{"label": "Ask for a key to hers", "hint": "Seven in the morning, Tuesday", "mood": "good", "text": "I came by on Tuesday at seven. I have never seen her so understanding.", "effects": [{"stat": "happiness", "add": 3}, {"closeness": 2}]}
 			]
 		},
@@ -220,17 +220,17 @@
 			"id": "dark_bed_broke", "topic": "afterdark", "weight": 5, "cooldown": 12, "target": ["partner", "spouse"], "art": "hammer", "headline": "The bed", "aside": "Tuesday night", "when": "age >= 20 and age <= 65",
 			"text": "The bed broke. Clean through the middle. The man in the shop wants to know how.",
 			"choices": [
-				{"label": "“Reading.”", "hint": "heavy books", "text": "'Heavy books', he said, and showed us the strong ones.", "effects": [{"money": -180}, {"spark": 6}]},
-				{"label": "Repair it with books", "hint": "Free · A to K", "mood": "good", "text": "It stands on nine encyclopedias now. We always wanted to use them.", "effects": [{"spark": 4}, {"stat": "happiness", "add": 2}]},
-				{"label": "Tell him the truth", "hint": "he's a romantic", "text": "He shook both our hands. He gave us the family discount.", "effects": [{"money": -120}, {"spark": 8}, {"stat": "happiness", "add": 2}]}
+				{"label": "“Reading.”", "hint": "heavy books", "text": "'Heavy books', he said, and showed us the strong ones.", "effects": [{"money": -180}, {"closeness": 3}]},
+				{"label": "Repair it with books", "hint": "Free · A to K", "mood": "good", "text": "It stands on nine encyclopedias now. We always wanted to use them.", "effects": [{"closeness": 2}, {"stat": "happiness", "add": 2}]},
+				{"label": "Tell him the truth", "hint": "he's a romantic", "text": "He shook both our hands. He gave us the family discount.", "effects": [{"money": -120}, {"closeness": 4}, {"stat": "happiness", "add": 2}]}
 			]
 		},
 		{
 			"id": "dark_family_camping", "topic": "afterdark", "weight": 5, "cooldown": 12, "target": ["partner", "spouse"], "art": "tent", "when": "age >= 20 and age <= 55",
 			"text": "Family camping. Our tent is two meters from {target}'s parents. The zip is the loudest zip in the world.",
 			"choices": [
-				{"label": "Whisper", "hint": "Closeness +5", "mood": "good", "text": "We whispered so well that nobody slept, trying to hear.", "effects": [{"closeness": 5}, {"spark": 3}]},
-				{"label": "Go and look at the stars", "hint": "Spark +8", "mood": "good", "text": "Fourteen shooting stars and one very confused hedgehog.", "effects": [{"spark": 8}, {"stat": "happiness", "add": 2}]},
+				{"label": "Whisper", "hint": "Closeness +5", "mood": "good", "text": "We whispered so well that nobody slept, trying to hear.", "effects": [{"closeness": 5}]},
+				{"label": "Go and look at the stars", "hint": "Closeness +4", "mood": "good", "text": "Fourteen shooting stars and one very confused hedgehog.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 2}]},
 				{"label": "Snore on purpose", "hint": "Someone has to start", "text": "Everybody snored back. By midnight it was a choir.", "effects": [{"stat": "happiness", "add": 3}]}
 			]
 		},
@@ -238,7 +238,7 @@
 			"id": "dark_mattress", "topic": "afterdark", "weight": 5, "cooldown": 12, "target": ["partner", "spouse"], "art": "gift3", "when": "age >= 22 and age <= 60",
 			"text": "{target}'s parents gave us a mattress for our anniversary. A very good one. With a speech.",
 			"choices": [
-				{"label": "Thank them, look at the floor", "hint": "Spark +6 · the speech has chapters", "mood": "good", "text": "The speech had chapters. The mattress is wonderful.", "effects": [{"spark": 6}]},
+				{"label": "Thank them, look at the floor", "hint": "Closeness +3 · the speech has chapters", "mood": "good", "text": "The speech had chapters. The mattress is wonderful.", "effects": [{"closeness": 3}]},
 				{"label": "Give a speech back", "hint": "Closeness +8", "mood": "good", "text": "I thanked them for {target}, which is the better present. Somebody blew their nose.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]},
 				{"label": "Swap it for a sofa", "hint": "They'll never know", "text": "They sat on it at Christmas and asked how the mattress was.", "effects": [{"money": 120}]}
 			]
@@ -247,7 +247,7 @@
 			"id": "dark_smart_speaker", "topic": "afterdark", "weight": 5, "cooldown": 12, "target": ["partner", "spouse"], "art": "radio", "when": "year >= 2017 and age >= 25",
 			"text": "The speaker in the bedroom said good morning, by name, and then our song started. In my mother-in-law's kitchen. Same account.",
 			"choices": [
-				{"label": "Unplug everything", "hint": "Spark +5", "mood": "good", "text": "We live like it's 1890 now. It's dark and very nice.", "effects": [{"spark": 5}]},
+				{"label": "Unplug everything", "hint": "Closeness +3", "mood": "good", "text": "We live like it's 1890 now. It's dark and very nice.", "effects": [{"closeness": 3}]},
 				{"label": "Send her a better song", "hint": "She has taste", "text": "She plays it every morning at six. We hear her sing along.", "effects": [{"stat": "happiness", "add": 3}, {"closeness": 3}]},
 				{"label": "Move to another planet", "hint": "Check flights", "text": "There are no flights. We changed the password to 'sorry'.", "effects": [{"stat": "happiness", "add": 1}]}
 			]
@@ -256,9 +256,9 @@
 			"id": "dark_wild_night", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "clock", "target": ["partner", "spouse"], "when": "years_together() >= 5 and age >= 25",
 			"text": "We planned a wild night. Candles, music, the good sheets. We were asleep by 9:40.",
 			"choices": [
-				{"label": "Try again at breakfast", "hint": "Spark +10", "mood": "good", "text": "It turns out we're morning people.", "effects": [{"spark": 10}, {"stat": "happiness", "add": 2}]},
+				{"label": "Try again at breakfast", "hint": "Closeness +5", "mood": "good", "text": "It turns out we're morning people.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 2}]},
 				{"label": "Sleep on", "hint": "Closeness +6 · Health +2", "mood": "good", "text": "Ten hours, holding hands. I'd call that a success.", "effects": [{"closeness": 6}, {"stat": "health", "add": 2}]},
-				{"label": "Put it in the calendar", "hint": "Thirty minutes, with a reminder", "text": "'Wild night (30 min)'. We both got a reminder at work.", "effects": [{"spark": 5}, {"stat": "happiness", "add": 1}]}
+				{"label": "Put it in the calendar", "hint": "Thirty minutes, with a reminder", "text": "'Wild night (30 min)'. We both got a reminder at work.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": 1}]}
 			]
 		},
 		{
@@ -266,16 +266,16 @@
 			"text": "There are three of us in the bed. One of us is the {pet_kind} and has most of it.",
 			"choices": [
 				{"label": "Move over", "hint": "Eleven centimeters", "text": "I sleep on eleven centimeters. {pet} sleeps like a lord.", "effects": [{"pet_bond": 6}]},
-				{"label": "Buy a bigger bed", "hint": "more to take", "text": "{pet} takes up most of that one, too. It's about principle.", "effects": [{"money": -300}, {"spark": 6}, {"pet_bond": 4}]},
-				{"label": "Move to the sofa, both of us", "hint": "Spark +9", "mood": "good", "text": "We're teenagers again, with a back.", "effects": [{"spark": 9}, {"stat": "happiness", "add": 2}]}
+				{"label": "Buy a bigger bed", "hint": "more to take", "text": "{pet} takes up most of that one, too. It's about principle.", "effects": [{"money": -300}, {"closeness": 3}, {"pet_bond": 4}]},
+				{"label": "Move to the sofa, both of us", "hint": "Closeness +5", "mood": "good", "text": "We're teenagers again, with a back.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 2}]}
 			]
 		},
 		{
 			"id": "dark_old_letters", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "valuables/love_letter", "target": ["partner", "spouse"], "when": "years_together() >= 5 and age >= 25",
 			"text": "I found the letters {target} wrote me in our first year. Some of them have drawings.",
 			"choices": [
-				{"label": "Read them out loud", "hint": "Spark +9", "mood": "good", "text": "{They} begged me to stop at the poem. I didn't stop at the poem.", "effects": [{"spark": 9}, {"closeness": 5}]},
-				{"label": "Write an answer, late", "check": {"attr": "creativity", "dc": 30}, "success": {"text": "'Dear {target}, sorry for the delay.' {They} carries it in {their} wallet.", "effects": [{"spark": 14}, {"closeness": 4}]}, "fail": {"text": "I wrote four pages about the boiler. {They} says it's still romantic.", "effects": [{"closeness": 5}]}},
+				{"label": "Read them out loud", "hint": "Closeness +5", "mood": "good", "text": "{They} begged me to stop at the poem. I didn't stop at the poem.", "effects": [{"closeness": 5}]},
+				{"label": "Write an answer, late", "check": {"attr": "creativity", "dc": 30}, "success": {"text": "'Dear {target}, sorry for the delay.' {They} carries it in {their} wallet.", "effects": [{"closeness": 7}]}, "fail": {"text": "I wrote four pages about the boiler. {They} says it's still romantic.", "effects": [{"closeness": 5}]}},
 				{"label": "Put them back", "hint": "Happiness +3", "text": "Some things are nicer when you know where they are.", "effects": [{"stat": "happiness", "add": 3}]}
 			]
 		},
@@ -283,17 +283,17 @@
 			"id": "dark_fifty_ideas", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "book", "target": ["partner", "spouse"], "when": "years_together() >= 5 and age >= 25",
 			"text": "{target} brought home a book called “Fifty Ideas for Two”. It's from the library. It's been borrowed a lot.",
 			"choices": [
-				{"label": "Start with number one", "hint": "Spark +12", "mood": "good", "text": "Number one was 'Put away your phones'. Number two was better.", "effects": [{"spark": 12}]},
-				{"label": "Open it at random", "hint": "Number 34 needs a ladder", "mood": "risky", "text": "Number 34 needs a ladder. We have the ladder back at my uncle's now.", "effects": [{"spark": 8}, {"stat": "happiness", "add": 3}]},
-				{"label": "Read the notes in the margin", "hint": "Somebody was here before us", "text": "Somebody wrote 'No' forty-one times and 'Oh!' once. We went straight to that one.", "effects": [{"spark": 10}, {"stat": "happiness", "add": 2}]}
+				{"label": "Start with number one", "hint": "Closeness +6", "mood": "good", "text": "Number one was 'Put away your phones'. Number two was better.", "effects": [{"closeness": 6}]},
+				{"label": "Open it at random", "hint": "Number 34 needs a ladder", "mood": "risky", "text": "Number 34 needs a ladder. We have the ladder back at my uncle's now.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 3}]},
+				{"label": "Read the notes in the margin", "hint": "Somebody was here before us", "text": "Somebody wrote 'No' forty-one times and 'Oh!' once. We went straight to that one.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 2}]}
 			]
 		},
 		{
 			"id": "dark_snoring", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "mic", "target": ["partner", "spouse"], "when": "years_together() >= 5 and age >= 25",
 			"text": "{target} says I snore. {They} has recordings. There's a best-of.",
 			"choices": [
-				{"label": "Separate rooms, with visits", "hint": "Spark +8", "mood": "good", "text": "We visit each other now. With flowers. It's oddly thrilling.", "effects": [{"spark": 8}]},
-				{"label": "Get a nose strip", "hint": "I look like a boxer", "text": "I look like a boxer. {They} says it's working for {them}.", "effects": [{"money": -8}, {"closeness": 3}, {"spark": 4}]},
+				{"label": "Separate rooms, with visits", "hint": "Closeness +4", "mood": "good", "text": "We visit each other now. With flowers. It's oddly thrilling.", "effects": [{"closeness": 4}]},
+				{"label": "Get a nose strip", "hint": "I look like a boxer", "text": "I look like a boxer. {They} says it's working for {them}.", "effects": [{"money": -8}, {"closeness": 3}]},
 				{"label": "Make my own recording", "hint": "Evidence", "text": "{They} snores, too, in a lower key. Together it's nearly a waltz.", "effects": [{"stat": "happiness", "add": 3}, {"closeness": 4}]}
 			]
 		},
@@ -301,8 +301,8 @@
 			"id": "dark_role_play", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "masks", "target": ["partner", "spouse"], "when": "years_together() >= 5 and age >= 25",
 			"text": "We tried pretending to be strangers in a bar. {target} was called Ricarda, or Ricardo. I forgot my own name.",
 			"choices": [
-				{"label": "Stay in character", "hint": "I'm a Swiss diver", "mood": "good", "text": "I'm a Swiss diver now. We were asked to leave, laughing.", "effects": [{"spark": 12}, {"stat": "happiness", "add": 3}]},
-				{"label": "Fall in love again", "hint": "Closeness +5", "text": "I asked for the stranger's number. I know that number.", "effects": [{"spark": 10}, {"closeness": 5}]},
+				{"label": "Stay in character", "hint": "I'm a Swiss diver", "mood": "good", "text": "I'm a Swiss diver now. We were asked to leave, laughing.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 3}]},
+				{"label": "Fall in love again", "hint": "Closeness +5", "text": "I asked for the stranger's number. I know that number.", "effects": [{"closeness": 5}]},
 				{"label": "Go home for the soup", "hint": "It's good soup", "text": "The soup was also good.", "effects": [{"closeness": 4}]}
 			]
 		},
@@ -310,7 +310,7 @@
 			"id": "dark_garage", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "candle", "target": ["partner", "spouse"], "when": "years_together() >= 5 and age >= 25",
 			"text": "The power went out. The whole street is dark. Nobody can watch anything, call anybody or see the laundry.",
 			"choices": [
-				{"label": "Light the candles", "hint": "Spark +12", "mood": "good", "text": "By the time the light came back we'd stopped waiting for it.", "effects": [{"spark": 12}, {"stat": "happiness", "add": 2}]},
+				{"label": "Light the candles", "hint": "Closeness +6", "mood": "good", "text": "By the time the light came back we'd stopped waiting for it.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]},
 				{"label": "Tell ghost stories", "hint": "Closeness +7", "text": "{They} told one about a sock that came back. I didn't sleep.", "effects": [{"closeness": 7}, {"stat": "happiness", "add": 2}]},
 				{"label": "Find the fuse box", "hint": "It isn't the fuse", "text": "I found it. It wasn't the fuse. I found my old skateboard, though.", "effects": [{"stat": "happiness", "add": 1}]}
 			]
@@ -319,8 +319,8 @@
 			"id": "dark_kitchen_song", "topic": "afterdark", "weight": 5, "cooldown": 12, "art": "carrot", "target": ["partner", "spouse"], "when": "years_together() >= 5 and age >= 25",
 			"text": "Our song came on in the supermarket. {target} put down the onions.",
 			"choices": [
-				{"label": "Dance by the onions", "hint": "In front of everyone", "mood": "good", "text": "The whole of aisle six clapped. A man cried into his leeks.", "effects": [{"spark": 10}, {"stat": "happiness", "add": 3}]},
-				{"label": "Hum it all the way home", "hint": "In two keys", "text": "We hummed in two keys. The bus moved away from us.", "effects": [{"spark": 6}, {"closeness": 4}]},
+				{"label": "Dance by the onions", "hint": "In front of everyone", "mood": "good", "text": "The whole of aisle six clapped. A man cried into his leeks.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": 3}]},
+				{"label": "Hum it all the way home", "hint": "In two keys", "text": "We hummed in two keys. The bus moved away from us.", "effects": [{"closeness": 4}]},
 				{"label": "“We need onions.”", "hint": "We do need onions", "text": "We did need onions."}
 			]
 		},
@@ -329,7 +329,7 @@
 			"text": "{target} from the third floor laughs at all my jokes. All. Even the ones that weren't jokes.",
 			"choices": [
 				{"label": "Laugh back, and more", "hint": "It begins by the printer", "mood": "bad", "cheats": true, "text": "It began by the printer. It never begins anywhere good.", "effects": [{"pair": true}, {"stat": "happiness", "add": 2}]},
-				{"label": "Tell better jokes at home", "hint": "Spark +8 at home", "mood": "good", "text": "I tried the one with the penguin at home. We laughed until the soup boiled over.", "effects": [{"at_home": 8}]},
+				{"label": "Tell better jokes at home", "hint": "Closeness +4 at home", "mood": "good", "text": "I tried the one with the penguin at home. We laughed until the soup boiled over.", "effects": [{"at_home": 4}]},
 				{"label": "Stop being funny", "hint": "It's a gift, but I'll manage", "text": "I've been serious for two weeks. People ask if somebody died."}
 			]
 		},
@@ -338,7 +338,7 @@
 			"text": "My new trainer {target} says I have 'wonderful hips'. I've been to the gym nine times this week.",
 			"choices": [
 				{"label": "A private lesson", "hint": "It isn't about the hips", "mood": "bad", "cheats": true, "text": "It wasn't about hips. It was a bit about hips.", "effects": [{"pair": true}, {"stat": "health", "add": 1}]},
-				{"label": "Take my other half along", "hint": "Spark +7 at home · Health +2", "mood": "good", "text": "{They} said we both have wonderful hips. We're unbearable now.", "effects": [{"at_home": 7}, {"stat": "health", "add": 2}]},
+				{"label": "Take my other half along", "hint": "Closeness +4 at home · Health +2", "mood": "good", "text": "{They} said we both have wonderful hips. We're unbearable now.", "effects": [{"at_home": 4}, {"stat": "health", "add": 2}]},
 				{"label": "Switch to swimming", "hint": "Health +2", "text": "Under water nobody can say anything about anybody's hips.", "effects": [{"stat": "health", "add": 2}]}
 			]
 		},
@@ -347,7 +347,7 @@
 			"text": "The class reunion. {target}, who never knew my name, knows my name. And my middle name.",
 			"choices": [
 				{"label": "Leave together", "hint": "One night · we're all grown up now", "mood": "bad", "cheats": true, "text": "We went to look at our old classroom. Then at a hotel. Neither had changed much.", "effects": [{"stat": "happiness", "add": 3}]},
-				{"label": "Dance once, then go home", "hint": "Happiness +3", "mood": "good", "text": "One dance for the kid I was. Then I went home and told it to the right person.", "effects": [{"stat": "happiness", "add": 3}, {"at_home": 5}]},
+				{"label": "Dance once, then go home", "hint": "Happiness +3", "mood": "good", "text": "One dance for the kid I was. Then I went home and told it to the right person.", "effects": [{"stat": "happiness", "add": 3}, {"at_home": 3}]},
 				{"label": "Show photos of my family", "hint": "I have sixty", "text": "Sixty photos. {They} showed eighty. I lost, happily.", "effects": [{"stat": "happiness", "add": 2}]}
 			]
 		},
@@ -357,7 +357,7 @@
 			"choices": [
 				{"label": "“Come in, it's cold.”", "hint": "It isn't cold", "mood": "bad", "cheats": true, "text": "It wasn't cold. We didn't bake, either.", "effects": [{"pair": true}]},
 				{"label": "Give {them} the whole bag", "hint": "Problem solved", "mood": "good", "text": "The whole bag. {They} laughed, blushed and brought us a cake. So {they} does bake.", "effects": [{"stat": "happiness", "add": 2}]},
-				{"label": "Send my other half to the door", "hint": "Let's see how that goes", "text": "They talked about sugar for an hour. Now I'm the jealous one.", "effects": [{"at_home": 4}]}
+				{"label": "Send my other half to the door", "hint": "Let's see how that goes", "text": "They talked about sugar for an hour. Now I'm the jealous one.", "effects": [{"at_home": 2}]}
 			]
 		},
 		{
@@ -365,7 +365,7 @@
 			"text": "The hotel bar, a conference on drains, a lanyard each. {target} says: “What happens at the drain conference…”",
 			"choices": [
 				{"label": "“…stays in the drain.”", "hint": "One night, one lanyard", "mood": "bad", "cheats": true, "text": "It did stay there. I didn't, not quite.", "effects": [{"stat": "happiness", "add": 2}]},
-				{"label": "Finish my water", "hint": "Spark +7 at home", "mood": "good", "text": "I went up to my room and called home. We talked about drains until midnight. I've never felt so wanted.", "effects": [{"at_home": 7}]},
+				{"label": "Finish my water", "hint": "Closeness +4 at home", "mood": "good", "text": "I went up to my room and called home. We talked about drains until midnight. I've never felt so wanted.", "effects": [{"at_home": 4}]},
 				{"label": "Talk about drains", "hint": "Logic", "text": "{target} really does love drains. I learned a lot.", "effects": [{"xp": "logic", "amount": 1}]}
 			]
 		},
@@ -391,7 +391,7 @@
 			"id": "dark_danced_till_ten", "topic": "afterdark", "weight": 5, "cooldown": 12, "target": ["partner", "spouse"], "art": "disco", "when": "age >= 62",
 			"text": "We danced till ten, {target} and I. The hip will write to us.",
 			"choices": [
-				{"label": "Another round", "hint": "Spark +12 · the hip objects", "mood": "risky", "text": "Another round. The band asked if we were all right. We've never been better.", "effects": [{"spark": 12}, {"stat": "happiness", "add": 4}, {"stat": "health", "add": -2}]},
+				{"label": "Another round", "hint": "Closeness +6 · the hip objects", "mood": "risky", "text": "Another round. The band asked if we were all right. We've never been better.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 4}, {"stat": "health", "add": -2}]},
 				{"label": "Home, hot water bottles", "hint": "Closeness +8", "mood": "good", "text": "Two bottles, one blanket, four cold feet. Bliss.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 3}]},
 				{"label": "Write to the hip first", "hint": "Dear hip", "text": "Dear hip, thank you for Friday. Yours, me.", "effects": [{"stat": "health", "add": 1}, {"stat": "happiness", "add": 1}]}
 			]
@@ -400,8 +400,8 @@
 			"id": "dark_doctor_asks", "topic": "afterdark", "weight": 5, "cooldown": 12, "target": ["partner", "spouse"], "art": "stethoscope", "when": "age >= 62",
 			"text": "The young doctor cleared his throat and asked if I'm “still active”. {target} is sitting right here.",
 			"choices": [
-				{"label": "“Define active.”", "hint": "Spark +6", "mood": "good", "text": "He went red up to the ears. {target} hasn't stopped laughing since.", "effects": [{"spark": 6}, {"stat": "happiness", "add": 4}]},
-				{"label": "“Tuesdays and Saturdays.”", "hint": "He'll write it down", "mood": "good", "text": "He wrote it down. He underlined it.", "effects": [{"spark": 8}, {"stat": "happiness", "add": 2}]},
+				{"label": "“Define active.”", "hint": "Closeness +3", "mood": "good", "text": "He went red up to the ears. {target} hasn't stopped laughing since.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": 4}]},
+				{"label": "“Tuesdays and Saturdays.”", "hint": "He'll write it down", "mood": "good", "text": "He wrote it down. He underlined it.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 2}]},
 				{"label": "Talk about my gardening", "hint": "Tomatoes, mostly", "text": "I've never described tomatoes so firmly."}
 			]
 		},
@@ -427,9 +427,9 @@
 			"id": "dark_twin_beds", "topic": "afterdark", "weight": 5, "cooldown": 12, "target": ["partner", "spouse"], "art": "lock", "when": "age >= 75",
 			"text": "The home gave us two single beds. Separate walls. “For safety”, says the leaflet.",
 			"choices": [
-				{"label": "Push them together", "check": {"attr": "strength", "dc": 25}, "success": {"text": "It took us an hour and a nurse who saw nothing. We sleep in the gap.", "effects": [{"spark": 12}, {"stat": "happiness", "add": 4}]}, "fail": {"text": "We moved one by a hand's width and lay down, exhausted. It's a start.", "effects": [{"spark": 5}, {"stat": "happiness", "add": 2}]}},
-				{"label": "Complain, in writing", "hint": "Four pages", "mood": "good", "text": "Four pages. There's a double bed now, and a plaque.", "effects": [{"spark": 8}, {"stat": "happiness", "add": 2}]},
-				{"label": "Hold hands across the gap", "hint": "Closeness +8", "mood": "good", "text": "Both our arms fell asleep. We didn't let go.", "effects": [{"closeness": 8}, {"spark": 4}]}
+				{"label": "Push them together", "check": {"attr": "strength", "dc": 25}, "success": {"text": "It took us an hour and a nurse who saw nothing. We sleep in the gap.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 4}]}, "fail": {"text": "We moved one by a hand's width and lay down, exhausted. It's a start.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": 2}]}},
+				{"label": "Complain, in writing", "hint": "Four pages", "mood": "good", "text": "Four pages. There's a double bed now, and a plaque.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 2}]},
+				{"label": "Hold hands across the gap", "hint": "Closeness +8", "mood": "good", "text": "Both our arms fell asleep. We didn't let go.", "effects": [{"closeness": 8}]}
 			]
 		}
 	]

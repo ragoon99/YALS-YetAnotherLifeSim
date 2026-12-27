@@ -58,7 +58,8 @@ const TIDY_RISK := 0.5
 const FACTS: Array[String] = ["baby", "graduated", "promoted", "job", "home", "car", "fired", "left",
 		"pet", "love", "birthday", "friend"]
 const NEWS := {"graduated": "graduated", "promoted": "promoted", "fired": "fired",
-		"laid_off": "fired", "left": "left", "dumped": "left"}
+		"laid_off": "fired", "left": "left", "dumped": "left",
+		"divorced": "left", "gave_up": "left"}
 const FRIENDLY := 40
 const COMMENTS := 3
 const COMMENT_AGE := 8

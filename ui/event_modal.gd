@@ -175,11 +175,12 @@ func show_event(text: String, labels: Array[String], hints: Array[Dictionary] = 
 ## then "Recent with <name>" (the history). Closed by a tap outside, a drag down or back.
 ## info: {"person": LifeCharacter, "role", "closeness", "bar" (closeness bar variation),
 ## "history": [see HistoryRow.create], "likes": what they like, once a gift revealed it
-## ("" until then), "life": [{"icon", "chip"}] from NpcLife.facts, "hints": one per action,
-## "icons": one illustrated icon per action, "danger": [indexes of unkind actions, at the end],
-## "opens": [indexes of actions that lead to another list], "used": [indexes of actions that
-## can't be done again this year], "again": the last thing done, for
-## the bar at the bottom ({"index", "icon", "label", "note"}, {} for none)}.
+## ("" until then), "life": [{"icon", "chip", "look"?: a chip variation}] (see NpcLife.facts),
+## "hints": one per action, "icons": one illustrated icon per action, "danger": [indexes of unkind
+## actions, at the end], "opens": [indexes of actions that lead to another list], "used": [indexes
+## of actions that can't be done again this year], "wide": [indexes of actions on a row of their
+## own; with any, all stay in order], "again": the last thing done, for the bar at the bottom
+## ({"index", "icon", "label", "note"}, {} for none)}.
 func show_person(info: Dictionary, labels: Array[String]) -> void:
 	show_event("", [])
 	_max_share = PERSON_MAX_SHARE
@@ -189,11 +190,8 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	_person.add_child(PersonStats.block(person))
 	PersonStats.fit_name(_person.find_child("PersonName", true, false) as Label)
 	var column := UiKit.vbox(6)
-	if info.has("love"):
-		column.add_child(LoveSheets.bars(info["love"] as Relationship))
-	else:
-		column.add_child(UiKit.meter(TextFormat.line("Closeness"), int(info["closeness"]),
-				info["bar"], 5))
+	column.add_child(UiKit.meter(TextFormat.line("Closeness"), int(info["closeness"]),
+			info["bar"], 5))
 	var likes := String(info.get("likes", ""))
 	if not likes.is_empty():
 		column.add_child(_likes_row(likes))
@@ -201,17 +199,15 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	var life: Array = info.get("life", [])
 	if not life.is_empty():
 		_bond.add_child(_life_chips(life, person.gender))
-	if info.has("love"):
-		var us := LoveSheets.us_row(person)
-		us.pressed.connect(info["open_us"] as Callable)
-		_bond.add_child(us)
 	_bond.show()
 	var hints: Array = info.get("hints", [])
 	var icons: Array = info.get("icons", [])
 	var danger: Array = info.get("danger", [])
 	var opens: Array = info.get("opens", [])
 	var used: Array = info.get("used", [])
+	var wide: Array = info.get("wide", [])
 	_choices.paired = true
+	_choices.in_order = not wide.is_empty()
 	_choices.split = danger.min() if not danger.is_empty() else -1
 	_choices.add_theme_constant_override("h_separation", Palette.px(ACTION_GAP))
 	_choices.add_theme_constant_override("v_separation", Palette.px(ACTION_GAP))
@@ -223,6 +219,7 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 		(button.get_node("Margin/Content/Chevron") as Control).visible = i in opens
 		button.pressed.connect(choice_selected.emit.bind(i))
 		button.set_meta(ChoiceGrid.ROOM_FOR, hint.get("room_for", []))
+		button.set_meta(ChoiceGrid.WHOLE_ROW, i in wide)
 		if i in used:
 			button.disabled = true
 			button.focus_mode = Control.FOCUS_NONE
@@ -970,11 +967,11 @@ func _life_chips(life: Array, gender: String) -> HFlowContainer:
 			else TextFormat.line("Their life")
 	for fact: Dictionary in life:
 		var chip := PanelContainer.new()
-		var bad: bool = fact.get("bad", false)
-		chip.theme_type_variation = &"ChipNegative" if bad else &"Pill"
+		var look := String(fact.get("look", ""))
+		chip.theme_type_variation = StringName(look) if not look.is_empty() else &"Pill"
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		chip.add_child(UiKit.label(String(fact["chip"]),
-				&"ChipNegativeText" if bad else &"ChipLabel"))
+				StringName(look + "Text") if not look.is_empty() else &"ChipLabel"))
 		flow.add_child(chip)
 	return flow
 

@@ -47,51 +47,106 @@ func after_all() -> void:
 	TextFormat.currency_symbol = "$"
 
 
-func test_a_date_from_somebodys_page_and_back() -> void:
-	var zuri := LoveLab.add(_state, "partner", 30, 80)
-	_life.person_selected.emit(zuri.person.id)
-	assert_null(_find("romantic_dinner"))
-	_press("Us")
-	assert_eq(_title(), "Zuri and me")
+func test_a_date_from_their_page_and_back() -> void:
+	var zuri := LoveLab.add(_state, "partner", 30, 60)
+	_open(zuri)
+	_act("Go on a date")
+	assert_eq(_title(), "A date with Zuri")
 	var date := _state.love_data.dates(_state, zuri)[0]
 	_press("Love_" + String(date["id"]))
+	assert_not_null(_find("Moment"))
+	assert_eq(zuri.dates, 0, "nothing happened yet")
+	_main.call("handle_back")
+	assert_eq(_title(), "A date with Zuri")
+	_press("Love_" + String(date["id"]))
+	_press("Love_0")
 	assert_eq(zuri.dates, 1)
 	assert_not_null(_find("Story"))
 	_press("Main")
-	assert_null(_find("Story"))
-	assert_not_null(_find("Love_night_in"))
+	_assert_their_page()
+
+
+func test_back_from_a_date_leads_to_their_page() -> void:
+	var zuri := LoveLab.add(_state, "partner", 30, 60)
+	_open(zuri)
+	_act("Go on a date")
 	_main.call("handle_back")
-	assert_not_null(_find("Us"), "back on their page")
+	_assert_their_page()
 
 
-func test_no_dates_left_switches_them_off() -> void:
-	var zuri := LoveLab.add(_state, "partner", 30, 80)
+func test_a_quiet_evening_once_the_dates_are_done() -> void:
+	var zuri := LoveLab.add(_state, "partner", 30, 60)
 	zuri.dates = Love.MOST_DATES
-	_us(zuri)
-	for date in _state.love_data.dates(_state, zuri):
-		assert_true((_one("Love_" + String(date["id"])) as Button).disabled)
+	_open(zuri)
+	assert_null(_action("Go on a date"))
+	_act("A quiet evening")
+	assert_eq(_title(), "A quiet evening")
+	assert_eq(zuri.dates, Love.MOST_DATES + 1)
+	_main.call("handle_back")
+	_assert_their_page()
 
 
-func test_a_night_in_ends_at_the_door_and_back_on_our_page() -> void:
+func test_making_love_ends_at_the_door_and_back_on_their_page() -> void:
 	var zuri := LoveLab.add(_state, "partner", 30, 80)
-	_us(zuri)
-	_press("Love_night_in")
-	for row: Dictionary in Nights.night_in(_state, zuri)["rows"]:
-		if Nights.leads_on(_state, zuri, row["id"]) and not row.get("off", false):
-			_press("Love_" + String(row["id"]))
-			_press("Love_careful")
-			assert_not_null(_find("Door"))
-			assert_eq(zuri.nights, 1)
-			_press("Main")
-			assert_eq(_title(), "Zuri and me")
-			return
-	fail_test("no evening leads to the door")
+	_open(zuri)
+	_act("Make love")
+	assert_eq(_title(), "Make love")
+	_press("Love_careful")
+	assert_not_null(_find("Door"))
+	assert_eq(zuri.nights, 1)
+	_press("Main")
+	_assert_their_page()
+	_act("Make love")
+	_press("Love_film")
+	assert_null(_find("Door"))
+	_press("Main")
+	_assert_their_page()
 
 
-func test_proposing_is_on_our_page() -> void:
+func test_moving_in_from_their_page() -> void:
+	_state.home = Home.new()
 	var zuri := LoveLab.add(_state, "partner", 30, 100)
-	_us(zuri)
-	_press("Love_propose")
+	_open(zuri)
+	_act("Move in together")
+	assert_not_null(_find("Story"))
+	_press("Main")
+	_assert_their_page()
+	assert_null(_action("Move in together"), "asked once a year")
+
+
+func test_everyday_things_come_first_and_unkind_ones_last() -> void:
+	_state.home = Home.new()
+	var zuri := LoveLab.add(_state, "partner", 30, 80)
+	zuri.moved_in = true
+	_open(zuri)
+	var labels: Array[String] = []
+	for button in _actions():
+		labels.append(button.accessibility_name.get_slice(",", 0))
+	assert_eq(labels, ["Chat", "Compliment", "Give a gift", "Go on a date", "Make love", "Propose",
+			"Try for a baby", "Argue", "Insult", "Break up"] as Array[String])
+
+
+func test_the_chat_hint_says_what_a_chat_brings() -> void:
+	var zuri := LoveLab.add(_state, "partner", 30, 50)
+	for times in 3:
+		var hint := LoveDesk.chat_hint(zuri)
+		var before := zuri.closeness
+		GameManager.session.interact(zuri.person.id, "chat")
+		assert_eq(hint, "Closeness +%d" % roundi(zuri.closeness - before), "chat %d" % (times + 1))
+
+
+func test_recent_names_who_a_date_was_with() -> void:
+	var zuri := LoveLab.add(_state, "partner", 30, 60)
+	zuri.remember(30, "love:date", "Pick {them} up from work", 6)
+	var page := _life.find_children("*", "PeoplePage", true, false)[0] as PeoplePage
+	page.set("_state", _state)
+	assert_eq(page.call("_recent_note", zuri), "Pick her up from work · this year")
+
+
+func test_proposing_is_on_their_page() -> void:
+	var zuri := LoveLab.add(_state, "partner", 30, 100)
+	_open(zuri)
+	_act("Propose")
 	assert_true(_life.is_showing_result())
 	assert_gt(zuri.history.size(), 0)
 
@@ -99,9 +154,11 @@ func test_proposing_is_on_our_page() -> void:
 func test_teens_see_dates_only() -> void:
 	_state.player.age = 16
 	var zuri := LoveLab.add(_state, "partner", 16, 80)
-	_us(zuri)
-	assert_null(_find("Love_night_in"))
-	assert_null(_find("Love_move_in"))
+	_open(zuri)
+	assert_not_null(_action("Go on a date"))
+	assert_null(_action("Make love"))
+	assert_null(_action("Move in together"))
+	assert_null(_action("Try for a baby"))
 
 
 func test_who_i_meet_is_asked_once() -> void:
@@ -160,11 +217,12 @@ func test_the_app_is_on_my_phone() -> void:
 	assert_eq(_state.love.looked, 2)
 
 
-func test_our_page_waits_until_i_am_free() -> void:
+func test_dates_wait_until_i_am_free() -> void:
 	var zuri := LoveLab.add(_state, "partner", 30, 80)
 	_state.legal.imprison(3)
-	_life.person_selected.emit(zuri.person.id)
-	assert_null(_find("Us"))
+	_open(zuri)
+	assert_null(_action("Go on a date"))
+	assert_null(_action("Make love"))
 
 
 func test_a_match_is_a_first_date() -> void:
@@ -239,15 +297,43 @@ func test_switched_off_there_is_no_after_dark() -> void:
 	assert_null(_find("Dating"))
 	_life.hide_modal()
 	var zuri := LoveLab.add(_state, "spouse", 30, 80)
-	_us(zuri)
-	assert_null(_find("Love_night_in"))
+	_open(zuri)
+	assert_not_null(_action("Go on a date"))
+	assert_null(_action("Make love"))
 	Settings.set_after_dark(true)
 	GameManager.update_topics()
 
 
-func _us(r: Relationship) -> void:
+func _open(r: Relationship) -> void:
 	_life.person_selected.emit(r.person.id)
-	_press("Us")
+
+
+# The buttons on somebody's own page.
+func _actions() -> Array[Button]:
+	var out: Array[Button] = []
+	for node in _modal().get_node("%Choices").get_children():
+		if node is Button and not node.is_queued_for_deletion():
+			out.append(node as Button)
+	return out
+
+
+func _action(label: String) -> Button:
+	for button in _actions():
+		if button.accessibility_name.begins_with(label):
+			return button
+	return null
+
+
+func _act(label: String) -> void:
+	var button := _action(label)
+	assert_not_null(button, label)
+	if button != null:
+		button.pressed.emit()
+
+
+func _assert_their_page() -> void:
+	assert_not_null(_find("PersonName"))
+	assert_not_null(_action("Chat"))
 
 
 func _modal() -> EventModal:

@@ -357,7 +357,7 @@ func _check_moments(size_name: String, life: LifeScreen, state: GameState) -> vo
 	var people := state.relations.duplicate()
 	var before := state.moments.duplicate()
 	life.show_tab(0, false)
-	for kind: String in ["died", "left", "fired", "ill", "promoted"]:
+	for kind: String in ["died", "left", "divorced", "sentenced", "fired", "ill", "promoted"]:
 		state.moments.clear()
 		state.pending_events.clear()
 		GameManager.session.notices.clear()
@@ -369,7 +369,7 @@ func _check_moments(size_name: String, life: LifeScreen, state: GameState) -> vo
 			c.alive = kind != "died"
 			state.add_relation(Relationship.create(c, "grandmother" if kind == "died" else "ex", 60, 0))
 			BigMoments.tell(state, kind, "My grandmother %s died of a broken heart at 88." % c.first_name,
-					{"person": c.id if kind in ["died", "left"] else 0, "was": "grandmother"
+					{"person": c.id if kind in ["died", "left", "divorced"] else 0, "was": "grandmother"
 					if kind == "died" else "partner", "name": c.first_name, "loss": 10,
 					"sub": "Grandmother, 1966 – 2054", "chips": BigMoments.happiness_chips(-10)})
 		var big := BigMoments.offer(state)
@@ -471,22 +471,22 @@ func _check_love(size_name: String, life: LifeScreen, state: GameState) -> void:
 	var id := who.person.id
 	for day in 5:  # another set of dates and another mood each
 		p.age = 45 + day
-		desk.open(LoveDesk.US, id)
-		await _check(size_name, "Love, our page %d" % day)
-		desk.call("_go_to", LoveDesk.NIGHT, id)
-		await _check(size_name, "Love, a night in %d" % day)
+		desk.open(LoveDesk.DATE, id)
+		await _check(size_name, "Love, a date %d" % day)
 	p.age = 45
-	desk.open(LoveDesk.US, id)
+	for def: Dictionary in state.love_data.data["dates"]:
+		desk.set("_thing", def["id"])
+		desk.call("_go_to", LoveDesk.SCENE, id)
+		await _check(size_name, "Love, on a date: %s" % def["id"])
+	desk.open(LoveDesk.NIGHT, id)
+	await _check(size_name, "Love, a night")
+	desk.set("_steps", [[LoveDesk.DONE, id]] as Array[Array])
 	desk.set("_banner", {"text": "We danced in the kitchen until the smoke alarm joined in. Dinner was toast.",
-			"icon": "disco", "know": "Now I know: she'd take a slow dance over any present.",
-			"chips": [{"text": "Spark +18", "kind": "positive"}, {"text": "Happiness +2", "kind": "positive"},
-			{"text": "Wolfeschlegelstein +4", "kind": "relation"}] as Array[Dictionary]})
+			"title": "Dance in the kitchen", "know": "Now I know: she'd take a slow dance over any present.",
+			"chips": [{"text": "Closeness +9", "kind": "relation"}, {"text": "Happiness +2", "kind": "positive"},
+			{"text": "Wolfeschlegelstein: Happiness +4", "kind": "relation"}] as Array[Dictionary]})
 	desk.call("_show")
 	await _check(size_name, "Love, after a date")
-	desk.call("_go_to", LoveDesk.NIGHT, id)
-	desk.set("_thing", "cards")
-	desk.call("_go_to", LoveDesk.CAREFUL, id)
-	await _check(size_name, "Love, careful or not")
 	who.kind = "casual"
 	life.person_selected.emit(id)
 	await _check(size_name, "Love, casual")

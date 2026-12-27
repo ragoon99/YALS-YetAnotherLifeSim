@@ -111,7 +111,8 @@ func test_another_chance_only_when_i_am_free() -> void:
 
 
 func test_answers_never_hurt() -> void:
-	for kind: String in ["died", "left", "dumped", "fired", "burned_out", "ill"]:
+	for kind: String in ["died", "left", "dumped", "fired", "burned_out", "ill", "divorced", "gave_up",
+			"sentenced", "death_row"]:
 		assert_gt(data.answers_of(kind).size(), 1, kind)
 	assert_eq(data.answers_of("laid_off"), data.answers_of("fired"))
 
