@@ -807,6 +807,35 @@ func _longest_question(state: GameState) -> Dictionary:
 	return {"q": longest["q"], "answers": longest["answers"], "correct": 0}
 
 
+# My money: a year I kept something of and one I spent too much in, what I have, and my life.
+func _check_books(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var before := state.finances.ledger
+	var books := Ledger.new()
+	state.finances.ledger = books
+	Ledger.open(state)
+	books.from_age = 0
+	books.years.clear()
+	for age in range(maxi(state.player.age - 40, 0), state.player.age + 1):
+		var is_now := age == state.player.age
+		books.years.append({"age": age, "worth": 1234567 - age * 98765, "parts": {
+			"salary": [123456, 0, 1], "cash_gifts": [1234, 0, 3], "luck": [1200, 0, 1],
+			"dividends": [600, 0, 1], "living": [0, 34567, 1], "tax": [0, 23456, 1],
+			"mortgage": [0, 12345 if is_now else 98765, 1], "upkeep": [0, 2345, 1],
+			"car_loan": [0, 4567, 1], "student": [0, 3456, 1], "children": [0, 7890, 1],
+			"pets": [0, 890, 4], "outings": [0, 1234, 12], "dates": [0, 345, 3],
+			"health": [0, 3456, 2], "stolen": [0, 1234, 1], "homes": [0, 65432, 1],
+		}, "moves": {"inheritance": [456789, "Maximiliana"]} if age % 20 == 3 else {}})
+	var at := {}
+	for step: Array in [["year", 0], ["year", 1], ["have", 0], ["life", 0]]:
+		at.merge({"tab": step[0], "age": state.player.age - int(step[1])}, true)
+		_main.call("_open_books", at)
+		await _check(size_name, "My money, %s %d" % step)
+	_main.call("_open_books_part", "home", state.player.age)
+	await _check(size_name, "My money, a piece of the note")
+	life.modal_outside_pressed.emit()
+	state.finances.ledger = before
+
+
 # My shelves with a nearly full set, a piece, the dealer, a sale, the expert, a full set and a
 # burglary.
 func _check_collection(size_name: String, life: LifeScreen, state: GameState) -> void:
@@ -828,6 +857,7 @@ func _check_collection(size_name: String, life: LifeScreen, state: GameState) ->
 	var section := life.find_children("Things", "", true, false)[0] as Control
 	(life.find_children("*", "MoneyPage", true, false)[0] as MoneyPage).ensure_control_visible(section)
 	await _check(size_name, "My things")
+	await _check_books(size_name, life, state)
 	for pick: String in ["mine", "stuff", "shops", "home", "offer", "piece:tiara", "sell:dragon_red", "expert:tiara",
 			"dealer", "do:buy:dragon_gold"]:
 		life.shop_picked.emit(CollectionSheets.PICK + pick)
