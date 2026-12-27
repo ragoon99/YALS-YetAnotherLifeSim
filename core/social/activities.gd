@@ -17,6 +17,8 @@ const DATE_CHECK_DC := 35
 const RECORD_DATE_PENALTY := 10
 ## Fame helps a little: +10 appeal at fame 100.
 const FAME_DATE_DIVISOR := 10
+## Only a way to the sheets of PetDesk: it has no options of its own.
+const GET_PET := "getpet"
 
 
 ## [{"id", "label"}] activities available right now.
@@ -46,6 +48,11 @@ static func available(state: GameState) -> Array[Dictionary]:
 	if age >= 21:
 		out.append({"id": "adopt", "label": TextFormat.line("Adopt a child (%s)")
 				% TextFormat.money(Family.ADOPTION_COST)})
+	if state.pet_data != null and not state.pet_data.kinds.is_empty():
+		if state.pet_data.can_get_pet(state):
+			out.append({"id": GET_PET, "label": TextFormat.line("Get a pet")})
+		elif PetMoments.has_asker(state) and not PetMoments.has_asked(state):
+			out.append({"id": GET_PET, "label": TextFormat.line("Ask for a pet")})
 	out.append_array(_pastimes(state, [Volunteer.ID, OddJobs.ID]))
 	if state.crimes != null and not state.crimes.available(state).is_empty():
 		out.append({"id": "crime", "label": TextFormat.line("Crime")})

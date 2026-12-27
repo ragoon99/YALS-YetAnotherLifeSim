@@ -1549,6 +1549,10 @@ func _open_activity(activity_id: String) -> void:
 	if activity_id == "hobbies":
 		_open_hobbies()
 		return
+	if activity_id == Activities.GET_PET:
+		_open_pets(PetDesk.NEW if GameManager.session.state.pet_data.can_get_pet(
+				GameManager.session.state) else PetDesk.ASK)
+		return
 	if FunDesk.handles(activity_id):
 		_open_desk(activity_id)
 		return

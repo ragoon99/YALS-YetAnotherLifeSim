@@ -26,6 +26,7 @@ const LOOKS := {
 	"meet": ["people", "people"],
 	"date": ["heart", "people"],
 	"adopt": ["bottle", "people"],
+	"getpet": ["paw", "people"],
 	"volunteer": ["hands", "people"],
 	"hobbies": ["palette", "pace"],
 	"library": ["book", "pace"],
