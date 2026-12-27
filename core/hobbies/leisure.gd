@@ -4,7 +4,9 @@ extends RefCounted
 ## Outings, PlayTime, Casino and LeisureSystem.
 
 ## Pets: {"id": int, "kind": String, "name": String, "age": int, "lifespan": int,
-## "bond": int (0–100), "health": int (0–100)}.
+## "bond": int (0–100), "health": int (0–100), "tricks": ids it knows, "ribbons": pet shows won,
+## "new": I haven't picked its name yet, "warned": the vet says it's the last year, "good_year": and
+## I made it a good one, "parents": it lives with my parents}.
 var pets: Array[Dictionary] = []
 var next_pet_id: int = 1
 ## Hobby id -> skill (0–100, fractional while learning).
@@ -17,6 +19,12 @@ var wins: int = 0
 var pets_had: int = 0
 var pets_lost: int = 0
 var oldest_pet: int = 0
+## Happiness from what I did with my pets this year (see Pets.cheer).
+var pet_joy: int = 0
+## This year's goodbyes, while their cards wait: {"id", "kind", "name", "age", "ill", "from", "to"}.
+var goodbyes: Array[Dictionary] = []
+## The collars and name tags I kept, the family's too: {"kind", "name", "from", "to"} (years).
+var collars: Array[Dictionary] = []
 ## Who comes along: activity id ("goout", "explore") -> person id, 0 for nobody (see Outings).
 var company: Dictionary = {}
 ## Steps built of my tree fort, and of my children's: person id (text) -> steps (see PlayTime).
@@ -52,10 +60,15 @@ func get_pet(id: int) -> Dictionary:
 	return {}
 
 
+## The pets that live with me, not those who stayed with my parents.
+func mine() -> Array[Dictionary]:
+	return pets.filter(func(p: Dictionary) -> bool: return not p["parents"])
+
+
 ## The pet with the highest bond (events about "my pet" are about this one); {} without pets.
 func favorite() -> Dictionary:
 	var best: Dictionary = {}
-	for pet in pets:
+	for pet in mine():
 		if best.is_empty() or int(pet["bond"]) > int(best["bond"]):
 			best = pet
 	return best
@@ -64,7 +77,8 @@ func favorite() -> Dictionary:
 func add_pet(kind: String, pet_name: String, age: int, lifespan: int, bond: int) -> Dictionary:
 	var pet := {
 		"id": next_pet_id, "kind": kind, "name": pet_name, "age": age, "lifespan": lifespan,
-		"bond": bond, "health": 100,
+		"bond": bond, "health": 100, "tricks": [], "ribbons": 0, "new": false, "warned": false,
+		"good_year": false, "parents": false,
 	}
 	next_pet_id += 1
 	pets.append(pet)
@@ -101,6 +115,9 @@ func to_dict() -> Dictionary:
 		"pets_had": pets_had,
 		"pets_lost": pets_lost,
 		"oldest_pet": oldest_pet,
+		"pet_joy": pet_joy,
+		"goodbyes": goodbyes.duplicate(true),
+		"collars": collars.duplicate(true),
 		"picked_company": company.duplicate(),
 		"fort": fort,
 		"kid_forts": kid_forts.duplicate(),
@@ -128,6 +145,12 @@ static func from_dict(d: Dictionary) -> Leisure:
 			"lifespan": int(p.get("lifespan", 10)),
 			"bond": int(p.get("bond", 50)),
 			"health": int(p.get("health", 100)),
+			"tricks": (p.get("tricks", []) as Array).duplicate(),
+			"ribbons": int(p.get("ribbons", 0)),
+			"new": bool(p.get("new", false)),
+			"warned": bool(p.get("warned", false)),
+			"good_year": bool(p.get("good_year", false)),
+			"parents": bool(p.get("parents", false)),
 		})
 	l.next_pet_id = int(d.get("next_pet_id", 1))
 	var saved_hobbies: Dictionary = d.get("hobbies", {})
@@ -138,6 +161,9 @@ static func from_dict(d: Dictionary) -> Leisure:
 	l.pets_had = int(d.get("pets_had", 0))
 	l.pets_lost = int(d.get("pets_lost", 0))
 	l.oldest_pet = int(d.get("oldest_pet", 0))
+	l.pet_joy = int(d.get("pet_joy", 0))
+	l.goodbyes = _pets_gone(d.get("goodbyes", []))
+	l.collars = _pets_gone(d.get("collars", []))
 	# Older saves kept whoever came along as "company", also when I hadn't picked them.
 	l.company = DataLoader.int_values(d.get("picked_company", {}))
 	l.fort = int(d.get("fort", 0))
@@ -163,6 +189,15 @@ static func from_dict(d: Dictionary) -> Leisure:
 	for f: Dictionary in saved_fortunes:
 		l.fortunes.append({"id": String(f["id"]), "due": int(f["due"]), "asked": int(f["asked"])})
 	return l
+
+
+static func _pets_gone(saved: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for p: Dictionary in saved:
+		out.append({"id": int(p.get("id", 0)), "kind": String(p["kind"]), "name": String(p["name"]),
+				"age": int(p.get("age", 0)), "ill": bool(p.get("ill", false)),
+				"from": int(p["from"]), "to": int(p["to"])})
+	return out
 
 
 static func _ints(list: Array) -> Array:

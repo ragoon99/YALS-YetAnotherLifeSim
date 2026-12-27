@@ -26,6 +26,8 @@ signal work_style_selected(style: String)
 signal money_action_selected(action_id: String)
 signal asset_selected(asset_id: String)
 signal family_tree_requested
+## See PeoplePage.pet_selected.
+signal pet_selected(step: String, pet_id: int)
 signal repeat_requested
 signal character_requested
 signal log_requested
@@ -177,6 +179,8 @@ func _ready() -> void:
 	_modal.shop_picked.connect(shop_picked.emit)
 	_people.person_selected.connect(person_selected.emit)
 	_people.family_tree_requested.connect(family_tree_requested.emit)
+	_people.pet_selected.connect(pet_selected.emit)
+	_money.pets_picked.connect(pet_selected.emit.bind(PetDesk.COSTS, 0))
 	_people.again_requested.connect(again_requested.emit)
 	_work.work_action_selected.connect(work_action_selected.emit)
 	_work.work_style_selected.connect(work_style_selected.emit)

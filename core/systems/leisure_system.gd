@@ -16,8 +16,12 @@ func _init(pet_data: Pets, hobby_data: Hobbies) -> void:
 func on_year(state: GameState) -> void:
 	var leisure := state.leisure
 	leisure.used_this_year.clear()
+	leisure.pet_joy = 0
+	leisure.goodbyes.clear()
 	leisure.party = {}
 	leisure.hand = {}  # the dealer got tired of waiting
+	if state.player.age == Pets.MIN_AGE:
+		PetMoments.on_grown_up(state)
 	for pet: Dictionary in leisure.pets.duplicate():
 		_age_pet(state, pet)
 	for id: String in leisure.hobbies:
@@ -35,8 +39,12 @@ func _age_pet(state: GameState, pet: Dictionary) -> void:
 	pet["age"] = int(pet["age"]) + 1
 	leisure.oldest_pet = maxi(leisure.oldest_pet, int(pet["age"]))
 	pet["bond"] = maxi(0, int(pet["bond"]) - Pets.BOND_DECAY)
+	if pet["parents"] and state.living(PetMoments.PARENTS).is_empty():
+		pet["parents"] = false
+		state.log_with({"art": Pets.art(pet)},
+				TextFormat.line("%s lives with me now. We both know why.") % pet["name"])
 	# Parents pay for a kid's pets; family looks after them while the player is in prison.
-	var inside := state.legal.in_prison()
+	var inside: bool = state.legal.in_prison() or pet["parents"]
 	if not inside and p.age >= Pets.MIN_AGE:
 		p.money -= Countries.scale_money(state, int(def.get("upkeep", 0)))
 	if not inside and int(pet["bond"]) >= Pets.GOOD_BOND:
@@ -44,7 +52,7 @@ func _age_pet(state: GameState, pet: Dictionary) -> void:
 	if state.rng.chance(float(def.get("sick", 0.0))):
 		pet["health"] = maxi(0, int(pet["health"]) + Pets.SICK_HEALTH)
 		if int(pet["health"]) > 0:
-			state.log_with({"art": String(pet["kind"])},
+			state.log_with({"art": Pets.art(pet)},
 					TextFormat.line("%s is sick and moping around the house.") % pet["name"])
 	else:
 		pet["health"] = mini(100, int(pet["health"]) + Pets.HEAL_PER_YEAR)
@@ -53,6 +61,7 @@ func _age_pet(state: GameState, pet: Dictionary) -> void:
 	leisure.remove_pet(int(pet["id"]))
 	leisure.pets_lost += 1
 	p.add_stat("happiness", -(5 + int(pet["bond"]) / 10))
-	state.log_with({"art": String(pet["kind"])},
+	PetMoments.on_died(state, pet, int(pet["health"]) <= 0)
+	state.log_with({"art": Pets.art(pet)},
 			TextFormat.line("My %s %s died at %d. The house is too quiet now.")
 			% [pets.kind_name(pet["kind"]), pet["name"], pet["age"]])

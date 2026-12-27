@@ -1,7 +1,7 @@
 class_name Activities
 extends RefCounted
 ## Things the player can go do: meet people, date, adopt, commit crimes, see a doctor, work
-## out, get surgery (see Clinic), pets (Pets), hobbies (Hobbies) and social media (Social).
+## out, get surgery (see Clinic), hobbies (Hobbies) and social media (Social).
 ## In prison, the list is the prison actions and the infirmary.
 ## Each activity has options; do_option() returns the result text.
 ## Besides "id" and "label", an option may say what its picture card shows (see OptionSheets):
@@ -50,9 +50,6 @@ static func available(state: GameState) -> Array[Dictionary]:
 	if state.crimes != null and not state.crimes.available(state).is_empty():
 		out.append({"id": "crime", "label": TextFormat.line("Crime")})
 	out.append_array(Clinic.activities(state))
-	if state.pet_data != null and not state.pet_data.kinds.is_empty() \
-			and (not state.leisure.pets.is_empty() or age >= Pets.MIN_AGE):
-		out.append({"id": "pets", "label": TextFormat.line("Pets")})
 	if state.hobby_data != null and not state.hobby_data.defs.is_empty() and age >= 5:
 		out.append({"id": "hobbies", "label": TextFormat.line("Hobbies")})
 	if state.outing_data != null:

@@ -82,6 +82,10 @@ func _browse(rng: RandomNumberGenerator) -> void:
 		session.activity_prompt(id)
 		for o: Dictionary in session.activity_options(id):
 			picks.append(String(o["id"]))
+	for o: Dictionary in session.activity_options("pets"):
+		picks.append(String(o["id"]))
+	for pet in session.state.leisure.pets:
+		session.state.pet_data.view(session.state, pet["id"])
 	for a: Dictionary in session.work_actions():
 		session.work_options(String(a["id"]))
 	for a: Dictionary in session.money_actions():

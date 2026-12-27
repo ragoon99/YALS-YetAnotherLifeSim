@@ -45,8 +45,8 @@ func test_every_option_has_its_own_picture() -> void:
 	var state := _state()
 	var ids: Array[String] = ["adopt", "meet", "date_male", "minigame:date:male",
 			"minigame:heist:heist", "minigame:escape:yard", "health:checkup", "health:gym",
-			"health:run", "health:diet", "health:treat:flu:rest", "pets:play:1", "pets:vet:1",
-			"pets:rehome:1", "pets:adopt", "social:sponsors", "social:delete", "city:dodoma",
+			"health:run", "health:diet", "health:treat:flu:rest",
+			"pets:adopt", "social:sponsors", "social:delete", "city:dodoma",
 			"quit", "retire", "drop_out", "skip_class", "cheat", "run_president", "leave_club",
 			"stop_renting", "borrow:0", "paydebt:car:all", "invest:index_fund:100",
 			"withdraw:index_fund:all", "mod:0:spoiler"]
@@ -109,27 +109,15 @@ func test_crimes_show_their_odds_and_my_heat() -> void:
 
 func test_what_i_cannot_afford_is_faded_but_says_so() -> void:
 	_state().player.money = 0
-	_life.activity_selected.emit("pets")
-	var options := GameManager.session.activity_options("pets")
+	_life.pet_selected.emit(PetDesk.NEW, 0)
+	var options := _state().pet_data.new_options(_state())
 	var buttons := _buttons()
 	for i in options.size():
 		assert_gt(int(options[i]["cost"]), 0)
 		assert_string_contains((buttons[i] as Button).accessibility_name, "I can't afford it")
 	(buttons[1] as Button).pressed.emit()
 	assert_true(_state().leisure.pets.is_empty())
-	assert_true(_modal().is_result(), "the shop tells me")
-
-
-func test_my_pets_have_their_own_groups() -> void:
-	_state().pet_data.give(_state(), "dog", 4)
-	var pet: Dictionary = _state().leisure.pets[0]
-	pet["health"] = 50
-	_life.activity_selected.emit("pets")
-	assert_string_contains(_texts(), "%s the dog" % pet["name"])
-	assert_string_contains(_texts(), "Get another pet")
-	var bond := int(pet["bond"])
-	(_buttons()[0] as Button).pressed.emit()  # Play, under the first heading
-	assert_gt(int(pet["bond"]), bond)
+	assert_not_null(_modal().find_child("Banner", true, false), "the shop tells me")
 
 
 func test_a_card_does_what_it_says() -> void:

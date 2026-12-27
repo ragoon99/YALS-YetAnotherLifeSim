@@ -1091,7 +1091,7 @@ func test_person_sheet_shows_every_action() -> void:
 func test_activity_groups_keep_the_design_order() -> void:
 	var page := (load("res://ui/activities_page.tscn") as PackedScene).instantiate() as ActivitiesPage
 	add_child_autofree(page)
-	var rows: Array[Dictionary] = [{"id": "pets", "label": "Pets"}, {"id": "crime", "label": "Crime"},
+	var rows: Array[Dictionary] = [{"id": "hobbies", "label": "Hobbies"}, {"id": "crime", "label": "Crime"},
 			{"id": "meet", "label": "Meet"}, {"id": "doctor", "label": "Doctor"}]
 	page.show_activities(rows)
 	assert_eq(_group_names(page), ["Group_people", "Group_pace", "Group_money", "Group_body"])
@@ -1693,7 +1693,7 @@ func test_what_i_earn_is_shown_once_and_stays_mine() -> void:
 	state.count("served")
 	GameManager.wear("cut", "bob")  # anything that saves
 	assert_eq(ProfileManager.profile.clothes, ["cinema", "stripes"] as Array[String])
-	main.call("_show_new_clothes")
+	main.call("_show_news_for_me")
 	assert_string_contains(_texts(_modal(life)), "3D glasses")
 	(_modal(life).find_child("PutOn", true, false) as Button).pressed.emit()
 	assert_eq(state.player.outfit["glasses"], "cinema")

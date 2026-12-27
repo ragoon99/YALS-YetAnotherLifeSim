@@ -7,14 +7,18 @@ const FANCY_ICON := "item_yacht"
 
 
 ## {"value" (text, "" when I own nothing), "change" (money, this year), "own" and "news" (small
-## lines), "can_go": to the shops, not from prison}. {} when there's nothing to show.
+## lines), "can_go": to the shops, not from prison, "pets": see Pets.costs (none while my parents pay)}. {} when there's nothing to show.
 static func section_view(state: GameState, assets: Assets) -> Dictionary:
 	var collection := Collecting.section_view(state, assets)
 	var stuff := stuff_worth(state, assets)
-	if collection.is_empty() and state.finances.items.is_empty():
+	var pets := {"pets": []}
+	if state.pet_data != null and state.player.age >= Pets.MIN_AGE:
+		pets = state.pet_data.costs(state)
+	if collection.is_empty() and state.finances.items.is_empty() and (pets["pets"] as Array).is_empty() \
+			and state.leisure.collars.is_empty():
 		return {}
 	var out := {"value": "", "change": 0, "own": owned_text(state), "news": _news(state, assets),
-			"can_go": can_go(state)}
+			"can_go": can_go(state), "pets": pets}
 	if not collection.is_empty() and int(collection["count"]) > 0:
 		out["value"] = Collecting.span_text(int(collection["low"]) + stuff,
 				int(collection["high"]) + stuff)
@@ -39,6 +43,10 @@ static func owned_text(state: GameState) -> String:
 	if big > 0:
 		bits.append(TextFormat.line("1 big thing") if big == 1
 				else TextFormat.line("%d big things") % big)
+	var kept := state.leisure.collars.size()
+	if kept > 0:
+		bits.append(TextFormat.line("1 keepsake") if kept == 1
+				else TextFormat.line("%d keepsakes") % kept)
 	return ", ".join(bits) if not bits.is_empty() else TextFormat.line("Empty shelves so far")
 
 
@@ -64,6 +72,19 @@ static func stuff(state: GameState, assets: Assets) -> Array[Dictionary]:
 					int(assets.item(id).get("price", 0))),
 			"value": TextFormat.money(Estate.item_resale(assets, id)),
 		})
+	return out
+
+
+## What I kept of my pets, the family's too, the newest first: {"icon", "name", "sub"}.
+static func keepsakes(state: GameState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if state.pet_data == null:
+		return out
+	for gone in state.leisure.collars:
+		out.push_front({"icon": PetMoments.keepsake_art(gone, state.pet_data),
+				"name": PetMoments.keepsake_name(gone, state.pet_data),
+				"sub": "%s · %s" % [TextFormat.upper_first(state.pet_data.kind_name(gone["kind"])),
+						PetMoments.years_text(gone)]})
 	return out
 
 

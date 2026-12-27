@@ -1,57 +1,6 @@
 {
 	"events": [
 		{
-			"id": "leisure_beg_for_puppy",
-			"art": "dog1",
-			"when": "age >= 6 and age <= 14 and not has_pet() and has_parent()",
-			"weight": 6,
-			"once": true,
-			"text": "I want a puppy more than I've ever wanted anything, including dessert.",
-			"choices": [
-				{
-					"label": "Beg my parents with a slideshow",
-					"check": {
-						"attr": "charisma",
-						"dc": 45
-					},
-					"success": {
-						"text": "My slideshow had charts. My parents caved. I have a puppy!",
-						"effects": [
-							{
-								"pet": "dog"
-							},
-							{
-								"stat": "happiness",
-								"add": 10
-							}
-						]
-					},
-					"fail": {
-						"text": "They said no, but complimented my transitions.",
-						"effects": [
-							{
-								"stat": "happiness",
-								"add": -3
-							}
-						]
-					}
-				},
-				{
-					"label": "Settle for a goldfish",
-					"text": "I got a goldfish. It's not a puppy, but it's mine.",
-					"effects": [
-						{
-							"pet": "goldfish"
-						},
-						{
-							"stat": "happiness",
-							"add": 3
-						}
-					]
-				}
-			]
-		},
-		{
 			"id": "leisure_stray_cat",
 			"art": "cat",
 			"when": "age >= 18 and pet_count() < 3",
@@ -123,56 +72,6 @@
 							}
 						]
 					}
-				}
-			]
-		},
-		{
-			"id": "leisure_dog_show",
-			"art": "brush",
-			"when": "has_pet_kind('dog') and age >= 16",
-			"cooldown": 6,
-			"text": "There's a dog show this weekend. My dog has never been brushed on purpose.",
-			"choices": [
-				{
-					"label": "Enter",
-					"chance": 0.3,
-					"success": {
-						"text": "Best in Show! The judges called my dog 'spirited'. I won $500.",
-						"effects": [
-							{
-								"money": 500
-							},
-							{
-								"stat": "happiness",
-								"add": 8
-							},
-							{
-								"pet_bond": 10
-							}
-						]
-					},
-					"fail": {
-						"text": "We lost to a poodle with a better haircut than mine.",
-						"effects": [
-							{
-								"stat": "happiness",
-								"add": 1
-							},
-							{
-								"pet_bond": 5
-							}
-						]
-					}
-				},
-				{
-					"label": "Watch from the stands",
-					"text": "I ate a hot dog and booed the poodle quietly.",
-					"effects": [
-						{
-							"stat": "happiness",
-							"add": 2
-						}
-					]
 				}
 			]
 		},

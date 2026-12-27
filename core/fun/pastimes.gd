@@ -3,7 +3,8 @@ extends RefCounted
 ## The quieter half of the Activities page (data/pastimes.json): Party, Volunteer, OddJobs,
 ## QuietTime, TimeCapsule and Fortune. Holds their data and passes every call to the right one.
 ## What only shows up later comes as a pending event: one from data/events/pastimes.json, or one made
-## from my life, whose pending entry has a "pastime": "job:<career>", "diary" or "capsule".
+## from my life, whose pending entry has a "pastime": "job:<career>", "diary", "capsule" or
+## one of PetMoments.
 
 const PATH := "res://data/pastimes.json"
 ## Option ids start with these.
@@ -148,6 +149,8 @@ static func is_valid(state: GameState, what: String) -> bool:
 	if state.pastime_data == null or state.legal.in_prison():
 		return false
 	match what.get_slice(":", 0):
+		PetMoments.GOODBYE, PetMoments.GROWN_UP:
+			return PetMoments.is_valid(state, what)
 		"job":
 			return OddJobs.can_take(state, what.get_slice(":", 1))
 		"diary":
@@ -162,6 +165,8 @@ static func is_valid(state: GameState, what: String) -> bool:
 ## and a choice with "main" is one big button. Changes nothing.
 static func view(state: GameState, what: String) -> Dictionary:
 	match what.get_slice(":", 0):
+		PetMoments.GOODBYE, PetMoments.GROWN_UP:
+			return PetMoments.view(state, what)
 		"job":
 			return OddJobs.view(state, what.get_slice(":", 1))
 		"diary":
@@ -173,6 +178,8 @@ static func view(state: GameState, what: String) -> Dictionary:
 static func resolve(state: GameState, what: String, choice_index: int) -> Dictionary:
 	var result := {}
 	match what.get_slice(":", 0):
+		PetMoments.GOODBYE, PetMoments.GROWN_UP:
+			result = PetMoments.resolve(state, what, choice_index)
 		"job":
 			result = OddJobs.resolve(state, what.get_slice(":", 1), choice_index)
 		"diary":
