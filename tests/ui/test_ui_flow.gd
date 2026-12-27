@@ -387,10 +387,11 @@ func test_people_page_sorts_memory() -> void:
 	life.show_tab(1, false)
 	var page := life.get_node("%PeoplePage") as PeoplePage
 	var memory := _people_section(page, "In memory")
-	assert_eq(memory.size(), 7, "everyone shows")
 	assert_string_starts_with(_row_name(memory[0]), "Dead9", "newest death first")
-	assert_string_starts_with(_row_name(memory[4]), "Dead3")
-	assert_string_starts_with(_row_name(memory[6]), "Dead-2", "unknown death last")
+	var all := PeoplePage.people_in(state, "In memory")
+	assert_eq(all.size(), 7, "the rest is behind Show all")
+	assert_eq(all[4].person.first_name, "Dead3")
+	assert_eq(all[6].person.first_name, "Dead-2", "unknown death last")
 	assert_false(_people_section(page, "Family").is_empty())
 
 

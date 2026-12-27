@@ -430,6 +430,14 @@ static func not_now() -> Button:
 	return button
 
 
+## The same for a sheet that asks nothing.
+static func close_link() -> Button:
+	var button := not_now()
+	button.name = "Close"
+	button.text = TextFormat.line("Close")
+	return button
+
+
 static func ok() -> Button:
 	var button := Button.new()
 	button.text = TextFormat.line("OK")

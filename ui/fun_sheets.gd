@@ -5,7 +5,6 @@ extends RefCounted
 ## Favorite button of every activity, and events with a scene of their own.
 
 ## Under the search field, above the keyboard: the filters and three people.
-const ROOM_FOR_ROWS := 240
 const TILE_HEIGHT := 70
 const FACE := 38
 const ROW_FACE := 38
@@ -183,49 +182,18 @@ static func everybody(state: GameState, activity_id: String, back: Array) -> Dic
 		rows.append(_person_row(r, Outings.reason_not(r, activity_id)))
 	var header := OptionSheets.header(TextFormat.line("Who's coming?"), "", "-", "", null)
 	var line := header.find_child("SheetPrompt", true, false) as Label
-	var picked := {"group": "", "text": ""}
-	var apply := func() -> void:
-		var shown := 0
-		var love := false
-		for i in people.size():
-			var r := people[i]
-			var fits := (String(picked["group"]).is_empty() or r.kind in _kinds(picked["group"])) \
-					and (String(picked["text"]).is_empty()
-					or r.person.full_name().containsn(String(picked["text"])))
-			rows[i].visible = fits
-			shown += int(fits)
-			love = love or (fits and r.is_romantic()
-					and Outings.reason_not(r, activity_id).is_empty())
-		line.text = TextFormat.line("Nobody I know is called that.") if shown == 0 \
+	var tell := func(shown: Array[Relationship]) -> void:
+		var love := shown.any(func(r: Relationship) -> bool:
+			return r.is_romantic() and Outings.reason_not(r, activity_id).is_empty())
+		line.text = TextFormat.line("Nobody I know is called that.") if shown.is_empty() \
 				else (TextFormat.line("%d of %d people. Love life first, then closest.") if love
-				else TextFormat.line("%d of %d people, closest first.")) % [shown, people.size()]
-	apply.call()
-	var search := _search()
-	(search.find_child("Search", true, false) as LineEdit).text_changed.connect(
-			func(text: String) -> void:
-				picked["text"] = text.strip_edges()
-				apply.call())
-	var filters := HFlowContainer.new()
-	filters.name = "Filters"
-	filters.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for gap: String in ["h_separation", "v_separation"]:
-		filters.add_theme_constant_override(gap, Palette.px(6))
-	var group := ButtonGroup.new()
-	for filter: Array in [["", TextFormat.line("Everyone")], ["family", TextFormat.line("Family")],
-			["friends", TextFormat.line("Friends")], ["work", TextFormat.line("Work")]]:
-		var chip := Button.new()
-		chip.theme_type_variation = &"Chip"
-		chip.toggle_mode = true
-		chip.button_group = group
-		chip.button_pressed = String(filter[0]).is_empty()
-		chip.text = filter[1]
-		chip.custom_minimum_size.y = Palette.px(48)
-		chip.pressed.connect(func() -> void:
-			picked["group"] = filter[0]
-			apply.call())
-		filters.add_child(chip)
-	return {"header": header, "body": [search, filters] as Array[Control], "buttons": rows,
-			"back": back, "tall": true, "fade": true}
+				else TextFormat.line("%d of %d people, closest first.")) % [shown.size(), people.size()]
+	var finders := PeopleList.finders(people, rows, [["", TextFormat.line("Everyone")],
+			["family", TextFormat.line("Family")], ["friends", TextFormat.line("Friends")],
+			["work", TextFormat.line("Work")]], func(r: Relationship, group: String) -> bool:
+				return r.kind in _kinds(group), {}, tell)
+	return {"header": header, "body": finders, "buttons": rows, "back": back, "tall": true,
+			"fade": true}
 
 
 static func _kinds(group: String) -> Array[String]:
@@ -235,24 +203,6 @@ static func _kinds(group: String) -> Array[String]:
 		"friends":
 			return ["friend", "classmate"]
 	return Crew.KINDS
-
-
-static func _search() -> PanelContainer:
-	var box := PanelContainer.new()
-	box.theme_type_variation = &"SearchField"
-	var row := UiKit.hbox(8)
-	row.add_child(Icons.art_slot("search", 20, 22))
-	var input := LineEdit.new()
-	input.name = "Search"
-	input.theme_type_variation = &"SearchInput"
-	input.placeholder_text = TextFormat.line("Find a name")
-	input.accessibility_name = input.placeholder_text
-	input.custom_minimum_size.y = Palette.px(48)
-	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(input)
-	box.add_child(row)
-	box.add_child(KeyboardRoom.new(input, ROOM_FOR_ROWS))
-	return box
 
 
 static func _person_row(r: Relationship, reason: String) -> Button:

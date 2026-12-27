@@ -7,7 +7,7 @@ extends Control
 ## safe area.
 
 enum PopupMode { EVENT, PETS, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
-		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE, FUN, SCENE, HERE }
+		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE, FUN, SCENE, HERE, PEOPLE, SOCIAL }
 
 const ASSETS_TAB := 3
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
@@ -91,6 +91,9 @@ var _waiting := 0
 var _here: Dictionary = {}
 # The sheets I came through, the open one last: {"key", "name", "open": opens it again}.
 var _trail: Array[Dictionary] = []
+# The open list of people: who its buttons are, and what I looked for (see PeopleList.finders).
+var _listed: Array[int] = []
+var _look_for: Dictionary = {}
 # My job, home, school and country before it: a sheet doesn't come back once I've moved on from it.
 var _place: Array = []
 # The answer just given, shown on the card until Next or the next year: {"event", "choice",
@@ -450,6 +453,7 @@ func _show_life(tab: int = 0) -> void:
 	_life.money_action_selected.connect(_open_money)
 	_life.asset_selected.connect(_open_asset)
 	_life.family_tree_requested.connect(_show_family_tree)
+	_life.people_requested.connect(_open_people)
 	_life.pet_selected.connect(_open_pets)
 	_life.repeat_requested.connect(_on_repeat)
 	_life.character_requested.connect(_open_character)
@@ -972,6 +976,11 @@ func _on_choice(index: int) -> void:
 			_answer_scene(index)
 		PopupMode.FUN:
 			_desk.choose(index)
+		PopupMode.PEOPLE:
+			if index < _listed.size():
+				_open_person(_listed[index])
+			else:
+				_leave_sheet()
 		PopupMode.PETS:
 			_pets.choose(index)
 		PopupMode.GIFTS:
@@ -1360,6 +1369,26 @@ func _open_log() -> void:
 
 
 # Where a sheet about a person leads back to, see _enter_under.
+# Everybody in a section of the People page. A tap opens one, and Back leads here again, still
+# showing what I looked for.
+func _open_people(section: String) -> void:
+	if _court_first():
+		return
+	_trail.clear()  # it's only on the page
+	_look_for = {}
+	_list_people(section)
+
+
+func _list_people(section: String) -> void:
+	var state: GameState = GameManager.session.state
+	var people := PeoplePage.people_in(state, section)
+	_mode = PopupMode.PEOPLE
+	_listed.assign(people.map(func(r: Relationship) -> int: return r.person.id))
+	_life.show_sheet(PeopleList.section(state, section, people, _look_for))
+	_enter("people:" + section, TextFormat.line(String(PeopleList.TITLES[section])),
+			_list_people.bind(section))
+
+
 func _person_step() -> Array:
 	var r := GameManager.session.state.find_relation(_person_id)
 	return ["person:%d" % _person_id, r.person.first_name, _open_person.bind(_person_id)]
@@ -1376,6 +1405,7 @@ func _open_person(person_id: int) -> void:
 	var state: GameState = GameManager.session.state
 	if r.kind in Crew.KINDS:
 		_open_crew(r)
+		_show_back()
 		return
 	var history: Array[Dictionary] = []
 	for h in r.history:
@@ -1422,6 +1452,7 @@ func _open_person(person_id: int) -> void:
 		"again": _again(r, _options),
 	}
 	_life.show_person(info, _labels_plus(""))
+	_show_back()
 
 
 # The last thing done with someone, to do it again: {"index" (in options), "icon", "label",

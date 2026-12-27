@@ -3,12 +3,15 @@ extends ScrollContainer
 ## Everyone the player knows, grouped, each an open row: portrait, role and a closeness bar.
 ## Recent comes first. In memory lists the newest deaths first. Tapping a living person emits
 ## person_selected. My pets come after my family, with a way to get one. The first section's title
-## shares its row with the Family tree link.
+## shares its row with the Family tree link. A long section of people outside the family shows only
+## the closest ones, and a way to see the rest (see PeopleList).
 
 signal person_selected(person_id: int)
 signal family_tree_requested
 ## A pet's row, or a way to get one: a step of PetDesk and the pet's id (0 for none).
 signal pet_selected(step: String, pet_id: int)
+## "Show all" under a section.
+signal all_requested(section: String)
 ## The button of a Recent row.
 signal again_requested(person_id: int)
 
@@ -23,6 +26,11 @@ const SECTIONS := {
 	"Exes": ["ex"],
 }
 const PETS_AFTER := "Family"
+## These are never cut short.
+const WHOLE: Array[String] = ["Recent", "Love life", "Children", "Family"]
+## A section with more people than MOST shows FIRST of them.
+const MOST := 5
+const FIRST := 3
 const RECENT := "Recent"
 const MEMORY := "In memory"
 const HEADER_HEIGHT := 32
@@ -44,24 +52,52 @@ func show_people(state: GameState, again := {}) -> void:
 	if not recent.is_empty():
 		_add_section(RECENT, recent, true)
 	for title: String in SECTIONS:
-		var kinds: Array[String] = []
-		kinds.assign(SECTIONS[title])
-		var living := state.living(kinds)
-		if not living.is_empty():
-			_add_section(title, living)
+		_add_people(title)
 		if title == PETS_AFTER:
 			_add_pets()
-	var dead: Array[Relationship] = []
-	for r in state.relations:
-		if not r.is_alive():
-			dead.append(r)
-	if not dead.is_empty():
-		# Newest death first; old saves without a death age go last, in their saved order.
-		dead.sort_custom(func(a: Relationship, b: Relationship) -> bool:
-			return a.died_at > b.died_at)
-		_add_section(MEMORY, dead)
+	_add_people(MEMORY)
 	if _list.get_child_count() == 0:
 		_list.add_child(UiKit.label(TextFormat.line("Nobody yet. Go meet people!"), &"Caption"))
+
+
+## Everybody in a section: those outside the family closest first (but my boss before them), the dead newest first (old saves
+## without a death age go last, in their saved order).
+static func people_in(state: GameState, title: String) -> Array[Relationship]:
+	var out: Array[Relationship] = []
+	if title == MEMORY:
+		out.assign(state.relations.filter(func(r: Relationship) -> bool: return not r.is_alive()))
+		out.sort_custom(func(a: Relationship, b: Relationship) -> bool:
+			return a.died_at > b.died_at)
+		return out
+	var kinds: Array[String] = []
+	kinds.assign(SECTIONS[title])
+	out = state.living(kinds)
+	if title not in WHOLE:
+		out.sort_custom(func(a: Relationship, b: Relationship) -> bool:
+			if (a.kind == Crew.BOSS) != (b.kind == Crew.BOSS):
+				return a.kind == Crew.BOSS
+			return a.closeness > b.closeness or (a.closeness == b.closeness
+					and a.person.id < b.person.id))
+	return out
+
+
+## "Mother · 61 · Seriously ill": who they are to me, their age and what note() says.
+static func about(state: GameState, r: Relationship) -> String:
+	var out := "%s · %d" % [r.title(), r.person.age] if r.is_alive() \
+			else TextFormat.line("%s · died at %d") % [r.title(), r.person.age]
+	var more := note(state, r)
+	return out if more.is_empty() else out + " · " + more
+
+
+## A rival's start, my age when someone died, or the person's life ("Head Chef · married · 2 kids").
+static func note(state: GameState, r: Relationship) -> String:
+	if not r.is_alive():
+		return TextFormat.line("Died when I was %d") % r.died_at if r.died_at >= 0 else ""
+	if r.kind in Crew.KINDS and state.office_data != null:
+		return Crew.mood_line(state, r)["text"]
+	if r.kind == "rival" and r.person.flags.has("rival_since"):
+		return TextFormat.line("Rival since age %d") % int(r.person.flags["rival_since"])
+	return NpcLife.note(state, r)
 
 
 ## "this year", "last year" or "5 years ago" for something at that age.
@@ -93,13 +129,13 @@ func _add_pets() -> void:
 		var button := Button.new()
 		button.name = "Pet_%d" % int(pet["id"])
 		var ill := Pets.is_ill(pet)
-		var about := "%s · %d · %s" % [TextFormat.upper_first(data.kind_name(pet["kind"])),
+		var line := "%s · %d · %s" % [TextFormat.upper_first(data.kind_name(pet["kind"])),
 				int(pet["age"]), data.mood(_state, pet)]
-		button.accessibility_name = "%s, %s" % [pet["name"], about]
+		button.accessibility_name = "%s, %s" % [pet["name"], line]
 		var bar := UiKit.bar(pet["bond"], closeness_bar(pet["bond"]), 5)
 		bar.custom_minimum_size.x = Palette.px(BAR_WIDTH)
 		var labels := UiKit.list_row(button, IconSticker.rect(Pets.art(pet), PORTRAIT), pet["name"],
-				about, bar)
+				line, bar)
 		if ill:
 			(labels["sub"] as Label).add_theme_color_override("font_color", Palette.stamp)
 		button.pressed.connect(pet_selected.emit.bind(PetDesk.PAGE, int(pet["id"])))
@@ -139,12 +175,38 @@ func _add_get_row(text: String, note: String, step: String, off := false) -> voi
 	_list.add_child(button)
 
 
+func _add_people(title: String) -> void:
+	var people := people_in(_state, title)
+	if people.is_empty():
+		return
+	var cut := title not in WHOLE and people.size() > MOST
+	_add_section(title, people.slice(0, FIRST) if cut else people)
+	if cut:
+		_add_show_all(title, people.size())
+
+
+func _add_show_all(title: String, count: int) -> void:
+	var button := Button.new()
+	button.name = "ShowAll_" + title.replace(" ", "")
+	button.accessibility_name = "%s, %s" % [TextFormat.line("Show all %d") % count,
+			TextFormat.line(title)]
+	button.mouse_filter = Control.MOUSE_FILTER_PASS  # drags scroll the list
+	var content := UiKit.card_button(button, &"RowButton", 52, 0, 4)
+	var words := UiKit.label(TextFormat.line("Show all %d") % count, &"LinkLabel")
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(words)
+	content.add_child(Icons.line_rect("chevron", 16, Palette.accent_text))
+	button.pressed.connect(all_requested.emit.bind(title))
+	_list.add_child(button)
+
+
 func _add_section(title: String, people: Array[Relationship], recent := false) -> void:
 	_add_header(title)
 	for r in people:
 		var again: Dictionary = _again.get(r.person.id, {}) if recent else {}
 		if again.is_empty():
-			_add_row(r, _note(r, recent))
+			_add_row(r, _recent_note(r) if recent else "")
 		else:
 			_add_recent_row(r, again)
 
@@ -187,19 +249,6 @@ func _tree_link() -> Button:
 	return link
 
 
-# Recent: the last thing done together. Otherwise a rival's start, the age of the player when
-# someone died, or the person's life ("Head Chef · married · 2 kids").
-func _note(r: Relationship, recent: bool) -> String:
-	if recent:
-		return _recent_note(r)
-	if not r.is_alive():
-		return TextFormat.line("Died when I was %d") % r.died_at if r.died_at >= 0 else ""
-	if r.kind in Crew.KINDS and _state.office_data != null:
-		return Crew.mood_line(_state, r)["text"]
-	var rival := _rival_note(r)
-	return rival if not rival.is_empty() else NpcLife.note(_state, r)
-
-
 # "Spend time together · last year" for the Recent section.
 func _recent_note(r: Relationship) -> String:
 	if r.history.is_empty():
@@ -207,13 +256,6 @@ func _recent_note(r: Relationship) -> String:
 	var last: Dictionary = r.history[0]
 	return "%s · %s" % [TextFormat.without_price(StoryText.format(_state, String(last["label"]))),
 			years_ago(_state, int(last["age"]))]
-
-
-# "Rival since age 14" under a rival.
-func _rival_note(r: Relationship) -> String:
-	if r.kind != "rival" or not r.person.flags.has("rival_since"):
-		return ""
-	return TextFormat.line("Rival since age %d") % int(r.person.flags["rival_since"])
 
 
 # "Chat · this year" under the name, and a button that does it again. The button lies over the
@@ -266,17 +308,16 @@ func _again_button(r: Relationship, again: Dictionary) -> Button:
 	return button
 
 
-# One open row per person: portrait, name over "Mother · 61 · Seriously ill", closeness bar.
-func _add_row(r: Relationship, note: String) -> void:
+# One open row per person: portrait, name over about() (recent: over the last thing done together),
+# closeness bar.
+func _add_row(r: Relationship, recent: String) -> void:
 	var alive := r.is_alive()
 	var row := HBoxContainer.new()
 	var button := Button.new()
 	var name_text := r.person.full_name()
-	var about := "%s · %d" % [r.title(), r.person.age] if alive \
-			else TextFormat.line("%s · died at %d") % [r.title(), r.person.age]
-	if not note.is_empty():
-		about += " · " + note
-	button.accessibility_name = "%s, %s" % [name_text, about]
+	var sub := PeoplePage.about(_state, r) if recent.is_empty() \
+			else "%s · %d · %s" % [r.title(), r.person.age, recent]
+	button.accessibility_name = "%s, %s" % [name_text, sub]
 	var bar: ProgressBar = null
 	if alive:
 		bar = UiKit.bar(r.closeness, closeness_bar(r.closeness), 5)
@@ -284,6 +325,6 @@ func _add_row(r: Relationship, note: String) -> void:
 		button.pressed.connect(person_selected.emit.bind(r.person.id))
 	else:
 		button.disabled = true
-	UiKit.list_row(button, Portrait.rect(r.person, PORTRAIT), name_text, about, bar)
+	UiKit.list_row(button, Portrait.rect(r.person, PORTRAIT), name_text, sub, bar)
 	row.add_child(button)
 	_list.add_child(row)
