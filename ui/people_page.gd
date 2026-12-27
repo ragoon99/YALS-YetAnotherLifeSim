@@ -15,14 +15,14 @@ signal again_requested(person_id: int)
 ## Section title -> relation kinds, in display order.
 const SECTIONS := {
 	"Love life": ["spouse", "partner", "affair"],
-	"Family": ["mother", "father", "grandmother", "grandfather", "sibling"],
 	"Children": ["child", "grandchild"],
+	"Family": ["mother", "father", "grandmother", "grandfather", "sibling"],
 	"School": ["teacher", "classmate", "rival"],
 	"At work": ["boss", "coworker"],
 	"Friends": ["friend"],
 	"Exes": ["ex"],
 }
-const PETS_AFTER := "Children"
+const PETS_AFTER := "Family"
 const RECENT := "Recent"
 const MEMORY := "In memory"
 const HEADER_HEIGHT := 32
