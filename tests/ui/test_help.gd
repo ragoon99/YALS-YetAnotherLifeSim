@@ -100,16 +100,24 @@ func test_every_licence_has_its_text() -> void:
 	assert_eq(help.page(), HelpPage.LICENCES)
 
 
-func test_a_long_licence_arrives_in_pieces_and_stops_when_left() -> void:
+func test_a_long_licence_arrives_as_i_read_and_stops_when_left() -> void:
 	var help := add_child_autofree(HelpPage.new()) as HelpPage
+	help.size = Vector2(700, 1200)
 	help.open(HelpPage.LICENCES)
 	help._go(HelpPage.LICENCE, "Inside Godot")
 	help.go_back()
 	await wait_process_frames(3)
 	assert_string_contains(_words(help), "Source Serif 4")
 	help._go(HelpPage.LICENCE, "Inside Godot")
-	await wait_process_frames(80)
-	assert_gt(_words(help).length(), 80000)
+	await wait_process_frames(10)
+	assert_between(_words(help).length(), 2000, 20000, "only what's about to be read")
+	var bar := help._scroll.get_v_scroll_bar()
+	for i in 200:
+		if help._next_paragraph >= help._paragraphs.size():
+			break
+		bar.value = bar.max_value
+		await wait_process_frames(2)
+	assert_gt(_words(help).length(), 80000, "all of it at the end")
 
 
 func test_licence_lines_join_but_paragraphs_and_copyrights_stay_apart() -> void:

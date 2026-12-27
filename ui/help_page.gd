@@ -21,8 +21,9 @@ const MESSAGE_LINES := 148
 const MESSAGE_MAX := 4000
 ## A line at least this long in a licence was cut to fit, not ended.
 const LICENCE_LINE := 55
-## Letters of a licence laid out at a time.
+## Letters of a licence laid out at a time, and how many screens of them wait below what I read.
 const LICENCE_PIECE := 2000
+const LICENCE_AHEAD := 1.5
 const ROOM_AGE := 30
 
 # Pages on the way here: [[page, argument], ...]; the last one is open.
@@ -31,6 +32,10 @@ var _data: Dictionary = {}
 var _back: Button
 var _scroll: ScrollContainer
 var _list: VBoxContainer
+# The open licence: where its text goes, and the paragraphs that aren't laid out yet.
+var _licence: VBoxContainer
+var _paragraphs: PackedStringArray = []
+var _next_paragraph := 0
 var _message: TextEdit
 var _email: LineEdit
 var _send: Button
@@ -63,6 +68,9 @@ func _init() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_list)
+	var bar := _scroll.get_v_scroll_bar()
+	bar.value_changed.connect(_read_on.unbind(1))
+	bar.changed.connect(_read_on, CONNECT_DEFERRED)  # the last piece has its height now
 
 
 ## The newest version in the changelog.
@@ -156,6 +164,7 @@ func _show_page() -> void:
 	if _data.is_empty():
 		_data = DataLoader.load_dict(DATA_PATH)
 	UiKit.clear(_list)
+	_licence = null
 	_message = null
 	_scroll.scroll_vertical = 0
 	var argument := String(_trail.back()[1])
@@ -410,22 +419,28 @@ func _fill_licences() -> void:
 		_list.add_child(box)
 
 
-# The engine's parts are very long, so the text arrives a piece per frame.
+# The engine's parts are very long: only what is about to be read gets laid out.
 func _fill_licence(text: String) -> void:
-	var box := UiKit.vbox(12)
-	_list.add_child(box)
+	_licence = UiKit.vbox(12)
+	_list.add_child(_licence)
+	_paragraphs = text.split("\n\n", false)
+	_next_paragraph = 0
+	_read_on()
+
+
+# Adds the next piece of the open licence when the end of what is there comes near.
+func _read_on() -> void:
+	if _licence == null or _next_paragraph >= _paragraphs.size():
+		return
+	var bar := _scroll.get_v_scroll_bar()
+	if _next_paragraph > 0 and bar.max_value - bar.value > bar.page * (1.0 + LICENCE_AHEAD):
+		return
 	var piece := ""
-	for paragraph in text.split("\n\n", false):
-		piece += ("" if piece.is_empty() else "\n\n") + paragraph.strip_edges()
-		if piece.length() < LICENCE_PIECE:
-			continue
-		box.add_child(UiKit.label(piece, &"Small", true))
-		piece = ""
-		await get_tree().process_frame
-		if not is_instance_valid(box) or not box.is_inside_tree():
-			return  # the page was left
-	if not piece.is_empty():
-		box.add_child(UiKit.label(piece, &"Small", true))
+	while _next_paragraph < _paragraphs.size() and piece.length() < LICENCE_PIECE:
+		piece += ("" if piece.is_empty() else "\n\n") \
+				+ _unwrapped(_paragraphs[_next_paragraph]).strip_edges()
+		_next_paragraph += 1
+	_licence.add_child(UiKit.label(piece, &"Small", true))
 
 
 func _licence_text(id: String) -> String:
@@ -434,17 +449,17 @@ func _licence_text(id: String) -> String:
 			if String(item["id"]) == id:
 				match String(item["file"]):
 					"godot":
-						return _unwrapped(Engine.get_license_text())
+						return Engine.get_license_text()
 					"godot_parts":
 						return _godot_parts()
 					var file:
-						return _unwrapped(FileAccess.get_file_as_string(file))
+						return FileAccess.get_file_as_string(file).replace("\r", "")
 	return ""
 
 
 # Licence files break their lines for a wide page: joins the long ones again.
 func _unwrapped(text: String) -> String:
-	var lines := text.replace("\r", "").split("\n")
+	var lines := text.split("\n")
 	var out := ""
 	for i in lines.size():
 		var next := lines[i + 1].strip_edges() if i + 1 < lines.size() else ""
@@ -468,6 +483,6 @@ func _godot_parts() -> String:
 	var texts := Engine.get_license_info()
 	for licence: String in texts:
 		out.append(licence)
-		out.append(_unwrapped(String(texts[licence])))
+		out.append(String(texts[licence]))
 		out.append("")
 	return "\n".join(out)
