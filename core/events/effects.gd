@@ -169,8 +169,8 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 		"gang":
 			state.legal.gang = bool(effect["gang"])
 		"pet":
-			if state.pet_data != null and state.leisure.pets.size() < Pets.MAX_PETS:
-				state.pet_data.give(state, effect["pet"])
+			if state.pet_data != null and state.leisure.mine().size() < Pets.MAX_PETS:
+				state.pet_data.give(state, effect["pet"])["new"] = true
 		"pet_bond", "pet_health":
 			var pet := state.leisure.favorite()
 			if not pet.is_empty():

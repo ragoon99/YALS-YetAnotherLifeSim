@@ -199,6 +199,12 @@ static func do_activity(option_id: String) -> String:
 	return text
 
 
+## name: "" keeps the one it came with (see Pets.name_pet).
+static func name_pet(pet_id: int, name: String) -> void:
+	session.state.pet_data.name_pet(session.state, pet_id, name)
+	_save()
+
+
 ## See LifeSession.casino. Saved at once: a bet can't be taken back.
 static func casino(verb: String, size := 0) -> Dictionary:
 	var result := session.casino(verb, size)

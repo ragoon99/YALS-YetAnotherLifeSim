@@ -57,7 +57,7 @@ static func pets_left(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if state.living(["child"]).is_empty():
 		return out
-	for pet in state.leisure.pets:
+	for pet in state.leisure.mine():
 		out.append({"icon": pet["kind"], "text": pet["name"]})
 	return out
 

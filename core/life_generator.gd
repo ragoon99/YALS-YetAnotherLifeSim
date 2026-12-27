@@ -137,8 +137,9 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 		p.flags["came_with_degree"] = true
 	var inherited := _inherit(old, s, heir_id)
 	# The family pets stay with the family.
-	for pet in old.leisure.pets:
-		s.leisure.pets.append(pet.duplicate())
+	for pet in old.leisure.mine():
+		s.leisure.pets.append(pet.duplicate(true))
+	s.leisure.collars = old.leisure.collars.duplicate(true)
 	s.leisure.next_pet_id = old.leisure.next_pet_id
 	var careers: Careers = options.get("careers", null)
 	if careers != null:

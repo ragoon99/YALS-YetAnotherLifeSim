@@ -2,10 +2,13 @@ class_name PeoplePage
 extends ScrollContainer
 ## Everyone the player knows, grouped, each an open row: portrait, role and a closeness bar.
 ## Recent comes first. In memory lists the newest deaths first. Tapping a living person emits
-## person_selected. The first section's title shares its row with the Family tree link.
+## person_selected. My pets come after my family, with a way to get one. The first section's title
+## shares its row with the Family tree link.
 
 signal person_selected(person_id: int)
 signal family_tree_requested
+## A pet's row, or a way to get one: a step of PetDesk and the pet's id (0 for none).
+signal pet_selected(step: String, pet_id: int)
 ## The button of a Recent row.
 signal again_requested(person_id: int)
 
@@ -19,6 +22,7 @@ const SECTIONS := {
 	"Friends": ["friend"],
 	"Exes": ["ex"],
 }
+const PETS_AFTER := "Children"
 const RECENT := "Recent"
 const MEMORY := "In memory"
 const HEADER_HEIGHT := 32
@@ -45,6 +49,8 @@ func show_people(state: GameState, again := {}) -> void:
 		var living := state.living(kinds)
 		if not living.is_empty():
 			_add_section(title, living)
+		if title == PETS_AFTER:
+			_add_pets()
 	var dead: Array[Relationship] = []
 	for r in state.relations:
 		if not r.is_alive():
@@ -73,7 +79,77 @@ static func closeness_bar(closeness: float) -> StringName:
 	return &"StatBar_mid" if closeness >= 40 else &"StatBar_low"
 
 
+func _add_pets() -> void:
+	var data := _state.pet_data
+	if data == null or data.kinds.is_empty():
+		return
+	var pets := _state.leisure.pets
+	var can_get := data.can_get_pet(_state)
+	var can_ask := PetMoments.has_asker(_state)
+	if pets.is_empty() and not can_get and not can_ask:
+		return
+	_add_header(TextFormat.line("Pets"))
+	for pet in pets:
+		var button := Button.new()
+		button.name = "Pet_%d" % int(pet["id"])
+		var ill := Pets.is_ill(pet)
+		var about := "%s · %d · %s" % [TextFormat.upper_first(data.kind_name(pet["kind"])),
+				int(pet["age"]), data.mood(_state, pet)]
+		button.accessibility_name = "%s, %s" % [pet["name"], about]
+		var bar := UiKit.bar(pet["bond"], closeness_bar(pet["bond"]), 5)
+		bar.custom_minimum_size.x = Palette.px(BAR_WIDTH)
+		var labels := UiKit.list_row(button, IconSticker.rect(Pets.art(pet), PORTRAIT), pet["name"],
+				about, bar)
+		if ill:
+			(labels["sub"] as Label).add_theme_color_override("font_color", Palette.stamp)
+		button.pressed.connect(pet_selected.emit.bind(PetDesk.PAGE, int(pet["id"])))
+		_list.add_child(button)
+	if can_ask:
+		var asked := PetMoments.has_asked(_state)
+		_add_get_row(TextFormat.line("Ask for a pet"), TextFormat.line("Asked this year") if asked
+				else TextFormat.line("Once a year"), PetDesk.ASK, asked)
+	elif can_get:
+		var room := Pets.MAX_PETS - _state.leisure.mine().size()
+		_add_get_row(TextFormat.line("Get a pet") if pets.is_empty()
+				else TextFormat.line("Get another pet"), TextFormat.line("Room for %d") % room
+				if pets.is_empty() else TextFormat.line("Room for %d more") % room, PetDesk.NEW)
+
+
+func _add_get_row(text: String, note: String, step: String, off := false) -> void:
+	var plus := CenterContainer.new()
+	plus.custom_minimum_size = Vector2.ONE * Palette.px(PORTRAIT)
+	plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sign := UiKit.label("+", &"LinkLabel")
+	sign.add_theme_font_size_override("font_size", Palette.px(24))
+	plus.add_child(sign)
+	var end := UiKit.hbox(6)
+	end.add_child(UiKit.label(note, &"Small"))
+	var arrow := Icons.line_rect("chevron", 16, Palette.accent_text)
+	arrow.visible = not off
+	end.add_child(arrow)
+	var button := Button.new()
+	button.name = "GetPet"
+	button.disabled = off
+	button.accessibility_name = "%s, %s" % [text, note]
+	var labels := UiKit.list_row(button, plus, text, "", end, 52)
+	if off:
+		plus.modulate.a = OptionSheets.FADE
+		(labels["title"] as Label).add_theme_color_override("font_color", Palette.muted)
+	button.pressed.connect(pet_selected.emit.bind(step, 0))
+	_list.add_child(button)
+
+
 func _add_section(title: String, people: Array[Relationship], recent := false) -> void:
+	_add_header(title)
+	for r in people:
+		var again: Dictionary = _again.get(r.person.id, {}) if recent else {}
+		if again.is_empty():
+			_add_row(r, _note(r, recent))
+		else:
+			_add_recent_row(r, again)
+
+
+func _add_header(title: String) -> void:
 	var header := _header(title)
 	if _list.get_child_count() == 0:
 		header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -86,12 +162,6 @@ func _add_section(title: String, people: Array[Relationship], recent := false) -
 		_list.add_child(row)
 	else:
 		_list.add_child(header)
-	for r in people:
-		var again: Dictionary = _again.get(r.person.id, {}) if recent else {}
-		if again.is_empty():
-			_add_row(r, _note(r, recent))
-		else:
-			_add_recent_row(r, again)
 
 
 # Section title sitting on the rule of the row below it.

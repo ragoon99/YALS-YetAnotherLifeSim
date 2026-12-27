@@ -130,14 +130,14 @@ static func go_pro(state: GameState, hobby: Dictionary, back: Callable) -> Dicti
 			StringName("Hint" + String(odds["mood"]).capitalize()))] as Array[Control]))
 	var keeps := TextFormat.line("I can try again next year")
 	var facts := UiKit.vbox(0)
-	facts.add_child(_fact(TextFormat.line("I start as"), pro["title"]))
-	facts.add_child(_fact(TextFormat.line("Pay"),
+	facts.add_child(fact(TextFormat.line("I start as"), pro["title"]))
+	facts.add_child(fact(TextFormat.line("Pay"),
 			TextFormat.line("%s a year") % TextFormat.money(pro["salary"])))
 	if state.job != null:
 		keeps = TextFormat.line("I keep my job")
-		facts.add_child(_fact(TextFormat.line("I give up"), "%s, %s" % [
+		facts.add_child(fact(TextFormat.line("I give up"), "%s, %s" % [
 				state.careers.title(state.job), TextFormat.money(state.job.salary)], true))
-	facts.add_child(_fact(TextFormat.line("If they say no"), keeps))
+	facts.add_child(fact(TextFormat.line("If they say no"), keeps))
 	facts.add_child(_line())
 	var note := TextFormat.line("At skill %d I'd start one step higher.") % Hobbies.PRO_HEAD_START
 	if int(hobby["skill"]) >= Hobbies.PRO_HEAD_START:
@@ -268,7 +268,8 @@ static func _title(icon: String, text: String, lines: Array[Control]) -> HBoxCon
 	return row
 
 
-static func _fact(what: String, value: String, loss := false) -> VBoxContainer:
+## A ruled row: what, and its value on the right.
+static func fact(what: String, value: String, loss := false) -> VBoxContainer:
 	var text := UiKit.label(value, &"Strong", true)
 	if loss:
 		text.add_theme_color_override("font_color", Palette.stamp)

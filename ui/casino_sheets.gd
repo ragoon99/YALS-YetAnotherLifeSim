@@ -11,8 +11,6 @@ const BLACK := Color("#1A2230")
 const CARD_BACK := Color("#B8455C")
 const RANK_NAMES: Array[String] = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
 const SUIT_ICONS: Array[String] = ["suit_spade", "suit_heart", "suit_club", "suit_diamond"]
-## Room for this many cards side by side; more of them overlap.
-const CARD_ROOM := 5
 const CARD_GAP := 6
 
 
@@ -204,12 +202,7 @@ static func _hand(who: String, cards: Array, hidden: bool) -> HBoxContainer:
 		label.add_theme_color_override("font_color", TABLE_INK)
 		words.add_child(label)
 	row.add_child(words)
-	var fan := UiKit.hbox(CARD_GAP)
-	var count := cards.size() + int(hidden)
-	if count > CARD_ROOM:
-		var room := CARD_ROOM * (CARD.x + CARD_GAP) - CARD_GAP
-		fan.add_theme_constant_override("separation",
-				Palette.px((room - CARD.x) / (count - 1) - CARD.x))
+	var fan := Fan.new()
 	for card: Variant in cards:
 		fan.add_child(_card(int(card)))
 	if hidden:
@@ -251,3 +244,28 @@ static func _card_box(color: Color) -> PanelContainer:
 	box.set_border_width_all(1)
 	card.add_theme_stylebox_override("panel", box)
 	return card
+
+
+## Cards side by side, which overlap when there isn't room for all of them.
+class Fan:
+	extends Container
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	func _get_minimum_size() -> Vector2:
+		var tallest := 0.0
+		for card: Control in get_children():
+			tallest = maxf(tallest, card.get_combined_minimum_size().y)
+		return Vector2(Palette.px(CARD.x * 2.0), tallest)
+
+	func _notification(what: int) -> void:
+		if what != NOTIFICATION_SORT_CHILDREN:
+			return
+		var step := float(Palette.px(CARD.x + CARD_GAP))
+		if get_child_count() > 1:
+			step = minf(step, (size.x - Palette.px(CARD.x)) / (get_child_count() - 1))
+		for card: Control in get_children():
+			fit_child_in_rect(card, Rect2(Vector2(step * card.get_index(), 0),
+					card.get_combined_minimum_size()))

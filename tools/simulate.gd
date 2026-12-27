@@ -648,17 +648,32 @@ func _leisure_turn(session: LifeSession, favorites: Array[String]) -> void:
 					session.do_activity(prefix + id)
 			if "hobby:compete:" + id in options and rng.chance(0.5):
 				session.do_activity("hobby:compete:" + id)
-	if "pets" not in ids:
-		return
+	_pet_turn(session)
+
+
+# Like somebody who cares, most of the time.
+func _pet_turn(session: LifeSession) -> void:
+	var state := session.state
+	var rng := state.rng
 	var leisure := state.leisure
+	if PetMoments.has_asker(state) and rng.chance(0.2):
+		session.do_activity(String((rng.pick(PetMoments.ask_options(state)) as Dictionary)["id"]))
 	if leisure.pets.is_empty() and state.player.money > 10000 and rng.chance(0.08):
 		session.do_activity("pets:adopt" if rng.chance(0.6) else "pets:buy:" + String(
 				rng.pick(state.pet_data.kinds)["id"]))
 	for pet: Dictionary in leisure.pets.duplicate():
+		var id := int(pet["id"])
 		if rng.chance(0.7):
-			session.do_activity("pets:play:%d" % pet["id"])
-		if int(pet["health"]) < 60:
-			session.do_activity("pets:vet:%d" % pet["id"])
+			session.do_activity("pets:play:%d" % id)
+		var lessons := state.pet_data.lessons(state, id)
+		if not lessons.is_empty() and rng.chance(0.6):
+			session.do_activity(lessons[0]["id"])
+		if Pets.can_show(state, pet) and rng.chance(0.6):
+			session.do_activity("pets:show:%d" % id)
+		if int(pet["health"]) < 60 or (Pets.is_old(pet) and rng.chance(0.4)):
+			session.do_activity("pets:vet:%d" % id)
+		for way: Dictionary in PetMoments.good_year_options(state, pet).slice(2):
+			session.do_activity(way["id"])
 
 
 ## Answers the waiting events at random, mostly sensibly for a race and a drug offer. Counts what came
@@ -667,7 +682,7 @@ func _answer_events(session: LifeSession, company_cards: Dictionary,
 		manual_seen: Dictionary) -> void:
 	while session.has_pending() and not session.is_over():
 		var current := session.current_event()
-		if current.has("card"):
+		if current.has("card") and not session.state.pending_events[0].has("pastime"):
 			company_cards[current["id"]] = int(company_cards.get(current["id"], 0)) + 1
 		if current.get("manual", false):
 			manual_seen[current["id"]] = true

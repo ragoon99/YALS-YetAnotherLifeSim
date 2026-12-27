@@ -7,6 +7,8 @@ signal money_action_selected(action_id: String)
 signal asset_selected(asset_id: String)
 ## "company:<id>" or "market" (see SharesSection), or a pick of CollectionSection.
 signal share_picked(pick: String)
+## The row about my pets.
+signal pets_picked
 signal shares_seen
 
 const ACTION_ICON := 24
@@ -58,6 +60,7 @@ func show_money(summary: Dictionary, actions: Array[Dictionary]) -> void:
 		elif group.has("things"):
 			var things := ThingsSection.new(group["things"])
 			things.picked.connect(share_picked.emit)
+			things.pets_picked.connect(pets_picked.emit)
 			_assets.add_child(things)
 		else:
 			_assets.add_child(_group(group))

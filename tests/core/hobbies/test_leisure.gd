@@ -50,7 +50,7 @@ func test_buy_play_vet_rehome() -> void:
 	var text := Activities.do_option(state, People.new(), "pets:buy:dog")
 	assert_eq(state.leisure.pets.size(), 1)
 	var pet := state.leisure.pets[0]
-	assert_string_contains(text, String(pet["name"]))
+	assert_string_contains(text, "dog")
 	assert_eq(state.player.money, 100000 - 1500)
 	assert_eq(state.leisure.pets_had, 1)
 	var id := int(pet["id"])
@@ -89,12 +89,11 @@ func test_adopt_picks_a_shelter_kind_and_respects_the_limit() -> void:
 		return id.begins_with("pets:buy") or id == "pets:adopt"))
 
 
-func test_pets_activity_needs_an_adult_or_a_pet() -> void:
+func test_pets_are_no_activity_and_a_child_cannot_buy_one() -> void:
+	assert_does_not_have(_activity_ids(), "pets", "they're on the People page")
+	assert_has(_option_ids("pets"), "pets:adopt")
 	state.player.age = 10
-	assert_does_not_have(_activity_ids(), "pets")
-	Effects.apply(state, {"pet": "goldfish"})
-	assert_has(_activity_ids(), "pets")
-	assert_false(_option_ids("pets").has("pets:adopt"), "kids can't get more pets")
+	assert_false(_option_ids("pets").has("pets:adopt"), "a child has to ask")
 
 
 func test_pets_age_cost_upkeep_and_die() -> void:
@@ -329,7 +328,7 @@ func test_session_runs_the_leisure_system() -> void:
 	state.leisure.used_this_year.append("compete")
 	session.age_up()
 	assert_eq(state.leisure.used_this_year, [] as Array[String])
-	assert_has(_activity_ids(), "pets")
+	assert_has(_activity_ids(), "hobbies")
 	assert_has(_activity_ids(), "hobbies")
 	assert_false(session.activity_prompt("hobbies").is_empty())
 

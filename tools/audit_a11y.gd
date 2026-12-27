@@ -251,6 +251,7 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	_main.call("_open_hobbies", HobbySheet.NEW)
 	await _check(size_name, "Hobbies, a new one")
 	life.hide_modal()
+	await _check_pets(size_name, life, state)
 	var waiting := state.pending_events.duplicate()
 	for id: String in ["volunteer_thanks", "shelter_dog"]:
 		state.pending_events.append({"id": id, "target": 0})
@@ -288,6 +289,61 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	state.player.age = age
 	_main.call("_refresh")
 	await _check_fun(size_name, life, state)
+
+
+# Everything about pets, with long names: the People and Assets tabs, their sheets and their cards.
+func _check_pets(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var data := state.pet_data
+	var age := state.player.age
+	var pets := state.leisure.pets.duplicate()
+	var waiting := state.pending_events.duplicate()
+	state.pending_events.clear()
+	state.leisure.pets.clear()
+	var dog := data.give(state, "dog", 4)
+	dog.merge({"name": "Wwwwwwwwwwwwwwww", "tricks": ["sit", "paw", "roll"], "ribbons": 12}, true)
+	var old := data.give(state, "raccoon", 4)
+	old.merge({"age": int(old["lifespan"]) - 1, "health": 30, "warned": true}, true)
+	_main.call("_refresh")
+	for tab: int in [1, 3]:
+		life.show_tab(tab, false)
+		await _check(size_name, "Pets on tab %d" % tab)
+	life.show_tab(1, false)
+	for step: Array in [[PetDesk.PAGE, dog], [PetDesk.PAGE, old], [PetDesk.TRICKS, dog],
+			[PetDesk.SHOW, dog], [PetDesk.GOOD, old], [PetDesk.LEAVE, dog], [PetDesk.NEW, dog],
+			[PetDesk.NAME, dog], [PetDesk.COSTS, dog]]:
+		var id := int((step[1] as Dictionary)["id"])
+		life.pet_selected.emit(PetDesk.PAGE, id)
+		if step[0] in [PetDesk.TRICKS, PetDesk.SHOW, PetDesk.GOOD, PetDesk.LEAVE]:
+			(_main.get("_pets") as PetDesk).call("_go_to", step[0], id)  # with the way back
+		elif step[0] != PetDesk.PAGE:
+			life.pet_selected.emit(step[0], id)
+		await _check(size_name, "Pets, %s, %s" % [step[0], (step[1] as Dictionary)["kind"]])
+		if step[0] == PetDesk.PAGE and step[1] == dog:
+			(_modal().get_node("%Choices").get_child(0) as Button).pressed.emit()
+			await _check(size_name, "Pets, after a walk")
+		life.hide_modal()
+	PetMoments.on_grown_up(state)
+	old["bond"] = 90
+	PetMoments.on_died(state, old, false)
+	state.leisure.collars.append(state.leisure.goodbyes[-1])
+	_main.call("_open_collection", "shelves")
+	await _check(size_name, "What's left of a pet")
+	life.hide_modal()
+	life.show_tab(0, false)
+	while not state.pending_events.is_empty():
+		_main.call("_next_step")
+		await _check(size_name, "Card %s" % state.pending_events[0]["pastime"])
+		state.pending_events.pop_front()
+	state.leisure.pets.clear()
+	state.player.age = 9
+	life.pet_selected.emit(PetDesk.ASK, 0)
+	await _check(size_name, "Pets, asking for one")
+	life.hide_modal()
+	state.player.age = age
+	state.leisure.pets.assign(pets)
+	state.pending_events.assign(waiting)
+	_main.call("_next_step")
+	_main.call("_refresh")
 
 
 # The sheets that stay open, with what happened on top: company from a long list, a full fort, a hand
@@ -751,6 +807,13 @@ func _check(size_name: String, where: String) -> void:
 	if extra > 1.0:
 		_problems["[%s] %s: %d px too wide, because of %s" % [size_name, where,
 				ceili(extra / Palette.SCALE), _widest(screen)]] = true
+	# A sheet grows over the edges without making the screen wider.
+	var panel := screen.get_node_or_null("%EventModal/%Panel") as Control
+	if panel != null and panel.is_visible_in_tree():
+		extra = panel.get_combined_minimum_size().x - root.get_visible_rect().size.x
+		if extra > 1.0:
+			_problems["[%s] %s: sheet %d px too wide, because of %s" % [size_name, where,
+					ceili(extra / Palette.SCALE), _widest(panel)]] = true
 	for node in _main.find_children("*", "Control", true, false):
 		var control := node as Control
 		if not control.is_visible_in_tree():

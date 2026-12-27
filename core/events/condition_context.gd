@@ -355,16 +355,16 @@ func surgeries() -> int:
 
 
 func has_pet() -> bool:
-	return not _state.leisure.pets.is_empty()
+	return not _state.leisure.mine().is_empty()
 
 
 func pet_count() -> int:
-	return _state.leisure.pets.size()
+	return _state.leisure.mine().size()
 
 
 ## True if any current pet is of this kind (pets.json id).
 func has_pet_kind(kind: String) -> bool:
-	return _state.leisure.pets.any(func(p: Dictionary) -> bool: return p["kind"] == kind)
+	return _state.leisure.mine().any(func(p: Dictionary) -> bool: return p["kind"] == kind)
 
 
 ## Bond with the favorite pet, 0 without pets.

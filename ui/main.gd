@@ -6,7 +6,7 @@ extends Control
 ## Also handles the Android back button (handle_back) and keeps the UI inside the phone's
 ## safe area.
 
-enum PopupMode { EVENT, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
+enum PopupMode { EVENT, PETS, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
 		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE, FUN, SCENE, HERE }
 
 const ASSETS_TAB := 3
@@ -68,6 +68,8 @@ var _confirm_interaction := ""
 var _source := ""
 # The sheet that stays open: going out, kid games, the casino or an addiction.
 var _desk: FunDesk
+# The sheets about my pets.
+var _pets: PetDesk
 # The thing whose sheet is open (Money asset id), and its option waiting for "yes".
 var _asset_id := ""
 var _confirm_option: Dictionary = {}
@@ -189,7 +191,8 @@ func handle_back() -> bool:
 	if _life.is_recap_open():
 		_life.close_recap()
 	elif _life.is_modal_open():
-		if _life.is_showing_result() or _mode == PopupMode.FUN or not _life.has_back() \
+		if _life.is_showing_result() or _mode in [PopupMode.FUN, PopupMode.PETS] \
+				or not _life.has_back() \
 				or not _go_back():
 			_close_popup()
 	elif _life.current_tab() != 0:
@@ -447,6 +450,7 @@ func _show_life(tab: int = 0) -> void:
 	_life.money_action_selected.connect(_open_money)
 	_life.asset_selected.connect(_open_asset)
 	_life.family_tree_requested.connect(_show_family_tree)
+	_life.pet_selected.connect(_open_pets)
 	_life.repeat_requested.connect(_on_repeat)
 	_life.character_requested.connect(_open_character)
 	_life.shop_picked.connect(_on_shop_pick)
@@ -471,6 +475,8 @@ func _close_popup() -> void:
 		_open_work(_source)
 	elif _mode == PopupMode.FUN:
 		_desk.go_back()
+	elif _mode == PopupMode.PETS:
+		_pets.go_back()
 	else:
 		_leave_sheet()
 
@@ -510,7 +516,7 @@ func _go_back() -> bool:
 func _leave_sheet() -> void:
 	_life.hide_modal()
 	if not _show_year_sheet():
-		_show_new_clothes()
+		_show_news_for_me()
 
 
 func _on_age_up() -> void:
@@ -669,6 +675,7 @@ func _on_answer(index: int) -> void:
 		return
 	_before = session.snapshot(target)
 	_answered(event, choice, GameManager.choose(index), target)
+	_name_new_pet(String(_outcome["text"]))
 
 
 # An event with a sheet of its own, which stays unanswered when I close it.
@@ -965,6 +972,8 @@ func _on_choice(index: int) -> void:
 			_answer_scene(index)
 		PopupMode.FUN:
 			_desk.choose(index)
+		PopupMode.PETS:
+			_pets.choose(index)
 		PopupMode.GIFTS:
 			_mode = PopupMode.PERSON
 			_remember(_options[index]["id"])
@@ -1574,6 +1583,32 @@ func _open_desk(activity_id: String) -> void:
 	_desk.open(activity_id)
 
 
+# step: see PetDesk. Its sheets stay open after a choice.
+func _open_pets(step: String, pet_id := 0, told := "") -> void:
+	if _court_first():
+		return
+	_trail.clear()
+	_mode = PopupMode.PETS
+	_pets = PetDesk.new(_life, _changes_since)
+	_pets.changed.connect(_refresh)
+	_pets.picked.connect(func(source: String, option_id: String) -> void:
+		_mode = PopupMode.ACTIVITY  # so Repeat replays it like any other activity
+		_source = source
+		_remember(option_id)
+		_mode = PopupMode.PETS)
+	_pets.closed.connect(_next_step)
+	_pets.open(step, pet_id, told)
+
+
+# True if there is one. told: how it came to me.
+func _name_new_pet(told := "") -> bool:
+	for pet in GameManager.session.state.leisure.pets:
+		if pet["new"]:
+			_open_pets(PetDesk.NAME, pet["id"], told)
+			return true
+	return false
+
+
 # The options of _source as picture cards. actions: the page's rows, one of which I tapped.
 func _show_options(actions: Array[Dictionary], prompt: String, picture: String) -> void:
 	var state: GameState = GameManager.session.state
@@ -1757,8 +1792,8 @@ func _open_collection(what: String, id := "", done := "") -> void:
 								else "stuff" if c.pieces.is_empty() and not stuff.is_empty() \
 								else "shelves"
 				sheet = ThingsSheets.mine(view, Collecting.section_view(state, assets),
-						Collecting.shelves(state, assets), stuff, _cover_info(), mirror, open, on_pick,
-						Settings.set_things_tab)
+						Collecting.shelves(state, assets), stuff, Things.keepsakes(state), _cover_info(),
+						mirror, open, on_pick, Settings.set_things_tab)
 		"shops" when Things.can_go(state):
 			sheet = ThingsSheets.shops(Things.shops(state, assets), state.player.money, on_pick)
 		"flea" when FleaMarket.is_open(state):
@@ -1958,18 +1993,21 @@ func _on_collection_pick(pick: String) -> bool:
 	return true
 
 
-# Something I've just earned, one at a time and only when nothing else is open.
-func _show_new_clothes() -> void:
+# A new pet that needs a name, then something I've just earned: one at a time and only when nothing
+# else is open.
+func _show_news_for_me() -> void:
 	var session: LifeSession = GameManager.session
-	if GameManager.new_clothes.is_empty() or _life == null or session == null or session.is_over() \
+	if _life == null or session == null or session.is_over() \
 			or session.in_court() or _life.is_modal_open() or _life.is_recap_open() \
 			or _life.is_fast_forward() or Party.is_waiting(session.state):
+		return
+	if _name_new_pet() or GameManager.new_clothes.is_empty():
 		return
 	var id: String = GameManager.new_clothes.pop_front()
 	var slot := String(Outfit.piece(id)["slot"])
 	var later := func() -> void:
 		_life.hide_modal()
-		_show_new_clothes()
+		_show_news_for_me()
 	var put_on := func() -> void:
 		if String(Outfit.worn(session.state.player)[slot]) != id:
 			GameManager.wear(slot, id)
@@ -2243,7 +2281,7 @@ func _next_step() -> void:
 	_show_card()
 	if GameManager.session.in_court():
 		_life.scroll_to_card()
-	_show_new_clothes.call_deferred()  # after whatever else the new year opens
+	_show_news_for_me.call_deferred()  # after whatever else the new year opens
 
 
 # This year's card: the court case, the answer just given, the next event, something that

@@ -47,7 +47,61 @@
 				"endurance": 1.0
 			},
 			"sick": 0.08,
-			"play": "I took {name} to the park. {name} greeted every single person there, personally."
+			"play": [
+				"I took {name} to the park. {name} greeted every single person there, personally.",
+				"We took the long way round. {name} had messages to leave on every single tree.",
+				"{name} found a stick the size of a door. We carried it home together, sideways."
+			],
+			"do": "Go for a walk",
+			"slow": "A slow walk",
+			"icon": "tree",
+			"keep": "collar",
+			"habits": [
+				"Brings me one shoe. Never two.",
+				"Barks at the doorbell on television.",
+				"Sits on my foot, so I can't leave."
+			],
+			"old": "Sleeps most of the day. Still wakes up for cheese.",
+			"tricks": [
+				{
+					"id": "sit",
+					"name": "Sit",
+					"note": "The classic",
+					"easy": 92,
+					"text": "{name} sat. For almost a second, but it counts."
+				},
+				{
+					"id": "paw",
+					"name": "Give paw",
+					"note": "Left or right, no promises",
+					"easy": 85,
+					"text": "{name} gave me a paw, and then the other one, and then the first one again."
+				},
+				{
+					"id": "roll",
+					"name": "Roll over",
+					"note": "Pets love this one",
+					"easy": 75,
+					"text": "{name} rolled over. Then over again, down the hill, into the pond."
+				},
+				{
+					"id": "dead",
+					"name": "Play dead",
+					"note": "Needs some acting",
+					"easy": 49,
+					"text": "{name} played dead with a long speech first. The neighbors sent flowers."
+				},
+				{
+					"id": "post",
+					"name": "Bring the post",
+					"note": "In one piece",
+					"easy": 28,
+					"text": "{name} brought me the post. It was the neighbor's, but still."
+				}
+			],
+			"ask": 35,
+			"trip": "The beach again",
+			"treat": "Steak, medium rare"
 		},
 		{
 			"id": "cat",
@@ -61,7 +115,46 @@
 			"upkeep": 600,
 			"happiness": 2,
 			"sick": 0.06,
-			"play": "I played with {name} for ten minutes before {name} decided I was boring and left."
+			"play": [
+				"I played with {name} for ten minutes before {name} decided I was boring and left.",
+				"{name} caught the feather, killed it twice and brought it to me as a gift."
+			],
+			"do": "The feather on a string",
+			"slow": "A warm lap",
+			"icon": "feather",
+			"keep": "collar",
+			"habits": [
+				"Knocks one glass off the table every evening.",
+				"Only drinks from my cup.",
+				"Stares at a corner where there is nothing. I hope."
+			],
+			"old": "Has given up on the high shelf. Pretends it was boring anyway.",
+			"tricks": [
+				{
+					"id": "come",
+					"name": "Come when called",
+					"note": "If the answer is food",
+					"easy": 66,
+					"text": "I called and {name} came. We were both surprised."
+				},
+				{
+					"id": "five",
+					"name": "High five",
+					"note": "Claws in, please",
+					"easy": 48,
+					"text": "{name} gave me a high five, like somebody paying a fine."
+				},
+				{
+					"id": "hoop",
+					"name": "Jump through a hoop",
+					"note": "For an audience only",
+					"easy": 26,
+					"text": "{name} went through the hoop, looked at nobody, and left through the kitchen."
+				}
+			],
+			"ask": 45,
+			"trip": "A day on the sunny balcony",
+			"treat": "The expensive tuna"
 		},
 		{
 			"id": "rabbit",
@@ -75,7 +168,46 @@
 			"upkeep": 400,
 			"happiness": 2,
 			"sick": 0.08,
-			"play": "{name} did a happy little jump in the air. Rabbits call it a binky. I call it joy."
+			"play": [
+				"{name} did a happy little jump in the air. Rabbits call it a binky. I call it joy.",
+				"We built hurdles out of books. {name} jumped over the thin ones and ate the thick one."
+			],
+			"do": "Jumps in the hallway",
+			"slow": "A quiet carrot",
+			"icon": "carrot",
+			"keep": "collar",
+			"habits": [
+				"Thumps a foot when the news is on.",
+				"Has eaten three phone chargers, and would again.",
+				"Digs a hole in the carpet, a little every day."
+			],
+			"old": "Hops only when it's worth it. A carrot is worth it.",
+			"tricks": [
+				{
+					"id": "spin",
+					"name": "Spin around",
+					"note": "One way is enough",
+					"easy": 70,
+					"text": "{name} spun around and then looked for whoever had done that."
+				},
+				{
+					"id": "hop",
+					"name": "Jump over a stick",
+					"note": "A low one",
+					"easy": 55,
+					"text": "{name} jumped over the stick with room to spare, and took a bow. Or fell over."
+				},
+				{
+					"id": "tower",
+					"name": "Push the cup tower",
+					"note": "Loud, but short",
+					"easy": 38,
+					"text": "{name} pushed the whole tower over. That's the trick. We're both very proud."
+				}
+			],
+			"ask": 55,
+			"trip": "A garden without a fence",
+			"treat": "A whole bunch of carrots"
 		},
 		{
 			"id": "hamster",
@@ -89,7 +221,31 @@
 			"upkeep": 100,
 			"happiness": 1,
 			"sick": 0.1,
-			"play": "{name} ran 9 kilometers on the wheel last night. {name} has a better cardio routine than me."
+			"play": [
+				"{name} ran 9 kilometers on the wheel last night. {name} has a better cardio routine than me.",
+				"I built a maze out of cardboard. {name} ate the first wall and walked straight through."
+			],
+			"do": "A cardboard maze",
+			"slow": "A nap in my hand",
+			"icon": "box",
+			"keep": "tag",
+			"habits": [
+				"Runs all night. Never arrives.",
+				"Has a whole dinner in one cheek."
+			],
+			"old": "Uses the wheel as a chair now.",
+			"tricks": [
+				{
+					"id": "stand",
+					"name": "Stand up",
+					"note": "For a sunflower seed",
+					"easy": 60,
+					"text": "{name} stood up on two legs, took the seed and sat down again. A professional."
+				}
+			],
+			"ask": 70,
+			"trip": "The grand tour of the living room",
+			"treat": "The good sunflower seeds"
 		},
 		{
 			"id": "goldfish",
@@ -102,7 +258,31 @@
 			"upkeep": 50,
 			"happiness": 1,
 			"sick": 0.05,
-			"play": "I tapped the glass and {name} swam over. We have a connection, or {name} thought I was food."
+			"play": [
+				"I tapped the glass and {name} swam over. We have a connection, or {name} thought I was food.",
+				"{name} followed my finger along the glass, twice around. Then one of us got dizzy, and it was me."
+			],
+			"do": "Follow my finger",
+			"slow": "Watch the bubbles",
+			"icon": "hands",
+			"keep": "tag",
+			"habits": [
+				"Has seen the castle a thousand times. Still impressed.",
+				"Opens and closes its mouth, like somebody about to say something."
+			],
+			"old": "Swims slower laps, but knows every one of them.",
+			"tricks": [
+				{
+					"id": "ring",
+					"name": "Swim through a ring",
+					"note": "No rush",
+					"easy": 42,
+					"text": "{name} swam through the ring. It took four months and one second."
+				}
+			],
+			"ask": 85,
+			"trip": "A new view from the windowsill",
+			"treat": "The fancy flakes"
 		},
 		{
 			"id": "parrot",
@@ -118,7 +298,52 @@
 				"charisma": 0.5
 			},
 			"sick": 0.04,
-			"play": "I taught {name} a new word. {name} prefers the old words, which are mostly swear words."
+			"play": [
+				"I taught {name} a new word. {name} prefers the old words, which are mostly swear words.",
+				"{name} told me about the day. It was my day, in my voice, and I don't come across well."
+			],
+			"do": "A chat",
+			"slow": "A quiet chat",
+			"icon": "chat",
+			"keep": "tag",
+			"habits": [
+				"Says 'Goodbye' whenever somebody arrives.",
+				"Does the microwave. Perfectly.",
+				"Laughs a second before the joke."
+			],
+			"old": "Tells the same stories again. So do I.",
+			"tricks": [
+				{
+					"id": "hello",
+					"name": "Say hello",
+					"note": "To people, not to spoons",
+					"easy": 82,
+					"text": "{name} says hello now. At four in the morning, too."
+				},
+				{
+					"id": "wave",
+					"name": "Wave",
+					"note": "With a foot",
+					"easy": 64,
+					"text": "{name} waved with one foot and forgot what the other one was for."
+				},
+				{
+					"id": "sing",
+					"name": "Sing a song",
+					"note": "The whole song",
+					"easy": 44,
+					"text": "{name} sings the whole song, and only the last word is rude."
+				},
+				{
+					"id": "dance",
+					"name": "Dance",
+					"note": "Mostly the head",
+					"easy": 36,
+					"text": "{name} danced until the lamp joined in."
+				}
+			],
+			"trip": "The big trees in the park",
+			"treat": "A whole mango"
 		},
 		{
 			"id": "snake",
@@ -134,7 +359,22 @@
 				"willpower": 0.5
 			},
 			"sick": 0.04,
-			"play": "{name} wrapped around my arm and stared into my soul. I think it's affection."
+			"play": [
+				"{name} wrapped around my arm and stared into my soul. I think it's affection.",
+				"{name} was a bracelet for an hour. I got a lot of space on the bus."
+			],
+			"do": "Time on my arm",
+			"slow": "A warm stone",
+			"icon": "heart",
+			"keep": "tag",
+			"habits": [
+				"Hasn't moved since Tuesday. Doing great.",
+				"Looks at me like I'm slightly too big."
+			],
+			"old": "Shed one last skin and kept the old attitude.",
+			"tricks": [],
+			"trip": "The warmest rock in the country",
+			"treat": "Breakfast in bed"
 		},
 		{
 			"id": "horse",
@@ -151,7 +391,53 @@
 				"strength": 0.5
 			},
 			"sick": 0.06,
-			"play": "I rode {name} through the fields. For one hour, I was in a perfume commercial."
+			"play": [
+				"I rode {name} through the fields. For one hour, I was in a perfume commercial.",
+				"We went out for an hour and came back after three. {name} knew a shortcut. It wasn't one."
+			],
+			"do": "Go for a ride",
+			"slow": "A slow walk",
+			"icon": "horseshoe",
+			"keep": "collar",
+			"habits": [
+				"Eats hats. Only the good ones.",
+				"Is afraid of one certain plastic bag.",
+				"Opens the gate, and then doesn't leave."
+			],
+			"old": "Stands in the sun with the eyes closed. I bring the apples now.",
+			"tricks": [
+				{
+					"id": "bow",
+					"name": "Bow",
+					"note": "Very old school",
+					"easy": 74,
+					"text": "{name} bowed, so I bowed back. We did that for a while."
+				},
+				{
+					"id": "count",
+					"name": "Count to three",
+					"note": "With a hoof",
+					"easy": 58,
+					"text": "{name} counted to three, and then to seven. I stopped it there."
+				},
+				{
+					"id": "kiss",
+					"name": "Give a kiss",
+					"note": "Bring a towel",
+					"easy": 50,
+					"text": "{name} gave me a kiss. It went from my chin to my hair."
+				},
+				{
+					"id": "waltz",
+					"name": "Dance sideways",
+					"note": "There's music for that",
+					"easy": 27,
+					"text": "{name} danced sideways through the whole field, and a bit of the fence."
+				}
+			],
+			"ask": 1,
+			"trip": "The long ride to the sea",
+			"treat": "Apples, the red ones"
 		},
 		{
 			"id": "tortoise",
@@ -164,7 +450,22 @@
 			"upkeep": 100,
 			"happiness": 1,
 			"sick": 0.02,
-			"play": "{name} walked across the garden. It took all afternoon, and I watched the whole thing."
+			"play": [
+				"{name} walked across the garden. It took all afternoon, and I watched the whole thing.",
+				"We went for a walk. I read a book on the way, and I didn't have to look up once."
+			],
+			"do": "A walk. A slow one",
+			"slow": "An even slower walk",
+			"icon": "leaf",
+			"keep": "tag",
+			"habits": [
+				"Started crossing the room this morning.",
+				"Has a favorite stone. They're very close."
+			],
+			"old": "Older than my furniture, and better looking.",
+			"tricks": [],
+			"trip": "The other end of the garden",
+			"treat": "A strawberry"
 		},
 		{
 			"id": "raccoon",
@@ -181,7 +482,106 @@
 				"perception": 0.5
 			},
 			"sick": 0.1,
-			"play": "{name} opened the fridge again. I'm not mad; I'm impressed."
+			"play": [
+				"{name} opened the fridge again. I'm not mad; I'm impressed.",
+				"The puzzle box was rated 'one hour'. {name} did it in forty seconds and kept the lock."
+			],
+			"do": "A puzzle box",
+			"slow": "An open box",
+			"icon": "box",
+			"keep": "collar",
+			"habits": [
+				"Washes everything, also the soap.",
+				"Has a key to something. Nobody knows what.",
+				"Wears a mask and still gets recognized."
+			],
+			"old": "Retired from crime. Mostly.",
+			"tricks": [
+				{
+					"id": "shake",
+					"name": "Shake hands",
+					"note": "Count your rings after",
+					"easy": 78,
+					"text": "{name} shook my hand. I'd like my watch back."
+				},
+				{
+					"id": "jar",
+					"name": "Open a jar",
+					"note": "A real one",
+					"easy": 68,
+					"text": "{name} opened the jar I'd given up on in March."
+				},
+				{
+					"id": "coin",
+					"name": "Put a coin in a box",
+					"note": "And leave it there",
+					"easy": 40,
+					"text": "{name} put the coin in the box. And then the box in a bag."
+				},
+				{
+					"id": "bin",
+					"name": "Take out the trash",
+					"note": "Instead of bringing it in",
+					"easy": 24,
+					"text": "{name} took the trash out. For the first time, it stayed out."
+				}
+			],
+			"trip": "One last fridge",
+			"treat": "The good trash"
 		}
+	],
+	"lonely": [
+		"Looks at the door, and then at me, and then at the door.",
+		"Has started to call the neighbor by my name."
+	],
+	"ill": [
+		"Doesn't finish dinner. That has never happened before.",
+		"Lies in the corner and doesn't even complain."
+	],
+	"trick_fails": [
+		"We practiced for hours. I can do it now. {name} can't.",
+		"{name} looked at the treat, then at me, and waited until I did it myself.",
+		"{name} understood everything, and decided against it.",
+		"It went very well until the part where {name} had to do something."
+	],
+	"show_wins": [
+		"First prize! The judges stood up. {name} sat down. Both were the right thing to do.",
+		"We won. {name} ate the flowers, and the judges called it 'character'."
+	],
+	"show_fails": [
+		"We lost to a poodle with a better haircut than mine.",
+		"{name} did every trick, but for the family in row three. The judges sat in row one."
+	],
+	"ask_yes": [
+		"There were conditions. Most of them involve a shovel.",
+		"I promised to do everything myself. They wrote it down.",
+		"They said yes before the slideshow was over. I showed them the rest anyway."
+	],
+	"ask_no": [
+		"They said no, but complimented my transitions.",
+		"'Maybe next year.' That's what they said about the drum kit.",
+		"They said a pet is a big responsibility. So is saying no to me."
+	],
+	"ask_horse_no": [
+		"They laughed. Then they saw my face, and laughed again.",
+		"'Where would it sleep?' I had a plan for that. It was their room."
+	],
+	"goodbyes": [
+		"{name} fell asleep in the sunny spot by the window, and didn't wake up. {years} Good ones.",
+		"{name} had dinner, looked around once, as if to count us, and went to sleep. {years} I'd do it all again."
+	],
+	"goodbyes_ill": [
+		"{name} was ill, and tired of being brave. I was there the whole time. {years}"
+	],
+	"trips": [
+		"We did all of it, slowly. {name} looked around like somebody taking pictures.",
+		"It was a good day. I'd write down why, but nothing happened. That was the good part."
+	],
+	"treats": [
+		"I served it on the good plate. {name} looked at me as if I'd finally understood.",
+		"{name} ate all of it, and then looked for the rest. There's always a rest for you."
+	],
+	"stays": [
+		"We stayed home, both on the good sofa. Nobody's allowed on the good sofa. Today everybody was."
 	]
 }

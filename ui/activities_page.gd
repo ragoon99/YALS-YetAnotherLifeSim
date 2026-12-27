@@ -29,7 +29,6 @@ const LOOKS := {
 	"volunteer": ["hands", "people"],
 	"hobbies": ["palette", "pace"],
 	"library": ["book", "pace"],
-	"pets": ["paw", "pace"],
 	"social": ["phone", "pace"],
 	"quiet": ["leaf", "pace"],
 	"capsule": ["capsule", "pace"],

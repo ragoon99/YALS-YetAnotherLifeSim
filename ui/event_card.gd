@@ -15,6 +15,9 @@ const ICON := 44  # a picture that is no company
 const BOSS_BADGE := 26
 const SCENE := 112  # high
 const FOUND := 64
+const FRAMED := 56
+const FRAME_WOOD := Color("#A97F58")
+const FRAME_PAPER := Color("#E8EEF3")
 const FOUND_DOWN := 14  # from the middle, onto the floor
 const SPARK := Vector2(58, 20)
 const LEAVE_SECONDS := 0.12
@@ -147,7 +150,8 @@ func choices() -> Array[Button]:
 ## null, "relation": "Close friend", "choices": [{"label", "hint"}], "position", "total"}, maybe
 ## "art": the icon of an object beside the words, or beside the person, and "from": what it came
 ## out of ("From volunteering"). One about a company also
-## has what CompanyEvents says about a card's look.
+## has what CompanyEvents says about a card's look; one about a pet a "relation" too, and maybe
+## "photo": the pet that died, in a frame. An answer may have an "icon".
 func show_event(event: Dictionary) -> void:
 	_fill(event)
 	_pad(10, 8, 10)
@@ -155,7 +159,8 @@ func show_event(event: Dictionary) -> void:
 	var answers: Array = event["choices"]
 	for i in answers.size():
 		var answer: Dictionary = answers[i]
-		var button := UiKit.choice(answer["label"], answer.get("hint", {}), null, &"AnswerTile", 48,
+		var lead: Control = Icons.art_slot(answer["icon"], 30, 32) if answer.has("icon") else null
+		var button := UiKit.choice(answer["label"], answer.get("hint", {}), lead, &"AnswerTile", 48,
 				false, event.has("company") or event.has("scene"))  # compact, so the log under it stays in sight
 		button.pressed.connect(choice_pressed.emit.bind(i))
 		_body.add_child(button)
@@ -369,7 +374,7 @@ func _fill(event: Dictionary, bond := 0, answered := false) -> void:
 		change.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		change.add_theme_color_override("font_color", PriceLine.color_of(int(trend[1])))
 		_top.add_child(change)
-	if person != null or not company.is_empty():
+	if person != null or not company.is_empty() or _names_a_pet(event):
 		var relation := UiKit.label(event["relation"], &"Caption")
 		relation.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		relation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -379,7 +384,7 @@ func _fill(event: Dictionary, bond := 0, answered := false) -> void:
 				% [int(event["position"]), int(event["total"])], &"CardCount")
 		# Always at the right end; the relation beside a person already takes the space between.
 		count.size_flags_horizontal = Control.SIZE_SHRINK_END \
-				if person != null or not company.is_empty() \
+				if person != null or not company.is_empty() or _names_a_pet(event) \
 				else Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_top.add_child(count)
@@ -405,6 +410,9 @@ func _fill(event: Dictionary, bond := 0, answered := false) -> void:
 		_sticker.show_object("%s %s" % [event["position"], event["text"]], art, answered, moving)
 		_sticker.custom_minimum_size.y = Palette.px(EventSticker.ALONE_ROW)
 		_fit_sticker()
+	elif event.has("photo"):
+		_sticker.hide()
+		_text.get_parent().add_child(_framed(event["photo"]))
 	elif has_sticker(event):
 		if bond > 0 and int(event.get("closeness", 0)) >= 100:
 			bond = maxi(bond, EventSticker.LIKED)  # it couldn't rise any further
@@ -413,6 +421,29 @@ func _fill(event: Dictionary, bond := 0, answered := false) -> void:
 				art, bond, moving)
 		_fit_sticker()
 	_told.append(String(event.get("logged", event["text"])))
+
+
+# "Biscuit  Dog, 9", without a person or a company.
+static func _names_a_pet(event: Dictionary) -> bool:
+	return event.get("person") == null and event.has("kicker") \
+			and not String(event.get("relation", "")).is_empty()
+
+
+# A pet that died, grey around the nose, in a wooden frame.
+static func _framed(kind: String) -> PanelContainer:
+	var frame := PanelContainer.new()
+	frame.name = "Framed"
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var wood := StyleBoxFlat.new()
+	wood.bg_color = FRAME_PAPER
+	wood.border_color = FRAME_WOOD
+	wood.set_border_width_all(Palette.px(6))
+	wood.set_corner_radius_all(Palette.px(3))
+	wood.set_content_margin_all(Palette.px(11))
+	frame.add_theme_stylebox_override("panel", wood)
+	frame.add_child(IconSticker.rect("old/" + kind, FRAMED))
+	return frame
 
 
 # The figure takes its share of the line and may stand up beside the name when that is short.
@@ -521,6 +552,9 @@ func _clear() -> void:
 	_question.theme_type_variation = &"QuestionBlock"
 	_text.text = ""
 	_sticker.hide()
+	var framed := _text.get_parent().get_node_or_null("Framed")
+	if framed != null:
+		framed.free()
 	_used = true
 	UiKit.clear(_top)
 	UiKit.clear(_scene)
