@@ -253,6 +253,9 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	await _check(size_name, "Hobbies, a new one")
 	life.hide_modal()
 	await _check_pets(size_name, life, state)
+	await _check_social(size_name, life, state)
+	await _check_moments(size_name, life, state)
+	await _check_many_people(size_name, life, state)
 	var waiting := state.pending_events.duplicate()
 	for id: String in ["volunteer_thanks", "shelter_dog"]:
 		state.pending_events.append({"id": id, "target": 0})
@@ -290,6 +293,120 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	state.player.age = age
 	_main.call("_refresh")
 	await _check_fun(size_name, life, state)
+
+
+# Every sheet, and posts by the longest handle with the longest words under them.
+func _check_social(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var social := state.social_data
+	var fame := Fame.from_dict(state.fame.to_dict())
+	var year := state.year
+	var called := [state.player.first_name, state.player.last_name]
+	state.year = maxi(year, 2030)
+	state.fame.platforms.clear()
+	life.activity_selected.emit(SocialDesk.ID)
+	await _check(size_name, "Social media, new")
+	life.hide_modal()
+	state.player.first_name = "Wwwwwwwwwwwwwwww"
+	state.fame.platforms.assign(["glimpse", "yapper"])
+	state.fame.used_this_year.assign(["post:yapper"])
+	state.fame.followers = 123456789
+	state.fame.fame = 40.0
+	life.activity_selected.emit(SocialDesk.ID)
+	await _check(size_name, "Social media")
+	var desk := _main.get("_social") as SocialDesk
+	desk.set("_platform", "glimpse")
+	for step: String in [SocialDesk.IDEAS, SocialDesk.ACCOUNTS]:
+		desk.call("_go_to", step)
+		await _check(size_name, "Social media, " + step)
+	var said: Array = []
+	for pool: String in ["good", "bad", "viral", "scandal", "work"]:
+		said.append_array(social.comments[pool] as Array)
+	said.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return (String(a["by"]) + String(a["text"])).length() > (String(b["by"]) + String(b["text"])).length())
+	var long := said.slice(0, 3).map(func(line: Dictionary) -> Dictionary:
+		return {"by": line["by"], "text": line["text"], "person": 0})
+	var friend := 0
+	for r in state.living():
+		friend = r.person.id
+	for id: String in ["my_pet", "my_friend", "g_soup"]:
+		var idea := social.get_idea(id)
+		state.fame.last_post = {"platform": "glimpse", "idea": id, "icon": idea["icon"], "good": true,
+				"likes": 123456789, "count": 1234567, "comments": long, "person":
+				friend if id == "my_friend" else 0, "text": "%s\n%s" % [LONG_LINE, LONG_LINE]}
+		desk.set("_banner", {"chips": [{"kind": "positive", "text": "Followers +123,456,789"},
+				{"kind": "positive", "text": "Happiness +7"}, {"kind": "positive", "text": "Fame +9"}]
+				as Array[Dictionary]})
+		desk.set("_step", SocialDesk.POST)
+		desk.call("_show")
+		await _check(size_name, "Social media, post " + id)
+	life.hide_modal()
+	state.player.first_name = called[0]
+	state.player.last_name = called[1]
+	state.fame = fame
+	state.year = year
+
+
+# The cards of what nobody should miss: three deaths on one, a break-up, a lost job, good news.
+func _check_moments(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var waiting := state.pending_events.duplicate()
+	var notices := GameManager.session.notices.duplicate()
+	var people := state.relations.duplicate()
+	var before := state.moments.duplicate()
+	life.show_tab(0, false)
+	for kind: String in ["died", "left", "fired", "ill", "promoted"]:
+		state.moments.clear()
+		state.pending_events.clear()
+		GameManager.session.notices.clear()
+		for i in 3 if kind == "died" else 1:
+			var c := LifeCharacter.from_dict(state.player.to_dict())
+			c.id = state.take_person_id()
+			c.first_name = ["Wwwwwwwwwwww", "Mmmmmmmmmmmm", "Alexandria"][i]
+			c.age = 88
+			c.alive = kind != "died"
+			state.add_relation(Relationship.create(c, "grandmother" if kind == "died" else "ex", 60, 0))
+			BigMoments.tell(state, kind, "My grandmother %s died of a broken heart at 88." % c.first_name,
+					{"person": c.id if kind in ["died", "left"] else 0, "was": "grandmother"
+					if kind == "died" else "partner", "name": c.first_name, "loss": 10,
+					"sub": "Grandmother, 1966 – 2054", "chips": BigMoments.happiness_chips(-10)})
+		var big := BigMoments.offer(state)
+		state.pending_events.assign(big["ask"] as Array)
+		for told: Dictionary in big["tell"]:
+			GameManager.session.notices.append({"text": told["text"], "target": 0, "art": told["art"],
+					"card": told["card"], "before": GameManager.session.snapshot(),
+					"after": GameManager.session.snapshot()})
+		_main.call("_start_year")
+		_main.call("_refresh")
+		_main.call("_show_card")
+		await _check(size_name, "Big moment, " + kind)
+	life.log_requested.emit()
+	await _check(size_name, "Life log, big moments")
+	life.hide_modal()
+	state.moments.assign(before)
+	state.relations.assign(people)
+	state.pending_events.assign(waiting)
+	GameManager.session.notices.assign(notices)
+	_main.call("_start_year")
+	_main.call("_refresh")
+	_main.call("_show_card")
+
+
+# More than thirty friends: the page keeps three, and a sheet has them all.
+func _check_many_people(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var people := state.relations.duplicate()
+	for i in 34:
+		var c := LifeCharacter.from_dict(state.player.to_dict())
+		c.id = state.take_person_id()
+		c.first_name = "Wwwwwwwwwwwwwwww" if i % 5 == 0 else "Hana"
+		state.add_relation(Relationship.create(c, "friend", 3 * i, 10))
+	_main.call("_refresh")
+	life.show_tab(1, false)
+	await _check(size_name, "People, many friends")
+	life.people_requested.emit("Friends")
+	await _check(size_name, "All my friends")
+	life.hide_modal()
+	life.show_tab(0, false)
+	state.relations.assign(people)
+	_main.call("_refresh")
 
 
 # Everything about pets, with long names: the People and Assets tabs, their sheets and their cards.
