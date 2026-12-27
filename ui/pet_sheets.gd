@@ -12,21 +12,18 @@ const NAMES_GAP := 8
 
 ## view: Pets.view(). back: null on the page itself, else the way back to where it was opened.
 static func page(state: GameState, view: Dictionary, banner: Dictionary, back: Array) -> Dictionary:
-	var about := HFlowContainer.new()
-	about.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var about := UiKit.vbox(6)
+	about.add_child(UiKit.label(age_line(view), &"Caption", true))
+	var chips := HFlowContainer.new()
+	chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for gap: String in ["h_separation", "v_separation"]:
-		about.add_theme_constant_override(gap, Palette.px(6))
-	var age := UiKit.label(age_line(view), &"Caption")
-	age.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	about.add_child(age)
+		chips.add_theme_constant_override(gap, Palette.px(6))
 	if view["old"]:
-		about.add_child(_chip(TextFormat.line("Old")))
-	var chip := _left(view)
-	if Settings.text_size > 0:  # no room beside the name
-		about.add_child(chip)
-		chip = null
+		chips.add_child(_chip(TextFormat.line("Old")))
+	chips.add_child(_left(view))
+	about.add_child(chips)
 	var column := _column(back, null)
-	column.add_child(_title(view["art"], view["name"], about, chip))
+	column.add_child(_title(view["art"], view["name"], about))
 	column.add_child(UiKit.label(view["habit"], &"Tagline", true))
 	var meters := UiKit.hbox(20)
 	var bond := int(view["bond"])
@@ -61,7 +58,7 @@ static func age_line(view: Dictionary) -> String:
 static func tricks(view: Dictionary, lessons: Array[Dictionary], back: Array) -> Dictionary:
 	var column := _column(back, _left(view))
 	column.add_child(_title(view["art"], TextFormat.line("Teach a trick"), _thought(
-			TextFormat.line("%s is listening. Or it's the treats.") % view["name"]), null))
+			TextFormat.line("%s is listening. Or it's the treats.") % view["name"])))
 	var buttons: Array[Control] = []
 	for lesson in lessons:
 		var odds := OptionSheets.odds_hint(int(lesson["odds"]))
@@ -114,7 +111,7 @@ static func good_year(state: GameState, view: Dictionary, ways: Array[Dictionary
 	# The vet's own words are on the banner.
 	column.add_child(_title(view["art"], TextFormat.line("One more good year"), _thought(
 			TextFormat.line("The vet said to cherish the time we have left. So we will.")
-			if banner.is_empty() else TextFormat.line("So we will.")), null))
+			if banner.is_empty() else TextFormat.line("So we will."))))
 	var buttons: Array[Control] = []
 	for way in ways:
 		var cost := int(way["cost"])
@@ -135,7 +132,7 @@ static func good_year(state: GameState, view: Dictionary, ways: Array[Dictionary
 static func new_home(view: Dictionary, back: Array) -> Dictionary:
 	var column := _column(back, null)
 	column.add_child(_title(view["art"], TextFormat.line("Find %s a new home?") % view["name"],
-			_thought(TextFormat.line("%s is looking at me. This can't be undone.") % view["name"]), null))
+			_thought(TextFormat.line("%s is looking at me. This can't be undone.") % view["name"])))
 	return {"header": column, "body": [] as Array[Control], "buttons": [],
 			"footer": CourseSheets.button_pair(TextFormat.line("Yes, a good one"),
 			TextFormat.line("%s stays") % view["name"])}
@@ -275,8 +272,8 @@ static func _column(back: Array, end: Control) -> VBoxContainer:
 	return column
 
 
-# The pet, a title over a line, and maybe something at the top right.
-static func _title(art: String, text: String, line: Control, end: Control) -> HBoxContainer:
+# The pet, a title over a line, and maybe something small at the top right.
+static func _title(art: String, text: String, line: Control, end: Control = null) -> HBoxContainer:
 	var row := UiKit.hbox(14)
 	row.add_child(IconSticker.rect(art, FACE))
 	row.add_child(_words(text, line))
