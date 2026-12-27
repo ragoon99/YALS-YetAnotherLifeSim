@@ -6,8 +6,8 @@ extends RefCounted
 ##
 ## Platform: {"id", "name", "min_age", "from_year" (launch year; none = always there), "growth"
 ## (follower gain multiplier), "risk" (scandal multiplier), "blurb"}.
-## Style: {"id", "label", "attr" or "stat" (checked), "dc", "gain", "viral", "scandal" (base
-## chances), "success", "fail", "viral_text", "scandal_text"}.
+## Style: {"id", "label", "min_age" (optional), "attr" or "stat" (checked), "dc", "gain",
+## "viral", "scandal" (base chances), "success", "fail", "viral_text", "scandal_text"}.
 
 const MIN_AGE := 13
 ## Followers gained by a good post: (BASE_GAIN + followers * GROWTH_RATE * saturation)
@@ -100,6 +100,8 @@ func options(state: GameState) -> Array[Dictionary]:
 		if platform.is_empty() or "post:" + id in fame.used_this_year:
 			continue
 		for style in styles:
+			if state.player.age < int(style.get("min_age", MIN_AGE)):
+				continue
 			out.append({
 				"id": "social:post:%s:%s" % [id, style["id"]],
 				"label": "%s: %s (%d%%)" % [TextFormat.line(String(platform["name"])),
@@ -201,6 +203,8 @@ static func validate(data: Dictionary) -> Array[String]:
 		problems.append("no post styles")
 	for s: Dictionary in style_list:
 		var id := String(s.get("id", "?"))
+		if typeof(s.get("min_age", 0)) not in [TYPE_INT, TYPE_FLOAT]:
+			problems.append("style %s: min_age must be a number" % id)
 		for key: String in ["label", "success", "fail", "viral_text", "scandal_text"]:
 			if String(s.get(key, "")).is_empty():
 				problems.append("style %s: missing %s" % [id, key])

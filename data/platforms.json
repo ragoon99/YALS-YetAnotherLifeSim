@@ -67,6 +67,7 @@
 		{
 			"id": "thirst",
 			"label": "Post a thirst trap",
+			"min_age": 18,
 			"stat": "looks",
 			"dc": 55,
 			"gain": 1.3,

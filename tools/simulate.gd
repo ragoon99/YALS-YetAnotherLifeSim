@@ -745,7 +745,8 @@ func _fame_turn(session: LifeSession) -> void:
 	for id: String in fame.platforms.duplicate():
 		if rng.chance(0.5):
 			var style: String = rng.pick(["wholesome", "wholesome", "edgy", "thirst", "rant"])
-			session.do_activity("social:post:%s:%s" % [id, style])
+			if state.player.age >= int(state.social_data.get_style(style).get("min_age", 0)):
+				session.do_activity("social:post:%s:%s" % [id, style])
 
 
 ## Behaves, works out, asks for parole when it can and sometimes tries to escape.

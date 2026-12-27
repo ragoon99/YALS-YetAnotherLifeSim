@@ -39,6 +39,16 @@ func test_tiers() -> void:
 	assert_eq(Fame.tier_for(100), "Superstar")
 
 
+func test_photos_to_look_good_in_are_for_adults() -> void:
+	state.fame.platforms.append("glimpse")
+	for age: int in [13, 17]:
+		state.player.age = age
+		assert_has(_option_ids(), "social:post:glimpse:wholesome")
+		assert_does_not_have(_option_ids(), "social:post:glimpse:thirst")
+	state.player.age = 18
+	assert_has(_option_ids(), "social:post:glimpse:thirst")
+
+
 func test_join_then_post_once_a_year_per_platform() -> void:
 	assert_has(_activity_ids(), "social")
 	assert_does_not_have(_option_ids(), "social:delete", "nothing to delete yet")
