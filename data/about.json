@@ -3,6 +3,34 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.18.0",
+			"date": "December 2026",
+			"title": "My money",
+			"changes": [
+				{
+					"icon": "scroll",
+					"title": "Where my money goes",
+					"text": "My year as a $100 note, cut into what I spent it on and what I kept. If I spend more than I make, it sticks out. Older years are one tap back."
+				},
+				{
+					"icon": "assets_pig",
+					"title": "What's mine and what's the bank's",
+					"text": "Everything I have and everything I owe on one page, with how much of the house is really mine."
+				},
+				{
+					"icon": "chart",
+					"title": "My net worth over the years",
+					"text": "A line from my first year to now, what moved it, and what the taxman got in my whole life. In a life that's already going, the books begin on the next birthday."
+				},
+				{
+					"icon": "assets_coin",
+					"title": "Two ways there",
+					"text": "Tap my money on the Life page, or the new row under my net worth in Assets."
+				}
+			],
+			"fixed": []
+		},
+		{
 			"id": "0.17.0",
 			"date": "December 2026",
 			"title": "Love and gifts",
