@@ -235,8 +235,9 @@ func _connect_menu(menu: MainMenu) -> void:
 	menu.reduce_motion_toggled.connect(Settings.set_reduce_motion)
 	menu.appearance_changed.connect(_on_appearance_changed)
 	menu.crash_reports_toggled.connect(_on_crash_reports_toggled)
-	menu.bug_written.connect(func(message: String, email: String) -> void:
-		menu.show_bug_sent(CrashReports.send_bug(message, email, get_tree())))
+	menu.bug_written.connect(func(message: String, email: String, kind: String) -> void:
+		menu.show_bug_sent(CrashReports.send_bug(
+				message if kind == "bug" else "[%s] %s" % [kind, message], email, get_tree())))
 	menu.news_read.connect(_on_news_read.bind(menu))
 	menu.delete_requested.connect(_on_delete_requested)
 

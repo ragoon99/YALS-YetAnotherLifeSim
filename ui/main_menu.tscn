@@ -171,7 +171,7 @@ mouse_filter = 2
 
 [node name="Links" type="HBoxContainer" parent="Cover/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 0
 
 [node name="SkillTreeButton" type="Button" parent="Cover/VBox/Links"]
 unique_name_in_owner = true
@@ -192,6 +192,28 @@ size_flags_horizontal = 3
 theme_type_variation = &"TextButton"
 theme_override_constants/icon_max_width = 45
 text = "Milestones"
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="NewsButton" type="Button" parent="Cover/VBox/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 112)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TextButton"
+theme_override_constants/icon_max_width = 45
+text = "What's new"
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="FeedbackButton" type="Button" parent="Cover/VBox/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 112)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TextButton"
+theme_override_constants/icon_max_width = 45
+text = "Feedback"
 icon_alignment = 1
 vertical_icon_alignment = 0
 

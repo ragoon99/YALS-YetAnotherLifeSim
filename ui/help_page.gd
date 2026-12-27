@@ -1,16 +1,20 @@
 class_name HelpPage
 extends VBoxContainer
-## The pages behind Settings: What's new, Report a bug, About, Privacy policy and Licences.
+## The pages behind Settings and the menu: What's new, Feedback, About, Privacy policy and Licences.
 ## Their words are in data/about.json. A page can lead to another; Back returns the same way.
 
 ## The first page was left.
 signal closed
 ## The latest changes were opened.
 signal news_read
-signal bug_written(message: String, email: String)
+## kind: one of KINDS.
+signal bug_written(message: String, email: String, kind: String)
 
 const NEWS := "news"
 const BUG := "bug"
+## What feedback can be about: [id, icon].
+const KINDS: Array[Array] = [["bug", "spider"], ["idea", "spark"], ["nice", "heart"]]
+const KIND_HEIGHT := 72
 const SENT := "sent"
 const ABOUT := "about"
 const PRIVACY := "privacy"
@@ -40,9 +44,11 @@ var _message: TextEdit
 var _email: LineEdit
 var _send: Button
 var _problem: Label
+var _question: Label
 # A report being written survives a look at another page.
 var _draft := ""
 var _draft_email := ""
+var _kind := "bug"
 
 
 func _init() -> void:
@@ -174,10 +180,10 @@ func _show_page() -> void:
 			_fill_news()
 			news_read.emit()
 		BUG:
-			_title(TextFormat.line("Report a bug"))
+			_title(TextFormat.line("Feedback"))
 			_fill_bug()
 		SENT:
-			_title(TextFormat.line("Report a bug"))
+			_title(TextFormat.line("Feedback"))
 			_fill_sent()
 		ABOUT:
 			_title(TextFormat.line("About YALS"))
@@ -256,11 +262,13 @@ func _fill_bug() -> void:
 	_message = TextEdit.new()
 	_message.name = &"Message"
 	_message.text = _draft
-	_message.placeholder_text = TextFormat.line("What did you do, and what went wrong?")
 	_message.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_message.custom_minimum_size.y = Palette.px(MESSAGE_LINES)
 	_message.text_changed.connect(_on_message_changed)
-	_field(TextFormat.line("What happened?"), _message)
+	_list.add_child(_kinds())
+	_field(" ", _message)
+	_question = _message.get_parent().get_child(0) as Label
+	_ask()
 	_email = LineEdit.new()
 	_email.name = &"Email"
 	_email.text = _draft_email
@@ -289,6 +297,58 @@ func _fill_bug() -> void:
 	_send = _button(TextFormat.line("Send"), &"PrimaryButton", _on_send)
 	_send.name = &"Send"
 	_on_message_changed()
+
+
+# A bug, an idea or something nice.
+func _kinds() -> HBoxContainer:
+	var names: Array[String] = [TextFormat.line("A bug"), TextFormat.line("An idea"),
+			TextFormat.line("Something nice")]
+	var row := UiKit.hbox(8)
+	row.name = &"Kinds"
+	for i in KINDS.size():
+		var button := Button.new()
+		button.name = String(KINDS[i][0]).capitalize() + "Kind"
+		button.toggle_mode = true
+		button.accessibility_name = names[i]
+		button.custom_minimum_size.y = Palette.px(KIND_HEIGHT)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var words := UiKit.vbox(4)
+		words.set_anchors_preset(Control.PRESET_FULL_RECT)
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var icon := Icons.art_rect(KINDS[i][1], 26)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		words.add_child(icon)
+		var title := UiKit.label(names[i], &"TileName", true)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.add_child(title)
+		button.add_child(words)
+		button.pressed.connect(func() -> void:
+			_kind = KINDS[i][0]
+			_show_kind(row)
+			_ask())
+		row.add_child(button)
+	_show_kind(row)
+	return row
+
+
+func _show_kind(row: HBoxContainer) -> void:
+	for i in KINDS.size():
+		PickRing.dress(row.get_child(i) as Button, KINDS[i][0] == _kind)
+
+
+# The question fits what I want to say.
+func _ask() -> void:
+	match _kind:
+		"idea":
+			_question.text = TextFormat.line("What's your idea?")
+			_message.placeholder_text = TextFormat.line("What would you like to do in a life?")
+		"nice":
+			_question.text = TextFormat.line("What did you like?")
+			_message.placeholder_text = TextFormat.line("We read these on bad days.")
+		_:
+			_question.text = TextFormat.line("What happened?")
+			_message.placeholder_text = TextFormat.line("What did you do, and what went wrong?")
 
 
 # [[name, value], ...]
@@ -339,7 +399,7 @@ func _on_message_changed() -> void:
 func _on_send() -> void:
 	_send.disabled = true  # one tap, one report
 	_keep_draft()
-	bug_written.emit(_draft.strip_edges(), _draft_email.strip_edges())
+	bug_written.emit(_draft.strip_edges(), _draft_email.strip_edges(), _kind)
 
 
 func _keep_draft() -> void:
@@ -355,7 +415,7 @@ func _fill_sent() -> void:
 	var letter := Icons.art_rect("letter", 72)
 	letter.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	middle.add_child(letter)
-	for line: Array in [[TextFormat.line("Thank you"), &"Title"], [TextFormat.line("Your report "
+	for line: Array in [[TextFormat.line("Thank you"), &"Title"], [TextFormat.line("Your message "
 			+ "is on its way. If you're offline, it goes out the next time you play online."),
 			&"ConfirmText"]]:
 		var label := UiKit.label(line[0], line[1], true)
@@ -363,7 +423,7 @@ func _fill_sent() -> void:
 		middle.add_child(label)
 	_list.add_child(middle)
 	_button(TextFormat.line("Done"), &"PrimaryButton", go_back)
-	_button(TextFormat.line("Report another"), &"", open.bind(BUG))
+	_button(TextFormat.line("Write another"), &"", open.bind(BUG))
 
 
 func _fill_about() -> void:

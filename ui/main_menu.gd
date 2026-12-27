@@ -20,7 +20,7 @@ signal reduce_motion_toggled(on: bool)
 ## index: one of the Settings.APPEARANCE_* values.
 signal appearance_changed(index: int)
 signal crash_reports_toggled(on: bool)
-signal bug_written(message: String, email: String)
+signal bug_written(message: String, email: String, kind: String)
 ## The latest changes were read.
 signal news_read
 signal delete_requested
@@ -32,6 +32,8 @@ const LEAD_ICON := 22
 ## Design width of the tagline under the title.
 const TAGLINE_WIDTH := 240
 const PORTRAIT := 44
+## Design px from the top middle of What's new to the dot beside its icon.
+const NEWS_DOT := Vector2i(14, 3)
 ## Who sits in the room while there is no life to continue.
 const STRANGER_AGE := 30
 
@@ -41,6 +43,8 @@ var _custom := false
 # What "yes" does in the open dialog.
 var _confirmed: Callable
 var _help := HelpPage.new()
+# The page that a help page leads back to.
+var _came_from: Control
 var _news_row: Button
 var _news_dot: Panel
 var _crash_reports: CheckButton
@@ -81,7 +85,10 @@ func _ready() -> void:
 			prestige_requested.emit.bind(TREE))
 	(%MilestonesButton as Button).pressed.connect(
 			prestige_requested.emit.bind(MILESTONES))
-	for link: Array in [[%SkillTreeButton, "skill"], [%MilestonesButton, "medal"]]:
+	(%NewsButton as Button).pressed.connect(_open_help.bind(HelpPage.NEWS))
+	(%FeedbackButton as Button).pressed.connect(_open_help.bind(HelpPage.BUG))
+	for link: Array in [[%SkillTreeButton, "skill"], [%MilestonesButton, "medal"],
+			[%NewsButton, "news"], [%FeedbackButton, "chat"]]:
 		(link[0] as Button).icon = Icons.art(link[1])
 		UiKit.keep_icon_colors(link[0] as Button)
 	UiKit.keep_icon_colors(_settings_button)
@@ -165,11 +172,11 @@ func set_crash_reports(on: bool) -> void:
 	_crash_reports.set_pressed_no_signal(on)
 
 
-## A dot on the gear and on What's new until the latest changes are read.
+## A dot on both What's new until the latest changes are read.
 func set_unread_news(unread: bool) -> void:
 	_news_dot.visible = unread
-	_settings_button.accessibility_name = TextFormat.line("Settings, something new") if unread \
-			else TextFormat.line("Settings")
+	(%NewsButton as Button).accessibility_name = TextFormat.line("What's new, unread") if unread \
+			else TextFormat.line("What's new")
 	if _news_row != null:
 		_news_row.queue_free()
 	_news_row = HelpPage.link_row(TextFormat.line("What's new"), "", HelpPage.latest(), unread)
@@ -282,13 +289,14 @@ func _show_room(preview: Dictionary) -> void:
 # The groups under the settings: Grown-up themes, Help, About and Your data, and the pages they open.
 func _add_help() -> void:
 	add_child(_help)
-	_help.closed.connect(_settings.show)
+	_help.closed.connect(func() -> void: _came_from.show())
 	_help.bug_written.connect(bug_written.emit)
 	_help.news_read.connect(news_read.emit)
 	_news_dot = UiKit.dot(Palette.stamp, 9)
-	_settings_button.add_child(_news_dot)
-	_news_dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT,
-			Control.PRESET_MODE_MINSIZE, Palette.px(7))
+	(%NewsButton as Button).add_child(_news_dot)
+	_news_dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP,
+			Control.PRESET_MODE_MINSIZE)
+	_news_dot.position += Vector2(NEWS_DOT) * Palette.SCALE
 	_news_dot.hide()
 	var themes := _group("Themes", TextFormat.line("Grown-up themes"), [])
 	_gambling = _switch(themes, &"GamblingToggle", TextFormat.line("Gambling"),
@@ -296,7 +304,7 @@ func _add_help() -> void:
 	_drugs = _switch(themes, &"DrugsToggle", TextFormat.line("Drugs"),
 			TextFormat.line("Offers, dealing and addiction. Never a reward."), drugs_toggled)
 	_group("Help", TextFormat.line("Help"), [
-		[TextFormat.line("Report a bug"), HelpPage.BUG],
+		[TextFormat.line("Feedback"), HelpPage.BUG],
 	])
 	_group("About", TextFormat.line("About"), [
 		[TextFormat.line("About YALS"), HelpPage.ABOUT],
@@ -351,7 +359,8 @@ func _group(id: String, title: String, rows: Array) -> VBoxContainer:
 
 
 func _open_help(page: String) -> void:
-	_settings.hide()
+	_came_from = _settings if _settings.visible else _cover
+	_came_from.hide()
 	_help.open(page)
 
 

@@ -168,6 +168,33 @@ func test_a_dot_marks_changes_until_they_are_read() -> void:
 	assert_eq(Settings.seen_version, HelpPage.latest())
 
 
+func test_the_menu_leads_to_the_news_and_back_to_the_menu() -> void:
+	Settings.set_seen_version("0.1.0")
+	var menu := _menu()
+	_press("NewsButton")
+	assert_eq(menu._help.page(), HelpPage.NEWS)
+	assert_false(menu._news_dot.visible)
+	_main.call("handle_back")
+	assert_true((menu.get_node("%Cover") as Control).visible)
+	assert_false((menu.get_node("%Settings") as Control).visible)
+
+
+func test_feedback_can_be_an_idea() -> void:
+	var menu := _menu()
+	watch_signals(menu)
+	_press("FeedbackButton")
+	(_node("IdeaKind") as Button).pressed.emit()
+	assert_string_contains(_words(menu._help), "What's your idea?")
+	var message := _node("Message") as TextEdit
+	message.text = "Let the cat drive."
+	message.text_changed.emit()
+	(_node("Send") as Button).pressed.emit()
+	assert_signal_emitted_with_parameters(menu, "bug_written", ["Let the cat drive.", "", "idea"])
+	_main.call("handle_back")
+	_press("FeedbackButton")
+	assert_true((_node("IdeaKind") as Button).button_pressed, "the draft keeps its kind")
+
+
 func test_nothing_is_new_to_a_new_player() -> void:
 	assert_false(_menu()._news_dot.visible)
 
@@ -191,7 +218,7 @@ func test_a_bug_report_needs_words_and_says_when_it_cannot_be_sent() -> void:
 	(_node("Email") as LineEdit).text = "me@example.com"
 	send.pressed.emit()
 	assert_signal_emitted_with_parameters(menu, "bug_written",
-			["My cat owns the house.", "me@example.com"])
+			["My cat owns the house.", "me@example.com", "bug"])
 	assert_true((_node("Problem") as Label).visible, "tests never send")
 	assert_string_contains((_node("Problem") as Label).text, HelpPage.contact())
 	assert_false(send.disabled)
