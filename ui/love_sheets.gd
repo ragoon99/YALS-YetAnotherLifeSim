@@ -1,6 +1,6 @@
 class_name LoveSheets
 extends RefCounted
-## The sheets about my love life, for EventModal.show_sheet: our page, a night in, a night out, the
+## The sheets about my love life, for EventModal.show_sheet: a date, making love, a night out, the
 ## door, the morning after, the dating app, speed dating and flings. LoveDesk runs them; the rows
 ## come from Love, Nights and Flings. back: see Desk._back(). banner: {"text", "chips", "icon", "know"}.
 
@@ -11,7 +11,7 @@ const CARD_ICON := 28
 const CARD_SLOT := 32
 const CARD := 58
 const ROW := 58
-const US_ROW := 62
+const FACE_ON_DATE := 84
 const STORY_ICON := 40
 const CLUE := 42
 const PROFILE_FACE := 158
@@ -80,22 +80,62 @@ static func _top(view: Dictionary) -> Control:
 	return row
 
 
-## How close we are, and how much we still want to be.
+## How close we are.
 static func bars(r: Relationship) -> Control:
-	var row := UiKit.hbox(20)
-	row.add_child(UiKit.meter(TextFormat.line("Closeness"), r.closeness,
-			PeoplePage.closeness_bar(r.closeness), 5))
-	row.add_child(UiKit.meter(TextFormat.line("Spark"), maxi(r.spark, 0), &"StatBar_looks", 5))
-	return row
+	return UiKit.meter(TextFormat.line("Closeness"), r.closeness,
+			PeoplePage.closeness_bar(r.closeness), 5)
 
 
-## The way from somebody's page to the one about the two of us.
-static func us_row(person: LifeCharacter) -> Button:
-	var hint := {"text": TextFormat.line("Dates, big steps, and the two of us"), "mood": "plain"}
-	var button := UiKit.choice(TextFormat.line("%s and me") % person.first_name, hint,
-			Icons.art_slot("heart", 32, 36), &"LoveButton", US_ROW)
-	button.name = "Us"
-	return button
+## A moment on a date: what happens, them, and what I could say. moment: see Love.scene.
+static func scene(person: LifeCharacter, moment: Dictionary) -> Dictionary:
+	var band := PanelContainer.new()
+	band.name = "Moment"
+	band.theme_type_variation = &"DateBand"
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var row := UiKit.hbox(12)
+	var words := UiKit.vbox(6)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var heading := HFlowContainer.new()
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_theme_constant_override("h_separation", Palette.px(6))
+	var title := UiKit.label(moment["label"], &"RowTitle")
+	title.name = "SheetTitle"
+	heading.add_child(title)
+	heading.add_child(UiKit.label(TextFormat.line("with %s") % person.first_name, &"Caption"))
+	words.add_child(heading)
+	words.add_child(UiKit.label(moment["text"], &"DateText", true))
+	row.add_child(words)
+	var face := Portrait.rect(person, FACE_ON_DATE)
+	face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(face)
+	band.add_child(row)
+	var buttons: Array[Control] = []
+	for answer: Dictionary in moment["answers"]:
+		var look := String(answer["mood"])
+		if answer.has("odds"):
+			look = String(OptionSheets.odds_hint(int(answer["odds"]))["mood"])
+		var button := UiKit.choice(answer["label"], {"text": answer["hint"], "mood": look}, null,
+				&"ChoiceButton", CARD)
+		button.name = "Love_" + String(answer["id"])
+		button.set_meta(ChoiceGrid.WHOLE_ROW, true)
+		buttons.append(button)
+	return {"header": band, "body": [] as Array[Control], "buttons": buttons, "grid": true, "fade": true}
+
+
+## What came of an evening together or a big step. banner: see story().
+static func outcome(person: LifeCharacter, banner: Dictionary) -> Dictionary:
+	var parts: Array[Control] = [UiKit.label(banner["text"], &"DateText", true)]
+	parts[0].name = "Story"
+	var chips: Array[Dictionary] = []
+	chips.assign(banner.get("chips", []) as Array)
+	if not chips.is_empty():
+		parts.append(FunSheets.pills(chips))
+	if not String(banner.get("know", "")).is_empty():
+		parts.append(UiKit.label(banner["know"], &"Tagline", true))
+	return page({"face": person, "title": banner.get("title", person.first_name),
+			"sub": TextFormat.line("with %s") % person.first_name, "parts": parts,
+			"main": TextFormat.line("Nice.") if banner.get("good", true) else TextFormat.line("Oh well.")})
 
 
 static func _foot(view: Dictionary) -> Control:

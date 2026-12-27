@@ -257,7 +257,8 @@ func do_gift(gift_id: int, option: String) -> String:
 
 
 ## Love and nights (see Love, Nights, MaybeApp and Flings). person_id and option depend on the verb:
-## with a person "date", "move_in", "night" (option "<what>" or "<what>:careful"), "casual"; on my
+## with a person "date" ("<date>:<answer>", "" for a quiet evening), "move_in", "night" ("careful",
+## "nature" or "film"), "casual"; on my
 ## own "out" (a place), "stranger", "one_night" ("mine:careful"), "morning", "answer", "tick",
 ## "swipe" ("yes" or "no"), "memory" and "goodbye". Returns what the function there gives, {} when it
 ## can't be done, or only a "text" when there's no time left this season.
@@ -282,7 +283,7 @@ func love(verb: String, option := "", person_id := 0) -> Dictionary:
 		"move_in":
 			result = Love.move_in(state, r)
 		"night":
-			result = Nights.spend(state, people, r, what, how)
+			result = Nights.spend(state, people, r, option)
 		"casual":
 			result = Nights.with_casual(state, r, option)
 		"out":

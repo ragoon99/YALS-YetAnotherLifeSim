@@ -2,11 +2,10 @@ class_name Flings
 extends RefCounted
 ## Something short with an end from the start: about once in FLING_YEARS somebody turns up on a card.
 ## If I say yes we have three memories to pick, then a goodbye; a few come back, years later.
-## The kinds, memories and goodbyes are in after_dark.json. The spark never fades, it ends.
+## The kinds, memories and goodbyes are in after_dark.json. It never fades, it ends.
 
 const FLING_YEARS := 3
 const CHANCE := 0.4
-const SPARK := 95
 const MEMORIES := 3
 const FELL := 60  # closeness from which a goodbye hurts
 const FELL_COST := 8
@@ -16,7 +15,6 @@ const STAY_JOB := -6
 const RETURNS := 0.25
 const RETURN_AFTER := Vector2i(5, 15)
 const BACK := "fling_back"
-const BACK_SPARK := 60
 
 
 static func kind_of(state: GameState) -> Dictionary:
@@ -69,7 +67,6 @@ static func start(state: GameState, who: LifeCharacter, kind: String) -> void:
 	Love.hide_it(state, who.first_name)
 	r.kind = "fling"
 	r.closeness = clampi(r.closeness, 25, 40)
-	r.spark = SPARK
 	r.together_age = state.player.age
 	state.love.last["fling"] = state.player.age
 	state.love.fling = {"id": who.id, "kind": kind, "left": MEMORIES, "picked": [], "cards": []}
@@ -235,7 +232,6 @@ static func goodbye(state: GameState, how: String) -> Dictionary:
 static func _part(state: GameState, r: Relationship, returns: float) -> void:
 	var was_flame: bool = state.love.fling["kind"] == "flame"
 	state.love.fling = {}
-	r.spark = Love.NO_SPARK
 	if was_flame:
 		r.kind = "ex"
 		return

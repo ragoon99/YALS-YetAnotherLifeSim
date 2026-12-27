@@ -49,8 +49,8 @@ const GIFT_ACTIONS: Array[String] = ["gift_cheap", "gift", "gift_lavish"]
 const GIFTS := "gifts"
 ## The raise talk: one row on the boss's sheet, then how much to ask for on its own sheet.
 const RAISE_ACTIONS: Array[String] = ["ask_raise", "ask_raise_high"]
-## On the page about the two of us instead (see LoveDesk).
-const US_ACTIONS: Array[String] = ["romantic_dinner", "propose", "try_for_baby"]
+## After what we do together on somebody's page.
+const BIG_STEPS: Array[String] = ["propose", "try_for_baby"]
 const RAISE := "raise"
 ## Closeness from which a friend is a "Close friend" on the event card.
 const CLOSE_FRIEND := 70
@@ -984,6 +984,9 @@ func _on_choice(index: int) -> void:
 			if interaction == GIFTS:
 				_open_gifts()
 				return
+			if interaction in LoveDesk.WITH_LOVE:
+				_open_love(interaction, _person_id, _person_step().slice(1))
+				return
 			if CONFIRM_INTERACTIONS.has(interaction):
 				_ask_interaction(interaction, String(_options[index]["label"]))
 				return
@@ -1443,7 +1446,7 @@ func _open_person(person_id: int) -> void:
 	_mode = PopupMode.PERSON
 	_person_id = person_id
 	_enter("person:%d" % person_id, r.person.first_name, _open_person.bind(person_id))
-	_options = _grouped_actions(GameManager.session.person_actions(person_id, true))
+	_options = _grouped_actions(r, GameManager.session.person_actions(person_id, true))
 	var state: GameState = GameManager.session.state
 	if r.kind in Crew.KINDS:
 		_open_crew(r)
@@ -1477,7 +1480,10 @@ func _open_person(person_id: int) -> void:
 			used.append(i)
 	var life := NpcLife.facts(state, r)
 	if Kindness.is_unhappy(r):
-		life.append({"chip": TextFormat.line("Unhappy"), "bad": true})
+		life.append({"chip": TextFormat.line("Unhappy"), "look": "ChipNegative"})
+	var in_love := _is_in_love(r)
+	if in_love:
+		life.append({"chip": LoveDesk.mood_name(state, r), "look": "ChipGold"})
 	var info := {
 		"person": r.person,
 		"role": "%s · %d" % [r.title(), r.person.age],
@@ -1493,17 +1499,22 @@ func _open_person(person_id: int) -> void:
 		"used": used,
 		"again": _again(r, _options),
 	}
-	if r.is_romantic() and state.love_data != null and not state.legal.in_prison():
-		Love.ignite(state, r)
-		info["love"] = r
-		info["open_us"] = _open_love.bind(LoveDesk.US, person_id,
-				[r.person.first_name, _open_person.bind(person_id)])
+	if in_love:
+		Love.begin(state, r)
+		info["wide"] = opens
 		var years := state.player.age - r.together_age
 		if years > 0:
-			info["role"] += " · " + (TextFormat.line("together for 1 year") if years == 1
-					else TextFormat.line("together for %d years") % years)
+			info["role"] += " · " + (TextFormat.line("1 year") if years == 1
+					else TextFormat.line("%d years") % years)
 	_life.show_person(info, _labels_plus(""))
 	_show_back()
+
+
+# Whether their page has what we do together.
+func _is_in_love(r: Relationship) -> bool:
+	var state: GameState = GameManager.session.state
+	return r.is_romantic() and r.is_alive() and state.love_data != null \
+			and not state.legal.in_prison()
 
 
 static func _journal_icon(interaction_id: String) -> String:
@@ -1524,6 +1535,8 @@ func _again(r: Relationship, options: Array[Dictionary]) -> Dictionary:
 	var id := String(last["id"])
 	if id in GIFT_ACTIONS:
 		id = GIFTS
+	elif id.begins_with("love:"):
+		id = LoveDesk.step_of(id)
 	var again := id not in Icons.PERSON_DANGER and options.any(func(o: Dictionary) -> bool:
 		return o["id"] == id and not o.get("used", false))
 	if not again:
@@ -1554,7 +1567,7 @@ func _on_again(person_id: int) -> void:
 	if _court_first():
 		return
 	var r := GameManager.session.state.find_relation(person_id)
-	var options := _grouped_actions(GameManager.session.person_actions(person_id))
+	var options := _grouped_actions(r, GameManager.session.person_actions(person_id))
 	var again := _again(r, options)
 	if again.is_empty():
 		_open_person(person_id)
@@ -1564,7 +1577,7 @@ func _on_again(person_id: int) -> void:
 	_options = options
 	var index := int(again["index"])
 	var id := String(options[index]["id"])
-	_repeating = id != GIFTS and not CONFIRM_INTERACTIONS.has(id)
+	_repeating = id != GIFTS and id not in LoveDesk.WITH_LOVE and not CONFIRM_INTERACTIONS.has(id)
 	_on_choice(index)
 
 
@@ -1584,18 +1597,21 @@ func _open_crew(r: Relationship) -> void:
 	_life.show_sheet(WorkSheets.person(state, r, actions, history))
 
 
-# A person's actions with the gifts folded into one row, and the unkind ones last. What the page
-# about the two of us has isn't repeated here.
-func _grouped_actions(actions: Array[Dictionary]) -> Array[Dictionary]:
+# A person's actions with the gifts folded into one row, and the unkind ones last. With somebody I
+# love, what we do together and the big steps come in between.
+func _grouped_actions(r: Relationship, actions: Array[Dictionary]) -> Array[Dictionary]:
+	var state: GameState = GameManager.session.state
+	var in_love := _is_in_love(r) and not actions.is_empty()  # empty: no time left
+	var steps: Array[Dictionary] = []
 	var kind: Array[Dictionary] = []
 	var unkind: Array[Dictionary] = []
 	var gifts: Array[Dictionary] = []
 	var raise: Dictionary = {}
 	for action in actions:
 		var id := String(action["id"])
-		if id in US_ACTIONS and GameManager.session.state.love_data != null:
-			continue
-		if id in RAISE_ACTIONS:
+		if id in BIG_STEPS and in_love:
+			steps.append(_big_step(r, action))
+		elif id in RAISE_ACTIONS:
 			if raise.is_empty():
 				raise = {"id": RAISE, "label": action["label"], "hint": action["hint"]}
 				kind.push_front(raise)
@@ -1611,7 +1627,25 @@ func _grouped_actions(actions: Array[Dictionary]) -> Array[Dictionary]:
 			prices = TextFormat.line("%s to %s") % [prices, _price_of(gifts[-1]["label"])]
 		kind.append({"id": GIFTS, "label": TextFormat.line("Give a gift"),
 				"hint": {"text": prices, "mood": "plain"}})
-	return kind + unkind
+	if in_love:
+		for action in kind:
+			if action["id"] == "chat":
+				action["hint"] = {"text": LoveDesk.chat_hint(r), "mood": "plain"}
+		kind.append_array(LoveDesk.actions(state, r))
+	return kind + steps + unkind
+
+
+# With its odds.
+func _big_step(r: Relationship, action: Dictionary) -> Dictionary:
+	var state: GameState = GameManager.session.state
+	var step := action.duplicate()
+	if action["id"] == "propose":
+		step["hint"] = OptionSheets.odds_hint(roundi(EventEngine.success_chance(state,
+				GameManager.session.interactions.get_def("propose"), r) * 100.0))
+	else:
+		step["hint"] = {"text": TextFormat.line("%d%% chance") % roundi(
+				Family.baby_chance(state, r) * 100.0), "mood": "plain"}
+	return step
 
 
 # The gifts for the person whose sheet is open.
@@ -1725,13 +1759,7 @@ func _open_love(step: String, person_id := 0, from: Array = []) -> void:
 	desk.play_requested.connect(func(option_id: String) -> void:
 		_mode = PopupMode.ACTIVITY
 		_start_minigame(option_id))
-	desk.interaction_requested.connect(func(id: int, interaction: String) -> void:
-		_mode = PopupMode.PERSON
-		_person_id = id
-		_options = GameManager.session.person_actions(id).filter(
-				func(action: Dictionary) -> bool: return action["id"] == interaction)
-		if not _options.is_empty():
-			_on_choice(0))
+	desk.person_requested.connect(_open_person)
 	_use_desk(desk).open(step, person_id)
 
 
@@ -2669,7 +2697,7 @@ func _refresh() -> void:
 	var session: LifeSession = GameManager.session
 	var again := {}
 	for r in session.state.recent_relations():
-		again[r.person.id] = _again(r, _grouped_actions(session.person_actions(r.person.id)))
+		again[r.person.id] = _again(r, _grouped_actions(r, session.person_actions(r.person.id)))
 	_life.show_state(session.state, again)
 	var work := session.work_summary()
 	_life.show_who(work["title"])

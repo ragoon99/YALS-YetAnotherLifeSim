@@ -6,84 +6,322 @@
 		{"id": "help", "label": "a helping hand", "know": "Now I know: nothing moves {them} like a job already done."},
 		{"id": "touch", "label": "being held", "know": "Now I know: {they}'d swap any speech for a long hug."}
 	],
-	"looks_like": [
-		{"from": 80, "lines": [
-			"We still finish each other's fries.",
-			"We're the couple other people cough at.",
-			"{They} smiles when my name lights up the phone. I checked."
-		]},
-		{"from": 55, "lines": [
-			"Good. Really good. We should tell each other more often.",
-			"We have a side of the bed and a song. Different songs, but still.",
-			"Still holding hands. Mostly in parking lots."
-		]},
-		{"from": 30, "lines": [
-			"Comfortable. Maybe a little too comfortable.",
-			"We talked about the dishwasher for an hour. It was the good part.",
-			"We say 'love you' the way others say 'drive safe'."
-		]},
-		{"from": 0, "lines": [
-			"We're very polite lately. That can't be good.",
-			"Our last deep talk was about bin day.",
-			"We share a calendar. That's about it."
-		]}
-	],
 	"dates": [
-		{"id": "dinner", "label": "Dinner out", "icon": "dinner", "cost": 17, "spark": 10, "closeness": 4, "happiness": 2, "love": "time",
-			"text": "Dinner out. We ordered two desserts and lied to the waiter about the second one."},
-		{"id": "kitchen", "label": "Dance in the kitchen", "icon": "disco", "cost": 0, "spark": 12, "closeness": 4, "happiness": 2, "love": "touch",
-			"text": "We danced in the kitchen until the smoke alarm joined in. Dinner was toast. {They} says it was the best date in years."},
-		{"id": "letter", "label": "Write a love letter", "icon": "letter", "cost": 0, "spark": 14, "closeness": 5, "happiness": 2, "love": "words",
-			"check": {"attr": "creativity", "dc": 35},
-			"text": "I wrote {target} a letter. {They} read it twice, then once more in the bathroom with the tap running.",
-			"fail": "My letter rhymed 'forever' with 'whatever'. {They} thanked me for the effort."},
-		{"id": "weekend", "label": "A weekend away", "icon": "suitcase", "cost": 90, "spark": 16, "closeness": 6, "happiness": 4, "love": "time",
-			"text": "A weekend away. It rained, the bed squeaked and we have never laughed so much."},
-		{"id": "chores", "label": "Do {their} least favorite job", "icon": "broom", "cost": 0, "spark": 9, "closeness": 6, "happiness": 0, "love": "help",
-			"text": "I cleaned the thing we never talk about. {target} stood in front of it for a full minute."},
-		{"id": "little_gift", "label": "A present for no reason", "icon": "gift", "cost": 25, "spark": 10, "closeness": 4, "happiness": 1, "love": "gifts",
-			"text": "I gave {target} a present on a Tuesday. {They} asked what I had done. Nothing. That was the best part."},
-		{"id": "stars", "label": "Lie under the stars", "icon": "star", "cost": 0, "spark": 11, "closeness": 5, "happiness": 2, "love": "touch",
-			"text": "We lay on a blanket and named the stars wrong. My arm fell asleep. I didn't move it."},
-		{"id": "concert", "label": "See {their} favorite band", "icon": "band", "cost": 60, "spark": 14, "closeness": 4, "happiness": 3, "love": "gifts",
-			"text": "I got tickets to {their} favorite band. {They} sang every word. I sang the ones I knew, which was 'yeah'."},
-		{"id": "breakfast", "label": "Breakfast in bed", "icon": "mugs", "cost": 5, "spark": 9, "closeness": 5, "happiness": 1, "love": "help",
-			"check": {"attr": "creativity", "dc": 20},
-			"text": "Breakfast in bed. There are crumbs we will never find, and I'd do it again.",
-			"fail": "I carried breakfast up the stairs. Most of breakfast is still on the stairs."},
-		{"id": "walk", "label": "A long walk, no plan", "icon": "shoe", "cost": 0, "spark": 9, "closeness": 6, "happiness": 2, "love": "time",
-			"text": "We walked until we got lost, then a bit further so it looked planned."},
-		{"id": "speech", "label": "Tell {them} what I never say", "icon": "chat", "cost": 0, "spark": 13, "closeness": 6, "happiness": 2, "love": "words",
-			"check": {"attr": "charisma", "dc": 35},
-			"text": "I told {target} everything I usually only think in the car. {They} asked me to say it again, slower.",
-			"fail": "I practiced a speech all week. Out came: 'You're, like, good.'"},
-		{"id": "massage", "label": "Rub {their} feet", "icon": "hands", "cost": 0, "spark": 10, "closeness": 5, "happiness": 0, "love": "touch",
-			"text": "I rubbed {target}'s feet during a film neither of us can name. {They} calls it our best film."},
-		{"id": "class", "label": "A dance class", "icon": "shoe", "cost": 30, "spark": 13, "closeness": 4, "happiness": 2, "love": "touch",
-			"check": {"attr": "agility", "dc": 35},
-			"text": "A dance class for couples. The teacher said we have 'something'. We're taking it.",
-			"fail": "A dance class for couples. I led us into a mirror. {They} led us to the bar."},
-		{"id": "fix", "label": "Fix that thing at last", "icon": "wrench", "cost": 12, "spark": 9, "closeness": 6, "happiness": 1, "love": "help",
-			"check": {"attr": "logic", "dc": 30},
-			"text": "I fixed the thing that has squeaked for three years. {target} opens it just to hear nothing.",
-			"fail": "I fixed the squeak. Now it hums. {target} says at least it's a new note."},
-		{"id": "photo_book", "label": "A book of our photos", "icon": "photo", "cost": 20, "spark": 11, "closeness": 6, "happiness": 2, "love": "gifts",
-			"text": "I had a book made of our photos. In half of them I'm blinking. {They} says those are the good ones."},
-		{"id": "toast", "label": "Praise {them} in front of friends", "icon": "glass", "cost": 10, "spark": 11, "closeness": 4, "happiness": 1, "love": "words",
-			"text": "I told the whole table how {target} saved our holiday with a hairpin. {They} went red, then asked me to tell the one with the goat."},
-
-		{"id": "note", "label": "Pass {them} a note", "icon": "letter", "cost": 0, "spark": 9, "closeness": 4, "happiness": 2, "love": "words", "teen": true,
-			"text": "I passed {target} a note in class. It came back with a smiley. I have looked at that smiley eleven times."},
-		{"id": "hands", "label": "Hold hands", "icon": "hands", "cost": 0, "spark": 10, "closeness": 3, "happiness": 2, "love": "touch", "teen": true,
-			"text": "We held hands all the way to the bus stop. Neither of us said a word. My hand was very warm."},
-		{"id": "earphone", "label": "Share my headphones", "icon": "headphones", "cost": 0, "spark": 8, "closeness": 5, "happiness": 2, "love": "time", "teen": true,
-			"text": "One ear each, one song, four times. We both pretended it was {their} turn to choose."},
-		{"id": "homework", "label": "Help with {their} homework", "icon": "book", "cost": 0, "spark": 7, "closeness": 6, "happiness": 1, "love": "help", "teen": true,
-			"text": "I helped {target} with {their} homework. We got two answers right and laughed at the rest."},
-		{"id": "candy", "label": "Save {them} the last candy", "icon": "candy", "cost": 1, "spark": 8, "closeness": 4, "happiness": 1, "love": "gifts", "teen": true,
-			"text": "I gave {target} the last candy in the bag. The green one. That's basically a ring."},
-		{"id": "cinema", "label": "The cinema, with friends", "icon": "film", "cost": 9, "spark": 9, "closeness": 4, "happiness": 2, "love": "time", "teen": true,
-			"text": "We went to the cinema with friends two rows behind us, eating loudly on purpose."}
+		{"id": "dinner", "label": "Dinner out", "icon": "dinner", "cost": 17, "note": "somebody else cooks", "suits": ["tired", "talk"], "needs": ["job"],
+			"scene": "{They} puts {their} fork down. “They offered me a bigger job. In another city.” The waiter picks this moment to bring the bread.",
+			"answers": [
+				{"label": "“What do you want?”", "hint": "Ask, then listen", "love": "time", "text": "{They} talked for an hour. Nobody had asked {them} that all week. {They}'ll sleep on it. {They} already is, on my shoulder."},
+				{"label": "“Then we move there.”", "hint": "Bold", "love": "words", "check": {"closeness": true, "dc": 40}, "text": "{They} stared at me, then laughed until the next table looked. {They} said no to the job and yes to dessert.", "fail": "{They} said: “You'd miss your pillow by Thursday.” That's true. It still stung."},
+				{"label": "“Let's talk about the bread.”", "hint": "Safe. A bit too safe.", "safe": true, "text": "We talked about the bread. It was good bread. {They} looked out of the window for a while."}
+			]},
+		{"id": "table", "label": "Dinner out", "icon": "dinner", "cost": 17, "note": "somebody else cooks", "suits": ["tired", "talk"],
+			"scene": "The next table is on a first date and it's going badly. He has mentioned his ex four times. {target} leans in: “Were we like that?”",
+			"answers": [
+				{"label": "“You wore the green thing.”", "hint": "I remember everything", "love": "words", "text": "I remembered the green thing, the rain and what {they} ordered. {They} had no idea. {They} does now."},
+				{"label": "Take {their} hand on the table", "hint": "So they can see how it's done", "love": "touch", "text": "I took {their} hand. The next table looked at it. He stopped talking about his ex."},
+				{"label": "“Eat, it's getting cold.”", "hint": "True, and not an answer", "safe": true, "text": "It did get cold. {They} listened to the other table. They ordered one dessert and two spoons."}
+			]},
+		{"id": "weekend", "label": "A weekend away", "icon": "suitcase", "cost": 90, "note": "nobody knows us there", "suits": ["stressed", "playful"],
+			"scene": "It's raining sideways. The hotel has one lamp, one umbrella and a board game with half the pieces. {target} looks at me to see how I'm taking it.",
+			"answers": [
+				{"label": "Set up the board game", "hint": "Make up the missing half", "love": "time", "text": "A button is the king now. We played until midnight. The button won twice."},
+				{"label": "“Shoes off. Run to the sea.”", "hint": "Bold", "love": "touch", "check": {"attr": "agility", "dc": 35}, "text": "We ran in, screamed and ran back. {They} didn't let go of me until we were dry.", "fail": "I slipped on the first step. We spent the evening with my foot in a bucket of ice."},
+				{"label": "Complain at the desk", "hint": "I have a list", "safe": true, "text": "I got ten percent off and a second lamp. {They} had gone to the sea without me."}
+			]},
+		{"id": "class", "label": "A dance class", "icon": "disco", "cost": 30, "note": "two left feet, four in total", "suits": ["playful"], "never": {"tired": "{they}'s been on {their} feet all day", "stressed": "one more person telling {them} what to do"},
+			"scene": "The teacher claps. “Now, look into your partner's eyes and trust.” {target} is trying very hard not to laugh.",
+			"answers": [
+				{"label": "Dip {them}", "hint": "Bold", "love": "touch", "check": {"attr": "strength", "dc": 30}, "text": "I dipped {them}. The class went “ooh”. We both know it was mostly gravity.", "fail": "I dipped {them}. All the way. {They}'s on the floor, laughing, and won't get up."},
+				{"label": "Let {them} lead", "hint": "{They} always wanted to", "love": "help", "text": "{They} led. Turns out that was the problem for years."},
+				{"label": "Count out loud", "hint": "One, two, sorry", "safe": true, "text": "I counted to four about nine hundred times. The teacher called it “reliable”."}
+			]},
+		{"id": "walk", "label": "A long walk, no plan", "icon": "shoe", "note": "it only needs shoes", "suits": ["talk", "stressed"], "never": {"tired": "{they} already walked home from the bus"},
+			"scene": "We're lost. It's a nice kind of lost, so far. {target} stops at a crossing and says: “I had a dream like this. You went left.”",
+			"answers": [
+				{"label": "“And what did you do?”", "hint": "Ask, then listen", "love": "time", "text": "{They} went right, in the dream. {They} told me the rest on a bench. We went home the long way."},
+				{"label": "Go left, with {them} on my arm", "hint": "Rewrite the dream", "love": "touch", "text": "We went left together. There was nothing there but a pond. We gave it our name."},
+				{"label": "Look at the map", "hint": "We were never that lost", "safe": true, "text": "We were four minutes from home. {They} said “ah”. It was a small “ah”."}
+			]},
+		{"id": "stars", "label": "Lie under the stars", "icon": "star", "note": "one blanket, no plan", "suits": ["playful", "talk"],
+			"scene": "The blanket is damp and the sky is enormous. {target} points up. “That one's ours. The one that blinks.” It's a plane.",
+			"answers": [
+				{"label": "Name a few more", "hint": "Bold", "love": "words", "check": {"attr": "creativity", "dc": 30}, "text": "I named the Lesser Toaster and the Great Aunt. {They} wants them on a map.", "fail": "I ran out after “big one”. {They} patted my arm like you pat a horse."},
+				{"label": "Give {them} my half of the blanket", "hint": "It's the dry half", "love": "help", "text": "I lay in the grass and said I wasn't cold. {They} pretended to believe my teeth."},
+				{"label": "“That's a plane.”", "hint": "It is, though", "safe": true, "text": "“I know,” {they} said. We watched it leave."}
+			]},
+		{"id": "concert", "label": "See {their} favorite band", "icon": "band", "cost": 60, "note": "{they} knows every word", "suits": ["playful", "stressed"], "never": {"tired": "it starts when {they}'d be asleep"},
+			"scene": "The band plays the slow one. Forty people hold up lights. {target} turns to say something, but it's far too loud.",
+			"answers": [
+				{"label": "Hold {them} from behind", "hint": "No words needed", "love": "touch", "text": "I never found out what {they} said. {They} says I answered it anyway."},
+				{"label": "Buy the shirt while nobody queues", "hint": "A surprise for later", "love": "gifts", "text": "{They} found the shirt under the pillow. {They} has worn it for four days. It's becoming a problem."},
+				{"label": "“WHAT?”", "hint": "Louder", "safe": true, "text": "“NOTHING!” {they} shouted. We both had sore throats and no story."}
+			]},
+		{"id": "market", "label": "The flea market", "icon": "candle", "cost": 8, "note": "full of other people's stories", "suits": ["playful", "talk"],
+			"scene": "{target} holds up a lamp in the shape of a goose. {They}'s in love. The man wants far too much for it.",
+			"answers": [
+				{"label": "Haggle for the goose", "hint": "Bold", "love": "gifts", "check": {"attr": "charisma", "dc": 35}, "text": "I got the goose for half and a story about his sister. It lights up when {they} walks past. The goose, too.", "fail": "I haggled so well that he sold it to the lady behind us."},
+				{"label": "Carry everything all day", "hint": "I'm the bag now", "love": "help", "text": "I carried a chair, a frame and nine spoons. {They} says I've never looked better."},
+				{"label": "“Where would we put it?”", "hint": "A fair question", "safe": true, "text": "We went home without a goose. There's a goose-shaped gap in the hallway now."}
+			]},
+		{"id": "cinema_late", "label": "The late film", "icon": "film", "cost": 9, "note": "two hours of not deciding anything", "suits": ["tired", "stressed"],
+			"scene": "Somewhere in the middle {target} starts to cry, very quietly. On the screen, a man is fixing a boat.",
+			"answers": [
+				{"label": "Pass {them} my sleeve", "hint": "It's a good sleeve", "love": "touch", "text": "{They} used the whole sleeve. {Their} grandpa had a boat. I never knew that."},
+				{"label": "Ask about it, after", "hint": "On the way home", "love": "time", "text": "{They} told me about {their} grandpa and his boat. We walked past our street twice."},
+				{"label": "Offer the popcorn", "hint": "It always worked before", "safe": true, "text": "{They} took some. It was very salty by the end."}
+			]},
+		{"id": "museum", "label": "The museum", "icon": "museum", "cost": 12, "note": "we can sit on the good benches", "suits": ["talk", "tired"],
+			"scene": "{target} has been standing in front of the same small painting for ten minutes. It's a cow.",
+			"answers": [
+				{"label": "Explain the cow", "hint": "Bold", "love": "words", "check": {"attr": "creativity", "dc": 35}, "text": "“She knows,” I said. {They} nodded slowly. Three strangers joined us.", "fail": "I said it's about farming. {They} said it's about {their} mother. We moved on."},
+				{"label": "Stand next to {them}, quietly", "hint": "As long as it takes", "love": "time", "text": "Ten more minutes. Then {they} said: “Okay.” I've rarely felt so trusted."},
+				{"label": "“The café closes at five.”", "hint": "It really does", "safe": true, "text": "We made it to the café. The cake was dry. {They} was thinking about the cow."}
+			]},
+		{"id": "boat", "label": "A rowing boat", "icon": "duck", "cost": 14, "note": "no phones, they'd drown", "suits": ["playful", "stressed"], "never": {"tired": "somebody has to row"},
+			"scene": "We're in the middle of the lake and one oar is floating away. {target} looks at the oar, then at me. A duck looks at both of us.",
+			"answers": [
+				{"label": "Lean out and grab it", "hint": "Bold", "love": "help", "check": {"attr": "agility", "dc": 40}, "text": "I caught it with two fingers. {They} told the man at the pier. And the bus driver.", "fail": "I caught it. From below. The duck was very kind about it."},
+				{"label": "“Then we live here now.”", "hint": "We have two sandwiches", "love": "words", "text": "We divided the sandwiches and the duties. {They}'s in charge of ducks. It was a good country."},
+				{"label": "Shout for help", "hint": "Loudly", "safe": true, "text": "A child in a swan pulled us back. We thanked the child."}
+			]},
+		{"id": "photo_booth", "label": "The photo booth", "icon": "camera", "cost": 5, "note": "four pictures, no second chance", "suits": ["playful"], "never": {"stressed": "{they} hates every picture today"},
+			"scene": "Three pictures are gone already: my ear, {their} chin, a coat. One left. The light starts to blink.",
+			"answers": [
+				{"label": "Kiss {them} on the nose", "hint": "Four, three, two", "love": "touch", "text": "It's the only good one. {They} keeps it behind {their} ID and shows it more often than {their} ID."},
+				{"label": "Pay for another go", "hint": "And cut them out for {them}", "love": "gifts", "text": "I made a tiny album of eight pictures. The coat is on the cover."},
+				{"label": "Smile normally", "hint": "Like for a passport", "safe": true, "text": "We look like two people wanted for the same crime."}
+			]},
+		{"id": "fancy", "label": "The place with the tiny food", "icon": "glass", "cost": 55, "note": "seven courses, none of them big", "suits": ["playful", "tired"],
+			"scene": "The waiter describes a pea for two minutes. {target} is biting the inside of {their} cheek. I must not look at {them}.",
+			"answers": [
+				{"label": "Look at {them}", "hint": "I know what happens then", "love": "time", "text": "We laughed so hard they moved us to the kitchen table. We had chips there. Best course."},
+				{"label": "Toast to the pea", "hint": "Bold", "love": "words", "check": {"attr": "charisma", "dc": 35}, "text": "I gave a speech to the pea, and to {them}. The next table cried. The pea was cold by then.", "fail": "I stood up to give a toast and set my napkin on fire. The pea survived."},
+				{"label": "Ask about the wine", "hint": "The waiter is ready", "safe": true, "text": "He told us. All of it. {They} ate my pea."}
+			]},
+		{"id": "cook", "label": "Cook together at home", "icon": "soup", "note": "{they} can stay in {their} slippers", "suits": ["tired", "stressed"], "at": "home",
+			"scene": "The recipe says “a pinch”. {target} and I have very different hands. The pot is getting loud.",
+			"answers": [
+				{"label": "Send {them} to the sofa", "hint": "And do the dishes, too", "love": "help", "text": "I cooked, served and did the dishes. {They} lit a candle. The good one."},
+				{"label": "Feed {them} from the spoon", "hint": "Quality control", "love": "touch", "text": "{They} said “more salt” eleven times. There was plenty of salt. We both knew."},
+				{"label": "Follow the recipe", "hint": "To the gram", "safe": true, "text": "It tasted exactly like the picture. We ate it like a picture, too."}
+			]},
+		{"id": "kitchen", "label": "Dance in the kitchen", "icon": "disco", "note": "the floor is clean enough", "suits": ["playful"], "never": {"tired": "{their} feet say no"}, "at": "home",
+			"scene": "Our song comes on, right between the traffic and the weather. {target} has a wooden spoon in {their} hand and that look.",
+			"answers": [
+				{"label": "Take the spoon away, take {them}", "hint": "The rice can wait", "love": "touch", "text": "We danced until the smoke alarm joined in. Dinner was toast. {They} says it was the best date in years."},
+				{"label": "Sing the high part", "hint": "Bold", "love": "words", "check": {"attr": "creativity", "dc": 30}, "text": "I hit the high note. A dog three houses away agreed. {They} asked for it again.", "fail": "I went for the high note. It went somewhere else. {They} turned the radio up, kindly."},
+				{"label": "Stir the rice", "hint": "Somebody has to", "safe": true, "text": "The rice was perfect. {They} danced alone for a bit, then stopped."}
+			]},
+		{"id": "talk", "label": "Just talk, until late", "icon": "chat", "note": "the kettle stays on", "suits": ["talk", "stressed"], "at": "home",
+			"scene": "It's past midnight. {target} turns {their} cup around, twice. “Can I say something without you fixing it?”",
+			"answers": [
+				{"label": "“Yes.” And mean it", "hint": "Hands off the toolbox", "love": "time", "text": "I didn't solve anything until four in the morning. {They} says that was exactly right."},
+				{"label": "Hold {their} feet and wait", "hint": "They're ice", "love": "touch", "text": "{They} said it with {their} feet in my lap. It took a while. Both got warm."},
+				{"label": "“Is it the boiler?”", "hint": "I could fix the boiler", "safe": true, "text": "It wasn't the boiler. I did look at it, though."}
+			]},
+		{"id": "cards", "label": "Cards, loser does the dishes", "icon": "cards", "note": "{they} cheats, and well", "suits": ["playful"], "at": "home",
+			"scene": "I can see an ace in {their} sleeve. I can see it because {they}'s waving it a little.",
+			"answers": [
+				{"label": "Cheat better", "hint": "Bold", "love": "time", "check": {"attr": "logic", "dc": 35}, "text": "I won with five aces. {They} wants to know everything. I'm not telling, I'm drying.", "fail": "I dropped my extra king in the tea. {They} fished it out and called it evidence."},
+				{"label": "Lose, and do the dishes", "hint": "I saw nothing", "love": "help", "text": "{They} watched me wash up like it was a film. {They} clapped at the pan."},
+				{"label": "Point at the sleeve", "hint": "Rules are rules", "safe": true, "text": "We read the rules together. All nine pages. Nobody won."}
+			]},
+		{"id": "photos", "label": "Old photos under a blanket", "icon": "photo", "note": "my hair alone is worth it", "suits": ["talk", "tired"], "at": "home", "needs": ["long"],
+			"scene": "There's one of the two of us, very young and out of focus. {target} holds it up to the lamp. “Would they like us?”",
+			"answers": [
+				{"label": "“They'd copy your laugh.”", "hint": "And mean it", "love": "words", "text": "{They} was quiet for a while. Then {they} laughed that laugh."},
+				{"label": "Put it in a frame", "hint": "Tonight, not some day", "love": "gifts", "text": "It hangs by the door now, a bit crooked. We say hello to them."},
+				{"label": "“Look at my hair!”", "hint": "It's a crime", "safe": true, "text": "We laughed at my hair for an hour. {They} put the photo back in the box."}
+			]},
+		{"id": "wine", "label": "A glass on the balcony", "icon": "glass", "cost": 8, "note": "one each, then water", "suits": ["talk", "tired"], "at": "home",
+			"scene": "Below us, somebody is parking a very small car very badly. {target} gives {their} verdict: “He was never loved.”",
+			"answers": [
+				{"label": "Invent his whole life", "hint": "We have all night", "love": "time", "text": "His name is Gerald. He's allergic to his job. We're worried about Gerald now."},
+				{"label": "“You are, though.”", "hint": "It just came out", "love": "words", "text": "{They} looked at me over the glass. Gerald hit a bin. We didn't even turn around."},
+				{"label": "Shout “left!”", "hint": "He needs help", "safe": true, "text": "He went left. It should have been right. We ducked."}
+			]},
+		{"id": "phones", "label": "Phones in a drawer", "icon": "quietphone", "note": "they can buzz at each other", "suits": ["stressed", "talk", "playful"], "at": "home", "from_year": 2002,
+			"scene": "The drawer is buzzing. {target} looks at it, then at me, like it's a puppy we locked out.",
+			"answers": [
+				{"label": "Make a fort of all the cushions", "hint": "No signal in there", "love": "time", "text": "We stayed in the fort until the soup was cold. We had the soup in the fort."},
+				{"label": "Rub {their} shoulders instead", "hint": "{They}'s been sitting on them", "love": "touch", "text": "I found a knot from three jobs ago. {They} made a noise the neighbors will ask about."},
+				{"label": "“Just one quick look.”", "hint": "It might be important", "safe": true, "text": "It was an offer for tiles. Two hours of tiles."}
+			]},
+		{"id": "letter", "label": "Write each other a letter", "icon": "letter", "note": "one page, no crossing out", "suits": ["talk"], "never": {"stressed": "{they} writes enough all day"}, "at": "home",
+			"scene": "We sit back to back with one pen each. I can hear {target} writing. {They}'s on page two already.",
+			"answers": [
+				{"label": "Write what I never say", "hint": "Bold", "love": "words", "check": {"attr": "creativity", "dc": 35}, "text": "{They} read it twice, then once more in the bathroom with the tap running.", "fail": "My letter rhymed “forever” with “whatever”. {They} thanked me for the effort."},
+				{"label": "Draw us", "hint": "I'm the one with the hat", "love": "gifts", "text": "It's a terrible drawing. It's on the fridge, over the bills."},
+				{"label": "Write a shopping list", "hint": "For practice", "safe": true, "text": "{They} read it out in a very tender voice. We do need onions."}
+			]},
+		{"id": "breakfast", "label": "Breakfast in bed", "icon": "mugs", "cost": 5, "note": "nobody has to get up", "suits": ["tired"], "at": "home",
+			"scene": "The tray is in the bed. The coffee is on the tray. {target} is about to sneeze.",
+			"answers": [
+				{"label": "Save the coffee", "hint": "Bold", "love": "help", "check": {"attr": "agility", "dc": 35}, "text": "I caught the cup, the jug and one egg. {They} applauded with a croissant.", "fail": "I saved the spoon. The sheets are brown now. We call it a pattern."},
+				{"label": "Save {target}", "hint": "The coffee is lost", "love": "touch", "text": "I pulled {them} over to my side. The coffee took the other side. There are crumbs we'll never find."},
+				{"label": "Hold very still", "hint": "Maybe it passes", "safe": true, "text": "It didn't pass. We had breakfast at the table, in towels."}
+			]},
+		{"id": "garden", "label": "Plant something", "icon": "flower", "cost": 9, "note": "dirt helps", "suits": ["stressed", "playful"], "at": "home",
+			"scene": "The bag says “sun, water, patience”. {target} has just planted one upside down and is very proud of it.",
+			"answers": [
+				{"label": "Plant mine upside down, too", "hint": "So it isn't alone", "love": "time", "text": "They both came up. Sideways, but together. We go out and look at them."},
+				{"label": "Dig it up at night, quietly", "hint": "{They}'ll never know", "love": "help", "text": "It bloomed. {They} tells everybody it was the angle. I nod."},
+				{"label": "“The other way round.”", "hint": "It's on the bag", "safe": true, "text": "“Ah,” {they} said, and turned it. We planted eleven more in silence."}
+			]},
+		{"id": "fix", "label": "Fix that thing at last", "icon": "wrench", "cost": 12, "note": "it has squeaked for three years", "suits": ["stressed"], "at": "home",
+			"scene": "The cupboard door squeaks. It has done so since we met. {target} hands me the oil and says: “I might miss it.”",
+			"answers": [
+				{"label": "Fix it anyway", "hint": "Bold", "love": "help", "check": {"attr": "logic", "dc": 30}, "text": "Silence. {They} opens it again and again, just to hear nothing.", "fail": "I fixed the squeak. Now it hums. {They} says at least it's a new note."},
+				{"label": "Leave it. It's our doorbell", "hint": "And put the oil away", "love": "words", "text": "It squeaked. We said good evening to it. It's family."},
+				{"label": "Call somebody", "hint": "A professional", "safe": true, "text": "He came, he oiled, he left. He said we have a nice cupboard."}
+			]},
+		{"id": "after_work", "label": "Pick {them} up from work", "icon": "shoe", "note": "{they} won't expect it", "suits": ["tired", "stressed"], "needs": ["job"],
+			"scene": "{target} comes out last, shoes in {their} hand. “{target_job},” {they} says, like it's a diagnosis. Two coworkers are watching us.",
+			"answers": [
+				{"label": "Carry the bag, ask nothing", "hint": "Not until the second corner", "love": "help", "text": "At the second corner it all came out. By the third {they} was laughing about it."},
+				{"label": "Bow, and offer my arm", "hint": "Bold", "love": "words", "check": {"attr": "charisma", "dc": 30}, "text": "The coworkers clapped. {They} walked out of there like it was a premiere.", "fail": "I bowed into a bicycle. The coworkers clapped anyway. That was worse."},
+				{"label": "“So, how was work?”", "hint": "The classic", "safe": true, "text": "“Fine,” {they} said. It wasn't a fine sort of fine."}
+			]},
+		{"id": "cancel", "label": "Celebrate {their} day off", "icon": "cake", "cost": 10, "note": "it's the first one in weeks", "suits": ["playful", "tired"], "needs": ["job"],
+			"scene": "It's {their} day off. The phone rings anyway. {target} looks at it. “It's my boss. They can't find the stapler.”",
+			"answers": [
+				{"label": "“I'll be the boss today.”", "hint": "I approve all of it", "love": "words", "text": "I approved cake, a nap and more cake. {They} says I'm the best boss {they} ever had."},
+				{"label": "Put the phone in the cake tin", "hint": "The lid fits", "love": "time", "text": "It rang in the tin until noon. We had the whole day. It was as long as two."},
+				{"label": "“Maybe you should get it.”", "hint": "It could be serious", "safe": true, "text": "It was in the second drawer. That took an hour and forty minutes."}
+			]},
+		{"id": "babysitter", "label": "One evening without the kids", "icon": "key", "cost": 25, "note": "the sitter charges by the hour", "suits": ["tired", "stressed", "talk"], "needs": ["kids"],
+			"scene": "We have three hours. We've used one of them talking about the kids. {target} notices at the same time as I do.",
+			"answers": [
+				{"label": "“Tell me something new.”", "hint": "Not about school", "love": "time", "text": "{They} has been learning the trumpet at lunch. For a year! I had no idea. I like {them}."},
+				{"label": "Ride the bus to the last stop", "hint": "We always said we would", "love": "touch", "text": "The last stop is a field. We held hands in it. The sitter got a very good tip."},
+				{"label": "Call home, just to check", "hint": "It rings twice", "safe": true, "text": "They're fine. They've eaten glue, but they're fine. We went home early."}
+			]},
+		{"id": "bedtime", "label": "Wait until the kids sleep", "icon": "moon", "note": "with the good biscuits", "suits": ["tired", "talk"], "at": "home", "needs": ["kids"],
+			"scene": "The biscuits are out. We're whispering. On the stairs, a small voice says: “What are you eating?”",
+			"answers": [
+				{"label": "Take this one", "hint": "{target} sits, I go", "love": "help", "text": "Three stories, two glasses of water and one monster later, {they} had saved me the best biscuit."},
+				{"label": "Move over, make room", "hint": "It's a party now", "love": "time", "text": "We ate everything under one blanket. {target} fell asleep before the small one did."},
+				{"label": "“Vegetables!”", "hint": "A bold lie", "safe": true, "text": "The steps went away. We felt so bad that we ate vegetables."}
+			]},
+		{"id": "pet_walk", "label": "A long walk with {pet}", "icon": "tag", "note": "{pet} knows the way", "suits": ["stressed", "playful"], "needs": ["pet"],
+			"scene": "{pet} has found something in a bush and won't let us see it. {target} is on {their} knees, negotiating.",
+			"answers": [
+				{"label": "Kneel down, too", "hint": "The path is mostly mud", "love": "time", "text": "It was a sandwich. We let {pet} have it. We all smelled the same by then."},
+				{"label": "“You'd be great at the UN.”", "hint": "{They} would", "love": "words", "text": "{They} got the sandwich in exchange for a stick and a promise. I took notes."},
+				{"label": "Pull", "hint": "It's only a bush", "safe": true, "text": "I pulled. {pet} pulled. The bush came home with us."}
+			]},
+		{"id": "same_bench", "label": "Our old bench", "icon": "leaf", "note": "it still has the dent", "suits": ["talk", "tired"], "needs": ["long"],
+			"scene": "Somebody has carved a new heart next to ours. Theirs is bigger. {target} runs a finger over our letters. They've grown moss.",
+			"answers": [
+				{"label": "“Ours is older.”", "hint": "It counts double", "love": "words", "text": "“Vintage,” {they} said. We gave the new ones five years and our best wishes."},
+				{"label": "Clean the letters with a key", "hint": "All of them", "love": "help", "text": "It took an hour. You can read us again. My name was spelled wrong all along."},
+				{"label": "“You shouldn't carve benches.”", "hint": "It's true", "safe": true, "text": "We did, though. {They} looked at me until I remembered."}
+			]},
+		{"id": "anniversary", "label": "Do our first date again", "icon": "ticket", "cost": 20, "note": "same place, better shoes", "suits": ["playful", "talk"], "needs": ["long"], "from_year": 1985,
+			"scene": "It's a bank now. Our little place, a bank. {target} looks at the cash machine. “This is where you spilled the soup.”",
+			"answers": [
+				{"label": "Order the soup", "hint": "From the cash machine", "love": "time", "text": "We stood there and ordered three courses. A man behind us asked if it was any good."},
+				{"label": "Give {them} the old menu", "hint": "I kept it", "love": "gifts", "text": "I stole it that night. {They} read it out by the light of the bank, prices and all, and had to sit down."},
+				{"label": "Withdraw some money", "hint": "While we're here", "safe": true, "text": "Practical. We had soup somewhere else. It wasn't spilled."}
+			]},
+		{"id": "tea_dance", "label": "The tea dance", "icon": "disco", "cost": 6, "note": "it ends at five, so do we", "suits": ["playful"], "never": {"stressed": "the band is very loud and very old"}, "needs": ["old"],
+			"scene": "The band has a hip between them, all told. {target} holds out a hand. “One slow one. Then the pills.”",
+			"answers": [
+				{"label": "Stay for three", "hint": "The pills can wait ten minutes", "love": "touch", "text": "We stayed for three. We mostly stood there and swayed. That's all it ever was."},
+				{"label": "Request our song", "hint": "Bold", "love": "words", "check": {"attr": "charisma", "dc": 30}, "text": "They knew it! The trombone winked at us. We were young until the second verse.", "fail": "They'd never heard of it. They played something about a goat. We danced to the goat."},
+				{"label": "Keep our coats on", "hint": "It's drafty", "safe": true, "text": "We watched from the warm side. We gave marks."}
+			]},
+		{"id": "bench_birds", "label": "Feed the birds together", "icon": "duck", "cost": 2, "note": "they know us by now", "suits": ["talk", "tired"], "needs": ["old"],
+			"scene": "One of the pigeons has a limp. {target} has named it after me. “Always does its best,” {they} says.",
+			"answers": [
+				{"label": "Name the loud one after {them}", "hint": "Fair is fair", "love": "words", "text": "{They} laughed so hard that both of us flew off. Then we came back for the crumbs."},
+				{"label": "Share my scarf", "hint": "The wind has turned", "love": "touch", "text": "Two necks, one scarf. We couldn't have left without each other. That's rather the idea."},
+				{"label": "“We're not supposed to.”", "hint": "There's a sign", "safe": true, "text": "We read the sign. The pigeons read it, too, and stayed."}
+			]},
+		{"id": "far_call", "label": "Fall asleep on the phone", "icon": "phone", "note": "it's late there, or early", "suits": ["tired", "talk"], "at": "far",
+			"scene": "It has gone quiet on the line. I can hear {target} breathing. Then, very softly: “Are you still there?”",
+			"answers": [
+				{"label": "“Still here.”", "hint": "And stay", "love": "time", "text": "Neither of us hung up. In the morning there was a long, warm silence, and then a snore."},
+				{"label": "“I was looking at your photo.”", "hint": "I was", "love": "words", "text": "“Which one?” The one with the soup. {They} wants it deleted. {They}'s smiling, I can hear that."},
+				{"label": "“You should sleep.”", "hint": "{They} should", "safe": true, "text": "{They} did. I listened to the tone for a bit. It's a very honest tone."}
+			]},
+		{"id": "far_dinner", "label": "Dinner, each at our own table", "icon": "candle", "cost": 10, "note": "one candle here, one there", "suits": ["playful", "talk"], "at": "far",
+			"scene": "Same recipe, two kitchens. Mine is on fire a little. {target} asks: “Does yours look like mine?”",
+			"answers": [
+				{"label": "“Exactly like yours.”", "hint": "I open a window", "love": "words", "text": "We ate at the same time and said “mmm” together. Mine was mostly charcoal. {They} knew."},
+				{"label": "Send some over by courier", "hint": "Bold", "love": "gifts", "check": {"attr": "logic", "dc": 30}, "text": "It arrived still warm! {They} says the box alone was worth it.", "fail": "The courier got lost and got hungry. He sent {them} a very nice note."},
+				{"label": "Eat it anyway", "hint": "And say nothing", "safe": true, "text": "I ate it. I didn't say much for a while. My mouth was busy surviving."}
+			]},
+		{"id": "far_parcel", "label": "Send {them} a parcel", "icon": "box", "cost": 15, "note": "it smells of home", "suits": ["tired", "stressed"], "at": "far",
+			"scene": "There's room for one more thing. I have the biscuits, the socks and a jar of our jam. The post closes in ten minutes.",
+			"answers": [
+				{"label": "My old sweater", "hint": "The one {they} always steals", "love": "touch", "text": "{They} hasn't taken it off. {They} says it's like a hug with holes in it."},
+				{"label": "Something from every room", "hint": "Quickly", "love": "gifts", "text": "A spoon, a bulb, a fridge magnet. {They} has built my home on a shelf over there."},
+				{"label": "More biscuits", "hint": "You can't go wrong", "safe": true, "text": "They were crumbs by Tuesday. {They} ate them with a spoon."}
+			]},
+		{"id": "far_visit", "label": "Take the night train to {them}", "icon": "suitcase", "cost": 70, "note": "one night, two sandwiches", "suits": ["playful", "talk", "stressed"], "at": "far",
+			"scene": "It's six in the morning. {target} opens the door in one sock and says nothing at all.",
+			"answers": [
+				{"label": "Say nothing, too", "hint": "I have arms", "love": "touch", "text": "We stood in that door until the neighbor needed to get past. Then we let him past and carried on."},
+				{"label": "“I brought your other sock.”", "hint": "I actually did", "love": "help", "text": "I'd found it under my bed in March. {They} put it on and cried a bit. Good socks."},
+				{"label": "“Do you have coffee?”", "hint": "It was a long night", "safe": true, "text": "{They} did. We drank it standing up. It was a bit like a meeting."}
+			]},
+		{"id": "note", "label": "Pass {them} a note", "icon": "letter", "note": "past three desks and one teacher", "suits": ["playful", "talk"], "teen": true,
+			"scene": "My note to {target} is on its way. The teacher holds out a hand. “Would you like to share that with everybody?”",
+			"answers": [
+				{"label": "Read it out myself", "hint": "Bold", "love": "words", "check": {"attr": "charisma", "dc": 30}, "text": "I read it out. All of it. {target} went red, then stood up and said: “Me too.” The class went wild.", "fail": "My voice broke on “hello”. {target} pretended to have a cough, to help."},
+				{"label": "Eat the note", "hint": "For {them}", "love": "help", "text": "It tasted of ink and honor. {They} bought me a juice."},
+				{"label": "“It's homework.”", "hint": "It has a heart on it", "safe": true, "text": "The teacher corrected it. I got a C."}
+			]},
+		{"id": "hands", "label": "Hold hands", "icon": "hands", "note": "all the way to the bus stop", "suits": ["talk", "tired"], "teen": true,
+			"scene": "The bus is coming. My hand is very warm and I don't know whose fault it is. {target} doesn't let go.",
+			"answers": [
+				{"label": "Let the bus go", "hint": "There's another one", "love": "touch", "text": "We let four buses go. My mom asked where I was. I said: “Traffic.”"},
+				{"label": "“My hand's sweaty.”", "hint": "Say it out loud", "love": "words", "text": "“Mine too,” {they} said, very relieved. We wiped them and started again."},
+				{"label": "Wave with the other one", "hint": "Very smooth", "safe": true, "text": "I waved at the bus. The driver waved back. {They} got on it."}
+			]},
+		{"id": "earphone", "label": "Share my headphones", "icon": "headphones", "note": "one ear each", "suits": ["tired", "stressed"], "teen": true,
+			"scene": "One ear each, one song, four times now. {target} asks: “What would our song be?”",
+			"answers": [
+				{"label": "“This one, now.”", "hint": "It's about a tractor", "love": "words", "text": "It's about a tractor. We know every word. It's ours."},
+				{"label": "Make {them} a list of songs", "hint": "Tonight", "love": "gifts", "text": "It has nineteen songs. {They} listens to it in order and tells me where {they} is."},
+				{"label": "“I like all music.”", "hint": "Safe", "safe": true, "text": "“Me too,” {they} said. We both looked at the floor. It was a nice floor."}
+			]},
+		{"id": "homework", "label": "Help with {their} homework", "icon": "book", "note": "or at least sit next to it", "suits": ["stressed"], "never": {"playful": "{they} can't sit still today"}, "teen": true,
+			"scene": "Question four has beaten us both. {target} has drawn a small coffin next to it.",
+			"answers": [
+				{"label": "Solve question four", "hint": "Bold", "love": "help", "check": {"attr": "logic", "dc": 30}, "text": "I solved it! {They} looked at me like I'd lifted a car.", "fail": "I solved it. It was question five. We got one point for hope."},
+				{"label": "Hold a funeral for it", "hint": "With a speech", "love": "time", "text": "We buried question four behind the gym. {They} wore a black hoodie."},
+				{"label": "Skip it", "hint": "There are eleven more", "safe": true, "text": "We skipped it. Then five. Then we were looking at the wall."}
+			]},
+		{"id": "candy", "label": "Save {them} the last candy", "icon": "candy", "cost": 1, "note": "the green one", "suits": ["tired", "stressed"], "teen": true,
+			"scene": "One left, the green one. {target} had a horrible day. My best friend is also looking at it.",
+			"answers": [
+				{"label": "Give it to {target}", "hint": "With both hands", "love": "gifts", "text": "That's basically a ring. My friend is a witness."},
+				{"label": "Bite it in half", "hint": "Exactly in half", "love": "touch", "text": "We each had half. It was disgusting and very romantic."},
+				{"label": "Flip a coin", "hint": "It's only fair", "safe": true, "text": "My friend won. {target} said {they} didn't mind. {They} minded."}
+			]},
+		{"id": "cinema", "label": "The cinema, with friends", "icon": "film", "cost": 9, "note": "they sit two rows behind", "suits": ["playful"], "never": {"talk": "you can't talk in there"}, "teen": true,
+			"scene": "Our friends are two rows behind us, eating loudly on purpose. The scary part is coming. {target} moves a little closer.",
+			"answers": [
+				{"label": "Put my arm around {them}", "hint": "Bold", "love": "touch", "check": {"attr": "agility", "dc": 30}, "text": "It took nine minutes and nobody noticed. {They} noticed.", "fail": "I hit {them} on the ear. {They} says it was the scariest part."},
+				{"label": "Throw popcorn at them, together", "hint": "Aim for the tall one", "love": "time", "text": "We won. They surrendered during the credits. We're a team now."},
+				{"label": "Watch the film", "hint": "We paid for it", "safe": true, "text": "It was fine. Someone's uncle was the monster."}
+			]},
+		{"id": "bikes", "label": "Ride bikes to nowhere", "icon": "bike", "note": "the long way", "suits": ["playful", "stressed"], "teen": true,
+			"scene": "{target}'s chain has come off. We're far from anywhere, and {they} says it's fine in a voice that isn't fine.",
+			"answers": [
+				{"label": "Fix it with my bare hands", "hint": "I've seen a video", "love": "help", "text": "I looked like a mechanic for two days. {They} said it suits me."},
+				{"label": "Push both bikes, take the long way", "hint": "No hurry", "love": "time", "text": "It got dark and we talked about everything. I could push bikes for a living."},
+				{"label": "Call my dad", "hint": "He has a van", "safe": true, "text": "He came in his slippers. He sang all the way. We didn't say a word."}
+			]},
+		{"id": "bake", "label": "Bake something together", "icon": "cake", "cost": 4, "note": "my mom is out until six", "suits": ["talk", "stressed", "tired"], "teen": true,
+			"scene": "It should have been a cake. It's bubbling. {target} has flour in {their} hair and doesn't know it.",
+			"answers": [
+				{"label": "Tell {them}, and dust it off", "hint": "Very carefully", "love": "touch", "text": "It took a surprisingly long time to get it all out. The cake was a brick by then."},
+				{"label": "Decorate the brick", "hint": "With everything we have", "love": "gifts", "text": "It says “{target}” in jelly beans. {They} took it home on the bus, on {their} lap."},
+				{"label": "Open a window", "hint": "And hide the tin", "safe": true, "text": "My mom found the tin. She also found the smell."}
+			]}
 	],
 	"moods": [
 		{"id": "tired", "label": "tired, but smiling", "lines": [
@@ -103,42 +341,35 @@
 			"{They} asked how I am and waited for the answer."
 		]}
 	],
-	"nights": [
-		{"id": "cook", "label": "Cook, and do the dishes too", "icon": "soup", "spark": 15, "suits": ["tired", "stressed"], "door": true,
-			"text": "I cooked and did the dishes. {target} lit a candle. The good one."},
-		{"id": "breakfast_promise", "label": "Breakfast in bed tomorrow", "icon": "mugs", "closeness": 6, "suits": ["tired"],
-			"text": "We slept like stones. In the morning there were pancakes, and one of them was round."},
-		{"id": "bath", "label": "A bath with candles", "icon": "candle", "spark": 14, "suits": ["stressed", "tired"], "door": true, "note": "we don't both fit",
-			"text": "Candles, bubbles, one tub, four knees. {target} says that's enough bath."},
-		{"id": "hotel", "label": "A hotel down the road", "icon": "key", "spark": 15, "cost": 40, "suits": ["playful", "stressed", "tired"], "door": true, "note": "nobody's laundry",
-			"text": "We checked in with one toothbrush and a silly name. The man at the desk has seen it all."},
-		{"id": "wishes", "label": "Three wishes each, on paper", "icon": "letter", "spark": 13, "closeness": 2, "suits": ["playful", "talk"], "door": true, "note": "two of {theirs} are 'sleep'",
-			"text": "Three wishes each. {Their} first was the window shut. The second made me drop my pen."},
-		{"id": "salsa", "label": "Surprise {them} with salsa", "icon": "disco", "spark": 15, "suits": ["playful"], "never": ["tired", "stressed", "talk"], "door": true,
-			"text": "Salsa in socks. We knocked over a lamp and left it there."},
-		{"id": "talk", "label": "Just talk, until late", "icon": "chat", "closeness": 8, "spark": 6, "suits": ["talk", "stressed"],
-			"text": "We talked until the bakery opened. I didn't solve anything. {They} says that was exactly right."},
-		{"id": "cards", "label": "Cards, loser does the dishes", "icon": "cards", "spark": 12, "suits": ["playful"], "door": true,
-			"text": "{target} cheats at cards. Then {they} said the dishes could wait."},
-		{"id": "massage", "label": "A back rub, no hurry", "icon": "hands", "spark": 13, "closeness": 2, "suits": ["stressed", "tired"], "door": true,
-			"text": "I found a knot from 2019. {target} made a noise the neighbors will ask about."},
-		{"id": "music", "label": "Our song, the long version", "icon": "radio", "spark": 13, "suits": ["playful", "talk"], "door": true,
-			"text": "Our song came on. The long version. We know what to do in the middle part."},
-		{"id": "wine", "label": "A glass on the balcony", "icon": "glass", "spark": 11, "closeness": 3, "cost": 8, "suits": ["talk", "tired"], "door": true, "note": "one each, then water",
-			"text": "One glass each and the whole street to laugh about. Then it got cold, so we went in."},
-		{"id": "photos", "label": "Old photos under a blanket", "icon": "photo", "closeness": 5, "spark": 8, "suits": ["talk", "tired"],
-			"text": "We went through old photos. My hair in that year is a crime. {target} kept that one."},
-		{"id": "poem", "label": "Read {them} something daring", "icon": "book", "spark": 14, "suits": ["playful"], "never": ["stressed"], "door": true,
-			"text": "I read aloud from a book with a windy cover. We only got to page nine."},
-		{"id": "phones", "from_year": 2002, "label": "Phones in a drawer", "icon": "quietphone", "spark": 11, "closeness": 3, "suits": ["talk", "stressed", "playful"], "door": true,
-			"text": "Both phones in the drawer. They buzzed at each other all night. So did we."}
+	"far_lines": [
+		"It's morning here and evening there. We meet somewhere in the middle.",
+		"{They} showed me the view from {their} window. I showed {them} the fridge.",
+		"The line crackles. {They} says it's the ocean saying hello."
+	],
+	"teen_lines": [
+		"{They} saved me a seat. {They} says it was an accident.",
+		"{They} drew something on my shoe and won't say what.",
+		"{They} waited at the gate. In the rain. “I was passing by.”",
+		"{They} laughed at my joke. It wasn't even a joke."
+	],
+	"quiet": [
+		"We sat next to each other and read. Now and then somebody turned a page.",
+		"No plan, no shoes, no problem.",
+		"We looked out of the window until it got dark. Then we looked at the window.",
+		"We each had an end of the same blanket and nothing to say. It was a good nothing."
+	],
+	"quiet_far": [
+		"We left the line open and did our dishes. It was almost like the same sink.",
+		"Nothing to tell, so we told each other that. It took an hour."
+	],
+	"night_lines": [
+		"{They} lit the good candle and moved the laundry off the bed. That's a sign.",
+		"{They} has put the cat out and the phone face down. That's a sign.",
+		"{They} is wearing my shirt. Only one of us needs it back.",
+		"{They} went to bed at nine and isn't tired at all.",
+		"{They} put our song on. Quietly. The long version."
 	],
 	"film": {"closeness": 4, "text": "We watched a film and were asleep by nine. The film was about people staying up late."},
-	"more_nights": [
-		"Another night like that. Nobody counts them. We do smile at breakfast.",
-		"Nobody asked, nobody planned, nobody got up early.",
-		"The cat has moved to the sofa. By choice, it says."
-	],
 	"doors": [
 		"The rest of this page is missing. The cat has filed a complaint.",
 		"This part was cut for time. A lot of time.",

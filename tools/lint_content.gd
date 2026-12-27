@@ -815,9 +815,8 @@ func _lint_love() -> void:
 		love.load_file(path)
 	for problem in Love.validate(love.data) + Nights.validate(love.data):
 		_err("love.json, after_dark.json", problem)
-	print("lint_content: checked %d dates, %d nights and %d profiles" % [
+	print("lint_content: checked %d dates and %d profiles" % [
 			_array_or_empty(love.data.get("dates")).size(),
-			_array_or_empty(love.data.get("nights")).size(),
 			_array_or_empty(love.data.get("profiles")).size()])
 
 

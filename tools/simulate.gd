@@ -17,8 +17,8 @@ extends SceneTree
 ## Fame: SOCIAL_SHARE of lives post on social media every year (_fame_turn).
 ## Gifts: birthday gifts and inheritances run unless --no-gifts (for a baseline).
 ## World: the economic cycle, shocks and headlines run unless --no-world (for a baseline).
-## Love: --no-dates never goes on a date with a partner and never stays in, so the spark only fades;
-## --no-love leaves the spark and everything after dark out.
+## Love: --no-dates never goes on a date with a partner and never makes love;
+## --no-love leaves dates and everything after dark out.
 ## Era: --birth-year <year> (default 2000) starts every life then, like a custom life.
 
 const MAX_AGE := 130
@@ -812,24 +812,27 @@ func _social_turn(session: LifeSession) -> void:
 	elif age >= 18 and not single and rng.chance(0.005):
 		session.do_activity(rng.pick(["date_male", "date_female"]))  # rare cheater
 	for r in state.living(["partner", "spouse"]):
-		session.interact(r.person.id, "spend_time")
+		_do_if_offered(session, r, "spend_time" if state.love_data == null or state.legal.in_prison() else "chat")
 	for r in state.living(["partner"]):
 		if age >= 22 and r.closeness >= 60 and rng.chance(0.5):
 			session.interact(r.person.id, "propose")
 	for r in state.living(["spouse"]):
 		var kids := state.living(["child"]).size()
 		if age >= 24 and age <= 42 and kids < 3 and rng.chance(0.5):
-			session.interact(r.person.id, "try_for_baby")
+			_do_if_offered(session, r, "try_for_baby")
 	# Spend time with a couple of random people.
 	var known := state.living()
 	for i in mini(2, known.size()):
 		var r: Relationship = rng.pick(known)
-		if not session.person_actions(r.person.id).filter(
-				func(a: Dictionary) -> bool: return a["id"] == "spend_time").is_empty():
-			session.interact(r.person.id, "spend_time")
+		_do_if_offered(session, r, "spend_time")
 
 
-## Dates and nights in with a partner, a night out now and then without one, and the end of whatever
+func _do_if_offered(session: LifeSession, r: Relationship, action: String) -> void:
+	if session.person_actions(r.person.id).any(func(a: Dictionary) -> bool: return a["id"] == action):
+		session.interact(r.person.id, action)
+
+
+## A date and a night with a partner, a night out now and then without one, and the end of whatever
 ## came of it.
 func _love_turn(session: LifeSession) -> void:
 	var state := session.state
@@ -840,13 +843,11 @@ func _love_turn(session: LifeSession) -> void:
 		if not rng.chance(DATE_SHARE):
 			continue
 		var free := state.love_data.dates(state, r).filter(func(d: Dictionary) -> bool:
-			return not d["short"] and int(d["cost"]) * 20 < state.player.money + 1)
+			return not d["off"] and int(d["cost"]) * 20 < state.player.money + 1)
 		if not free.is_empty():
-			session.love("date", rng.pick(free)["id"], r.person.id)
-		if Nights.can_stay_in(state, r) and Nights.in_the_mood(r):
-			var things: Array = Nights.night_in(state, r)["rows"]
-			if not things.is_empty():
-				session.love("night", String(rng.pick(things)["id"]) + ":careful", r.person.id)
+			session.love("date", "%s:%d" % [rng.pick(free)["id"], rng.randi_range(0, 2)], r.person.id)
+		if Nights.can_make_love(state, r) and Nights.in_the_mood(r):
+			session.love("night", "careful", r.person.id)
 		if Love.can_move_in(state, r):
 			session.love("move_in", "", r.person.id)
 	if Love.promised(state) == null and Love.after_dark(state) and state.player.age < 70 \

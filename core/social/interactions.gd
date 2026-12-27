@@ -12,9 +12,12 @@ extends RefCounted
 ## closeness changes, and what I gain in stats, XP and grades, are scaled by
 ## DIMINISHING_FACTOR ^ (interactions so far this year).
 ## Asking for money works once a year with each person, and always costs its full closeness.
+## With somebody I love, a date is what spending time together is (see Love), except in prison. We
+## can only try for a baby once we live together.
 
 const DIMINISHING_FACTOR := 0.5
 const ASK_MONEY := "ask_money"
+const SPEND_TIME := "spend_time"
 const TEEN_YEARS := 2
 
 var interactions: Array[Dictionary] = []
@@ -84,6 +87,12 @@ static func is_allowed(state: GameState, r: Relationship, i: Dictionary) -> bool
 	if i.get("once_a_year", false) and _done_this_year(state, i["id"]):
 		return false
 	if i["id"] == ASK_MONEY and asked_money(state, r):
+		return false
+	if i["id"] == SPEND_TIME and r.is_romantic() and state.love_data != null \
+			and not state.legal.in_prison():
+		return false
+	if String(i.get("special", "")) == "try_for_baby" and not (Love.live_together(r)
+			and Family.baby_chance(state, r) > 0.0):
 		return false
 	if state.player.age < int(i.get("min_age", 0)):
 		return false

@@ -6,7 +6,7 @@ const FAMILY: Array[String] = [
 	"mother", "father", "grandmother", "grandfather", "sibling", "child", "grandchild",
 ]
 const ROMANTIC: Array[String] = ["partner", "spouse", "affair"]
-## Everybody with a spark (see Love).
+## Everybody there is love with, however long it lasts (see Love).
 const LOVERS: Array[String] = ["partner", "spouse", "affair", "casual", "fling"]
 const HISTORY_SIZE := 5
 const NOT_DEAD := -1
@@ -65,10 +65,8 @@ var tips_wrong: int = 0
 var usual_happiness: int = NOT_CHANGED
 var kind_acts: Array[String] = []
 var happiness_from_me: int = 0
-## Love (see Love): how much we still want to, Love.NO_SPARK before it was lit; my age when we got
-## together; dates and nights this year and years in a row without one; whether I found out what
-## makes them feel loved; whether we live together.
-var spark: int = -1
+## Love (see Love): my age when we got together; dates and nights this year, and years in a row without
+## a date; whether I found out what makes them feel loved; whether they moved in with me.
 var together_age: int = NEVER
 var dates: int = 0
 var nights: int = 0
@@ -97,10 +95,6 @@ func add_closeness(delta: int) -> void:
 	closeness = clampi(closeness + delta, 0, 100)
 
 
-func add_spark(delta: int) -> void:
-	spark = clampi(spark + delta, 0, 100)
-
-
 func is_alive() -> bool:
 	return person.alive
 
@@ -127,7 +121,7 @@ func is_romantic() -> bool:
 	return kind in ROMANTIC
 
 
-## Whether there's a spark between us, however long it lasts.
+## Whether there's love between us, however long it lasts.
 func is_lover() -> bool:
 	return kind in LOVERS
 
@@ -180,7 +174,6 @@ func to_dict() -> Dictionary:
 		"usual_happiness": usual_happiness,
 		"kind_acts": kind_acts.duplicate(),
 		"happiness_from_me": happiness_from_me,
-		"spark": spark,
 		"together_age": together_age,
 		"dates": dates,
 		"nights": nights,
@@ -242,7 +235,6 @@ static func from_dict(d: Dictionary) -> Relationship:
 		r.kind_acts.append(String(act))
 	r.happiness_from_me = int(d.get("happiness_from_me", 0))
 	# Love fields, also without a bump: a couple from an older save is doing fine.
-	r.spark = int(d.get("spark", Love.OLD_SAVE_SPARK if r.is_lover() else Love.NO_SPARK))
 	r.together_age = int(d.get("together_age", r.met_age if r.is_lover() else NEVER))
 	r.dates = int(d.get("dates", 0))
 	r.nights = int(d.get("nights", 0))

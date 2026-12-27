@@ -471,22 +471,22 @@ func _check_love(size_name: String, life: LifeScreen, state: GameState) -> void:
 	var id := who.person.id
 	for day in 5:  # another set of dates and another mood each
 		p.age = 45 + day
-		desk.open(LoveDesk.US, id)
-		await _check(size_name, "Love, our page %d" % day)
-		desk.call("_go_to", LoveDesk.NIGHT, id)
-		await _check(size_name, "Love, a night in %d" % day)
+		desk.open(LoveDesk.DATE, id)
+		await _check(size_name, "Love, a date %d" % day)
 	p.age = 45
-	desk.open(LoveDesk.US, id)
+	for def: Dictionary in state.love_data.data["dates"]:
+		desk.set("_thing", def["id"])
+		desk.call("_go_to", LoveDesk.SCENE, id)
+		await _check(size_name, "Love, on a date: %s" % def["id"])
+	desk.open(LoveDesk.NIGHT, id)
+	await _check(size_name, "Love, a night")
+	desk.set("_steps", [[LoveDesk.DONE, id]] as Array[Array])
 	desk.set("_banner", {"text": "We danced in the kitchen until the smoke alarm joined in. Dinner was toast.",
-			"icon": "disco", "know": "Now I know: she'd take a slow dance over any present.",
-			"chips": [{"text": "Spark +18", "kind": "positive"}, {"text": "Happiness +2", "kind": "positive"},
-			{"text": "Wolfeschlegelstein +4", "kind": "relation"}] as Array[Dictionary]})
+			"title": "Dance in the kitchen", "know": "Now I know: she'd take a slow dance over any present.",
+			"chips": [{"text": "Closeness +9", "kind": "relation"}, {"text": "Happiness +2", "kind": "positive"},
+			{"text": "Wolfeschlegelstein: Happiness +4", "kind": "relation"}] as Array[Dictionary]})
 	desk.call("_show")
 	await _check(size_name, "Love, after a date")
-	desk.call("_go_to", LoveDesk.NIGHT, id)
-	desk.set("_thing", "cards")
-	desk.call("_go_to", LoveDesk.CAREFUL, id)
-	await _check(size_name, "Love, careful or not")
 	who.kind = "casual"
 	life.person_selected.emit(id)
 	await _check(size_name, "Love, casual")

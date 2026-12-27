@@ -12,8 +12,8 @@ extends RefCounted
 ##   {"closeness": 8}   {"set_kind": "spouse"}   {"divorce": true}   {"target_dies": "a bear"}
 ##   {"set_life": "away" | "ill", "value": false} (their own life, see NpcLife)
 ##   {"set_life": "job"} (they find a job, if they have none)
-##   {"spark": 20} (see Love)   {"pair": true} (a couple from now on, or lovers in secret)
-##   {"at_home": 5} (the spark with my partner, whoever the target is)
+##   {"pair": true} (a couple from now on, or lovers in secret)
+##   {"at_home": 5} (closeness with my partner, whoever the target is)
 ##   {"keep": {"what", "icon", "says"}} (a memory of them for my keepsakes)
 ##   {"casual": true} (no promises)   {"hide": true} (my partner shouldn't hear about them)
 ##   {"mark": "grudge"}   {"unmark": "grudge"} (what someone at work remembers, see Crew.MARKS)
@@ -46,11 +46,11 @@ const KINDS: PackedStringArray = [
 	"home_condition", "car_condition", "investments", "credit", "lose_car",
 	"heat", "arrest", "behavior", "prison_time", "gang", "ailment", "cure", "no_casino", "help",
 	"pet", "pet_bond", "pet_health", "lose_pet", "hobby", "hobby_xp",
-	"fame", "followers", "scandal", "family_name", "spark", "pair", "casual", "hide", "keep", "at_home",
+	"fame", "followers", "scandal", "family_name", "pair", "casual", "hide", "keep", "at_home",
 ]
 const TARGET_KINDS: PackedStringArray = [
 	"closeness", "set_kind", "divorce", "target_dies", "set_life", "mark", "unmark", "help",
-	"spark", "pair", "casual", "hide", "keep",
+	"pair", "casual", "hide", "keep",
 ]
 const SCHOOL_KINDS: PackedStringArray = ["grades"]
 const JOB_KINDS: PackedStringArray = ["performance", "fired"]
@@ -126,18 +126,13 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 				target.kind = effect["set_kind"]
 		"divorce":
 			Family.divorce(state, target)
-		"spark":
-			if target.is_lover():
-				Love.ignite(state, target)
-				target.add_spark(_gain(int(effect["spark"]), gain_scale))
 		"pair":
 			Love.pair(state, target)
 		"casual":
 			Love.keep_casual(state, target)
 		"at_home":
 			for r in state.living(["spouse", "partner"]):
-				Love.ignite(state, r)
-				r.add_spark(int(effect["at_home"]))
+				r.add_closeness(int(effect["at_home"]))
 				break
 		"keep":
 			GiftBox.keep_memory(state, target.person, effect["keep"])
@@ -267,7 +262,7 @@ static func validate(effect: Dictionary) -> String:
 				if not age.is_valid_int() or typeof(young) != TYPE_ARRAY \
 						or (young as Array).size() != 2:
 					return "under needs {age: [min, max]}"
-		"closeness", "spark", "at_home", "grades", "performance", "debt", "home_condition", "car_condition", "credit", \
+		"closeness", "at_home", "grades", "performance", "debt", "home_condition", "car_condition", "credit", \
 				"investments", "heat", "behavior", "prison_time", "no_casino":
 			if typeof(effect[kind]) not in [TYPE_INT, TYPE_FLOAT]:
 				return "%s must be a number" % kind
