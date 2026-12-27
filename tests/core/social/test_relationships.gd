@@ -15,6 +15,26 @@ func before_each() -> void:
 	system = RelationshipSystem.new(people)
 
 
+func test_brothers_never_share_a_first_name() -> void:
+	var mate := _add("spouse", 30)
+	state.player.age = 30
+	state.player.money = 1000000
+	for i in 12:
+		Family.add_child(state, people, mate.person)
+	Family.adopt(state, people)
+	var names := Family.names_of(state, "child")
+	assert_eq(names.size(), 13)
+	for first in names:
+		assert_eq(names.count(first), 1, first)
+	assert_has(Family.names_of(state, "sibling"), "Kai", "nor mine")
+	var region := Countries.region(state, state.country)
+	var pool: Array = people.first_names["male"]
+	assert_eq(people.free_first_name(pool[-1], "male", region, [String(pool[-1])]), pool[0])
+	var all: Array[String] = []
+	all.assign(pool)
+	assert_eq(people.free_first_name(pool[3], "male", region, all), pool[3], "a very big family")
+
+
 func test_relationship_round_trip() -> void:
 	var r := _add("friend", 20, 42)
 	r.interactions_this_year = 2
