@@ -470,7 +470,10 @@ static func event_result(state: GameState, data: Dictionary, choice: Dictionary,
 			data["scene"], "", null)
 	(header.find_child("SheetPrompt", true, false) as Control).visible = not line.is_empty()
 	var body: Array[Control] = [told({"text": result["text"], "chips": chips})]
-	body.append_array(PastimeSheets.parts(result.get("body", [])))
+	var parts: Array = result.get("body", [])
+	var pages := parts.filter(func(p: Dictionary) -> bool: return p.has("page"))
+	body.append_array(PastimeSheets.parts(
+			parts.filter(func(p: Dictionary) -> bool: return not p.has("page"))))
 	var party: Dictionary = result.get("party", {})
 	if not party.is_empty():
 		body.push_front(PastimeSheets.faces(state, party["came"], party["of"]))
@@ -482,5 +485,5 @@ static func event_result(state: GameState, data: Dictionary, choice: Dictionary,
 	close.text = TextFormat.line(String(choice.get("ok", "OK")))
 	close.custom_minimum_size.y = Palette.px(52)
 	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return {"scene": data["scene"], "info": info, "header": header, "body": body,
-			"buttons": [close], "result": true}
+	return {"scene": data["scene"], "info": info, "header": header, "body": body, "buttons": [],
+			"footer": close, "more": PastimeSheets.parts(pages), "fade": true, "result": true}
