@@ -3,6 +3,7 @@ extends GutTest
 
 const MAIN := preload("res://ui/main.tscn")
 const OBITUARY := preload("res://ui/obituary.tscn")
+const _POPUPS := preload("res://ui/main.gd").PopupMode
 const TEST_SAVE := "user://test_saves/ui_flow.json"
 const TEST_PROFILE := "user://test_saves/ui_profile.json"
 const TEST_SETTINGS := "user://test_saves/ui_settings.cfg"
@@ -2224,7 +2225,9 @@ func _step(life: LifeScreen) -> void:
 		life.close_recap()
 	elif _modal(life).visible:
 		var buttons := _modal_buttons(life)
-		if buttons.is_empty():  # a birthday present or a burglary
+		# A birthday present or a burglary, or the doctor or job list an answer led to: that sheet
+		# stays open for as long as I pick something on it.
+		if buttons.is_empty() or life.get_parent().get("_mode") in [_POPUPS.ACTIVITY, _POPUPS.WORK]:
 			life.modal_outside_pressed.emit()
 		else:
 			(buttons[0] as Button).pressed.emit()

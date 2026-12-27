@@ -904,10 +904,12 @@ func _step() -> void:
 		card.choices()[0].pressed.emit()
 	elif _modal().visible:
 		var choices := _modal().get_node("%Choices")
-		if choices.get_child_count() > 0 and choices.get_child(0) is Button:
+		var popups: Dictionary = (_main.get_script() as GDScript).get_script_constant_map()["PopupMode"]
+		if choices.get_child_count() > 0 and choices.get_child(0) is Button \
+				and _main.get("_mode") not in [popups["ACTIVITY"], popups["WORK"]]:
 			(choices.get_child(0) as Button).pressed.emit()
-		else:
-			life.modal_outside_pressed.emit()  # a sheet to look at, such as clothes I've earned
+		else:  # a sheet to look at, or the doctor an answer led to, which stays open
+			life.modal_outside_pressed.emit()
 	elif GameManager.session.in_court():  # news that leads to a case: "Go to court"
 		var buttons := card.find_children("*", "Button", true, false).filter(
 				func(b: Button) -> bool: return b.is_visible_in_tree())
