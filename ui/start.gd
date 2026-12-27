@@ -28,6 +28,7 @@ var _catchers: Dictionary[StringName, Callable] = {}
 
 
 func _ready() -> void:
+	ScrollReach.watch(get_tree())
 	Settings.load_settings()
 	Settings.apply_language()
 	add_child(_paper, false, Node.INTERNAL_MODE_FRONT)

@@ -43,6 +43,7 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 [gui]
 
+common/default_scroll_deadzone=16
 theme/custom="res://ui/theme.tres"
 
 [internationalization]

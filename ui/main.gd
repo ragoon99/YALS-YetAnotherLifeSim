@@ -115,6 +115,7 @@ var _motes: Motes
 
 
 func _ready() -> void:
+	ScrollReach.watch(get_tree())
 	var from_start := _paper != null
 	if from_start:
 		add_child(_paper, false, Node.INTERNAL_MODE_FRONT)
