@@ -13,7 +13,10 @@ static var _amount_regex: RegEx = null
 ## With asset data loaded: {home} (home name) and {car} (best car name), "" when none.
 ## Asset names start lowercase there, since event text uses them mid-sentence ("the {car}").
 ## {pet} and {pet_kind}: name and kind of the favorite pet ("" without pets).
-## {followers}: the follower count, e.g. "12,345".
+## {followers}: the follower count, e.g. "12,345". {kept}: how full the shelf of keepsakes gets.
+## {years_later}: since I met the target.
+## The target as a word: {they} (she/he), {them} (her/him), {their}, {theirs}, {themself}, and
+## {They}, {Their} at the start of a sentence.
 static func format(state: GameState, text: String, target: Relationship = null) -> String:
 	var p := state.player
 	var vars := {
@@ -32,6 +35,10 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 		vars["target_gift"] = TextFormat.line(target.last_gift) if not target.last_gift.is_empty() else ""
 		vars["target_partner"] = target.partner_name
 		vars["target_job"] = NpcLife.job_title(state, target)
+		_add_pronouns(target.person, vars)
+		var years := p.age - target.met_age
+		vars["years_later"] = TextFormat.line("A year later") if years <= 1 \
+				else TextFormat.line("%d years later") % years
 	TextFormat.note(text)
 	var translated := TranslationServer.translate(text)
 	if state.careers != null:
@@ -42,6 +49,8 @@ static func format(state: GameState, text: String, target: Relationship = null) 
 		if state.home != null:
 			vars["home"] = _lower_first(state.assets.name_of("homes", state.home.def_id))
 		vars["car"] = _lower_first(state.assets.name_of("cars", car.def_id)) if car != null else ""
+	vars["kept"] = TextFormat.line("%d of %d") % [mini(state.leisure.keepsakes.size() + 1, GiftBox.ROOM),
+			GiftBox.ROOM]
 	vars["followers"] = TextFormat.count(state.fame.followers)
 	var pet := state.leisure.favorite()
 	vars["pet"] = String(pet.get("name", ""))
@@ -84,6 +93,17 @@ static func _add_career_vars(state: GameState, text: String, vars: Dictionary) -
 	# Ranking every career is only worth doing when the text asks for it.
 	if "{top_careers}" in text:
 		vars["top_careers"] = careers.top_career_names(state.player)
+
+
+static func _add_pronouns(person: LifeCharacter, vars: Dictionary) -> void:
+	var her := person.gender == "female"
+	vars["they"] = TextFormat.line("she" if her else "he")
+	vars["them"] = TextFormat.line("her" if her else "him")
+	vars["their"] = TextFormat.line("her#whose" if her else "his").get_slice("#", 0)
+	vars["theirs"] = TextFormat.line("hers" if her else "his")
+	vars["themself"] = TextFormat.line("herself" if her else "himself")
+	vars["They"] = TextFormat.line("She" if her else "He")
+	vars["Their"] = TextFormat.line("Her" if her else "His")
 
 
 static func _lower_first(text: String) -> String:

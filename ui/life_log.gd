@@ -3,6 +3,9 @@ extends VBoxContainer
 ## The whole life log, newest first: each year with how it went, its lines (the latest on top),
 ## the world's headlines in italics. Years are added a few at a time as the list is scrolled.
 
+## My birthday's line was tapped while its gifts can be opened (see GiftBox).
+signal gifts_requested
+
 ## Log lines added per page (whole years).
 const PAGE_LINES := 60
 const PICTURE := 36  # design px
@@ -108,6 +111,29 @@ static func picture(entry: Dictionary, state: GameState) -> Control:
 	return out
 
 
+## My birthday with small pictures of what I got; it opens while it's this year's.
+static func birthday(entry: Dictionary, state: GameState, on_open: Callable) -> Button:
+	var opens := GiftBox.is_open(state) and int(entry["age"]) == state.player.age
+	var row := Button.new()
+	row.name = "Birthday%d" % int(entry["age"])
+	row.disabled = not opens
+	row.accessibility_name = "%s, %s" % [entry["title"], entry["note"]]
+	var end := UiKit.hbox(3)
+	for icon: String in entry["icons"]:
+		end.add_child(Icons.art_slot(icon, 24, 26))
+	if opens:
+		row.pressed.connect(on_open)
+		end.add_child(Icons.line_rect("chevron", 16, Palette.accent_text))
+	else:
+		row.focus_mode = Control.FOCUS_NONE
+	var parts := UiKit.list_row(row, Control.new(), entry["title"], entry["note"], end, 52)
+	row.get_node("Margin/Content").get_child(0).free()  # no picture
+	(parts["title"] as Label).theme_type_variation = &"LogTextNow" if opens else &"LogText"
+	for look: String in ["normal", "disabled"]:
+		row.add_theme_stylebox_override(look, StyleBoxEmpty.new())
+	return row
+
+
 ## Lines about something big stand out.
 static func is_big(entry: Dictionary) -> bool:
 	return entry.get("kind", "") == BigMoments.LOG_KIND
@@ -152,6 +178,9 @@ func _add_year(age: int, entries: Array[Dictionary]) -> void:
 		head.add_child(UiKit.label("· " + tone_word(score), &"LogYearTone"))
 	year.add_child(head)
 	for entry in entries:
+		if entry.has("icons"):
+			year.add_child(birthday(entry, _state, gifts_requested.emit))
+			continue
 		var news: bool = entry.get("kind", "") == "news"
 		var row := UiKit.hbox(8)
 		if news:

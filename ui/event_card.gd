@@ -147,7 +147,8 @@ func choices() -> Array[Button]:
 	return out
 
 
-## event: {"text", "kicker": shown without a person ("" for none), "person": LifeCharacter or
+## event: {"text", "kicker": shown without a person ("" for none), "headline"?: shown instead of
+## their name, "person": LifeCharacter or
 ## null, "relation": "Close friend", "choices": [{"label", "hint"}], "position", "total"}, maybe
 ## "art": the icon of an object beside the words, or beside the person, and "from": what it came
 ## out of ("From volunteering"). One about a company also
@@ -355,7 +356,8 @@ func _fill(event: Dictionary, bond := 0, answered := false) -> void:
 	if event.get("tone", "") == "sad":
 		_question.theme_type_variation = &"SadBlock"
 	var person := event.get("person") as LifeCharacter
-	var who := person.first_name if person != null else String(event.get("kicker", ""))
+	var who := String(event.get("headline", person.first_name)) if person != null \
+			else String(event.get("kicker", ""))
 	if not who.is_empty():
 		var title := UiKit.label(who, &"CardPerson")
 		_top.add_child(title)

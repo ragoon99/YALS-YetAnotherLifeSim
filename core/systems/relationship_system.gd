@@ -8,6 +8,7 @@ const DECAY := {
 	"mother": 1, "father": 1, "grandmother": 1, "grandfather": 1, "sibling": 2, "child": 1,
 	"friend": 3, "partner": 3, "spouse": 2, "affair": 4, "ex": 0,
 	"classmate": 2, "teacher": 1, "rival": 0, "grandchild": 1,
+	"casual": 4, "fling": 0, "stranger": 0,
 	"boss": 0, "coworker": 0,  # we see each other every day
 }
 const SIBLING_BIRTH_CHANCE := 0.12
@@ -15,6 +16,8 @@ const MAX_SIBLINGS := 4
 const BREAKUP_CLOSENESS := 15
 ## The same for somebody unhappy (see Kindness).
 const UNHAPPY_BREAKUP_CLOSENESS := 35
+const BREAKUP := 0.4
+const LOW_SPARK_BREAKUP := 0.8
 const AFFAIR_DISCOVERY_CHANCE := 0.2
 
 var people: People
@@ -53,7 +56,8 @@ func _age_person(state: GameState, r: Relationship) -> void:
 	var chips: Array[Dictionary] = []
 	var before := state.player.get_stat("happiness")
 	if r.is_family() or r.is_romantic():
-		chips = BigMoments.feel(state, -roundi(r.closeness / 6.0))
+		chips = BigMoments.feel(state, -maxi(roundi(r.closeness / 6.0)
+				- GiftBox.comfort(state, c.id), 0))
 	if not BigMoments.matters(r):
 		state.log_with({"person": c.id}, text)
 		return
@@ -73,7 +77,7 @@ func _drop_faded_friends(state: GameState) -> void:
 func _maybe_partner_leaves(state: GameState) -> void:
 	for r in state.living(["partner", "affair"]):
 		var least := UNHAPPY_BREAKUP_CLOSENESS if Kindness.is_unhappy(r) else BREAKUP_CLOSENESS
-		if r.closeness < least and state.rng.chance(0.4):
+		if r.closeness < least and state.rng.chance(LOW_SPARK_BREAKUP if Love.is_low(r) else BREAKUP):
 			var about := _about(state, r)
 			r.kind = "ex"
 			about["chips"] = BigMoments.feel(state, -8)
@@ -86,13 +90,17 @@ func _maybe_affair_discovered(state: GameState) -> void:
 	var committed := state.living(["spouse", "partner"])
 	if affairs.is_empty() or committed.is_empty() or not state.rng.chance(AFFAIR_DISCOVERY_CHANCE):
 		return
-	var r := committed[0]
-	var lover := affairs[0]
+	found_out(state, committed[0], affairs[0].person.first_name)
+
+
+## My partner hears about somebody else.
+static func found_out(state: GameState, r: Relationship, lover: String) -> void:
 	r.add_closeness(-40)
+	r.add_spark(-20)
 	var about := _about(state, r)
 	about["chips"] = BigMoments.feel(state, -10)
 	state.log_with({"person": r.person.id}, TextFormat.line("%s found out about my affair with %s.") % [
-			r.person.first_name, lover.person.first_name,
+			r.person.first_name, lover,
 	])
 	if r.closeness < 20:
 		if r.kind == "spouse":

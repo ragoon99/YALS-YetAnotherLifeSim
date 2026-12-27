@@ -1,0 +1,13 @@
+{
+	"events": [
+		{
+			"id": "love_handshake", "target": ["partner", "spouse"], "tone": "sad", "manual": true, "when": "age >= 18",
+			"text": "We've become excellent roommates. Last night we said good night with a handshake.",
+			"choices": [
+				{"label": "Plan a weekend away", "hint": "Spark +20", "text": "We left the phones, the dishes and one suitcase behind. We didn't miss any of them.", "effects": [{"money": -90}, {"spark": 20}, {"closeness": 4}]},
+				{"label": "Say it out loud", "check": {"closeness": true, "dc": 35}, "success": {"text": "I said I miss us. {target} said: 'Me too. Since March.' We sat on the kitchen floor until two.", "effects": [{"spark": 18}, {"closeness": 8}]}, "fail": {"text": "I said I miss us. {They} said: 'We're right here.' It didn't sound like it.", "effects": [{"spark": 4}, {"stat": "happiness", "add": -2}]}},
+				{"label": "It's a firm handshake", "hint": "Nothing changes. That's the problem.", "mood": "risky", "text": "Firm and dry. We nodded at each other like diplomats."}
+			]
+		}
+	]
+}

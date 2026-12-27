@@ -3,6 +3,67 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.17.0",
+			"date": "December 2026",
+			"title": "Love and gifts",
+			"changes": [
+				{
+					"icon": "heart",
+					"title": "The two of us",
+					"text": "Whoever I love has a page about the two of us: dates, moving in together, proposing and trying for a baby. Next to closeness there's a spark now. Dates light it, and years without one dim it."
+				},
+				{
+					"icon": "moon",
+					"title": "After dark",
+					"text": "Grown-ups can stay in for a night with their partner or go out for one: eight places, a stranger with an opening line, and a morning with a few questions. The door always closes, and a no costs nothing."
+				},
+				{
+					"icon": "phone",
+					"title": "Maybe",
+					"text": "A dating app for people who aren't sure. Five people a year, and one in six isn't quite who they say."
+				},
+				{
+					"icon": "ship",
+					"title": "Flings",
+					"text": "Now and then somebody turns up who is leaving on Sunday. I pick three memories, then how we say goodbye. Some of them come back years later."
+				},
+				{
+					"icon": "chat",
+					"title": "Something casual",
+					"text": "Not everybody I'm seeing is a girlfriend or a boyfriend. We can agree on the rules, make it official or stay friends."
+				},
+				{
+					"icon": "cards",
+					"title": "Seventy more events",
+					"text": "Most of them after dark, two a year at most."
+				},
+				{
+					"icon": "shield",
+					"title": "A switch for it",
+					"text": "After dark has its own switch in Settings, under Grown-up themes. The app, the nights and their events all go with it."
+				},
+				{
+					"icon": "gift",
+					"title": "Birthday gifts to open",
+					"text": "Every gift is good for something. I can use it, keep it or pass it on, and say thank you to everybody at once."
+				},
+				{
+					"icon": "picture",
+					"title": "Keepsakes",
+					"text": "Twelve things I'd never sell, with who gave them to me and when. They're with My things."
+				},
+				{
+					"icon": "book",
+					"title": "What's new on the main menu",
+					"text": "This page and Feedback have their own buttons at the bottom, with a dot when something changed."
+				}
+			],
+			"fixed": [
+				"Lists scroll from their edges and from their buttons too.",
+				"The licences no longer stutter while I read them."
+			]
+		},
+		{
 			"id": "0.16.0",
 			"date": "December 2026",
 			"title": "Hard to miss",

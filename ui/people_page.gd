@@ -17,7 +17,7 @@ signal again_requested(person_id: int)
 
 ## Section title -> relation kinds, in display order.
 const SECTIONS := {
-	"Love life": ["spouse", "partner", "affair"],
+	"Love life": ["spouse", "partner", "affair", "casual", "fling"],
 	"Children": ["child", "grandchild"],
 	"Family": ["mother", "father", "grandmother", "grandfather", "sibling"],
 	"School": ["teacher", "classmate", "rival"],

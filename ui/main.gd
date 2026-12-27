@@ -7,7 +7,7 @@ extends Control
 ## safe area.
 
 enum PopupMode { EVENT, PETS, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
-		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE, FUN, SCENE, HERE, PEOPLE, SOCIAL }
+		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE, FUN, SCENE, HERE, PEOPLE, SOCIAL, DESK }
 
 const ASSETS_TAB := 3
 const MAIN_MENU := preload("res://ui/main_menu.tscn")
@@ -49,6 +49,8 @@ const GIFT_ACTIONS: Array[String] = ["gift_cheap", "gift", "gift_lavish"]
 const GIFTS := "gifts"
 ## The raise talk: one row on the boss's sheet, then how much to ask for on its own sheet.
 const RAISE_ACTIONS: Array[String] = ["ask_raise", "ask_raise_high"]
+## On the page about the two of us instead (see LoveDesk).
+const US_ACTIONS: Array[String] = ["romantic_dinner", "propose", "try_for_baby"]
 const RAISE := "raise"
 ## Closeness from which a friend is a "Close friend" on the event card.
 const CLOSE_FRIEND := 70
@@ -71,6 +73,7 @@ var _desk: FunDesk
 # The sheets about my pets.
 var _pets: PetDesk
 var _social: SocialDesk
+var _sheets: Desk  # my gifts, or my love life
 # The thing whose sheet is open (Money asset id), and its option waiting for "yes".
 var _asset_id := ""
 var _confirm_option: Dictionary = {}
@@ -115,6 +118,7 @@ var _motes: Motes
 
 
 func _ready() -> void:
+	ScrollReach.watch(get_tree())
 	var from_start := _paper != null
 	if from_start:
 		add_child(_paper, false, Node.INTERNAL_MODE_FRONT)
@@ -196,7 +200,7 @@ func handle_back() -> bool:
 		_life.close_recap()
 	elif _life.is_modal_open():
 		if _life.is_showing_result() or _mode in [PopupMode.FUN, PopupMode.PETS,
-				PopupMode.SOCIAL] \
+				PopupMode.SOCIAL, PopupMode.DESK] \
 				or not _life.has_back() \
 				or not _go_back():
 			_close_popup()
@@ -229,13 +233,17 @@ func _connect_menu(menu: MainMenu) -> void:
 	menu.drugs_toggled.connect(func(on: bool) -> void:
 		Settings.set_drugs(on)
 		GameManager.update_topics())
+	menu.after_dark_toggled.connect(func(on: bool) -> void:
+		Settings.set_after_dark(on)
+		GameManager.update_topics())
 	menu.text_size_changed.connect(_on_text_size_changed)
 	menu.language_changed.connect(_on_language_changed)
 	menu.reduce_motion_toggled.connect(Settings.set_reduce_motion)
 	menu.appearance_changed.connect(_on_appearance_changed)
 	menu.crash_reports_toggled.connect(_on_crash_reports_toggled)
-	menu.bug_written.connect(func(message: String, email: String) -> void:
-		menu.show_bug_sent(CrashReports.send_bug(message, email, get_tree())))
+	menu.bug_written.connect(func(message: String, email: String, kind: String) -> void:
+		menu.show_bug_sent(CrashReports.send_bug(
+				message if kind == "bug" else "[%s] %s" % [kind, message], email, get_tree())))
 	menu.news_read.connect(_on_news_read.bind(menu))
 	menu.delete_requested.connect(_on_delete_requested)
 
@@ -445,6 +453,7 @@ func _show_life(tab: int = 0) -> void:
 	_life.hold_ended.connect(_on_hold_ended)
 	_life.menu_requested.connect(show_main_menu)
 	_life.log_requested.connect(_open_log)
+	_life.gifts_requested.connect(_open_gift_box)
 	_life.news_requested.connect(_open_news)
 	_life.result_closed.connect(_on_result_closed)
 	_life.person_selected.connect(_open_person)
@@ -485,6 +494,8 @@ func _close_popup() -> void:
 		_pets.go_back()
 	elif _mode == PopupMode.SOCIAL:
 		_social.go_back()
+	elif _mode == PopupMode.DESK:
+		_sheets.go_back()
 	else:
 		_leave_sheet()
 
@@ -692,6 +703,8 @@ func _on_answer(index: int) -> void:
 		_trail.clear()
 		if result["opens"] == "jobs":
 			_open_work("find_job")
+		elif result["opens"] == "fling":
+			_open_love(LoveDesk.FLING)
 		else:
 			_open_activity("doctor")
 
@@ -1003,6 +1016,8 @@ func _on_choice(index: int) -> void:
 			_pets.choose(index)
 		PopupMode.SOCIAL:
 			_social.choose(index)
+		PopupMode.DESK:
+			_sheets.choose(index)
 		PopupMode.GIFTS:
 			_mode = PopupMode.PERSON
 			_remember(_options[index]["id"])
@@ -1418,6 +1433,10 @@ func _open_person(person_id: int) -> void:
 	if _court_first():
 		return
 	var r := GameManager.session.state.find_relation(person_id)
+	if r.kind in ["casual", "fling"] and not GameManager.session.state.legal.in_prison():
+		_trail.clear()
+		_open_love(LoveDesk.CASUAL if r.kind == "casual" else LoveDesk.FLING, person_id)
+		return
 	_mode = PopupMode.PERSON
 	_person_id = person_id
 	_enter("person:%d" % person_id, r.person.first_name, _open_person.bind(person_id))
@@ -1431,7 +1450,7 @@ func _open_person(person_id: int) -> void:
 	for h in r.history:
 		history.append({
 			"age": h["age"],
-			"icon": Icons.PERSON.get(h["id"], Icons.ART_FALLBACK),
+			"icon": _journal_icon(h["id"]),
 			"text": h["text"] if not String(h["text"]).is_empty()
 					else StoryText.format(state, String(h["label"]), r),
 			"delta": h["delta"],
@@ -1471,8 +1490,25 @@ func _open_person(person_id: int) -> void:
 		"used": used,
 		"again": _again(r, _options),
 	}
+	if r.is_romantic() and state.love_data != null and not state.legal.in_prison():
+		Love.ignite(state, r)
+		info["love"] = r
+		info["open_us"] = _open_love.bind(LoveDesk.US, person_id,
+				[r.person.first_name, _open_person.bind(person_id)])
+		var years := state.player.age - r.together_age
+		if years > 0:
+			info["role"] += " · " + (TextFormat.line("together for 1 year") if years == 1
+					else TextFormat.line("together for %d years") % years)
 	_life.show_person(info, _labels_plus(""))
 	_show_back()
+
+
+static func _journal_icon(interaction_id: String) -> String:
+	if interaction_id.begins_with("love:"):
+		var love: Love = GameManager.session.state.love_data
+		var icon := love.icon_of(interaction_id) if love != null else ""
+		return icon if not icon.is_empty() else "heart"
+	return Icons.PERSON.get(interaction_id, Icons.ART_FALLBACK)
 
 
 # The last thing done with someone, to do it again: {"index" (in options), "icon", "label",
@@ -1545,7 +1581,8 @@ func _open_crew(r: Relationship) -> void:
 	_life.show_sheet(WorkSheets.person(state, r, actions, history))
 
 
-# A person's actions with the gifts folded into one row, and the unkind ones last.
+# A person's actions with the gifts folded into one row, and the unkind ones last. What the page
+# about the two of us has isn't repeated here.
 func _grouped_actions(actions: Array[Dictionary]) -> Array[Dictionary]:
 	var kind: Array[Dictionary] = []
 	var unkind: Array[Dictionary] = []
@@ -1553,6 +1590,8 @@ func _grouped_actions(actions: Array[Dictionary]) -> Array[Dictionary]:
 	var raise: Dictionary = {}
 	for action in actions:
 		var id := String(action["id"])
+		if id in US_ACTIONS and GameManager.session.state.love_data != null:
+			continue
 		if id in RAISE_ACTIONS:
 			if raise.is_empty():
 				raise = {"id": RAISE, "label": action["label"], "hint": action["hint"]}
@@ -1630,6 +1669,8 @@ func _open_desk(activity_id: String) -> void:
 		_source = source
 		_remember(option_id)
 		_mode = PopupMode.FUN)
+	_desk.night_requested.connect(func() -> void:
+		_open_love(LoveDesk.OUT, 0, [TextFormat.line("Go out"), _open_activity.bind(Outings.GO)]))
 	_desk.closed.connect(func() -> void:
 		_next_step()
 		if GameManager.session.is_over():
@@ -1653,7 +1694,55 @@ func _open_social() -> void:
 		_remember(option_id)
 		_mode = PopupMode.SOCIAL)
 	_social.closed.connect(_next_step)
+	_social.dating_requested.connect(func() -> void:
+		_open_love(LoveDesk.APP, 0, [TextFormat.line("My phone"), _open_social]))
 	_social.open()
+
+
+func _open_gift_box() -> void:
+	if _court_first():
+		return
+	_trail.clear()
+	_use_desk(GiftDesk.new(_life, _changes_since)).open(GiftDesk.BOX)
+
+
+# From my things, and back there.
+func _open_keepsakes() -> void:
+	var desk := _use_desk(GiftDesk.new(_life, _changes_since))
+	desk.from = [TextFormat.line("My things"), _open_collection.bind("shelves")]
+	desk.open(GiftDesk.SHELF)
+
+
+# step: see LoveDesk. from: [title, callable] of the sheet it was opened from.
+func _open_love(step: String, person_id := 0, from: Array = []) -> void:
+	if _court_first():
+		return
+	var desk := LoveDesk.new(_life, _changes_since)
+	desk.from = from
+	desk.play_requested.connect(func(option_id: String) -> void:
+		_mode = PopupMode.ACTIVITY
+		_start_minigame(option_id))
+	desk.interaction_requested.connect(func(id: int, interaction: String) -> void:
+		_mode = PopupMode.PERSON
+		_person_id = id
+		_options = GameManager.session.person_actions(id).filter(
+				func(action: Dictionary) -> bool: return action["id"] == interaction)
+		if not _options.is_empty():
+			_on_choice(0))
+	_use_desk(desk).open(step, person_id)
+
+
+func _use_desk(desk: Desk) -> Desk:
+	_mode = PopupMode.DESK
+	_sheets = desk
+	desk.changed.connect(_refresh)
+	desk.picked.connect(func(source: String, option_id: String) -> void:
+		_mode = PopupMode.ACTIVITY  # so Repeat replays it like any other activity
+		_source = source
+		_remember(option_id)
+		_mode = PopupMode.DESK)
+	desk.closed.connect(_next_step)
+	return desk
 
 
 # step: see PetDesk. Its sheets stay open after a choice.
@@ -1849,6 +1938,9 @@ func _open_collection(what: String, id := "", done := "") -> void:
 	var c := state.finances.collection
 	var on_pick := _life.shop_picked.emit
 	var sheet := {}
+	if what == "keepsakes":
+		_open_keepsakes()
+		return
 	match what:
 		"mine", "shelves", "stuff":
 			var view := Things.section_view(state, assets)
@@ -1865,8 +1957,9 @@ func _open_collection(what: String, id := "", done := "") -> void:
 								else "stuff" if c.pieces.is_empty() and not stuff.is_empty() \
 								else "shelves"
 				sheet = ThingsSheets.mine(view, Collecting.section_view(state, assets),
-						Collecting.shelves(state, assets), stuff, Things.keepsakes(state), _cover_info(),
-						mirror, open, on_pick, Settings.set_things_tab)
+						Collecting.shelves(state, assets), stuff, Things.keepsakes(state),
+						state.leisure.keepsakes.size(), _cover_info(), mirror, open, on_pick,
+						Settings.set_things_tab)
 		"shops" when Things.can_go(state):
 			sheet = ThingsSheets.shops(Things.shops(state, assets), state.player.money, on_pick)
 		"flea" when FleaMarket.is_open(state):
@@ -2445,10 +2538,19 @@ func _card_event() -> Dictionary:
 			})
 		event["choices"] = choices
 		event["art"] = data.get("art", "")
+		if data.has("headline"):
+			event["headline" if target != null else "kicker"] = StoryText.format(state, data["headline"], target)
+		if data.has("tone"):
+			event["tone"] = data["tone"]
+		if data.has("aside"):
+			event["relation"] = StoryText.format(state, data["aside"], target)
 		if data.has("app"):  # something from the internet: "Yapper  2 million views"
 			event["kicker"] = TextFormat.line(String(
 					state.social_data.get_platform(data["app"]).get("name", "")))
 			event["relation"] = TextFormat.line(String(data["reach"]))
+		if data.get("mine", false):  # about me, whoever else it concerns
+			event["person"] = state.player
+			event["closeness"] = 0
 		event.merge(_about(target))
 		return event
 	if notices <= 0:
@@ -2474,7 +2576,7 @@ func _card_event() -> Dictionary:
 static func _card_hint(hint: Dictionary) -> Dictionary:
 	if hint.is_empty():
 		return {"text": TextFormat.line("No check"), "mood": "plain"}
-	if hint["mood"] == "plain":
+	if hint["mood"] == "plain" and not hint.get("own", false):
 		return {"text": "%s · %s" % [TextFormat.line("No check"), hint["text"]], "mood": "plain"}
 	return hint
 

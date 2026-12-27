@@ -25,6 +25,12 @@ var pet_joy: int = 0
 var goodbyes: Array[Dictionary] = []
 ## The collars and name tags I kept, the family's too: {"kind", "name", "from", "to"} (years).
 var collars: Array[Dictionary] = []
+## This year's birthday gifts, {} for none: {"age", "thanked", "joy": what they did for my happiness,
+## "list": [{"id", "from": person id, "name", "tier", "item", "cash", "attr", "like", "done"}]}, and
+## what I kept: {"item", "from", "name", "age": mine then, "of": whose it was before me, "years"?:
+## how long they had it} (see GiftBox).
+var gifts: Dictionary = {}
+var keepsakes: Array[Dictionary] = []
 ## Who comes along: activity id ("goout", "explore") -> person id, 0 for nobody (see Outings).
 var company: Dictionary = {}
 ## Steps built of my tree fort, and of my children's: person id (text) -> steps (see PlayTime).
@@ -118,6 +124,8 @@ func to_dict() -> Dictionary:
 		"pet_joy": pet_joy,
 		"goodbyes": goodbyes.duplicate(true),
 		"collars": collars.duplicate(true),
+		"gifts": gifts.duplicate(true),
+		"keepsakes": keepsakes.duplicate(true),
 		"picked_company": company.duplicate(),
 		"fort": fort,
 		"kid_forts": kid_forts.duplicate(),
@@ -164,6 +172,15 @@ static func from_dict(d: Dictionary) -> Leisure:
 	l.pet_joy = int(d.get("pet_joy", 0))
 	l.goodbyes = _pets_gone(d.get("goodbyes", []))
 	l.collars = _pets_gone(d.get("collars", []))
+	var box: Dictionary = d.get("gifts", {})
+	if not box.is_empty():
+		l.gifts = _with_ints(box, ["age", "joy"])
+		var list: Array[Dictionary] = []
+		for gift: Dictionary in box["list"]:
+			list.append(_with_ints(gift, ["id", "from", "tier", "cash"]))
+		l.gifts["list"] = list
+	for kept: Dictionary in d.get("keepsakes", []):
+		l.keepsakes.append(_with_ints(kept, ["from", "age", "years"]))
 	# Older saves kept whoever came along as "company", also when I hadn't picked them.
 	l.company = DataLoader.int_values(d.get("picked_company", {}))
 	l.fort = int(d.get("fort", 0))
@@ -202,3 +219,12 @@ static func _pets_gone(saved: Array) -> Array[Dictionary]:
 
 static func _ints(list: Array) -> Array:
 	return list.map(func(v: Variant) -> int: return int(v))
+
+
+# JSON turns whole numbers into floats.
+static func _with_ints(saved: Dictionary, keys: Array[String]) -> Dictionary:
+	var out := saved.duplicate()
+	for key in keys:
+		if out.has(key):
+			out[key] = int(out[key])
+	return out

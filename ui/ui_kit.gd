@@ -210,11 +210,13 @@ static func fit_width(controls: Array[Control], screen: Control, design_width: i
 	var full := float(Palette.px(design_width))
 	for control in controls:
 		control.custom_minimum_size.x = full
+		ScrollReach.ask_now(control)
 	var extra := screen.get_combined_minimum_size().x - screen.get_viewport_rect().size.x
 	if extra <= 0.0:
 		return
 	for control in controls:
 		control.custom_minimum_size.x = maxf(0.0, full - ceilf(extra / per_row))
+		ScrollReach.ask_now(control)
 
 
 ## A filled circle (year tones, "wants a word").

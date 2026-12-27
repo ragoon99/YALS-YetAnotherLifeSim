@@ -10,6 +10,8 @@ const HOME := "home"
 const IDEAS := "ideas"
 const POST := "post"
 const ACCOUNTS := "accounts"
+## Not a step: the dating app, which is LoveDesk's.
+const DATING := "dating"
 
 ## The life changed: the pages need a refresh.
 signal changed
@@ -17,6 +19,7 @@ signal changed
 signal picked(activity_id: String, option_id: String)
 ## The sheet is done with.
 signal closed
+signal dating_requested
 
 var _life: LifeScreen
 # Gives chips for what changed since a LifeSession.snapshot().
@@ -45,7 +48,9 @@ func choose(index: int) -> void:
 			_go_to(HOME)
 		return
 	var option := _options[index]
-	if option.has("open"):
+	if option.get("open", "") == DATING:
+		dating_requested.emit()
+	elif option.has("open"):
 		_platform = option.get("platform", "")
 		_go_to(option["open"])
 	else:
@@ -129,6 +134,8 @@ func _show() -> void:
 			for platform in social.joinable(state):
 				_options.append({"id": "social:join:" + String(platform["id"]),
 						"platform": platform["id"]})
+			if MaybeApp.is_on(state):
+				_options.append({"open": DATING})
 			var extras := social.extra_options(state)
 			_options.append_array(extras)
 			var has_accounts := not Social.account_options(state).is_empty()

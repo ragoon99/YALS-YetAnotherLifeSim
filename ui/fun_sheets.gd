@@ -179,7 +179,7 @@ static func everybody(state: GameState, activity_id: String, back: Array) -> Dic
 	var people := Outings.known(state, activity_id)
 	var rows: Array[Control] = []
 	for r in people:
-		rows.append(_person_row(r, Outings.reason_not(r, activity_id)))
+		rows.append(person_row(r, Outings.reason_not(r, activity_id)))
 	var header := OptionSheets.header(TextFormat.line("Who's coming?"), "", "-", "", null)
 	var line := header.find_child("SheetPrompt", true, false) as Label
 	var tell := func(shown: Array[Relationship]) -> void:
@@ -199,13 +199,14 @@ static func everybody(state: GameState, activity_id: String, back: Array) -> Dic
 static func _kinds(group: String) -> Array[String]:
 	match group:
 		"family":
-			return Relationship.FAMILY + Relationship.ROMANTIC
+			return Relationship.FAMILY + Relationship.LOVERS
 		"friends":
 			return ["friend", "classmate"]
 	return Crew.KINDS
 
 
-static func _person_row(r: Relationship, reason: String) -> Button:
+## Somebody to pick, with why they can't come ("" when they can).
+static func person_row(r: Relationship, reason: String) -> Button:
 	var button := Button.new()
 	button.name = "Person_%d" % r.person.id
 	var trailing: Control = null

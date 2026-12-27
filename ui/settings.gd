@@ -30,6 +30,7 @@ static var language := ""
 ## Grown-up themes: their events, activities and new addictions.
 static var gambling := true
 static var drugs := true
+static var after_dark := true
 ## Activities on top of the Activities page, in the order they were added (see
 ## ActivitiesPage.LOOKS).
 static var favorites: Array[String] = []
@@ -81,6 +82,7 @@ static func save_settings() -> void:
 	cfg.set_value("game", "time_slots", time_slots)
 	cfg.set_value("game", "gambling", gambling)
 	cfg.set_value("game", "drugs", drugs)
+	cfg.set_value("game", "after_dark", after_dark)
 	cfg.set_value("game", "favorites", favorites)
 	cfg.set_value("game", "things_tab", things_tab)
 	cfg.set_value("display", "text_size", text_size)
@@ -111,6 +113,11 @@ static func set_drugs(on: bool) -> void:
 	save_settings()
 
 
+static func set_after_dark(on: bool) -> void:
+	after_dark = on
+	save_settings()
+
+
 ## The themes that are switched off (see GameState.shows).
 static func hidden_topics() -> Array[String]:
 	var out: Array[String] = []
@@ -118,6 +125,8 @@ static func hidden_topics() -> Array[String]:
 		out.append("gambling")
 	if not drugs:
 		out.append("drugs")
+	if not after_dark:
+		out.append("afterdark")
 	return out
 
 
@@ -209,6 +218,7 @@ static func apply_language() -> void:
 static func _read_play(cfg: ConfigFile) -> void:
 	gambling = bool(cfg.get_value("game", "gambling", true))
 	drugs = bool(cfg.get_value("game", "drugs", true))
+	after_dark = bool(cfg.get_value("game", "after_dark", true))
 	favorites.clear()
 	for id: Variant in cfg.get_value("game", "favorites", []):
 		favorites.append(String(id))

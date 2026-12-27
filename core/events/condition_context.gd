@@ -496,6 +496,19 @@ func student_debt() -> int:
 	return _state.debt
 
 
+## I promised nobody anything (see Love.promised).
+func single() -> bool:
+	return Love.promised(_state) == null
+
+
+## Years my partner or spouse and I have been together; 0 without one.
+func years_together() -> int:
+	for r in _state.living(["spouse", "partner"]):
+		var since := r.together_age if r.together_age != Relationship.NEVER else r.met_age
+		return _state.player.age - since
+	return 0
+
+
 ## See GameState.tally.
 func tally(what: String) -> int:
 	return int(_state.tally.get(what, 0))

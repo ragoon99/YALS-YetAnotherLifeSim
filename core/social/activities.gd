@@ -253,10 +253,9 @@ static func date_ages(player_age: int) -> Vector2i:
 ## A date that went well: a new partner, or an affair when already committed.
 static func start_dating(state: GameState, date: LifeCharacter, closeness_bonus: int) -> String:
 	var p := state.player
-	var committed := not state.living(["partner", "spouse"]).is_empty()
-	var kind := "affair" if committed else "partner"
+	var committed := Love.promised(state) != null
 	var closeness := state.rng.randi_range(40, 55) + _impression(state) + closeness_bonus
-	state.add_relation(Relationship.create(date, kind, mini(closeness, 100), p.age))
+	Love.pair(state, state.add_relation(Relationship.create(date, "partner", mini(closeness, 100), p.age)))
 	p.add_stat("happiness", 6)
 	if committed:
 		return TextFormat.line("I started seeing %s behind my partner's back. " +

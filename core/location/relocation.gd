@@ -13,7 +13,7 @@ const MOVE_CITY_COST := 3000
 const EMIGRATE_COST := 10000
 const FRIEND_CLOSENESS_LOSS := -20
 ## Relations left behind when emigrating; family comes along or stays in touch.
-const LEFT_BEHIND: Array[String] = ["friend", "partner", "affair", "ex"]
+const LEFT_BEHIND: Array[String] = ["friend", "partner", "affair", "ex", "casual", "fling"]
 const RECORD_VISA := 0.5
 
 

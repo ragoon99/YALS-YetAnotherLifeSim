@@ -9,12 +9,12 @@ const ROW := 84
 
 
 ## view: Things.section_view(), section and shelves: from Collecting, stuff: Things.stuff(),
-## kept: Things.keepsakes(),
+## kept: Things.keepsakes(), gifts: how many I kept (see GiftBox),
 ## cover: see CollectionSheets.shelves(). mirror: a MirrorPage, null when I can't change. open: the
 ## tab to start on, "wear", "shelves" or "stuff". on_tab: called with the tab I switch to.
 static func mine(view: Dictionary, section: Dictionary, shelves: Array[Dictionary],
-		stuff: Array[Dictionary], kept: Array[Dictionary], cover: Dictionary, mirror: MirrorPage,
-		open: String, on_pick: Callable, on_tab := Callable()) -> Dictionary:
+		stuff: Array[Dictionary], kept: Array[Dictionary], gifts: int, cover: Dictionary,
+		mirror: MirrorPage, open: String, on_pick: Callable, on_tab := Callable()) -> Dictionary:
 	var body := CollectionSheets.sheet_body()
 	var top := UiKit.hbox(10)
 	var title := CollectionSheets.sheet_title(TextFormat.line("My things"), view["own"])
@@ -31,7 +31,7 @@ static func mine(view: Dictionary, section: Dictionary, shelves: Array[Dictionar
 		buttons.append(CollectionSheets.pick_button(TextFormat.line("Surprise me"), "surprise",
 				func(_pick: String) -> void: mirror.surprise(), &"ChoiceButton"))
 		buttons.append(CollectionSheets.pick_button(TextFormat.line("Done"), "close", on_pick))
-	pages["shelves"] = _collection(section, shelves, kept, cover, on_pick)
+	pages["shelves"] = _collection(section, shelves, kept, gifts, cover, on_pick)
 	pages["stuff"] = _stuff(stuff, on_pick)
 	if bool(view["can_go"]):
 		buttons.append(CollectionSheets.pick_button(TextFormat.line("Shops and sales"), "shops",
@@ -129,13 +129,14 @@ static func _tabs(pages: Dictionary, open: String, place: Control,
 
 
 static func _collection(section: Dictionary, shelves: Array[Dictionary], kept: Array[Dictionary],
-		cover: Dictionary, on_pick: Callable) -> VBoxContainer:
+		gifts: int, cover: Dictionary, on_pick: Callable) -> VBoxContainer:
 	var page := UiKit.vbox(14)
 	page.name = "CollectionPage"
 	if shelves.is_empty():
 		page.add_child(UiKit.label(TextFormat.line(
 				"The shelves are up, and a little crooked. All they need is something to hold."),
 				&"StoryText", true))
+		_add_gifts(page, gifts, on_pick)
 		_add_keepsakes(page, kept)
 		return page
 	CollectionSheets.add_shelves(page, shelves, "piece", on_pick)
@@ -143,8 +144,19 @@ static func _collection(section: Dictionary, shelves: Array[Dictionary], kept: A
 		page.add_child(CollectionSheets.cover_row(cover, on_pick))
 	if not bool(section["can_deal"]):
 		page.add_child(CollectionSheets.no_dealer())
+	_add_gifts(page, gifts, on_pick)
 	_add_keepsakes(page, kept)
 	return page
+
+
+static func _add_gifts(page: VBoxContainer, gifts: int, on_pick: Callable) -> void:
+	if gifts == 0:
+		return
+	var row := GiftSheets.action("mugs", TextFormat.line("Keepsakes"), TextFormat.line(
+			"Birthday gifts I kept, %d of %d") % [gifts, GiftBox.ROOM])
+	row.name = "KeepsakesRow"
+	row.pressed.connect(on_pick.bind(CollectionSheets.PICK + "keepsakes"))
+	page.add_child(row)
 
 
 # The collars I kept: nothing to sell, so nothing to tap.

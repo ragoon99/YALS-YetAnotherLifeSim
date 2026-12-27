@@ -24,6 +24,7 @@ const GIFTS_PATH := "res://data/gifts.json"
 const RIBBONS_PATH := "res://data/ribbons.json"
 const QUIZ_PATH := "res://data/quiz.json"
 const DATING_PATH := "res://data/dating.json"
+const LOVE_PATHS: Array[String] = ["res://data/love.json", "res://data/after_dark.json"]
 const HEIST_PATH := "res://data/heist.json"
 const HEADLINES_PATH := "res://data/headlines.json"
 ## Condition functions that show an event only fires in school / with a job.
@@ -72,6 +73,7 @@ func _init() -> void:
 	_lint_ribbons()
 	_lint_quiz()
 	_lint_dating()
+	_lint_love()
 	_lint_heist()
 	_lint_events()
 	_lint_interactions()
@@ -162,8 +164,8 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 	if String(ev.get("text", "")).is_empty():
 		_err(where, "missing text")
 	_lint_era(where, ev)
-	var has_target := ev.has("target")
-	if has_target:
+	var has_target := ev.has("target") or ev.has("meet")
+	if ev.has("target"):
 		var target := _array_or_empty(ev["target"])
 		if target.is_empty():
 			_err(where, "target must be a non-empty list of relation kinds")
@@ -173,7 +175,7 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 	if ev.has("art"):
 		if not ResourceLoader.exists(Icons.ART_DIR % ev["art"]):
 			_err(where, "no icon for art '%s'" % ev["art"])
-	elif not ev.has("scene"):
+	elif not ev.has("scene") and not (has_target and ev.get("manual", false)):  # then it's their face
 		_err(where, "needs a picture: 'art' or 'scene'")
 	if ev.has("app") and (not _platform_ids.has(ev["app"]) or String(ev.get("reach", "")).is_empty()):
 		_err(where, "'app' must be a platform, and needs a 'reach'")
@@ -235,6 +237,8 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 		return
 	if ev.has("effects"):
 		_err(where, "has both 'effects' and 'choices'; put effects inside the choices")
+	if ev.has("meet") and String((ev["meet"] as Dictionary).get("from", "")).is_empty():
+		_err(where, "'meet' needs a 'from'")
 	for i in choices.size():
 		var choice_where := "%s choice %d" % [where, i]
 		if typeof(choices[i]) != TYPE_DICTIONARY:
@@ -805,6 +809,18 @@ func _lint_dating() -> void:
 			% _array_or_empty(data.get("personalities")).size())
 
 
+func _lint_love() -> void:
+	var love := Love.new()
+	for path in LOVE_PATHS:
+		love.load_file(path)
+	for problem in Love.validate(love.data) + Nights.validate(love.data):
+		_err("love.json, after_dark.json", problem)
+	print("lint_content: checked %d dates, %d nights and %d profiles" % [
+			_array_or_empty(love.data.get("dates")).size(),
+			_array_or_empty(love.data.get("nights")).size(),
+			_array_or_empty(love.data.get("profiles")).size()])
+
+
 func _lint_quiz() -> void:
 	var data := DataLoader.load_dict(QUIZ_PATH)
 	for problem in Quiz.validate(data):
@@ -822,6 +838,8 @@ func _lint_ribbons() -> void:
 
 func _lint_gifts() -> void:
 	for problem in Gifts.validate(DataLoader.load_dict(GIFTS_PATH)):
+		_err("gifts.json", problem)
+	for problem in GiftBox.validate(DataLoader.load_dict(GIFTS_PATH)):
 		_err("gifts.json", problem)
 
 

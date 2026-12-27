@@ -7,6 +7,7 @@ extends RefCounted
 const PICKERS: Array[String] = [Outings.GO, Outings.WALK]
 ## What the repeat pill can do again; the rest is once a year, or picked on a second sheet.
 const REPEATED: Array[String] = ["help", "odd"]
+const NIGHT := "love:out"
 
 ## The life changed: the pages need a refresh.
 signal changed
@@ -14,6 +15,8 @@ signal changed
 signal picked(activity_id: String, option_id: String)
 ## The sheet is done with.
 signal closed
+## "A night out", which is LoveDesk's.
+signal night_requested
 
 var _life: LifeScreen
 # Gives chips for what changed since a LifeSession.snapshot().
@@ -94,6 +97,9 @@ func choose(index: int) -> void:
 		_go_to(_options[index]["open"])
 		return
 	var option_id := String(_options[index]["id"])
+	if option_id == NIGHT:
+		night_requested.emit()
+		return
 	if option_id == "capsule:bury":
 		option_id = TimeCapsule.bury_id(_years, _things)
 		_things = []
@@ -193,6 +199,9 @@ func _show() -> void:
 			if state.player.age >= Outings.ALONE_AGE:
 				chip = OptionSheets.pill("coin", TextFormat.money(state.player.money), &"ChipGold",
 						&"ChipGoldText")
+			if state.love_data != null and Love.after_dark(state):
+				_options.append({"id": NIGHT, "label": TextFormat.line("A night out"), "picture": "moon",
+						"fact": TextFormat.line("Somebody to meet, or a story to tell"), "wide": true})
 		Outings.WALK:
 			chip = FunSheets.left_chip(state.outing_data.walks_left(state),
 					TextFormat.line("1 walk left"), TextFormat.line("No walks left"))

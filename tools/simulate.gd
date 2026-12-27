@@ -17,6 +17,8 @@ extends SceneTree
 ## Fame: SOCIAL_SHARE of lives post on social media every year (_fame_turn).
 ## Gifts: birthday gifts and inheritances run unless --no-gifts (for a baseline).
 ## World: the economic cycle, shocks and headlines run unless --no-world (for a baseline).
+## Love: --no-dates never goes on a date with a partner and never stays in, so the spark only fades;
+## --no-love leaves the spark and everything after dark out.
 ## Era: --birth-year <year> (default 2000) starts every life then, like a custom life.
 
 const MAX_AGE := 130
@@ -27,6 +29,9 @@ const SOCIAL_SHARE := 0.6
 const GAMBLER_SHARE := 0.1
 ## How often an outing, a kid game or a book is done in a year it could be.
 const FUN_SHARE := 0.4
+## How often somebody with a partner goes on a date in a year, and a single one on a night out.
+const DATE_SHARE := 0.7
+const NIGHT_OUT_SHARE := 0.25
 ## How often a sensible player says no to drugs.
 const SAYS_NO := 0.9
 ## Coworker actions a sensible player mostly avoids.
@@ -40,6 +45,11 @@ func _init() -> void:
 	var lives := int(args.get("lives", "1000"))
 	var base_seed := int(args.get("seed", "1"))
 
+	var love := Love.new()
+	for path: String in ["res://data/love.json", "res://data/after_dark.json"]:
+		love.load_file(path)
+	var dating := Dating.new()
+	dating.load_file("res://data/dating.json")
 	var generator := LifeGenerator.new()
 	generator.load_data("res://data/names.json", "res://data/traits.json")
 	generator.load_countries(String(args.get("countries", "res://data/countries.json")))
@@ -194,6 +204,9 @@ func _init() -> void:
 		state.school_data = school
 		state.outing_data = outings
 		state.pastime_data = pastimes
+		state.love_data = null if args.has("no-love") else love
+		state.love.meets = "both"
+		state.dating_data = dating
 		state.moment_data = big
 		state.office_data = null if args.has("no-office") else office
 		state.headline_data = headlines
@@ -245,6 +258,8 @@ func _init() -> void:
 				_prison_turn(session)
 			elif season in [-1, 1]:
 				_social_turn(session)
+				if not args.has("no-dates"):
+					_love_turn(session)
 			_answer_events(session, company_cards, manual_seen)
 			if session.is_over():
 				break
@@ -812,6 +827,43 @@ func _social_turn(session: LifeSession) -> void:
 		if not session.person_actions(r.person.id).filter(
 				func(a: Dictionary) -> bool: return a["id"] == "spend_time").is_empty():
 			session.interact(r.person.id, "spend_time")
+
+
+## Dates and nights in with a partner, a night out now and then without one, and the end of whatever
+## came of it.
+func _love_turn(session: LifeSession) -> void:
+	var state := session.state
+	var rng := state.rng
+	if state.love_data == null:
+		return
+	for r in state.living(["partner", "spouse"]):
+		if not rng.chance(DATE_SHARE):
+			continue
+		var free := state.love_data.dates(state, r).filter(func(d: Dictionary) -> bool:
+			return not d["short"] and int(d["cost"]) * 20 < state.player.money + 1)
+		if not free.is_empty():
+			session.love("date", rng.pick(free)["id"], r.person.id)
+		if Nights.can_stay_in(state, r) and Nights.in_the_mood(r):
+			var things: Array = Nights.night_in(state, r)["rows"]
+			if not things.is_empty():
+				session.love("night", String(rng.pick(things)["id"]) + ":careful", r.person.id)
+		if Love.can_move_in(state, r):
+			session.love("move_in", "", r.person.id)
+	if Love.promised(state) == null and Love.after_dark(state) and state.player.age < 70 \
+			and rng.chance(NIGHT_OUT_SHARE):
+		var places := Nights.places(state).filter(func(p: Dictionary) -> bool:
+			return not p["off"] and p["id"] != "speed")
+		if not places.is_empty() and session.love("out", rng.pick(places)["id"]).get("next", "") == "stranger":
+			if session.love("stranger", rng.pick(["talk", "number", "home"])).get("next", "") == "home":
+				session.love("one_night", "theirs:" + ("careful" if rng.chance(0.8) else "not"))
+				session.love("morning", rng.pick(["breakfast", "number", "sneak", "thank"]))
+	while not state.love.fling.is_empty() and not session.is_over() and not state.legal.in_prison():
+		var rows: Array = Flings.view(state)["rows"]
+		var open := rows.filter(func(m: Dictionary) -> bool: return not m["off"])
+		if Flings.left(state) > 0:
+			session.love("memory", rng.pick(open)["id"])
+		else:
+			session.love("goodbye", rng.pick(["proper", "address", "leave"]))
 
 
 ## A rough "typical student/worker": studies sometimes, goes to university when it can,

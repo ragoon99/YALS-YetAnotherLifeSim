@@ -506,6 +506,20 @@ static func _panels(t: Theme) -> void:
 	var sad := question.duplicate() as StyleBoxFlat
 	sad.bg_color = Palette.surface.lerp(Palette.ink, 0.1)
 	_panel(t, "SadBlock", sad)
+	# Love: a story on rose paper, the clues of a morning, and somebody in the app.
+	var rose := Palette.bg.lerp(Palette.looks_track, 0.5)
+	_panel(t, "LoveCard", _box(rose, 14, 14, 12))
+	_panel(t, "ClueCard", _box(Palette.gold_tint, 14, 8, 14))
+	_panel(t, "ProfileCard", _outline(_box(Palette.surface, 18, 0, 0), Palette.line))
+	var wall := _box(Palette.looks_track, 0, 0, 0)
+	wall.corner_radius_top_left = Palette.px(17)
+	wall.corner_radius_top_right = Palette.px(17)
+	_panel(t, "ProfileWall", wall)
+	for state: String in ["normal", "hover", "pressed", "focus"]:
+		t.set_type_variation("LoveButton", "Button")
+		var look := _outline(_box(rose.darkened(0.04) if state == "pressed" else rose, 14, 0, 0),
+				Palette.looks_track.lerp(Palette.looks, 0.2))
+		t.set_stylebox(state, "LoveButton", look if state != "focus" else _focus(14))
 	var past := question.duplicate() as StyleBoxFlat
 	past.bg_color = Palette.surface.lerp(Palette.button, 0.45)
 	_panel(t, "PastBlock", past)

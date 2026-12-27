@@ -20,13 +20,21 @@ extends RefCounted
 ## choices then also have an "icon" and a "fact", and may have a "title", "line", "note" and "ok"
 ## for the result.
 ## Events without choices apply their effects at once and log their text.
-## "topic": "gambling" or "drugs" events never come up when that is switched off in the settings.
+## "topic": "gambling", "drugs" or "afterdark" events never come up when that is switched off in the
+## settings. Those after dark come MOST_AFTER_DARK times a year at most, only to grown-ups, and only
+## about grown-ups.
+## "meet": {"from": "Book club"} makes the target somebody new, about my age, whom I could love; they
+## stay only if something comes of it (see Nights.stranger).
+## "headline" and "aside": what the card says instead of the target's name and who they are to me.
+## A choice may have its own "hint" with a "mood", and "cheats": true, which says so when I have
+## somebody. "starts": the kind of fling that begins (see Flings). "arrival" events: see Arrivals.
 ## "prison": true events fire only in prison; the rest only outside it.
 ## "manual": true events never roll; a system queues them (e.g. GiftSystem). "office": "race" or
 ## "offer" events have their own screens, and Advancement resolves their choices.
 
 const DEFAULT_WEIGHT := 10.0
 const DEFAULT_COOLDOWN := 4
+const MOST_AFTER_DARK := 2
 ## A check at or above/below these odds is called strong or a long shot (15 points from the dc).
 const STRONG_CHANCE := 0.799
 const WEAK_CHANCE := 0.201
@@ -71,9 +79,11 @@ func eligible(state: GameState) -> Array[Dictionary]:
 				state.player.age - int(state.event_last_age[ev["id"]]) \
 						< int(ev.get("cooldown", DEFAULT_COOLDOWN)):
 			continue
+		if String(ev.get("topic", "")) == Love.AFTER_DARK and not _is_after_dark(state, ev):
+			continue
 		if ev.has("target"):
 			var wanted := [ev["target"], ev.get("target_age"), ev.get("target_life"),
-					ev.get("target_marks")]
+					ev.get("target_marks"), ev.get("topic")]
 			if not has_target.has(wanted):
 				has_target[wanted] = not targets(state, ev).is_empty()
 			if not has_target[wanted]:
@@ -109,6 +119,11 @@ func roll_from(eligible_events: Array[Dictionary], state: GameState, count: int,
 			target = state.rng.pick(targets(state, ev))
 		picked.append({"event": ev, "target": target})
 		pool.remove_at(i)
+		if String(ev.get("topic", "")) == Love.AFTER_DARK:
+			state.love.cards += 1
+			if state.love.cards >= MOST_AFTER_DARK:
+				pool = pool.filter(func(other: Dictionary) -> bool:
+					return String(other.get("topic", "")) != Love.AFTER_DARK)
 	for p in picked:
 		var id: String = p["event"]["id"]
 		state.seen_events[id] = int(state.seen_events.get(id, 0)) + 1
@@ -116,11 +131,18 @@ func roll_from(eligible_events: Array[Dictionary], state: GameState, count: int,
 	return picked
 
 
+static func _is_after_dark(state: GameState, ev: Dictionary) -> bool:
+	return state.love.cards < MOST_AFTER_DARK and Love.after_dark(state) \
+			and (not ev.has("meet") or not Nights.meets(state).is_empty())
+
+
 ## People who can be this event's target.
 static func targets(state: GameState, ev: Dictionary) -> Array[Relationship]:
 	var kinds: Array[String] = []
 	kinds.assign(ev.get("target", []))
 	var out := state.living(kinds)
+	if String(ev.get("topic", "")) == Love.AFTER_DARK:
+		out = out.filter(func(r: Relationship) -> bool: return Love.both_adults(state, r.person))
 	if ev.has("target_age"):
 		var lo := int(ev["target_age"][0])
 		var hi := int(ev["target_age"][1])
@@ -177,7 +199,11 @@ static func resolve_choice(state: GameState, choice: Dictionary, target: Relatio
 	var text := StoryText.format(state, outcome.get("text", ""), target)
 	if not text.is_empty():
 		state.log_entry(text)
+	var promised := Love.promised(state)
 	Effects.apply_all(state, outcome.get("effects", []), target, gain_scale)
+	if choice.get("cheats", false) and success and promised != null and target != null \
+			and promised != target and target.kind != "affair":
+		Love.hide_it(state, target.person.first_name)
 	return {"text": text, "success": success, "rolled": rolled}
 
 
@@ -216,14 +242,26 @@ static func choice_hint(state: GameState, choice: Dictionary,
 		parts.append(TextFormat.line("Chance"))
 		short = [TextFormat.line("Chance"), _odds_word(float(choice["chance"]))]
 	var cost := _cost(choice, state.player.age)
-	if cost > 0 and not String(choice.get("label", "")).contains("$"):
+	if cost > 0 and not (String(choice.get("label", "")) + String(choice.get("hint", ""))).contains("$"):
 		parts.append(TextFormat.line("Costs %s")
 				% TextFormat.money(Countries.scale_money(state, cost)))
 		if not short.is_empty():
 			short.append(parts[-1])
+	var own := choice.has("hint")
+	if own:
+		parts.append(StoryText.format(state, choice["hint"], target))
+		if mood == "plain":
+			mood = String(choice.get("mood", "plain"))
+	if choice.get("cheats", false) and Love.promised(state) not in [null, target]:
+		parts = [TextFormat.line("This is cheating")] if parts.is_empty() or own \
+				else [parts[0], TextFormat.line("This is cheating")]
+		mood = "bad"
+		own = true
 	if parts.is_empty():
 		return {}
 	var hint := {"text": " · ".join(parts), "mood": mood}
+	if own:
+		hint["own"] = true
 	if not short.is_empty():
 		hint["short"] = " · ".join(short)
 	return hint

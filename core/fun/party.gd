@@ -10,7 +10,7 @@ const CHILD_AGE := 12  # up to here it's my birthday, and somebody else pays
 const ADULT_AGE := 18
 ## Nobody who likes me less is invited.
 const WELCOME := 25
-const NEVER: Array[String] = ["teacher", "rival", "ex", "affair"]
+const NEVER: Array[String] = ["teacher", "rival", "ex", "affair", "fling", "stranger"]
 const PLAYMATES: Array[String] = ["friend", "classmate", "sibling"]
 const PLAYMATE_YEARS := 4
 const LEAST_CHANCE := 0.15
