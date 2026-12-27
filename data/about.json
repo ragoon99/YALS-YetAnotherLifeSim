@@ -3,6 +3,44 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.15.0",
+			"date": "December 2026",
+			"title": "Good boys and girls",
+			"changes": [
+				{
+					"icon": "paw",
+					"title": "Pets moved to the People tab",
+					"text": "They have their own heading, right after my family. Each pet has its own page, its own habits and its own favorite thing to do."
+				},
+				{
+					"icon": "star",
+					"title": "Tricks and the pet show",
+					"text": "Some pets can learn a trick a year. With three of them we can go to the pet show, and maybe come home with a ribbon."
+				},
+				{
+					"icon": "home",
+					"title": "Ask for a pet",
+					"text": "As a child I can ask my parents once a year. When I turn 18, we decide who the pet lives with."
+				},
+				{
+					"icon": "pet_tag",
+					"title": "Names",
+					"text": "I choose what every new pet is called."
+				},
+				{
+					"icon": "pet_collar",
+					"title": "Growing old together",
+					"text": "Old pets go grey and slow down. When the vet says it's nearly time, we can have one more good year. After that I can keep the collar."
+				},
+				{
+					"icon": "coin",
+					"title": "What they cost",
+					"text": "The Assets tab says what my pets cost me a year."
+				}
+			],
+			"fixed": []
+		},
+		{
 			"id": "0.14.0",
 			"date": "December 2026",
 			"title": "Nicer to people",
