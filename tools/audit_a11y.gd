@@ -1,7 +1,7 @@
 extends SceneTree
 ## Accessibility audit: walks the main screens at every text size and reports
-## tap targets smaller than MIN_TARGET design px and screens wider than the viewport (with the
-## control that makes them wide).
+## tap targets smaller than MIN_TARGET design px, screens wider than the viewport (with the
+## control that makes them wide) and places beside or in a list where a finger can't scroll it.
 ## Needs a renderer for real text layout:
 ## xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 720x1280 -s tools/audit_a11y.gd
 ## Add `-- --shots <dir>` to save a PNG of every screen that has a problem.
@@ -13,6 +13,8 @@ const TMP_DIR := "user://a11y_tmp"
 const SEED := 7
 ## Android's minimum is 48 dp; one design px is about one dp on a 412-wide phone.
 const MIN_TARGET := 48
+## How close to the side of the screen a finger may start to scroll.
+const EDGE := 4.0
 const AUDIT_AGE := 30
 const MAX_STEPS := 4000
 
@@ -959,9 +961,43 @@ func _check(size_name: String, where: String) -> void:
 			var small := minf(rect.size.x, rect.size.y) / Palette.SCALE
 			if small < MIN_TARGET - 0.5:
 				_problems["%s is %d px (min %d)" % [label, roundi(small), MIN_TARGET]] = true
+	_check_scrolling("[%s] %s" % [size_name, where])
 	if not _shots_dir.is_empty() and _problems.size() > before:
 		var file := "%s_%s.png" % [size_name, where.to_snake_case()]
 		root.get_texture().get_image().save_png(_shots_dir.path_join(file))
+
+
+# A drag has to reach the list wherever it starts: also on the empty edge of its page or sheet.
+func _check_scrolling(label: String) -> void:
+	var screen := root.get_visible_rect()
+	for node in _main.find_children("*", "ScrollContainer", true, false):
+		var scroll := node as ScrollContainer
+		var bar := scroll.get_v_scroll_bar()
+		if not scroll.is_visible_in_tree() or bar.max_value - bar.page < 1.0:
+			continue
+		var rect := scroll.get_global_rect().intersection(screen)
+		for row in 12:
+			var y := lerpf(rect.position.y + 4.0, rect.end.y - 4.0, row / 11.0)
+			for x: float in [EDGE, 36.0, 60.0, screen.size.x / 2.0, screen.size.x - 60.0,
+					screen.size.x - 36.0, screen.size.x - EDGE]:
+				var motion := InputEventMouseMotion.new()
+				motion.position = Vector2(x, y)
+				root.push_input(motion, true)
+				var under := root.gui_get_hovered_control()
+				if under == null:
+					continue
+				var at := under
+				while at != null and at != scroll and at.mouse_filter != Control.MOUSE_FILTER_STOP:
+					at = at.get_parent() as Control
+				if at is LineEdit or at is TextEdit or at is ScrollBar:
+					continue  # these need the finger for themselves
+				if at == scroll or (at is ScrollContainer and scroll.is_ancestor_of(at)):
+					continue
+				if at != null and not scroll.is_ancestor_of(at) and not at.is_ancestor_of(scroll):
+					continue  # something else lies over the list
+				_problems["%s: %s doesn't scroll from %s%s" % [label, scroll.name,
+						_path(at) if at != null else "nothing",
+						"" if scroll.is_ancestor_of(at) else " (edge)"]] = true
 
 
 # Follows the child with the widest minimum down to the control that sets the width: a leaf,
