@@ -91,7 +91,9 @@ static func entrance_score(state: GameState) -> int:
 ## Date chat: each line carries its hidden "feeling" and "reaction" so the screen can react.
 static func _date_setup(state: GameState, people: People, gender: String) -> Dictionary:
 	var dating := state.dating_data
-	var person := Activities.make_date(state, people, gender)
+	var person: LifeCharacter = state.love.tonight["match"] if gender == "match" \
+			else Activities.make_date(state, people, gender)
+	state.love.tonight = {}
 	var data := dating.build(state, person)
 	var rounds: Array = data["rounds"]
 	for i in rounds.size():

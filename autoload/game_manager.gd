@@ -30,6 +30,7 @@ static var _pastimes := Pastimes.new()
 static var _big := BigMoments.new()
 static var _quiz := Quiz.new()
 static var _dating := Dating.new()
+static var _love := Love.new()
 static var _heist := Heist.new()
 static var _gifts := Gifts.new()
 static var _school := School.new()
@@ -59,6 +60,8 @@ static func _static_init() -> void:
 	_big.load_file()
 	_quiz.load_file("res://data/quiz.json")
 	_dating.load_file("res://data/dating.json")
+	for path: String in ["res://data/love.json", "res://data/after_dark.json"]:
+		_love.load_file(path)
 	_heist.load_file("res://data/heist.json")
 	_gifts.load_file("res://data/gifts.json")
 	_school.load_file("res://data/school.json")
@@ -193,6 +196,33 @@ static func interact(person_id: int, interaction_id: String) -> Dictionary:
 	var result := session.interact(person_id, interaction_id)
 	_save()
 	return result
+
+
+## See LifeSession.do_gift.
+static func do_gift(gift_id: int, option: String) -> String:
+	var text := session.do_gift(gift_id, option)
+	_save()
+	return text
+
+
+## See LifeSession.love.
+static func love(verb: String, option := "", person_id := 0) -> Dictionary:
+	var result := session.love(verb, option, person_id)
+	_save()
+	return result
+
+
+## Whom I meet when I go out: "female", "male" or "both".
+static func set_meets(who: String) -> void:
+	session.state.love.meets = who
+	_save()
+
+
+## Thanks everybody for my birthday gifts. Returns how many people that were.
+static func thank_for_gifts() -> int:
+	var count := GiftBox.thank(session.state)
+	_save()
+	return count
 
 
 static func do_activity(option_id: String) -> String:
@@ -369,6 +399,7 @@ static func _ribbon_names(ids: Array) -> Array[String]:
 static func _make_session(state: GameState) -> LifeSession:
 	state.quiz_data = _quiz
 	state.dating_data = _dating
+	state.love_data = _love
 	state.outing_data = _outings
 	state.pastime_data = _pastimes
 	state.moment_data = _big

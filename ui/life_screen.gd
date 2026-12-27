@@ -33,6 +33,8 @@ signal pet_selected(step: String, pet_id: int)
 signal repeat_requested
 signal character_requested
 signal log_requested
+## My birthday gifts, from the log.
+signal gifts_requested
 signal news_requested
 signal modal_outside_pressed
 signal shop_picked(pick: String)
@@ -179,6 +181,7 @@ func _ready() -> void:
 	_modal.visibility_changed.connect(_hold_stickers)
 	_modal.outside_pressed.connect(modal_outside_pressed.emit)
 	_modal.shop_picked.connect(shop_picked.emit)
+	_modal.gifts_requested.connect(gifts_requested.emit)
 	_people.person_selected.connect(person_selected.emit)
 	_people.family_tree_requested.connect(family_tree_requested.emit)
 	_people.all_requested.connect(people_requested.emit)
@@ -708,7 +711,9 @@ func _show_log_rows() -> void:
 
 
 # "I won the remote.", with the stamp for a milestone; this year's lines stand out.
-func _log_line(entry: Dictionary, now: bool) -> HBoxContainer:
+func _log_line(entry: Dictionary, now: bool) -> Control:
+	if entry.has("icons"):
+		return LifeLog.birthday(entry, _state, gifts_requested.emit)
 	var line := UiKit.hbox(6)
 	var picture := LifeLog.picture(entry, _state)
 	if picture != null and not LifeLog.is_big(entry):

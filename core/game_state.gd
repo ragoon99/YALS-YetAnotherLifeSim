@@ -3,7 +3,7 @@ extends RefCounted
 ## Everything needed to resume a life. Serializes to a JSON-safe Dictionary.
 
 ## Grown-up themes with a switch in the settings: an event, ailment or crime can have a "topic".
-const TOPICS: Array[String] = ["gambling", "drugs"]
+const TOPICS: Array[String] = ["gambling", "drugs", "afterdark"]
 const SAVE_VERSION := SavePreview.VERSION
 const RECENT_PEOPLE_SIZE := 3
 ## Answered events kept to look back at.
@@ -82,6 +82,8 @@ var health: Health = Health.new()
 var leisure: Leisure = Leisure.new()
 ## Fame, followers and social media accounts.
 var fame: Fame = Fame.new()
+## Flings, nights out and what my partner doesn't know.
+var love: LoveLife = LoveLife.new()
 ## Time-slot mode: seasons, slots and needs (off unless chosen for this life).
 var slots: Slots = Slots.new()
 ## The family line: ancestors, generation and reputation.
@@ -126,6 +128,8 @@ var gift_data: Gifts = null
 var quiz_data: Quiz = null
 ## Dating chat personalities and lines. Runtime only, not saved.
 var dating_data: Dating = null
+## Dates, nights in and out, flings. Runtime only, not saved.
+var love_data: Love = null
 ## Heist planner steps. Runtime only, not saved.
 var heist_data: Heist = null
 ## Themes (see TOPICS) switched off in the settings. Runtime only, not saved.
@@ -291,6 +295,7 @@ func to_dict() -> Dictionary:
 		"legal": legal.to_dict(),
 		"health": health.to_dict(),
 		"leisure": leisure.to_dict(),
+		"love": love.to_dict(),
 		"fame": fame.to_dict(),
 		"slots": slots.to_dict(),
 		"dynasty": dynasty.to_dict(),
@@ -321,9 +326,11 @@ static func from_dict(d: Dictionary) -> GameState:
 			entry["changes"] = changes
 		if e.has("person"):
 			entry["person"] = int(e["person"])
-		for key: String in ["art", "thing"]:
+		for key: String in ["art", "thing", "title", "note"]:
 			if e.has(key):
 				entry[key] = String(e[key])
+		if e.has("icons"):
+			entry["icons"] = e["icons"]
 		s.life_log.append(entry)
 	s.log_dropped = int(d.get("log_dropped", 0))
 	# Added without a save version bump: older saves start at the current year.
@@ -395,6 +402,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.legal = Legal.from_dict(d.get("legal", {}))
 	s.health = Health.from_dict(d.get("health", {}), s.player.age)
 	s.leisure = Leisure.from_dict(d.get("leisure", {}))
+	s.love = LoveLife.from_dict(d.get("love", {}))
 	s.fame = Fame.from_dict(d.get("fame", {}))
 	s.slots = Slots.from_dict(d.get("slots", {}))
 	var saved_dynasty: Dictionary = d.get("dynasty", {})

@@ -15,7 +15,7 @@ static func section_view(state: GameState, assets: Assets) -> Dictionary:
 	if state.pet_data != null and state.player.age >= Pets.MIN_AGE:
 		pets = state.pet_data.costs(state)
 	if collection.is_empty() and state.finances.items.is_empty() and (pets["pets"] as Array).is_empty() \
-			and state.leisure.collars.is_empty():
+			and state.leisure.collars.is_empty() and state.leisure.keepsakes.is_empty():
 		return {}
 	var out := {"value": "", "change": 0, "own": owned_text(state), "news": _news(state, assets),
 			"can_go": can_go(state), "pets": pets}
@@ -43,7 +43,7 @@ static func owned_text(state: GameState) -> String:
 	if big > 0:
 		bits.append(TextFormat.line("1 big thing") if big == 1
 				else TextFormat.line("%d big things") % big)
-	var kept := state.leisure.collars.size()
+	var kept := state.leisure.collars.size() + state.leisure.keepsakes.size()
 	if kept > 0:
 		bits.append(TextFormat.line("1 keepsake") if kept == 1
 				else TextFormat.line("%d keepsakes") % kept)

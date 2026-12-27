@@ -21,6 +21,27 @@
 			]
 		},
 		{
+			"id": "itch",
+			"topic": "afterdark",
+			"name": "an itch",
+			"kind": "illness",
+			"min_age": 18,
+			"chance": 0,
+			"attr": "endurance",
+			"health": -1,
+			"happiness": -2,
+			"recover": 0.2,
+			"onset": "I have an itch. I'd rather not say where. It's very common, says the internet, and so say the nine other tabs.",
+			"treatments": [
+				{"id": "pills", "name": "One week of pills", "cost": 40, "success": 0.97, "result": "cure",
+					"success_text": "The doctor didn't even look up. One week of pills, and it's gone. I sent a very short, polite message.",
+					"fail_text": "One week of pills, and it's still here. The doctor wants to try the other color."},
+				{"id": "ignore", "name": "Sit on my hands", "cost": 0, "success": 0.2, "result": "cure", "basic": true,
+					"success_text": "It went away by itself. I didn't deserve that.",
+					"fail_text": "It didn't go away. It brought a friend."}
+			]
+		},
+		{
 			"id": "pneumonia",
 			"name": "pneumonia",
 			"serious": true,

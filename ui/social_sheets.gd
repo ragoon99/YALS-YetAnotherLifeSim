@@ -39,6 +39,12 @@ static func home(state: GameState, options: Array[Dictionary], extras: Array[Dic
 	for option in options:
 		if option.has("platform"):
 			buttons.append(_app_row(social.get_platform(option["platform"]), option))
+		elif option.get("open", "") == SocialDesk.DATING:
+			var maybe := GiftSheets.action("heart", TextFormat.line("Maybe"),
+					TextFormat.line("The dating app for people who aren't sure"))
+			maybe.name = "Dating"
+			maybe.set_meta(ChoiceGrid.WHOLE_ROW, true)
+			buttons.append(maybe)
 	if not extras.is_empty():
 		buttons.append(_heading(TextFormat.line("One of these a year")))
 	for option in extras:

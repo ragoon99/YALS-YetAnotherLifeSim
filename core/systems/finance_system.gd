@@ -164,7 +164,7 @@ static func housing_cost(state: GameState, asset_data: Assets) -> int:
 		return 0
 	var def := asset_data.home(home.def_id)
 	var base := int(def.get("rent" if home.rented else "upkeep", 0))
-	return roundi(base * Countries.factor(state, "housing"))
+	return roundi(base * Countries.factor(state, "housing") * Love.home_factor(state))
 
 
 ## Upkeep, insurance and service plans for rental properties and cars (not the player's home:

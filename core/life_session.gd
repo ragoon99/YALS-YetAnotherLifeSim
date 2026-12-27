@@ -4,6 +4,9 @@ extends RefCounted
 ## school, work and money.
 ## The UI talks only to this class (through GameManager).
 
+## A gift I pass on is remembered like a small one from a shop.
+const PASS_ON := "gift_cheap"
+
 var state: GameState
 var events: EventEngine
 var people: People
@@ -65,6 +68,7 @@ func _init(game_state: GameState, event_engine: EventEngine, people_factory: Peo
 	time.register(FameSystem.new())
 	time.register(CrimeSystem.new(crimes))
 	time.register(RelationshipSystem.new(people))
+	time.register(LoveSystem.new(people))
 	time.register(NpcLifeSystem.new(people, events))
 	time.register(GiftSystem.new())
 	time.register(EducationSystem.new(careers, people))
@@ -156,7 +160,14 @@ func choose(choice_index: int) -> Dictionary:
 	else:
 		var ev := events.get_event(pending["id"])
 		result = Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
-				if ev.has("office") else events.resolve(state, ev, choice_index, target)
+				if ev.has("office") else Arrivals.resolve(state, people, ev, choice_index, target) \
+				if ev.has("arrival") else events.resolve(state, ev, choice_index, target)
+		GiftSystem.on_answer(state, pending["id"], choice_index, target, result["text"])
+		var choice: Dictionary = ev.get("choices", [])[choice_index]
+		if choice.has("starts") and result["success"]:
+			Flings.start(state, target.person, choice["starts"])
+			result["opens"] = "fling"
+	Nights.tidy(state)
 	state.log_about = {}
 	if not state.leisure.party.is_empty() and String(pending.get("id", "")) in Party.moment_ids():
 		result["party"] = state.leisure.party
@@ -205,6 +216,100 @@ func interact(person_id: int, interaction_id: String) -> Dictionary:
 	return result
 
 
+## A birthday gift (see GiftBox): "use", "back", "keep", "keep:<index of what makes room>" or
+## "pass:<person id>". Returns what came of it.
+func do_gift(gift_id: int, option: String) -> String:
+	var verb := option.get_slice(":", 0)
+	var gift := GiftBox.find(state, gift_id)
+	var takes_time: bool = verb == "pass" or (verb == "use"
+			and GiftBox.thing_of(state, gift).get("use", "") in GiftBox.TOGETHER)
+	if takes_time and not Slots.can_act(state):
+		return Slots.out_of_time()
+	var text := ""
+	if verb == "pass":
+		var to := state.find_relation(option.get_slice(":", 1).to_int())
+		if to not in gift_takers(gift_id):
+			return ""
+		var before := to.closeness
+		text = GiftBox.pass_on(state, gift_id, to, Interactions.closeness_scale(to))
+		if not text.is_empty():
+			state.remember_interaction(to, PASS_ON, "I gave {target} a gift.", to.closeness - before, text)
+			to.interactions_this_year += 1
+	elif option.begins_with("keep:"):
+		text = GiftBox.keep(state, gift_id, option.get_slice(":", 1).to_int())
+	else:
+		text = GiftBox.act(state, gift_id, verb)
+	if takes_time and not text.is_empty():
+		Slots.spend(state)
+	return text
+
+
+## Love and nights (see Love, Nights, MaybeApp and Flings). person_id and option depend on the verb:
+## with a person "date", "move_in", "night" (option "<what>" or "<what>:careful"), "casual"; on my
+## own "out" (a place), "stranger", "one_night" ("mine:careful"), "morning", "answer", "tick",
+## "swipe" ("yes" or "no"), "memory" and "goodbye". Returns what the function there gives, {} when it
+## can't be done, or only a "text" when there's no time left this season.
+func love(verb: String, option := "", person_id := 0) -> Dictionary:
+	if state.love_data == null or is_over() or state.legal.in_prison():
+		return {}
+	var r := state.find_relation(person_id)
+	if verb in ["date", "move_in", "night", "casual"] and (r == null or not r.is_alive()
+			or not r.is_lover()):
+		return {}
+	var takes_time := verb in ["date", "move_in", "night", "out"] \
+			or (verb == "casual" and option in ["see", "stay"])
+	if takes_time and not Slots.can_act(state):
+		return {"text": Slots.out_of_time(), "icon": "clock"}
+	var what := option.get_slice(":", 0)
+	var how := option.get_slice(":", 1) if ":" in option else ""
+	var result := {}
+	match verb:
+		"date":
+			result = state.love_data.go_on(state, r, option)
+		"move_in":
+			result = Love.move_in(state, r)
+		"night":
+			result = Nights.spend(state, people, r, what, how)
+		"casual":
+			result = Nights.with_casual(state, r, option)
+		"out":
+			result = Nights.go_out(state, people, option)
+		"stranger":
+			result = Nights.approach(state, option)
+		"one_night":
+			result = Nights.one_night(state, what, how == "careful")
+		"morning":
+			result = Nights.leave(state, option)
+		"answer":
+			result = {"text": Nights.answer(state, option.to_int()), "icon": "chat"}
+		"tick":
+			result = Nights.tick(state, option.to_int())
+		"swipe":
+			result = MaybeApp.swipe(state, option == "yes")
+		"memory":
+			result = Flings.pick(state, option)
+		"goodbye":
+			result = Flings.goodbye(state, option)
+		_:
+			push_error("LifeSession: unknown love verb " + verb)
+	if takes_time and not result.is_empty():
+		Slots.spend(state)
+	_drop_stale_pending()
+	return result
+
+
+## Those I could pass a gift on to, the closest first: whoever I could buy one for.
+func gift_takers(gift_id: int) -> Array[Relationship]:
+	var from := int(GiftBox.find(state, gift_id).get("from", 0))
+	var def := interactions.get_def(PASS_ON).duplicate()
+	def.erase("requires_money")
+	var out := state.living().filter(func(r: Relationship) -> bool:
+		return r.person.id != from and Interactions.is_allowed(state, r, def))
+	out.sort_custom(func(a: Relationship, b: Relationship) -> bool:
+		return a.closeness > b.closeness)
+	return out
+
+
 func activities() -> Array[Dictionary]:
 	return Activities.available(state)
 
@@ -250,7 +355,13 @@ func casino(verb: String, size: int) -> Dictionary:
 
 ## After a theme was switched off in the settings.
 func drop_hidden_events() -> void:
+	if Love.AFTER_DARK in state.hidden_topics:
+		Flings.forget(state)
+		state.love.past.clear()
+		state.love.tonight = {}
+		state.love.expecting = 0
 	state.pending_events.assign(state.pending_events.filter(_pending_is_valid))
+	Nights.tidy(state)
 
 
 ## Changes how I work, until I change it again. Takes no time and isn't logged.
@@ -482,6 +593,8 @@ func _advance() -> Array[String]:
 	for picked in picks:
 		var ev: Dictionary = picked["event"]
 		var target: Relationship = picked["target"]
+		if ev.has("meet"):
+			target = Nights.stranger(state, Nights.somebody(state, people), ev["meet"]["from"])
 		if EventEngine.has_choices(ev):
 			state.pending_events.append({
 				"id": ev["id"],

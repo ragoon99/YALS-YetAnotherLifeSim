@@ -1,0 +1,247 @@
+{
+	"events": [
+		{
+			"id": "love_morning", "topic": "afterdark", "target": ["stranger"], "art": "spoon", "manual": true,
+			"text": "{target} made breakfast in my kitchen and washed the pan. Who does that?",
+			"choices": [
+				{"label": "Ask {them} on a proper date", "check": {"closeness": true, "dc": 22}, "success": {"text": "'I thought you'd never ask', said {target}. 'It's been nine hours.' We're going out on Thursday.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "{target} smiled and said it was lovely as it was. It was."}},
+				{"label": "Keep it casual", "hint": "No promises. Somebody will want one.", "mood": "risky", "text": "No promises. {They} left whistling. I found {their} scarf under the sofa.", "effects": [{"casual": true}]},
+				{"label": "Thank {them} for a nice morning", "hint": "And that was that", "text": "I said thank you and meant it. We waved, twice, like people on a ship.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "love_morning_2", "topic": "afterdark", "target": ["stranger"], "art": "book", "manual": true,
+			"text": "{target} is reading my book on my side of the sofa. {They} says the ending is sad. I hadn't got there yet.",
+			"choices": [
+				{"label": "Ask {them} on a proper date", "check": {"closeness": true, "dc": 22}, "success": {"text": "'I thought you'd never ask', said {target}. 'It's been nine hours.' We're going out on Thursday.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "{target} smiled and said it was lovely as it was. It was."}},
+				{"label": "Keep it casual", "hint": "No promises. Somebody will want one.", "mood": "risky", "text": "No promises. {They} left whistling. I found {their} scarf under the sofa.", "effects": [{"casual": true}]},
+				{"label": "Thank {them} for a nice morning", "hint": "And that was that", "text": "I said thank you and meant it. We waved, twice, like people on a ship.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "love_morning_3", "topic": "afterdark", "target": ["stranger"], "art": "leaf", "manual": true,
+			"text": "{target} has met my plants and given two of them names. The big one is Gerald now.",
+			"choices": [
+				{"label": "Ask {them} on a proper date", "check": {"closeness": true, "dc": 22}, "success": {"text": "'I thought you'd never ask', said {target}. 'It's been nine hours.' We're going out on Thursday.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "{target} smiled and said it was lovely as it was. It was."}},
+				{"label": "Keep it casual", "hint": "No promises. Somebody will want one.", "mood": "risky", "text": "No promises. {They} left whistling. I found {their} scarf under the sofa.", "effects": [{"casual": true}]},
+				{"label": "Thank {them} for a nice morning", "hint": "And that was that", "text": "I said thank you and meant it. We waved, twice, like people on a ship.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "love_morning_4", "topic": "afterdark", "target": ["stranger"], "art": "wrench", "manual": true,
+			"text": "{target} fixed the tap that has dripped for a year. I lay there and missed the sound.",
+			"choices": [
+				{"label": "Ask {them} on a proper date", "check": {"closeness": true, "dc": 22}, "success": {"text": "'I thought you'd never ask', said {target}. 'It's been nine hours.' We're going out on Thursday.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "{target} smiled and said it was lovely as it was. It was."}},
+				{"label": "Keep it casual", "hint": "No promises. Somebody will want one.", "mood": "risky", "text": "No promises. {They} left whistling. I found {their} scarf under the sofa.", "effects": [{"casual": true}]},
+				{"label": "Thank {them} for a nice morning", "hint": "And that was that", "text": "I said thank you and meant it. We waved, twice, like people on a ship.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "love_casual_answer", "topic": "afterdark", "target": ["casual"], "art": "mugs", "manual": true,
+			"text": "“So”, said {target} over noodles. “What are we? It's been a while. I bought you a mug.”",
+			"choices": [
+				{"label": "“Let's be official.”", "check": {"closeness": true, "dc": 30}, "success": {"text": "The mug has my name on it. So does the doorbell now.", "effects": [{"pair": true}, {"closeness": 10}, {"stat": "happiness", "add": 5}]}, "fail": {"text": "I said it too late and too quietly. {They} gave me the mug to go.", "effects": [{"set_kind": "ex"}, {"stat": "happiness", "add": -3}]}},
+				{"label": "“Why change it?”", "chance": 0.4, "success": {"text": "{They} thought about it, shrugged and passed the soy sauce. It stays as it is.", "effects": [{"closeness": -3}]}, "fail": {"text": "'Because I'd like to know', said {target}, and took the noodles home.", "effects": [{"set_kind": "ex"}, {"stat": "happiness", "add": -3}]}},
+				{"label": "“You deserve a yes.”", "hint": "A kind ending", "text": "And I didn't have one. We ended it kindly. I still have the mug.", "effects": [{"set_kind": "ex"}, {"closeness": 5}, {"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "love_two_lines", "topic": "afterdark", "target": ["stranger"], "arrival": true, "headline": "Two lines", "aside": "Two months later", "tone": "sad", "mine": true, "manual": true,
+			"text": "Two lines on the stick. I read the leaflet again. It still says what it says.",
+			"choices": [
+				{"label": "Tell {target}", "how": "tell", "hint": "{They} may stay, help, or need air", "mood": "risky", "text": ""},
+				{"label": "Do this on my own", "how": "alone", "hint": "Family helps if we're close", "text": "I told the mirror first. The mirror took it well. Then I bought a very small hat."},
+				{"label": "Talk to my doctor first", "how": "doctor", "hint": "All my choices, no lecture", "mood": "good", "text": "My doctor closed the door, poured me some water and asked what I'd like to know."}
+			]
+		},
+		{
+			"id": "love_two_lines_theirs", "topic": "afterdark", "target": ["stranger"], "arrival": true, "aside": "Two months later", "tone": "sad", "manual": true,
+			"text": "{target} is on the phone. {They} asks if I'm sitting down. I wasn't. I am now. We're going to have a baby, or {they} is.",
+			"choices": [
+				{"label": "“I'm there, whatever you decide.”", "how": "stand_by", "hint": "It's {their} decision", "mood": "good", "text": ""},
+				{"label": "“I'm not ready to be a parent.”", "how": "step_back", "hint": "I'd help from afar", "text": ""}
+			]
+		},
+		{
+			"id": "love_doctor", "topic": "afterdark", "target": ["stranger"], "arrival": true, "headline": "My doctor", "aside": "The same week", "art": "stethoscope", "manual": true,
+			"text": "My doctor went through it all, slowly and without a single raised eyebrow. All of it is up to me.",
+			"choices": [
+				{"label": "Have the baby, and tell {target}", "how": "tell", "hint": "{They} may stay, help, or need air", "text": ""},
+				{"label": "Have the baby on my own", "how": "alone", "hint": "Family helps if we're close", "text": "I went home by the long way, past the shop with the small hats."},
+				{"label": "Find a family for the baby", "how": "adoption", "hint": "A photo every New Year", "text": "Months later I met them: two teachers with a garden. They send a photo every New Year. I keep them all."},
+				{"label": "End the pregnancy", "how": "not_now", "hint": "My decision, and a private one", "text": "It was my decision, and I made it. My doctor called the week after, just to ask how I was."}
+			]
+		},
+		{
+			"id": "back_dentist", "topic": "afterdark", "target": ["stranger"], "art": "tooth", "headline": "The new dentist", "aside": "{years_later}", "manual": true,
+			"text": "{They} says “Open wide”. Then {they} says “Oh. Hello.” There are twenty minutes left.",
+			"choices": [
+				{"label": "“Mm-hm.”", "hint": "All I can say with a mirror in there", "text": "Twenty minutes. I have never been so well behaved.", "effects": [{"stat": "health", "add": 1}]},
+				{"label": "Ask {them} to dinner, after", "cheats": true, "check": {"attr": "charisma", "dc": 30}, "success": {"text": "'You can't eat for two hours', said {target}. 'So, at eight?'", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "{target} gave me a sticker and a look of great kindness."}},
+				{"label": "Change dentists", "hint": "This one was good, too", "text": "This one was good, too. That's the sad part.", "effects": [{"money": -30}]}
+			]
+		},
+		{
+			"id": "back_landlord", "topic": "afterdark", "target": ["stranger"], "art": "key", "headline": "The new landlord", "aside": "{years_later}", "manual": true,
+			"text": "The new landlord has come to look at the boiler. {They} looks at me instead. “Have we met?” We have.",
+			"choices": [
+				{"label": "“No, I have that kind of face.”", "hint": "A very specific one", "text": "{They} said it's a very specific kind of face. The boiler works now.", "effects": [{"stat": "happiness", "add": 1}]},
+				{"label": "“Portugal, on your ceiling.”", "cheats": true, "check": {"attr": "charisma", "dc": 30}, "success": {"text": "{They} laughed so hard the boiler started. We're having dinner. Not here. Conflict of interest.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "{They} went red and wrote 'boiler: fine' on the form."}},
+				{"label": "Talk about the boiler", "hint": "Only the boiler", "text": "I know everything about that boiler now. So does {target}."}
+			]
+		},
+		{
+			"id": "back_plumber", "topic": "afterdark", "target": ["stranger"], "art": "wrench", "headline": "The plumber", "aside": "{years_later}", "manual": true,
+			"text": "Water everywhere, and the plumber is {target}. {They} says: “I know this kitchen. The good pan.”",
+			"choices": [
+				{"label": "Make coffee", "hint": "A new friend", "mood": "good", "text": "The leak took ten minutes. The coffee took two hours. We're friends, I think, with a very dry floor.", "effects": [{"set_kind": "friend"}]},
+				{"label": "“Do you do dinners?”", "cheats": true, "check": {"attr": "charisma", "dc": 30}, "success": {"text": "'Only emergencies', said {target}. I said it was one.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "'Only pipes', said {target}, kindly, and gave me the invoice."}},
+				{"label": "Hold the torch, say nothing", "hint": "It's a heavy torch", "text": "I held the torch. My hand shook a little. It was a heavy torch."}
+			]
+		},
+		{
+			"id": "back_brother", "topic": "afterdark", "target": ["stranger"], "art": "dinner", "headline": "Dinner on Saturday", "aside": "{years_later}", "manual": true,
+			"text": "My friend wants me to meet the family at last. There's {target}, passing the potatoes. My friend has a sibling.",
+			"choices": [
+				{"label": "Take the potatoes", "hint": "It'll be a long dinner", "text": "We both reached for the same potato. The table went quiet. Then the aunt winked.", "effects": [{"stat": "happiness", "add": 2}]},
+				{"label": "Tell everyone, now", "cheats": true, "check": {"attr": "charisma", "dc": 30}, "success": {"text": "My friend put down the fork, picked it up and said: 'Well, sit together, then.' We're a couple with a head start.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "I said 'We've met'. Nobody asked where. Everybody knows where."}},
+				{"label": "Leave before dessert", "hint": "It's tiramisu", "mood": "risky", "text": "It was tiramisu. I've thought about it since. The tiramisu.", "effects": [{"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "back_famous", "topic": "afterdark", "target": ["stranger"], "art": "camera", "headline": "Somebody famous", "aside": "{years_later}", "manual": true,
+			"text": "{target} is on a poster now. Eleven meters high. There are photographers at my door, and they know my coat.",
+			"choices": [
+				{"label": "Wave and close the curtain", "hint": "My coat has fans", "mood": "good", "text": "I'm 'the mystery coat' in two magazines. My coat has fans.", "effects": [{"stat": "happiness", "add": 2}]},
+				{"label": "Call the number I still have", "cheats": true, "check": {"attr": "charisma", "dc": 45}, "success": {"text": "{target} picked up. 'I hoped you still had it.' We're having dinner behind a very large plant.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "It rang in an office in Zürich. They were very polite."}},
+				{"label": "Sell the story", "hint": "Good money, not my best day", "mood": "bad", "text": "It paid for a holiday. I read it once on the plane and turned it over.", "effects": [{"money": 900}, {"stat": "happiness", "add": -3}]}
+			]
+		},
+		{
+			"id": "back_one", "topic": "afterdark", "target": ["stranger"], "art": "lib", "headline": "The library", "aside": "{years_later}", "manual": true,
+			"text": "{target} is sitting across from me at the library, with the same book. We both look up on the same page.",
+			"choices": [
+				{"label": "Close the book", "hint": "We tell people we met here", "mood": "good", "cheats": true, "text": "We tell people we met at the library. It's true, in a way.", "effects": [{"pair": true}, {"spark": 10}, {"stat": "happiness", "add": 6}]},
+				{"label": "Pass {them} a note", "hint": "A new friend", "text": "'Page 90 gets better.' {They} wrote back: 'It did.' We read together every Thursday now.", "effects": [{"set_kind": "friend"}, {"stat": "happiness", "add": 3}]},
+				{"label": "Read on", "hint": "The same line, for an hour", "text": "I read the same line for an hour. It was a good line."}
+			]
+		},
+		{
+			"id": "back_interview", "topic": "afterdark", "target": ["stranger"], "art": "work", "headline": "The interview", "aside": "{years_later}", "manual": true,
+			"text": "There are three of them behind the table. The one in the middle is {target}. {They} has my file, and a very red neck.",
+			"choices": [
+				{"label": "Shake hands like strangers", "hint": "Tell us about a challenge", "mood": "good", "text": "'Tell us about a challenge', said {target}. I told them about a morning without a clean shirt. All three wrote it down.", "effects": [{"stat": "happiness", "add": 2}]},
+				{"label": "“I should say something.”", "hint": "Honest", "text": "We both said it at the same time. Somebody else asked the questions. They said I was honest, twice.", "effects": [{"xp": "charisma", "amount": 1}]},
+				{"label": "Ask where the toilet is, and leave", "hint": "And take the stairs", "mood": "risky", "text": "I found the stairs. They were good stairs. I took all of them.", "effects": [{"stat": "happiness", "add": -1}]}
+			]
+		},
+		{
+			"id": "back_book", "topic": "afterdark", "target": ["stranger"], "art": "book", "headline": "Chapter nine", "aside": "{years_later}", "manual": true,
+			"text": "{target} has written a novel. There's somebody in chapter nine with my laugh, my cat hair and my left sock.",
+			"choices": [
+				{"label": "Have it signed", "hint": "a new friend", "mood": "good", "text": "'For the sock', {they} wrote. We had coffee and an argument about chapter ten.", "effects": [{"set_kind": "friend"}, {"money": -15}, {"stat": "happiness", "add": 2}]},
+				{"label": "“How does it end?”", "cheats": true, "check": {"attr": "charisma", "dc": 30}, "success": {"text": "'I left it open', said {target}. We're working on the ending.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "'Read it', said {target}. I'm in it for two pages."}},
+				{"label": "Read it in one night", "hint": "Happiness +3", "mood": "good", "text": "I come off well. I'm nicer in the book. I'm trying to live up to it.", "effects": [{"stat": "happiness", "add": 3}]}
+			]
+		},
+		{
+			"id": "back_neighbor", "topic": "afterdark", "target": ["stranger"], "art": "box", "headline": "The moving van", "aside": "{years_later}", "manual": true,
+			"text": "Somebody is moving in next door, with a lamp I know. {target} is holding the other end of it.",
+			"choices": [
+				{"label": "Carry something heavy", "hint": "A new friend", "mood": "good", "text": "I carried a sofa and a secret up three floors. We're good neighbors.", "effects": [{"set_kind": "friend"}, {"stat": "health", "add": 1}]},
+				{"label": "“Welcome. Hungry?”", "cheats": true, "check": {"attr": "charisma", "dc": 30}, "success": {"text": "We're a couple with two front doors. I recommend it.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "{They} was hungry. {They} was also here with somebody. The three of us had soup."}},
+				{"label": "Look through the peephole", "hint": "They'll look back", "text": "{They} looked through {theirs}. We've been blinking at each other since.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "back_train", "topic": "afterdark", "target": ["stranger"], "art": "ticket", "headline": "Seat 42", "aside": "{years_later}", "manual": true,
+			"text": "The train is full, and the last free seat is next to {target}. It's five hours to the sea.",
+			"choices": [
+				{"label": "Sit down", "hint": "A new friend", "mood": "good", "text": "By the third hour we'd run out of polite things to say, and it got good.", "effects": [{"set_kind": "friend"}, {"stat": "happiness", "add": 3}]},
+				{"label": "“Is this seat taken?”", "cheats": true, "check": {"attr": "charisma", "dc": 30}, "success": {"text": "'It's yours', said {target}. 'I've been testing it.' We never got to the sea. We got off in a town with one hotel and a good cake.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "'It is now', said {target}, and put {their} bag back on it, sorry about it."}},
+				{"label": "Stand for five hours", "hint": "There's a sticker about ducks", "text": "I know the carriage door very well. It has a sticker about ducks.", "effects": [{"stat": "health", "add": -1}]}
+			]
+		},
+		{
+			"id": "back_judge", "topic": "afterdark", "target": ["stranger"], "art": "cake", "headline": "Bake-off, table four", "aside": "{years_later}", "manual": true,
+			"text": "The judge at the village bake-off tastes my cake, chews, and stops. It's {target}. “I know this kitchen”, {they} says.",
+			"choices": [
+				{"label": "Accept second place", "hint": "For fairness", "mood": "good", "text": "Second place, for fairness. The ribbon says 'Moist'.", "effects": [{"stat": "happiness", "add": 3}]},
+				{"label": "Offer {them} the last slice", "cheats": true, "check": {"attr": "charisma", "dc": 30}, "success": {"text": "{They} ate it standing up and asked what I'm baking on Sunday. For two, it turns out.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "'I can't be bought', said {target}, and ate it."}},
+				{"label": "Withdraw the cake", "hint": "Into the car", "text": "I withdrew it into my car and ate it there.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "back_song", "topic": "afterdark", "target": ["stranger"], "art": "radio", "headline": "Track three", "aside": "{years_later}", "manual": true,
+			"text": "There's a song on the radio about a night, a lost sock and a cat. The singer is {target}. The cat is mine.",
+			"choices": [
+				{"label": "Turn it up", "hint": "Happiness +4", "mood": "good", "text": "I'm a song now. It's in a minor key, but it swings.", "effects": [{"stat": "happiness", "add": 4}]},
+				{"label": "Go to the concert", "cheats": true, "check": {"attr": "charisma", "dc": 35}, "success": {"text": "After track three {they} saw me and forgot the words to track four. We're having dinner.", "effects": [{"pair": true}, {"stat": "happiness", "add": 3}]}, "fail": {"text": "{They} played track three with closed eyes. I left before the lights came on."}},
+				{"label": "Ask for royalties", "hint": "For the cat", "text": "{They} sent a sock. Just the one.", "effects": [{"money": 150}, {"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "fling_holiday", "topic": "afterdark", "target": ["stranger"], "art": "ship", "aside": "My holiday · nine days left", "manual": true,
+			"text": "{They} runs the boat tours and laughs before {their} own jokes. The ferry home is on Sunday.",
+			"choices": [
+				{"label": "Take every tour {they} has", "hint": "A fling · it ends on Sunday", "mood": "good", "cheats": true, "starts": "holiday", "text": "Four boat tours in two days. I know that coast by heart now. I wasn't looking at the coast."},
+				{"label": "One dance, then bed", "hint": "Happiness +2 · my own bed", "text": "One dance, then my own bed, with the window open and the band still playing.", "effects": [{"stat": "happiness", "add": 2}]},
+				{"label": "Read my book", "hint": "The book is about a boat", "text": "The book is about a boat."}
+			]
+		},
+		{
+			"id": "fling_summer", "topic": "afterdark", "target": ["stranger"], "art": "candy", "aside": "The kiosk by the lake", "manual": true,
+			"text": "{target} sells ice cream until September. I've had a stomach ache since Tuesday, and I keep coming back.",
+			"choices": [
+				{"label": "“What do you do after five?”", "hint": "A fling · just until September", "mood": "good", "cheats": true, "starts": "summer", "text": "After five {they} swims. Now we both do."},
+				{"label": "One last scoop", "hint": "Happiness +2", "text": "Lemon. {They} gave me two and said nothing. It was a very good scoop.", "effects": [{"stat": "happiness", "add": 2}]},
+				{"label": "Switch to apples", "hint": "Health +1", "text": "The apple seller is eighty and tells me about ice cream.", "effects": [{"stat": "health", "add": 1}]}
+			]
+		},
+		{
+			"id": "fling_office", "topic": "afterdark", "target": ["stranger"], "art": "dinner", "aside": "From the other company", "manual": true, "when": "has_job()",
+			"text": "We're building one ugly spreadsheet together, {target}'s company and mine. It's ten at night and {they} has shared the last noodles.",
+			"choices": [
+				{"label": "Share the noodles", "hint": "A fling · until the project is done", "mood": "good", "cheats": true, "starts": "office", "text": "Same bowl, two forks, no spreadsheet. Everybody knows. We think nobody knows."},
+				{"label": "Finish the spreadsheet", "hint": "Performance +4", "text": "It's a beautiful spreadsheet. We shook hands in cell B4.", "effects": [{"performance": 4}]},
+				{"label": "Go home", "hint": "It's ten at night", "text": "I went home and dreamed in columns."}
+			]
+		},
+		{
+			"id": "fling_wedding", "topic": "afterdark", "target": ["stranger"], "art": "glass", "aside": "Table nine", "manual": true,
+			"text": "A wedding, two hundred guests and one table for people who came alone. {target} has already swapped the name cards.",
+			"choices": [
+				{"label": "Swap them back, closer", "hint": "A fling · until the last guest leaves", "mood": "good", "cheats": true, "starts": "wedding", "text": "Closer. The bride saw it and winked with her whole face."},
+				{"label": "Dance with the aunts", "hint": "Happiness +3", "text": "I danced with six aunts. I have been promised a jumper.", "effects": [{"stat": "happiness", "add": 3}]},
+				{"label": "Guard the buffet", "hint": "There are prawns", "text": "Somebody has to. I lost a duel over the last prawn.", "effects": [{"stat": "happiness", "add": 1}]}
+			]
+		},
+		{
+			"id": "fling_flame", "topic": "afterdark", "target": ["ex"], "art": "candle", "aside": "My ex · back in town", "manual": true,
+			"text": "{target} is standing at my door with an umbrella that was mine. It isn't raining. “I thought we could check.”",
+			"choices": [
+				{"label": "“Check what?”", "hint": "A fling · we know how this ends", "mood": "good", "cheats": true, "starts": "flame", "text": "We both know what. We're checking."},
+				{"label": "Take the umbrella", "hint": "It was a good umbrella", "text": "I took it, thanked {them} and stood in the hall with it for a while.", "effects": [{"closeness": 4}]},
+				{"label": "Coffee, by the door", "hint": "Closeness +8", "mood": "good", "text": "One coffee, standing up. We laughed about the thing with the train. Then {they} went.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "fling_moving", "topic": "afterdark", "target": ["stranger"], "art": "box", "aside": "I might move away in spring", "manual": true,
+			"text": "I've been packing boxes for a job that may never come. {target} came to buy my lamp and has been here for four hours.",
+			"choices": [
+				{"label": "Keep the lamp", "hint": "A fling · until the van comes", "mood": "good", "cheats": true, "starts": "moving", "text": "The lamp stays. So does {target}, until the van comes."},
+				{"label": "Sell the lamp", "hint": "A fair price", "text": "Fair price, nice goodbye, a dark room.", "effects": [{"money": 20}]},
+				{"label": "Give {them} the lamp", "hint": "It suits {them}", "mood": "good", "text": "'Then you'll have to visit it', said {they}. I might.", "effects": [{"stat": "happiness", "add": 2}]}
+			]
+		},
+		{
+			"id": "fling_back", "topic": "afterdark", "target": ["stranger"], "art": "valuables/love_letter", "aside": "{years_later}", "manual": true,
+			"text": "A postcard with a boat on it. “Still laughing first. I'm in your town on Friday.” It's signed {target}.",
+			"choices": [
+				{"label": "Meet {them} on Friday", "hint": "Spark 60, right where we left it", "mood": "good", "cheats": true, "text": "{They} has more grey and the same laugh. We carried on in the middle of the sentence.", "effects": [{"pair": true}, {"spark": -18}, {"stat": "happiness", "add": 5}]},
+				{"label": "Send a photo of my life", "hint": "Happiness +4 · it's a nice life", "mood": "good", "text": "I sent one of my kitchen, with everyone in it. {They} wrote back: 'Good.' I could hear {them} mean it.", "effects": [{"stat": "happiness", "add": 4}]},
+				{"label": "Keep the postcard", "hint": "With my keepsakes, {kept}", "text": "It's on the shelf. Some boats are best on paper.", "effects": [{"keep": {"what": "a postcard with a boat on it", "icon": "ship", "says": "From {name}. 'Still laughing first.'"}}, {"stat": "happiness", "add": 1}]}
+			]
+		}
+	]
+}

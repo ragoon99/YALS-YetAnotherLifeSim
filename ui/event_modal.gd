@@ -10,6 +10,8 @@ signal shop_picked(pick: String)
 signal dismissed
 ## A tap on the dim area around the sheet, or the sheet dragged down; main.gd closes it.
 signal outside_pressed
+## See LifeLog.gifts_requested.
+signal gifts_requested
 
 const SLIDE_SECONDS := 0.3
 ## How many cards of a long list are made in one frame.
@@ -187,8 +189,11 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	_person.add_child(PersonStats.block(person))
 	PersonStats.fit_name(_person.find_child("PersonName", true, false) as Label)
 	var column := UiKit.vbox(6)
-	column.add_child(UiKit.meter(TextFormat.line("Closeness"), int(info["closeness"]),
-			info["bar"], 5))
+	if info.has("love"):
+		column.add_child(LoveSheets.bars(info["love"] as Relationship))
+	else:
+		column.add_child(UiKit.meter(TextFormat.line("Closeness"), int(info["closeness"]),
+				info["bar"], 5))
 	var likes := String(info.get("likes", ""))
 	if not likes.is_empty():
 		column.add_child(_likes_row(likes))
@@ -196,6 +201,10 @@ func show_person(info: Dictionary, labels: Array[String]) -> void:
 	var life: Array = info.get("life", [])
 	if not life.is_empty():
 		_bond.add_child(_life_chips(life, person.gender))
+	if info.has("love"):
+		var us := LoveSheets.us_row(person)
+		us.pressed.connect(info["open_us"] as Callable)
+		_bond.add_child(us)
 	_bond.show()
 	var hints: Array = info.get("hints", [])
 	var icons: Array = info.get("icons", [])
@@ -553,6 +562,7 @@ func show_log(state: GameState) -> void:
 	_bond.show()
 	UiKit.clear(_details)
 	_log = LifeLog.new()
+	_log.gifts_requested.connect(gifts_requested.emit)
 	_details.add_child(_log)
 	_log.show_log(state)
 	_details_scroll.scroll_vertical = 0
@@ -780,7 +790,7 @@ func _header(person: LifeCharacter, caption: String, design_size: int, me := fal
 	var name_label := UiKit.label(person.full_name(), &"StatValue", true)
 	name_label.name = "PersonName"
 	text.add_child(name_label)
-	text.add_child(UiKit.label(caption, &"Caption"))
+	text.add_child(UiKit.label(caption, &"Caption", true))
 	_person.add_child(text)
 	_person.show()
 

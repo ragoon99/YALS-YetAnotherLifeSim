@@ -8,6 +8,8 @@ const GENEROUS_REACTION_CHANCE := 0.4
 const SNUB_REACTION_CHANCE := 0.6
 const GENEROUS_EVENT := "gift_reaction_generous"
 const SNUB_EVENT := "gift_reaction_snub"
+## The answers to GENEROUS_EVENT that get rid of the gift: sold, and regifted.
+const GONE_CHOICES: Array[int] = [2, 3]
 
 
 func on_year(state: GameState) -> void:
@@ -17,6 +19,13 @@ func on_year(state: GameState) -> void:
 	gifts.settle_estates(state)
 	var received := gifts.birthday(state)
 	_maybe_react(state, received)
+
+
+## A reaction event was answered.
+static func on_answer(state: GameState, event_id: String, choice: int, from: Relationship,
+		text: String) -> void:
+	if event_id == GENEROUS_EVENT and choice in GONE_CHOICES and from != null:
+		GiftBox.settle(state, from.person.id, text)
 
 
 func _maybe_react(state: GameState, received: Array[Dictionary]) -> void:
@@ -30,6 +39,7 @@ func _maybe_react(state: GameState, received: Array[Dictionary]) -> void:
 			return
 		if tier < 0 and state.rng.chance(SNUB_REACTION_CHANCE):
 			_queue(state, SNUB_EVENT, r)
+			GiftBox.settle(state, r.person.id, TextFormat.line("This one we have to talk about."))
 			return
 
 

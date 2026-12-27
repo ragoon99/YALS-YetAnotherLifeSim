@@ -13,6 +13,7 @@ signal vibration_toggled(on: bool)
 signal time_slots_toggled(on: bool)
 signal gambling_toggled(on: bool)
 signal drugs_toggled(on: bool)
+signal after_dark_toggled(on: bool)
 signal text_size_changed(index: int)
 ## code: a locale from Settings.languages(), or "" to follow the phone.
 signal language_changed(code: String)
@@ -50,6 +51,7 @@ var _news_dot: Panel
 var _crash_reports: CheckButton
 var _gambling: CheckButton
 var _drugs: CheckButton
+var _after_dark: CheckButton
 var _portrait: Control
 # Locale code per item of the language picker ("" = Automatic).
 var _language_codes: Array[String] = []
@@ -150,6 +152,7 @@ func show_saved_settings() -> void:
 	set_time_slots(Settings.time_slots)
 	_gambling.set_pressed_no_signal(Settings.gambling)
 	_drugs.set_pressed_no_signal(Settings.drugs)
+	_after_dark.set_pressed_no_signal(Settings.after_dark)
 	set_display(Settings.text_size, Settings.reduce_motion)
 	set_language(Settings.language)
 	set_appearance(Settings.appearance)
@@ -303,6 +306,9 @@ func _add_help() -> void:
 			TextFormat.line("The casino, lottery tickets and gambling events."), gambling_toggled)
 	_drugs = _switch(themes, &"DrugsToggle", TextFormat.line("Drugs"),
 			TextFormat.line("Offers, dealing and addiction. Never a reward."), drugs_toggled)
+	_after_dark = _switch(themes, &"AfterDarkToggle", TextFormat.line("After dark"),
+			TextFormat.line("Nights out, flings and what comes of them. The door always closes."),
+			after_dark_toggled)
 	_group("Help", TextFormat.line("Help"), [
 		[TextFormat.line("Feedback"), HelpPage.BUG],
 	])

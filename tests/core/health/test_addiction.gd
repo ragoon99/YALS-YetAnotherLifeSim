@@ -209,7 +209,7 @@ func test_switched_off_themes_start_nothing_but_can_be_treated() -> void:
 	var engine := EventEngine.new()
 	engine.load_dir("res://data/events")
 	for ev in engine.eligible(state):
-		assert_false(ev.has("topic"), "%s is hidden" % ev["id"])
+		assert_false(ev.get("topic", "") in state.hidden_topics, "%s is hidden" % ev["id"])
 	var crimes := Crimes.new()
 	crimes.load_file("res://data/crimes.json")
 	assert_false(crimes.available(state).any(

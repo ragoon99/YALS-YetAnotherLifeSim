@@ -6,6 +6,8 @@ const FAMILY: Array[String] = [
 	"mother", "father", "grandmother", "grandfather", "sibling", "child", "grandchild",
 ]
 const ROMANTIC: Array[String] = ["partner", "spouse", "affair"]
+## Everybody with a spark (see Love).
+const LOVERS: Array[String] = ["partner", "spouse", "affair", "casual", "fling"]
 const HISTORY_SIZE := 5
 const NOT_DEAD := -1
 const UNKNOWN_DEATH := -2
@@ -16,7 +18,8 @@ const NOT_CHANGED := -1
 
 var person: LifeCharacter
 # mother, father, grandmother, grandfather, sibling, child, friend, partner, spouse,
-# affair, ex, classmate, teacher, rival, grandchild, boss, coworker
+# affair, ex, classmate, teacher, rival, grandchild, boss, coworker, casual, fling, stranger
+# (somebody from one night, who is only here while a card is about them)
 var kind: String = ""
 var closeness: int = 50
 var met_age: int = 0  # player's age when they met
@@ -62,6 +65,22 @@ var tips_wrong: int = 0
 var usual_happiness: int = NOT_CHANGED
 var kind_acts: Array[String] = []
 var happiness_from_me: int = 0
+## Love (see Love): how much we still want to, Love.NO_SPARK before it was lit; my age when we got
+## together; dates and nights this year and years in a row without one; whether I found out what
+## makes them feel loved; whether we live together.
+var spark: int = -1
+var together_age: int = NEVER
+var dates: int = 0
+var nights: int = 0
+var dull_years: int = 0
+var love_known: bool = false
+var moved_in: bool = false
+## Something casual: "" before we talked about it, "only" (only us) or "open".
+var rules: String = ""
+## Where somebody is from ("From the bar"), untranslated, and whether we have a child together
+## without being a couple.
+var from_where: String = ""
+var coparent: bool = false
 
 
 static func create(p: LifeCharacter, relation_kind: String, start_closeness: int,
@@ -76,6 +95,10 @@ static func create(p: LifeCharacter, relation_kind: String, start_closeness: int
 
 func add_closeness(delta: int) -> void:
 	closeness = clampi(closeness + delta, 0, 100)
+
+
+func add_spark(delta: int) -> void:
+	spark = clampi(spark + delta, 0, 100)
 
 
 func is_alive() -> bool:
@@ -104,9 +127,14 @@ func is_romantic() -> bool:
 	return kind in ROMANTIC
 
 
-## Who comes first when I pick somebody: my partner (0), an affair (1), everybody else (2).
+## Whether there's a spark between us, however long it lasts.
+func is_lover() -> bool:
+	return kind in LOVERS
+
+
+## Who comes first when I pick somebody: my partner (0), another love (1), everybody else (2).
 func love_rank() -> int:
-	return 0 if kind in ["spouse", "partner"] else 1 if kind == "affair" else 2
+	return 0 if kind in ["spouse", "partner"] else 1 if is_lover() else 2
 
 
 ## "Mom", "Grandpa", "Brother", "Wife", "Friend"… (translated)
@@ -152,6 +180,16 @@ func to_dict() -> Dictionary:
 		"usual_happiness": usual_happiness,
 		"kind_acts": kind_acts.duplicate(),
 		"happiness_from_me": happiness_from_me,
+		"spark": spark,
+		"together_age": together_age,
+		"dates": dates,
+		"nights": nights,
+		"dull_years": dull_years,
+		"love_known": love_known,
+		"moved_in": moved_in,
+		"rules": rules,
+		"from_where": from_where,
+		"coparent": coparent,
 	}
 
 
@@ -203,6 +241,17 @@ static func from_dict(d: Dictionary) -> Relationship:
 	for act: Variant in acts:
 		r.kind_acts.append(String(act))
 	r.happiness_from_me = int(d.get("happiness_from_me", 0))
+	# Love fields, also without a bump: a couple from an older save is doing fine.
+	r.spark = int(d.get("spark", Love.OLD_SAVE_SPARK if r.is_lover() else Love.NO_SPARK))
+	r.together_age = int(d.get("together_age", r.met_age if r.is_lover() else NEVER))
+	r.dates = int(d.get("dates", 0))
+	r.nights = int(d.get("nights", 0))
+	r.dull_years = int(d.get("dull_years", 0))
+	r.love_known = bool(d.get("love_known", false))
+	r.moved_in = bool(d.get("moved_in", false))
+	r.rules = String(d.get("rules", ""))
+	r.from_where = String(d.get("from_where", ""))
+	r.coparent = bool(d.get("coparent", false))
 	return r
 
 
@@ -253,6 +302,14 @@ func _title_source() -> String:
 			return "Girlfriend" if g == "female" else "Boyfriend"
 		"affair":
 			return "Secret lover"
+		"casual":
+			return "It's casual"
+		"fling":
+			return "A fling"
+		"stranger":
+			return from_where if not from_where.is_empty() else "Somebody"
+		"ex", "friend" when coparent:
+			return "My child's mom" if g == "female" else "My child's dad"
 		"ex":
 			return "Ex"
 		"classmate":

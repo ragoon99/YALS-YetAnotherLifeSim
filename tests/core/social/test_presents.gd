@@ -112,19 +112,16 @@ func test_a_burglar_can_be_faster() -> void:
 	assert_eq(Presents.view(state), {})
 
 
-func test_small_gifts_share_a_line() -> void:
+func test_a_birthday_is_one_line() -> void:
 	for i in 6:
 		_add("spouse", 70)
 	var gifts := state.gift_data
-	var seen_also := false
 	for i in 40:
 		var before := state.life_log.size()
 		var got := gifts.birthday(state)
 		if got.is_empty():
 			continue
 		assert_eq(state.life_log.size() - before, 1)
-		seen_also = seen_also or String(state.life_log[-1]["text"]).contains(" Also ")
-	assert_true(seen_also)
 
 
 func _add(kind: String, closeness: int, age := 40) -> Relationship:

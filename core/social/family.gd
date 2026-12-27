@@ -41,17 +41,27 @@ static func try_for_baby(state: GameState, people: People, partner: Relationship
 	if not state.rng.chance(chance):
 		partner.add_closeness(3)
 		return TextFormat.line("We tried for a baby. No luck this time, but nobody's complaining.")
-	var genes := Attributes.inherit(state.rng, state.player.potentials, partner.person.potentials)
-	var family_name := state.player.last_name
-	var child := people.make(state, people.random_gender(state.rng), 0, family_name, genes)
-	FamilyLooks.inherit(child, Looks.of(state.player), Looks.of(partner.person))
-	state.add_relation(Relationship.create(child, "child", state.rng.randi_range(75, 90),
-			state.player.age))
+	return have_baby(state, people, partner)
+
+
+## The two of us have a child. Returns the news.
+static func have_baby(state: GameState, people: People, partner: Relationship) -> String:
+	var child := add_child(state, people, partner.person)
 	partner.add_closeness(8)
 	state.player.add_stat("happiness", 12)
 	var word := TextFormat.line("daughter" if child.gender == "female" else "son")
 	return TextFormat.line("%s and I welcomed a %s named %s!") \
 			% [partner.person.first_name, word, child.first_name]
+
+
+## A child of mine and somebody else's, with looks and talents of both.
+static func add_child(state: GameState, people: People, other: LifeCharacter) -> LifeCharacter:
+	var genes := Attributes.inherit(state.rng, state.player.potentials, other.potentials)
+	var child := people.make(state, people.random_gender(state.rng), 0, state.player.last_name, genes)
+	FamilyLooks.inherit(child, Looks.of(state.player), Looks.of(other))
+	state.add_relation(Relationship.create(child, "child", state.rng.randi_range(75, 90),
+			state.player.age))
+	return child
 
 
 static func can_adopt(state: GameState) -> bool:
