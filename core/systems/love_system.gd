@@ -54,9 +54,13 @@ func _maybe_found_out(state: GameState) -> void:
 
 # "We've become excellent roommates.", after years without a date.
 func _maybe_handshake(state: GameState) -> void:
+	var age := state.player.age
+	if state.love.years_since("handshake", age) < Love.HANDSHAKE_GAP:
+		return
 	for r in state.living(["spouse", "partner"]):
 		if r.dull_years >= Love.HANDSHAKE_YEARS and Love.both_adults(state, r.person) \
 				and not state.legal.in_prison():
 			r.dull_years = 0
+			state.love.last["handshake"] = age
 			state.pending_events.append({"id": Love.HANDSHAKE, "target": r.person.id})
 			return

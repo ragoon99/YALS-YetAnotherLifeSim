@@ -35,6 +35,8 @@ const LONG_TOGETHER := 5
 const OLD_COUPLE := 60
 ## Years without a date until we say good night with a handshake.
 const HANDSHAKE_YEARS := 3
+## ...and until it can happen again.
+const HANDSHAKE_GAP := 15
 const HANDSHAKE := "love_handshake"
 const ADULT := 18
 const MOVE_IN := {"closeness": true, "dc": 45}
