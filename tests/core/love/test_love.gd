@@ -194,6 +194,19 @@ func test_three_years_without_a_date_end_in_a_handshake() -> void:
 	assert_eq([_handshakes(), zuri.dull_years, zuri.dates], [1, 0, 0])
 
 
+func test_the_handshake_does_not_come_back_soon() -> void:
+	var system := LoveSystem.new(session.people)
+	var ages: Array[int] = []
+	for i in Love.HANDSHAKE_GAP + Love.HANDSHAKE_YEARS:
+		var before := _handshakes()
+		system.on_year(state)
+		if _handshakes() > before:
+			ages.append(state.player.age)
+		state.player.age += 1
+	assert_eq(ages.size(), 2)
+	assert_eq(ages[1] - ages[0], Love.HANDSHAKE_GAP)
+
+
 func test_nobody_shakes_hands_over_prison() -> void:
 	var system := LoveSystem.new(session.people)
 	state.legal.prison_years = 9

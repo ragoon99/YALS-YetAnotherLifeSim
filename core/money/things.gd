@@ -47,7 +47,7 @@ static func owned_text(state: GameState) -> String:
 	if kept > 0:
 		bits.append(TextFormat.line("1 keepsake") if kept == 1
 				else TextFormat.line("%d keepsakes") % kept)
-	return ", ".join(bits) if not bits.is_empty() else TextFormat.line("Empty shelves so far")
+	return ", ".join(bits) if not bits.is_empty() else TextFormat.line("Nothing worth stealing")
 
 
 static func stuff_worth(state: GameState, assets: Assets) -> int:

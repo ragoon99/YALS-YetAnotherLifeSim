@@ -1,7 +1,7 @@
 class_name LifeLog
 extends VBoxContainer
-## The whole life log, newest first: each year with how it went, its lines (the latest on top),
-## the world's headlines in italics. Years are added a few at a time as the list is scrolled.
+## The whole life log, newest first: each year with how it went, its lines (the latest on top) with
+## a small dot each, the world's headlines in italics. Years are added a few at a time as the list is scrolled.
 
 ## My birthday's line was tapped while its gifts can be opened (see GiftBox).
 signal gifts_requested
@@ -9,6 +9,12 @@ signal gifts_requested
 ## Log lines added per page (whole years).
 const PAGE_LINES := 60
 const PICTURE := 36  # design px
+# Design px: between years, between a year's lines, under its heading, and how far its lines are in.
+const YEAR_GAP := 22
+const LINE_GAP := 10
+const HEAD_GAP := 5
+const INDENT := 16
+const DOT := 8
 
 var _state: GameState
 var _next := 0  # index after the last entry not shown yet
@@ -17,7 +23,7 @@ var _next := 0  # index after the last entry not shown yet
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", Palette.px(14))
+	add_theme_constant_override("separation", Palette.px(YEAR_GAP))
 
 
 func show_log(state: GameState) -> void:
@@ -45,29 +51,6 @@ func load_more() -> void:
 		_add_year(age, lines)
 		added += _next - start
 		_next = start
-
-
-## Bars for every year so far: taller the more the year changed me, coloured by how it went.
-static func chart(state: GameState) -> Control:
-	var bars := YearBars.new()
-	bars.custom_minimum_size.y = Palette.px(26)
-	bars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bars.accessibility_name = TextFormat.line(
-			"Your life so far, one bar per year, coloured good, quiet or hard")
-	for age in state.player.age + 1:
-		bars.scores.append(state.year_score(age))
-	return bars
-
-
-static func legend() -> HBoxContainer:
-	var row := UiKit.hbox(12)
-	for item: Array in [[Palette.tone_good, "Good year"], [Palette.tone_quiet, "Quiet"],
-			[Palette.tone_hard, "Hard"]]:
-		var pair := UiKit.hbox(5)
-		pair.add_child(UiKit.dot(item[0] as Color, 8))
-		pair.add_child(UiKit.label(TextFormat.line(String(item[1])), &"Tiny"))
-		row.add_child(pair)
-	return row
 
 
 ## How a year went, from how much the basic stats moved.
@@ -168,18 +151,24 @@ static func text_of(entry: Dictionary) -> String:
 
 func _add_year(age: int, entries: Array[Dictionary]) -> void:
 	var score := _state.year_score(age)
-	var year := UiKit.vbox(6)
+	var year := UiKit.vbox(HEAD_GAP)
 	year.name = "Year%d" % age
-	var head := UiKit.hbox(7)
-	head.add_child(UiKit.dot(tone(score), 8))
+	var head := UiKit.hbox(INDENT - DOT)
+	head.add_child(UiKit.dot(tone(score), DOT))
 	var title := UiKit.label(TextFormat.line("Age %d") % age, &"LogYear")
 	head.add_child(title)
 	if age < _state.year_marks.size() and _state.year_marks[age] != GameState.UNKNOWN_YEAR:
 		head.add_child(UiKit.label("· " + tone_word(score), &"LogYearTone"))
 	year.add_child(head)
+	var lines := UiKit.vbox(LINE_GAP)
+	lines.name = "Lines"
+	lines.draw.connect(func() -> void:
+		TimelineRow.draw_entry_dots(lines, lines, Palette.px(DOT) / 2.0))
+	lines.sort_children.connect(lines.queue_redraw)
+	year.add_child(lines)
 	for entry in entries:
 		if entry.has("icons"):
-			year.add_child(birthday(entry, _state, gifts_requested.emit))
+			lines.add_child(_indented(birthday(entry, _state, gifts_requested.emit)))
 			continue
 		var news: bool = entry.get("kind", "") == "news"
 		var row := UiKit.hbox(8)
@@ -200,23 +189,17 @@ func _add_year(age: int, entries: Array[Dictionary]) -> void:
 		var mark := stamp(entry)
 		if mark != null:
 			row.add_child(mark)
-		year.add_child(row)
+		if news:  # its icon stands where the dot would
+			row.set_meta(&"no_dot", true)
+			lines.add_child(row)
+		else:
+			lines.add_child(_indented(row))
 	add_child(year)
 
 
-class YearBars:
-	extends Control
-
-	var scores: Array[int] = []
-
-
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-
-	func _draw() -> void:
-		var step := size.x / scores.size()
-		var gap := minf(2.0, step * 0.3)
-		for i in scores.size():
-			var height := size.y * (0.3 + minf(absf(scores[i]) * 0.12, 0.7))
-			draw_rect(Rect2(i * step, size.y - height, step - gap, height), LifeLog.tone(scores[i]))
+static func _indented(row: Control) -> MarginContainer:
+	var box := MarginContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("margin_left", Palette.px(INDENT))
+	box.add_child(row)
+	return box

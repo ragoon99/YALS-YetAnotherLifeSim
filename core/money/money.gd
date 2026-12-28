@@ -47,8 +47,8 @@ const OPTION_ACTIONS := {
 ## {"net_worth": int, "lines": Array[String]}: cash, home, cars, investments, items, debts,
 ## credit score and living situation. Also the same data in parts for the Money page:
 ## "closed" (why there is nothing to do with money, "" when there is), "change" (net worth since
-## a year ago), "cash", "investments" and "debt" (ints), "groups" (what's owned by kind: see
-## _groups()) and "notes" (living situation, credit score, brand deals, bankruptcy).
+## a year ago), "cash", "investments" and "debt" (ints), "kinds" (what I own: see
+## AssetKinds.rows()) and "notes" (credit score, brand deals, bankruptcy).
 static func summary(state: GameState, assets: Assets) -> Dictionary:
 	var f := state.finances
 	var lines: Array[String] = []
@@ -86,7 +86,7 @@ static func summary(state: GameState, assets: Assets) -> Dictionary:
 		"cash": state.player.money,
 		"investments": f.investment_total(),
 		"debt": _debt_total(state),
-		"groups": _groups(state, assets),
+		"kinds": AssetKinds.rows(state, assets),
 		"notes": _notes(state),
 	}
 
@@ -529,116 +529,9 @@ static func _debt_total(state: GameState) -> int:
 	return total
 
 
-## [{"title", "note", "rows"}]: Home, Properties, Vehicles, Investments (empty ones left out). Rows: {"id" (asset id; "" if it has no sheet), "mark", "name", "sub", "value",
-## "change" (text, "" for none), "trend" (1 up, -1 down, 0 flat)}. My things and my shares
-## are groups of their own, {"things": see Things.section_view()} and {"shares": see
-## Stocks.shares_view()}.
-static func _groups(state: GameState, assets: Assets) -> Array[Dictionary]:
-	var groups: Array[Dictionary] = []
-	var home := state.home
-	match FinanceSystem.living_situation(state):
-		"own":
-			groups.append(_group(TextFormat.line("Home"), "",
-					[_home_row(state, assets, home, "home")]))
-		"rent":
-			var rent := TextFormat.line("Rented · %s a year") % TextFormat.money(
-					FinanceSystem.housing_cost(state, assets))
-			groups.append(_group(TextFormat.line("Home"), "",
-					[_row("", "H", assets.name_of("homes", home.def_id), rent, "", 0, 0)]))
-	if not state.properties.is_empty():
-		var rows: Array[Dictionary] = []
-		for i in state.properties.size():
-			rows.append(_home_row(state, assets, state.properties[i], "prop:%d" % i))
-		var rent := FinanceSystem.rental_income(state, assets)
-		groups.append(_group(TextFormat.line("Properties"),
-				TextFormat.line("Rent %s a year") % TextFormat.money(rent), rows))
-	if not state.cars.is_empty():
-		var rows: Array[Dictionary] = []
-		for i in state.cars.size():
-			var car := state.cars[i]
-			rows.append(_row("car:%d" % i, "C", assets.name_of("cars", car.def_id),
-					_car_sub(state, car), TextFormat.money(car.value), car.value, car.last_value))
-		groups.append(_group(TextFormat.line("Vehicles"), "", rows))
-	var f := state.finances
-	var things := Things.section_view(state, assets)
-	if not things.is_empty():
-		groups.append({"things": things})
-	if not f.stocks.owned().is_empty():
-		groups.append({"shares": Stocks.shares_view(state, assets)})
-	if not f.investments.is_empty():
-		var rows: Array[Dictionary] = []
-		var change := 0
-		for id in f.investment_ids():
-			var value := int(f.investments[id])
-			change += value - int(f.last_investments.get(id, value))
-			var row := _row("inv:" + id, "I", assets.name_of("investments", id),
-					TextFormat.line("Put in %s") % TextFormat.money(int(f.put_in.get(id, value))),
-					TextFormat.money(value), 0, 0)
-			var returns := f.returns_of(id)
-			if not returns.is_empty():
-				row["change"] = _percent(returns[-1])
-				row["trend"] = signi(returns[-1])
-			rows.append(row)
-		var note := "" if change == 0 else TextFormat.line("%s this year") % _signed_money(change)
-		groups.append(_group(TextFormat.line("Investments"), note, rows))
-	return groups
-
-
-static func _group(title: String, note: String, rows: Array[Dictionary]) -> Dictionary:
-	return {"title": title, "note": note, "rows": rows}
-
-
-## A row whose change is value − last (both 0: no change shown).
-static func _row(id: String, mark: String, name: String, sub: String, value: String,
-		now: int, last: int) -> Dictionary:
-	var delta := now - last
-	return {
-		"id": id, "mark": mark, "name": name, "sub": sub, "value": value,
-		"change": "" if delta == 0 else TextFormat.money(absi(delta)),
-		"trend": signi(delta),
-	}
-
-
-static func _home_row(state: GameState, assets: Assets, home: Home, id: String) -> Dictionary:
-	var bits: Array[String] = []
-	if id == "home":
-		if home.hood.is_empty():
-			bits.append(TextFormat.line("Condition %d") % home.condition)
-		else:
-			bits.append(assets.name_of("hoods", home.hood))
-			bits.append(TextFormat.line("condition %d") % home.condition)
-		bits.append(TextFormat.line("insured") if home.insured else TextFormat.line("not insured"))
-	elif home.tenant.is_empty():
-		bits.append(TextFormat.line("Empty · looking for tenants"))
-	else:
-		bits.append(TextFormat.line("Rented to the %s family") % home.tenant)
-		bits.append(TextFormat.line("%s a year") % TextFormat.money(
-				FinanceSystem.property_rent(state, assets, home)))
-	return _row(id, "H" if id == "home" else "P", assets.name_of("homes", home.def_id),
-			" · ".join(bits),
-			TextFormat.money(home.value), home.value, home.last_value)
-
-
-static func _car_sub(state: GameState, car: Car) -> String:
-	var bits: Array[String] = [TextFormat.line("Condition %d") % car.condition]
-	if car.serviced:
-		bits.append(TextFormat.line("serviced yearly"))
-	if car.insured:
-		bits.append(TextFormat.line("insured"))
-	if car.loan > 0:
-		bits.append(TextFormat.line("%s loan") % TextFormat.money(car.loan))
-	return " · ".join(bits)
-
-
 static func _notes(state: GameState) -> Array[String]:
 	var f := state.finances
-	var notes: Array[String] = []
-	match FinanceSystem.living_situation(state):
-		"parents":
-			notes.append(TextFormat.line("Living with my parents"))
-		"couch":
-			notes.append(TextFormat.line("Couch surfing"))
-	notes.append(TextFormat.line("Credit score: %d") % f.credit_score)
+	var notes: Array[String] = [TextFormat.line("Credit score %d") % f.credit_score]
 	var income := FameSystem.sponsor_income(state)
 	if income > 0:
 		notes.append(TextFormat.line("Brand deals: %s a year") % TextFormat.money(income))

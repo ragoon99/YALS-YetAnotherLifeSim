@@ -14,6 +14,7 @@ script = ExtResource("1_script")
 vertical_scroll_mode = 3
 
 [node name="Margin" type="MarginContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 35
@@ -37,71 +38,54 @@ theme_type_variation = &"FocalCard"
 
 [node name="SummaryVBox" type="VBoxContainer" parent="Margin/VBox/Summary"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 14
 
-[node name="Top" type="VBoxContainer" parent="Margin/VBox/Summary/SummaryVBox"]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="Title" type="Label" parent="Margin/VBox/Summary/SummaryVBox/Top"]
+[node name="Figures" type="HFlowContainer" parent="Margin/VBox/Summary/SummaryVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SectionLabel"
-text = "Net worth"
+mouse_filter = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 14
 
-[node name="WorthRow" type="HBoxContainer" parent="Margin/VBox/Summary/SummaryVBox/Top"]
-layout_mode = 2
-theme_override_constants/separation = 17
-
-[node name="NetWorth" type="Label" parent="Margin/VBox/Summary/SummaryVBox/Top/WorthRow"]
+[node name="Small" type="HFlowContainer" parent="Margin/VBox/Summary/SummaryVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"BigNumber"
-
-[node name="Change" type="Label" parent="Margin/VBox/Summary/SummaryVBox/Top/WorthRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 8
-theme_type_variation = &"HintGood"
-
-[node name="Breakdown" type="GridContainer" parent="Margin/VBox/Summary/SummaryVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 14
-columns = 3
-
-[node name="Notes" type="Label" parent="Margin/VBox/Summary/SummaryVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"Small"
-autowrap_mode = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 10
 
 [node name="Books" type="Button" parent="Margin/VBox/Summary/SummaryVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="AssetsSection" type="VBoxContainer" parent="Margin/VBox"]
+[node name="HaveSection" type="VBoxContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 7
 
-[node name="Assets" type="VBoxContainer" parent="Margin/VBox/AssetsSection"]
+[node name="HaveLabel" type="Label" parent="Margin/VBox/HaveSection"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "What I have"
+
+[node name="Have" type="VBoxContainer" parent="Margin/VBox/HaveSection"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="SpendSection" type="VBoxContainer" parent="Margin/VBox"]
+[node name="ArrangeSection" type="VBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 7
 
-[node name="SpendLabel" type="Label" parent="Margin/VBox/SpendSection"]
-layout_mode = 2
-theme_type_variation = &"SectionLabel"
-text = "Spend and borrow"
-
-[node name="List" type="GridContainer" parent="Margin/VBox/SpendSection"]
+[node name="ArrangeLabel" type="Label" parent="Margin/VBox/ArrangeSection"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 31
+theme_type_variation = &"SectionLabel"
+text = "Things to arrange"
+
+[node name="List" type="GridContainer" parent="Margin/VBox/ArrangeSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 35
 theme_override_constants/v_separation = 0
 columns = 2

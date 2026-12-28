@@ -30,6 +30,11 @@ const ACTION_GAP := 8
 const DETAILS_MAX_SHARE := 0.62
 const SHOP_MAX_SHARE := 0.72
 const LOG_SHARE := 0.68
+## A sheet of the Assets page takes at least this share of the screen. It stops under the figures
+## of the page behind it, which is dimmed less; at the largest text it may take KIND_BIG_SHARE.
+const KIND_LEAST_SHARE := 0.4
+const KIND_BIG_SHARE := 0.6
+const KIND_DIM := 0.35
 const NEWS_MAX_SHARE := 0.68
 const MARKET_MAX_SHARE := 0.75
 const COMPANY_MAX_SHARE := 0.88
@@ -67,6 +72,7 @@ var _fade_details := false
 var _fade_choices := false
 var _max_share := SHEET_MAX_SHARE
 var _details_share := 0.0  # of a body that scrolls (see _show_body)
+var _highest := Callable()  # see show_kind()
 # The sheet always opens at its full height (a person's sheet), not just as tall as needed.
 var _full_height := false
 var _fit_queued := false
@@ -494,6 +500,16 @@ func show_collection(sheet: Dictionary) -> void:
 	_choices.add_child(row)
 
 
+## A sheet of the Assets page (see KindSheets). highest: gives the y it may reach up to.
+func show_kind(sheet: Dictionary, highest: Callable) -> void:
+	show_event("", [])
+	_text.hide()
+	_title_row(sheet["title"], true)
+	_highest = highest
+	_dim.color = Color(Palette.dim, KIND_DIM)
+	_show_body(sheet["body"] as Control, 1.0)
+
+
 ## The player's sheet from tapping their name: header, then facts, stats and attributes.
 ## info: {"person": LifeCharacter, "caption", "facts": [[label, value]], "stats": [[label, value, bar variation, icon]],
 ## "attributes": [[label, value]]}. Closed by a tap outside or back; no buttons.
@@ -540,23 +556,7 @@ func show_character(info: Dictionary) -> void:
 func show_log(state: GameState) -> void:
 	show_event("", [])
 	_text.hide()
-	UiKit.clear(_person)
-	var title := UiKit.label(TextFormat.line("Life log"), &"StatValue")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_person.add_child(title)
-	var done := Button.new()
-	done.theme_type_variation = &"TextButton"
-	done.text = TextFormat.line("Done")
-	done.custom_minimum_size = Vector2(Palette.px(48), Palette.px(48))
-	done.pressed.connect(outside_pressed.emit)
-	_person.add_child(done)
-	_person.show()
-	var shape := UiKit.vbox(8)
-	shape.add_child(LifeLog.chart(state))
-	shape.add_child(LifeLog.legend())
-	_bond.add_child(shape)
-	_bond.show()
+	_title_row(TextFormat.line("Life log"))
 	UiKit.clear(_details)
 	_log = LifeLog.new()
 	_log.gifts_requested.connect(gifts_requested.emit)
@@ -804,6 +804,33 @@ func _section_grid(title: String) -> GridContainer:
 	return grid
 
 
+# The sheet's name with Done beside it. is_tight: close to the handle and to what's below.
+func _title_row(text: String, is_tight := false) -> void:
+	UiKit.clear(_person)
+	var edges := MarginContainer.new()
+	edges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edges.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if is_tight:
+		edges.add_theme_constant_override("margin_top", -Palette.px(BACK_TIGHT))
+		edges.add_theme_constant_override("margin_bottom", -Palette.px(BACK_TIGHT))
+	var row := UiKit.hbox(12)
+	var title := UiKit.label(text, &"StatValue", true)
+	title.name = "SheetTitle"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(title)
+	var done := Button.new()
+	done.name = "Done"
+	done.theme_type_variation = &"TextButton"
+	done.text = TextFormat.line("Done")
+	done.custom_minimum_size = Vector2(Palette.px(48), Palette.px(48))
+	done.pressed.connect(outside_pressed.emit)
+	row.add_child(done)
+	edges.add_child(row)
+	_person.add_child(edges)
+	_person.show()
+
+
 # A body that scrolls past max_share of the screen, fading at the bottom.
 func _show_body(body: Control, max_share: float) -> void:
 	UiKit.clear(_details)
@@ -821,12 +848,21 @@ func _show_body(body: Control, max_share: float) -> void:
 # Tall sheets scroll inside instead of running off the top of the screen.
 func _fit_details(share: float) -> void:
 	var needed := _details.get_combined_minimum_size().y
-	var most := get_viewport_rect().size.y * share
-	if _back != null:
+	var screen := get_viewport_rect().size.y
+	var most := screen * share
+	var least := 0.0
+	if _highest.is_valid():
+		# The sheet reaches down behind the phone's own bar.
+		var others := screen - _room_beside(_details_scroll) + float(SafeArea.current["bottom"])
+		most = screen - float(_highest.call()) - others
+		if AssetRows.is_stacked():
+			most = maxf(most, screen * KIND_BIG_SHARE - others)
+		least = screen * KIND_LEAST_SHARE - others
+	elif _back != null:
 		most -= _back.get_combined_minimum_size().y
 	# On a short screen the buttons around it may leave less.
 	most = minf(most, _room_beside(_details_scroll))
-	_details_scroll.custom_minimum_size.y = minf(needed, most)
+	_details_scroll.custom_minimum_size.y = minf(maxf(needed, least), most)
 	_update_fade.call_deferred()  # the scroll bar says nothing when its range stays the same
 
 
@@ -841,6 +877,8 @@ func _hide_extras() -> void:
 	_clear_back()
 	_clear_scene()
 	_details_share = 0.0
+	_highest = Callable()
+	_dim.color = Palette.dim
 	_fade_details = false
 	_fade_choices = false
 	_fade.hide()

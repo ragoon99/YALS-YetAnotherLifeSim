@@ -5,6 +5,8 @@ extends SceneTree
 ## Needs a renderer for real text layout:
 ## xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 720x1280 -s tools/audit_a11y.gd
 ## Add `-- --shots <dir>` to save a PNG of every screen that has a problem.
+## Add `-- --size <0-2>` for one text size only, to run the three side by side (each with its own
+## XDG_DATA_HOME).
 ## Exits 1 when it finds problems. Uses throwaway save, profile and settings files.
 
 const LONG_LINE := "I got a job as a Popcorn Supervisor at Half a Pair. My mother has told everyone."
@@ -29,12 +31,16 @@ func _initialize() -> void:
 	if shots_at >= 0 and shots_at + 1 < args.size():
 		_shots_dir = args[shots_at + 1]
 		DirAccess.make_dir_recursive_absolute(_shots_dir)
+	var size_at := args.find("--size")
+	var only := int(args[size_at + 1]) if size_at >= 0 and size_at + 1 < args.size() else -1
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(TMP_DIR)
 	GameManager.save_path = TMP_DIR + "/current.json"
 	ProfileManager.profile_path = TMP_DIR + "/profile.json"
 	Settings.path = TMP_DIR + "/settings.cfg"
 	for size in Settings.TEXT_SCALES.size():
+		if only >= 0 and size != only:
+			continue
 		SaveIO.delete(TMP_DIR + "/current.json")
 		SaveIO.delete(TMP_DIR + "/profile.json")
 		ProfileManager.load_profile()
@@ -836,6 +842,44 @@ func _check_books(size_name: String, life: LifeScreen, state: GameState) -> void
 	state.finances.ledger = before
 
 
+# A sheet for each kind of thing I own, full and long, and those with things to arrange.
+func _check_kinds(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var debt := state.debt
+	state.debt = 34567
+	for i in 6:
+		var home := Home.new()
+		home.def_id = "studio"
+		home.value = 1234567
+		home.last_value = 1123456
+		home.condition = 20
+		home.tenant = "Maximilianopoulos" if i < 5 else ""
+		state.properties.append(home)
+		var car := Car.new()
+		car.def_id = "used_hatchback"
+		car.value = 123456
+		car.last_value = 234567
+		car.loan = 98765
+		car.serviced = true
+		car.condition = 20
+		state.cars.append(car)
+	var held := state.finances.stocks.owned()
+	if held.is_empty():
+		state.finances.stocks.add_shares("beige", 4000, 76000)
+	state.finances.investments["crypto"] = 1234567
+	_main.call("_refresh")
+	for kind: String in ["homes", "cars", "shares", "loans", "move"]:
+		life.shop_picked.emit(KindSheets.PICK + kind)
+		await _check(size_name, "Assets, " + kind)
+		life.modal_outside_pressed.emit()
+	state.finances.investments.erase("crypto")
+	if held.is_empty():
+		state.finances.stocks.sell("beige", 4000, 0, state.player.age)
+	state.properties.clear()
+	state.cars.clear()
+	state.debt = debt
+	_main.call("_refresh")
+
+
 # My shelves with a nearly full set, a piece, the dealer, a sale, the expert, a full set and a
 # burglary.
 func _check_collection(size_name: String, life: LifeScreen, state: GameState) -> void:
@@ -854,10 +898,11 @@ func _check_collection(size_name: String, life: LifeScreen, state: GameState) ->
 	_main.call("_refresh")
 	life.show_tab(3, false)
 	await _settle()
-	var section := life.find_children("Things", "", true, false)[0] as Control
+	var section := life.find_children("Row_mine", "", true, false)[0] as Control
 	(life.find_children("*", "MoneyPage", true, false)[0] as MoneyPage).ensure_control_visible(section)
 	await _check(size_name, "My things")
 	await _check_books(size_name, life, state)
+	await _check_kinds(size_name, life, state)
 	for pick: String in ["mine", "stuff", "shops", "home", "offer", "piece:tiara", "sell:dragon_red", "expert:tiara",
 			"dealer", "do:buy:dragon_gold"]:
 		life.shop_picked.emit(CollectionSheets.PICK + pick)

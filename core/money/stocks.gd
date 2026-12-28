@@ -335,10 +335,10 @@ static func company_view(state: GameState, assets: Assets, id: String) -> Dictio
 	return out
 
 
-## My shares on the Assets tab: {} without any, else {"total", "gain" (money this year),
+## My shares on their sheet: {} without any, else {"total", "gain" (money this year),
 ## "past" (worth of today's shares over the years), "ages", "rows" (rows with "worth" and
 ## "gain"), "paid" (dividends this year), "payers" ("Index fund $120, Beige Foods $40"), "new": the
-## year's line hasn't been seen, "news": stories, "listed": how many are on the market}.
+## year's line hasn't been seen}.
 static func shares_view(state: GameState, assets: Assets) -> Dictionary:
 	var stocks := state.finances.stocks
 	var ids := stocks.owned()
@@ -369,13 +369,17 @@ static func shares_view(state: GameState, assets: Assets) -> Dictionary:
 		"paid": stocks.paid_total(),
 		"payers": ", ".join(payers),
 		"new": stocks.seen_age != state.player.age,
-		"news": news(state, assets).size(),
-		"listed": stocks.listed(assets.companies).size() + 1
-				+ WildMarket.coins(stocks, assets.companies).size()
-				+ WildMarket.crazes(stocks, assets.companies, false).size()
-				+ assets.companies.newcomers.filter(func(def: Dictionary) -> bool:
-					return stocks.is_trading(def["id"])).size(),
 	}
+
+
+## How many things there are to buy on the market.
+static func listed_count(state: GameState, assets: Assets) -> int:
+	var stocks := state.finances.stocks
+	return stocks.listed(assets.companies).size() + 1 \
+			+ WildMarket.coins(stocks, assets.companies).size() \
+			+ WildMarket.crazes(stocks, assets.companies, false).size() \
+			+ assets.companies.newcomers.filter(func(def: Dictionary) -> bool:
+				return stocks.is_trading(def["id"])).size()
 
 
 ## Buys without asking whether I may.

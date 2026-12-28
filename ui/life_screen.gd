@@ -24,7 +24,6 @@ signal activity_selected(activity_id: String)
 signal work_action_selected(action_id: String)
 signal work_style_selected(style: String)
 signal money_action_selected(action_id: String)
-signal asset_selected(asset_id: String)
 signal family_tree_requested
 ## See PeoplePage.all_requested.
 signal people_requested(section: String)
@@ -40,7 +39,6 @@ signal gifts_requested
 signal news_requested
 signal modal_outside_pressed
 signal shop_picked(pick: String)
-signal shares_seen
 
 const TOAST_SECONDS := 2.5
 const PAGE_TITLES: Array[String] = ["", "People", "Work", "Assets", "Activities"]
@@ -196,10 +194,8 @@ func _ready() -> void:
 	_work.person_selected.connect(person_selected.emit)
 	_work.company_selected.connect(func(id: String) -> void: shop_picked.emit("company:" + id))
 	_money.money_action_selected.connect(money_action_selected.emit)
-	_money.share_picked.connect(shop_picked.emit)
+	_money.picked.connect(shop_picked.emit)
 	_money.books_picked.connect(books_requested.emit)
-	_money.shares_seen.connect(shares_seen.emit)
-	_money.asset_selected.connect(asset_selected.emit)
 	_activities.activity_selected.connect(activity_selected.emit)
 	for i in _tabs.size():
 		_tab_parts.append({} if i == 0 else _build_tab(_tabs[i], TAB_ICONS[i], TAB_NAMES[i]))
@@ -547,6 +543,13 @@ func show_collection(sheet: Dictionary) -> void:
 	_modal.show_collection(sheet)
 
 
+## See EventModal.show_kind. The page behind it is at its top, so what I have in the bank and
+## what I'm worth can still be read.
+func show_kind(sheet: Dictionary) -> void:
+	_money.scroll_vertical = 0
+	_modal.show_kind(sheet, _money.figures_bottom)
+
+
 ## See EventModal.show_company.
 func show_company(state: GameState, id: String, side: String, done: String) -> void:
 	_modal.show_company(state, id, side, done)
@@ -703,13 +706,17 @@ func _show_log_rows() -> void:
 		shown += 1
 		if group == null or age != group_age:
 			row = TimelineRow.new()
-			group = UiKit.vbox(3)
+			row.gap = LifeLog.YEAR_GAP
+			var year := UiKit.vbox(LifeLog.HEAD_GAP)
+			group = UiKit.vbox(LifeLog.LINE_GAP)
+			row.entries = group
 			group_age = age
 			if not now:
 				row.mark = TimelineRow.Mark.DOT
 				row.dot_color = LifeLog.tone(_state.year_score(age))
-				group.add_child(UiKit.label(TextFormat.line("Age %d") % age, &"LogAge"))
-			row.add_child(group)
+				year.add_child(UiKit.label(TextFormat.line("Age %d") % age, &"LogAge"))
+			year.add_child(group)
+			row.add_child(year)
 			_feed.add_child(row)
 		group.add_child(_log_line(entry, now))
 

@@ -82,6 +82,8 @@ static func _labels(t: Theme, f: Dictionary) -> void:
 		["Display", "display", 56, Palette.accent_text],
 		["BirthdayNumber", "title", 88, Palette.on_accent],
 		["BigNumber", "title", 24, Palette.ink],
+		["BankNumber", "title", 27, Palette.positive],
+		["WorthNumber", "title", 23, Palette.ink],
 		["StatValue", "title", 20, Palette.ink],
 		["Title", "title", 24, Palette.ink],
 		["Heading", "title", 24, Palette.accent_text],
