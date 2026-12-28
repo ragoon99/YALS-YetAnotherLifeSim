@@ -35,7 +35,7 @@
 			"text": "I visited the family grave. The headstones go back further than I expected.",
 			"choices": [
 				{"label": "Tell them about my life", "text": "I talked for an hour. Nobody interrupted, which was refreshing.", "effects": [{"stat": "happiness", "add": 5}]},
-				{"label": "Clean up the plot", "text": "I scrubbed the stones and planted flowers. Great-grandpa would approve, probably.", "effects": [{"stat": "happiness", "add": 3}, {"xp": "endurance", "amount": 1}]}
+				{"label": "Clean up the plot", "text": "I scrubbed the stones and planted flowers. Great-grandpa would approve, probably.", "effects": [{"stat": "happiness", "add": 3}, {"xp": "fitness", "amount": 1}]}
 			]
 		},
 		{

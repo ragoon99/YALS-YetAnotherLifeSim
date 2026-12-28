@@ -16,7 +16,7 @@
 			"weight": 6,
 			"text": "I threw out my back picking up a sock. The sock is fine.",
 			"choices": [
-				{"label": "Start yoga", "text": "I can touch my toes again. We are reunited after a long, painful separation.", "effects": [{"money": -200}, {"xp": "agility", "amount": 3}, {"stat": "health", "add": 3}]},
+				{"label": "Start yoga", "text": "I can touch my toes again. We are reunited after a long, painful separation.", "effects": [{"money": -200}, {"xp": "fitness", "amount": 3}, {"stat": "health", "add": 3}]},
 				{"label": "Complain about it", "text": "I told everyone about my back. Several times. Each. With hand gestures.", "effects": [{"stat": "happiness", "add": -2}]}
 			]
 		},
@@ -81,8 +81,8 @@
 			"text": "Retired life: I've reorganized the spice rack alphabetically, by color, and now by emotional weight.",
 			"choices": [
 				{"label": "Volunteer somewhere", "text": "I volunteer at the library now. I shush people professionally.", "effects": [{"stat": "happiness", "add": 7}, {"xp": "charisma", "amount": 1}]},
-				{"label": "Take up woodworking", "check": {"attr": "strength", "dc": 35},
-					"success": {"text": "I built a birdhouse. The birds moved in and immediately complained.", "effects": [{"xp": "strength", "amount": 2}, {"stat": "happiness", "add": 5}]},
+				{"label": "Take up woodworking", "check": {"attr": "fitness", "dc": 35},
+					"success": {"text": "I built a birdhouse. The birds moved in and immediately complained.", "effects": [{"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": 5}]},
 					"fail": {"text": "I built a birdhouse with no door. It's modern art now.", "effects": [{"stat": "happiness", "add": -1}]}},
 				{"label": "Reorganize it again", "text": "Now it's sorted by date of purchase. Some of these predate the moon landing.", "effects": [{"xp": "logic", "amount": 1}]}
 			]
@@ -95,8 +95,8 @@
 			"weight": 7,
 			"text": "My friends invited me to golf, a sport where you pay to be disappointed outdoors.",
 			"choices": [
-				{"label": "Play a full round", "check": {"attr": "agility", "dc": 45},
-					"success": {"text": "I hit a hole in one. Nobody saw it, but I'll be telling everyone forever.", "effects": [{"money": -80}, {"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 8}]},
+				{"label": "Play a full round", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "I hit a hole in one. Nobody saw it, but I'll be telling everyone forever.", "effects": [{"money": -80}, {"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 8}]},
 					"fail": {"text": "I lost nine balls and a shoe. The pond has a new collection.", "effects": [{"money": -80}, {"stat": "happiness", "add": -3}]}},
 				{"label": "Drive the cart", "text": "I drove the cart. Too fast. I've been banned from the back nine.", "effects": [{"stat": "happiness", "add": 4}]}
 			]
@@ -335,8 +335,8 @@
 			"text": "A late-night ad sells a supplement that 'reverses aging' in three easy payments.",
 			"choices": [
 				{"label": "Order it", "text": "I paid $180 and aged three more months, right on schedule.", "effects": [{"money": -180}, {"stat": "happiness", "add": -2}]},
-				{"label": "Go for a walk instead", "check": {"attr": "endurance", "dc": 35},
-					"success": {"text": "A daily walk did more than any pill. Don't tell the late-night ads.", "effects": [{"xp": "endurance", "amount": 2}, {"stat": "health", "add": 3}]},
+				{"label": "Go for a walk instead", "check": {"attr": "fitness", "dc": 35},
+					"success": {"text": "A daily walk did more than any pill. Don't tell the late-night ads.", "effects": [{"xp": "fitness", "amount": 2}, {"stat": "health", "add": 3}]},
 					"fail": {"text": "I walked to the mailbox and back. Baby steps. Literally.", "effects": [{"stat": "health", "add": 1}]}}
 			]
 		},
@@ -392,8 +392,8 @@
 			"weight": 6,
 			"text": "The mall-walking club meets at 7 a.m. They walk fast and judge faster.",
 			"choices": [
-				{"label": "Keep up with the leaders", "check": {"attr": "endurance", "dc": 45},
-					"success": {"text": "I lapped the food court twice. The club has made me vice-captain.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "health", "add": 4}, {"stat": "happiness", "add": 3}]},
+				{"label": "Keep up with the leaders", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "I lapped the food court twice. The club has made me vice-captain.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "health", "add": 4}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "I got winded by the fountain. A 90-year-old passed me, waving.", "effects": [{"stat": "happiness", "add": -3}, {"stat": "health", "add": 1}]}},
 				{"label": "Stroll and window-shop", "text": "I walked slowly, looked at shoes and bought a pretzel. Health is a journey.", "effects": [{"money": -5}, {"stat": "health", "add": 1}, {"stat": "happiness", "add": 2}]}
 			]
@@ -406,8 +406,8 @@
 			"weight": 6,
 			"text": "The pool offers aqua aerobics for seniors. The instructor is 26 and terrifyingly upbeat.",
 			"choices": [
-				{"label": "Splash with gusto", "check": {"attr": "agility", "dc": 35},
-					"success": {"text": "I nailed the water jumping jacks. My joints sang, in tune.", "effects": [{"money": -40}, {"xp": "agility", "amount": 2}, {"stat": "health", "add": 3}]},
+				{"label": "Splash with gusto", "check": {"attr": "fitness", "dc": 35},
+					"success": {"text": "I nailed the water jumping jacks. My joints sang, in tune.", "effects": [{"money": -40}, {"xp": "fitness", "amount": 2}, {"stat": "health", "add": 3}]},
 					"fail": {"text": "I lost a foam noodle and my swim cap. Nobody found either.", "effects": [{"money": -40}, {"stat": "happiness", "add": -2}]}},
 				{"label": "Sit in the hot tub", "text": "I supervised from the hot tub. Somebody has to.", "effects": [{"stat": "happiness", "add": 3}]}
 			]
@@ -489,7 +489,7 @@
 				{"label": "Take a long nap", "chance": 0.94,
 					"success": {"text": "I woke up refreshed, slightly judgmental and covered in cat.", "effects": [{"stat": "health", "add": 1}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "I didn't wake up. The sun stayed with me all afternoon.", "effects": [{"die": "peacefully in a favorite chair, after a wonderful lunch"}]}},
-				{"label": "Go for a short walk", "text": "I walked around the block and told every neighbor about lunch.", "effects": [{"stat": "health", "add": 1}, {"xp": "endurance", "amount": 1}]}
+				{"label": "Go for a short walk", "text": "I walked around the block and told every neighbor about lunch.", "effects": [{"stat": "health", "add": 1}, {"xp": "fitness", "amount": 1}]}
 			]
 		}
 	]

@@ -44,7 +44,7 @@
 			"upkeep": 900,
 			"happiness": 3,
 			"xp": {
-				"endurance": 1.0
+				"fitness": 1.0
 			},
 			"sick": 0.08,
 			"play": [
@@ -387,8 +387,7 @@
 			"upkeep": 6000,
 			"happiness": 4,
 			"xp": {
-				"agility": 1.0,
-				"strength": 0.5
+				"fitness": 1.0
 			},
 			"sick": 0.06,
 			"play": [

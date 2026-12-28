@@ -273,14 +273,12 @@ static func _fitness(state: GameState, action: String) -> String:
 	health.used_this_year.append(action)
 	match action:
 		"gym":
-			Attributes.add_xp(p, "strength", WORKOUT_XP * xp_mult)
-			Attributes.add_xp(p, "endurance", WORKOUT_XP * xp_mult)
+			Attributes.add_xp(p, "fitness", WORKOUT_XP * xp_mult)
 			_add_fitness(p, action)
 			_worked_out(health, p.age)
 			return TextFormat.line("I lifted heavy things and put them back down, all year long.")
 		"run":
-			Attributes.add_xp(p, "endurance", RUN_XP * xp_mult)
-			Attributes.add_xp(p, "agility", RUN_XP * xp_mult)
+			Attributes.add_xp(p, "fitness", RUN_XP * xp_mult)
 			_add_fitness(p, action)
 			_worked_out(health, p.age)
 			return TextFormat.line("I ran most mornings. My knees have filed a complaint.")

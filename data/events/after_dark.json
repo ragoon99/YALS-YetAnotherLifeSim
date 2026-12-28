@@ -33,7 +33,7 @@
 			"choices": [
 				{"label": "Ring the bell", "hint": "With a croissant", "mood": "good", "cheats": true, "text": "{target} opened with the shoe in one hand and coffee in the other. We're seeing each other on Friday.", "effects": [{"pair": true}]},
 				{"label": "Call a locksmith", "hint": "He won't ask. He'll ask.", "text": "The locksmith asked how it happened. I said 'keys'. He's heard that one.", "effects": [{"money": -90}]},
-				{"label": "Climb in at my place", "check": {"attr": "agility", "dc": 40}, "success": {"text": "In through the kitchen window, past my neighbor's applause.", "effects": [{"stat": "happiness", "add": 3}]}, "fail": {"text": "I got stuck halfway. My neighbor took a photo and then a ladder.", "effects": [{"stat": "health", "add": -2}]}}
+				{"label": "Climb in at my place", "check": {"attr": "fitness", "dc": 40}, "success": {"text": "In through the kitchen window, past my neighbor's applause.", "effects": [{"stat": "happiness", "add": 3}]}, "fail": {"text": "I got stuck halfway. My neighbor took a photo and then a ladder.", "effects": [{"stat": "health", "add": -2}]}}
 			]
 		},
 		{
@@ -427,7 +427,7 @@
 			"id": "dark_twin_beds", "topic": "afterdark", "weight": 5, "cooldown": 12, "target": ["partner", "spouse"], "art": "lock", "when": "age >= 75",
 			"text": "The home gave us two single beds. Separate walls. “For safety”, says the leaflet.",
 			"choices": [
-				{"label": "Push them together", "check": {"attr": "strength", "dc": 25}, "success": {"text": "It took us an hour and a nurse who saw nothing. We sleep in the gap.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 4}]}, "fail": {"text": "We moved one by a hand's width and lay down, exhausted. It's a start.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": 2}]}},
+				{"label": "Push them together", "check": {"attr": "fitness", "dc": 25}, "success": {"text": "It took us an hour and a nurse who saw nothing. We sleep in the gap.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 4}]}, "fail": {"text": "We moved one by a hand's width and lay down, exhausted. It's a start.", "effects": [{"closeness": 3}, {"stat": "happiness", "add": 2}]}},
 				{"label": "Complain, in writing", "hint": "Four pages", "mood": "good", "text": "Four pages. There's a double bed now, and a plaque.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": 2}]},
 				{"label": "Hold hands across the gap", "hint": "Closeness +8", "mood": "good", "text": "Both our arms fell asleep. We didn't let go.", "effects": [{"closeness": 8}]}
 			]

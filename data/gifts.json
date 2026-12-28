@@ -31,7 +31,7 @@
 			"cheap": [{"text": "a mixtape", "from_year": 1975}, "a band T-shirt"],
 			"thoughtful": ["concert tickets", "a vinyl record player"],
 			"generous": ["a vintage guitar", "front-row tickets and a backstage pass"]},
-		{"id": "sports", "name": "sports", "attr": "strength",
+		{"id": "sports", "name": "sports", "attr": "fitness",
 			"cheap": ["a water bottle", "a sweatband"],
 			"thoughtful": ["running shoes", "a jersey from their favorite team"],
 			"generous": ["a road bike", "a year of gym membership"]},

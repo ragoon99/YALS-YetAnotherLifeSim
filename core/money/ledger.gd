@@ -30,7 +30,7 @@ const MONEY := {
 	"renovate": "repairs", "refinance": "mortgage", "borrow": "loans", "paydebt": "loans",
 	"car": "cars", "sellcar": "cars", "mod": "car_costs", "service": "car_costs",
 	"invest": "shares", "withdraw": "shares", "item": "things", "sellitem": "things",
-	"vac": "trips", "city": "moving", "visa": "moving",
+	"frugal": "living", "vac": "trips", "city": "moving", "visa": "moving",
 }
 const SOLD := {"home": "homes", "prop": "homes", "car": "cars", "inv": "shares", "item": "things"}
 

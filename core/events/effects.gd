@@ -3,7 +3,7 @@ extends RefCounted
 ## Applies effect lists from event data to the game state.
 ## Each effect is a one-key-type dictionary, e.g.:
 ##   {"stat": "happiness", "add": 5}   {"attr": "logic", "add": 2}
-##   {"xp": "strength", "amount": 3}   {"money": -200}   {"money": [20, 300]} (random range;
+##   {"xp": "fitness", "amount": 3}   {"money": -200}   {"money": [20, 300]} (random range;
 ##   amounts are in the default economy and scaled by the country's cost of living)
 ##   {"flag": "broke_arm"}             {"unflag": "broke_arm"}
 ##   {"trait": "hothead"}              {"log": "You moved to {city}."}

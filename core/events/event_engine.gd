@@ -13,7 +13,7 @@ extends RefCounted
 ## who remember all of those (see Crew.MARKS).
 ## "art": the icon of an object on the event card, in front of the target if there is one.
 ## Choice: {"label", "text"?, "effects"?}, or a roll with
-##   "check": {"attr": "agility", "dc": 55} or {"closeness": true, "dc": 60} (target's closeness),
+##   "check": {"attr": "fitness", "dc": 55} or {"closeness": true, "dc": 60} (target's closeness),
 ##   or "chance": 0.3, and "success" / "fail" outcomes, each {"text"?, "effects"?}.
 ## An addiction's "treat": {"id": "drugs:rehab", "bonus"} is a try to quit (see Clinic.treat_now).
 ## "scene": the picture of a sheet of its own ("title", and "open": the button that leads there); its
@@ -28,6 +28,8 @@ extends RefCounted
 ## "headline" and "aside": what the card says instead of the target's name and who they are to me.
 ## A choice may have its own "hint" with a "mood", and "cheats": true, which says so when I have
 ## somebody. "starts": the kind of fling that begins (see Flings). "arrival" events: see Arrivals.
+## "opened_by": "fitness" (at most one choice, the last) is an answer only a strong attribute opens. It
+## always works, and open_event() leaves it out while I can't give it (see Abilities).
 ## "prison": true events fire only in prison; the rest only outside it.
 ## "manual": true events never roll; a system queues them (e.g. GiftSystem). "office": "race" or
 ## "offer" events have their own screens, and Advancement resolves their choices.
@@ -75,6 +77,22 @@ func money_part(id: String) -> String:
 
 func get_event(id: String) -> Dictionary:
 	return _by_id.get(id, {})
+
+
+## An event as it's asked: without the answer I can't give yet. It's the last one, so the others
+## keep their places.
+func open_event(state: GameState, id: String) -> Dictionary:
+	var ev := get_event(id)
+	var choices: Array = ev.get("choices", [])
+	if choices.is_empty() or can_give(state, choices[-1]):
+		return ev
+	var open := ev.duplicate()
+	open["choices"] = choices.slice(0, -1)
+	return open
+
+
+static func can_give(state: GameState, choice: Dictionary) -> bool:
+	return not choice.has("opened_by") or Abilities.can_answer(state, choice["opened_by"])
 
 
 func eligible(state: GameState) -> Array[Dictionary]:
@@ -237,7 +255,12 @@ static func choice_hint(state: GameState, choice: Dictionary,
 	var parts := PackedStringArray()
 	var short := PackedStringArray()
 	var mood := "plain"
-	if choice.has("check"):
+	if choice.has("opened_by"):
+		mood = "good"
+		parts.append("%s %d" % [Attributes.display_name(choice["opened_by"]),
+				state.player.get_attr(choice["opened_by"])])
+		parts.append(TextFormat.line("always works"))
+	elif choice.has("check"):
 		var check: Dictionary = choice["check"]
 		var what := String(check.get("attr", "closeness")).capitalize()
 		parts.append(TextFormat.line("%s check") % TextFormat.line(what))
@@ -251,11 +274,15 @@ static func choice_hint(state: GameState, choice: Dictionary,
 		else:
 			mood = "risky"
 			parts.append(TextFormat.line("could go either way"))
-		short = [TextFormat.line(what), _odds_word(chance)]
+		if Abilities.has(state, "perception"):
+			parts[-1] = real_odds(chance)
+		short = [TextFormat.line(what), _odds(state, chance)]
 	elif choice.has("chance"):
 		mood = "risky"
 		parts.append(TextFormat.line("Chance"))
-		short = [TextFormat.line("Chance"), _odds_word(float(choice["chance"]))]
+		if Abilities.has(state, "perception"):
+			parts.append(real_odds(float(choice["chance"])))
+		short = [TextFormat.line("Chance"), _odds(state, float(choice["chance"]))]
 	var cost := _cost(choice, state.player.age)
 	if cost > 0 and not (String(choice.get("label", "")) + String(choice.get("hint", ""))).contains("$"):
 		parts.append(TextFormat.line("Costs %s")
@@ -274,6 +301,7 @@ static func choice_hint(state: GameState, choice: Dictionary,
 		own = true
 	if parts.is_empty():
 		return {}
+	own = own or choice.has("opened_by")
 	var hint := {"text": " · ".join(parts), "mood": mood}
 	if own:
 		hint["own"] = true
@@ -289,6 +317,15 @@ static func odds_lines(what: String) -> Array[String]:
 			(STRONG_CHANCE + 0.5 + EVEN_MARGIN) / 2.0, 1.0]:
 		lines.append("%s · %s" % [TextFormat.line(what), _odds_word(chance)])
 	return lines
+
+
+## "62%", for somebody who reads the room.
+static func real_odds(chance: float) -> String:
+	return "%d%%" % roundi(chance * 100.0)
+
+
+static func _odds(state: GameState, chance: float) -> String:
+	return real_odds(chance) if Abilities.has(state, "perception") else _odds_word(chance)
 
 
 static func _odds_word(chance: float) -> String:

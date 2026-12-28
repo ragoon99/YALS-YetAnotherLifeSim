@@ -7,9 +7,9 @@
 			"text": "A gym near me offers a 'new year, new you' membership. Cancellation is by notarized letter, in person, during a full moon.",
 			"choices": [
 				{"label": "Sign up and actually go", "check": {"attr": "willpower", "dc": 35},
-					"success": {"text": "I went every week. My mirror is starting to flirt with me.", "effects": [{"money": -300}, {"xp": "strength", "amount": 5}, {"xp": "endurance", "amount": 5}, {"stat": "health", "add": 5}, {"stat": "looks", "add": 2}]},
+					"success": {"text": "I went every week. My mirror is starting to flirt with me.", "effects": [{"money": -300}, {"xp": "fitness", "amount": 10}, {"stat": "health", "add": 5}, {"stat": "looks", "add": 2}]},
 					"fail": {"text": "I went twice. The gym thanks me for my generous monthly donation.", "effects": [{"money": -300}, {"stat": "happiness", "add": -3}]}},
-				{"label": "Run in the park for free", "text": "I jogged twice a week and got chased by a goose once. The goose had better form.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "health", "add": 3}]},
+				{"label": "Run in the park for free", "text": "I jogged twice a week and got chased by a goose once. The goose had better form.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "health", "add": 3}]},
 				{"label": "Stay on the couch", "text": "My couch and I have never been closer. It's basically common-law at this point.", "effects": [{"stat": "health", "add": -2}, {"stat": "happiness", "add": 2}]}
 			]
 		},
@@ -127,7 +127,7 @@
 				{"label": "Negotiate", "check": {"attr": "charisma", "dc": 45},
 					"success": {"text": "I argued that emotional support counts as rent. They accepted, reluctantly.", "effects": [{"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "They added a late fee for 'attitude'.", "effects": [{"money": -800}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Pay in chores", "text": "I mowed, scrubbed and hauled. I am the family's unpaid intern now.", "effects": [{"xp": "strength", "amount": 2}, {"stat": "happiness", "add": -1}]}
+				{"label": "Pay in chores", "text": "I mowed, scrubbed and hauled. I am the family's unpaid intern now.", "effects": [{"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": -1}]}
 			]
 		},
 		{
@@ -185,8 +185,8 @@
 			"text": "My chest hurts. It's either my heart or the four-cheese burrito. Possibly both.",
 			"choices": [
 				{"label": "Go to the ER", "text": "It was the burrito. The ER charged me as if it were my heart.", "effects": [{"money": -1800}, {"stat": "health", "add": 3}, {"stat": "happiness", "add": -2}]},
-				{"label": "Walk it off", "check": {"attr": "endurance", "dc": 50},
-					"success": {"text": "I walked it off. The burrito surrendered somewhere around block four.", "effects": [{"xp": "endurance", "amount": 2}]},
+				{"label": "Walk it off", "check": {"attr": "fitness", "dc": 50},
+					"success": {"text": "I walked it off. The burrito surrendered somewhere around block four.", "effects": [{"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "It was not the burrito. I'm fine now, but my cardiologist knows my name.", "effects": [{"stat": "health", "add": -10}, {"money": -2500}]}}
 			]
 		},
@@ -198,8 +198,8 @@
 			"weight": 5,
 			"text": "A friend signed us both up for a marathon. They mentioned it after the deposit cleared.",
 			"choices": [
-				{"label": "Train and run it", "check": {"attr": "endurance", "dc": 55},
-					"success": {"text": "I finished! I will now mention this in every conversation until I die.", "effects": [{"flag": "marathon"}, {"xp": "endurance", "amount": 4}, {"stat": "health", "add": 5}, {"stat": "happiness", "add": 8}]},
+				{"label": "Train and run it", "check": {"attr": "fitness", "dc": 55},
+					"success": {"text": "I finished! I will now mention this in every conversation until I die.", "effects": [{"flag": "marathon"}, {"xp": "fitness", "amount": 4}, {"stat": "health", "add": 5}, {"stat": "happiness", "add": 8}]},
 					"fail": {"text": "I hit the wall at mile 11. The wall was a hot dog stand.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": -4}]}},
 				{"label": "Cheer from a cafe", "text": "I held a sign that said 'You're doing great, stranger'. Strangers agreed.", "effects": [{"stat": "happiness", "add": 3}]}
 			]
@@ -213,7 +213,7 @@
 			"text": "I bought a fitness tracker. It vibrates every hour to express disappointment.",
 			"choices": [
 				{"label": "Hit 10,000 steps a day", "check": {"attr": "willpower", "dc": 45},
-					"success": {"text": "I hit my steps daily. I've started pacing during phone calls like a lawyer.", "effects": [{"money": -150}, {"stat": "health", "add": 4}, {"xp": "endurance", "amount": 3}]},
+					"success": {"text": "I hit my steps daily. I've started pacing during phone calls like a lawyer.", "effects": [{"money": -150}, {"stat": "health", "add": 4}, {"xp": "fitness", "amount": 3}]},
 					"fail": {"text": "I shook it while watching TV. The tracker says I ran a marathon on the couch.", "effects": [{"money": -150}, {"stat": "happiness", "add": -2}]}},
 				{"label": "Put it on the neighbor's dog", "text": "The neighbor's dog does 40,000 steps a day. He's insufferable about it.", "effects": [{"money": -150}, {"stat": "happiness", "add": 4}]}
 			]
@@ -254,11 +254,11 @@
 			"weight": 6,
 			"text": "My friends go bouldering now. They talk about 'problems' and mean walls.",
 			"choices": [
-				{"label": "Climb the hard wall", "check": {"attr": "strength", "dc": 50},
-					"success": {"text": "I topped out. My forearms are now load-bearing.", "effects": [{"money": -80}, {"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 5}]},
+				{"label": "Climb the hard wall", "check": {"attr": "fitness", "dc": 50},
+					"success": {"text": "I topped out. My forearms are now load-bearing.", "effects": [{"money": -80}, {"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 5}]},
 					"fail": {"text": "I fell onto the mat in a way they'll describe at parties for years.", "effects": [{"money": -80}, {"stat": "health", "add": -3}]}},
-				{"label": "Try the slab route", "check": {"attr": "agility", "dc": 40},
-					"success": {"text": "I tiptoed up it like a cat burglar. Very graceful. Very sweaty.", "effects": [{"money": -80}, {"xp": "agility", "amount": 3}]},
+				{"label": "Try the slab route", "check": {"attr": "perception", "dc": 40},
+					"success": {"text": "I tiptoed up it like a cat burglar. Very graceful. Very sweaty.", "effects": [{"money": -80}, {"xp": "perception", "amount": 3}]},
 					"fail": {"text": "I slid down the wall slowly, like a sad cartoon.", "effects": [{"money": -80}, {"stat": "happiness", "add": -2}]}},
 				{"label": "Hold the chalk bag", "text": "I was chalk bag custodian. A vital role nobody thanked me for.", "effects": []}
 			]
@@ -333,7 +333,8 @@
 				{"label": "Investigate", "check": {"attr": "perception", "dc": 45},
 					"success": {"text": "I found the culprit: a raccoon with a delivery-hours schedule. I got everything back.", "effects": [{"xp": "perception", "amount": 3}, {"money": 200}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "I accused the neighbor. It was the raccoon. Our relationship is now 'formal'.", "effects": [{"stat": "happiness", "add": -5}]}},
-				{"label": "Ship to a pickup shop", "text": "My packages arrive at a shop now. It closes one minute before I get there.", "effects": [{"money": -100}]}
+				{"label": "Ship to a pickup shop", "text": "My packages arrive at a shop now. It closes one minute before I get there.", "effects": [{"money": -100}]},
+				{"label": "Follow the tiny muddy handprints", "opened_by": "perception", "text": "They led under the porch, to a raccoon and eleven of my packages. I got them back. I let him keep the socks; he has a family.", "effects": [{"money": 120}, {"stat": "happiness", "add": 4}, {"stat": "health", "add": -2}, {"xp": "perception", "amount": 3}]}
 			]
 		},
 		{
@@ -363,7 +364,8 @@
 					"success": {"text": "I quoted their own bylaws back at them. The fine was withdrawn with visible pain.", "effects": [{"xp": "logic", "amount": 3}, {"stat": "happiness", "add": 6}]},
 					"fail": {"text": "I lost, and they fined me again for 'tone'.", "effects": [{"money": -500}, {"stat": "happiness", "add": -5}]}},
 				{"label": "Pay the $250", "text": "I paid. The committee celebrated with a new laminator.", "effects": [{"money": -250}, {"stat": "happiness", "add": -2}]},
-				{"label": "Mow it at midnight out of spite", "text": "My lawn is now perfect. My neighbors think I'm a vampire.", "effects": [{"home_condition": 3}, {"xp": "endurance", "amount": 2}]}
+				{"label": "Mow it at midnight out of spite", "text": "My lawn is now perfect. My neighbors think I'm a vampire.", "effects": [{"home_condition": 3}, {"xp": "fitness", "amount": 2}]},
+				{"label": "Enter the lawn as art", "opened_by": "creativity", "text": "I put up a small sign: “Lawn, untitled.” They can't fine art. Two people came to look at it, and one of them cried. The frame wasn't cheap.", "effects": [{"money": -90}, {"stat": "happiness", "add": 6}, {"xp": "creativity", "amount": 3}]}
 			]
 		},
 		{
@@ -397,7 +399,8 @@
 					"fail": {"text": "The penalty letter arrived. Interest compounds faster than the mail.", "effects": [{"money": -150}, {"stat": "happiness", "add": -3}]}},
 				{"label": "Write a stern reply", "check": {"attr": "creativity", "dc": 40},
 					"success": {"text": "My letter was so polite and furious they waived it and apologized.", "effects": [{"xp": "creativity", "amount": 2}, {"stat": "happiness", "add": 5}]},
-					"fail": {"text": "They replied with a form asking me to clarify my tone.", "effects": [{"stat": "happiness", "add": -2}]}}
+					"fail": {"text": "They replied with a form asking me to clarify my tone.", "effects": [{"stat": "happiness", "add": -2}]}},
+				{"label": "Send them a bill for the stamp", "opened_by": "logic", "text": "By their own rules, a letter about less than a stamp costs them a stamp. They paid. It took three months and my whole sense of humor.", "effects": [{"money": 40}, {"stat": "happiness", "add": -3}, {"xp": "logic", "amount": 3}]}
 			]
 		},
 		{
@@ -412,7 +415,7 @@
 					"success": {"text": "I conquered the forms. The shed is up, legal and slightly crooked.", "effects": [{"money": -800}, {"home_condition": 6}, {"xp": "logic", "amount": 3}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "I filled in form B before form A. I have to start over in spring.", "effects": [{"money": -150}, {"stat": "happiness", "add": -4}]}},
 				{"label": "Build it anyway", "chance": 0.7,
-					"success": {"text": "Nobody noticed. My shed is an outlaw and I respect it.", "effects": [{"money": -700}, {"home_condition": 6}, {"xp": "strength", "amount": 2}]},
+					"success": {"text": "Nobody noticed. My shed is an outlaw and I respect it.", "effects": [{"money": -700}, {"home_condition": 6}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "An inspector noticed. The fine was larger than the shed.", "effects": [{"money": -1500}, {"stat": "happiness", "add": -5}]}},
 				{"label": "Keep my stuff in a pile", "text": "The pile is my shed now. It has no roof but plenty of character.", "effects": [{"home_condition": -2}]}
 			]
@@ -473,8 +476,8 @@
 			"weight": 6,
 			"text": "Everyone I know is backpacking abroad to 'find themselves'. They all found the same beach.",
 			"choices": [
-				{"label": "Backpack across the continent", "check": {"attr": "endurance", "dc": 45},
-					"success": {"text": "I carried my whole life on my back for a month and came home wiser and smellier.", "effects": [{"money": -1500}, {"xp": "endurance", "amount": 3}, {"stat": "happiness", "add": 10}]},
+				{"label": "Backpack across the continent", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "I carried my whole life on my back for a month and came home wiser and smellier.", "effects": [{"money": -1500}, {"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 10}]},
 					"fail": {"text": "I threw out my back on day two and found myself in a pharmacy.", "effects": [{"money": -1500}, {"stat": "health", "add": -3}, {"stat": "happiness", "add": 2}]}},
 				{"label": "Look at their photos instead", "text": "I liked 400 beach photos. My thumb has never been so tanned.", "effects": [{"stat": "happiness", "add": -2}]}
 			]
@@ -518,10 +521,11 @@
 			"weight": 5,
 			"text": "I'm moving a couch into the {home}. The staircase was designed by someone who hates couches.",
 			"choices": [
-				{"label": "Pivot!", "check": {"attr": "strength", "dc": 45},
-					"success": {"text": "With raw power and much shouting, the couch made it.", "effects": [{"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 4}]},
+				{"label": "Pivot!", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "With raw power and much shouting, the couch made it.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "The couch is wedged in the stairwell. It is a wall now.", "effects": [{"home_condition": -4}, {"stat": "health", "add": -3}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Hire movers", "text": "Two movers did it in a minute while sighing at me professionally.", "effects": [{"money": -400}]}
+				{"label": "Hire movers", "text": "Two movers did it in a minute while sighing at me professionally.", "effects": [{"money": -400}]},
+				{"label": "Carry it up on my shoulder", "opened_by": "fitness", "text": "I put it on my shoulder and walked. The neighbors came out to watch. One of them owns a piano.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": 7}, {"attr": "fitness", "add": 1}]}
 			]
 		},
 		{
@@ -535,7 +539,7 @@
 				{"label": "Report it to the landlord", "check": {"attr": "charisma", "dc": 45},
 					"success": {"text": "The landlord actually fixed it. I'm told this has happened before, once.", "effects": [{"home_condition": 10}, {"xp": "charisma", "amount": 2}]},
 					"fail": {"text": "The landlord said mold adds 'rustic charm' and raised the rent.", "effects": [{"money": -200}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Scrub it myself", "text": "I scrubbed for an hour. The mold respects me now.", "effects": [{"home_condition": 5}, {"xp": "endurance", "amount": 1}]},
+				{"label": "Scrub it myself", "text": "I scrubbed for an hour. The mold respects me now.", "effects": [{"home_condition": 5}, {"xp": "fitness", "amount": 1}]},
 				{"label": "Name it and coexist", "text": "Its name is Phil. Phil is thriving. My lungs are not.", "effects": [{"home_condition": -5}, {"stat": "health", "add": -3}, {"stat": "happiness", "add": 1}]}
 			]
 		},
@@ -624,10 +628,11 @@
 			"weight": 7,
 			"text": "Flat tire. On the highway. In the rain. During my one good mood this month.",
 			"choices": [
-				{"label": "Change it myself", "check": {"attr": "strength", "dc": 40},
-					"success": {"text": "I changed it like a pit crew of one. Soaked, but heroic.", "effects": [{"xp": "strength", "amount": 2}, {"stat": "happiness", "add": 3}, {"car_condition": -2}]},
+				{"label": "Change it myself", "check": {"attr": "fitness", "dc": 40},
+					"success": {"text": "I changed it like a pit crew of one. Soaked, but heroic.", "effects": [{"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": 3}, {"car_condition": -2}]},
 					"fail": {"text": "The bolt wouldn't budge. I wouldn't either, for two hours.", "effects": [{"money": -150}, {"stat": "happiness", "add": -4}, {"car_condition": -5}]}},
-				{"label": "Call roadside assistance", "text": "They arrived in 90 minutes, said 'yep, flat' and charged me $150.", "effects": [{"money": -150}]}
+				{"label": "Call roadside assistance", "text": "They arrived in 90 minutes, said 'yep, flat' and charged me $150.", "effects": [{"money": -150}]},
+				{"label": "Lift the car, skip the jack", "opened_by": "fitness", "text": "I held up the car with one hand and changed the tire with the other. A truck driver took a photo. My back took notes.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": 6}, {"xp": "fitness", "amount": 3}]}
 			]
 		},
 		{
@@ -811,7 +816,8 @@
 				{"label": "Go for the breakfast", "check": {"attr": "willpower", "dc": 55},
 					"success": {"text": "I ate three croissants and said 'no' for four hours. Undefeated.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": 5}]},
 					"fail": {"text": "I now own one week a year of a condo near a swamp. The breakfast was okay.", "effects": [{"money": -4000}, {"stat": "happiness", "add": -8}]}},
-				{"label": "Eat breakfast at home", "text": "My cereal had no hidden fees. Refreshing.", "effects": []}
+				{"label": "Eat breakfast at home", "text": "My cereal had no hidden fees. Refreshing.", "effects": []},
+				{"label": "Stay until they give up", "opened_by": "willpower", "text": "I said no until it got dark. At nine the salesman told me about his father. At ten he gave me a toaster to make me leave.", "effects": [{"money": 40}, {"stat": "happiness", "add": 4}, {"stat": "health", "add": -2}, {"xp": "willpower", "amount": 3}]}
 			]
 		},
 		{
@@ -838,8 +844,8 @@
 			"weight": 6,
 			"text": "There's a salsa class at the community center. The instructor's hips are licensed weapons.",
 			"choices": [
-				{"label": "Dance with abandon", "check": {"attr": "agility", "dc": 45},
-					"success": {"text": "I spun, dipped and didn't fall. My partner said 'not bad', a high honor.", "effects": [{"money": -100}, {"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 6}]},
+				{"label": "Dance with abandon", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "I spun, dipped and didn't fall. My partner said 'not bad', a high honor.", "effects": [{"money": -100}, {"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 6}]},
 					"fail": {"text": "I stepped on everyone's feet, including my own, somehow.", "effects": [{"money": -100}, {"stat": "happiness", "add": -3}]}},
 				{"label": "Watch from the side", "text": "I clapped to the beat, slightly off. It's a start.", "effects": [{"stat": "happiness", "add": 1}]}
 			]
@@ -866,8 +872,8 @@
 			"weight": 5,
 			"text": "A county fair arm-wrestling contest offers $200 to the winner. My opponent's arms have arms.",
 			"choices": [
-				{"label": "Enter", "check": {"attr": "strength", "dc": 55},
-					"success": {"text": "I won $200 and a ribbon. My arm is still vibrating.", "effects": [{"money": 200}, {"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 6}]},
+				{"label": "Enter", "check": {"attr": "fitness", "dc": 55},
+					"success": {"text": "I won $200 and a ribbon. My arm is still vibrating.", "effects": [{"money": 200}, {"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 6}]},
 					"fail": {"text": "I lost in under a second. My elbow has filed a complaint.", "effects": [{"stat": "health", "add": -2}, {"stat": "happiness", "add": -3}]}},
 				{"label": "Eat a funnel cake instead", "text": "The funnel cake and I were evenly matched.", "effects": [{"money": -8}, {"stat": "happiness", "add": 3}]}
 			]

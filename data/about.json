@@ -3,6 +3,34 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.21.0",
+			"date": "December 2026",
+			"title": "What I'm good at",
+			"changes": [
+				{
+					"icon": "chat",
+					"title": "Answers only I can give",
+					"text": "From 60, an attribute opens an extra answer on some cards, like lifting the car instead of finding the jack. It always works, and it always costs something."
+				},
+				{
+					"icon": "wrench",
+					"title": "Six abilities",
+					"text": "At 75 an attribute teaches me something: my own repairs, speaking for myself in court, a date of my own, the real odds, a better price or a frugal year. Below 65 I lose it again."
+				},
+				{
+					"icon": "gym",
+					"title": "One Fitness",
+					"text": "Strength, Agility and Endurance are one attribute now. A life in progress keeps the best of the three."
+				},
+				{
+					"icon": "chart",
+					"title": "I can see myself grow",
+					"text": "Results say when an attribute goes up, and tapping my name shows what I can do and what comes next."
+				}
+			],
+			"fixed": []
+		},
+		{
 			"id": "0.20.0",
 			"date": "December 2026",
 			"title": "Easier to read",

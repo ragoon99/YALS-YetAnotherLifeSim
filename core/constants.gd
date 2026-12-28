@@ -8,7 +8,5 @@ const STAT_MAX := 100
 const BASIC_STATS: Array[String] = ["health", "happiness", "smarts", "looks"]
 
 const ATTRIBUTES: Array[String] = [
-	"strength", "agility", "endurance",
-	"logic", "creativity", "perception",
-	"charisma", "willpower",
+	"fitness", "logic", "creativity", "perception", "charisma", "willpower",
 ]

@@ -7,7 +7,7 @@
 			"when": "age >= 8 and age <= 20",
 			"text": "My {target_title} asked me to help clean out the garage, a museum of things nobody is allowed to throw away.",
 			"choices": [
-				{"label": "Help out", "text": "We found three of my old drawings and a raccoon. The raccoon stayed.", "effects": [{"closeness": 8}, {"xp": "strength", "amount": 1}]},
+				{"label": "Help out", "text": "We found three of my old drawings and a raccoon. The raccoon stayed.", "effects": [{"closeness": 8}, {"xp": "fitness", "amount": 1}]},
 				{"label": "Suddenly remember homework", "text": "{target} saw through it immediately. Parents always do.", "effects": [{"closeness": -6}]}
 			]
 		},
@@ -83,7 +83,8 @@
 				{"label": "Hire a private investigator ($500)", "check": {"attr": "perception", "dc": 30},
 					"success": {"text": "The investigator found nothing. {target} was buying me a gift. I am a monster.", "effects": [{"money": -500}, {"closeness": 2}]},
 					"fail": {"text": "The investigator's photos were very clear. {target} has been cheating.", "effects": [{"money": -500}, {"closeness": -30}, {"stat": "happiness", "add": -12}, {"flag": "was_cheated_on"}]}},
-				{"label": "File for divorce on the spot", "text": "I divorced {target} over some letters. Bold move.", "effects": [{"divorce": true}]}
+				{"label": "File for divorce on the spot", "text": "I divorced {target} over some letters. Bold move.", "effects": [{"divorce": true}]},
+				{"label": "Look at the handwriting", "opened_by": "perception", "text": "It's {target}'s mother's. They're planning my birthday, and “the pipe” is a trombone. Now I have to be surprised, for weeks.", "effects": [{"stat": "happiness", "add": 4}, {"closeness": 3}, {"money": -50}, {"xp": "perception", "amount": 3}]}
 			]
 		},
 		{
@@ -97,7 +98,8 @@
 					"success": {"text": "I made a heartfelt card from a cereal box. {target} cried (the good kind).", "effects": [{"closeness": 8}]},
 					"fail": {"text": "I gave {target} a gas station rose. They were not fooled.", "effects": [{"closeness": -6}]}},
 				{"label": "Confess", "text": "I told the truth. {target} appreciated the honesty slightly more than they hated the forgetting.", "effects": [{"closeness": -4}]},
-				{"label": "Blame the calendar", "text": "I blamed technology. {target} blamed me.", "effects": [{"closeness": -10}]}
+				{"label": "Blame the calendar", "text": "I blamed technology. {target} blamed me.", "effects": [{"closeness": -10}]},
+				{"label": "Say the surprise is tonight", "opened_by": "creativity", "text": "I built a restaurant on the balcony in two hours. The menu had one dish and a drawing of the cook. {target} knows I forgot. {target} doesn't care.", "effects": [{"closeness": 10}, {"money": -60}, {"xp": "creativity", "amount": 3}]}
 			]
 		},
 		{
@@ -247,10 +249,11 @@
 			"cooldown": 5,
 			"text": "{target} asked me to help them move 'a few boxes'. It's a fourth-floor walk-up full of books.",
 			"choices": [
-				{"label": "Carry the boxes", "check": {"attr": "strength", "dc": 40},
-					"success": {"text": "I hauled 60 boxes and earned a slice of pizza. Friendship is a low-wage job.", "effects": [{"closeness": 10}, {"xp": "strength", "amount": 2}]},
+				{"label": "Carry the boxes", "check": {"attr": "fitness", "dc": 40},
+					"success": {"text": "I hauled 60 boxes and earned a slice of pizza. Friendship is a low-wage job.", "effects": [{"closeness": 10}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "I dropped a box labeled FRAGILE. It said FRAGILE for a reason.", "effects": [{"closeness": 2}, {"stat": "health", "add": -2}]}},
-				{"label": "Develop a sudden dentist appointment", "text": "My 'dentist' was the couch. {target} saw my online status.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": 2}]}
+				{"label": "Develop a sudden dentist appointment", "text": "My 'dentist' was the couch. {target} saw my online status.", "effects": [{"closeness": -8}, {"stat": "happiness", "add": 2}]},
+				{"label": "Carry the shelves with the books in them", "opened_by": "fitness", "text": "I took the shelves up without taking the books out. {target} told everybody. Three people I've never met are moving next month.", "effects": [{"closeness": 14}, {"stat": "health", "add": -3}, {"xp": "fitness", "amount": 3}]}
 			]
 		},
 		{
@@ -465,7 +468,8 @@
 				{"label": "Stay calm", "check": {"attr": "willpower", "dc": 40},
 					"success": {"text": "I stayed calm. A stranger gave me a nod of respect. I'll treasure it.", "effects": [{"closeness": 5}, {"xp": "willpower", "amount": 2}]},
 					"fail": {"text": "I tried to negotiate with a toddler and lost on every point.", "effects": [{"stat": "happiness", "add": -4}]}},
-				{"label": "Bribe them with candy", "text": "Peace was restored at the cost of my entire parenting philosophy.", "effects": [{"money": -5}, {"closeness": 4}, {"stat": "happiness", "add": -1}]}
+				{"label": "Bribe them with candy", "text": "Peace was restored at the cost of my entire parenting philosophy.", "effects": [{"money": -5}, {"closeness": 4}, {"stat": "happiness", "add": -1}]},
+				{"label": "Sit down on the floor and wait", "opened_by": "willpower", "text": "I sat down next to {target}, between the noodles and the rice. It took forty minutes. We both felt better. The ice cream didn't make it.", "effects": [{"closeness": 9}, {"money": -15}, {"xp": "willpower", "amount": 3}]}
 			]
 		},
 		{
@@ -495,7 +499,8 @@
 				{"label": "Build it together", "check": {"attr": "creativity", "dc": 35},
 					"success": {"text": "Our volcano got an A. I consider it partly my A.", "effects": [{"closeness": 8}, {"stat": "happiness", "add": 3}, {"xp": "creativity", "amount": 1}]},
 					"fail": {"text": "The volcano erupted early, all over the rug. {target} called it 'realistic'.", "effects": [{"closeness": 4}, {"stat": "happiness", "add": -3}]}},
-				{"label": "Let them learn a lesson", "text": "{target} turned in a brown paper cone and a speech about failure. They got a B.", "effects": [{"closeness": -3}, {"xp": "willpower", "amount": 1}]}
+				{"label": "Let them learn a lesson", "text": "{target} turned in a brown paper cone and a speech about failure. They got a B.", "effects": [{"closeness": -3}, {"xp": "willpower", "amount": 1}]},
+				{"label": "Build one with a village under it", "opened_by": "creativity", "text": "The village has a mayor, and he's against the volcano. We finished at 4 a.m. {target} got an A, and I got a nap in a meeting.", "effects": [{"closeness": 12}, {"stat": "health", "add": -3}, {"xp": "creativity", "amount": 3}]}
 			]
 		},
 		{
@@ -583,8 +588,8 @@
 				{"label": "Make small talk", "check": {"closeness": true, "dc": 40},
 					"success": {"text": "We had a genuinely nice chat. Closure is real, and it's in aisle 7.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "We both said 'you look great' at once, then fled in opposite directions.", "effects": [{"stat": "happiness", "add": -3}]}},
-				{"label": "Hide behind the cereal", "check": {"attr": "agility", "dc": 35},
-					"success": {"text": "Undetected. I abandoned the ice cream. A worthy sacrifice.", "effects": [{"stat": "happiness", "add": 1}, {"xp": "agility", "amount": 1}]},
+				{"label": "Hide behind the cereal", "check": {"attr": "fitness", "dc": 35},
+					"success": {"text": "Undetected. I abandoned the ice cream. A worthy sacrifice.", "effects": [{"stat": "happiness", "add": 1}, {"xp": "fitness", "amount": 1}]},
 					"fail": {"text": "{target} found me crouched behind the granola. 'Hi.' 'Hi.'", "effects": [{"stat": "happiness", "add": -5}]}}
 			]
 		}

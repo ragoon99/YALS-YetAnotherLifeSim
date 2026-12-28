@@ -29,6 +29,7 @@ const MONEY := {
 	"vacation": "plane",
 	"write_will": "will",
 	"borrow": "coin",
+	"frugal": "assets_pig",
 	# Asset sheet actions (the option's verb, or the action an option opens).
 	"sell": "tag",
 	"refinance": "percent",

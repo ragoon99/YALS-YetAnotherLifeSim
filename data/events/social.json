@@ -417,14 +417,14 @@
 				{
 					"label": "Learn to drive a forklift",
 					"check": {
-						"attr": "agility",
+						"attr": "fitness",
 						"dc": 45
 					},
 					"success": {
 						"text": "I can drive a forklift now. The forty-one people were early, not wrong.",
 						"effects": [
 							{
-								"xp": "agility",
+								"xp": "fitness",
 								"amount": 4
 							},
 							{

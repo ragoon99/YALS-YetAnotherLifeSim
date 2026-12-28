@@ -245,6 +245,23 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 			_err(choice_where, "choice is not an object")
 			continue
 		_lint_choice(choice_where, choices[i], has_target, when)
+		if (choices[i] as Dictionary).has("opened_by"):
+			_lint_extra_answer(choice_where, ev, i)
+
+
+# An answer only a strong attribute opens (see EventEngine and Abilities): the last of a plain card.
+func _lint_extra_answer(where: String, ev: Dictionary, index: int) -> void:
+	var choices: Array = ev["choices"]
+	var choice: Dictionary = choices[index]
+	if choice["opened_by"] not in LifeConst.ATTRIBUTES:
+		_err(where, "opened by an unknown attribute '%s'" % choice["opened_by"])
+	if index != choices.size() - 1 or index == 0:
+		_err(where, "an answer with 'opened_by' must be the last one, after one that's always open")
+	if choice.has("check") or choice.has("chance"):
+		_err(where, "an answer with 'opened_by' always works; drop its roll")
+	for key: String in ["scene", "office", "arrival"]:
+		if ev.has(key):
+			_err(where, "an event with '%s' can't have an answer with 'opened_by'" % key)
 
 
 func _lint_interactions() -> void:

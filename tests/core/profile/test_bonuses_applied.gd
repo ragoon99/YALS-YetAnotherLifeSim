@@ -24,13 +24,13 @@ func test_empty_bonuses_change_nothing() -> void:
 func test_birth_bonuses() -> void:
 	var plain := generator.create(42, 2000)
 	var bonuses := Bonuses.combine([{
-		"potential": {"strength": 10},
+		"potential": {"fitness": 10},
 		"start_stat": {"health": 5, "looks": 15},
 	}] as Array[Dictionary])
 	var boosted := generator.create(42, 2000, {"bonuses": bonuses, "pure_life": false})
 	assert_eq(boosted.bonuses, bonuses, "kept with the life")
-	assert_eq(int(boosted.player.potentials["strength"]),
-			mini(int(plain.player.potentials["strength"]) + 10, Attributes.POTENTIAL_MAX))
+	assert_eq(int(boosted.player.potentials["fitness"]),
+			mini(int(plain.player.potentials["fitness"]) + 10, Attributes.POTENTIAL_MAX))
 	assert_eq(boosted.player.get_stat("looks"), mini(plain.player.get_stat("looks") + 15, 100))
 
 
@@ -67,9 +67,9 @@ func test_physical_decline_bonus() -> void:
 	var boosted := _adult(70)
 	boosted.bonuses = {"physical_decline": 0.5}
 	for s: GameState in [plain, boosted]:
-		s.player.set_attr("strength", 60)
+		s.player.set_attr("fitness", 60)
 		AgingSystem.new().on_year(s)
-	assert_gt(_progress(boosted, "strength"), _progress(plain, "strength"))
+	assert_gt(_progress(boosted, "fitness"), _progress(plain, "fitness"))
 
 
 func test_longevity_bonus() -> void:

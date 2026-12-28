@@ -24,8 +24,8 @@
 			"when": "age >= 6 and age <= 11",
 			"text": "The neighborhood kids dared me to climb the tallest tree on the block.",
 			"choices": [
-				{"label": "Climb it", "check": {"attr": "agility", "dc": 20},
-					"success": {"text": "I reached the top and ruled the neighborhood for six glorious minutes, until dinner.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "agility", "amount": 3}]},
+				{"label": "Climb it", "check": {"attr": "fitness", "dc": 20},
+					"success": {"text": "I reached the top and ruled the neighborhood for six glorious minutes, until dinner.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "fitness", "amount": 3}]},
 					"fail": {"text": "I fell out of the tree and hit every branch on the way down.", "effects": [{"stat": "health", "add": -12}, {"flag": "broke_arm"}]}},
 				{"label": "Say trees are for squirrels", "text": "The kids called me a chicken. I am at peace with my choices.", "effects": [{"stat": "happiness", "add": -3}]}
 			]
@@ -62,7 +62,7 @@
 			"when": "age >= 7 and age <= 13",
 			"text": "A bigger kid demanded my lunch money.",
 			"choices": [
-				{"label": "Stand my ground", "check": {"attr": "strength", "dc": 25},
+				{"label": "Stand my ground", "check": {"attr": "fitness", "dc": 25},
 					"success": {"text": "The bully backed off. My lunch money and my dignity survived.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "willpower", "amount": 3}]},
 					"fail": {"text": "I lost the lunch money AND the argument. Mostly the argument.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": -6}]}},
 				{"label": "Talk my way out", "check": {"attr": "charisma", "dc": 25},
@@ -118,7 +118,7 @@
 			"once": true,
 			"weight": 8,
 			"text": "I took my first steps, straight toward the one outlet nobody had covered.",
-			"effects": [{"xp": "agility", "amount": 2}, {"stat": "happiness", "add": 3}]
+			"effects": [{"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": 3}]
 		},
 		{
 			"id": "child_bath_escape",
@@ -127,8 +127,8 @@
 			"weight": 8,
 			"text": "Bath time. I am wet, soapy and, for the first time in my life, fast.",
 			"choices": [
-				{"label": "Make a run for it", "check": {"attr": "agility", "dc": 15},
-					"success": {"text": "I did two laps of the living room before capture. Freedom smells like shampoo.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "agility", "amount": 2}]},
+				{"label": "Make a run for it", "check": {"attr": "fitness", "dc": 15},
+					"success": {"text": "I did two laps of the living room before capture. Freedom smells like shampoo.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "I slipped on the bath mat and learned about physics the hard way.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": -2}]}},
 				{"label": "Negotiate for more bubbles", "text": "I traded my cooperation for extra bubbles. A born diplomat.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 2}]}
 			]
@@ -151,8 +151,8 @@
 			"when": "age >= 2 and age <= 4",
 			"text": "A kid at daycare took my toy truck. I am two feet tall and have teeth.",
 			"choices": [
-				{"label": "Take it back by force", "check": {"attr": "strength", "dc": 15},
-					"success": {"text": "I reclaimed the truck. Daycare law is simple: possession is everything.", "effects": [{"xp": "strength", "amount": 2}, {"stat": "happiness", "add": 3}]},
+				{"label": "Take it back by force", "check": {"attr": "fitness", "dc": 15},
+					"success": {"text": "I reclaimed the truck. Daycare law is simple: possession is everything.", "effects": [{"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "He was bigger. I got a time-out, which is daycare prison, and no truck.", "effects": [{"stat": "happiness", "add": -4}]}},
 				{"label": "Share it", "text": "We shared. The teacher put a gold star on my shirt. I felt very corporate.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 1}]}
 			]
@@ -201,7 +201,7 @@
 			"text": "I've discovered stairs. Nobody is watching.",
 			"choices": [
 				{"label": "Go down headfirst", "chance": 0.5,
-					"success": {"text": "I slid down like a professional stuntman. Nobody saw. A private legend.", "effects": [{"xp": "agility", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"success": {"text": "I slid down like a professional stuntman. Nobody saw. A private legend.", "effects": [{"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "I met every step personally. I got a bump and a lot of attention.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": 1}]}},
 				{"label": "Scoot down on my butt", "text": "Slow, safe and undignified. The way of the wise.", "effects": [{"xp": "perception", "amount": 2}]}
 			]
@@ -228,7 +228,7 @@
 			"text": "I'm spending the weekend at {target}'s house, where bedtime is more of a rumor.",
 			"choices": [
 				{"label": "Stay up watching old movies", "text": "We watched black-and-white movies until 1 a.m. I understood none of it and loved all of it.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 4}, {"stat": "health", "add": -1}]},
-				{"label": "Help in the garden", "text": "{target} taught me to pull weeds. Unpaid labor, but with lemonade.", "effects": [{"closeness": 5}, {"xp": "endurance", "amount": 2}]}
+				{"label": "Help in the garden", "text": "{target} taught me to pull weeds. Unpaid labor, but with lemonade.", "effects": [{"closeness": 5}, {"xp": "fitness", "amount": 2}]}
 			]
 		},
 		{
@@ -252,8 +252,8 @@
 			"when": "age >= 4 and age <= 12",
 			"text": "{target} and I are fighting over the TV remote. There is one remote and no mercy.",
 			"choices": [
-				{"label": "Wrestle for it", "check": {"attr": "strength", "dc": 25},
-					"success": {"text": "I won the remote and the right to watch cartoons in peace.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "strength", "amount": 2}, {"closeness": -3}]},
+				{"label": "Wrestle for it", "check": {"attr": "fitness", "dc": 25},
+					"success": {"text": "I won the remote and the right to watch cartoons in peace.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "fitness", "amount": 2}, {"closeness": -3}]},
 					"fail": {"text": "{target} sat on me until I agreed to watch their show.", "effects": [{"stat": "happiness", "add": -3}, {"closeness": -2}]}},
 				{"label": "Draft a viewing treaty", "text": "We signed a TV-sharing treaty. It held for almost a whole afternoon.", "effects": [{"closeness": 4}, {"xp": "logic", "amount": 2}]}
 			]
@@ -316,9 +316,9 @@
 			"when": "age >= 5 and age <= 9",
 			"text": "Recess. A game of tag is forming, and the rules change every thirty seconds.",
 			"choices": [
-				{"label": "Run for it", "check": {"attr": "agility", "dc": 20},
-					"success": {"text": "I was never caught. Legally, I am still not 'it'.", "effects": [{"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 4}]},
-					"fail": {"text": "I was 'it' for the entire recess and part of lunch.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "endurance", "amount": 1}]}},
+				{"label": "Run for it", "check": {"attr": "fitness", "dc": 20},
+					"success": {"text": "I was never caught. Legally, I am still not 'it'.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 4}]},
+					"fail": {"text": "I was 'it' for the entire recess and part of lunch.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "fitness", "amount": 1}]}},
 				{"label": "Appoint myself referee", "text": "I made up the rules and enforced them selectively. Power is fun.", "effects": [{"xp": "charisma", "amount": 2}, {"xp": "logic", "amount": 1}]}
 			]
 		},
@@ -344,9 +344,9 @@
 			"once": true,
 			"text": "I'm enrolled in swimming lessons at the public pool, which is 40% chlorine and 60% other kids.",
 			"choices": [
-				{"label": "Jump right in", "check": {"attr": "endurance", "dc": 20},
-					"success": {"text": "I learned to swim. The instructor praised my 'controlled panic'.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "health", "add": 3}]},
-					"fail": {"text": "I mostly learned to swallow pool water. A transferable skill, somehow.", "effects": [{"stat": "health", "add": -2}, {"xp": "endurance", "amount": 1}]}},
+				{"label": "Jump right in", "check": {"attr": "fitness", "dc": 20},
+					"success": {"text": "I learned to swim. The instructor praised my 'controlled panic'.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "health", "add": 3}]},
+					"fail": {"text": "I mostly learned to swallow pool water. A transferable skill, somehow.", "effects": [{"stat": "health", "add": -2}, {"xp": "fitness", "amount": 1}]}},
 				{"label": "Sit on the edge", "text": "I sat on the edge for six weeks and got a certificate for attendance.", "effects": [{"stat": "happiness", "add": 1}]}
 			]
 		},
@@ -449,9 +449,9 @@
 			"once": true,
 			"text": "The training wheels are coming off. My parent is holding the seat. Allegedly.",
 			"choices": [
-				{"label": "Pedal hard", "check": {"attr": "agility", "dc": 20},
-					"success": {"text": "I rode a whole block before realizing I was alone. Freedom!", "effects": [{"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 6}]},
-					"fail": {"text": "I rode straight into a hedge. The hedge is fine.", "effects": [{"stat": "health", "add": -3}, {"xp": "agility", "amount": 1}]}},
+				{"label": "Pedal hard", "check": {"attr": "fitness", "dc": 20},
+					"success": {"text": "I rode a whole block before realizing I was alone. Freedom!", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I rode straight into a hedge. The hedge is fine.", "effects": [{"stat": "health", "add": -3}, {"xp": "fitness", "amount": 1}]}},
 				{"label": "Keep the training wheels", "text": "One more year of training wheels. Safety is not a crime.", "effects": [{"stat": "happiness", "add": -1}, {"xp": "perception", "amount": 1}]}
 			]
 		},
@@ -465,7 +465,7 @@
 			"choices": [
 				{"label": "Knock on every door", "check": {"attr": "charisma", "dc": 25},
 					"success": {"text": "I crushed my quota and earned a badge for capitalism.", "effects": [{"money": 30}, {"xp": "charisma", "amount": 3}]},
-					"fail": {"text": "Most people pretended not to be home. One man hid behind his curtain.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "endurance", "amount": 1}]}},
+					"fail": {"text": "Most people pretended not to be home. One man hid behind his curtain.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "fitness", "amount": 1}]}},
 				{"label": "Have my parents sell them at work", "text": "My parents sold everything at their office. I took the credit, like a real executive.", "effects": [{"xp": "charisma", "amount": 1}, {"stat": "happiness", "add": 2}]}
 			]
 		},
@@ -513,7 +513,7 @@
 			"once": true,
 			"weight": 3,
 			"text": "The doctor poked my arm 40 times. I'm allergic to dust, pollen and, I suspect, the doctor.",
-			"effects": [{"stat": "health", "add": -2}, {"xp": "endurance", "amount": 1}]
+			"effects": [{"stat": "health", "add": -2}, {"xp": "fitness", "amount": 1}]
 		},
 		{
 			"id": "child_moving_house",
@@ -548,7 +548,7 @@
 			"once": true,
 			"text": "My parents are offering an allowance for chores. My first job, and the pay is criminal.",
 			"choices": [
-				{"label": "Do every chore", "text": "I mowed, swept and folded. I earned a comic book and a deep distrust of management.", "effects": [{"money": 40}, {"xp": "endurance", "amount": 2}, {"stat": "happiness", "add": -1}]},
+				{"label": "Do every chore", "text": "I mowed, swept and folded. I earned a comic book and a deep distrust of management.", "effects": [{"money": 40}, {"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": -1}]},
 				{"label": "Negotiate a raise", "check": {"attr": "charisma", "dc": 30},
 					"success": {"text": "I negotiated a 50% raise. My parents were impressed and slightly afraid.", "effects": [{"money": 60}, {"xp": "charisma", "amount": 3}]},
 					"fail": {"text": "Talks collapsed. I now do chores for free, 'as a member of this family'.", "effects": [{"stat": "happiness", "add": -3}, {"xp": "willpower", "amount": 1}]}}

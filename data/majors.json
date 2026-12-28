@@ -4,7 +4,7 @@
 		{"id": "math", "name": "Mathematics", "group": "sciences", "tuition": 20000, "attrs": ["logic", "willpower"]},
 		{"id": "physics", "name": "Physics", "group": "sciences", "tuition": 22000, "attrs": ["logic", "creativity"]},
 		{"id": "biology", "name": "Biology", "group": "sciences", "tuition": 22000, "attrs": ["logic", "perception"]},
-		{"id": "nursing", "name": "Nursing", "group": "sciences", "tuition": 21000, "attrs": ["endurance", "perception"]},
+		{"id": "nursing", "name": "Nursing", "group": "sciences", "tuition": 21000, "attrs": ["fitness", "perception"]},
 		{"id": "business", "name": "Business Administration", "group": "people", "tuition": 25000, "attrs": ["charisma", "logic"]},
 		{"id": "political_science", "name": "Political Science", "group": "people", "tuition": 20000, "attrs": ["charisma", "logic"]},
 		{"id": "education", "name": "Education", "group": "people", "tuition": 16000, "attrs": ["charisma", "willpower"]},

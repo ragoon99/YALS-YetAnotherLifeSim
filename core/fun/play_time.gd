@@ -128,9 +128,9 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 					_option("play:slide", TextFormat.line("Go down the big slide"),
 							TextFormat.line("Willpower · Happiness +3")),
 					_option("play:swing", TextFormat.line("Swing as high as I can"),
-							TextFormat.line("Agility · I might fall off")),
+							TextFormat.line("Fitness · I might fall off")),
 					_option("play:climb", TextFormat.line("Climb with the other kids"),
-							TextFormat.line("Endurance · I might make a friend")),
+							TextFormat.line("Fitness · I might make a friend")),
 				]
 		"hide":
 			out = [
@@ -139,7 +139,7 @@ static func options(state: GameState, activity_id: String) -> Array[Dictionary]:
 				_option("hide:closet", TextFormat.line("In the closet"),
 						TextFormat.line("Dark, but clever")),
 				_option("hide:bush", TextFormat.line("In the neighbor's bush"),
-						TextFormat.line("Prickly · trains agility")),
+						TextFormat.line("Prickly · trains fitness")),
 			]
 			for option in out:
 				option["chance"] = roundi(float(HIDING[String(option["id"]).get_slice(":", 1)]) * 100)
@@ -259,13 +259,13 @@ static func _play(state: GameState, people: People, what: String) -> String:
 			p.add_stat("happiness", 3)
 			return TextFormat.line("The slide was hot. I went down it eleven times, because I'm brave and don't learn.")
 		"swing":
-			_train(state, "agility")
+			_train(state, "fitness")
 			if state.rng.chance(FALL_CHANCE):
 				p.add_stat("health", -3)
 				return TextFormat.line("I swung so high that I left. The landing was in the sandbox, mostly.")
 			p.add_stat("happiness", 3)
 			return TextFormat.line("At the very top I could see our house, and someone waving me home. I didn't see that.")
-	_train(state, "endurance")
+	_train(state, "fitness")
 	if state.rng.chance(FRIEND_CHANCE):
 		var friend := Activities.make_friend(state, people)
 		return TextFormat.line("At the top of the climbing frame sat %s. There was room for two, so now we're friends.") \
@@ -278,7 +278,7 @@ static func _hide(state: GameState, where: String) -> String:
 	var mate := playmate(state)
 	mate.add_closeness(FRIEND_CLOSENESS)
 	if where == "bush":
-		_train(state, "agility")
+		_train(state, "fitness")
 	if not state.rng.chance(float(HIDING[where])):
 		state.player.add_stat("happiness", 1)
 		var found := {

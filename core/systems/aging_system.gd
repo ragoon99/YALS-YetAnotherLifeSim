@@ -29,8 +29,8 @@ static func age_body(c: LifeCharacter, rng: LifeRng, decline: float = 1.0) -> vo
 		if c.get_stat("health") < 80 and rng.chance(0.5):
 			c.add_stat("health", 1)
 		return
-	# Decline speeds up with age; high Endurance slows it (x0.75 at 100, x1.25 at 0).
-	var loss := (0.5 + (c.age - 50) / 15.0) * (1.25 - c.get_attr("endurance") / 200.0)
+	# Decline speeds up with age; high Fitness slows it (x0.75 at 100, x1.25 at 0).
+	var loss := (0.5 + (c.age - 50) / 15.0) * (1.25 - c.get_attr("fitness") / 200.0)
 	var whole := floori(loss)
 	if rng.chance(loss - whole):
 		whole += 1

@@ -3,7 +3,7 @@ extends RefCounted
 ## Prison escape minigame: a COLS×ROWS yard at night. The player starts on the bottom row and
 ## must reach the gap on the top row. One guard walks a fixed back-and-forth route and sees
 ## their own tile plus VISION tiles ahead (walls block sight). Each turn the player moves
-## one tile or waits, then the guard steps. Agility adds spare moves, Perception previews
+## one tile or waits, then the guard steps. Fitness adds spare moves, Perception previews
 ## where the guard goes next. Every yard is checked to be solvable within its move budget.
 ##
 ## Yard: {"start": Vector2i, "gap": Vector2i, "walls": Array[Vector2i],
@@ -16,9 +16,9 @@ const WALLS := 11
 ## The guard patrols one of these rows, between the player and the gap.
 const GUARD_ROWS: Array[int] = [1, 2, 3, 4]
 const MIN_ROUTE := 3
-## Spare moves over the shortest escape: base plus one per AGILITY_PER_MOVE agility.
+## Spare moves over the shortest escape: base plus one per FITNESS_PER_MOVE fitness.
 const SPARE_MOVES := 1
-const AGILITY_PER_MOVE := 25
+const FITNESS_PER_MOVE := 25
 ## Guard steps previewed: one per PERCEPTION_PER_STEP perception, at most MAX_PREVIEW.
 const PERCEPTION_PER_STEP := 35
 const MAX_PREVIEW := 2
@@ -35,7 +35,7 @@ static func build(state: GameState) -> Dictionary:
 		yard = _random_yard(rng)
 		var shortest := shortest_escape(yard)
 		if shortest > 0:
-			yard["moves"] = shortest + SPARE_MOVES + p.get_attr("agility") / AGILITY_PER_MOVE
+			yard["moves"] = shortest + SPARE_MOVES + p.get_attr("fitness") / FITNESS_PER_MOVE
 			break
 		yard = {}
 	if yard.is_empty():

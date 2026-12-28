@@ -53,7 +53,7 @@ func test_summary_combines_choices() -> void:
 
 
 func test_attribute_options_use_the_player() -> void:
-	state.player.set_attr("agility", 90)
+	state.player.set_attr("fitness", 90)
 	var plan := heist.plan(state, crimes.get_crime("heist"))
 	var vents := Heist.summarize(plan, {"entry": "vents"})
 	assert_almost_eq(float(vents["mods"]["success"]), 0.2, 0.001)

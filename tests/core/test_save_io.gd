@@ -118,7 +118,7 @@ func _sample_state() -> GameState:
 	var s := GameState.new_life(12345, 1990)
 	s.player.first_name = "Rin"
 	s.player.age = 20
-	s.player.set_attr("agility", 64)
+	s.player.set_attr("fitness", 64)
 	s.log_entry("Born.")
 	s.log_entry("Got a job.")
 	s.rng.randf()

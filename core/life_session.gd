@@ -100,13 +100,14 @@ func has_pending() -> bool:
 	return not state.pending_events.is_empty()
 
 
-## Stats, money and (with r) closeness right now, to tell later what something changed.
+## Stats, attributes, money and (with r) closeness right now, to tell later what something changed.
 func snapshot(r: Relationship = null) -> Dictionary:
 	var stats := {}
 	for key in LifeConst.BASIC_STATS:
 		stats[key] = Attributes.value_of(state.player, key)
 	return {
 		"stats": stats,
+		"attributes": state.player.attributes.duplicate(),
 		"money": state.player.money,
 		"closeness": r.closeness if r != null else -1,
 		"them": r.person.stats.duplicate() if r != null else {},
@@ -134,7 +135,7 @@ func current_event() -> Dictionary:
 			else Attic.view(state, assets) if pending.has("piece") \
 			else Pastimes.view(state, pending["pastime"]) if pending.has("pastime") \
 			else state.moment_data.view(state, pending) if pending.has("moment") \
-			else events.get_event(pending["id"])
+			else events.open_event(state, pending["id"])
 
 
 ## The person the current event is about, or null.
@@ -168,7 +169,7 @@ func choose(choice_index: int) -> Dictionary:
 	elif pending.has("moment"):
 		result = state.moment_data.resolve(state, pending, choice_index)
 	else:
-		var ev := events.get_event(pending["id"])
+		var ev := events.open_event(state, pending["id"])
 		result = Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
 				if ev.has("office") else Arrivals.resolve(state, people, ev, choice_index, target) \
 				if ev.has("arrival") else events.resolve(state, ev, choice_index, target)
@@ -611,6 +612,10 @@ func _advance() -> Array[String]:
 		notices.append({"text": notice["text"], "target": 0, "art": notice["art"],
 				"before": snapshot(null), "after": snapshot(null), "card": notice["card"]})
 		auto_texts.append(notice["text"])
+	var ability := Abilities.on_year(state)
+	if not ability.is_empty():
+		notices.append(ability.merged({"target": 0, "before": snapshot(null), "after": snapshot(null)}))
+		auto_texts.append(ability["text"])
 	for bust in _asset_system.busts:
 		auto_texts.append(_tell_bust(bust))
 	if Employer.is_gone(state):  # without shares of it

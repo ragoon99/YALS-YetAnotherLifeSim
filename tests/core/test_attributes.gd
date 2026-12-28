@@ -55,15 +55,15 @@ func test_childhood_growth_reaches_adult_share() -> void:
 	for age in range(1, 19):
 		c.age = age
 		Attributes.yearly_drift(c)
-	assert_almost_eq(c.get_attr("strength"), roundi(80 * Attributes.ADULT_SHARE), 4)
+	assert_almost_eq(c.get_attr("fitness"), roundi(80 * Attributes.ADULT_SHARE), 4)
 
 
 func test_physical_declines_in_old_age_but_charisma_does_not() -> void:
-	var c := _char_with({"strength": 70, "charisma": 70})
+	var c := _char_with({"fitness": 70, "charisma": 70})
 	for age in range(40, 81):
 		c.age = age
 		Attributes.yearly_drift(c)
-	assert_lt(c.get_attr("strength"), 70)
+	assert_lt(c.get_attr("fitness"), 70)
 	assert_eq(c.get_attr("charisma"), 70)
 
 

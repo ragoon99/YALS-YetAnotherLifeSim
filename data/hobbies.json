@@ -154,8 +154,7 @@
 			"start": "Join a soccer team",
 			"practice": "Train with the team",
 			"attrs": [
-				"agility",
-				"endurance"
+				"fitness"
 			],
 			"min_age": 5,
 			"cost": 150,
@@ -179,7 +178,7 @@
 			"start": "Start running",
 			"practice": "Train for races",
 			"attrs": [
-				"endurance",
+				"fitness",
 				"willpower"
 			],
 			"min_age": 8,

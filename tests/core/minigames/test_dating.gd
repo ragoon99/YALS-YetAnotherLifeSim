@@ -54,7 +54,7 @@ func test_personality_follows_best_attribute() -> void:
 		person.set_attr(attr, 20)
 	person.set_attr("logic", 80)
 	assert_eq(dating.personality_for(person)["id"], "bookworm")
-	person.set_attr("agility", 90)
+	person.set_attr("fitness", 90)
 	assert_eq(dating.personality_for(person)["id"], "jock")
 	var jock := dating.personality_for(person)
 	assert_eq(Dating.feeling(jock, "bold"), "loves")
