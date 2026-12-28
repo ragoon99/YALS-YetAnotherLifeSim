@@ -212,11 +212,11 @@ func test_arrow_keys_turn_the_news_card() -> void:
 
 
 func test_my_shares_on_assets_draws_a_year_once() -> void:
-	assert_null(_one("Shares"))
 	_state.finances.stocks.add_shares("beige", 40, 760)
 	_main.call("_refresh")
 	_life.show_tab(3, false)
-	await wait_process_frames(3)
+	assert_ne(_state.finances.stocks.seen_age, 30, "the row doesn't show the line")
+	_press("Row_shares")
 	assert_not_null(_one("Holding_beige"))
 	assert_eq(_state.finances.stocks.seen_age, 30)
 	_press("Holding_beige")

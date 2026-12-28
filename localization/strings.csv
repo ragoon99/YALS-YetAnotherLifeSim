@@ -7,15 +7,20 @@ keys,en
 %d bags,%d bags
 %d bets left,%d bets left
 %d big things,%d big things
+%d cars,%d cars
 %d closeness,%d closeness
 %d coins,%d coins
+%d companies,%d companies
 %d events need an answer first.,%d events need an answer first.
 %d fill my sets,%d fill my sets
 %d friends invited,%d friends invited
+%d funds,%d funds
 %d gifts,%d gifts
 %d gifts. %d of them out of love.,%d gifts. %d of them out of love.
 %d guest +%d,%d guest +%d
 %d guests +%d,%d guests +%d
+%d homes,%d homes
+%d in the news,%d in the news
 %d invited · about %d will come · each +%d,%d invited · about %d will come · each +%d
 %d keepsakes,%d keepsakes
 %d kids,%d kids
@@ -23,8 +28,10 @@ keys,en
 %d lots this year,%d lots this year
 %d more children,%d more children
 %d more pieces,%d more pieces
+%d need repairs,%d need repairs
 %d new at Odile's,%d new at Odile's
 %d new things,%d new things
+%d not insured,%d not insured
 %d of %d,%d of %d
 %d of %d Saturdays left,%d of %d Saturdays left
 %d of %d afternoons left,%d of %d afternoons left
@@ -58,10 +65,11 @@ keys,en
 %d things left in the box,%d things left in the box
 %d times,%d times
 %d tins,%d tins
-%d to choose from · %d made the news,%d to choose from · %d made the news
+%d to choose from,%d to choose from
 %d to go,%d to go
 %d to pick from,%d to pick from
 %d tricks,%d tricks
+%d worn out,%d worn out
 %d years,%d years
 %d years %s,%d years %s
 %d years ago,%d years ago
@@ -81,7 +89,6 @@ keys,en
 %d%% of the price,%d%% of the price
 %d%% she says so too,%d%% she says so too
 %d%% · pays %dx,%d%% · pays %dx
-%s %s this year,%s %s this year
 %s +%d · Happiness +%d,%s +%d · Happiness +%d
 %s +%d · Happiness +2,%s +%d · Happiness +2
 "%s It's mine now, in this life and every other one.","%s It's mine now, in this life and every other one."
@@ -250,6 +257,7 @@ keys,en
 %s · moving costs %s,%s · moving costs %s
 %s · one try a year,%s · one try a year
 %s · pay it all off (%s),%s · pay it all off (%s)
+%s · rent or buy,%s · rent or buy
 %s · skill %d · trains %s,%s · skill %d · trains %s
 "%s · tells me the exact value, and if it's real","%s · tells me the exact value, and if it's real"
 %s · trains %s,%s · trains %s
@@ -393,20 +401,26 @@ keys,en
 1 bet left,1 bet left
 1 big thing,1 big thing
 1 box,1 box
+1 car,1 car
 1 coin,1 coin
+1 company,1 company
 1 event needs an answer first.,1 event needs an answer first.
 1 fills my set,1 fills my set
 1 follower,1 follower
 1 friend invited,1 friend invited
+1 fund,1 fund
 1 gift,1 gift
 "1 gift, and it was rude","1 gift, and it was rude"
+1 home,1 home
 1 in 3 writes back,1 in 3 writes back
 1 keepsake,1 keepsake
 1 kid,1 kid
 1 lot this year,1 lot this year
 1 more child,1 more child
 1 more piece,1 more piece
+1 needs repairs,1 needs repairs
 1 new thing,1 new thing
+1 not insured,1 not insured
 1 piece,1 piece
 1 ribbon,1 ribbon
 1 share,1 share
@@ -479,6 +493,7 @@ A café in Tokyo is now run entirely by robots. They still bow.,A café in Tokyo
 A calf,A calf
 "A caller claims to be my grandson, stuck abroad, needing $3,000 in gift cards. He sounds like a man named Steve.","A caller claims to be my grandson, stuck abroad, needing $3,000 in gift cards. He sounds like a man named Steve."
 A caller says he's a police officer and my grandchild is in jail. Bail is payable only in gift cards.,A caller says he's a police officer and my grandchild is in jail. Bail is payable only in gift cards.
+A calmer Assets page,A calmer Assets page
 A calmer year for %s,A calmer year for %s
 A camera caught me throwing the tray. Six months added for 'tray-related violence'.,A camera caught me throwing the tray. Six months added for 'tray-related violence'.
 A canal joining two oceans and hats that are actually from Ecuador.,A canal joining two oceans and hats that are actually from Ecuador.
@@ -631,6 +646,7 @@ A letter says I've won a foreign lottery I never entered. I just need to pay a s
 A letter says my student loans may qualify for 'partial forgiveness' if I fill out a 34-page form by hand.,A letter says my student loans may qualify for 'partial forgiveness' if I fill out a 34-page form by hand.
 A letter to me,A letter to me
 "A lie, and a crime. The buyer may have it checked","A lie, and a crime. The buyer may have it checked"
+A life log in pieces,A life log in pieces
 A light came on upstairs and I ran. I left with nothing but a torn sleeve.,A light came on upstairs and I ran. I left with nothing but a torn sleeve.
 A light is on in the old tower. The tower was never connected.,A light is on in the old tower. The tower was never connected.
 "A line from my first year to now, what moved it, and what the taxman got in my whole life. In a life that's already going, the books begin on the next birthday.","A line from my first year to now, what moved it, and what the taxman got in my whole life. In a life that's already going, the books begin on the next birthday."
@@ -1164,6 +1180,7 @@ Argue on the phone,Argue on the phone
 Argue with the inspector,Argue with the inspector
 Arizona,Arizona
 Armenia,Armenia
+Arrange_,Arrange_
 Arrest if it fails: %d%% · Someone dies: %d%%,Arrest if it fails: %d%% · Someone dies: %d%%
 Arrives before me and makes sure I know.,Arrives before me and makes sure I know.
 Art,Art
@@ -1985,6 +2002,7 @@ Charm the clerk,Charm the clerk
 Charm the neighbors,Charm the neighbors
 Charm them,Charm them
 Charming,Charming
+Chart,Chart
 Chart Topper,Chart Topper
 Chase the fame,Chase the fame
 Chat,Chat
@@ -2092,6 +2110,7 @@ Close the app,Close the app
 Close the book,Close the book
 Close the door,Close the door
 Close the door quietly,Close the door quietly
+Closed,Closed
 Closeness,Closeness
 Closeness +%d,Closeness +%d
 Closeness +10,Closeness +10
@@ -2262,6 +2281,7 @@ Creativity,Creativity
 Creativity · I hand out spoons,Creativity · I hand out spoons
 Creativity · they said 'surprise us',Creativity · they said 'surprise us'
 Creativity · this year's step,Creativity · this year's step
+Credit score %d,Credit score %d
 Credit score: %d,Credit score: %d
 Creditworthy,Creditworthy
 Crew,Crew
@@ -2486,6 +2506,7 @@ Divorce %s? Lawyers will be involved.,Divorce %s? Lawyers will be involved.
 Divorced %s,Divorced %s
 Djibouti,Djibouti
 Djibouti City,Djibouti City
+Do,Do
 Do I hear more?,Do I hear more?
 Do Not Ask,Do Not Ask
 Do daily puzzles,Do daily puzzles
@@ -2620,6 +2641,7 @@ Early years,Early years
 Earn a graduate degree before 27. Your student loans send their regards.,Earn a graduate degree before 27. Your student loans send their regards.
 Earned,Earned
 "Earned a law, medical or MBA degree.","Earned a law, medical or MBA degree."
+Easier to read,Easier to read
 Easier today. Not in March.,Easier today. Not in March.
 East Berbice-Corentyne,East Berbice-Corentyne
 East Java,East Java
@@ -2683,7 +2705,6 @@ Embrace the cozy,Embrace the cozy
 Embrace the dent,Embrace the dent
 Empty,Empty
 Empty lists explain themselves,Empty lists explain themselves
-Empty shelves so far,Empty shelves so far
 Empty · looking for tenants,Empty · looking for tenants
 Encamp,Encamp
 Encarnación,Encarnación
@@ -2739,6 +2760,7 @@ Events have things in them,Events have things in them
 Every club meets after school. Pick one and get a T-shirt.,Every club meets after school. Pick one and get a T-shirt.
 Every coin is backed by real soup!,Every coin is backed by real soup!
 Every dinner is a feast and every feast has a toastmaster. Pace yourself.,Every dinner is a feast and every feast has a toastmaster. Pace yourself.
+"Every entry has a small dot and some room around it, so a busy year no longer reads like one long paragraph.","Every entry has a small dot and some room around it, so a busy year no longer reads like one long paragraph."
 Every flavor on the list,Every flavor on the list
 "Every gift is good for something. I can use it, keep it or pass it on, and say thank you to everybody at once.","Every gift is good for something. I can use it, keep it or pass it on, and say thank you to everybody at once."
 "Every hobby shows what it trains, which job it helps and how close I am to competing. It also says when I'm getting rusty.","Every hobby shows what it trains, which job it helps and how close I am to competing. It also says when I'm getting rusty."
@@ -3223,6 +3245,7 @@ Fun and gifts,Fun and gifts
 Funafuti,Funafuti
 Fund,Fund
 Fund_,Fund_
+Funds,Funds
 Funny,Funny
 Furniture,Furniture
 Furniture and art,Furniture and art
@@ -3481,7 +3504,6 @@ Good shoes,Good shoes
 Good work lately. Don't let it go to your head.,Good work lately. Don't let it go to your head.
 "Good work, good small talk","Good work, good small talk"
 Good work. Nearly great work.,Good work. Nearly great work.
-Good year,Good year
 Gossip,Gossip
 "Gossip is a currency, and I am now rich. {target} is not speaking to me.","Gossip is a currency, and I am now rich. {target} is not speaking to me."
 Got a new chair. Invites people to see it.,Got a new chair. Invites people to see it.
@@ -3649,7 +3671,6 @@ Happy,Happy
 Happy +%d,Happy +%d
 Harare,Harare
 Harare Province,Harare Province
-Hard,Hard
 Hard pass,Hard pass
 Hard to miss,Hard to miss
 Hardhat Brothers,Hardhat Brothers
@@ -4771,6 +4792,7 @@ I liked it. Mature. Growth. I also looked at it for twenty minutes.,I liked it. 
 I listened for three hours. I'm now firmly on the side of {target} and the blender.,I listened for three hours. I'm now firmly on the side of {target} and the blender.
 I listened to one record until I could hear the dust. I learned to tell the good dust from the bad.,I listened to one record until I could hear the dust. I learned to tell the good dust from the bad.
 I listened to the little radio all year. Ask me about any harbour's wind.,I listened to the little radio all year. Ask me about any harbour's wind.
+I live here,I live here
 I live here. I should look at it.,I live here. I should look at it.
 I live with six people and one spoon.,I live with six people and one spoon.
 I lived out of a box for a year as a protest. Nobody noticed.,I lived out of a box for a year as a protest. Nobody noticed.
@@ -4923,6 +4945,7 @@ I opened my time capsule. The person who buried it had a lot of faith in me.,I o
 I opened the job list before my coat was off.,I opened the job list before my coat was off.
 "I opened what %s had buried, and read it out on the phone. We both blamed the line.","I opened what %s had buried, and read it out on the phone. We both blamed the line."
 I opened what %s had buried. Then I sat under the tree until it got dark.,I opened what %s had buried. Then I sat under the tree until it got dark.
+I owe %s and have nothing to pay it with.,I owe %s and have nothing to pay it with.
 "I owe you one. I wrote it down, in pen.","I owe you one. I wrote it down, in pen."
 I own,I own
 I own %d,I own %d
@@ -5923,6 +5946,7 @@ In %d years,In %d years
 "In My things, for good","In My things, for good"
 "In a biscuit tin with no biscuits: a gold watch, for forty years of something.","In a biscuit tin with no biscuits: a gold watch, for forty years of something."
 "In a box marked “teeth, various”: a very large one.","In a box marked “teeth, various”: a very large one."
+In a cell for now,In a cell for now
 In a dressing gown,In a dressing gown
 In a great mood. Our team got praised.,In a great mood. Our team got praised.
 "In a lighthouse, talking exclusively to the seagulls.","In a lighthouse, talking exclusively to the seagulls."
@@ -5995,6 +6019,7 @@ Into the car,Into the car
 Introduce myself,Introduce myself
 Invent his whole life,Invent his whole life
 Invest,Invest
+Invest in a fund,Invest in a fund
 Invest in the dream,Invest in the dream
 Investigate,Investigate
 Investigate Brenda,Investigate Brenda
@@ -6533,6 +6558,7 @@ Kiffa,Kiffa
 Kigali,Kigali
 "Kilimanjaro, Zanzibar spices and the Serengeti's great migration.","Kilimanjaro, Zanzibar spices and the Serengeti's great migration."
 Kind,Kind
+Kind_,Kind_
 Kindly,Kindly
 Kingdom of Bahrain,Kingdom of Bahrain
 Kingdom of Belgium,Kingdom of Belgium
@@ -6814,6 +6840,7 @@ Linden,Linden
 Line Cook,Line Cook
 Line Islands,Line Islands
 Line%d,Line%d
+Lines,Lines
 LinkedOut,LinkedOut
 Linz,Linz
 "Lion Mountains, white beaches and a cotton tree older than the capital.","Lion Mountains, white beaches and a cotton tree older than the capital."
@@ -6844,6 +6871,7 @@ Ljubljana,Ljubljana
 Loan,Loan
 Loan on my %s,Loan on my %s
 Loans,Loans
+Loans and debt,Loans and debt
 "Loans cost 0.5% less a year, and another 1% off taxes.","Loans cost 0.5% less a year, and another 1% off taxes."
 Lobamba,Lobamba
 Lobata,Lobata
@@ -7244,6 +7272,7 @@ Mountain climber. This photo is from the top.,Mountain climber. This photo is fr
 "Mountains, yurts and horse games that look like rugby on hooves.","Mountains, yurts and horse games that look like rugby on hooves."
 Mouses,Mouses
 Move abroad,Move abroad
+Move away,Move away
 Move back in with my parents,Move back in with my parents
 Move down,Move down
 Move in,Move in
@@ -7338,6 +7367,7 @@ My badge photo was liked by my new boss. At four in the morning.,My badge photo 
 My bag is light. So is the box. I suspect somebody else got the good one.,My bag is light. So is the box. I suspect somebody else got the good one.
 My bag is lighter now. So is my faith in humanity.,My bag is lighter now. So is my faith in humanity.
 "My bagels won the office's heart, and its stomach. The promotion is mine.","My bagels won the office's heart, and its stomach. The promotion is mine."
+"My balance first, then what I'm worth. Homes, cars and shares each have one row that opens the rest, and it says in red when something needs repairs.","My balance first, then what I'm worth. Homes, cars and shares each have one row that opens the rest, and it says in red when something needs repairs."
 My ballot has a ring on it now. The others voted against it.,My ballot has a ring on it now. The others voted against it.
 My ballot has a ring on it now. The others voted for it.,My ballot has a ring on it now. The others voted for it.
 My bank charged me $35 for not having enough money. Their solution was to take money.,My bank charged me $35 for not having enough money. Their solution was to take money.
@@ -7856,6 +7886,7 @@ No check,No check
 No country or city matches “%s”.,No country or city matches “%s”.
 "No country will have me right now. Visas want cash (%s for the move, plus savings), and some want a degree or a job.","No country will have me right now. Visas want cash (%s for the move, plus savings), and some want a degree or a job."
 No dates left this year,No dates left this year
+"No debts, and no bank wants to lend me anything.","No debts, and no bank wants to lend me anything."
 No grown-ups. Someone may bring snacks.,No grown-ups. Someone may bring snacks.
 No hurry,No hurry
 "No insurance, so it stays that way for now.","No insurance, so it stays that way for now."
@@ -7936,6 +7967,8 @@ Nod like I'm on shift,Nod like I'm on shift
 "Nollywood, Afrobeats and a jollof rice you will hear about whether you ask or not.","Nollywood, Afrobeats and a jollof rice you will hear about whether you ask or not."
 None,None
 None of your business.,None of your business.
+None yet,None yet
+None yet · I know the bus driver by name,None yet · I know the bus driver by name
 Noodle,Noodle
 Noodle Cloud,Noodle Cloud
 Noodle Cloud gets tangled. Engineers were sent in with forks.,Noodle Cloud gets tangled. Engineers were sent in with forks.
@@ -8034,6 +8067,7 @@ Nothing new until next year,Nothing new until next year
 Nothing out there fits my budget. Landlords want proof of income.,Nothing out there fits my budget. Landlords want proof of income.
 "Nothing to tell, so we told each other that. It took an hour.","Nothing to tell, so we told each other that. It took an hour."
 Nothing with %s yet. Pick something to do together.,Nothing with %s yet. Pick something to do together.
+Nothing worth stealing,Nothing worth stealing
 Nothing yet,Nothing yet
 "Nothing yet. On my birthday, I can keep a gift instead of using it.","Nothing yet. On my birthday, I can keep a gift instead of using it."
 "Nothing, but it's loyal","Nothing, but it's loyal"
@@ -8774,7 +8808,6 @@ Promise to 'circle back',Promise to 'circle back'
 Promise to do better,Promise to do better
 Promise to stop,Promise to stop
 Promised never to sell it. Asked for the price twice.,Promised never to sell it. Asked for the price twice.
-Properties,Properties
 Propose,Propose
 "Protection, friends and trouble, in one package.","Protection, friends and trouble, in one package."
 Protesters are outside the prison holding signs with my name on them. Some are spelled right.,Protesters are outside the prison holding signs with my name on them. Some are spelled right.
@@ -9011,7 +9044,6 @@ Renovate,Renovate
 Renovate for %s,Renovate for %s
 Renovating,Renovating
 Rent,Rent
-Rent %s a year,Rent %s a year
 Rent a convertible for a weekend,Rent a convertible for a weekend
 Rent a hall,Rent a hall
 Rent a place,Rent a place
@@ -9019,7 +9051,7 @@ Rent a place,Rent a place
 "Rent out a home, or fix the one you have.","Rent out a home, or fix the one you have."
 "Rent went up again, so a coworker suggests a capsule hotel. It's a bed in a drawer, with a tiny TV.","Rent went up again, so a coworker suggests a capsule hotel. It's a bed in a drawer, with a tiny TV."
 Rental,Rental
-Rented to the %s family,Rented to the %s family
+Rented out · %s a year,Rented out · %s a year
 Rented · %s a year,Rented · %s a year
 Renting: %s for %s a year,Renting: %s for %s a year
 Reorganize it again,Reorganize it again
@@ -9547,8 +9579,8 @@ Share my scarf,Share my scarf
 Share the noodles,Share the noodles
 Share them out,Share them out
 Shared out fairly,Shared out fairly
-Shares,Shares
 Shares and funds,Shares and funds
+Shares with numbers,Shares with numbers
 "Shares, one at a time or a hundred","Shares, one at a time or a hundred"
 "Shares: %s, %s","Shares: %s, %s"
 Sharing,Sharing
@@ -9960,7 +9992,6 @@ Speech,Speech
 Speed dating,Speed dating
 Speedy & Sons,Speedy & Sons
 Speightstown,Speightstown
-Spend and borrow,Spend and borrow
 Spend it,Spend it
 Spend the day alone,Spend the day alone
 Spend time together,Spend time together
@@ -10814,6 +10845,7 @@ The gnome comes home with a tan and three hundred orders.,The gnome comes home w
 The goat and I bonded. I am now a full member. The goat is too.,The goat and I bonded. I am now a full member. The goat is too.
 The goat won. I have a mild concussion and a lifelong respect for goats.,The goat won. I have a mild concussion and a lifelong respect for goats.
 The good drawer,The good drawer
+The good night handshake comes back after 15 years at the earliest.,The good night handshake comes back after 15 years at the earliest.
 The good sunflower seeds,The good sunflower seeds
 The good trash,The good trash
 "The goodbye party had a banner, a cake and one person who thought it was a birthday.","The goodbye party had a banner, a cake and one person who thought it was a birthday."
@@ -10919,6 +10951,7 @@ The light turns out to like company. It does the whole street for free.,The ligh
 "The lighting was bad, and so were the comments.","The lighting was bad, and so were the comments."
 The lights go out,The lights go out
 The line crackles. {They} says it's the ocean saying hello.,The line crackles. {They} says it's the ocean saying hello.
+The line of my shares says what they were worth in each of the last five years.,The line of my shares says what they were worth in each of the last five years.
 The link went to 'parsel-delivery-real.biz'. Nice try.,The link went to 'parsel-delivery-real.biz'. Nice try.
 The liver,The liver
 The local burger place is hiring teenagers who can survive a deep fryer.,The local burger place is hiring teenagers who can survive a deep fryer.
@@ -11565,6 +11598,7 @@ Thing,Thing
 Things,Things
 "Things I don't need, at prices I can't justify.","Things I don't need, at prices I can't justify."
 Things nobody asked for,Things nobody asked for
+Things to arrange,Things to arrange
 Things weren't better before. I have photos,Things weren't better before. I have photos
 Thinks they should have their own show.,Thinks they should have their own show.
 "Thirsty, but free","Thirsty, but free"
@@ -11665,6 +11699,7 @@ Title,Title
 To my only child,To my only child
 "To people, not to spoons","To people, not to spoons"
 "To register my address I need a form. To get the form, I need a registered address.","To register my address I need a form. To get the form, I need a registered address."
+To rent out,To rent out
 To somebody who's cold,To somebody who's cold
 To the gram,To the gram
 Toamasina,Toamasina
@@ -11695,6 +11730,7 @@ Top,Top
 Top percentile. My parents told relatives I've never met.,Top percentile. My parents told relatives I've never met.
 Topic,Topic
 Toronto,Toronto
+Total,Total
 Totals,Totals
 Touba,Touba
 Touch nothing. Buy everything.,Touch nothing. Buy everything.
@@ -11941,7 +11977,6 @@ Varna Province,Varna Province
 Vavaʻu,Vavaʻu
 Vegetarian,Vegetarian
 "Vegetarian, except for that one Tuesday.","Vegetarian, except for that one Tuesday."
-Vehicles,Vehicles
 Venezuela,Venezuela
 Venus,Venus
 Version %s,Version %s
@@ -12344,7 +12379,6 @@ What I don't measure can't hurt me.,What I don't measure can't hurt me.
 What I have,What I have
 What I leave behind,What I leave behind
 What I owe,What I owe
-What I own,What I own
 "What I own opens where I left it, and says where the missing pieces are.","What I own opens where I left it, and says where the missing pieces are."
 What am I thinking?,What am I thinking?
 What an event is about is now stuck on its card.,What an event is about is now stuck on its card.
@@ -12530,6 +12564,7 @@ With everything we have,With everything we have
 "With my credit score of %d, the bank offers %.1f%% a year.","With my credit score of %d, the bank offers %.1f%% a year."
 "With my keepsakes, %d of %d","With my keepsakes, %d of %d"
 "With my keepsakes, {kept}","With my keepsakes, {kept}"
+With my parents,With my parents
 "With raw power and much shouting, the couch made it.","With raw power and much shouting, the couch made it."
 With very long arms,With very long arms
 Withdraw some money,Withdraw some money
@@ -12657,7 +12692,6 @@ Young Love,Young Love
 "Your bedroom door, apparently","Your bedroom door, apparently"
 Your data,Your data
 "Your email, only if you'd like an answer","Your email, only if you'd like an answer"
-"Your life so far, one bar per year, coloured good, quiet or hard","Your life so far, one bar per year, coloured good, quiet or hard"
 Your lives are not sent.,Your lives are not sent.
 "Your lives, skills, milestones and settings. You can delete your lives and progress in Settings. Uninstalling the game deletes everything.","Your lives, skills, milestones and settings. You can delete your lives and progress in Settings. Uninstalling the game deletes everything."
 "Your message is on its way. If you're offline, it goes out the next time you play online.","Your message is on its way. If you're offline, it goes out the next time you play online."
@@ -12772,7 +12806,9 @@ a year of gym membership,a year of gym membership
 acting,acting
 after 10%,after 10%
 age %d,age %d
+all not insured,all not insured
 all the way to the bus stop,all the way to the bus stop
+all worn out,all worn out
 an accident,an accident
 an e-reader loaded with 400 books,an e-reader loaded with 400 books
 an inheritance,an inheritance
@@ -12792,6 +12828,8 @@ at %d,at %d
 being held,being held
 benefits,benefits
 books,books
+both not insured,both not insured
+both worn out,both worn out
 boy,boy
 brand deals,brand deals
 burglary,burglary
@@ -12921,6 +12959,7 @@ my parents,my parents
 my tenants,my tenants
 name,name
 natural causes,natural causes
+needs repairs,needs repairs
 needs to talk,needs to talk
 net worth at %d,net worth at %d
 newlywed,newlywed
@@ -13111,6 +13150,7 @@ without a drink,without a drink
 without a pill,without a pill
 work,work
 worldwide,worldwide
+worn out,worn out
 worried messages,worried messages
 writing,writing
 wrong,wrong

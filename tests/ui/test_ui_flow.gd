@@ -1616,7 +1616,8 @@ func test_money_tab_explains_age_limit_for_child() -> void:
 	_press(life, "MoneyTab")
 	var page := life.get_node("%MoneyPage") as MoneyPage
 	assert_true(page.visible)
-	assert_string_contains((page.get_node("%Title") as Label).text, "Net worth")
+	assert_not_null(page.find_child("NetWorth", true, false))
+	assert_false((page.get_node("%ArrangeLabel") as Control).visible)
 	var children := page.get_node("%List").get_children()
 	assert_eq(children.size(), 1)
 	assert_eq((children[0] as Label).text, "Money stuff starts at 18.")
@@ -1648,8 +1649,11 @@ func test_money_buy_home_logs_result() -> void:
 	_refresh_money(life)
 	life.show_tab(3, false)
 	var labels := _money_button_labels(life)
-	assert_has(labels, "Rent a place")
-	assert_has(labels, "Buy a home")
+	assert_eq(labels, ["Loans and debt", "My will", "Go on vacation", "Move away"])
+	life.shop_picked.emit("kind:homes")
+	assert_string_contains(_texts(_modal(life)), "Rent a place")
+	assert_string_contains(_texts(_modal(life)), "Buy a home")
+	life.modal_outside_pressed.emit()
 	assert_eq((life.get_node("%BankLabel") as Label).text, TextFormat.money_short(2_000_000))
 	var log_size := state.life_log.size()
 	life.money_action_selected.emit("buy_home")
@@ -1671,7 +1675,7 @@ func test_money_buy_home_logs_result() -> void:
 		assert_string_contains(String(entry["text"]), "Milestone:")
 	assert_not_null(state.home, "home bought")
 	var money_page := life.get_node("%MoneyPage")
-	assert_true((money_page.get_node("%AssetsSection") as Control).visible, "home listed")
+	assert_string_contains(_texts(money_page.get_node("%Have")), "1 home", "home listed")
 	(_modal_buttons(life)[0] as Button).pressed.emit()  # OK
 	if not GameManager.session.is_over() and not GameManager.session.has_pending():
 		assert_false(_modal(life).visible)
@@ -1913,11 +1917,8 @@ func test_asset_row_opens_its_sheet_and_acts() -> void:
 	session.do_money_option(cash[0]["id"])
 	_refresh_money(life)
 	life.show_tab(3, false)
-	var assets := life.get_node("%MoneyPage").get_node("%Assets") as Control
-	var rows := assets.find_children("*", "Button", true, false).filter(
-			func(b: Node) -> bool: return not b.name in [&"Row_mine", &"Row_shops"])
-	assert_eq(rows.size(), 1, "the home is the one row besides my things")
-	(rows[0] as Button).pressed.emit()
+	(life.find_child("Row_homes", true, false) as Button).pressed.emit()
+	(_modal(life).find_child("Row_home", true, false) as Button).pressed.emit()
 	assert_true(_modal(life).visible, "sheet open")
 	assert_not_null(_modal(life).find_child("AssetName", true, false), "asset sheet shown")
 	var insure := -1

@@ -443,7 +443,7 @@ func _show_life(tab: int = 0) -> void:
 	_life = _swap(LIFE_SCREEN) as LifeScreen
 	_trail.clear()
 	for tap: Signal in [_life.person_selected, _life.again_requested, _life.activity_selected,
-			_life.work_action_selected, _life.money_action_selected, _life.asset_selected]:
+			_life.work_action_selected, _life.money_action_selected]:
 		tap.connect(_trail.clear.unbind(1))  # from a page: no sheet to go back to
 	_life.age_up_requested.connect(_on_age_up)
 	_life.choice_made.connect(_on_choice)
@@ -462,7 +462,6 @@ func _show_life(tab: int = 0) -> void:
 	_life.work_action_selected.connect(_open_work)
 	_life.work_style_selected.connect(_on_work_style)
 	_life.money_action_selected.connect(_open_money)
-	_life.asset_selected.connect(_open_asset)
 	_life.family_tree_requested.connect(_show_family_tree)
 	_life.people_requested.connect(_open_people)
 	_life.pet_selected.connect(_open_pets)
@@ -472,7 +471,6 @@ func _show_life(tab: int = 0) -> void:
 		_trail.clear()
 		_open_books({}))
 	_life.shop_picked.connect(_on_shop_pick)
-	_life.shares_seen.connect(GameManager.see_shares)
 	_life.modal_outside_pressed.connect(_close_popup)
 	_life.show_tab(tab)
 	_refresh()
@@ -2397,6 +2395,9 @@ func _on_shop_pick(pick: String) -> void:
 		_trail.clear()  # from a page
 	if _on_market_pick(pick) or _on_collection_pick(pick):
 		return
+	if pick.begins_with(KindSheets.PICK):
+		_open_kind(pick.trim_prefix(KindSheets.PICK))
+		return
 	if pick.begins_with("open:"):
 		_open_money(pick.trim_prefix("open:"))
 		return
@@ -2427,8 +2428,6 @@ func _celebration(option_id: String) -> Dictionary:
 	return {"icon": Icons.BUY.get(parts[1], Icons.ART_FALLBACK), "title": TextFormat.line(title)}
 
 
-## The sheet of something I own: what it's worth and what I can do with it. Gone (sold this
-## year): just close.
 ## My money (see MoneySheet). at: the tab and the year it shows, to come back to.
 func _open_books(at: Dictionary) -> void:
 	if _court_first():
@@ -2449,6 +2448,24 @@ func _open_books_part(group: String, age: int) -> void:
 	_show_back()
 
 
+## Everything I own of one kind, or a few things to arrange (see KindSheets).
+func _open_kind(kind: String) -> void:
+	if _court_first():
+		return
+	_mode = PopupMode.SHOP
+	_source = ""
+	var session: LifeSession = GameManager.session
+	_life.show_tab(ASSETS_TAB, false)
+	_life.show_kind(KindSheets.build(kind, session.state, session.state.assets,
+			session.money_summary(), session.money_actions(), _life.shop_picked.emit))
+	_enter(KindSheets.PICK + kind, KindSheets.title(kind), _open_kind.bind(kind))
+	_show_back()
+	if kind == AssetKinds.SHARES:
+		GameManager.see_shares()
+
+
+## The sheet of something I own: what it's worth and what I can do with it. Gone (sold this
+## year): just close.
 func _open_asset(asset_id: String) -> void:
 	if _court_first():
 		return

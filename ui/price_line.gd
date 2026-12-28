@@ -6,6 +6,9 @@ extends Control
 const SPARK := Vector2(54, 24)
 const DRAW_SECONDS := 1.1
 const DRAW_DELAY := 0.25
+# Design px: how far a value under its dot is from it, and how far it moves aside on a slope.
+const BELOW := 20
+const ASIDE := 12
 
 ## Values above the dots (none while empty) and ages under them.
 var _values: Array[int] = []
@@ -18,6 +21,7 @@ var _pad := Rect2()  # design px kept free: left, top, right, bottom
 ## small moves look small.
 var least_span := 0.0
 var _share := 1.0  # how much of the last piece is drawn
+var _both_sides := false  # see label_free_sides()
 
 
 ## Beside a price: just the line, coloured by this year's change.
@@ -52,6 +56,12 @@ static func color_of(trend: int) -> Color:
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Values go above or below their dot, wherever the line isn't, all in ink but the last.
+func label_free_sides() -> void:
+	_both_sides = true
+	_pad = Rect2(26, 28, 26, 54)
 
 
 ## The new year's piece draws itself, then its value shows.
@@ -92,7 +102,11 @@ func _draw() -> void:
 			continue
 		var color := _last_color if is_last else _color
 		draw_circle(points[i], Palette.px(4.5 if is_last else 3.5), color, true, -1.0, true)
-		if not _marks[i].is_empty():
+		if _marks[i].is_empty():
+			continue
+		if _both_sides:
+			_text(_marks[i], _free_side(points, i), &"StatLabel", color if is_last else Palette.ink)
+		else:
 			_text(_marks[i], Vector2(points[i].x, _mark_y(points, i)), &"StatLabel",
 					Palette.ink if _color == _last_color else color)
 
@@ -141,3 +155,17 @@ func _mark_y(points: PackedVector2Array, index: int) -> float:
 		var edge := clampf(span.x if side < 0 else span.y, minf(at.x, next.x), maxf(at.x, next.x))
 		y = minf(y, lerpf(at.y, next.y, (edge - at.x) / (next.x - at.x)) - Palette.px(4))
 	return y
+
+
+# Under a dot that's lower than its neighbours, over the others; on a slope also a bit aside.
+func _free_side(points: PackedVector2Array, index: int) -> Vector2:
+	var at := points[index]
+	var before := points[maxi(index - 1, 0)].y
+	var after := points[mini(index + 1, points.size() - 1)].y
+	var beside := before if index == points.size() - 1 else after if index == 0 \
+			else (before + after) / 2.0
+	var is_below := beside < at.y
+	if (before - at.y) * (after - at.y) < 0.0:
+		at.x += Palette.px(ASIDE) * (1.0 if (after < before) == is_below else -1.0)
+	at.y += Palette.px(BELOW) if is_below else -Palette.px(10)
+	return at

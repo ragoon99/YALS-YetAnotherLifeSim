@@ -49,7 +49,7 @@ func after_all() -> void:
 
 func test_the_section_leads_to_the_dealer_and_a_purchase() -> void:
 	_refresh()
-	assert_not_null(_one("Things"))
+	assert_not_null(_one("Row_mine"))
 	_press("Row_mine")
 	assert_eq(_find("Stand_*").size(), 0, "nothing on them yet")
 	_press("Row_shops")
@@ -252,7 +252,7 @@ func test_prison_says_why_there_is_no_dealer() -> void:
 func test_small_children_have_no_dealer() -> void:
 	_state.player.age = 6
 	_refresh()
-	assert_null(_one("Things"))
+	assert_null(_one("Row_mine"))
 	_state.player.age = 9
 	_refresh()
 	_press("Row_shops")

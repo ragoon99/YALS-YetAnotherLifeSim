@@ -165,7 +165,7 @@ func test_personal_loan() -> void:
 	assert_eq(Estate.net_worth(state, assets), 0)
 
 
-func test_groups_and_sheets() -> void:
+func test_kinds_and_sheets() -> void:
 	state.player.money = 300000
 	Money.do_option(state, assets, "buy:studio:cash:plain")
 	Money.do_option(state, assets, "buy:studio:cash:plain")
@@ -173,14 +173,17 @@ func test_groups_and_sheets() -> void:
 	Money.do_option(state, assets, "invest:index_fund:10000")
 	Money.do_option(state, assets, "item:designer_watch")
 	AssetSystem.new(assets).on_year(state)
-	var groups: Array = Money.summary(state, assets)["groups"]
-	assert_eq(groups.map(func(g: Dictionary) -> String: return g.get("title", g.keys()[0])),
-			["Home", "Properties", "Vehicles", "things", "Investments"])
-	assert_eq((groups[3]["things"] as Dictionary)["own"], "1 big thing")
-	var home_row: Dictionary = (groups[0]["rows"] as Array)[0]
-	assert_eq(home_row["id"], "home")
-	assert_string_contains(home_row["sub"], "Plain street")
-	var fund_row: Dictionary = (groups[4]["rows"] as Array)[0]
+	var kinds := AssetKinds.rows(state, assets)
+	assert_eq(kinds.map(func(k: Dictionary) -> String: return k["name"]),
+			["Homes", "Cars", "Shares and funds", "My things", "Shops and sales"])
+	assert_eq(kinds[0]["sub"], "2 homes")
+	assert_eq(kinds[2]["sub"], "1 fund")
+	assert_eq(kinds[3]["sub"], "1 big thing")
+	var homes := AssetKinds.homes(state, assets)
+	assert_eq(homes["live"]["id"], "home")
+	assert_string_contains(homes["live"]["sub"], "I live here")
+	assert_eq((homes["rented"] as Array).size(), 1)
+	var fund_row := AssetKinds.funds(state, assets)[0]
 	assert_eq(fund_row["id"], "inv:index_fund")
 	assert_string_contains(fund_row["sub"], "Put in $10,000")
 	assert_ne(fund_row["change"], "", "a year of returns")
@@ -241,10 +244,42 @@ func test_buying_and_topping_up_show_no_change_this_year() -> void:
 	Money.do_option(state, assets, "invest:index_fund:1000")
 	AssetSystem.remember_values(state, assets)
 	Money.do_option(state, assets, "invest:index_fund:1000")
-	var groups: Array = Money.summary(state, assets)["groups"]
-	for group: Dictionary in groups:
-		for row: Dictionary in group["rows"]:
-			if String(row["id"]).begins_with("car:"):
-				assert_eq(int(row["trend"]), 0, "a car bought this year shows no change")
-		if String(group["title"]) == "Investments":
-			assert_false(String(group["note"]).contains("1,000"), "top-up isn't growth")
+	assert_eq(AssetKinds.cars(state, assets)[0]["trend"], 0, "a car bought this year shows no change")
+	assert_eq(AssetKinds.shares_total(state)["percent"], 0, "top-up isn't growth")
+
+
+func test_every_kind_stays_with_nothing_to_show() -> void:
+	state.player.age = 30
+	var kinds := AssetKinds.rows(state, assets)
+	assert_eq(kinds.slice(0, 3).map(func(k: Dictionary) -> String: return k["id"]),
+			["homes", "cars", "shares"])
+	assert_string_contains(kinds[0]["sub"], "rent or buy")
+	assert_string_contains(kinds[1]["sub"], "None yet")
+	assert_eq(kinds[2]["sub"], "None yet")
+	state.player.age = 12
+	assert_false(AssetKinds.rows(state, assets).any(
+			func(k: Dictionary) -> bool: return k["id"] in ["homes", "cars", "shares"]))
+
+
+func test_the_worst_trouble_is_on_the_row() -> void:
+	state.player.money = 900000
+	for i in 2:
+		Money.do_option(state, assets, "buy:studio:cash:plain")
+		Money.do_option(state, assets, "car:used_hatchback:cash")
+	assert_eq(_kind("homes")["warn"], "1 not insured")
+	assert_eq(_kind("cars")["warn"], "both not insured")
+	state.home.condition = AssetKinds.BAD_CONDITION - 1
+	assert_eq(_kind("homes")["warn"], "1 needs repairs")
+	state.properties[0].condition = 5
+	assert_eq(_kind("homes")["warn"], "2 need repairs")
+	state.cars[0].condition = 5
+	assert_eq(_kind("cars")["warn"], "1 worn out")
+	state.cars[0].insured = true
+	state.cars[1].insured = true
+	state.cars[0].condition = 90
+	assert_eq(_kind("cars")["warn"], "")
+
+
+func _kind(id: String) -> Dictionary:
+	return AssetKinds.rows(state, assets).filter(
+			func(k: Dictionary) -> bool: return k["id"] == id)[0]

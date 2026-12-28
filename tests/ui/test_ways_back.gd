@@ -88,6 +88,23 @@ func test_homes_lead_back_to_the_neighborhoods() -> void:
 	_leads_back(_pick.bind("open:buy_home@suburbs"), "Where to live?")
 
 
+func test_what_i_own_leads_back_to_its_kind() -> void:
+	_state.finances.stocks.add_shares("beige", 40, 760)
+	_state.home = Home.new()
+	_state.home.def_id = "studio"
+	_state.home.value = 90000
+	var pick := _life.shop_picked
+	pick.emit("kind:homes")
+	assert_null(_arrow(), "straight from the page")
+	_leads_back(pick.emit.bind(CollectionSheets.PICK + "asset:home"), "Homes")
+	_leads_back(pick.emit.bind("open:buy_home"), "Homes")
+	_life.hide_modal()
+	pick.emit("kind:shares")
+	assert_null(_arrow())
+	_leads_back(pick.emit.bind("company:beige"), "Shares and funds")
+	_leads_back(pick.emit.bind("market"), "Shares and funds")
+
+
 func test_amounts_lead_back_to_what_i_put_them_in() -> void:
 	_state.finances.investments["crypto"] = 5000
 	var car := Car.new()
@@ -96,7 +113,8 @@ func test_amounts_lead_back_to_what_i_put_them_in() -> void:
 	car.condition = 80
 	_state.cars.append(car)
 	for thing: Array in [["inv:crypto", "Cash out"], ["car:0", "Mod it"]]:
-		_life.asset_selected.emit(thing[0])
+		(_main.get("_trail") as Array).clear()
+		_main.call("_open_asset", thing[0])
 		assert_null(_arrow())
 		var name := _label("AssetName")
 		_leads_back(_choose.bind(thing[1]), name)
