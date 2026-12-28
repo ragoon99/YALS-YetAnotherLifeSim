@@ -150,7 +150,8 @@
 				{"label": "Swerve!", "check": {"attr": "fitness", "dc": 45},
 					"success": {"text": "I swerved like a stunt driver. Nobody saw it, which is the tragedy.", "effects": [{"car_condition": -5}, {"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 2}]},
 					"fail": {"text": "Crunch. The other driver's insurer blamed my singing, and frankly so did I.", "effects": [{"car_condition": -30}, {"stat": "health", "add": -10}, {"money": [-2000, -500]}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Brace for impact", "text": "Minor crash. Major paperwork. The form asked how the accident made me feel, then ignored the answer.", "effects": [{"car_condition": -20}, {"stat": "health", "add": -5}, {"money": [-1000, -300]}]}
+				{"label": "Brace for impact", "text": "Minor crash. Major paperwork. The form asked how the accident made me feel, then ignored the answer.", "effects": [{"car_condition": -20}, {"stat": "health", "add": -5}, {"money": [-1000, -300]}]},
+				{"label": "Be somewhere else", "opened_by": "nimble", "text": "One small turn of the wheel and there was nothing to hit. They crashed into a mailbox. I finished the song.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "fitness", "amount": 2}]}
 			]
 		},
 		{

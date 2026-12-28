@@ -1,12 +1,12 @@
 {
 	"traits": [
-		{"id": "ambitious", "name": "Ambitious", "potential": {"willpower": 8, "logic": 3}},
-		{"id": "lazy", "name": "Lazy", "potential": {"willpower": -10, "fitness": -4}},
-		{"id": "charming", "name": "Charming", "potential": {"charisma": 10}},
-		{"id": "hothead", "name": "Hothead", "potential": {"fitness": 5, "willpower": -5, "charisma": -3}},
-		{"id": "dreamer", "name": "Dreamer", "potential": {"creativity": 10, "perception": -3}},
-		{"id": "nerd", "name": "Nerd", "potential": {"logic": 10, "fitness": -4}},
-		{"id": "athletic", "name": "Athletic", "potential": {"fitness": 10}},
-		{"id": "observant", "name": "Observant", "potential": {"perception": 10}}
+		{"id": "ambitious", "icon": "trophy", "name": "Ambitious", "potential": {"willpower": 8, "logic": 3}},
+		{"id": "lazy", "icon": "socks", "name": "Lazy", "potential": {"willpower": -10, "fitness": -4}},
+		{"id": "charming", "icon": "heart", "name": "Charming", "potential": {"charisma": 10}},
+		{"id": "hothead", "icon": "flame", "name": "Hothead", "potential": {"fitness": 5, "willpower": -5, "charisma": -3}},
+		{"id": "dreamer", "icon": "moon", "name": "Dreamer", "potential": {"creativity": 10, "perception": -3}},
+		{"id": "nerd", "icon": "book", "name": "Nerd", "potential": {"logic": 10, "fitness": -4}},
+		{"id": "athletic", "icon": "shoe", "name": "Athletic", "potential": {"fitness": 10}},
+		{"id": "observant", "icon": "search", "name": "Observant", "potential": {"perception": 10}}
 	]
 }

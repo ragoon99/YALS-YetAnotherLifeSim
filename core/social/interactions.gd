@@ -85,7 +85,8 @@ static func is_allowed(state: GameState, r: Relationship, i: Dictionary) -> bool
 		# An offer from elsewhere opens the raise talk whatever else we did this year.
 		var now := String(i.get("special", "")) == "raise" and state.job != null \
 				and state.job.leverage
-		if not i.has("kinds") or (r.interactions_this_year > 0 and not now):
+		var insists := String(i.get("special", "")) in ["raise", "promotion"] and Perks.can_insist(state)
+		if not i.has("kinds") or (r.interactions_this_year > 0 and not now and not insists):
 			return false
 	match String(i.get("special", "")):
 		"raise":

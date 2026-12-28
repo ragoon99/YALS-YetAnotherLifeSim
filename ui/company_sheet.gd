@@ -45,6 +45,8 @@ func _init(state: GameState, id: String, side := "buy", done := "") -> void:
 	add_child(_title(view))
 	if not String(view.get("story", "")).is_empty():
 		add_child(_story(view["story"]))
+	if view.has("whisper"):
+		add_child(_story(view["whisper"], "phone"))
 	var past: Array[int] = view["past"]
 	var ages: Array[int] = view["ages"]
 	var marks: Array[String] = []
@@ -196,10 +198,10 @@ func _add_boss(boss: Dictionary) -> void:
 	add_child(button)
 
 
-static func _story(text: String) -> HBoxContainer:
+static func _story(text: String, icon := "news") -> HBoxContainer:
 	var row := UiKit.hbox(10)
 	row.name = "CrazeNews"
-	row.add_child(Icons.art_slot("news", NEWS_ICON, NEWS_ICON))
+	row.add_child(Icons.art_slot(icon, NEWS_ICON, NEWS_ICON))
 	var words := UiKit.label(text, &"CardText", true)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(words)

@@ -15,6 +15,7 @@ extends RefCounted
 
 const AFTER_DARK := "afterdark"
 const MOST_DATES := 2
+const DATED := "dated"  # on people I went out with since we got together
 const OFFERED := 3
 ## Dates I remember, so they don't come again soon.
 const TOLD_DATES := 14
@@ -251,12 +252,18 @@ func scene(state: GameState, r: Relationship, date_id: String) -> Dictionary:
 				"mood": "risky" if answer.get("safe", false) else "good"}
 		if answer.has("check"):
 			var check: Dictionary = answer["check"]
-			row["odds"] = roundi(EventEngine.success_chance(state, answer, r) * 100.0)
+			row["odds"] = 100 if is_sure_date(state, r) \
+					else roundi(EventEngine.success_chance(state, answer, r) * 100.0)
 			row["hint"] += " · " + TextFormat.line("%s check, %d%%") % [TextFormat.line(
 					String(check.get("attr", "closeness")).capitalize()), row["odds"]]
 		answers.append(row)
 	return {"label": StoryText.format(state, def["label"], r), "icon": def["icon"],
 			"text": StoryText.format(state, def["scene"], r), "answers": answers}
+
+
+## The first date with somebody always goes well with Winning Smile.
+static func is_sure_date(state: GameState, r: Relationship) -> bool:
+	return Perks.has(state, "winning_smile") and DATED not in r.marks
 
 
 ## option: "<date>:<index of the answer>", or "" for a quiet evening once the dates of this year are
@@ -279,8 +286,10 @@ func go_on(state: GameState, r: Relationship, option := "") -> Dictionary:
 	var love := love_of(r)
 	var loved: bool = answer.get("love", "") == love["id"]
 	var fit := {"good": SUITS, "risky": -SUITS}.get(offered[0]["mood"], 0) as int
-	var good: bool = not answer.has("check") \
+	var good: bool = not answer.has("check") or is_sure_date(state, r) \
 			or state.rng.chance(EventEngine.success_chance(state, answer, r))
+	if Perks.has(state, "winning_smile") and DATED not in r.marks:
+		r.marks.append(DATED)
 	state.player.money -= int(offered[0]["cost"])
 	_remember_date(state, id)
 	r.dates += 1

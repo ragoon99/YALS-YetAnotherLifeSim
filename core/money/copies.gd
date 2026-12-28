@@ -109,7 +109,7 @@ static func result(state: GameState, assets: Assets) -> Dictionary:
 			"relation": "",
 			"chips": [paid, {"kind": "neutral", "text": TextFormat.line("It's home again, as a copy")}],
 		}}
-	if not c.chance(CAUGHT):
+	if Perks.has(state, "copy_cousin") or not c.chance(CAUGHT):
 		return {}
 	state.player.money -= int(sale["back"])
 	state.crimes.open_case(state, CRIME)

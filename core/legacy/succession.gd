@@ -6,7 +6,8 @@ extends RefCounted
 ## Bonuses that only work at birth (genes, starting stats, birth place); an heir already
 ## exists, so these are dropped.
 const BIRTH_BONUSES: Array[String] = [
-	"potential", "start_stat", "prodigy", "trait_slots", "choose_country", "choose_city",
+	"potential", "start_stat", "prodigy", "trait_slots", "choose_trait", "choose_country",
+	"choose_city", "choose_siblings", "lost_luggage", "old_soul", "three_storks",
 ]
 
 

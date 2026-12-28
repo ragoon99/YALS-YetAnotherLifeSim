@@ -160,8 +160,69 @@ func _audit_all(size_name: String) -> void:
 	for tab in 3:
 		_main.call("show_prestige", tab)
 		await _check(size_name, "Prestige tab %d" % tab)
+	_main.call("show_prestige", PrestigeScreen.TREE)
+	for branch in _branches():
+		(_screen() as PrestigeScreen).open_branch(branch)
+		await _check(size_name, "Skills, %s" % branch["name"])
+	(_screen() as PrestigeScreen).close_dialog()
+	await _check_births(size_name)
 	_main.queue_free()
 	await _settle()
+
+
+func _branches() -> Array[Dictionary]:
+	return PrestigeView.build(ProfileManager.profile, ProfileManager.milestones, ProfileManager.tree,
+			ProfileManager.currency_short())["branches"]
+
+
+# What the stork asks before a life with every Origins skill, and the three families.
+func _check_births(size_name: String) -> void:
+	_main.call("show_main_menu")
+	await _settle()
+	var things: Array[Dictionary] = [
+		{"name": "A signed novel by somebody I've never heard of", "icon": "book"},
+		{"name": "A teapot", "icon": "mugs"},
+	]
+	var picked := {"siblings": 2, "trait": "nerd", "luggage": things[0]}
+	var nothing := func() -> void: pass
+	_main.call("_open_birth_sheet", BirthSheets.questions({"siblings": true, "trait": true, "things": things},
+			GameManager.traits(), Callable(), func(_picked: Dictionary) -> void: pass, picked))
+	await _check(size_name, "What the stork asks")
+	_main.call("_open_birth_sheet", BirthSheets.trait_list(GameManager.traits(), picked, nothing))
+	await _check(size_name, "The stork's traits")
+	_main.call("_open_birth_sheet", BirthSheets.thing_list(things, picked, nothing))
+	await _check(size_name, "Things from my last life")
+	_main.call("_open_birth_sheet", BirthSheets.storks(GameManager.families({}),
+			func(_family: Dictionary) -> void: pass))
+	await _check(size_name, "Three storks")
+	_main.call("_close_sheet")
+
+
+# What the skills of the tree put on a card and on my sheet.
+func _check_perks(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var session: LifeSession = GameManager.session
+	var bonuses := state.bonuses.duplicate(true)
+	for perk in Bonuses.FLAG_KEYS:
+		state.bonuses[perk] = true
+	session.notices.clear()
+	state.pending_events.assign([{"id": "adult_couch_stairs", "target": 0}])
+	_main.set("_outcome", {})
+	_main.call("_show_card")
+	await _check(size_name, "Card to let pass by")
+	state.pending_events.assign([{"id": "adult_couch_stairs", "target": 0, SecondChance.KEY: 0}])
+	_main.call("_show_card")
+	await _check(size_name, "Second chance")
+	state.pending_events.clear()
+	Perks.die(state, "old age")
+	session._drop_stale_pending()
+	_main.set("_next_notice", 0)
+	_main.call("_show_card")
+	await _check(size_name, "Not today")
+	life.character_requested.emit()
+	await _check(size_name, "Character sheet, skills that work once")
+	life.hide_modal()
+	state.bonuses = bonuses
+	session.notices.clear()
 
 
 # A long one: their sticker takes room beside the words.
@@ -600,6 +661,9 @@ func _check_abilities(size_name: String, life: LifeScreen, state: GameState) -> 
 	life.character_requested.emit()
 	await _check(size_name, "Character sheet, all abilities")
 	life.hide_modal()
+	await _check_perks(size_name, life, state)
+	for perk: String in Perks.ANSWERS:
+		state.bonuses[perk] = true
 	for ev in session.events.events:
 		var choices: Array = ev.get("choices", [])
 		if choices.is_empty() or not (choices[-1] as Dictionary).has("opened_by") or ev.has("target"):

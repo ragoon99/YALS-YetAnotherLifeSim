@@ -7,6 +7,7 @@ extends RefCounted
 ## ui/start.gd).
 
 const DEFAULT_SAVE_PATH := SavePreview.DEFAULT_PATH
+const STORKS := 3  # families to choose from
 
 static var signals := Signals.new()
 
@@ -103,9 +104,11 @@ static func random_name(country_id: String, gender: String) -> Dictionary:
 	return _generator.random_name(LifeRng.new(randi()), country_id, gender)
 
 
-## Translated name of what this person likes ("games").
-static func likes_name(r: Relationship) -> String:
-	return _gifts.like_name(r.likes)
+## What somebody likes, "" while I don't know.
+static func known_like(r: Relationship) -> String:
+	if Perks.has(session.state, "good_listener"):
+		_gifts.ensure_like(session.state, r)
+	return _gifts.like_name(r.likes) if Gifts.knows_like(session.state, r) else ""
 
 
 ## Starts a new life. seed_value < 0 picks a random seed. options may hold "country" and
@@ -122,9 +125,31 @@ static func new_life(seed_value: int = -1, options: Dictionary = {}) -> void:
 	life_options["pure_life"] = ProfileManager.profile.pure_life
 	if not life_options.has("slots"):
 		life_options["slots"] = Settings.time_slots
+	life_options["last_hobby"] = ProfileManager.profile.last_life
 	session = _make_session(_generator.create(seed_value, birth_year, life_options))
+	if options.has("luggage") and Perks.has(session.state, "lost_luggage"):
+		LastLife.bring(session.state, _assets, options["luggage"])
 	_final_check_done = false
 	_save()
+
+
+## The families the three storks offer: a new life for each, not begun. [{"seed", "options": for
+## new_life, "name", "sub", "note", "mother"}].
+static func families(options: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var birth_year := current_year()
+	if options.has("birth_year"):
+		birth_year = LifeGenerator.clamp_birth_year(int(options["birth_year"]), birth_year)
+	var life_options := options.duplicate()
+	life_options["bonuses"] = ProfileManager.bonuses_for_new_life()
+	life_options["last_hobby"] = ProfileManager.profile.last_life
+	var symbol := TextFormat.currency_symbol
+	for i in STORKS:
+		var seed_value := randi()
+		var one := _make_session(_generator.create(seed_value, birth_year, life_options)).state
+		out.append(Origins.family(one).merged({"seed": seed_value, "options": options}))
+	TextFormat.currency_symbol = symbol
+	return out
 
 
 ## Continues the finished life as one of its children (see Succession.heirs()).
@@ -174,6 +199,17 @@ static func choose(choice_index: int) -> Dictionary:
 	var result := session.choose(choice_index)
 	_save()
 	return result
+
+
+static func daydream() -> String:
+	var text := session.daydream()
+	_save()
+	return text
+
+
+## [{"id", "name"}] everybody can be born with.
+static func traits() -> Array[Dictionary]:
+	return _generator.traits
 
 
 ## This year's headline has been read: no dot until the next one.

@@ -63,6 +63,8 @@ static func year(state: GameState, assets: Assets, people: People = null) -> Arr
 			state.log_entry(TextFormat.line(String(assets.companies.get_def(id)["hit"]))
 					% TextFormat.money(stocks.price(id)))
 	for item in happened:
+		if item["event"] == "bust" and _sold_in_time(state, assets, item):
+			continue
 		if item["event"] == "bust":
 			gone.append(item)
 			continue
@@ -71,7 +73,36 @@ static func year(state: GameState, assets: Assets, people: People = null) -> Arr
 	for id in stocks.tell_stories(assets.companies, state.year, people,
 			Countries.region(state, state.country)):
 		state.log_entry(CompanyStories.ending(state, assets, id))
+	if Perks.has(state, "high_places"):
+		_hear_whisper(state, assets)
 	return gone
+
+
+# Market Instincts: I sold my shares of a company the day before it went under.
+static func _sold_in_time(state: GameState, assets: Assets, item: Dictionary) -> bool:
+	if not Perks.is_ready(state, "market_instincts") or assets.companies.is_coin(item["id"]):
+		return false
+	Perks.use(state, "market_instincts")
+	var got := int(item["lost"])
+	state.player.money += got
+	Ledger.note(state, "shares", got)
+	Perks.tell(state, {"kicker": "One day early", "perk": "market_instincts", "art": "chart",
+			"text": TextFormat.line("%s went bankrupt this morning. I sold all my shares yesterday, because of a feeling in my knee.")
+					% assets.companies.name_of(item["id"]),
+			"chip": TextFormat.line("My shares +%s") % TextFormat.money(got)})
+	return true
+
+
+# Friends in High Places: which way one of my shares goes next year.
+static func _hear_whisper(state: GameState, assets: Assets) -> void:
+	var stocks := state.finances.stocks
+	stocks.hear(assets.companies)
+	if stocks.whisper.is_empty():
+		return
+	var name := assets.companies.name_of(stocks.whisper["company"])
+	state.log_with({"art": "phone"}, (TextFormat.line("A friend in a high place called. %s goes up next year. Then we talked about the weather, loudly.")
+			if stocks.whisper["good"] else
+			TextFormat.line("A friend in a high place called. %s goes down next year. Then we talked about the weather, loudly.")) % name)
 
 
 ## Buys fund shares for the yearly amount, after the year's bills are paid.
@@ -151,7 +182,7 @@ static func sell_quote(state: GameState, id: String, count: int) -> Dictionary:
 	var stocks := state.finances.stocks
 	var amount := count * stocks.price(id)
 	var gain := amount - roundi(float(stocks.cost(id)) * count / maxi(1, stocks.shares(id)))
-	var rate := maxf(Countries.tax_rate(state) - FinanceSystem.tax_cut(state), 0.0)
+	var rate := maxf(FinanceSystem.tax_rate(state) - FinanceSystem.tax_cut(state), 0.0)
 	var taken := mini(amount, fee(amount) + roundi(maxi(gain, 0) * rate))
 	return {"amount": amount, "gain": gain, "taken": taken, "get": amount - taken}
 
@@ -303,6 +334,10 @@ static func company_view(state: GameState, assets: Assets, id: String) -> Dictio
 	out["can_buy"] = is_for_sale(state, assets, id)
 	out["can_sell"] = count > 0
 	out["auto"] = stocks.auto if is_fund else -1
+	if stocks.whisper.get("company", "") == id:
+		out["whisper"] = TextFormat.line("A friend in a high place says it goes up next year.") \
+				if stocks.whisper["good"] \
+				else TextFormat.line("A friend in a high place says it goes down next year.")
 	if data.is_craze(id):
 		out["not_sold"] = TextFormat.line("The shops have stopped selling it. I can still sell mine.")
 		out["sub"] = TextFormat.line("An old craze") if WildMarket.is_over(stocks, id) \

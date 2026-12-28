@@ -31,7 +31,7 @@ func on_year(state: GameState) -> void:
 		r.interactions_this_year = 0
 		Kindness.on_year(r)
 		_age_person(state, r)
-		if r.is_alive():
+		if r.is_alive() and not (r.is_family() and Perks.has(state, "keeps_in_touch")):
 			var decay := int(DECAY.get(r.kind, 2)) * (1.0 - Bonuses.number(state.bonuses, "decay"))
 			r.add_closeness(-Kindness.decay(r, roundi(decay)))
 	_drop_faded_friends(state)
@@ -76,7 +76,7 @@ func _drop_faded_friends(state: GameState) -> void:
 func _maybe_partner_leaves(state: GameState) -> void:
 	for r in state.living(["partner", "affair"]):
 		var least := UNHAPPY_BREAKUP_CLOSENESS if Kindness.is_unhappy(r) else BREAKUP_CLOSENESS
-		if r.closeness < least and state.rng.chance(BREAKUP):
+		if r.closeness < least and state.rng.chance(BREAKUP) and not Perks.comes_back(state, r):
 			var facts := about(state, r)
 			r.kind = "ex"
 			facts["chips"] = BigMoments.feel(state, -8)
@@ -100,7 +100,7 @@ static func found_out(state: GameState, r: Relationship, lover: String) -> void:
 	state.log_with({"person": r.person.id}, TextFormat.line("%s found out about my affair with %s.") % [
 			r.person.first_name, lover,
 	])
-	if r.closeness < 20:
+	if r.closeness < 20 and not Perks.comes_back(state, r):
 		if r.kind == "spouse":
 			Family.divorce(state, r)
 			BigMoments.tell(state, "dumped", TextFormat.line(
@@ -122,7 +122,8 @@ static func about(state: GameState, r: Relationship) -> Dictionary:
 func _maybe_new_sibling(state: GameState) -> void:
 	var mothers := state.living(["mother"])
 	var fathers := state.living(["father"])
-	if mothers.is_empty() or fathers.is_empty() or state.player.age >= 16:
+	if mothers.is_empty() or fathers.is_empty() or state.player.age >= 16 \
+			or state.player.has_flag(LifeGenerator.SIBLINGS_CHOSEN):
 		return
 	var mother := mothers[0].person
 	var siblings := state.relations.filter(

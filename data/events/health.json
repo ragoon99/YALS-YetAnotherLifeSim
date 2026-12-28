@@ -392,7 +392,8 @@
 							"add": 1
 						}
 					]
-				}
+				},
+				{"label": "Step out of the way", "opened_by": "nimble", "text": "I stepped aside and three of their players ran into each other. We won. I never touched the ball.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "fitness", "amount": 2}]}
 			]
 		},
 		{
@@ -495,7 +496,8 @@
 					"label": "Carry the lamps",
 					"text": "I carried every lamp with great care. Nobody was impressed.",
 					"effects": []
-				}
+				},
+				{"label": "Jump out from under it", "opened_by": "nimble", "text": "The couch came down three flights by itself. I was no longer under it. The pizza was for whoever was left, which was me.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "fitness", "amount": 1}]}
 			]
 		},
 		{
@@ -854,7 +856,8 @@
 					"label": "Wait for it to dry",
 					"text": "I waited twenty minutes. Life is long, and also floors dry.",
 					"effects": []
-				}
+				},
+				{"label": "Slide across on purpose", "opened_by": "nimble", "text": "I slid all the way to the fridge, took out the milk and slid back. The floor has been very quiet since.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "fitness", "amount": 1}]}
 			]
 		},
 		{

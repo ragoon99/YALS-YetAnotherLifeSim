@@ -28,8 +28,11 @@ extends RefCounted
 ## "headline" and "aside": what the card says instead of the target's name and who they are to me.
 ## A choice may have its own "hint" with a "mood", and "cheats": true, which says so when I have
 ## somebody. "starts": the kind of fling that begins (see Flings). "arrival" events: see Arrivals.
-## "opened_by": "fitness" (at most one choice, the last) is an answer only a strong attribute opens. It
-## always works, and open_event() leaves it out while I can't give it (see Abilities).
+## "opened_by": "fitness" (at most one choice, the last) is an answer only a strong attribute opens, or a
+## skill ("nimble", see Perks.ANSWERS). It always works, and open_event() leaves it out while I can't
+## give it (see Abilities).
+## "fight": true events don't happen to somebody nobody picks a fight with (Prison Royalty), and
+## "perk": "prison_royalty" ones only to somebody with that skill.
 ## "prison": true events fire only in prison; the rest only outside it.
 ## "manual": true events never roll; a system queues them (e.g. GiftSystem). "office": "race" or
 ## "offer" events have their own screens, and Advancement resolves their choices.
@@ -92,7 +95,10 @@ func open_event(state: GameState, id: String) -> Dictionary:
 
 
 static func can_give(state: GameState, choice: Dictionary) -> bool:
-	return not choice.has("opened_by") or Abilities.can_answer(state, choice["opened_by"])
+	if not choice.has("opened_by"):
+		return true
+	var by := String(choice["opened_by"])
+	return Perks.has(state, by) if Perks.ANSWERS.has(by) else Abilities.can_answer(state, by)
 
 
 func eligible(state: GameState) -> Array[Dictionary]:
@@ -104,7 +110,9 @@ func eligible(state: GameState) -> Array[Dictionary]:
 	for ev in events:
 		if ev.get("manual", false):
 			continue
-		if is_prison_event(ev) != in_prison or not state.shows(ev):
+		if is_prison_event(ev) != in_prison or not state.shows(ev) \
+				or (ev.get("fight", false) and Perks.has(state, "prison_royalty")) \
+				or (ev.has("perk") and not Perks.has(state, ev["perk"])):
 			continue
 		if ev.get("once", false) and state.seen_events.has(ev["id"]):
 			continue
@@ -222,13 +230,19 @@ static func resolve_choice(state: GameState, choice: Dictionary, target: Relatio
 		gain_scale := 1.0) -> Dictionary:
 	if choice.has("treat"):
 		return _treat(state, choice["treat"])
-	var outcome := choice
-	var rolled := false
-	var success := true
-	if choice.has("check") or choice.has("chance"):
-		rolled = true
-		success = state.rng.chance(success_chance(state, choice, target))
-		outcome = choice.get("success" if success else "fail", {})
+	var success := not is_roll(choice) or state.rng.chance(success_chance(state, choice, target))
+	return apply_choice(state, choice, success, target, gain_scale)
+
+
+static func is_roll(choice: Dictionary) -> bool:
+	return choice.has("check") or choice.has("chance")
+
+
+## What a choice does once it's clear whether it works. Returns resolve()'s result.
+static func apply_choice(state: GameState, choice: Dictionary, success: bool,
+		target: Relationship = null, gain_scale := 1.0) -> Dictionary:
+	var rolled := is_roll(choice)
+	var outcome: Dictionary = choice.get("success" if success else "fail", {}) if rolled else choice
 	var text := StoryText.format(state, outcome.get("text", ""), target)
 	if not text.is_empty():
 		state.log_entry(text)
@@ -257,8 +271,9 @@ static func choice_hint(state: GameState, choice: Dictionary,
 	var mood := "plain"
 	if choice.has("opened_by"):
 		mood = "good"
-		parts.append("%s %d" % [Attributes.display_name(choice["opened_by"]),
-				state.player.get_attr(choice["opened_by"])])
+		var by := String(choice["opened_by"])
+		parts.append(TextFormat.line(Perks.ANSWERS[by]) if Perks.ANSWERS.has(by)
+				else "%s %d" % [Attributes.display_name(by), state.player.get_attr(by)])
 		parts.append(TextFormat.line("always works"))
 	elif choice.has("check"):
 		var check: Dictionary = choice["check"]

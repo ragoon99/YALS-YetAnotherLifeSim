@@ -35,10 +35,21 @@ const INT_KEYS: Array[String] = [
 	"potential", "start_stat", "extra_repeats", "grades", "first_impression", "trait_slots",
 	"trust_fund",
 ]
-## On/off effects. Origins: choose_country/choose_city (pick the birth place), tuition_paid
-## (parents pay all tuition), visa_free (every visa is granted).
+## On/off effects, one for each perk (see Perks). Skills used to add numbers, which lives begun before
+## 0.22.0 still have.
 const FLAG_KEYS: Array[String] = [
-	"prodigy", "choose_country", "choose_city", "tuition_paid", "visa_free",
+	"hardy", "nimble", "cold_turkey", "born_athlete", "good_knees", "ageless", "muscle_memory",
+	"iron_constitution",
+	"curious_kid", "doodler", "daydreamer", "bookworm", "second_chances", "scholar",
+	"photographic_memory", "prodigy",
+	"winning_smile", "stubborn_streak", "good_listener", "firm_handshake", "keeps_in_touch",
+	"networker", "peacemaker", "choose_trait",
+	"creative_accountant", "lucky_find", "market_instincts", "golf_buddy", "high_places",
+	"born_landlord", "old_money",
+	"choose_country", "lost_luggage", "choose_siblings", "choose_city", "tuition_paid", "visa_free",
+	"old_soul", "three_storks",
+	"light_fingers", "innocent_face", "copy_cousin", "family_lawyer", "short_memory", "houdini",
+	"prison_royalty", "clean_slate",
 ]
 
 

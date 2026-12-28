@@ -27,7 +27,7 @@ static func majors(state: GameState, careers: Careers) -> Array[Dictionary]:
 					Study.bachelor_fee(state, base), major)
 			course["group"] = TextFormat.line(String(GROUPS[group])) if GROUPS.has(group) else ""
 			course["degree"] = Work.degree_name("bachelor")
-			course["years"] = EducationSystem.BACHELOR_YEARS
+			course["years"] = EducationSystem.degree_years(state, EducationSystem.BACHELOR_YEARS)
 			course["full_fee"] = EducationSystem.tuition(state, base)
 			_add_jobs(course, state, careers, "bachelor", id)
 			out.append(course)
@@ -44,7 +44,7 @@ static func programs(state: GameState, careers: Careers,
 		var course := _course("grad:" + id, careers.program_name(id), fee, program)
 		course["group"] = ""
 		course["degree"] = Work.degree_name(String(program.get("degree", "")))
-		course["years"] = int(program.get("years", 3))
+		course["years"] = EducationSystem.degree_years(state, int(program.get("years", 3)))
 		course["full_fee"] = fee
 		_add_jobs(course, state, careers, String(program.get("degree", "")), "")
 		out.append(course)

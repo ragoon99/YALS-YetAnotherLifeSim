@@ -1870,9 +1870,12 @@ func test_prestige_screen_buys_a_node() -> void:
 	_press(screen, "RibbonsTab")
 	assert_true((screen.get_node("%RibbonsPage") as Control).visible)
 	_press(screen, "MilestonesTab")
-	var node := screen.get_node("%TreeList").find_child("body_sturdy", true, false) as Button
+	assert_eq(screen.find_children("Row_*", "Button", true, false).size(), 6, "a row for each branch")
+	(screen.get_node("%TreeList").find_child("Row_body", true, false) as Button).pressed.emit()
+	var sheet := screen.get_node("Branch_body")
+	var node := sheet.find_child("body_sturdy", true, false) as Button
 	assert_false(node.disabled, "affordable tier 1 node")
-	var locked := screen.get_node("%TreeList").find_child("body_athlete", true, false) as Button
+	var locked := sheet.find_child("body_athlete", true, false) as Button
 	assert_true(locked.disabled, "needs its prerequisite")
 	assert_string_contains(_texts(locked), "Requires Sturdy Genes")
 	node.pressed.emit()
@@ -1881,6 +1884,10 @@ func test_prestige_screen_buys_a_node() -> void:
 	var left := 5 - ProfileManager.tree.cost("body_sturdy")
 	assert_eq(ProfileManager.profile.pp, left)
 	assert_eq((screen.get_node("%Balance") as Label).text, "%d PP" % left)
+	assert_string_contains(_texts(sheet.find_child("body_sturdy", true, false)), "Owned", "the open sheet knows")
+	(screen.get_node("%ConfirmDialog") as ConfirmPanel).hide()
+	assert_true(screen.close_dialog(), "back closes the sheet")
+	assert_false(screen.close_dialog())
 	assert_true(FileAccess.file_exists(TEST_PROFILE), "profile saved")
 	_press(screen, "ResetButton")
 	(screen.get_node("%ConfirmDialog") as ConfirmPanel).confirmed.emit()
@@ -1973,6 +1980,77 @@ func test_origins_picker_sets_birth_place() -> void:
 	assert_eq(GameManager.session.state.country, "se")
 	assert_eq(GameManager.session.state.city, "stockholm")
 	assert_string_contains((life.get_node("%InfoLabel") as Label).text, "Stockholm, Sweden")
+
+
+func test_the_stork_asks_and_offers_three_families() -> void:
+	ProfileManager.profile.unlocked.assign(["origins_siblings", "origins_luggage", "origins_three_storks",
+			"social_magnetic"])
+	ProfileManager.profile.last_life = {"things": [{"kind": "keepsake", "name": "A signed novel",
+			"icon": "book", "data": {"item": "a signed novel", "from": 3, "name": "Ada", "age": 9, "of": ""}}],
+			"hobby": "", "skill": 0}
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	_press(_screen(main), "NewLifeButton")
+	var asked: BottomSheet = main.get("_sheet")
+	assert_true(main.call("handle_back"), "back closes the questions, not the game")
+	assert_null(main.get("_sheet"))
+	_press(_screen(main), "NewLifeButton")
+	asked = main.get("_sheet")
+	assert_not_null(asked)
+	_tap(asked, "Siblings2")
+	_tap(asked, "Row_trait")
+	assert_string_contains(_texts(main.get("_sheet")), "More logic, less fitness")
+	assert_true(main.call("handle_back"), "back to the questions")
+	_tap(main.get("_sheet"), "Row_trait")
+	_tap(main.get("_sheet"), "Row_nerd")
+	_tap(main.get("_sheet"), "Row_luggage")
+	_tap(main.get("_sheet"), "Row_thing_0")
+	asked = main.get("_sheet")
+	assert_string_contains(_texts(asked), "Nerd")
+	assert_string_contains(_texts(asked), "A signed novel")
+	assert_true((asked.find_child("Siblings2", true, false) as Button).button_pressed, "still two")
+	(asked.find_child("GoButton", true, false) as Button).pressed.emit()
+	var storks: BottomSheet = main.get("_sheet")
+	assert_string_contains(_texts(storks), "Three storks are waiting")
+	var rows := storks.find_children("Row_family_*", "Button", true, false)
+	assert_eq(rows.size(), 3)
+	var family := _texts(rows[1])
+	(rows[1] as Button).pressed.emit()
+	assert_is(_screen(main), LifeScreen)
+	assert_null(main.get("_sheet"))
+	var state := GameManager.session.state
+	assert_string_contains(family, "The %s family" % state.player.last_name)
+	assert_eq(state.living(["sibling"]).size(), 2)
+	assert_has(state.player.traits, "nerd")
+	assert_eq(state.leisure.keepsakes.size(), 1)
+
+
+func test_a_wrong_answer_asks_again_on_the_card() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.bonuses = {"second_chances": true, "daydreamer": true}
+	state.player.age = 8
+	state.player.set_attr("fitness", 0)
+	for i in 40:
+		state.player.flags.erase("used_second_chances")
+		state.pending_events.assign([{"id": "tall_tree", "target": 0}])
+		main.set("_outcome", {})
+		main.call("_show_card")
+		assert_not_null(life.find_child("PassButton", true, false), "Daydreamer has its own button")
+		main.call("_on_answer", 0)
+		if not state.pending_events.is_empty():
+			break
+	assert_true(state.pending_events[0].has("retry"))
+	assert_string_contains(_texts(life), "It hasn't cost me anything yet.")
+	assert_string_contains(_texts(life), "Try again")
+	main.call("_on_answer", 1)
+	assert_true(state.pending_events.is_empty())
+	state.pending_events.assign([{"id": "tall_tree", "target": 0}])
+	main.set("_outcome", {})
+	main.call("_show_card")
+	(life.find_child("PassButton", true, false) as Button).pressed.emit()
+	assert_true(state.pending_events.is_empty())
+	assert_string_contains(_texts(life), "shaped like a duck")
 
 
 func test_custom_life_starts_with_chosen_name_gender_and_year() -> void:
@@ -2333,6 +2411,10 @@ func _screen(main: Control) -> Control:
 
 func _press(screen: Node, unique_name: String) -> void:
 	(screen.get_node("%" + unique_name) as Button).pressed.emit()
+
+
+func _tap(sheet: Node, button_name: String) -> void:
+	(sheet.find_child(button_name, true, false) as Button).pressed.emit()
 
 
 ## Takes one step of a life: closes what is open, answers the event or ages up.

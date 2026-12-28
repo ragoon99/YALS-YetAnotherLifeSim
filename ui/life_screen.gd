@@ -14,6 +14,7 @@ signal menu_requested
 signal choice_made(index: int)
 ## An answer to this year's event.
 signal answer_made(index: int)
+signal card_passed_by
 signal notice_acknowledged
 signal next_event_requested
 signal result_closed
@@ -174,6 +175,7 @@ func _ready() -> void:
 	_build_news_button()
 	_room.news_pressed.connect(news_requested.emit)
 	_card.choice_pressed.connect(answer_made.emit)
+	_card.passed_by.connect(card_passed_by.emit)
 	_card.notice_acknowledged.connect(notice_acknowledged.emit)
 	_card.next_pressed.connect(next_event_requested.emit)
 	SafeArea.extend_down(%NavArea as PanelContainer)

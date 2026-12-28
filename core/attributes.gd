@@ -13,6 +13,8 @@ const NAMES := {
 const POTENTIAL_MIN := 5
 const POTENTIAL_MAX := 100
 const ADULT_AGE := 18
+## From here on the body gets weaker.
+const PRIME_AGE := 35
 ## Share of potential a newborn starts with, and the share reached by natural growth alone.
 ## Anything above ADULT_SHARE has to be trained.
 const BIRTH_SHARE := 0.15
@@ -59,16 +61,18 @@ static func add_xp(c: LifeCharacter, attr: String, amount: float) -> void:
 
 
 ## Natural yearly change: childhood development, then age-related decline.
-## decline scales physical age-related loss (1.0 = normal).
-static func yearly_drift(c: LifeCharacter, decline: float = 1.0) -> void:
+## decline scales physical age-related loss (1.0 = normal). body_age: how old the body is, if younger
+## than the person (see Perks.body_age).
+static func yearly_drift(c: LifeCharacter, decline: float = 1.0, body_age := -1) -> void:
+	var body := c.age if body_age < 0 else body_age
 	for attr: String in LifeConst.ATTRIBUTES:
 		var value := c.get_attr(attr)
 		if c.age <= ADULT_AGE:
 			var target: float = c.potentials[attr] * ADULT_SHARE
 			if value < target:
 				_add_progress(c, attr, (target - value) * CHILD_GROWTH_RATE)
-		elif attr in PHYSICAL and c.age > 35:
-			_add_progress(c, attr, -value * _physical_decline_rate(c.age) * decline)
+		elif attr in PHYSICAL and body > PRIME_AGE:
+			_add_progress(c, attr, -value * _physical_decline_rate(body) * decline)
 		elif attr in MENTAL and c.age > 65:
 			_add_progress(c, attr, -(0.5 if c.age <= 80 else 1.0))
 

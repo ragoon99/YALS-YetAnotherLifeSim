@@ -115,8 +115,7 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 		"log":
 			state.log_entry(StoryText.format(state, effect["log"], target))
 		"die":
-			p.alive = false
-			p.flags["death_cause"] = effect["die"]
+			Perks.die(state, effect["die"])
 		"closeness":
 			target.add_closeness(roundi(int(effect["closeness"]) * gain_scale))
 		"set_kind":
@@ -199,7 +198,9 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 				state.leisure.remove_pet(int(pet["id"]))
 		"hobby":
 			if not state.leisure.hobbies.has(effect["hobby"]):
-				state.leisure.hobbies[effect["hobby"]] = Hobbies.START_SKILL
+				state.leisure.hobbies[effect["hobby"]] = Hobbies.START_SKILL \
+						if state.hobby_data == null \
+						else state.hobby_data.start_skill(state, effect["hobby"])
 				state.leisure.last_practice[effect["hobby"]] = p.age
 		"hobby_xp":
 			if state.hobby_data != null and state.leisure.hobbies.has(effect["hobby_xp"]):

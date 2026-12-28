@@ -173,6 +173,9 @@ func _notification(what: int) -> void:
 func handle_back() -> bool:
 	if _screen.has_method("close_dialog") and bool(_screen.call("close_dialog")):
 		return true
+	if _sheet is BottomSheet:
+		(_sheet as BottomSheet).closed.emit()  # over the menu, or back to the stork's questions
+		return true
 	if _screen is MainMenu:
 		var menu := _screen as MainMenu
 		return menu.go_back()
@@ -383,9 +386,36 @@ func _start_life(country_id: String, city_id: String) -> void:
 	_begin_life({"country": country_id, "city": city_id})
 
 
+# Before a life begins the stork may have questions, and with Three Storks there are three families.
 func _begin_life(options: Dictionary) -> void:
+	var asked := Origins.questions(ProfileManager.bonuses_for_new_life(), ProfileManager.profile.last_life)
+	if not asked["siblings"] and not asked["trait"] and (asked["things"] as Array).is_empty():
+		_choose_family(options)
+		return
+	_open_birth_sheet(BirthSheets.questions(asked, GameManager.traits(), _open_birth_sheet,
+			func(picked: Dictionary) -> void:
+				_choose_family(options.merged(picked, true))))
+
+
+func _choose_family(options: Dictionary) -> void:
+	if not Bonuses.flag(ProfileManager.bonuses_for_new_life(), "three_storks"):
+		_be_born(-1, options)
+		return
+	_open_birth_sheet(BirthSheets.storks(GameManager.families(options), func(family: Dictionary) -> void:
+		_be_born(int(family["seed"]), options)))
+
+
+func _open_birth_sheet(sheet: BottomSheet, on_closed := _close_sheet) -> void:
+	_close_sheet()
+	_sheet = sheet
+	add_child(sheet)
+	sheet.closed.connect(on_closed)
+
+
+func _be_born(seed_value: int, options: Dictionary) -> void:
+	_close_sheet()
 	_reset_life()
-	GameManager.new_life(-1, options)
+	GameManager.new_life(seed_value, options)
 	_show_life()
 
 
@@ -450,6 +480,7 @@ func _show_life(tab: int = 0) -> void:
 	_life.answer_made.connect(_on_answer)
 	_life.notice_acknowledged.connect(_on_notice_acknowledged)
 	_life.next_event_requested.connect(_on_next_event)
+	_life.card_passed_by.connect(_on_card_passed_by)
 	_life.hold_ended.connect(_on_hold_ended)
 	_life.menu_requested.connect(show_main_menu)
 	_life.log_requested.connect(_open_log)
@@ -677,6 +708,18 @@ static func _without_attributes(chips: Array[Dictionary]) -> Array[Dictionary]:
 	return chips.filter(func(c: Dictionary) -> bool: return not c.has("attribute"))
 
 
+# Daydreamer: I let this year's event pass by.
+func _on_card_passed_by() -> void:
+	var session: LifeSession = GameManager.session
+	if not session.can_daydream():
+		return
+	var event := _card_event()
+	_before = session.snapshot()
+	_mode = PopupMode.EVENT
+	_answered(event, TextFormat.line("Let it pass by"),
+			{"text": GameManager.daydream(), "rolled": false, "success": true})
+
+
 ## An answer on the Life page's card: to a court case or this year's first event.
 func _on_answer(index: int) -> void:
 	var session: LifeSession = GameManager.session
@@ -703,6 +746,11 @@ func _on_answer(index: int) -> void:
 		return
 	_before = session.snapshot(target)
 	var result := GameManager.choose(index)
+	if result.has("asks_again"):
+		_refresh()
+		_show_card()
+		_life.follow_card()
+		return
 	_answered(event, choice, result, target)
 	_name_new_pet(String(_outcome["text"]))
 	if result.has("opens") and not session.is_over():
@@ -741,6 +789,7 @@ func _open_here(activity: String, again: Callable) -> void:
 		return
 	var event := _card_event()
 	event["total"] = 1
+	event.erase("can_pass")
 	event["art"] = data.get("art", "")
 	if data.has("scene"):
 		event["text"] = FunSheets.say(state, data, data["text"], target)
@@ -758,8 +807,13 @@ func _answer_here(index: int) -> void:
 	var target := session.current_target()
 	var options: Array = event["choices"]
 	_before = session.snapshot(target)
+	var result := GameManager.choose(index)
+	if result.has("asks_again"):
+		_here["event"] = _card_event()
+		_life.show_event_here(_here["event"])
+		return
 	_answered(event, TextFormat.without_price(String((options[index] as Dictionary)["label"])),
-			GameManager.choose(index), target)
+			result, target)
 	if session.is_over():
 		return
 	if session.in_court():
@@ -1499,7 +1553,7 @@ func _open_person(person_id: int) -> void:
 		"closeness": r.closeness,
 		"bar": PeoplePage.closeness_bar(r.closeness),
 		"history": history,
-		"likes": GameManager.likes_name(r) if r.likes_known else "",
+		"likes": GameManager.known_like(r),
 		"life": life,
 		"hints": hints,
 		"icons": icons,
@@ -1671,7 +1725,7 @@ func _open_gifts() -> void:
 				"icon": Icons.PERSON.get(option["id"], Icons.ART_FALLBACK)})
 	_life.show_gifts({
 		"title": TextFormat.line("A gift for %s") % r.person.first_name,
-		"likes": GameManager.likes_name(r) if r.likes_known else "",
+		"likes": GameManager.known_like(r),
 		"gifts": gifts,
 	})
 	_enter_under(_person_step(), "gifts", "", _open_gifts)
@@ -2593,7 +2647,10 @@ func _card_event() -> Dictionary:
 			event.merge(data["card"])
 			event["text"] = data["text"]
 			event["choices"] = data["choices"]
+			if data.has(SecondChance.KEY) and target != null:
+				event.merge(_about(target), true)
 			return event
+		event["can_pass"] = session.can_daydream()
 		event["text"] = FunSheets.say(state, data, data["text"], target)
 		var choices: Array[Dictionary] = []
 		if data.has("office"):

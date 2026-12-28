@@ -77,8 +77,7 @@ func _progress(state: GameState, a: Dictionary) -> void:
 	p.money += roundi(Countries.scale_money(state, int(def.get("money", 0))) * scale
 			* Addiction.money_share(state, a["id"]))
 	if state.rng.chance(float(def.get("fatal", 0.0)) * scale):
-		p.alive = false
-		p.flags["death_cause"] = String(def.get("death", "illness"))
+		Perks.die(state, String(def.get("death", "illness")))
 		return
 	if ailments.is_addiction(a["id"]) and _addicted(state, a, def, scale):
 		return

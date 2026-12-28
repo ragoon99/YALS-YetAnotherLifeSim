@@ -136,6 +136,8 @@ var heist_data: Heist = null
 var hidden_topics: Array[String] = []
 ## World headlines and shocks. Runtime only, not saved.
 var headline_data: Headlines = null
+## Cards for what a perk did, until LifeSession shows them (see Perks.tell).
+var perk_news: Array[Dictionary] = []
 
 
 static func new_life(seed_value: int, birth_year: int) -> GameState:
@@ -355,6 +357,8 @@ static func from_dict(d: Dictionary) -> GameState:
 		if e.has("moment"):
 			pending.merge({"moment": e["moment"], "with": int(e["with"]),
 					"answers": (e["answers"] as Array).map(func(i: Variant) -> int: return int(i))})
+		if e.has(SecondChance.KEY):
+			pending[SecondChance.KEY] = int(e[SecondChance.KEY])
 		s.pending_events.append(pending)
 	var saved_relations: Array = d.get("relations", [])
 	for r: Dictionary in saved_relations:

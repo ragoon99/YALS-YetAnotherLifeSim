@@ -70,6 +70,11 @@ func name_of(id: String) -> String:
 	return TextFormat.line(String(get_def(id).get("name", id)))
 
 
+## The flu and the like, which pass a hardy person by.
+static func is_small_illness(def: Dictionary) -> bool:
+	return def["kind"] == "illness" and not bool(def.get("serious", false))
+
+
 func is_addiction(id: String) -> bool:
 	return String(get_def(id).get("kind", "")) == "addiction"
 
@@ -111,7 +116,8 @@ static func protect_factor(value: int) -> float:
 func contract(state: GameState, id: String, chance: float = 1.0) -> bool:
 	var def := get_def(id)
 	var health := state.health
-	if def.is_empty() or health.has(id) or not state.shows(def):
+	if def.is_empty() or health.has(id) or not state.shows(def) \
+			or (is_small_illness(def) and Perks.has(state, "hardy")):
 		return false
 	feed(state, id)
 	if chance < 1.0:
@@ -183,6 +189,8 @@ func get_treatment(id: String, treatment_id: String) -> Dictionary:
 ## id: the ailment, to count who helps and how bad it is.
 static func treatment_chance(state: GameState, treatment: Dictionary, id := "",
 		bonus := 0.0) -> float:
+	if quits_at_once(state, id):
+		return 1.0
 	var chance := float(treatment.get("success", 0.0))
 	if treatment.has("attr"):
 		chance *= 0.5 + state.player.get_attr(String(treatment["attr"])) / 100.0
@@ -191,6 +199,12 @@ static func treatment_chance(state: GameState, treatment: Dictionary, id := "",
 	if state.health.stage_of(id) == Health.OUT_OF_CONTROL:
 		chance -= OUT_OF_CONTROL_PENALTY
 	return clampf(chance + bonus, MIN_TREATMENT, MAX_TREATMENT)
+
+
+## The first try to quit something works, with Cold Turkey.
+static func quits_at_once(state: GameState, id: String) -> bool:
+	return Perks.is_ready(state, "cold_turkey") and state.ailments != null \
+			and state.ailments.is_addiction(id)
 
 
 ## What the player pays for a price from the data: free for kids and prisoners, a small fee

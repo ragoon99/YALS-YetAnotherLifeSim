@@ -15,6 +15,8 @@ var best_score: int = 0
 var ribbons: Dictionary = {}
 ## Outfits.json ids of the clothes earned so far (see EarnedClothes).
 var clothes: Array[String] = []
+## What the last life left for the next (see LastLife), {} before the first ended.
+var last_life: Dictionary = {}
 
 
 ## Highest rank earned for a milestone, 0 if none.
@@ -33,6 +35,7 @@ func to_dict() -> Dictionary:
 		"best_score": best_score,
 		"ribbons": ribbons.duplicate(),
 		"clothes": clothes.duplicate(),
+		"last_life": last_life.duplicate(true),
 	}
 
 
@@ -50,4 +53,5 @@ static func from_dict(d: Dictionary) -> Profile:
 	var saved_clothes: Array = d.get("clothes", [])
 	for id: Variant in saved_clothes:
 		p.clothes.append(String(id))
+	p.last_life = d.get("last_life", {})
 	return p

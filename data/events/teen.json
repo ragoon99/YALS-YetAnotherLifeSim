@@ -446,7 +446,8 @@
 					"fail": {"text": "I threw, missed, and the ball came back at twice the speed.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": -3}]}},
 				{"label": "Dodge everything", "check": {"attr": "perception", "dc": 30},
 					"success": {"text": "Last one standing. Nobody could touch me, socially or physically.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 4}]},
-					"fail": {"text": "A ball hit me so hard my ancestors felt it.", "effects": [{"stat": "health", "add": -4}]}}
+					"fail": {"text": "A ball hit me so hard my ancestors felt it.", "effects": [{"stat": "health", "add": -4}]}},
+				{"label": "Stand still and lean", "opened_by": "nimble", "text": "I leaned left. I leaned right. Eleven balls went by, and the twelfth hit the teacher. We were all given an A.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "fitness", "amount": 3}]}
 			]
 		},
 		{
@@ -523,7 +524,8 @@
 				{"label": "Learn a trick", "check": {"attr": "fitness", "dc": 35},
 					"success": {"text": "I landed a kickflip. Three people saw it. All three were impressed.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 6}, {"stat": "looks", "add": 1}]},
 					"fail": {"text": "I landed on my face. The skateboard rolled into traffic and retired.", "effects": [{"stat": "health", "add": -5}, {"stat": "happiness", "add": -3}]}},
-				{"label": "Just ride it to school", "text": "It gets me to school five minutes faster. Practical, if not cool.", "effects": [{"xp": "fitness", "amount": 1}, {"stat": "happiness", "add": 2}]}
+				{"label": "Just ride it to school", "text": "It gets me to school five minutes faster. Practical, if not cool.", "effects": [{"xp": "fitness", "amount": 1}, {"stat": "happiness", "add": 2}]},
+				{"label": "Jump off in time", "opened_by": "nimble", "text": "The board went into the pond. I didn't. People think that was the trick.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "fitness", "amount": 3}]}
 			]
 		},
 		{

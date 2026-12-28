@@ -2,6 +2,7 @@
 	"crimes": [
 		{
 			"id": "shoplift",
+			"small": true,
 			"name": "Shoplift",
 			"charge": "shoplifting",
 			"min_age": 10,
@@ -16,6 +17,7 @@
 		},
 		{
 			"id": "pickpocket",
+			"small": true,
 			"name": "Pick a pocket",
 			"charge": "pickpocketing",
 			"min_age": 12,

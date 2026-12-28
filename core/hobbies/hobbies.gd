@@ -14,6 +14,8 @@ extends RefCounted
 const MAX_PRACTICE := 2
 const PRACTICE_GAIN := 4.0
 const START_SKILL := 2.0
+## Kinds of hobby ("field") and the perk that makes my first one easy.
+const FIELDS := {"sport": "born_athlete", "art": "doodler"}
 const HOBBY_XP := 1.5
 const COMPETE_SKILL := 50
 const MIN_COMPETE := 0.05
@@ -343,13 +345,23 @@ func _price(state: GameState, base: int) -> int:
 	return 0 if state.player.age < 18 else Countries.scale_money(state, base)
 
 
+## How good I am when I begin: already skilled at my first sport with Athletic Lineage, and at my first
+## art or music with Doodler ("field" in the data).
+func start_skill(state: GameState, id: String) -> float:
+	var perk: String = FIELDS.get(get_def(id).get("field", ""), "")
+	if perk.is_empty() or not Perks.is_ready(state, perk):
+		return START_SKILL
+	Perks.use(state, perk)
+	return COMPETE_SKILL
+
+
 func _start(state: GameState, id: String) -> String:
 	var def := get_def(id)
 	var cost := _price(state, int(def.get("cost", 0)))
 	if not state.player.can_pay(cost):
 		return TextFormat.line("I can't afford the gear. I'll admire it through the shop window.")
 	state.player.money -= cost
-	state.leisure.hobbies[id] = START_SKILL
+	state.leisure.hobbies[id] = start_skill(state, id)
 	state.leisure.used_this_year.append("practice:" + id)
 	train(state, id)
 	state.player.add_stat("happiness", 3)

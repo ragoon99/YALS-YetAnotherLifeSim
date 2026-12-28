@@ -144,6 +144,11 @@ func ensure_like(state: GameState, r: Relationship) -> void:
 		r.likes = String(state.rng.pick(likes)["id"])
 
 
+## Whether I know what they like: from a gift that fitted, or with Good Listener.
+static func knows_like(state: GameState, r: Relationship) -> bool:
+	return r.likes_known or (Perks.has(state, "good_listener") and not r.likes.is_empty())
+
+
 ## Untranslated item of this like and tier, picked at random.
 func item(state: GameState, like_id: String, tier: int) -> String:
 	var def: Dictionary = _by_id.get(like_id, likes[0])
@@ -160,7 +165,7 @@ func item(state: GameState, like_id: String, tier: int) -> String:
 func give(state: GameState, r: Relationship, tier: int, closeness_scale: float) -> String:
 	ensure_like(state, r)
 	state.player.money -= cost(state, tier)
-	var fits := r.likes_known or state.rng.chance(fit_chance(state))
+	var fits := knows_like(state, r) or state.rng.chance(fit_chance(state))
 	var like_id := r.likes if fits else _other_like(state, r.likes)
 	return _hand_over(state, r, item(state, like_id, tier), tier, fits, closeness_scale)
 
@@ -182,7 +187,7 @@ func _hand_over(state: GameState, r: Relationship, what: String, tier: int, fits
 	r.player_gift_age = state.player.age
 	var name := r.person.first_name
 	var text: String
-	if fits and not r.likes_known:
+	if fits and not knows_like(state, r):
 		r.likes_known = true
 		text = TextFormat.line("I gave %s %s. Their face lit up. Note to self: %s loves %s.") \
 				% [name, gift, name, like_name(r.likes)]

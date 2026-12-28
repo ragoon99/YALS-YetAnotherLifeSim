@@ -38,7 +38,7 @@ static func can_ask_raise(state: GameState) -> bool:
 	var job := state.job
 	if job == null or not job.crew:
 		return false
-	return job.leverage or (state.player.age > job.started_age
+	return job.leverage or Perks.can_insist(state) or (state.player.age > job.started_age
 			and state.player.age - job.asked_age >= RAISE_YEARS)
 
 
@@ -90,6 +90,7 @@ static func ask_raise(state: GameState, boss: Relationship, share: float) -> Dic
 	job.asked_age = state.player.age
 	job.leverage = false
 	if won:
+		state.player.flags.erase("boss_said_no")
 		var gained := roundi(job.salary * share)
 		job.salary += gained
 		state.player.add_stat("happiness", 6)
@@ -103,8 +104,7 @@ static func ask_raise(state: GameState, boss: Relationship, share: float) -> Dic
 	return _result(boss, false, TextFormat.line("%s said no"),
 			TextFormat.line("I asked for a raise. %s showed me the budget. It was a drawing of a "
 					+ "smaller budget.") % boss.person.first_name,
-			[{"text": TextFormat.line("Ask again at %d") % (state.player.age + RAISE_YEARS),
-					"kind": "neutral"}], "I asked for a raise and got a no.")
+			[_ask_again(state, state.player.age + RAISE_YEARS)], "I asked for a raise and got a no.")
 
 
 static func can_ask_promotion(state: GameState) -> bool:
@@ -123,6 +123,7 @@ static func promotion_chance(state: GameState) -> float:
 
 static func ask_promotion(state: GameState, boss: Relationship) -> Dictionary:
 	if state.rng.chance(promotion_chance(state)):
+		state.player.flags.erase("boss_said_no")
 		var before := state.job.salary
 		var rival := Crew.contender(state)
 		if rival != null:
@@ -136,7 +137,16 @@ static func ask_promotion(state: GameState, boss: Relationship) -> Dictionary:
 	state.player.add_stat("happiness", -3)
 	return _result(boss, false, TextFormat.line("%s said no"),
 			TextFormat.line("I asked for a promotion. %s laughed, then saw my face, then laughed again.")
-					% boss.person.first_name, [], "I asked for a promotion and got a no.")
+					% boss.person.first_name, [_ask_again(state, state.player.age + 1)],
+			"I asked for a promotion and got a no.")
+
+
+# When I can ask the boss again after a no.
+static func _ask_again(state: GameState, age: int) -> Dictionary:
+	if Perks.hear_no(state):
+		return {"text": "%s · %s" % [TextFormat.line("Stubborn Streak"),
+				TextFormat.line("ask again now")], "kind": "positive"}
+	return {"text": TextFormat.line("Ask again at %d") % age, "kind": "neutral"}
 
 
 ## Shows what the boss wants from people (their value), and helps a little.

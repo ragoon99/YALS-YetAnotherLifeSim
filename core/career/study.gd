@@ -61,9 +61,12 @@ static func is_final_year(state: GameState, careers: Careers) -> bool:
 		"secondary":
 			return state.player.age + 1 >= EducationSystem.SECONDARY_END_AGE
 		"university":
-			return e.years_in_stage + 1 >= EducationSystem.BACHELOR_YEARS
+			return e.years_in_stage + 1 \
+					>= EducationSystem.degree_years(state, EducationSystem.BACHELOR_YEARS)
 		"grad_school":
-			return e.years_in_stage + 1 >= int(careers.get_program(e.program).get("years", 3))
+			return e.years_in_stage + 1 \
+					>= EducationSystem.degree_years(state,
+							int(careers.get_program(e.program).get("years", 3)))
 	return false
 
 

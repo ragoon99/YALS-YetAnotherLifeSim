@@ -2,7 +2,8 @@ class_name Abilities
 extends RefCounted
 ## What a strong attribute opens (see Attributes): from ANSWERS_FROM an extra answer on some cards (a
 ## choice with "opened_by", see EventEngine), and from GAINED one ability of its own. An ability comes on
-## a birthday with a card, one a year, and is lost once its attribute falls below LOST_BELOW. Which
+## a birthday with a card, one a year, and is lost once its attribute falls below LOST_BELOW (never
+## with the Muscle Memory skill). Which
 ## ones I have is in the player's flags, so they're saved and an heir starts without.
 ##   fitness: my own repairs cost nothing (Money)      logic: speak for myself in court (Court)
 ##   creativity: a date of my own (Love)               perception: the real odds (EventEngine)
@@ -87,7 +88,7 @@ static func mine(state: GameState) -> Array[String]:
 static func on_year(state: GameState) -> Dictionary:
 	var p := state.player
 	for attr in mine(state):
-		if p.get_attr(attr) < LOST_BELOW:
+		if p.get_attr(attr) < LOST_BELOW and not Perks.has(state, "muscle_memory"):
 			p.flags.erase(FLAG + attr)
 			state.log_with({"art": ALL[attr]["art"]}, TextFormat.line(ALL[attr]["lost"]))
 	if p.age < MIN_AGE:
@@ -116,8 +117,8 @@ static func on_year(state: GameState) -> Dictionary:
 	}}
 
 
-## Rows for "What I can do" on my own sheet (see AssetRows.row): the extra answers, my abilities and
-## the closest one I don't have. Empty for a child.
+## Rows for "What I can do" on my own sheet (see AssetRows.row): the extra answers, my abilities, the
+## skills that work once and the closest ability I don't have. Empty for a child.
 static func rows(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var p := state.player
@@ -131,26 +132,27 @@ static func rows(state: GameState) -> Array[Dictionary]:
 		if not has(state, attr) and (closest.is_empty() or p.get_attr(attr) > p.get_attr(closest)):
 			closest = attr
 	if not strong.is_empty():
-		out.append(_row("answers", "chat", TextFormat.line("Answers only I can give"),
+		out.append(row("answers", "chat", TextFormat.line("Answers only I can give"),
 				TextFormat.line("On some cards: %s") % ", ".join(strong)))
 	for attr in mine(state):
 		var def: Dictionary = ALL[attr]
-		var row := _row(attr, def["icon"], TextFormat.line(def["name"]), TextFormat.line(def["about"]))
-		row["note"] = "%s %d" % [Attributes.display_name(attr), p.get_attr(attr)]
-		out.append(row)
+		var one := row(attr, def["icon"], TextFormat.line(def["name"]), TextFormat.line(def["about"]))
+		one["note"] = "%s %d" % [Attributes.display_name(attr), p.get_attr(attr)]
+		out.append(one)
+	out.append_array(Perks.rows(state))
 	if not closest.is_empty():
 		var def: Dictionary = ALL[closest]
 		var left := GAINED - p.get_attr(closest)
-		var row := _row("next", def["icon"], TextFormat.line(def["next"]), TextFormat.line("At %s %d")
+		var one := row("next", def["icon"], TextFormat.line(def["next"]), TextFormat.line("At %s %d")
 				% [Attributes.display_name(closest).to_lower(), GAINED])
-		row["note"] = TextFormat.line("%d to go") % left if left > 0 \
+		one["note"] = TextFormat.line("%d to go") % left if left > 0 \
 				else TextFormat.line("On my birthday") if p.age >= MIN_AGE - 1 \
 				else TextFormat.line("When I'm %d") % MIN_AGE
-		out.append(row)
+		out.append(one)
 	return out
 
 
-static func _row(id: String, icon: String, name: String, sub: String) -> Dictionary:
+static func row(id: String, icon: String, name: String, sub: String) -> Dictionary:
 	return {"id": id, "icon": icon, "name": name, "sub": sub, "value": "", "change": "", "trend": 0,
 			"warn": ""}
 
