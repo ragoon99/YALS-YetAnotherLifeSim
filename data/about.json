@@ -3,6 +3,34 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.23.0",
+			"date": "December 2026",
+			"title": "Hobbies worth having",
+			"changes": [
+				{
+					"icon": "guitar",
+					"title": "No more practicing twice a year",
+					"text": "Two hobbies go on by themselves, the others take a break. I see how good I am as a word, not as a number."
+				},
+				{
+					"icon": "radio",
+					"title": "Something to work on",
+					"text": "A song for Mom, a marathon, a cookbook: 33 things that take a year or more, can go wrong, and end with a choice. And 11 contests."
+				},
+				{
+					"icon": "people",
+					"title": "Somebody turns up",
+					"text": "Marek and his five strings, Ida and her sandwich. They get older with me."
+				},
+				{
+					"icon": "picture",
+					"title": "What I've made stays",
+					"text": "I can give it away, show it or sell it once. What I still have goes to my children."
+				}
+			],
+			"fixed": []
+		},
+		{
 			"id": "0.22.0",
 			"date": "December 2026",
 			"title": "Skills I notice",
