@@ -187,7 +187,8 @@ static func _job_row(job: Dictionary) -> Button:
 			% [job["title"], job["pay"], job["stars"]]
 	var content := button.get_node("Margin/Content") as HBoxContainer
 	if job.has("skill"):
-		var hobby := "%s %d" % [job["hobby_name"], job["skill"]]
+		var hobby := "%s · %s" % [job["hobby_name"],
+				TextFormat.lower_first(TextFormat.line(Hobbies.level(int(job["skill"]))))]
 		button.accessibility_name += ", " + hobby
 		var stars := content.get_node("Words").get_child(1) as Label
 		stars.autowrap_mode = TextServer.AUTOWRAP_OFF

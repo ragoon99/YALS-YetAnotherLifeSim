@@ -1,125 +1,160 @@
 class_name HobbySheet
 extends RefCounted
-## The hobbies sheets from Hobbies.sheet(), for EventModal.show_sheet: a row for each of my hobbies,
-## best first, the ones I could start, one hobby (practicing, competing and the job it can become),
-## and trying out for that job. They stay open after a choice, with what happened on top.
+## The hobbies sheets, for EventModal.show_list: my hobbies, one of them, what to work on, for whom, which
+## one takes a break, new ones and what I've made. HobbyDesk runs them: on_pick gets what a row leads to,
+## one of the steps below with what it's about, or an option id. And trying out for a hobby's job, for
+## show_sheet.
 
-## The rows and cards of a sheet lead to one of these: "open" of its options.
+const HOBBY := "hobby_of:"
+const WORK := "work"
+const WHO := "who:"
+const PERSON := "person:"
+const SWAP := "swap:"
 const NEW := "new"
+const MADE := "made"
+const THING := "thing:"
 const PRO := "pro"
-const ROW_HEIGHT := 48
-const ROW_ICON := 26
-const ROW_BAR := 4
-const SKILL_BAR := 5
+const FACE := 52
+const TICK := 24
 const BIG_ICON := 58
-const JOB_HEIGHT := 58
-const JOB_ICON := 30
 const FACT_HEIGHT := 41
-## The bar colour of each hobby: a StatBar_<key> theme variation.
-const BARS := {
-	"guitar": "happiness", "piano": "looks", "painting": "looks", "writing": "happiness",
-	"coding": "smarts", "chess": "smarts", "soccer": "health", "running": "health",
-	"photography": "smarts", "cooking": "looks", "acting": "happiness",
-}
 
 
-## What each button of list() does, in order: {"open": a hobby or NEW} or an option to start one.
-static func list_options(hobbies: Dictionary) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for hobby: Dictionary in hobbies["owned"]:
-		out.append({"open": hobby["id"]})
-	if out.is_empty():
-		return new_options(hobbies)
-	if not (hobbies["new"] as Array).is_empty():
-		out.append({"open": NEW})
-	return out
+## told: what just happened, instead of the line under the title. Without hobbies the new ones.
+static func mine(state: GameState, told: String, on_pick: Callable) -> Dictionary:
+	var body := _body()
+	var hobbies := state.hobby_data.sheet(state)
+	var going := hobbies.filter(func(h: Dictionary) -> bool: return h["goes_on"])
+	var resting := hobbies.filter(func(h: Dictionary) -> bool: return not h["goes_on"])
+	for part: Array in [[TextFormat.line("On the go"), going], [TextFormat.line("On a break"), resting]]:
+		if not (part[1] as Array).is_empty():
+			_head(body, part[0])
+		for hobby: Dictionary in part[1]:
+			body.add_child(_row("Hobby_" + String(hobby["id"]), _icon(hobby["id"]), hobby["name"],
+					hobby["sub"], hobby["level"], on_pick.bind(HOBBY + String(hobby["id"]))))
+	var fresh := state.hobby_data.new_ones(state)
+	if hobbies.is_empty():
+		_add_new(body, fresh, on_pick)
+	var made := Projects.shelf_text(state)
+	if not made.is_empty() or (not hobbies.is_empty() and not fresh.is_empty()):
+		_head(body, TextFormat.line("More"))
+	if not made.is_empty():
+		body.add_child(_row("Made", "picture", TextFormat.line("What I've made"), made, "",
+				on_pick.bind(MADE)))
+	if not hobbies.is_empty() and not fresh.is_empty():
+		body.add_child(_row("NewHobby", "spark", TextFormat.line("Try something new"),
+				TextFormat.line("%d to pick from") % fresh.size(), "", on_pick.bind(NEW)))
+	return {"title": TextFormat.line("Hobbies"), "body": body,
+			"sub": state.hobby_data.prompt(state) if told.is_empty() else told}
 
 
-static func new_options(hobbies: Dictionary) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for hobby: Dictionary in hobbies["new"]:
-		out.append({"id": hobby["id"], "name": hobby["name"], "label": hobby["name"],
-			"fact": hobby["about"], "cost": hobby["cost"], "off": not bool(hobby["enabled"])})
-	return out
+static func one(state: GameState, id: String, told: String, on_pick: Callable) -> Dictionary:
+	var body := _body()
+	var hobby := state.hobby_data.view(state, id)
+	if hobby["goes_on"]:
+		_head(body, TextFormat.line("Working on"))
+		var work: String = hobby["work"]
+		if work.is_empty():
+			body.add_child(_row("Work", "spark", TextFormat.line("What should I work on?"), hobby["sub"], "",
+					on_pick.bind(WORK)))
+		else:
+			body.add_child(_row("Work", Projects.icon(state, id), work, Projects.when_done(state, id), "",
+					on_pick.bind(WORK)))
+	var who := Projects.regular(state, id)
+	if not who.is_empty():
+		_head(body, TextFormat.line("Who's in it"))
+		body.add_child(_row("Who", who["icon"], who["name"], who["sub"], "", Callable(),
+				Portrait.rect(who["person"], FACE, false) if String(who["icon"]).is_empty() else null))
+	_head(body, TextFormat.line("Firsts"))
+	for first in Projects.firsts(state, id):
+		body.add_child(_row("First", "flag", first["name"], first["sub"], "", Callable(),
+				_tick() if first["done"] else null))
+	var pro: Dictionary = hobby["pro"]
+	_head(body, TextFormat.line("More"))
+	if not pro.is_empty():
+		var closed := String(pro["closed"])
+		body.add_child(_row("GoPro", Icons.career(pro["career"]), pro["label"],
+				TextFormat.line("%d%% to be taken") % int(pro["odds"]) if closed.is_empty() else closed, "",
+				on_pick.bind(PRO) if closed.is_empty() else Callable()))
+	if id in state.hobby_data.places(state):
+		body.add_child(_row("Rest", "moon", TextFormat.line("Take a break from it"),
+				TextFormat.line("Makes room for another hobby"), "", on_pick.bind("hobby:rest:" + id)))
+	elif not hobby["goes_on"] and not state.legal.in_prison():
+		body.add_child(_row("Resume", _icon(id), TextFormat.line("Pick it up again"),
+				TextFormat.line("There's room for it") if state.hobby_data.has_room(state)
+				else TextFormat.line("Another one takes a break then"), "",
+				on_pick.bind("hobby:resume:" + id)))
+	var since: String = hobby["since"]
+	var sub: String = hobby["level"] if since.is_empty() else "%s · %s" % [hobby["level"], since]
+	return {"title": hobby["name"], "sub": sub if told.is_empty() else told, "body": body}
 
 
-static func one_options(hobby: Dictionary) -> Array[Dictionary]:
-	return [_practice(hobby), _compete(hobby), {"open": PRO}]
+static func work(state: GameState, id: String, on_pick: Callable) -> Dictionary:
+	var body := _body()
+	for choice in Projects.choices(state, id):
+		var pick := String(choice["id"])
+		if choice["who"]:
+			pick = WHO + pick.get_slice(":", 3)
+		body.add_child(_row("Contest" if choice["contest"]
+				else "Choice_" + String(choice["id"]).get_slice(":", 3), choice["icon"],
+				choice["name"], choice["sub"], choice["note"],
+				Callable() if choice["off"] else on_pick.bind(pick)))
+	body.add_child(_row("Choice_none", "happy", TextFormat.line("Nothing, just play"),
+			TextFormat.line("I get better anyway"), "", on_pick.bind("hobby:stop:" + id)))
+	var working := Projects.title(state, id)
+	return {"title": TextFormat.line("What should I work on?"), "body": body,
+			"sub": state.hobby_data.name_of(id).capitalize() if working.is_empty()
+			else TextFormat.line("Something else means giving this up: %s") % working}
 
 
-## My hobbies. With none yet, the ones I could start.
-static func list(state: GameState, hobbies: Dictionary, banner: Dictionary,
-		info: Dictionary) -> Dictionary:
-	var owned: Array = hobbies["owned"]
-	var left := int(hobbies["left"])
-	var line := TextFormat.line("Two a year. Skill fades after two years off.")
-	var buttons: Array[Control] = []
-	for hobby: Dictionary in owned:
-		buttons.append(_row(hobby))
-	var fresh: Array = hobbies["new"]
-	if owned.is_empty():
-		line = TextFormat.line("I don't have any hobbies. Scrolling doesn't count, apparently.")
-		buttons = _new_cards(state, hobbies)
-	elif not fresh.is_empty():
-		buttons.append(_more(fresh.size()))
-	var sheet := {
-		"scene": "hobbies",
-		"info": info,
-		"header": OptionSheets.header(TextFormat.line("Hobbies"), line, "hobbies", "",
-				_chip(left)),
-		"body": _told(banner),
-		"buttons": buttons,
-		"grid": owned.is_empty(),
-		"fade": true,
-		"footer": OptionSheets.not_now(),
-	}
-	if buttons.is_empty():
-		buttons.append(OptionSheets.ok())
-		sheet.erase("footer")
-	return sheet
+## title: "A song for whom?".
+static func people(title: String, list: Array[Dictionary], on_pick: Callable) -> Dictionary:
+	var body := _body()
+	for one_of in list:
+		body.add_child(_row("Person_%d" % one_of["id"], "", one_of["name"], one_of["sub"], "",
+				on_pick.bind(PERSON + str(one_of["id"])), Portrait.rect(one_of["person"], FACE, false)))
+	return {"title": title, "sub": "", "body": body}
 
 
-## The hobbies I could start. back: called by the link to my hobbies.
-static func fresh(state: GameState, hobbies: Dictionary, banner: Dictionary,
-		back: Callable) -> Dictionary:
-	var column := UiKit.vbox(6)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(UiKit.back_row(TextFormat.line("Hobbies"), back, _chip(int(hobbies["left"]))))
-	column.add_child(UiKit.label(TextFormat.line("Try something new"), &"CardTitle", true))
-	return {"header": column, "body": _told(banner), "buttons": _new_cards(state, hobbies),
-			"grid": true, "fade": true, "footer": _close()}
+static func swap(state: GameState, on_pick: Callable) -> Dictionary:
+	var body := _body()
+	for id in state.hobby_data.places(state):
+		var hobby := state.hobby_data.view(state, id)
+		var working := String(hobby["work"])
+		body.add_child(_row("Swap_" + id, _icon(id), hobby["name"], TextFormat.line("Nothing planned")
+				if working.is_empty() else TextFormat.line("It would wait for me: %s") % working,
+				hobby["level"], on_pick.bind(SWAP + id)))
+	return {"title": TextFormat.line("Which one takes a break?"), "body": body,
+			"sub": TextFormat.line("Two hobbies are all my evenings can hold.")}
 
 
-## One hobby. banner: {"text", "chip" (or "")} of the last choice, {} for none.
-static func one(state: GameState, hobbies: Dictionary, hobby: Dictionary, banner: Dictionary,
-		back: Callable) -> Dictionary:
-	var skill := int(hobby["skill"])
-	var trained: Array = hobby["trains"]
-	var trains := String(trained[0]) if trained.size() < 2 \
-			else TextFormat.line("%s and %s") % [trained[0], trained[1]]
-	var line := UiKit.label(TextFormat.line("%s · skill %d · trains %s")
-			% [TextFormat.line(String(hobby["level"])), skill, trains], &"Caption", true)
-	var words: Array[Control] = [line]
-	if bool(hobby["rusty"]):
-		words.append(UiKit.label(TextFormat.line("Getting rusty: %d years since I practiced")
-				% int(hobby["idle"]), &"Warning", true))
-	var column := UiKit.vbox(8)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(UiKit.back_row(TextFormat.line("Hobbies"), back, _chip(int(hobbies["left"]))))
-	column.add_child(_title(String(Icons.HOBBIES.get(hobby["id"], Icons.ART_FALLBACK)),
-			hobby["name"], words))
-	column.add_child(UiKit.bar(skill, _bar_look(hobby), SKILL_BAR))
-	var buttons: Array[Control] = []
-	for option in one_options(hobby):
-		if option.has("id"):
-			buttons.append(OptionSheets.card(state, option, false))
-	buttons.append(OptionSheets.heading(TextFormat.line("As a job"), ""))
-	buttons.append(_job_row(hobby["pro"] as Dictionary))
-	return {"header": column, "body": _told(banner), "buttons": buttons, "grid": true,
-			"fade": true, "footer": _close()}
+static func fresh(state: GameState, told: String, on_pick: Callable) -> Dictionary:
+	var body := _body()
+	_add_new(body, state.hobby_data.new_ones(state), on_pick)
+	return {"title": TextFormat.line("Try something new"), "sub": told, "body": body}
 
 
-## Trying out for the hobby's job: "Not yet" (0) and "Try out" (1).
+static func made(state: GameState, told: String, on_pick: Callable) -> Dictionary:
+	var body := _body()
+	for thing in Projects.shelf(state):
+		var open := on_pick.bind(THING + str(thing["id"])) if thing["mine"] else Callable()
+		body.add_child(_row("Thing_%d" % thing["id"], thing["icon"], thing["name"], thing["sub"], "", open))
+	return {"title": TextFormat.line("What I've made"), "sub": told, "body": body}
+
+
+static func thing(state: GameState, thing_id: int, on_pick: Callable) -> Dictionary:
+	var body := _body()
+	var shown := {}
+	for one_of in Projects.shelf(state):
+		if one_of["id"] == thing_id:
+			shown = one_of
+	for option in Projects.thing_options(state, thing_id):
+		body.add_child(_row("Do_" + String(option["way"]), option["icon"], option["name"], option["sub"],
+				option["note"], Callable() if option["off"] else on_pick.bind(String(option["id"]))))
+	return {"title": shown["name"], "sub": "%s. %s" % [shown["when"], shown["note"]], "body": body}
+
+
+## Before I give up my job for it.
 static func go_pro(state: GameState, hobby: Dictionary, back: Callable) -> Dictionary:
 	var pro: Dictionary = hobby["pro"]
 	var odds := OptionSheets.odds_hint(int(pro["odds"]))
@@ -139,133 +174,12 @@ static func go_pro(state: GameState, hobby: Dictionary, back: Callable) -> Dicti
 				state.careers.title(state.job), TextFormat.money(state.job.salary)], true))
 	facts.add_child(fact(TextFormat.line("If they say no"), keeps))
 	facts.add_child(_line())
-	var note := TextFormat.line("At skill %d I'd start one step higher.") % Hobbies.PRO_HEAD_START
+	var note := TextFormat.line("If I were a master at it, I'd start one step higher.")
 	if int(hobby["skill"]) >= Hobbies.PRO_HEAD_START:
 		note = TextFormat.line("I'm good enough to start one step higher.")
 	return {"header": column, "body": [facts, UiKit.label(note, &"SheetText", true)],
 			"buttons": [], "footer": CourseSheets.button_pair(TextFormat.line("Not yet"),
 			TextFormat.line("Try out"))}
-
-
-# "Cooking ... Skilled · 80" over its bar.
-static func _row(hobby: Dictionary) -> Button:
-	var level := "%s · %d" % [TextFormat.line(String(hobby["level"])), int(hobby["skill"])]
-	var note := UiKit.label(level, &"Small")
-	if bool(hobby["rusty"]):
-		note = UiKit.label(TextFormat.line("Rusty: %d years off") % int(hobby["idle"]), &"Warning")
-		note.add_theme_font_size_override("font_size", Palette.px(13))
-	var button := _ruled(hobby["name"],
-			Icons.art_slot(Icons.HOBBIES.get(hobby["id"], Icons.ART_FALLBACK), ROW_ICON, ROW_ICON), note)
-	button.name = "Hobby_" + String(hobby["id"])
-	button.accessibility_name = "%s, %s" % [hobby["name"], level]
-	if bool(hobby["rusty"]):
-		button.accessibility_name += ", " + note.text
-	button.get_node("Margin/Content/Words").add_child(
-			UiKit.bar(int(hobby["skill"]), _bar_look(hobby), ROW_BAR))
-	return button
-
-
-static func _more(count: int) -> Button:
-	var note := UiKit.label(TextFormat.line("%d to pick from") % count, &"Small")
-	var plus := CenterContainer.new()
-	plus.custom_minimum_size = Vector2.ONE * Palette.px(ROW_ICON)
-	plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sign := UiKit.label("+", &"LinkLabel")
-	sign.add_theme_font_size_override("font_size", Palette.px(24))
-	plus.add_child(sign)
-	var button := _ruled(TextFormat.line("Try something new"), plus, note)
-	button.name = "NewHobby"
-	button.accessibility_name += ", " + note.text
-	return button
-
-
-# A row whose name shares its line with a note.
-static func _ruled(text: String, lead: Control, note: Label) -> Button:
-	var button := UiKit.choice(text, {}, lead, &"RowButton", ROW_HEIGHT)
-	var words := button.get_node("Margin/Content/Words") as VBoxContainer
-	words.add_theme_constant_override("separation", Palette.px(3))
-	var name := words.get_child(0) as Label
-	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var line := UiKit.hbox(8)
-	name.reparent(line, false)
-	line.add_child(note)
-	words.add_child(line)
-	return button
-
-
-static func _new_cards(state: GameState, hobbies: Dictionary) -> Array[Control]:
-	var out: Array[Control] = []
-	if int(hobbies["left"]) <= 0:
-		out.append(UiKit.label(TextFormat.line(
-				"Starting a hobby uses a practice too. Come back next year."), &"Small", true))
-	for option in new_options(hobbies):
-		out.append(OptionSheets.card(state, option, false))
-	return out
-
-
-static func _practice(hobby: Dictionary) -> Dictionary:
-	var spec: Dictionary = hobby["practice"]
-	var hint := TextFormat.line("Skill +%d") % int(spec["gain"]) if int(spec["gain"]) > 0 \
-			else TextFormat.line("A little better")
-	if bool(spec["done"]):
-		hint = TextFormat.line("Done this year")
-	elif not bool(spec["enabled"]):
-		hint = TextFormat.line("No time left")
-	return {"id": spec["id"], "name": spec["name"], "hint": hint, "off": not bool(spec["enabled"]),
-		"label": "%s: %s, %s" % [hobby["name"], spec["name"], hint], "wide": true}
-
-
-static func _compete(hobby: Dictionary) -> Dictionary:
-	var spec: Dictionary = hobby["compete"]
-	var option := {"id": spec["id"], "name": spec["name"], "off": not bool(spec["enabled"]),
-		"wide": true}
-	var hint := String(OptionSheets.odds_hint(int(spec["odds"]))["text"])
-	if bool(spec["enabled"]):
-		option["odds"] = spec["odds"]
-	else:
-		hint = TextFormat.line("From skill %d") % Hobbies.COMPETE_SKILL \
-				if int(hobby["skill"]) < Hobbies.COMPETE_SKILL else TextFormat.line("Done this year")
-		option["hint"] = hint
-	option["label"] = "%s: %s, %s" % [hobby["name"], spec["name"], hint]
-	return option
-
-
-# The job a hobby can become, ruled above and below; what's missing when it can't yet.
-static func _job_row(pro: Dictionary) -> Button:
-	var closed := String(pro["closed"])
-	var hint := {"text": closed, "mood": "plain"}
-	if closed.is_empty():
-		hint = OptionSheets.odds_hint(int(pro["odds"]))
-		hint["text"] = TextFormat.line("%s · one try a year") % hint["text"]
-	var name := String(pro["label"] if closed.is_empty() else pro["name"])
-	var button := UiKit.choice(name, hint, Icons.art_slot(Icons.career(pro["career"]), JOB_ICON,
-			JOB_ICON), &"RowButton", JOB_HEIGHT)
-	button.name = "GoPro"
-	button.accessibility_name = "%s, %s" % [name, hint["text"]]
-	button.disabled = not closed.is_empty()
-	button.set_meta(ChoiceGrid.WHOLE_ROW, true)
-	if button.disabled:
-		var content := button.get_node("Margin/Content") as HBoxContainer
-		(content.get_node("Chevron") as Control).hide()
-		if bool(pro["locked"]):
-			content.add_child(Icons.art_slot("lock", 20, 20))
-	return button
-
-
-static func _title(icon: String, text: String, lines: Array[Control]) -> HBoxContainer:
-	var row := UiKit.hbox(14)
-	row.add_child(Icons.art_slot(icon, BIG_ICON, BIG_ICON))
-	var words := UiKit.vbox(1)
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var name := UiKit.label(text, &"CardTitle", true)
-	name.name = "SheetTitle"
-	words.add_child(name)
-	for line in lines:
-		words.add_child(line)
-	row.add_child(words)
-	return row
 
 
 ## A ruled row: what, and its value on the right.
@@ -288,6 +202,21 @@ static func fact(what: String, value: String, loss := false) -> VBoxContainer:
 	return box
 
 
+static func _title(icon: String, text: String, lines: Array[Control]) -> HBoxContainer:
+	var row := UiKit.hbox(14)
+	row.add_child(Icons.art_slot(icon, BIG_ICON, BIG_ICON))
+	var words := UiKit.vbox(1)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var name := UiKit.label(text, &"CardTitle", true)
+	name.name = "SheetTitle"
+	words.add_child(name)
+	for line in lines:
+		words.add_child(line)
+	row.add_child(words)
+	return row
+
+
 static func _line() -> ColorRect:
 	var line := ColorRect.new()
 	line.color = Palette.line
@@ -296,30 +225,44 @@ static func _line() -> ColorRect:
 	return line
 
 
-static func _bar_look(hobby: Dictionary) -> StringName:
-	return StringName("StatBar_" + String(BARS.get(hobby["id"], "smarts")))
+static func _add_new(body: VBoxContainer, list: Array[Dictionary], on_pick: Callable) -> void:
+	for hobby in list:
+		body.add_child(_row("New_" + String(hobby["hobby"]), _icon(hobby["hobby"]), hobby["name"],
+				hobby["sub"], hobby["note"], on_pick.bind(String(hobby["id"]))))
 
 
-static func _close() -> Button:
-	var button := OptionSheets.not_now()
-	button.text = TextFormat.line("Close")
-	return button
+static func _row(node_name: String, icon: String, title: String, sub: String, note: String,
+		on_press: Callable, picture: Control = null) -> Button:
+	var view := {"id": "", "icon": icon, "name": title, "sub": sub, "warn": "", "value": "",
+			"change": "", "trend": 0}
+	if not note.is_empty():
+		view["note"] = note
+	var row := AssetRows.row(view, on_press, picture)
+	row.name = node_name
+	return row
 
 
-static func _chip(left: int) -> PanelContainer:
-	return FunSheets.left_chip(left, TextFormat.line("%d of %d practices left")
-			% [left, Hobbies.MAX_PRACTICE], TextFormat.line("No practices left"))
+static func _head(body: VBoxContainer, text: String) -> void:
+	var box := MarginContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("margin_top", Palette.px(12))
+	box.add_child(UiKit.section(text))
+	body.add_child(box)
 
 
-static func _told(banner: Dictionary) -> Array[Control]:
-	var out: Array[Control] = []
-	if banner.is_empty():
-		return out
-	var box := FunSheets.told({"text": banner["text"]})
-	if not String(banner["chip"]).is_empty():
-		var chip := OptionSheets.pill(banner["icon"], banner["chip"], &"ChipPositive",
-				&"ChipPositiveText")
-		chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		box.get_child(0).add_child(chip)
-	out.append(box)
-	return out
+static func _body() -> VBoxContainer:
+	var body := UiKit.vbox(0)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return body
+
+
+static func _icon(id: String) -> String:
+	return Icons.HOBBIES.get(id, Icons.ART_FALLBACK)
+
+
+static func _tick() -> Control:
+	var slot := CenterContainer.new()
+	slot.custom_minimum_size = Vector2.ONE * Palette.px(AssetRows.ICON)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(Icons.line_rect("check", TICK, Palette.accent_text))
+	return slot

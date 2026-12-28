@@ -6,7 +6,7 @@ extends Control
 ## Also handles the Android back button (handle_back) and keeps the UI inside the phone's
 ## safe area.
 
-enum PopupMode { EVENT, PETS, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, HOBBIES, LOG,
+enum PopupMode { EVENT, PETS, PERSON, GIFTS, ACTIVITY, WORK, MONEY, CONFIRM, CHARACTER, LOG,
 		RAISE, OFFER, ASSET, ASSET_CONFIRM, SHOP, COURSE, FUN, SCENE, HERE, PEOPLE, SOCIAL, DESK }
 
 const ASSETS_TAB := 3
@@ -73,7 +73,7 @@ var _desk: FunDesk
 # The sheets about my pets.
 var _pets: PetDesk
 var _social: SocialDesk
-var _sheets: Desk  # my gifts, or my love life
+var _sheets: Desk  # my gifts, my hobbies, or my love life
 # The thing whose sheet is open (Money asset id), and its option waiting for "yes".
 var _asset_id := ""
 var _confirm_option: Dictionary = {}
@@ -87,9 +87,6 @@ var _repeating := false
 var _used_up := false
 # Stats, money and closeness before the current choice, to list what changed on its result.
 var _before: Dictionary = {}
-# The page of the hobbies sheet (see _open_hobbies), and whether I'm asked if I want its job.
-var _hobby := ""
-var _going_pro := false
 # How many events waited before the last choice, and the one that came out of it (see _open_here).
 var _waiting := 0
 var _here: Dictionary = {}
@@ -1100,8 +1097,6 @@ func _on_choice(index: int) -> void:
 			var text := GameManager.do_activity(_options[index]["id"])
 			_refresh()
 			_present(text, "")
-		PopupMode.HOBBIES:
-			_on_hobby_choice(index)
 		PopupMode.HERE:
 			_answer_here(index)
 		PopupMode.WORK:
@@ -1400,8 +1395,6 @@ func _sheet_again() -> Callable:
 			if _has_id(session.activities(), _source) \
 					and _can_pick_one(session.activity_options(_source)):
 				return _open_activity.bind(_source)
-		PopupMode.HOBBIES:
-			return _open_hobbies.bind(_hobby)
 		PopupMode.HERE:
 			var activity: String = _here["activity"]
 			if activity.is_empty():
@@ -2797,76 +2790,22 @@ func _refresh() -> void:
 			else TextFormat.line("Repeat: %s") % _repeat_label(option))
 
 
-# page: "" for my hobbies, HobbySheet.NEW, or the id of one. banner: see HobbySheet.one.
-func _open_hobbies(page := "", banner := {}) -> void:
-	var state: GameState = GameManager.session.state
-	_mode = PopupMode.HOBBIES
-	_source = "hobbies"
-	_hobby = page
-	_going_pro = false
-	var hobbies := state.hobby_data.sheet(state)
+func _open_hobbies(hobby_id := "") -> void:
+	if _court_first():
+		return
 	_trail.clear()
-	_enter("hobbies", TextFormat.line("Hobbies"), _open_hobbies)
-	if not page.is_empty():
-		_enter("hobby", page, _open_hobbies.bind(page))
-	if page.is_empty():
-		_options = HobbySheet.list_options(hobbies)
-		var sheet := HobbySheet.list(state, hobbies, banner, LifeLook.room(state))
-		FunSheets.add_favorite(sheet, "hobbies", _refresh)
-		_life.show_sheet(sheet)
-	elif page == HobbySheet.NEW:
-		_options = HobbySheet.new_options(hobbies)
-		_life.show_sheet(HobbySheet.fresh(state, hobbies, banner, _open_hobbies))
+	var waiting: int = GameManager.session.state.pending_events.size()
+	var desk := HobbyDesk.new(_life, _changes_since)
+	_use_desk(desk)
+	desk.closed.connect(func() -> void:
+		var session: LifeSession = GameManager.session
+		if not session.is_over() and _life.current_tab() != 0 \
+				and session.state.pending_events.size() > waiting:
+			_open_here("hobbies", Callable()))
+	if hobby_id.is_empty():
+		desk.open(HobbyDesk.MINE)
 	else:
-		var hobby := _hobby_view(page)
-		_options = HobbySheet.one_options(hobby)
-		_life.show_sheet(HobbySheet.one(state, hobbies, hobby, banner, _open_hobbies))
-
-
-func _hobby_view(id: String) -> Dictionary:
-	var state: GameState = GameManager.session.state
-	for hobby: Dictionary in state.hobby_data.sheet(state)["owned"]:
-		if hobby["id"] == id:
-			return hobby
-	return {}
-
-
-func _on_hobby_choice(index: int) -> void:
-	if _going_pro:
-		if index == 0:
-			_open_hobbies(_hobby)
-			return
-		# Not remembered: Repeat would give up my job without asking.
-		var text := GameManager.do_work_option("job:" + String(_hobby_view(_hobby)["pro"]["career"]))
-		_refresh()
-		_present(text, "")
-	elif index >= _options.size():  # "Not now" / "Close"
-		_leave_sheet()
-	elif _options[index].get("open", "") == HobbySheet.PRO:
-		_going_pro = true
-		_enter("pro", "", Callable())
-		_life.show_sheet(HobbySheet.go_pro(GameManager.session.state, _hobby_view(_hobby),
-				_open_hobbies.bind(_hobby)))
-	elif _options[index].has("open"):
-		_open_hobbies(_options[index]["open"])
-	else:
-		_on_hobby_option(_options[index]["id"])
-
-
-func _on_hobby_option(option_id: String) -> void:
-	var leisure: Leisure = GameManager.session.state.leisure
-	var id := option_id.get_slice(":", 2)
-	var skill := leisure.skill(id)
-	_mode = PopupMode.ACTIVITY  # so Repeat replays it like any other activity
-	_source = "hobbies"
-	_remember(option_id)
-	var banner := {"text": GameManager.do_activity(option_id), "icon": Icons.HOBBIES.get(id, ""),
-			"chip": ""}
-	if leisure.skill(id) > skill:
-		banner["chip"] = "%s +%d" % [GameManager.session.state.hobby_data.name_of(id).capitalize(),
-				leisure.skill(id) - skill]
-	_refresh()
-	_open_hobbies(id if leisure.hobbies.has(id) else _hobby, banner)
+		desk.open_hobby(hobby_id)
 
 
 func _remember(option_id: String) -> void:

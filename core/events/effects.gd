@@ -198,10 +198,13 @@ static func apply(state: GameState, effect: Dictionary, target: Relationship = n
 				state.leisure.remove_pet(int(pet["id"]))
 		"hobby":
 			if not state.leisure.hobbies.has(effect["hobby"]):
-				state.leisure.hobbies[effect["hobby"]] = Hobbies.START_SKILL \
-						if state.hobby_data == null \
-						else state.hobby_data.start_skill(state, effect["hobby"])
-				state.leisure.last_practice[effect["hobby"]] = p.age
+				if state.hobby_data == null:
+					state.leisure.take_up(effect["hobby"], Hobbies.START_SKILL, p.age)
+				else:
+					state.leisure.take_up(effect["hobby"],
+							state.hobby_data.start_skill(state, effect["hobby"]), p.age,
+							state.hobby_data.has_room(state))
+					Projects.meet_teacher(state, effect["hobby"])
 		"hobby_xp":
 			if state.hobby_data != null and state.leisure.hobbies.has(effect["hobby_xp"]):
 				state.hobby_data.train(state, effect["hobby_xp"], float(effect.get("amount", 1.0)))

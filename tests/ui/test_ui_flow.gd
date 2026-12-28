@@ -260,7 +260,7 @@ func test_dragging_a_sheet_down_closes_it() -> void:
 	assert_false(modal.visible, "a long drag closes it")
 
 
-func test_hobbies_sheet_practices_and_shows_the_outcome() -> void:
+func test_taking_up_a_hobby_shows_it() -> void:
 	var main: Control = add_child_autofree(MAIN.instantiate())
 	var life := _start_life_without_pending(main)
 	var state := GameManager.session.state
@@ -269,22 +269,13 @@ func test_hobbies_sheet_practices_and_shows_the_outcome() -> void:
 	life.activity_selected.emit("hobbies")
 	var modal := _modal(life)
 	assert_true(modal.visible)
-	var tiles := modal.find_children("*", "Button", true, false).filter(
-			func(b: Node) -> bool: return (b as Button).accessibility_name.begins_with("Learn the guitar"))
-	assert_eq(tiles.size(), 1, "guitar is offered as a new hobby")
-	(tiles[0] as Button).pressed.emit()
+	(modal.find_child("New_guitar", true, false) as Button).pressed.emit()
 	assert_true(state.leisure.hobbies.has("guitar"))
 	assert_true(modal.visible, "the sheet stays open")
-	assert_not_null(modal.find_child("Banner", true, false), "with the outcome on top")
-	var practice := modal.find_children("*", "Button", true, false).filter(
-			func(b: Node) -> bool: return (b as Button).accessibility_name.begins_with("Guitar: Practice"))
-	assert_eq(practice.size(), 1)
-	assert_true((practice[0] as Button).disabled, "starting it was this year's practice")
-	assert_eq((practice[0] as Button).accessibility_name, "Guitar: Practice, Done this year")
-	assert_eq(state.hobby_data.practices_left(state), 1)
-	var done := modal.find_child("NotNow", true, false) as Button
-	assert_eq(done.text, "Close")
-	done.pressed.emit()
+	assert_string_contains(_texts(modal), "I took up guitar.")
+	assert_string_contains(_texts(modal), "Marek Nowak")
+	(modal.find_child("BackButton", true, false) as Button).pressed.emit()
+	(modal.find_child("Done", true, false) as Button).pressed.emit()
 	assert_false(modal.visible)
 
 

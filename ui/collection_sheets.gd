@@ -444,7 +444,9 @@ static func sheet_title(text: String, sub: String) -> VBoxContainer:
 	title.name = "SheetTitle"
 	box.add_child(title)
 	if not sub.is_empty():
-		box.add_child(UiKit.label(sub, &"Caption", true))
+		var line := UiKit.label(sub, &"Caption", true)
+		line.name = "SheetPrompt"
+		box.add_child(line)
 	return box
 
 

@@ -132,24 +132,14 @@ func test_coding_waits_for_home_computers() -> void:
 	assert_has(_option_ids("hobbies"), "hobby:start:coding")
 
 
-func test_hobby_start_practice_compete() -> void:
-	var options := _option_ids("hobbies")
-	assert_has(options, "hobby:start:guitar")
+func test_starting_a_hobby() -> void:
+	assert_has(_option_ids("hobbies"), "hobby:start:guitar")
 	Activities.do_option(state, People.new(), "hobby:start:guitar")
 	assert_eq(state.player.money, 100000 - 300)
 	assert_gt(state.leisure.skill("guitar"), 0)
-	assert_eq(hobbies.practices_left(state), 1)
 	Activities.do_option(state, People.new(), "hobby:start:chess")
-	assert_eq(hobbies.practices_left(state), 0)
-	assert_eq(_option_ids("hobbies"), [], "no practice left and nobody is skilled enough")
-	state.leisure.hobbies["guitar"] = 95.0
-	assert_has(_option_ids("hobbies"), "hobby:compete:guitar")
-	var wins := 0
-	for i in 20:
-		state.leisure.used_this_year.clear()
-		Activities.do_option(state, People.new(), "hobby:compete:guitar")
-		wins = state.leisure.wins
-	assert_gt(wins, 0)
+	assert_false(_option_ids("hobbies").any(
+			func(id: String) -> bool: return id.begins_with("hobby:start:")), "two are enough")
 
 
 func test_practice_slows_near_the_top_and_rusts() -> void:
@@ -161,43 +151,24 @@ func test_practice_slows_near_the_top_and_rusts() -> void:
 	assert_lt(state.leisure.hobbies["chess"] as float - 90.0, early / 5.0)
 	var system := LeisureSystem.new(pets, hobbies)
 	state.leisure.last_practice["chess"] = 20
+	state.leisure.hobbies["chess"] = 90.0
 	system.on_year(state)
 	assert_lt(state.leisure.hobbies["chess"] as float, 90.0)
 
 
-func test_hobby_sheet_lists_cards_and_new_hobbies() -> void:
+func test_the_hobbies_i_have_and_new_ones() -> void:
 	state.leisure.hobbies = {"guitar": 62.0, "chess": 18.0}
 	state.leisure.last_practice = {"guitar": 28, "chess": 30}
-	state.leisure.used_this_year.append("practice:chess")
-	var sheet := hobbies.sheet(state)
-	assert_eq(sheet["left"], 1)
-	var owned: Array = sheet["owned"]
-	assert_eq(owned.size(), 2)
-	var guitar: Dictionary = owned[0]
-	assert_eq(guitar["name"], "Guitar")
-	assert_eq(guitar["level"], "Skilled")
-	assert_true(guitar["rusty"], "two years since practice")
-	assert_true(guitar["practice"]["enabled"])
-	assert_true(guitar["compete"]["enabled"])
-	assert_eq(guitar["compete"]["name"], "Play a gig")
-	assert_eq(guitar["compete"]["odds"], 12)
-	assert_eq(guitar["practice"]["name"], "Practice", "it stands under Guitar")
-	assert_eq(guitar["trains"], ["creativity", "perception"])
-	var chess: Dictionary = owned[1]
-	assert_eq(chess["level"], "Beginner")
-	assert_false(chess["practice"]["enabled"], "already practiced")
-	assert_false(chess["rusty"])
-	assert_true(chess["practice"]["done"])
-	assert_eq(chess["practice"]["name"], "Study chess")
-	assert_false(chess["compete"]["enabled"], "skill 18")
-	var fresh: Array = sheet["new"]
+	state.leisure.on_the_go = ["chess"]
+	var owned := hobbies.sheet(state)
+	assert_eq(owned.map(func(h: Dictionary) -> String: return h["name"]), ["Guitar", "Chess"])
+	assert_eq(owned[0]["level"], "Skilled")
+	assert_eq(owned[0]["sub"], "2 years off")
+	assert_eq(owned[1]["level"], "Beginner")
+	assert_eq(owned[1]["sub"], "Nothing planned. I just play.")
+	var fresh := hobbies.new_ones(state)
 	assert_eq(fresh.size(), hobbies.defs.size() - 2)
-	assert_true(fresh.all(func(h: Dictionary) -> bool: return h["enabled"]))
-	state.leisure.used_this_year.append("practice:guitar")
-	sheet = hobbies.sheet(state)
-	fresh = sheet["new"]
-	assert_false(fresh.any(func(h: Dictionary) -> bool: return h["enabled"]),
-			"no practices left to start one")
+	assert_eq(fresh[0]["sub"], "First: a song with both hands")
 
 
 func test_kids_hobbies_are_free_and_age_gated() -> void:
@@ -265,7 +236,7 @@ func test_going_pro_uses_the_skill() -> void:
 	state.job = job
 	state.player.age += 9
 	LeisureSystem.new(pets, hobbies).on_year(state)
-	assert_eq(state.leisure.hobbies["coding"], 90.0, "my job keeps me in practice")
+	assert_gt(float(state.leisure.hobbies["coding"]), 90.0, "my job keeps me in practice")
 
 
 func test_effects_conditions_and_text() -> void:

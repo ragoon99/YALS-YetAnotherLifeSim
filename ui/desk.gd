@@ -3,7 +3,7 @@ class_name Desk
 extends RefCounted
 ## Runs sheets that lead to each other: keeps the way back, passes what I do to GameManager and
 ## tells what came of it on the sheet itself. main.gd gives it the life screen, and choose() the
-## index of the button that was tapped. GiftDesk and LoveDesk are ones.
+## index of the button that was tapped. GiftDesk, HobbyDesk and LoveDesk are ones.
 
 ## The life changed: the pages need a refresh.
 signal changed

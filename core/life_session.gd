@@ -154,6 +154,8 @@ func choose(choice_index: int) -> Dictionary:
 	state.log_about = _about(target, String(current_event().get("art", "")))
 	var pending: Dictionary = state.pending_events.pop_front()
 	_begin("shares" if pending.has("company") else "things" if pending.has("piece")
+			else Ledger.of_activity("hobby:contest")
+			if String(pending.get("pastime", "")).get_slice(":", 0) in Projects.CARDS
 			else "outings" if pending.has("pastime")
 			else events.money_part(String(pending.get("id", ""))))
 	if pending.has("piece"):
@@ -369,9 +371,10 @@ func activity_prompt(activity_id: String) -> String:
 
 
 func do_activity(option_id: String) -> String:
-	if not Slots.can_act(state):
-		return Slots.out_of_time()
-	Slots.spend(state)
+	if not option_id.begins_with("hobby:") or Hobbies.takes_slot(option_id):
+		if not Slots.can_act(state):
+			return Slots.out_of_time()
+		Slots.spend(state)
 	_begin(Ledger.of_activity(option_id))
 	var text := Activities.do_option(state, people, option_id)
 	if not text.is_empty():

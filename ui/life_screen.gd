@@ -545,6 +545,11 @@ func show_collection(sheet: Dictionary) -> void:
 	_modal.show_collection(sheet)
 
 
+## See EventModal.show_list.
+func show_list(sheet: Dictionary) -> void:
+	_modal.show_list(sheet)
+
+
 ## See EventModal.show_kind. The page behind it is at its top, so what I have in the bank and
 ## what I'm worth can still be read.
 func show_kind(sheet: Dictionary) -> void:

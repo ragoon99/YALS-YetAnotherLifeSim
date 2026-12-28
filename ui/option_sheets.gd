@@ -232,7 +232,7 @@ static func picture_of(id: String) -> String:
 	if id.begins_with("rent:"):
 		return Icons.BUY.get(id.trim_prefix("rent:"), "home")
 	if id.begins_with("hobby:"):
-		return "trophy" if id.begins_with("hobby:compete:") \
+		return "trophy" if id.begins_with("hobby:contest:") \
 				else Icons.HOBBIES.get(id.get_slice(":", 2), Icons.ART_FALLBACK)
 	var key := id
 	if id.begins_with("clean:"):  # "clean:<ailment>:<what>"

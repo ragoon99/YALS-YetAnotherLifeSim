@@ -77,7 +77,7 @@ func test_the_star_keeps_the_sheet_open_and_changes_the_line() -> void:
 		assert_string_contains(_texts(), "Now it's at the top of my Activities.")
 		star.button_pressed = false
 		assert_does_not_have(Settings.favorites, id)
-		_button("NotNow").pressed.emit()
+		_button("Done" if id == "hobbies" else "NotNow").pressed.emit()
 		assert_false(_modal().visible, id)
 
 

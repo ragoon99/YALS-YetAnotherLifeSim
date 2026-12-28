@@ -207,29 +207,30 @@ func test_the_pages_of_my_will() -> void:
 
 
 func test_hobbies() -> void:
-	_state.leisure.hobbies = {"guitar": 34.0}
+	_state.leisure.take_up("guitar", 34.0, 30)
 	_life.activity_selected.emit("hobbies")
 	assert_null(_arrow())
-	_leads_back(func() -> void: (_one("Hobby_guitar") as Button).pressed.emit(), "Hobbies")
+	_leads_back(func() -> void: (_one("Hobby_guitar") as Button).pressed.emit(), "Back")
+	(_one("Hobby_guitar") as Button).pressed.emit()
+	_leads_back(func() -> void: (_one("Work") as Button).pressed.emit(), "Back")
 
 
 func test_trying_out_for_a_hobbys_job_leads_back_to_the_hobby() -> void:
-	_state.leisure.hobbies = {"guitar": 34.0, "piano": 90.0}
+	_state.leisure.take_up("piano", 90.0, 30)
+	_state.education.stage = ""
 	_life.activity_selected.emit("hobbies")
 	(_one("Hobby_piano") as Button).pressed.emit()
-	var rows := _modal().get_node("%Choices").find_children("*", "Button", true, false)
-	_leads_back(func() -> void: _modal().choice_selected.emit(rows.size() - 1), "Piano")
+	_leads_back(func() -> void: (_one("GoPro") as Button).pressed.emit(), "Piano")
 
 
 func test_back_on_a_repeated_result_opens_nothing() -> void:
-	_state.leisure.hobbies = {"guitar": 34.0}
-	_life.activity_selected.emit("hobbies")
-	(_one("Hobby_guitar") as Button).pressed.emit()
-	_modal().choice_selected.emit(0)  # practice
+	_life.activity_selected.emit("fitness")
+	_modal().choice_selected.emit(0)
 	assert_ne(_main.get("_last_action"), {}, "it can be repeated")
 	_life.modal_outside_pressed.emit()
+	_life.modal_outside_pressed.emit()  # the sheet it came from
 	assert_false(_life.is_modal_open())
-	_state.leisure.used_this_year.clear()
+	_state.health.used_this_year.clear()
 	_main.call("_on_repeat")
 	assert_true(_life.is_showing_result())
 	assert_true(_phone_back())

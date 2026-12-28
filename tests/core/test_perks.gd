@@ -100,9 +100,9 @@ func test_the_first_sport_and_the_first_art_begin_at_skilled() -> void:
 	_give("born_athlete")
 	_give("doodler")
 	assert_eq(session.hobby_data.start_skill(state, "coding"), Hobbies.START_SKILL)
-	assert_eq(session.hobby_data.start_skill(state, "soccer"), float(Hobbies.COMPETE_SKILL))
+	assert_eq(session.hobby_data.start_skill(state, "soccer"), Hobbies.GIFTED_SKILL)
 	assert_eq(session.hobby_data.start_skill(state, "running"), Hobbies.START_SKILL, "only the first")
-	assert_eq(session.hobby_data.start_skill(state, "piano"), float(Hobbies.COMPETE_SKILL))
+	assert_eq(session.hobby_data.start_skill(state, "piano"), Hobbies.GIFTED_SKILL)
 
 
 func test_the_body_stays_young_until_the_perk_runs_out() -> void:

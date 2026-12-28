@@ -5,281 +5,2370 @@
 			"field": "art",
 			"name": "guitar",
 			"start": "Learn the guitar",
-			"practice": "Practice guitar",
-			"attrs": [
-				"creativity",
-				"perception"
-			],
+			"attrs": ["creativity", "perception"],
 			"min_age": 8,
 			"cost": 300,
-			"careers": [
-				"musician"
-			],
+			"careers": ["musician"],
 			"compete": "Play a gig",
 			"win": "I played a packed bar and the crowd sang along. I made %s and one groupie.",
 			"lose": "I played to three people and a bartender who asked me to stop.",
-			"prize": [
-				200,
-				3000
-			],
-			"practice_text": "I practiced until my fingertips went numb. The neighbors went numb too.",
+			"prize": [200, 3000],
 			"pro": "musician",
-			"go_pro": "Go pro as a musician"
+			"go_pro": "Go pro as a musician",
+			"idle": "Nothing planned. I just play.",
+			"who": {
+				"name": "Marek Nowak",
+				"gender": "male",
+				"years": 22,
+				"about": "My teacher · owns five strings"
+			},
+			"firsts": [
+				{
+					"name": "Three chords in a row",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "The neighbors moved their sofa."
+				},
+				{
+					"name": "A gig",
+					"by": "contest",
+					"hint": "Play a gig",
+					"says": "Three people came. One was the bartender."
+				},
+				{
+					"name": "A fan I'm not related to",
+					"by": "win|band",
+					"hint": "Start a band, or win them over at a gig",
+					"says": "I signed a napkin. It was my napkin."
+				}
+			],
+			"contest": {
+				"about": "in front of people",
+				"icon": "mic",
+				"first": "My first gig. Marek is on before me. He has five strings and no fear.",
+				"again": "Marek is on before me again. The crowd likes him. He's {age} and still says 'this one's new'.",
+				"gone": "My turn on stage. Marek's old stool is still there. Nobody sits on it.",
+				"safe": "Play the songs they know",
+				"bold": "Play only my own songs",
+				"silly": "Give Marek my spot",
+				"silly_text": "I gave Marek ten more minutes. He bought me a drink and a sixth string, for luck.",
+				"thing": "A set list, signed by the bartender"
+			},
+			"projects": [
+				{
+					"id": "song",
+					"name": "A song for somebody",
+					"icon": "radio",
+					"about": "I choose who. They may hear it.",
+					"years": 1,
+					"label": "A song for {who}",
+					"ask": "A song for whom?",
+					"given": "{who} hums it in the shower",
+					"for": true,
+					"left_label": "Keep my half",
+					"mid": {
+						"text": "The song for {who} has a lovely chorus and no second verse. Marek says a song without a second verse is a doorbell.",
+						"choices": [
+							{
+								"label": "Write what I really feel",
+								"text": "The second verse is honest. It took nine evenings and most of my dignity.",
+								"luck": 0.2
+							},
+							{
+								"label": "Rhyme '{who}' with 'malaria'",
+								"text": "It almost rhymes. I have decided that it rhymes.",
+								"luck": -0.15
+							},
+							{
+								"label": "Ask Marek to help",
+								"text": "Marek hummed something and went home. It was better than all of mine.",
+								"luck": 0.1
+							}
+						]
+					},
+					"made": "“{who} (Oh Dear)”",
+					"note": "Three minutes long. I only cry in one of them.",
+					"price": 400,
+					"done": "“{who} (Oh Dear)” is finished. It's three minutes long, and I only cry in one of them.",
+					"ends": [
+						{
+							"way": "give",
+							"label": "Play it for {who}",
+							"text": "{who} listened to all of it, then asked to hear it again. I had forgotten the beginning by then."
+						},
+						{
+							"way": "show",
+							"label": "Play it at the open mic",
+							"text": "The open mic went quiet. The good kind. A man put down his sandwich."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a singer",
+							"text": "A singer bought it and changed the name to 'Kevin'. It works, which hurts."
+						},
+						{
+							"way": "keep",
+							"label": "Keep it in a drawer",
+							"text": "It lives in a drawer now. Some nights I open the drawer a little."
+						}
+					],
+					"fail": "The song for {who} turned out to be an old song that already exists. A famous one.",
+					"left": "Half a song",
+					"left_note": "The half that was really mine"
+				},
+				{
+					"id": "band",
+					"name": "Start a band",
+					"icon": "band",
+					"about": "With two friends and no drummer",
+					"years": 2,
+					"left_label": "Keep a T-shirt",
+					"again": "Start again without him",
+					"min_age": 14,
+					"mid": {
+						"text": "The band needs a name by Friday. There are three of us and eleven suggestions, nine of them about cheese.",
+						"choices": [
+							{
+								"label": "Unpaid Parking Ticket",
+								"text": "We're Unpaid Parking Ticket now. It's on the T-shirts, so it's law.",
+								"luck": 0.1
+							},
+							{
+								"label": "Let the drummer decide",
+								"text": "We found a drummer and let him decide. We're called Drummer.",
+								"luck": -0.1
+							},
+							{
+								"label": "Vote, properly",
+								"text": "We voted for two hours. Everybody lost, and we're closer for it.",
+								"luck": 0.15
+							}
+						]
+					},
+					"made": "The band's first tape",
+					"note": "You can hear a dog in the second song. We kept the dog.",
+					"price": 300,
+					"done": "The band has a tape, a van that starts and eleven fans. We counted twice.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Go on tour",
+							"text": "We toured four towns and one wedding. The bride cried. We hope it was the song."
+						},
+						{
+							"way": "sell",
+							"label": "Sell the tapes from the van",
+							"text": "We sold every tape. One came back, politely."
+						},
+						{
+							"way": "keep",
+							"label": "Keep the first tape",
+							"text": "The first tape is mine. We played coin toss for it and I own the coin."
+						}
+					],
+					"fail": "The band has split up. Two of us wanted a new name. The third had already bought the T-shirts.",
+					"left": "A band T-shirt",
+					"left_note": "From a band that split up over the name"
+				},
+				{
+					"id": "album",
+					"name": "Record an album",
+					"icon": "headphones",
+					"about": "The studio smells of old carpet",
+					"years": 3,
+					"skill": 50,
+					"cost": 2000,
+					"min_age": 16,
+					"left_label": "Keep what's left",
+					"mid": {
+						"text": "The studio man says the album is too long, too quiet and 'very personal'. He charges by the hour.",
+						"choices": [
+							{
+								"label": "Cut four songs",
+								"text": "I cut four songs. They were my favorites. Nobody will ever know.",
+								"luck": 0.2
+							},
+							{
+								"label": "Add a choir",
+								"text": "The choir is eleven people from the bakery downstairs. They're excellent, and floury.",
+								"luck": 0.05
+							},
+							{
+								"label": "Change nothing",
+								"text": "I changed nothing. He sighed for an hour and charged me for it.",
+								"luck": -0.1
+							}
+						]
+					},
+					"made": "My album",
+					"note": "Nine songs, one cover, my face slightly out of focus",
+					"price": 2500,
+					"done": "The album is done. Nine songs, a cover, and my name spelled right on the second try.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Play it on the radio",
+							"text": "The radio played it at four in the morning. Somebody called in. It was a wrong number, but still."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a label",
+							"text": "A small label bought it. They use words like 'niche', and pay me in actual money."
+						},
+						{
+							"way": "keep",
+							"label": "Press one copy, for me",
+							"text": "There's one copy. It's the rarest album in the world."
+						}
+					],
+					"fail": "The studio closed the week before the last song. The tapes were in there, and so was my good jacket.",
+					"left": "The bass track",
+					"left_note": "Forty minutes of somebody else's bass"
+				}
+			],
+			"rust": "My fingers have gone soft."
 		},
 		{
 			"id": "piano",
 			"field": "art",
 			"name": "piano",
 			"start": "Take piano lessons",
-			"practice": "Practice piano",
-			"attrs": [
-				"creativity",
-				"logic"
-			],
+			"attrs": ["creativity", "logic"],
 			"min_age": 5,
 			"cost": 1500,
-			"careers": [
-				"musician"
-			],
+			"careers": ["musician"],
 			"compete": "Enter a piano competition",
 			"win": "I won the competition and %s. The judges cried, or had allergies.",
 			"lose": "My hands froze on the second page. The silence was loud.",
-			"prize": [
-				500,
-				5000
-			],
-			"practice_text": "Scales, scales, scales. Then one beautiful song. Then scales.",
+			"prize": [500, 5000],
 			"pro": "concert_pianist",
-			"go_pro": "Go pro as a concert pianist"
+			"go_pro": "Go pro as a concert pianist",
+			"idle": "Nothing planned. I just play.",
+			"who": {
+				"name": "Grace Okafor",
+				"gender": "female",
+				"years": 26,
+				"about": "My teacher · hears wrong notes through walls"
+			},
+			"firsts": [
+				{
+					"name": "A song with both hands",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "The left hand was late, but it came."
+				},
+				{
+					"name": "Somebody cries, for the right reasons",
+					"by": "show",
+					"hint": "Finish something and play it for people",
+					"says": "It was during the slow part, not the bill."
+				},
+				{
+					"name": "First prize",
+					"by": "win",
+					"hint": "Enter a competition",
+					"says": "I held the cup like a baby, slightly wrong."
+				}
+			],
+			"contest": {
+				"about": "three judges, one lamp",
+				"icon": "certificate",
+				"first": "The competition. Mrs. Okafor sits in the front row with her eyes closed. She's only listening for one thing.",
+				"again": "The competition again. Mrs. Okafor is {age} and still closes her eyes. She has started to smile at the wrong places.",
+				"gone": "The competition. The seat in the front row is empty, and I still hear her tut.",
+				"safe": "Play what I know by heart",
+				"bold": "Play the fast one",
+				"silly": "Play what she used to hum",
+				"silly_text": "I played the little tune she hums when she thinks nobody hears. She opened her eyes.",
+				"thing": "A small golden piano"
+			},
+			"projects": [
+				{
+					"id": "grandma",
+					"name": "The song Grandma always hummed",
+					"icon": "radio",
+					"about": "Nobody knows what it's called",
+					"years": 1,
+					"left_label": "Learn the jingle anyway",
+					"mid": {
+						"text": "I have the first eight notes of Grandma's song. The family remembers three different endings, loudly.",
+						"choices": [
+							{
+								"label": "Ask everybody to hum it",
+								"text": "I collected nine endings. Somewhere in the middle of them is the right one.",
+								"luck": 0.2
+							},
+							{
+								"label": "Write my own ending",
+								"text": "My ending is better. That's not the point, but it is.",
+								"luck": 0.05
+							},
+							{
+								"label": "Look for a record of it",
+								"text": "I bought forty old records. One of them hums.",
+								"luck": -0.05
+							}
+						]
+					},
+					"made": "Grandma's song, written down",
+					"note": "With all the wrong notes she put in",
+					"price": 150,
+					"done": "I found it. It's Grandma's song, all of it, with the wrong notes in the right places.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Play it at the family dinner",
+							"text": "Nobody finished their soup. Someone sang along, half a second behind, like she did."
+						},
+						{
+							"way": "sell",
+							"label": "Let a film use it",
+							"text": "It plays in a film now, while a man looks at rain."
+						},
+						{
+							"way": "keep",
+							"label": "Write it down and keep it",
+							"text": "It's written down. It can't get lost any more."
+						}
+					],
+					"fail": "It was the jingle of a soap company. Grandma hummed an advertisement for sixty years.",
+					"left": "The soap jingle",
+					"left_note": "Grandma's favorite. For very soft hands."
+				},
+				{
+					"id": "recital",
+					"name": "A concert in my living room",
+					"icon": "chairs",
+					"about": "Eleven chairs, one of them a bucket",
+					"years": 1,
+					"left_label": "Keep the pedal",
+					"mid": {
+						"text": "Eleven people are coming and I own four chairs. Also, the piano has started to click.",
+						"choices": [
+							{
+								"label": "Tune the piano",
+								"text": "The man who tuned it said 'oh dear' twice, then fixed it.",
+								"luck": 0.2
+							},
+							{
+								"label": "Borrow chairs",
+								"text": "I borrowed chairs from the dentist. Everybody sits very straight.",
+								"luck": 0.05
+							},
+							{
+								"label": "Call the click modern",
+								"text": "The click is part of the piece now. I put it on the program.",
+								"luck": -0.1
+							}
+						]
+					},
+					"made": "The program of my concert",
+					"note": "It says 'intermission'. There was soup.",
+					"price": 0,
+					"done": "Eleven people sat in my living room and none of them left. I had locked nothing.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Do an encore",
+							"text": "I played one more, and then the first one again, because that's all there is."
+						},
+						{
+							"way": "keep",
+							"label": "Keep a program",
+							"text": "I kept a program. My name is on it in the biggest letters I could afford."
+						}
+					],
+					"fail": "The pedal came off in the first minute. I finished standing up. It was moving, in both meanings.",
+					"left": "A piano pedal",
+					"left_note": "It came off during the quiet part"
+				},
+				{
+					"id": "waltz",
+					"name": "Write a waltz",
+					"icon": "scroll",
+					"about": "For people who can count to three",
+					"years": 2,
+					"skill": 50,
+					"left_label": "Keep the pages",
+					"mid": {
+						"text": "My waltz is nice, but it keeps turning into another waltz. Mrs. Okafor says all waltzes do that.",
+						"choices": [
+							{
+								"label": "Start over from the middle",
+								"text": "I kept the middle and threw away both ends. It breathes now.",
+								"luck": 0.2
+							},
+							{
+								"label": "Add a surprise",
+								"text": "There's a fourth beat in it, once. Dancers fall there.",
+								"luck": -0.1
+							},
+							{
+								"label": "Dance to it, alone",
+								"text": "I danced it through the kitchen. I know now what's wrong, and where the table is.",
+								"luck": 0.15
+							}
+						]
+					},
+					"made": "A waltz in G",
+					"note": "For anybody, or for two",
+					"price": 900,
+					"done": "The waltz is finished. I played it, and my own foot tapped. I had not asked it to.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Have people dance to it",
+							"text": "They danced. Two of them had come with other people and left together."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a ballroom",
+							"text": "The ballroom plays it at ten to nine. The old couples complain that it's new."
+						},
+						{
+							"way": "keep",
+							"label": "Put it in the piano bench",
+							"text": "It's in the bench, under the scales, where good things wait."
+						}
+					],
+					"fail": "I played it for a musician, who said 'lovely', and then the composer's name. It wasn't mine.",
+					"left": "A borrowed waltz",
+					"left_note": "I wrote it. Two hundred years too late."
+				}
+			],
+			"rust": "My left hand has moved on."
 		},
 		{
 			"id": "painting",
 			"field": "art",
 			"name": "painting",
 			"start": "Take up painting",
-			"practice": "Paint",
-			"attrs": [
-				"creativity",
-				"perception"
-			],
+			"attrs": ["creativity", "perception"],
 			"min_age": 5,
 			"cost": 200,
-			"careers": [
-				"graphic_designer"
-			],
+			"careers": ["graphic_designer"],
 			"compete": "Show at a gallery",
 			"win": "A collector bought my painting for %s. She says it's 'raw'. I say it's a cat.",
 			"lose": "Nobody bought anything. One man stood in front of my work for a while; he was waiting for the bathroom.",
-			"prize": [
-				300,
-				8000
-			],
-			"practice_text": "I painted all year. Some of it is art. Most of it is brown.",
+			"prize": [300, 8000],
 			"pro": "painter",
-			"go_pro": "Go pro as a painter"
+			"go_pro": "Go pro as a painter",
+			"idle": "Nothing planned. I just paint.",
+			"who": {
+				"name": "Lucien Fabre",
+				"gender": "male",
+				"years": 16,
+				"about": "A painter · one blue square a year"
+			},
+			"firsts": [
+				{
+					"name": "A cat somebody recognizes",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "They said 'nice dog' first. We got there."
+				},
+				{
+					"name": "A sale",
+					"by": "sell",
+					"hint": "Finish something and sell it",
+					"says": "I wrapped it in three blankets and waved after it."
+				},
+				{
+					"name": "A sale to a stranger",
+					"by": "sell:2",
+					"hint": "Sell another one",
+					"says": "I don't know their name. They know my cat."
+				}
+			],
+			"contest": {
+				"about": "strangers with small glasses",
+				"icon": "picture",
+				"first": "The gallery hangs me next to Lucien. He has brought a blue square. People are nodding at it.",
+				"again": "Lucien's square again. He's {age}, and this year it's slightly bluer. People gasp.",
+				"gone": "The gallery. There's an empty place on the wall where a blue square used to be. It's the best thing here.",
+				"safe": "Show my best one",
+				"bold": "Show the strange one",
+				"silly": "Trade a painting with Lucien",
+				"silly_text": "I gave him my cat. He gave me a square. I look at it every morning and it does something to me.",
+				"thing": "A small red dot, from the frame",
+				"shows": true
+			},
+			"projects": [
+				{
+					"id": "portrait",
+					"name": "A portrait of somebody",
+					"icon": "picture",
+					"about": "I choose who. They have to sit still.",
+					"years": 1,
+					"label": "A portrait of {who}",
+					"ask": "A portrait of whom?",
+					"given": "Hangs in {who}'s hall, facing the wall",
+					"for": true,
+					"left_label": "Keep the stranger",
+					"mid": {
+						"text": "{who} has been sitting for three hours and would like to know why the painting has no mouth yet.",
+						"choices": [
+							{
+								"label": "Tell them why",
+								"text": "I said the mouth is the hardest part. {who} smiled, and there it was.",
+								"luck": 0.2
+							},
+							{
+								"label": "Paint them without one",
+								"text": "It's modern now. {who} looks like somebody with a secret.",
+								"luck": -0.1
+							},
+							{
+								"label": "Give them cake, paint the cake",
+								"text": "The cake came out beautifully. {who} is behind it, a little.",
+								"luck": 0.05
+							}
+						]
+					},
+					"made": "Portrait of {who}",
+					"note": "It has their eyes, roughly where they go",
+					"price": 500,
+					"done": "The portrait of {who} is done. It has their eyes, roughly where they go.",
+					"ends": [
+						{
+							"way": "give",
+							"label": "Give it to {who}",
+							"text": "{who} looked at it for a long time and said 'is that what I look like?', then hung it up anyway."
+						},
+						{
+							"way": "show",
+							"label": "Hang it in the café",
+							"text": "It hangs in the café. People ask the face for the bill."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it",
+							"text": "A man bought it because it reminds him of his landlord."
+						},
+						{
+							"way": "keep",
+							"label": "Keep it at home",
+							"text": "It hangs in my hall. {who} watches me look for my keys."
+						}
+					],
+					"fail": "{who} came to see it and asked who it was. Then I looked at it too, and I wasn't sure.",
+					"left": "A portrait of nobody",
+					"left_note": "A stranger, painted with love"
+				},
+				{
+					"id": "wall",
+					"name": "The kitchen wall",
+					"icon": "home",
+					"about": "A big one. It can't be hung wrong.",
+					"years": 1,
+					"left_label": "Keep a piece of it",
+					"mid": {
+						"text": "The kitchen wall is half a forest. It needs an animal in it, and I can only do three.",
+						"choices": [
+							{
+								"label": "A deer",
+								"text": "The deer looks surprised. So would I be, in a kitchen.",
+								"luck": 0.15
+							},
+							{
+								"label": "A cat, obviously",
+								"text": "There's a cat in the forest now. The forest is fine with it.",
+								"luck": 0.1
+							},
+							{
+								"label": "A very big deer",
+								"text": "The deer didn't stop at the wall. It has one leg on the fridge.",
+								"luck": -0.1
+							}
+						]
+					},
+					"made": "A photo of the kitchen wall",
+					"note": "The wall stayed. I would have too.",
+					"price": 0,
+					"done": "The kitchen is a forest. I made coffee in it this morning and heard no birds, but nearly.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Invite the whole street",
+							"text": "The whole street came to see it. Two of them want one. One wants the deer removed."
+						},
+						{
+							"way": "keep",
+							"label": "Just have breakfast in it",
+							"text": "I eat my toast at the edge of the woods now."
+						}
+					],
+					"fail": "The wall was damp. The forest is sliding, slowly, into the sink.",
+					"left": "A piece of the forest",
+					"left_note": "It fell off in one piece, with a leaf on it"
+				},
+				{
+					"id": "series",
+					"name": "Ten paintings that belong together",
+					"icon": "palette",
+					"about": "Nobody knows why yet. Neither do I.",
+					"years": 3,
+					"skill": 50,
+					"left_label": "Keep them all anyway",
+					"mid": {
+						"text": "Seven of the ten are done. Lucien came by, looked at all of them and only said 'hm'.",
+						"choices": [
+							{
+								"label": "Ask what 'hm' means",
+								"text": "He said it means the fourth one is lying. He was right. I painted it again.",
+								"luck": 0.2
+							},
+							{
+								"label": "Hide them for a month",
+								"text": "After a month, two of them were bad and one had become good by itself.",
+								"luck": 0.1
+							},
+							{
+								"label": "Paint three more, quickly",
+								"text": "The last three took one weekend. They look like a weekend.",
+								"luck": -0.15
+							}
+						]
+					},
+					"made": "Ten paintings that belong together",
+					"note": "If one moves, the others notice",
+					"price": 3000,
+					"done": "Ten paintings stand along the wall, and they do belong together. I can't explain it. I tried, and stopped.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Show all ten",
+							"text": "People walked past all ten, then back to the first. That's the whole dream."
+						},
+						{
+							"way": "sell",
+							"label": "Sell them, together",
+							"text": "A hotel bought all ten. They hang on ten different floors. I try not to think about it."
+						},
+						{
+							"way": "keep",
+							"label": "Keep them together, with me",
+							"text": "All ten live with me. I sleep on the sofa, but they're together."
+						}
+					],
+					"fail": "I hung up all ten and stepped back. It's nine paintings and a mistake. I don't know which.",
+					"left": "Nine paintings and a mistake",
+					"left_note": "Every visitor picks another one"
+				}
+			],
+			"rust": "My cats look like dogs again."
 		},
 		{
 			"id": "writing",
 			"field": "art",
 			"name": "writing",
 			"start": "Start writing a novel",
-			"practice": "Write",
-			"attrs": [
-				"creativity",
-				"logic"
-			],
+			"attrs": ["creativity", "logic"],
 			"min_age": 10,
 			"cost": 0,
-			"careers": [
-				"journalist"
-			],
+			"careers": ["journalist"],
 			"compete": "Submit to a writing contest",
 			"win": "My story won the contest and %s. My mother finally read something of mine.",
 			"lose": "The rejection letter was so polite I almost framed it.",
-			"prize": [
-				300,
-				6000
-			],
-			"practice_text": "I wrote 50,000 words this year. Some of them were in the right order.",
+			"prize": [300, 6000],
 			"pro": "novelist",
-			"go_pro": "Go pro as a novelist"
+			"go_pro": "Go pro as a novelist",
+			"idle": "Nothing planned. I just write.",
+			"who": {
+				"name": "Beatrix Lang",
+				"gender": "female",
+				"years": 14,
+				"about": "An editor · crosses out adverbs, angrily"
+			},
+			"firsts": [
+				{
+					"name": "A page I don't throw away",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "It had one good sentence. I built a page around it."
+				},
+				{
+					"name": "Something in print",
+					"by": "sell",
+					"hint": "Finish something and sell it",
+					"says": "I bought six copies and read each one."
+				},
+				{
+					"name": "A reader who asks for more",
+					"by": "show",
+					"hint": "Finish something and let people read it",
+					"says": "They asked what happens next. I said I'd ask."
+				}
+			],
+			"contest": {
+				"about": "a jury that reads everything",
+				"icon": "pen",
+				"first": "The contest. Beatrix Lang is on the jury with a red pen. She has already crossed out my title.",
+				"again": "Beatrix is on the jury again. She's {age} and has a new red pen. The old one died of me.",
+				"gone": "The contest. The jury is kind this year. I miss the red pen.",
+				"safe": "Send the polished one",
+				"bold": "Send the honest one",
+				"silly": "Send a letter to Beatrix instead",
+				"silly_text": "I sent Beatrix a letter without a single adverb. She answered, warmly. She crossed out 'warmly'.",
+				"thing": "A red pen, empty",
+				"shows": true
+			},
+			"projects": [
+				{
+					"id": "poem",
+					"name": "A poem for somebody",
+					"icon": "letter",
+					"about": "I choose who. It will rhyme, or try to.",
+					"years": 1,
+					"label": "A poem for {who}",
+					"ask": "A poem for whom?",
+					"given": "Folded very small, in {who}'s wallet",
+					"for": true,
+					"left_label": "Keep the drafts",
+					"mid": {
+						"text": "The poem for {who} is four lines long. The fourth line is 'something something moon'.",
+						"choices": [
+							{
+								"label": "Take out the moon",
+								"text": "It's a better poem without the moon. Most things are.",
+								"luck": 0.2
+							},
+							{
+								"label": "More moon",
+								"text": "It's all moon now. {who} appears briefly, in moonlight.",
+								"luck": -0.1
+							},
+							{
+								"label": "Watch {who} for a day and take notes",
+								"text": "I wrote down what {who} does with a teaspoon. That was the poem.",
+								"luck": 0.15
+							}
+						]
+					},
+					"made": "Four lines about {who}",
+					"note": "The fourth one took a year",
+					"price": 80,
+					"done": "The poem for {who} is finished. It's four lines, and the last one took me a year.",
+					"ends": [
+						{
+							"way": "give",
+							"label": "Read it to {who}",
+							"text": "{who} said nothing, then asked for the paper, folded it very small and put it somewhere safe."
+						},
+						{
+							"way": "show",
+							"label": "Read it at the bookshop",
+							"text": "Nine people clapped with one hand, because of the wine."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a card company",
+							"text": "It's on a birthday card now. There's a hedgehog next to it."
+						},
+						{
+							"way": "keep",
+							"label": "Keep it in a book",
+							"text": "It's in a book, at a page I like. Someone will find it."
+						}
+					],
+					"fail": "{who} found the drafts before I was done. All fifty-one. With the comments.",
+					"left": "Fifty-one drafts",
+					"left_note": "The comments are the best part"
+				},
+				{
+					"id": "family",
+					"name": "A story about my family, names changed",
+					"icon": "people",
+					"about": "They'll recognize themselves anyway",
+					"years": 2,
+					"left_label": "Keep the chapter",
+					"mid": {
+						"text": "In my story there's an uncle who eats a whole wedding cake. I've changed his name. I haven't changed the cake.",
+						"choices": [
+							{
+								"label": "Change the cake",
+								"text": "It's a ham now. It's less true, and everybody is safe.",
+								"luck": 0.15
+							},
+							{
+								"label": "Leave it as it was",
+								"text": "It stays. It's the best page, and he did it.",
+								"luck": 0.05
+							},
+							{
+								"label": "Ask the family first",
+								"text": "I asked. Everybody wants a bigger part.",
+								"luck": -0.05
+							}
+						]
+					},
+					"made": "“The Whole Cake”",
+					"note": "Any resemblance is his own fault",
+					"price": 800,
+					"done": "The story is done. It has an uncle, a cake and four people who will want to talk to me.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Read it at the next family party",
+							"text": "They laughed until the cake part. Then they laughed at him. He bowed."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a magazine",
+							"text": "A magazine printed it. The uncle bought thirty copies and signs them."
+						},
+						{
+							"way": "keep",
+							"label": "Wait until they've all forgotten",
+							"text": "It stays in the drawer until everybody has forgotten the cake. Nobody will."
+						}
+					],
+					"fail": "Somebody read the first chapter aloud at a funeral. It was not that kind of chapter.",
+					"left": "Chapter one",
+					"left_note": "Read once, at the wrong moment"
+				},
+				{
+					"id": "novel",
+					"name": "A novel",
+					"icon": "book",
+					"about": "It has a dog in it. The dog lives.",
+					"years": 3,
+					"skill": 50,
+					"min_age": 14,
+					"left_label": "Keep mine",
+					"mid": {
+						"text": "Page 212. My hero has been standing in a doorway since March. Beatrix asks if he's ever going in.",
+						"choices": [
+							{
+								"label": "He goes in",
+								"text": "He went in. There was a whole second half in there.",
+								"luck": 0.2
+							},
+							{
+								"label": "He turns around",
+								"text": "He turned around and it's a different book now. A better one, if I ever finish.",
+								"luck": 0.05
+							},
+							{
+								"label": "Describe the doorway",
+								"text": "I described the doorway. Eleven pages. It's a very good doorway.",
+								"luck": -0.15
+							}
+						]
+					},
+					"made": "My novel",
+					"note": "412 pages, and the dog lives",
+					"price": 4000,
+					"done": "I typed 'The End' and sat there. 412 pages, and the dog lives.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Read from it at the library",
+							"text": "Fourteen people came, and one of them had read it already. She corrected me."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a publisher",
+							"text": "It's in shops. I move it to the front table when nobody looks."
+						},
+						{
+							"way": "keep",
+							"label": "Print one, for the shelf",
+							"text": "One copy, on my shelf, between two famous ones. It holds its own."
+						}
+					],
+					"fail": "Somebody published the same novel in spring. The same doorway and everything. Their dog dies.",
+					"left": "A novel, unpublished",
+					"left_note": "In mine, the dog lives"
+				}
+			],
+			"rust": "The adverbs are coming back."
 		},
 		{
 			"id": "coding",
 			"name": "coding",
 			"start": "Learn to code",
-			"practice": "Code a side project",
-			"attrs": [
-				"logic",
-				"willpower"
-			],
+			"attrs": ["logic", "willpower"],
 			"min_age": 10,
 			"from_year": 1980,
 			"cost": 0,
-			"careers": [
-				"software_engineer"
-			],
+			"careers": ["software_engineer"],
 			"compete": "Enter a hackathon",
 			"win": "Our program won the hackathon and %s. It mostly works.",
 			"lose": "Our demo crashed on stage. The judges were kind about the error message.",
-			"prize": [
-				500,
-				8000
-			],
-			"practice_text": "I built a program nobody asked for. It has dark mode, though.",
+			"prize": [500, 8000],
 			"pro": "software_engineer",
-			"go_pro": "Go pro as a software engineer"
+			"go_pro": "Go pro as a software engineer",
+			"idle": "Nothing planned. I just code.",
+			"who": {
+				"name": "semicolon_dan",
+				"gender": "male",
+				"years": 4,
+				"about": "Online · I've never seen his face",
+				"icon": "laptop"
+			},
+			"firsts": [
+				{
+					"name": "A program that runs twice",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "The second time was a surprise to us both."
+				},
+				{
+					"name": "A user",
+					"by": "done",
+					"hint": "Finish something",
+					"says": "It was me, but I was very critical."
+				},
+				{
+					"name": "A user who isn't me",
+					"by": "show|give|sell",
+					"hint": "Let somebody else have it",
+					"says": "He wrote 'it's broken'. A user!"
+				}
+			],
+			"contest": {
+				"about": "48 hours, no windows",
+				"icon": "console",
+				"first": "The hackathon. A message pops up: 'good luck. you forgot a semicolon'. It's from semicolon_dan. I had.",
+				"again": "Hackathon. semicolon_dan is somewhere in this room. He just wrote 'line 40'. He's right about line 40.",
+				"gone": "The hackathon. No message pops up. I check line 40 anyway.",
+				"safe": "Build something that works",
+				"bold": "Build something nobody has seen",
+				"silly": "Look for semicolon_dan",
+				"silly_text": "I asked everyone in the room. Everyone said it was somebody else. When I came back, my code was fixed.",
+				"thing": "A very loud keyboard"
+			},
+			"projects": [
+				{
+					"id": "game",
+					"name": "A game for somebody",
+					"icon": "dice",
+					"about": "I choose who. They're the hero.",
+					"years": 1,
+					"label": "A game for {who}",
+					"ask": "A game for whom?",
+					"given": "{who} is stuck on level three, and won't be helped",
+					"for": true,
+					"left_label": "Keep a copy, carefully",
+					"mid": {
+						"text": "In the game, {who} can jump, but not come down. I've looked at it for a week.",
+						"choices": [
+							{
+								"label": "Fix the jump",
+								"text": "It was one minus sign. A week, one minus sign.",
+								"luck": 0.2
+							},
+							{
+								"label": "Call it a flying game",
+								"text": "It's a flying game now. I've drawn some clouds.",
+								"luck": 0.05
+							},
+							{
+								"label": "Ask semicolon_dan",
+								"text": "He answered with a single character. It worked.",
+								"luck": 0.1
+							}
+						]
+					},
+					"made": "“{who} Saves Tuesday”",
+					"note": "Four levels and one secret door",
+					"price": 300,
+					"done": "“{who} Saves Tuesday” is done. It has four levels, and {who} comes down again after jumping.",
+					"ends": [
+						{
+							"way": "give",
+							"label": "Give it to {who}",
+							"text": "{who} played it all evening and found a secret door. I didn't build a door."
+						},
+						{
+							"way": "show",
+							"label": "Put it online",
+							"text": "Two thousand people have been {who} now. One of them got stuck in the menu."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a games company",
+							"text": "They bought it and called the hero Blip."
+						},
+						{
+							"way": "keep",
+							"label": "Keep it on my computer",
+							"text": "It's in a folder called 'taxes', where it's safe."
+						}
+					],
+					"fail": "{who} started it and the computer went quiet. For good. It was a very short game.",
+					"left": "A game that ends early",
+					"left_note": "Runs once per computer"
+				},
+				{
+					"id": "town",
+					"name": "Fix the town's website",
+					"icon": "globe",
+					"about": "It still says 'Happy 1999'",
+					"years": 1,
+					"min_age": 12,
+					"left_label": "Keep the receipt",
+					"mid": {
+						"text": "The town's website has a button that says 'Do not press'. Nobody at town hall knows what it does.",
+						"choices": [
+							{
+								"label": "Press it",
+								"text": "The fountain on the square went on. It had been off for nine years.",
+								"luck": 0.15
+							},
+							{
+								"label": "Remove it",
+								"text": "I removed the button. The next morning the bus timetable was gone too. I put it back.",
+								"luck": -0.05
+							},
+							{
+								"label": "Write a manual for it",
+								"text": "The manual is one page long. It says 'do not press', with reasons.",
+								"luck": 0.1
+							}
+						]
+					},
+					"made": "A thank-you letter from the town",
+					"note": "With a stamp, a seal and a typo",
+					"price": 0,
+					"done": "The town's website works. You can pay a parking ticket in two clicks. People are furious.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Hold a small ceremony",
+							"text": "The mayor cut a ribbon in front of a computer. The scissors were huge."
+						},
+						{
+							"way": "keep",
+							"label": "Frame the letter",
+							"text": "The letter is framed. They spelled my name with a semicolon."
+						}
+					],
+					"fail": "It worked for an hour. Then the whole town was for sale, for one coin. Somebody bought the bridge.",
+					"left": "The receipt for a bridge",
+					"left_note": "Sold for one coin, returned with thanks"
+				},
+				{
+					"id": "app",
+					"name": "An app nobody asked for",
+					"icon": "quietphone",
+					"about": "It does one thing. I forget which.",
+					"years": 2,
+					"skill": 50,
+					"min_age": 14,
+					"left_label": "Keep it installed",
+					"mid": {
+						"text": "The app tells you when your tea is ready. A tester says a tea bag does that too.",
+						"choices": [
+							{
+								"label": "Add biscuits",
+								"text": "It knows about biscuits now. That changed everything.",
+								"luck": 0.2
+							},
+							{
+								"label": "Remove everything but the bell",
+								"text": "It's a bell. A very good bell. People like it.",
+								"luck": 0.1
+							},
+							{
+								"label": "Add friends, news and a map",
+								"text": "It does everything now, slowly, and the tea goes cold.",
+								"luck": -0.15
+							}
+						]
+					},
+					"made": "The first version of my app",
+					"note": "It crashes if you're drinking coffee",
+					"price": 5000,
+					"done": "The app is out. Nobody asked for it, and eleven thousand people have it.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Give it away for free",
+							"text": "It's free. A stranger wrote that it saved his marriage. He didn't say how."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it",
+							"text": "A company bought it for the bell. They've turned the bell off."
+						},
+						{
+							"way": "keep",
+							"label": "Keep running it myself",
+							"text": "I run it from my kitchen. When it goes down, so do I."
+						}
+					],
+					"fail": "Somebody else brought out the same app the same day. Theirs has a duck.",
+					"left": "An app without a duck",
+					"left_note": "The duck made all the difference"
+				}
+			],
+			"rust": "Nothing starts any more."
 		},
 		{
 			"id": "chess",
 			"name": "chess",
 			"start": "Join a chess club",
-			"practice": "Study chess",
-			"attrs": [
-				"logic",
-				"perception"
-			],
+			"attrs": ["logic", "perception"],
 			"min_age": 6,
 			"cost": 30,
 			"compete": "Play a chess tournament",
 			"win": "I won the tournament and %s. My opponent tipped over his king and then the table.",
 			"lose": "I lost to a nine-year-old who was also eating a sandwich.",
-			"prize": [
-				200,
-				4000
-			],
-			"practice_text": "I studied openings all year. I can now lose in much more sophisticated ways.",
+			"prize": [200, 4000],
 			"pro": "chess_pro",
-			"go_pro": "Go pro as a chess player"
+			"go_pro": "Go pro as a chess player",
+			"idle": "Nothing planned. I just play.",
+			"who": {
+				"name": "Ida Holm",
+				"gender": "female",
+				"about": "My rival · always brings a sandwich",
+				"age": 9
+			},
+			"firsts": [
+				{
+					"name": "A win",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "He said he let me. He didn't."
+				},
+				{
+					"name": "A cup",
+					"by": "win",
+					"hint": "Play a tournament",
+					"says": "It holds exactly one egg."
+				},
+				{
+					"name": "Beating Ida",
+					"by": "win:2",
+					"hint": "Win another tournament",
+					"says": "She offered me the other half of the sandwich. I nearly cried.",
+					"proper": true
+				}
+			],
+			"contest": {
+				"about": "against Ida and her sandwich",
+				"icon": "trophy",
+				"first": "The final. Across the board sits Ida Holm. She's nine and eating a sandwich.",
+				"again": "The final. Across the board sits Ida Holm. She was nine and eating a sandwich when we met. She's {age} now, and has brought a sandwich.",
+				"gone": "The final. My opponent has brought nothing to eat. It feels wrong.",
+				"safe": "Play it safe",
+				"bold": "Sacrifice my queen",
+				"silly": "Ask for a bite",
+				"silly_text": "Ida gave me half. We called it a draw and shared the chips. The referee had no rule for it.",
+				"thing": "A chess cup"
+			},
+			"projects": [
+				{
+					"id": "park",
+					"name": "Beat the old man in the park",
+					"icon": "tree",
+					"about": "He's been winning since before the park",
+					"years": 1,
+					"left_label": "Frame the list",
+					"mid": {
+						"text": "The old man in the park has beaten me eleven times. Today he nodded at one of my moves.",
+						"choices": [
+							{
+								"label": "Play that move again",
+								"text": "I played it again. He'd been waiting for it. But I saw how.",
+								"luck": 0.15
+							},
+							{
+								"label": "Study him, not the board",
+								"text": "He scratches his ear before a mistake. I have eleven pages about the ear.",
+								"luck": 0.2
+							},
+							{
+								"label": "Bring him a coffee",
+								"text": "He drank the coffee and beat me a twelfth time, warmly.",
+								"luck": -0.05
+							}
+						]
+					},
+					"made": "The old man's white knight",
+					"note": "He said I'd earned it. Then he asked for a rematch.",
+					"price": 0,
+					"done": "I beat the old man in the park. He looked at the board for a while, then gave me his knight.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Give him a rematch",
+							"text": "He won. The park is itself again, and we both slept well."
+						},
+						{
+							"way": "keep",
+							"label": "Keep the knight",
+							"text": "The knight stands on my shelf, looking slightly to the left, like they do."
+						}
+					],
+					"fail": "He beat me a thirtieth time, and today he told me: he's the national champion of 1961.",
+					"left": "Thirty lost games, written down",
+					"left_note": "Against the champion of 1961"
+				},
+				{
+					"id": "teach",
+					"name": "Teach somebody",
+					"icon": "school",
+					"about": "I choose who. They may beat me.",
+					"years": 1,
+					"label": "Teach {who}",
+					"ask": "Who wants to learn?",
+					"given": "{who} plays on it, and hums when winning",
+					"for": true,
+					"left_label": "Learn checkers",
+					"mid": {
+						"text": "{who} knows how the pieces move now, and thinks the bishop is unfair.",
+						"choices": [
+							{
+								"label": "Let {who} win one",
+								"text": "{who} noticed. We don't talk about that game.",
+								"luck": -0.1
+							},
+							{
+								"label": "Explain it with food",
+								"text": "The bishop is a slice of cheese now. {who} got it at once.",
+								"luck": 0.2
+							},
+							{
+								"label": "Play without the bishops",
+								"text": "We played without bishops for a month. It's calmer.",
+								"luck": 0.05
+							}
+						]
+					},
+					"made": "Our score sheet",
+					"note": "{who} against me. It's closer than I tell people.",
+					"price": 0,
+					"done": "{who} beat me today, properly, in twenty moves. I've never been so proud and so annoyed.",
+					"ends": [
+						{
+							"way": "give",
+							"label": "Give {who} my old board",
+							"text": "{who} has my old board now. One pawn is a button. That's part of it."
+						},
+						{
+							"way": "show",
+							"label": "Sign us both up at the club",
+							"text": "We play in the same club now. They ask {who} for advice.",
+							"together": true
+						},
+						{
+							"way": "keep",
+							"label": "Keep the score sheet",
+							"text": "I kept the sheet. In twenty years I'll say I let them."
+						}
+					],
+					"fail": "{who} has gone over to checkers. There was no argument. I just came home and it was on the table.",
+					"left": "A checkers board",
+					"left_note": "A gift. I'm being strong about it."
+				},
+				{
+					"id": "puzzle",
+					"name": "The puzzle nobody has solved",
+					"icon": "lib",
+					"about": "White to move. For ninety years.",
+					"years": 2,
+					"skill": 50,
+					"left_label": "Keep it on the wall",
+					"mid": {
+						"text": "I've had the puzzle on the kitchen table for a year. I eat standing up. Last night I dreamed of the rook.",
+						"choices": [
+							{
+								"label": "Trust the dream",
+								"text": "The rook, of course. It's always the rook. Mostly.",
+								"luck": 0.1
+							},
+							{
+								"label": "Send my notes to the others",
+								"text": "Four strangers wrote back. One had the other half of the idea.",
+								"luck": 0.2
+							},
+							{
+								"label": "Move the table",
+								"text": "I moved the table and a pawn fell over. I'm not sure where it stood.",
+								"luck": -0.15
+							}
+						]
+					},
+					"made": "The solution, on a napkin",
+					"note": "Eleven moves, and a bit of jam",
+					"price": 1200,
+					"done": "White to move, and wins in eleven. I wrote it on a napkin at four in the morning, with a bit of jam.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Send it to the chess magazine",
+							"text": "They printed it, with the jam. It's called after me now, and slightly after the jam."
+						},
+						{
+							"way": "sell",
+							"label": "Sell the napkin",
+							"text": "A collector bought the napkin. He asked if I could sign the jam."
+						},
+						{
+							"way": "keep",
+							"label": "Tell nobody",
+							"text": "I know the answer and nobody else does. I smile on buses."
+						}
+					],
+					"fail": "It has no solution. The man who made it dropped a pawn in 1931 and never said a word.",
+					"left": "A puzzle with a pawn missing",
+					"left_note": "It's under his sofa, probably"
+				}
+			],
+			"rust": "I'm forgetting openings."
 		},
 		{
 			"id": "soccer",
 			"field": "sport",
 			"name": "soccer",
 			"start": "Join a soccer team",
-			"practice": "Train with the team",
-			"attrs": [
-				"fitness"
-			],
+			"attrs": ["fitness"],
 			"min_age": 5,
 			"cost": 150,
-			"careers": [
-				"pro_athlete"
-			],
+			"careers": ["pro_athlete"],
 			"compete": "Play in a tournament",
 			"win": "We won the cup! I scored the winner and %s in prize money.",
 			"lose": "We lost on penalties. I missed mine by about a kilometer.",
-			"prize": [
-				200,
-				3000
-			],
-			"practice_text": "Practice twice a week. I can now dribble without falling over, mostly.",
+			"prize": [200, 3000],
 			"pro": "pro_athlete",
-			"go_pro": "Go pro as an athlete"
+			"go_pro": "Go pro as an athlete",
+			"idle": "Nothing planned. I just play.",
+			"who": {
+				"name": "Duarte Reis",
+				"gender": "male",
+				"years": 1,
+				"about": "Our goalkeeper · afraid of the ball"
+			},
+			"firsts": [
+				{
+					"name": "A goal, in the right net",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "I ran the wrong way with joy, but the ball was right."
+				},
+				{
+					"name": "Captain",
+					"by": "done",
+					"hint": "Finish something with the team",
+					"says": "I said 'let's go'. We went."
+				},
+				{
+					"name": "The cup",
+					"by": "win",
+					"hint": "Win a tournament",
+					"says": "We drank lemonade from it. It leaks."
+				}
+			],
+			"contest": {
+				"about": "eleven of us, most of the time",
+				"icon": "soccer",
+				"first": "The tournament. Duarte is in goal. He has asked if we could keep the ball at the other end.",
+				"again": "The tournament. Duarte is {age} now, still in goal, and has bought bigger gloves to hide behind.",
+				"gone": "The tournament. There's somebody new in goal. He's not afraid of the ball. I don't trust him.",
+				"safe": "Keep it at the other end",
+				"bold": "Everybody forward",
+				"silly": "Swap places with Duarte",
+				"silly_text": "I stood in goal and Duarte ran. He scored. He's been telling the story ever since, and it's true.",
+				"thing": "A cup that leaks"
+			},
+			"projects": [
+				{
+					"id": "goal",
+					"name": "Score one beautiful goal",
+					"icon": "star",
+					"about": "From far away. On purpose.",
+					"years": 1,
+					"left_label": "Keep the photo",
+					"mid": {
+						"text": "I've shot at the garage door every evening since May. The garage door has asked for a transfer.",
+						"choices": [
+							{
+								"label": "Use the left foot",
+								"text": "The left foot knew nothing. Now it knows one thing.",
+								"luck": 0.2
+							},
+							{
+								"label": "Aim at the postman",
+								"text": "I never hit him. He says that's what worries him.",
+								"luck": -0.05
+							},
+							{
+								"label": "Ask Duarte to stand in goal",
+								"text": "Duarte closed his eyes. It was like shooting at a curtain, but we both got better.",
+								"luck": 0.1
+							}
+						]
+					},
+					"made": "The ball from that goal",
+					"note": "Signed by everybody, also the referee",
+					"price": 60,
+					"done": "Forty meters, left foot, top corner. It was silent for a second. Then it wasn't.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Tell it at dinner",
+							"text": "I told it at dinner. It's sixty meters now."
+						},
+						{
+							"way": "sell",
+							"label": "Sell the ball",
+							"text": "A boy paid with all his pocket money, so I gave him most of it back."
+						},
+						{
+							"way": "keep",
+							"label": "Keep the ball",
+							"text": "The ball has its own chair."
+						}
+					],
+					"fail": "Forty meters, left foot, top corner. Of our own goal. The goalkeeper says he has never felt so safe as before it.",
+					"left": "A photo of the own goal",
+					"left_note": "Technically perfect"
+				},
+				{
+					"id": "kids",
+					"name": "Coach the kids",
+					"icon": "people",
+					"about": "Fourteen of them, one ball",
+					"years": 2,
+					"min_age": 16,
+					"left_label": "Keep the whistle",
+					"mid": {
+						"text": "All fourteen kids run after the ball at once. It looks like weather. One is picking flowers in our goal.",
+						"choices": [
+							{
+								"label": "Give everybody a spot",
+								"text": "They have spots now. They visit each other's.",
+								"luck": 0.15
+							},
+							{
+								"label": "Make the flower girl the goalie",
+								"text": "She stops everything that might hit the flowers.",
+								"luck": 0.2
+							},
+							{
+								"label": "Let them be weather",
+								"text": "They're weather. We lose, but they're so happy.",
+								"luck": -0.1
+							}
+						]
+					},
+					"made": "A drawing by the team",
+					"note": "I'm the big one with the angry eyebrows",
+					"price": 0,
+					"done": "The kids won a game. Nobody told them, so I did. They'd have been happy either way.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Take them all for ice cream",
+							"text": "Fourteen ice creams. One was for the goal."
+						},
+						{
+							"way": "keep",
+							"label": "Hang up their drawing",
+							"text": "They drew me. I'm mostly whistle."
+						}
+					],
+					"fail": "The team lost every game and voted to become a choir. They're very good.",
+					"left": "A whistle",
+					"left_note": "The choir doesn't need one"
+				},
+				{
+					"id": "club",
+					"name": "Save the club from the bulldozer",
+					"icon": "flag",
+					"about": "They want to build a parking lot",
+					"years": 2,
+					"skill": 30,
+					"min_age": 14,
+					"left_label": "Water it",
+					"mid": {
+						"text": "The bulldozer is parked behind our goal. The driver watches us train. He has started to shout tips.",
+						"choices": [
+							{
+								"label": "Listen to his tips",
+								"text": "He played for the county once. We're better now, and he's late for his bulldozing.",
+								"luck": 0.2
+							},
+							{
+								"label": "Collect signatures",
+								"text": "Nine hundred signatures. Duarte's is there forty times.",
+								"luck": 0.1
+							},
+							{
+								"label": "Hide the key",
+								"text": "We hid the key. There was a second key. Now they're annoyed.",
+								"luck": -0.15
+							}
+						]
+					},
+					"made": "The key to the bulldozer",
+					"note": "They stopped asking for it",
+					"price": 0,
+					"done": "The club stays. The parking lot goes somewhere sadder. The bulldozer driver is our new left back.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Play one game, everybody",
+							"text": "The whole town played. It was 41 against 38, people, not goals."
+						},
+						{
+							"way": "keep",
+							"label": "Keep the key",
+							"text": "It hangs over the door of the clubhouse, except on weekends, when it's mine."
+						}
+					],
+					"fail": "It's a parking lot now. I parked there once, where the penalty spot was, and sat for a bit.",
+					"left": "A piece of the grass",
+					"left_note": "It still grows, on my windowsill"
+				}
+			],
+			"rust": "The ball doesn't know me."
 		},
 		{
 			"id": "running",
 			"field": "sport",
 			"name": "running",
 			"start": "Start running",
-			"practice": "Train for races",
-			"attrs": [
-				"fitness",
-				"willpower"
-			],
+			"attrs": ["fitness", "willpower"],
 			"min_age": 8,
 			"cost": 120,
-			"careers": [
-				"pro_athlete"
-			],
+			"careers": ["pro_athlete"],
 			"compete": "Race a half marathon",
 			"win": "I finished in the top three and won %s. I may never walk normally again.",
 			"lose": "I finished behind a man dressed as a banana. He was very fast.",
-			"prize": [
-				100,
-				2500
-			],
-			"practice_text": "I ran in the rain, the heat and once, regrettably, through a wedding.",
+			"prize": [100, 2500],
 			"pro": "pro_athlete",
-			"go_pro": "Go pro as an athlete"
+			"go_pro": "Go pro as an athlete",
+			"idle": "Nothing planned. I just run.",
+			"who": {
+				"name": "Timo Berg",
+				"gender": "male",
+				"years": 3,
+				"about": "The man dressed as a banana · always ahead",
+				"least": 19
+			},
+			"firsts": [
+				{
+					"name": "Around the block, no stops",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "A dog came along for most of it."
+				},
+				{
+					"name": "A medal everybody gets",
+					"by": "contest",
+					"hint": "Race a half marathon",
+					"says": "They hang it on you even if you ask them not to."
+				},
+				{
+					"name": "Beating the banana",
+					"by": "win",
+					"hint": "Win a race",
+					"says": "He shook my hand. It was slippery."
+				}
+			],
+			"contest": {
+				"about": "21 kilometers and a banana",
+				"icon": "shoe",
+				"first": "The half marathon. In front of me runs a man dressed as a banana. He's very fast.",
+				"again": "Kilometer 18. The banana is right in front of me. He's {age}, and the costume has been let out a little.",
+				"gone": "Kilometer 18, and nobody in front of me is dressed as fruit. I run a bit slower than I could.",
+				"safe": "Run my own race",
+				"bold": "Catch the banana",
+				"silly": "Run beside him and talk",
+				"silly_text": "His name is Timo. He lost a bet, years ago, and then he started to like it. We finished together.",
+				"thing": "A number, with banana on it"
+			},
+			"projects": [
+				{
+					"id": "town_run",
+					"name": "Run to the next town",
+					"icon": "map",
+					"about": "It's further than by car",
+					"years": 1,
+					"min_age": 12,
+					"left_label": "Keep the map",
+					"mid": {
+						"text": "Halfway to the next town there's a bakery. It has a bench. I've never made it past the bench.",
+						"choices": [
+							{
+								"label": "Run at night, it's closed",
+								"text": "I ran past it in the dark. I could smell tomorrow's bread, and kept going.",
+								"luck": 0.2
+							},
+							{
+								"label": "One bun, then on",
+								"text": "One bun became a system. The system works, slowly.",
+								"luck": 0.05
+							},
+							{
+								"label": "Move the finish line",
+								"text": "The next town begins at the bakery now. I've told nobody.",
+								"luck": -0.15
+							}
+						]
+					},
+					"made": "A bus ticket home",
+					"note": "I didn't run back. I'm not a fool.",
+					"price": 0,
+					"done": "I ran to the next town. Nobody there knew why I was so happy. I took the bus home.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Do it again, with a group",
+							"text": "Six of us now, every Sunday. The bakery opens early for us."
+						},
+						{
+							"way": "keep",
+							"label": "Keep the bus ticket",
+							"text": "The ticket says one way. It doesn't know the half of it."
+						}
+					],
+					"fail": "I ran for two hours and came out behind my own house. The next town is still out there.",
+					"left": "A map with a big circle on it",
+					"left_note": "The circle is me"
+				},
+				{
+					"id": "cause",
+					"name": "A race for a good cause",
+					"icon": "heart",
+					"about": "Everybody pays per kilometer",
+					"years": 1,
+					"min_age": 10,
+					"left_label": "Keep the bandage",
+					"mid": {
+						"text": "The baker pays for every kilometer I run. He thinks it will be four.",
+						"choices": [
+							{
+								"label": "Tell him it'll be twenty",
+								"text": "He went pale and gave me a bun, to slow me down.",
+								"luck": 0.1
+							},
+							{
+								"label": "Train in secret",
+								"text": "I trained at five in the morning. Only the baker saw me. He's up then too.",
+								"luck": 0.2
+							},
+							{
+								"label": "Wear a costume",
+								"text": "I'm a carrot. The banana has sent his regards.",
+								"luck": -0.05
+							}
+						]
+					},
+					"made": "A thank-you card from the animal shelter",
+					"note": "Signed with eleven paws",
+					"price": 0,
+					"done": "Nineteen kilometers. The shelter has a new roof and the baker needs to sit down.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Do a lap with the dogs",
+							"text": "The dogs ran a lap with me. It took an hour. There was a hedge."
+						},
+						{
+							"way": "keep",
+							"label": "Keep the card",
+							"text": "The card is on my fridge. The third paw is a potato, I think."
+						}
+					],
+					"fail": "I sprained my foot at kilometer three. The baker paid for ten, out of pure relief.",
+					"left": "A bandage with signatures",
+					"left_note": "Kilometer three. Very well supported."
+				},
+				{
+					"id": "marathon",
+					"name": "A marathon",
+					"icon": "medal",
+					"about": "42 kilometers. I looked it up twice.",
+					"years": 2,
+					"skill": 30,
+					"min_age": 18,
+					"left_label": "Keep a blade of it",
+					"mid": {
+						"text": "Kilometer 30, in training. My legs have written me a letter. They're not angry, just disappointed.",
+						"choices": [
+							{
+								"label": "Rest for a week",
+								"text": "I rested. It was the hardest part of the whole year.",
+								"luck": 0.2
+							},
+							{
+								"label": "Talk to the legs",
+								"text": "We've agreed on shorter hills and better socks.",
+								"luck": 0.1
+							},
+							{
+								"label": "Run anyway",
+								"text": "I ran anyway. We're not on speaking terms, my knee and I.",
+								"luck": -0.15
+							}
+						]
+					},
+					"made": "My marathon medal",
+					"note": "I wore it to the shops for a week",
+					"price": 0,
+					"done": "I finished a marathon. 42 kilometers. At the end I cried, and somebody gave me a banana. An actual one.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Tell everybody, always",
+							"text": "I've told everybody. Some of them twice. There's a slideshow."
+						},
+						{
+							"way": "keep",
+							"label": "Hang it over my bed",
+							"text": "It hangs over my bed. It clinks when I turn around, proudly."
+						}
+					],
+					"fail": "At kilometer 38 I lay down on some very nice grass. They let me stay as long as I liked.",
+					"left": "A blade of grass",
+					"left_note": "From kilometer 38"
+				}
+			],
+			"rust": "The stairs have noticed."
 		},
 		{
 			"id": "photography",
 			"field": "art",
 			"name": "photography",
 			"start": "Take up photography",
-			"practice": "Go shooting",
-			"attrs": [
-				"perception",
-				"creativity"
-			],
+			"attrs": ["perception", "creativity"],
 			"min_age": 10,
 			"cost": 800,
-			"careers": [
-				"journalist",
-				"graphic_designer"
-			],
+			"careers": ["journalist", "graphic_designer"],
 			"compete": "Enter a photo contest",
 			"win": "My photo won and %s. It's of a pigeon, but a dignified one.",
 			"lose": "The judges said my photo was 'a little blurry'. It was a lot blurry.",
-			"prize": [
-				200,
-				5000
-			],
-			"practice_text": "I took 10,000 photos this year. Three of them are good.",
+			"prize": [200, 5000],
 			"pro": "photographer",
-			"go_pro": "Go pro as a photographer"
+			"go_pro": "Go pro as a photographer",
+			"idle": "Nothing planned. I just take pictures.",
+			"who": {
+				"name": "Tomasz Zielinski",
+				"gender": "male",
+				"years": 12,
+				"about": "Develops film in his bathtub"
+			},
+			"firsts": [
+				{
+					"name": "A photo without my thumb",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "I miss it a little. It was always there."
+				},
+				{
+					"name": "A photo on somebody's wall",
+					"by": "show|sell",
+					"hint": "Finish something and let it go",
+					"says": "Next to a calendar. Above it, even."
+				},
+				{
+					"name": "A front page",
+					"by": "win",
+					"hint": "Enter a photo contest",
+					"says": "A pigeon, four columns wide. It wasn't invited."
+				}
+			],
+			"contest": {
+				"about": "this year's theme is 'waiting'",
+				"icon": "photo",
+				"first": "The contest. Tomasz has sent in a photo of his bathtub. It's very good, which annoys everybody.",
+				"again": "The contest. Tomasz is {age} and has sent in the bathtub again, from the other side. People are moved.",
+				"gone": "The contest. No bathtub this year. The jury asks about it.",
+				"safe": "Send the sunset",
+				"bold": "Send the blurry one",
+				"silly": "Send a photo of Tomasz",
+				"silly_text": "I sent in Tomasz, in his bathtub, developing. He says it's the only photo of him he likes.",
+				"thing": "A framed pigeon",
+				"shows": true
+			},
+			"projects": [
+				{
+					"id": "everybody",
+					"name": "Everybody in one picture, eyes open",
+					"icon": "people_front",
+					"about": "It has never been done",
+					"years": 1,
+					"left_label": "Frame the dog",
+					"mid": {
+						"text": "Forty-one tries. In every one of them, somebody blinks. It's never the same person. I think they take turns.",
+						"choices": [
+							{
+								"label": "Count to three, press at two",
+								"text": "At two, they were all looking. Nobody trusts me any more, but I have it.",
+								"luck": 0.2
+							},
+							{
+								"label": "Have them close their eyes",
+								"text": "Everybody closed their eyes, and one opened them. Of course.",
+								"luck": -0.05
+							},
+							{
+								"label": "Say something terrible",
+								"text": "I said what the wedding had cost. All eyes open. Very open.",
+								"luck": 0.1
+							}
+						]
+					},
+					"made": "Everybody, eyes open",
+					"note": "One of them is a neighbor. We don't mind.",
+					"price": 0,
+					"done": "I have it. Everybody in one picture, all eyes open. The dog too.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Send everybody a copy",
+							"text": "It hangs in every hall in the family. They all say they look terrible."
+						},
+						{
+							"way": "keep",
+							"label": "Hang it in the hall",
+							"text": "It's in my hall. I say good morning to it."
+						}
+					],
+					"fail": "It's perfect. Everybody is there, all eyes open. The dog is in front of the lens.",
+					"left": "A very close photo of a dog",
+					"left_note": "My whole family is behind it"
+				},
+				{
+					"id": "street",
+					"name": "One street, every week for a year",
+					"icon": "street_old_town",
+					"about": "The same corner, 52 times",
+					"years": 1,
+					"left_label": "Keep the fence",
+					"mid": {
+						"text": "Week 26. A man has noticed me at the corner. Now he waves in every picture.",
+						"choices": [
+							{
+								"label": "Wave back",
+								"text": "I waved. In week 27 he brought a chair, and a hat.",
+								"luck": 0.2
+							},
+							{
+								"label": "Come earlier",
+								"text": "At six in the morning the street is a different street. It has a fox.",
+								"luck": 0.15
+							},
+							{
+								"label": "Ask him to stop",
+								"text": "He stopped. The street looks lonely now. I may have ruined it.",
+								"luck": -0.15
+							}
+						]
+					},
+					"made": "52 pictures of one corner",
+					"note": "If you flip through them, a shop closes",
+					"price": 600,
+					"done": "52 pictures. If you flip through them, a shop closes, a tree falls in love with a lamp and a man waves.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Hang them up on that corner",
+							"text": "I hung them on the corner itself. People look for themselves. He found himself 26 times."
+						},
+						{
+							"way": "sell",
+							"label": "Sell them to the city",
+							"text": "The city bought them. They're in the museum, near the toilets, where everybody goes."
+						},
+						{
+							"way": "keep",
+							"label": "Make a flip book, for me",
+							"text": "It's a flip book. I've watched the year forty times."
+						}
+					],
+					"fail": "They tore down the corner in week 40. Weeks 41 to 52 are of a fence.",
+					"left": "Twelve pictures of a fence",
+					"left_note": "It's quite a good fence"
+				},
+				{
+					"id": "bookp",
+					"name": "A book of my photos",
+					"icon": "book",
+					"about": "Paper's expensive. So am I, apparently.",
+					"years": 3,
+					"skill": 50,
+					"cost": 1500,
+					"left_label": "Keep one. Read it.",
+					"mid": {
+						"text": "Tomasz has laid out the whole book on his bathroom floor. He says half of it's good. He won't say which half.",
+						"choices": [
+							{
+								"label": "Let him choose",
+								"text": "He chose thirty, and the tap. It's good, with the tap.",
+								"luck": 0.2
+							},
+							{
+								"label": "Take the other half",
+								"text": "I put in the ones he didn't like. He nodded. It was a test.",
+								"luck": 0.1
+							},
+							{
+								"label": "Put in everything",
+								"text": "It's four hundred pages. It can stop a door, or a horse.",
+								"luck": -0.15
+							}
+						]
+					},
+					"made": "My book of photos",
+					"note": "Heavy. Good paper. Mostly pigeons.",
+					"price": 3000,
+					"done": "The book is here. It smells of ink, and there's nobody's thumb in it.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Leave copies on park benches",
+							"text": "I left ten on benches. One came back with a note: 'page 12 is my husband'."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a publisher",
+							"text": "It's in the shops, under 'birds'. I've stopped arguing."
+						},
+						{
+							"way": "keep",
+							"label": "Keep the first copy",
+							"text": "The first copy is mine. It lies on the table, as if by accident."
+						}
+					],
+					"fail": "The printer mixed it up. I have five hundred copies of a book about boilers, with my name on it.",
+					"left": "A book about boilers",
+					"left_note": "By me, apparently"
+				}
+			],
+			"rust": "My thumb is back."
 		},
 		{
 			"id": "cooking",
 			"name": "cooking",
 			"start": "Learn to cook",
-			"practice": "Cook something ambitious",
-			"attrs": [
-				"creativity",
-				"perception"
-			],
+			"attrs": ["creativity", "perception"],
 			"min_age": 10,
 			"cost": 100,
-			"careers": [
-				"chef"
-			],
+			"careers": ["chef"],
 			"compete": "Enter a cooking competition",
 			"win": "The judges loved my dish. I won %s and the right to be insufferable about it.",
 			"lose": "I served the judges something 'deconstructed'. They reconstructed their faces into disgust.",
-			"prize": [
-				200,
-				4000
-			],
-			"practice_text": "I cooked my way through a whole cookbook. The smoke alarm and I are close now.",
+			"prize": [200, 4000],
 			"pro": "chef",
-			"go_pro": "Go pro as a chef"
+			"go_pro": "Go pro as a chef",
+			"idle": "Nothing planned. I just cook.",
+			"who": {
+				"name": "Renaud Colbert",
+				"gender": "male",
+				"years": 20,
+				"about": "A judge · has never smiled"
+			},
+			"firsts": [
+				{
+					"name": "A dinner nobody returns",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "Somebody even scraped the pot."
+				},
+				{
+					"name": "Second helpings",
+					"by": "show",
+					"hint": "Finish something and cook it for people",
+					"says": "They asked with their eyes first."
+				},
+				{
+					"name": "Renaud smiles",
+					"by": "win",
+					"hint": "Win a competition",
+					"says": "It lasted a second. He said it was gas.",
+					"proper": true
+				}
+			],
+			"contest": {
+				"about": "one of the judges is Renaud",
+				"icon": "pot",
+				"first": "The competition. Chef Renaud tastes my sauce. His face doesn't move. I'm told that's his face.",
+				"again": "The competition. Renaud is {age}, tastes my sauce and puts down his spoon. He has never put it down so softly.",
+				"gone": "The competition. The new judge smiles at everything. How is anybody supposed to learn?",
+				"safe": "Cook what I'm good at",
+				"bold": "Cook something with fire",
+				"silly": "Cook something for Renaud",
+				"silly_text": "I made him buttered toast. He ate all of it, slowly, and asked who had told me.",
+				"thing": "A golden ladle"
+			},
+			"projects": [
+				{
+					"id": "recipe",
+					"name": "Grandma's lost recipe",
+					"icon": "soup",
+					"about": "All I have is a stain",
+					"years": 1,
+					"left_label": "Eat the fortieth",
+					"mid": {
+						"text": "The recipe is one sentence and a stain. The sentence is 'until it's done'.",
+						"choices": [
+							{
+								"label": "Study the stain",
+								"text": "It's plum. Nobody would have said plum. It's always been plum.",
+								"luck": 0.2
+							},
+							{
+								"label": "Ask the family",
+								"text": "Everybody remembers it differently, and one of them starts to cry. It's onions, then.",
+								"luck": 0.1
+							},
+							{
+								"label": "Add cream",
+								"text": "I added cream. It's delicious and completely wrong.",
+								"luck": -0.1
+							}
+						]
+					},
+					"made": "Grandma's recipe, found",
+					"note": "With a new stain, in honor of the old one",
+					"price": 200,
+					"done": "That's it. That's the taste. I had to sit down on the kitchen floor for a minute.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Cook it for the whole family",
+							"text": "Nobody spoke. Then all of them at once, about her, until two in the morning."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a restaurant",
+							"text": "It's on a menu now, for a price that would have made her laugh out loud."
+						},
+						{
+							"way": "keep",
+							"label": "Write it down, with times",
+							"text": "It's written down properly now. Under time I put 'until it's done'."
+						}
+					],
+					"fail": "I tried forty versions. They're all good soups. None of them is hers.",
+					"left": "Grandma's soup, almost",
+					"left_note": "Something is missing. The stain knows."
+				},
+				{
+					"id": "dinner",
+					"name": "Dinner for eight",
+					"icon": "dinner",
+					"about": "Seven courses. One oven.",
+					"years": 1,
+					"min_age": 18,
+					"left_label": "Keep the box",
+					"mid": {
+						"text": "It's the afternoon of the dinner. One guest doesn't eat meat, one doesn't eat plants, and the oven has an opinion.",
+						"choices": [
+							{
+								"label": "Two menus",
+								"text": "I cooked two menus. Everybody wanted the other one.",
+								"luck": 0.15
+							},
+							{
+								"label": "Potatoes. Everybody eats potatoes.",
+								"text": "Seven courses of potato. By the fifth, they clapped.",
+								"luck": 0.2
+							},
+							{
+								"label": "Open the wine first",
+								"text": "The wine went into the sauce, mostly. The sauce is very friendly.",
+								"luck": -0.1
+							}
+						]
+					},
+					"made": "A menu with eight signatures",
+					"note": "One of them is a drawing of the potato",
+					"price": 0,
+					"done": "Eight people, seven courses, no survivors on the plates. Somebody asked if I'd move in with them.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Do the washing-up together",
+							"text": "We did the dishes until one in the morning. That was the eighth course."
+						},
+						{
+							"way": "keep",
+							"label": "Frame the menu",
+							"text": "The menu hangs in my kitchen and sets the bar unfairly high."
+						}
+					],
+					"fail": "We had pizza. The fire brigade had some too. They were very nice about it.",
+					"left": "A pizza box with signatures",
+					"left_note": "Eight guests and four firefighters"
+				},
+				{
+					"id": "cookbook",
+					"name": "A cookbook",
+					"icon": "book",
+					"about": "For people who are hungry now",
+					"years": 2,
+					"skill": 50,
+					"min_age": 16,
+					"left_label": "Keep page 9, as a warning",
+					"mid": {
+						"text": "The cookbook has sixty recipes, and in forty of them the first step is 'open a window'.",
+						"choices": [
+							{
+								"label": "Test every recipe again",
+								"text": "I've eaten my way through it twice. It works. I don't fit behind the desk.",
+								"luck": 0.2
+							},
+							{
+								"label": "Call it honest",
+								"text": "The first chapter is called 'Open a Window'. People feel seen.",
+								"luck": 0.15
+							},
+							{
+								"label": "Skip the testing",
+								"text": "I skipped the testing. How wrong can a cake be?",
+								"luck": -0.2
+							}
+						]
+					},
+					"made": "My cookbook",
+					"note": "It already has a stain on page 9",
+					"price": 2500,
+					"done": "The cookbook is finished. Sixty recipes, and you'll survive all of them.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Cook from it on local TV",
+							"text": "I cooked on local TV. The presenter burned her tongue and said 'worth it'."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a publisher",
+							"text": "It's in the shops. In the photo I'm holding a leek as if I'd just met it."
+						},
+						{
+							"way": "keep",
+							"label": "Keep the one with the stains",
+							"text": "The stained one is mine. It opens by itself at the pancakes."
+						}
+					],
+					"fail": "A typo on page 9 says 'a kilo of salt'. Four hundred people have written to me, thirsty.",
+					"left": "Page 9",
+					"left_note": "Do not cook this"
+				}
+			],
+			"rust": "I burned the water."
 		},
 		{
 			"id": "acting",
 			"field": "art",
 			"name": "acting",
 			"start": "Join a theater group",
-			"practice": "Rehearse",
-			"attrs": [
-				"charisma",
-				"creativity"
-			],
+			"attrs": ["charisma", "creativity"],
 			"min_age": 8,
 			"cost": 0,
-			"careers": [
-				"actor"
-			],
+			"careers": ["actor"],
 			"compete": "Audition for a big role",
 			"win": "I got the part and %s. My name is on a poster, spelled almost right.",
 			"lose": "The casting director said 'we'll call you'. She did not.",
-			"prize": [
-				500,
-				6000
-			],
-			"practice_text": "I rehearsed in front of the mirror all year. The mirror has notes.",
+			"prize": [500, 6000],
 			"pro": "actor",
-			"go_pro": "Go pro as an actor"
+			"go_pro": "Go pro as an actor",
+			"idle": "Nothing planned. I just rehearse.",
+			"who": {
+				"name": "Vivienne Laurent",
+				"gender": "female",
+				"years": 0,
+				"about": "An actress · gets every part I want"
+			},
+			"firsts": [
+				{
+					"name": "A line of my own",
+					"by": "skill:12",
+					"hint": "It comes with time",
+					"says": "'The horses are ready.' I've never meant anything more."
+				},
+				{
+					"name": "Applause",
+					"by": "show",
+					"hint": "Finish something and play it for people",
+					"says": "It started in the back, and it wasn't my family."
+				},
+				{
+					"name": "A part Vivienne wanted",
+					"by": "win",
+					"hint": "Audition for a big role",
+					"says": "She sent flowers. One had thorns."
+				}
+			],
+			"contest": {
+				"about": "Vivienne is already there",
+				"icon": "masks",
+				"first": "The audition. Vivienne Laurent is ahead of me in the line. She has already cried twice, on purpose.",
+				"again": "The audition. Vivienne is {age} now and wears sunglasses indoors. She says 'you again', almost fondly.",
+				"gone": "The audition. There's nobody ahead of me in the line. I'd give a lot for a pair of sunglasses.",
+				"safe": "Say it as they wrote it",
+				"bold": "Say it as I feel it",
+				"silly": "Read the scene with Vivienne",
+				"silly_text": "We read it together. It was the best thing either of us did all year. They cast somebody's nephew.",
+				"thing": "A poster with my name on it"
+			},
+			"projects": [
+				{
+					"id": "tree",
+					"name": "Play a tree, convincingly",
+					"icon": "tree",
+					"about": "It's a small part with deep roots",
+					"years": 1,
+					"left_label": "Keep the review",
+					"mid": {
+						"text": "I'm the tree in the town play. The director says I'm 'a lot' for a tree.",
+						"choices": [
+							{
+								"label": "Do less",
+								"text": "I do almost nothing now. A bird tried to land on me.",
+								"luck": 0.2
+							},
+							{
+								"label": "Do autumn",
+								"text": "I lost my leaves in the second act. Somebody in row three sobbed.",
+								"luck": 0.1
+							},
+							{
+								"label": "Ask for a line",
+								"text": "The tree has a line now. It's 'whoosh'. I'm worried about the wh.",
+								"luck": -0.1
+							}
+						]
+					},
+					"made": "A leaf from my costume",
+					"note": "It fell exactly on cue",
+					"price": 0,
+					"done": "The paper wrote about the play, and most of it about the tree. 'You could feel the wind.'",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Play it one more week",
+							"text": "We added a week. People come for the tree and stay for the plot."
+						},
+						{
+							"way": "keep",
+							"label": "Keep a leaf",
+							"text": "I kept a leaf. In a drawer, it's still acting."
+						}
+					],
+					"fail": "I fell asleep during the second act. The audience thought it was winter.",
+					"left": "A review of my nap",
+					"left_note": "'A brave, quiet winter'"
+				},
+				{
+					"id": "familyplay",
+					"name": "A play with my family",
+					"icon": "people",
+					"about": "Everybody wants to be the king",
+					"years": 1,
+					"left_label": "Tape it together",
+					"mid": {
+						"text": "The family play has four kings and no people to rule. There's been shouting about the crown.",
+						"choices": [
+							{
+								"label": "Four crowns",
+								"text": "Everybody has a crown. It's a play about kings now, and it's not bad.",
+								"luck": 0.2
+							},
+							{
+								"label": "I'm the king",
+								"text": "I'm the king. The people are plotting. They're very natural at it.",
+								"luck": -0.05
+							},
+							{
+								"label": "The dog is the king",
+								"text": "The dog is the king. Nobody argues with him. He was born for it.",
+								"luck": 0.15
+							}
+						]
+					},
+					"made": "A paper crown",
+					"note": "With four names in it, crossed out",
+					"price": 0,
+					"done": "The family play is over. Nobody forgot a line, because there weren't any after the first minute. It was wonderful.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Do it again every year",
+							"text": "It's a tradition now. The crown is getting smaller, or our heads aren't."
+						},
+						{
+							"way": "keep",
+							"label": "Keep the crown",
+							"text": "The crown is mine. Finally."
+						}
+					],
+					"fail": "It turned into a real argument in the first scene. The neighbors clapped at the end.",
+					"left": "A torn paper crown",
+					"left_note": "The third king tore it. He knows who he is."
+				},
+				{
+					"id": "solo",
+					"name": "A show with only me in it",
+					"icon": "mic",
+					"about": "Nobody else can forget their lines",
+					"years": 2,
+					"skill": 50,
+					"left_label": "Keep the bulb",
+					"mid": {
+						"text": "It's an hour long and I'm alone in it. I play nine people, and one of them is better than me.",
+						"choices": [
+							{
+								"label": "Give her more scenes",
+								"text": "She has more scenes now. People ask me for her number.",
+								"luck": 0.2
+							},
+							{
+								"label": "Cut her",
+								"text": "I cut her. The show is mine again, and a bit quieter.",
+								"luck": -0.1
+							},
+							{
+								"label": "Ask Vivienne to watch",
+								"text": "She watched all of it without her sunglasses, then said 'slower'. She was right.",
+								"luck": 0.15
+							}
+						]
+					},
+					"made": "The program of my show",
+					"note": "The cast is me, nine times",
+					"price": 1500,
+					"done": "The lights went out, and for a moment nothing. Then they stood up. All thirty-one of them.",
+					"ends": [
+						{
+							"way": "show",
+							"label": "Take it to the city",
+							"text": "I played it in the city for a month. A critic called me 'several of the best new actors'."
+						},
+						{
+							"way": "sell",
+							"label": "Sell it to a theater",
+							"text": "A theater bought it. A famous man plays me now. He's too tall."
+						},
+						{
+							"way": "keep",
+							"label": "Do it once, and never again",
+							"text": "I did it once. Thirty-one people saw it, and it can't be repeated or taken back."
+						}
+					],
+					"fail": "The lights went out and stayed out. I did the whole show in the dark. Most of them went home by ear.",
+					"left": "A broken light bulb",
+					"left_note": "It was there for all of it"
+				}
+			],
+			"rust": "I've started to mumble."
 		}
-	]
+	],
+	"takers": {
+		"spouse": "has heard me practice",
+		"partner": "likes the quiet ones",
+		"mother": "cries easily",
+		"father": "will ask what it cost",
+		"sibling": "will want half the fame",
+		"child": "will tell the whole school",
+		"grandparent": "will say it's the best one ever made",
+		"friend": "will never let me forget it"
+	}
 }

@@ -1,7 +1,7 @@
 class_name Leisure
 extends RefCounted
 ## The player's pets, hobbies and free time. Saved inside GameState. Rules live in Pets, Hobbies,
-## Outings, PlayTime, Casino and LeisureSystem.
+## Projects, Outings, PlayTime, Casino and LeisureSystem.
 
 ## Pets: {"id": int, "kind": String, "name": String, "age": int, "lifespan": int,
 ## "bond": int (0–100), "health": int (0–100), "tricks": ids it knows, "ribbons": pet shows won,
@@ -13,6 +13,26 @@ var next_pet_id: int = 1
 var hobbies: Dictionary = {}
 ## Hobby id -> age when last practiced.
 var last_practice: Dictionary = {}
+## The hobbies that go on by themselves; the others are on a break. And hobby id -> my age when I
+## took it up.
+var on_the_go: Array[String] = []
+var since: Dictionary = {}
+## What I'm working on (see Projects): hobby id -> {"id": the project, "left": years, "who": person id,
+## 0 for nobody, "name": what I call them, "luck": from my answer halfway, "half": I gave it, "over": the
+## card at the end, "" before}.
+var works: Dictionary = {}
+## Hobby id -> age at the last contest, and "<hobby>:<what>" -> how often I did it: a way of
+## Projects.WAYS, "contest", "win", "done" or a project's id.
+var last_contest: Dictionary = {}
+var did: Dictionary = {}
+## "<hobby>:<number>" -> my age when I had that first, Projects.LONG_AGO from before they were noted.
+var firsts: Dictionary = {}
+## Hobby id -> who turns up in it: {"person": LifeCharacter, "gap": years older than me, "ends": the age
+## they reach}.
+var regulars: Dictionary = {}
+## What I made, and what I got from my parents, oldest first: {"id", "hobby", "icon", "name", "note",
+## "age", "price" (default economy), "state": "", "given" or "sold", "of": whose it was before me}.
+var made: Array[Dictionary] = []
 ## Competitions and performances won in this life.
 var wins: int = 0
 ## Pets ever owned, pets that died, and the oldest age a pet reached.
@@ -38,7 +58,7 @@ var fort: int = 0
 var kid_forts: Dictionary = {}
 ## The hand of blackjack I'm in: {"bet", "me": cards, "dealer": cards}, {} for none (see Casino).
 var hand: Dictionary = {}
-## What I did this year ("play:3", "practice:guitar", "go:cinema", "bet"…), reset yearly.
+## What I did this year ("play:3", "compete", "go:cinema", "bet"…), reset yearly.
 var used_this_year: Array[String] = []
 ## Years I helped at each place, and what helping did for the family's name in this life (see
 ## Volunteer).
@@ -104,6 +124,24 @@ func add_skill(hobby_id: String, amount: float) -> void:
 	hobbies[hobby_id] = clampf(float(hobbies.get(hobby_id, 0.0)) + amount, 0.0, 100.0)
 
 
+## A hobby I have from now on. goes_on: there's room for it (see Hobbies.has_room, which knows my job).
+func take_up(hobby_id: String, start_skill: float, age: int,
+		goes_on := on_the_go.size() < Hobbies.AT_A_TIME) -> void:
+	hobbies[hobby_id] = start_skill
+	last_practice[hobby_id] = age
+	since[hobby_id] = age
+	if goes_on:
+		on_the_go.append(hobby_id)
+
+
+func times(hobby_id: String, what: String) -> int:
+	return int(did.get("%s:%s" % [hobby_id, what], 0))
+
+
+func count(hobby_id: String, what: String) -> void:
+	did["%s:%s" % [hobby_id, what]] = times(hobby_id, what) + 1
+
+
 func max_skill() -> int:
 	var best := 0
 	for id: String in hobbies:
@@ -117,6 +155,14 @@ func to_dict() -> Dictionary:
 		"next_pet_id": next_pet_id,
 		"hobbies": hobbies.duplicate(),
 		"last_practice": last_practice.duplicate(),
+		"on_the_go": on_the_go.duplicate(),
+		"since": since.duplicate(),
+		"works": works.duplicate(true),
+		"last_contest": last_contest.duplicate(),
+		"did": did.duplicate(),
+		"firsts": firsts.duplicate(),
+		"regulars": _regulars_saved(),
+		"made": made.duplicate(true),
 		"wins": wins,
 		"pets_had": pets_had,
 		"pets_lost": pets_lost,
@@ -165,6 +211,7 @@ static func from_dict(d: Dictionary) -> Leisure:
 	for id: String in saved_hobbies:
 		l.hobbies[id] = float(saved_hobbies[id])
 	l.last_practice = DataLoader.int_values(d.get("last_practice", {}))
+	l._load_projects(d)
 	l.wins = int(d.get("wins", 0))
 	l.pets_had = int(d.get("pets_had", 0))
 	l.pets_lost = int(d.get("pets_lost", 0))
@@ -207,6 +254,49 @@ static func from_dict(d: Dictionary) -> Leisure:
 	for f: Dictionary in saved_fortunes:
 		l.fortunes.append({"id": String(f["id"]), "due": int(f["due"]), "asked": int(f["asked"])})
 	return l
+
+
+func _load_projects(d: Dictionary) -> void:
+	since = DataLoader.int_values(d.get("since", {}))
+	last_contest = DataLoader.int_values(d.get("last_contest", {}))
+	did = DataLoader.int_values(d.get("did", {}))
+	firsts = DataLoader.int_values(d.get("firsts", {}))
+	on_the_go.assign(d.get("on_the_go", []))
+	if not d.has("on_the_go"):
+		_go_on_as_before()
+	var saved_works: Dictionary = d.get("works", {})
+	for id: String in saved_works:
+		works[id] = _with_ints(saved_works[id], ["left", "who"])
+	var saved_regulars: Dictionary = d.get("regulars", {})
+	for id: String in saved_regulars:
+		var one := _with_ints(saved_regulars[id], ["gap", "ends"])
+		one["person"] = LifeCharacter.from_dict(one["person"])
+		regulars[id] = one
+	for thing: Dictionary in d.get("made", []):
+		made.append(_with_ints(thing, ["id", "age", "price"]))
+
+
+# In older saves I practiced by hand: the last ones I did go on, and what I can do already was a first
+# once.
+func _go_on_as_before() -> void:
+	var ids: Array = hobbies.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var first := int(last_practice.get(a, 0))
+		var second := int(last_practice.get(b, 0))
+		return first > second if first != second else skill(a) > skill(b))
+	on_the_go.assign(ids.slice(0, Hobbies.AT_A_TIME))
+	for id: String in ids:
+		if skill(id) >= Hobbies.FIRST_SKILL:
+			firsts[id + ":0"] = Projects.LONG_AGO
+
+
+func _regulars_saved() -> Dictionary:
+	var out := {}
+	for id: String in regulars:
+		var one: Dictionary = (regulars[id] as Dictionary).duplicate()
+		one["person"] = (one["person"] as LifeCharacter).to_dict()
+		out[id] = one
+	return out
 
 
 static func _pets_gone(saved: Array) -> Array[Dictionary]:
