@@ -3,6 +3,31 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.20.0",
+			"date": "December 2026",
+			"title": "Easier to read",
+			"changes": [
+				{
+					"icon": "assets_pig",
+					"title": "A calmer Assets page",
+					"text": "My balance first, then what I'm worth. Homes, cars and shares each have one row that opens the rest, and it says in red when something needs repairs."
+				},
+				{
+					"icon": "book",
+					"title": "A life log in pieces",
+					"text": "Every entry has a small dot and some room around it, so a busy year no longer reads like one long paragraph."
+				},
+				{
+					"icon": "chart",
+					"title": "Shares with numbers",
+					"text": "The line of my shares says what they were worth in each of the last five years."
+				}
+			],
+			"fixed": [
+				"The good night handshake comes back after 15 years at the earliest."
+			]
+		},
+		{
 			"id": "0.19.0",
 			"date": "December 2026",
 			"title": "Better dates",
