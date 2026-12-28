@@ -2499,3 +2499,20 @@ func _prompt(life: LifeScreen) -> String:
 func _free_all(controls: Array[Control]) -> void:
 	for control in controls:
 		control.free()
+
+
+func test_my_sheet_measures_itself_again_once_its_text_has_wrapped() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	GameManager.session.state.player.age = 34
+	main.call("_refresh")
+	main.call("_open_character")
+	var header := life.find_child("Person", true, false) as Control
+	header.custom_minimum_size.y = 1200  # before the first layout every word gets its own line
+	await wait_process_frames(5)
+	header.custom_minimum_size.y = 0
+	await wait_process_frames(5)
+	var scroll := life.find_child("DetailsScroll", true, false) as Control
+	var height := scroll.custom_minimum_size.y
+	_modal(life).call("_fit_details", EventModal.DETAILS_MAX_SHARE)
+	assert_eq(height, scroll.custom_minimum_size.y, "as tall as it gets when measured now")
