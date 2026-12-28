@@ -38,7 +38,7 @@
 			"weight": 7,
 			"text": "They asked if I could 'jump in this weekend'. As {job_title}, I'm apparently always jumping.",
 			"choices": [
-				{"label": "Work the weekend", "check": {"attr": "endurance", "dc": 35},
+				{"label": "Work the weekend", "check": {"attr": "fitness", "dc": 35},
 					"success": {"text": "I crushed it. Someone said 'great hustle' in a channel with 300 people.", "effects": [{"performance": 8}, {"money": [100, 600]}, {"stat": "happiness", "add": -2}]},
 					"fail": {"text": "I was so tired I emailed a sandwich order to the CEO.", "effects": [{"performance": -3}, {"stat": "health", "add": -3}, {"stat": "happiness", "add": -4}]}},
 				{"label": "Politely decline", "text": "I said I had plans. My plans were a nap. A glorious nap.", "effects": [{"performance": -2}, {"stat": "happiness", "add": 4}]}
@@ -131,7 +131,8 @@
 				{"label": "Fix it", "check": {"attr": "logic", "dc": 42},
 					"success": {"text": "I fixed it by 7 PM. Nobody will ever know. Except my therapist.", "effects": [{"performance": 10}, {"xp": "logic", "amount": 3}]},
 					"fail": {"text": "My fix turned it into Papyrus. I've made it worse. Somehow I've made it worse.", "effects": [{"performance": -8}, {"stat": "happiness", "add": -5}]}},
-				{"label": "Turn off my phone", "text": "It was a lovely weekend. Monday was not.", "effects": [{"performance": -10}, {"stat": "happiness", "add": 3}]}
+				{"label": "Turn off my phone", "text": "It was a lovely weekend. Monday was not.", "effects": [{"performance": -10}, {"stat": "happiness", "add": 3}]},
+				{"label": "Find the one missing bracket", "opened_by": "logic", "text": "I looked at it for a minute and typed one bracket. My boss saw. I'm now the person they call every Friday at 4:59.", "effects": [{"performance": 14}, {"stat": "happiness", "add": -3}, {"xp": "logic", "amount": 2}]}
 			]
 		},
 		{
@@ -156,9 +157,9 @@
 			"weight": 12,
 			"text": "I tweaked my hamstring in the big game. The team doctor said 'walk it off', then winced.",
 			"choices": [
-				{"label": "Play through the pain", "check": {"attr": "endurance", "dc": 50},
+				{"label": "Play through the pain", "check": {"attr": "fitness", "dc": 50},
 					"success": {"text": "I scored the winning point on one leg. They're calling it 'The Hobble'.", "effects": [{"performance": 15}, {"stat": "happiness", "add": 8}, {"stat": "health", "add": -4}]},
-					"fail": {"text": "I made it worse. Much worse. I'm on the bench with an ice pack the size of a sofa.", "effects": [{"performance": -15}, {"stat": "health", "add": -10}, {"attr": "agility", "add": -2}]}},
+					"fail": {"text": "I made it worse. Much worse. I'm on the bench with an ice pack the size of a sofa.", "effects": [{"performance": -15}, {"stat": "health", "add": -10}, {"attr": "fitness", "add": -2}]}},
 				{"label": "Rest and rehab", "text": "Six weeks of physical therapy and inspirational posters. I'm back, mostly.", "effects": [{"performance": -5}, {"stat": "health", "add": 3}, {"xp": "willpower", "amount": 2}]}
 			]
 		},
@@ -229,7 +230,7 @@
 			"weight": 6,
 			"text": "Retirement update: I now wake up at 5 AM without an alarm, for no reason, forever.",
 			"choices": [
-				{"label": "Take up woodworking", "check": {"attr": "agility", "dc": 30},
+				{"label": "Take up woodworking", "check": {"attr": "fitness", "dc": 30},
 					"success": {"text": "I built a birdhouse. Birds have reviewed it favorably.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "creativity", "amount": 2}]},
 					"fail": {"text": "I built a birdhouse. It collapsed. A bird watched the whole thing and judged me.", "effects": [{"stat": "happiness", "add": -2}, {"stat": "health", "add": -1}]}},
 				{"label": "Walk the mall", "text": "I joined the 7 AM mall walkers. We are a gang. We have jackets.", "effects": [{"stat": "health", "add": 3}, {"stat": "happiness", "add": 3}]}
@@ -257,11 +258,11 @@
 			"weight": 10,
 			"text": "I'm walking six dogs at once. A squirrel has just made eye contact with all of them.",
 			"choices": [
-				{"label": "Hold the line", "check": {"attr": "strength", "dc": 40},
-					"success": {"text": "I held all six leashes. The squirrel lives. My shoulders do not.", "effects": [{"performance": 6}, {"xp": "strength", "amount": 2}]},
+				{"label": "Hold the line", "check": {"attr": "willpower", "dc": 40},
+					"success": {"text": "I held all six leashes. The squirrel lives. My shoulders do not.", "effects": [{"performance": 6}, {"xp": "willpower", "amount": 2}]},
 					"fail": {"text": "I was water-skiing across the park on my stomach. A child filmed it.", "effects": [{"performance": -5}, {"stat": "health", "add": -3}]}},
-				{"label": "Let go and run after them", "check": {"attr": "agility", "dc": 45},
-					"success": {"text": "I recaptured all six dogs. The owners will never know. The squirrel knows.", "effects": [{"performance": 3}, {"xp": "agility", "amount": 2}]},
+				{"label": "Let go and run after them", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "I recaptured all six dogs. The owners will never know. The squirrel knows.", "effects": [{"performance": 3}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "I caught five dogs. The sixth came home on its own and told on me.", "effects": [{"performance": -10}, {"stat": "happiness", "add": -4}]}}
 			]
 		},
@@ -287,8 +288,8 @@
 			"weight": 10,
 			"text": "My handheld scanner now tracks my 'time off task'. Bathroom breaks appear in a pie chart.",
 			"choices": [
-				{"label": "Beat the algorithm", "check": {"attr": "endurance", "dc": 45},
-					"success": {"text": "I hit 140% of target. The reward was a sticker and a higher target.", "effects": [{"performance": 8}, {"stat": "health", "add": -2}, {"xp": "endurance", "amount": 2}]},
+				{"label": "Beat the algorithm", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "I hit 140% of target. The reward was a sticker and a higher target.", "effects": [{"performance": 8}, {"stat": "health", "add": -2}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "I pulled something lifting a box of yoga mats. The irony was noted.", "effects": [{"performance": -4}, {"stat": "health", "add": -4}]}},
 				{"label": "Work at a human pace", "text": "I worked like a person. The scanner flagged me as 'disengaged'.", "effects": [{"performance": -4}, {"stat": "happiness", "add": 2}]}
 			]
@@ -329,8 +330,8 @@
 			"weight": 10,
 			"text": "The next package goes to a house guarded by a dog the size of a small car. The sign says 'Friendly!'",
 			"choices": [
-				{"label": "Make a run for the porch", "check": {"attr": "agility", "dc": 45},
-					"success": {"text": "Package delivered, photo taken, dignity intact. The dog respects me now.", "effects": [{"performance": 6}, {"xp": "agility", "amount": 2}]},
+				{"label": "Make a run for the porch", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "Package delivered, photo taken, dignity intact. The dog respects me now.", "effects": [{"performance": 6}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "The dog was friendly. Friendly enough to knock me into a hedge.", "effects": [{"performance": -2}, {"stat": "health", "add": -3}]}},
 				{"label": "Mark it 'recipient unavailable'", "text": "The recipient was available. The dog was too available.", "effects": [{"performance": -5}]}
 			]
@@ -447,10 +448,11 @@
 			"weight": 10,
 			"text": "The firm wants 2,400 billable hours from me this year. I asked if sleep counts. It does not.",
 			"choices": [
-				{"label": "Hit the target", "check": {"attr": "endurance", "dc": 48},
+				{"label": "Hit the target", "check": {"attr": "fitness", "dc": 48},
 					"success": {"text": "I hit 2,400 hours. A partner learned my name. Briefly.", "effects": [{"performance": 12}, {"stat": "health", "add": -4}, {"stat": "happiness", "add": -3}]},
 					"fail": {"text": "I billed a client for the time I spent crying in the elevator. They noticed.", "effects": [{"performance": -8}, {"stat": "health", "add": -3}]}},
-				{"label": "Have a life", "text": "I went home at 7 PM twice. HR scheduled a 'wellness check' about my commitment.", "effects": [{"performance": -6}, {"stat": "happiness", "add": 6}]}
+				{"label": "Have a life", "text": "I went home at 7 PM twice. HR scheduled a 'wellness check' about my commitment.", "effects": [{"performance": -6}, {"stat": "happiness", "add": 6}]},
+				{"label": "Say no, and stop talking", "opened_by": "willpower", "text": "I said no and then nothing at all. After four minutes they offered 1,900. After six they offered me water. They won't forget it at bonus time.", "effects": [{"performance": -3}, {"stat": "happiness", "add": 8}, {"xp": "willpower", "amount": 3}]}
 			]
 		},
 		{
@@ -566,7 +568,8 @@
 				{"label": "Play it cool", "check": {"attr": "charisma", "dc": 42},
 					"success": {"text": "I said 'great point, Linda' mid-spoon. The boss called it 'authentic leadership'.", "effects": [{"performance": 4}, {"xp": "charisma", "amount": 2}]},
 					"fail": {"text": "I panicked and turned on a potato filter. I couldn't turn it off. For the whole call.", "effects": [{"performance": -6}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Fake a bad connection", "text": "I froze my face mid-chew and stayed that way for 40 minutes. Method acting.", "effects": [{"performance": -2}, {"stat": "happiness", "add": 2}]}
+				{"label": "Fake a bad connection", "text": "I froze my face mid-chew and stayed that way for 40 minutes. Method acting.", "effects": [{"performance": -2}, {"stat": "happiness", "add": 2}]},
+				{"label": "Say it's the new campaign", "opened_by": "creativity", "text": "“Breakfast, but honest,” I said, and took another spoon. They loved it. Now I have to make the campaign.", "effects": [{"performance": 10}, {"stat": "happiness", "add": -3}, {"xp": "creativity", "amount": 3}]}
 			]
 		},
 		{
@@ -596,7 +599,8 @@
 				{"label": "Chip in $20", "text": "I gave $20 and wrote 'Have a great one!' Brenda, if she exists, will appreciate it.", "effects": [{"money": -20}, {"performance": 2}]},
 				{"label": "Investigate Brenda", "check": {"attr": "perception", "dc": 45},
 					"success": {"text": "Brenda left six years ago. The fund has been buying office cake ever since.", "effects": [{"xp": "perception", "amount": 2}, {"stat": "happiness", "add": 4}]},
-					"fail": {"text": "I asked around about Brenda. Brenda was standing behind me.", "effects": [{"performance": -4}, {"stat": "happiness", "add": -4}]}}
+					"fail": {"text": "I asked around about Brenda. Brenda was standing behind me.", "effects": [{"performance": -4}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Invent Brenda", "opened_by": "creativity", "text": "I gave Brenda a past, a limp and a cat called Invoice. People miss her already. I had to bring the cake myself.", "effects": [{"money": -35}, {"stat": "happiness", "add": 6}, {"xp": "creativity", "amount": 3}]}
 			]
 		},
 		{
@@ -624,7 +628,8 @@
 				{"label": "Ask for a real raise", "check": {"attr": "charisma", "dc": 48},
 					"success": {"text": "I made my case with charts. They found money in a budget that 'didn't exist'.", "effects": [{"money": [500, 3000]}, {"stat": "happiness", "add": 6}]},
 					"fail": {"text": "They offered a new job title instead. 'Senior' is now in it. It pays the same.", "effects": [{"performance": -2}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Accept the pizza party", "text": "There was a pizza party in my honor. Two slices per person. I took three, as compensation.", "effects": [{"stat": "happiness", "add": 1}]}
+				{"label": "Accept the pizza party", "text": "There was a pizza party in my honor. Two slices per person. I took three, as compensation.", "effects": [{"stat": "happiness", "add": 1}]},
+				{"label": "Tell the whole office a story about it", "opened_by": "charisma", "text": "I told it at lunch, with voices. By three o'clock the budget had been found. My boss was one of the voices.", "effects": [{"money": 1500}, {"performance": -4}, {"stat": "happiness", "add": 4}, {"xp": "charisma", "amount": 2}]}
 			]
 		},
 		{
@@ -635,7 +640,7 @@
 			"weight": 6,
 			"text": "Management removed all the walls to 'foster collaboration'. Now everyone wears noise-canceling headphones.",
 			"choices": [
-				{"label": "Claim the corner desk", "check": {"attr": "agility", "dc": 35},
+				{"label": "Claim the corner desk", "check": {"attr": "fitness", "dc": 35},
 					"success": {"text": "I got the corner, with a wall on two sides. I am the envy of the floor.", "effects": [{"performance": 3}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "I ended up next to the guy who eats soup loudly. Every day.", "effects": [{"performance": -2}, {"stat": "happiness", "add": -4}]}},
 				{"label": "Work from the stairwell", "text": "The stairwell has great acoustics and zero collaboration. My best work in years.", "effects": [{"performance": 4}, {"stat": "happiness", "add": 1}]}

@@ -39,7 +39,7 @@
 			"success": {"text": "{target} and I called a truce. We shook on it. Firmly.", "effects": [{"set_kind": "classmate"}, {"closeness": 20}, {"stat": "happiness", "add": 3}]},
 			"fail": {"text": "I offered {target} a truce. They offered me a wedgie.", "effects": [{"closeness": -5}, {"stat": "happiness", "add": -2}]}},
 		{"id": "stand_up", "label": "Stand up to them", "kinds": ["rival"], "min_age": 6,
-			"check": {"attr": "strength", "dc": 40},
+			"check": {"attr": "fitness", "dc": 40},
 			"success": {"text": "I stood up to {target}. They backed down. Everyone saw.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "willpower", "amount": 2}, {"closeness": 5}]},
 			"fail": {"text": "I stood up to {target}. Then I was lying down. On the ground.", "effects": [{"stat": "health", "add": -5}, {"stat": "happiness", "add": -4}]}},
 		{"id": "spend_time", "label": "Spend time together", "min_age": 2,

@@ -170,6 +170,7 @@ const PICTURES := {
 	"vac:cruise": "ship",
 	"vac:private_island": "palm",
 	"borrow": "coin",
+	"frugal": "assets_pig",
 	"paydebt": "coin",
 	"invest": "chart",
 	"withdraw": "cash_out",

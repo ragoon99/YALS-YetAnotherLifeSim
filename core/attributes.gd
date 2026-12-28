@@ -2,13 +2,12 @@ class_name Attributes
 extends RefCounted
 ## Attribute rules: inheritance, XP growth, age curve, checks and career fit.
 
-const PHYSICAL: Array[String] = ["strength", "agility", "endurance"]
+const PHYSICAL: Array[String] = ["fitness"]
 const MENTAL: Array[String] = ["logic", "creativity", "perception"]
 
 ## Display names, written out so the string extractor finds them.
 const NAMES := {
-	"strength": "Strength", "agility": "Agility", "endurance": "Endurance",
-	"logic": "Logic", "creativity": "Creativity", "perception": "Perception",
+	"fitness": "Fitness", "logic": "Logic", "creativity": "Creativity", "perception": "Perception",
 	"charisma": "Charisma", "willpower": "Willpower",
 }
 const POTENTIAL_MIN := 5

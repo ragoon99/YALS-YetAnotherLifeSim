@@ -91,6 +91,7 @@ func on_year(state: GameState) -> void:
 		p.money += int(yearly[part])
 		Ledger.note(state, part, int(yearly[part]))
 	_apply_living_happiness(state)
+	Abilities.end_frugal(state, yearly.has("living"))
 	# Student debt is repaid from salary only (not pension), and never counts as missed.
 	var repayment := debt_repayment(state, net)
 	state.debt -= repayment
@@ -164,6 +165,8 @@ static func costs(state: GameState, asset_data: Assets) -> Dictionary:
 	if state.player.age >= ADULT_AGE and not state.education.in_school() \
 			and not state.legal.in_prison():
 		out["living"] = -lifestyle_cost(net_income(state), Countries.factor(state, "cost"))
+		if Abilities.is_frugal(state):
+			out["living"] = roundi(int(out["living"]) * Abilities.FRUGAL_SHARE)
 	return out
 
 

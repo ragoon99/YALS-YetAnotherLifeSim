@@ -20,7 +20,8 @@ const BAR_SECONDS := 0.7
 ## The roll's stamp lands from this size.
 const STAMP_FROM := 1.8
 const STAMP_SECONDS := 0.45
-const HIGH_ATTRIBUTE := 70
+## Where an attribute opens something: marks on its bar.
+const MARKS: Array[int] = [Abilities.ANSWERS_FROM, Abilities.GAINED]
 ## Meta on a button in a sheet's footer that does something of its own instead of answering.
 const OWN_ACTION := &"own_action"
 ## Design px of a person's actions: how tall and how far apart.
@@ -512,7 +513,7 @@ func show_kind(sheet: Dictionary, highest: Callable) -> void:
 
 ## The player's sheet from tapping their name: header, then facts, stats and attributes.
 ## info: {"person": LifeCharacter, "caption", "facts": [[label, value]], "stats": [[label, value, bar variation, icon]],
-## "attributes": [[label, value]]}. Closed by a tap outside or back; no buttons.
+## "attributes": [[label, value]], "can": see Abilities.rows}. Closed by a tap outside or back; no buttons.
 func show_character(info: Dictionary) -> void:
 	show_event("", [])
 	_text.hide()
@@ -546,10 +547,34 @@ func show_character(info: Dictionary) -> void:
 	var attributes := _section_grid(TextFormat.line("Attributes"))
 	for attribute: Array in info["attributes"]:
 		var amount := int(attribute[1])
-		var look := &"StatBar_high" if amount >= HIGH_ATTRIBUTE else &"ProgressBar"
-		attributes.add_child(UiKit.stat(String(attribute[0]), amount, look))
+		var look := &"StatBar_high" if amount >= Abilities.ANSWERS_FROM else &"ProgressBar"
+		var cell := UiKit.stat(String(attribute[0]), amount, look)
+		_mark(cell.get_child(0) as Control)
+		attributes.add_child(cell)
+	if not (info["can"] as Array).is_empty():
+		var can := UiKit.vbox(6)
+		can.name = "Can"
+		can.add_child(UiKit.section(TextFormat.line("What I can do")))
+		var list := UiKit.vbox(0)
+		can.add_child(list)
+		for view: Dictionary in info["can"]:
+			list.add_child(AssetRows.row(view, Callable()))
+		_details.add_child(can)
 	_details_scroll.show()
 	_fit_details.call_deferred(DETAILS_MAX_SHARE)
+
+
+# Two small gaps in an attribute's bar, at MARKS.
+static func _mark(bar: Control) -> void:
+	for at in MARKS:
+		var gap := ColorRect.new()
+		gap.color = Palette.surface
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gap.anchor_left = at / 100.0
+		gap.anchor_right = at / 100.0
+		gap.anchor_bottom = 1.0
+		gap.offset_right = Palette.px(2)
+		bar.add_child(gap)
 
 
 ## The whole life log, newest year first.

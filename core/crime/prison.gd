@@ -59,7 +59,7 @@ static func parole_chance(state: GameState) -> float:
 
 static func escape_chance(state: GameState) -> float:
 	var p := state.player
-	var value := (p.get_attr("agility") + p.get_attr("logic")) / 2
+	var value := (p.get_attr("fitness") + p.get_attr("logic")) / 2
 	var chance := Attributes.check_chance(value, ESCAPE_DC) \
 			+ Bonuses.number(state.bonuses, "escape_bonus")
 	if state.legal.gang:
@@ -94,7 +94,7 @@ static func act(state: GameState, action: String) -> String:
 			legal.add_behavior(BEHAVE)
 			return TextFormat.line("I kept my head down and my bunk tidy. The guards noticed.")
 		"workout":
-			Attributes.add_xp(p, "strength", WORKOUT_XP * Bonuses.xp_multiplier(state.bonuses))
+			Attributes.add_xp(p, "fitness", WORKOUT_XP * Bonuses.xp_multiplier(state.bonuses))
 			p.add_stat("health", 2)
 			return TextFormat.line("I did push-ups until the yard bell rang.")
 		"study":

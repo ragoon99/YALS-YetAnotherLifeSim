@@ -69,17 +69,17 @@ func test_resolve_plain_choice() -> void:
 
 func test_resolve_check_uses_attribute() -> void:
 	var ev := {"id": "c", "text": "?", "choices": [{
-		"label": "Try", "check": {"attr": "agility", "dc": 50},
+		"label": "Try", "check": {"attr": "fitness", "dc": 50},
 		"success": {"text": "won", "effects": [{"money": 1}]},
 		"fail": {"text": "lost", "effects": [{"money": -1}]},
 	}]}
-	state.player.set_attr("agility", 100)  # 95% chance
+	state.player.set_attr("fitness", 100)  # 95% chance
 	var wins := 0
 	for i in 200:
 		if engine.resolve(state, ev, 0)["success"]:
 			wins += 1
 	assert_between(wins, 175, 200)
-	state.player.set_attr("agility", 0)  # 5% chance
+	state.player.set_attr("fitness", 0)  # 5% chance
 	wins = 0
 	for i in 200:
 		if engine.resolve(state, ev, 0)["success"]:

@@ -7,7 +7,7 @@ extends RefCounted
 ##   "moods": how somebody feels this year; the same for dates and nights
 ##   "dates": {"id", "label", "icon", "cost"?, "note", "suits": moods, "never"?: {mood: note}, "at"?:
 ##     "home" (just the two of us), "far" (for somebody who lives far away), "needs"?: see _has,
-##     "teen"?: only before 18, "from_year"?, "scene", "answers": three of {"label", "hint", "text",
+##     "own"?: a date of my own (see Abilities), "teen"?: only before 18, "from_year"?, "scene", "answers": three of {"label", "hint", "text",
 ##     "love" or "safe", "check"? with "fail"}}
 ## OFFERED dates are on offer at a time, always one that is free. MOST_DATES a year are scenes, after
 ## that it's a quiet evening. The rest of the file is for Nights, with after_dark.json. LoveSystem
@@ -141,7 +141,7 @@ func mood_line(state: GameState, r: Relationship) -> String:
 
 
 ## [{"id", "label", "icon", "cost", "hint", "mood", "off": can't afford it}]: what we could do, the
-## best idea first. The same ones until something happens.
+## best idea first, one of my own last. The same ones until something happens.
 func dates(state: GameState, r: Relationship) -> Array[Dictionary]:
 	var mood := String(mood_of(state, r)["id"])
 	var ideas := _ideas(state, r)
@@ -159,18 +159,23 @@ func dates(state: GameState, r: Relationship) -> Array[Dictionary]:
 		for def in picked:
 			if _look_of(def, mood) == look:
 				out.append(_idea(state, r, def, mood))
+	if Abilities.has(state, "creativity"):
+		var mine := _ideas(state, r, true)
+		if not mine.is_empty():
+			out.append(_idea(state, r, mine[0], mood))
 	return out
 
 
-# Everything we could do now, what we did lately last.
-func _ideas(state: GameState, r: Relationship) -> Array[Dictionary]:
+# Everything we could do now, what we did lately last. own: only what I came up with myself.
+func _ideas(state: GameState, r: Relationship, own := false) -> Array[Dictionary]:
 	var teen := not both_adults(state, r.person)
 	var told: Array = state.love.told.get("dates", [])
 	var all: Array = data["dates"]
 	var ranked: Array[Array] = []
 	for i in all.size():
 		var def: Dictionary = all[i]
-		if bool(def.get("teen", false)) != teen or not state.launched(def):
+		if bool(def.get("own", false)) != own or bool(def.get("teen", false)) != teen \
+				or not state.launched(def):
 			continue
 		if not teen and (String(def.get("at", "")) == FAR) != r.away:
 			continue
@@ -424,11 +429,12 @@ static func validate(d: Dictionary) -> Array[String]:
 		ids[id] = true
 		problems.append_array(_date_problems(def, id, moods))
 		var teen: bool = def.get("teen", false)
-		if not def.has("cost") and not def.has("needs") and not def.has("from_year"):
+		if not def.has("cost") and not def.has("needs") and not def.has("from_year") and not def.has("own"):
 			var group := "teen" if teen else FAR if def.get("at", "") == FAR else "adult"
 			free[group] = int(free.get(group, 0)) + 1
 		for mood: Variant in def.get("suits", []):
-			if not teen and def.get("at", "") != FAR and not def.has("needs") and moods.has(mood):
+			if not teen and def.get("at", "") != FAR and not def.has("needs") and not def.has("own") \
+					and moods.has(mood):
 				moods[mood] += 1
 		var pool := teens if teen else loves
 		for answer: Dictionary in def.get("answers", []):
@@ -463,6 +469,8 @@ static func _date_problems(def: Dictionary, id: String, moods: Dictionary) -> Ar
 	for need: Variant in def.get("needs", []):
 		if need not in ["job", "kids", "pet", "long", "old"]:
 			problems.append("date %s: unknown need '%s'" % [id, need])
+	if def.has("own") and (def.has("cost") or (def.get("suits", []) as Array).size() < moods.size()):
+		problems.append("date %s: one of my own is free and suits every mood" % id)
 	var answers: Array = def.get("answers", [])
 	if answers.size() != 3:
 		problems.append("date %s: needs three answers" % id)

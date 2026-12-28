@@ -254,7 +254,8 @@
 							"add": -6
 						}
 					]
-				}
+				},
+				{"label": "Run after them until they're tired", "opened_by": "fitness", "text": "It took eleven kilometers. In the end {pet} sat down and looked at me with something new: respect. We walked home. I limped.", "effects": [{"pet_bond": 15}, {"stat": "health", "add": -4}, {"xp": "fitness", "amount": 3}]}
 			]
 		},
 		{

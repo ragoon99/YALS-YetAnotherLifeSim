@@ -14,8 +14,8 @@
 			"id": "club_sports_final", "art": "trophy", "when": "in_school() and club() == 'sports'", "cooldown": 3,
 			"text": "Championship game. Last minute. The ball is coming to me.",
 			"choices": [
-				{"label": "Take the shot", "check": {"attr": "agility", "dc": 45},
-					"success": {"text": "I scored the winning point. They carried me on their shoulders and nearly dropped me.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "strength", "amount": 2}]},
+				{"label": "Take the shot", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "I scored the winning point. They carried me on their shoulders and nearly dropped me.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "I missed. By a lot. The ball is still traveling.", "effects": [{"stat": "happiness", "add": -4}, {"xp": "willpower", "amount": 2}]}},
 				{"label": "Pass it", "text": "I passed. We lost, but nobody can blame me specifically.", "effects": [{"stat": "happiness", "add": 1}]}
 			]
@@ -105,7 +105,7 @@
 			"id": "classmate_bully", "art": "apple", "target": ["classmate"], "when": "in_school() and age <= 16", "cooldown": 4,
 			"text": "{target} keeps taking my lunch. Today it was my good sandwich.",
 			"choices": [
-				{"label": "Fight back", "check": {"attr": "strength", "dc": 40},
+				{"label": "Fight back", "check": {"attr": "fitness", "dc": 40},
 					"success": {"text": "I got my sandwich back. {target} now gives me a wide berth.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "willpower", "amount": 2}]},
 					"fail": {"text": "I lost the sandwich and the fight. {target} is my nemesis now.", "effects": [{"set_kind": "rival"}, {"stat": "happiness", "add": -4}, {"stat": "health", "add": -3}]}},
 				{"label": "Tell a teacher", "text": "I told a teacher. {target} got detention and a grudge.", "effects": [{"set_kind": "rival"}, {"stat": "happiness", "add": 1}]},

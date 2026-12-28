@@ -57,8 +57,8 @@
 			"part_time": false,
 			"min_age": 18,
 			"requires": {"education": "none"},
-			"weights": {"strength": 0.4, "agility": 0.4, "looks": 0.2},
-			"minimums": {"strength": 50},
+			"weights": {"fitness": 0.8, "looks": 0.2},
+			"minimums": {"fitness": 50},
 			"levels": [
 				{"title": "Benchwarmer", "salary": 40000},
 				{"title": "Starter", "salary": 150000},

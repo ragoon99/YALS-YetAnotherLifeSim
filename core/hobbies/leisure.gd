@@ -178,6 +178,7 @@ static func from_dict(d: Dictionary) -> Leisure:
 		var list: Array[Dictionary] = []
 		for gift: Dictionary in box["list"]:
 			list.append(_with_ints(gift, ["id", "from", "tier", "cash"]))
+			list[-1]["attr"] = LifeCharacter.saved_name(String(gift.get("attr", "logic")))
 		l.gifts["list"] = list
 	for kept: Dictionary in d.get("keepsakes", []):
 		l.keepsakes.append(_with_ints(kept, ["from", "age", "years"]))

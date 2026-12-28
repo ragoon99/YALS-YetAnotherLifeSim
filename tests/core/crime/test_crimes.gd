@@ -50,14 +50,14 @@ func test_available_respects_min_age() -> void:
 
 
 func test_success_chance_averages_attrs_and_adds_bonus() -> void:
-	var def := crimes.get_crime("burglary")  # agility + perception, dc 50
-	state.player.attributes["agility"] = 70
+	var def := crimes.get_crime("burglary")  # fitness + perception, dc 50
+	state.player.attributes["fitness"] = 70
 	state.player.attributes["perception"] = 50
 	assert_almost_eq(Crimes.success_chance(state, def), Attributes.check_chance(60, 50), 0.001)
 	state.bonuses = {"crime_success": 0.1}
 	var expected := Attributes.check_chance(60, 50) + 0.1
 	assert_almost_eq(Crimes.success_chance(state, def), expected, 0.001)
-	state.player.attributes["agility"] = 100
+	state.player.attributes["fitness"] = 100
 	state.player.attributes["perception"] = 100
 	assert_eq(Crimes.success_chance(state, def), Crimes.MAX_SUCCESS)
 
@@ -66,7 +66,7 @@ func test_success_pays_and_adds_heat() -> void:
 	var found := false
 	for seed_value in 40:
 		var s := _new_state(seed_value)
-		s.player.attributes["agility"] = 100
+		s.player.attributes["fitness"] = 100
 		s.player.attributes["perception"] = 100
 		var text := crimes.commit(s, "burglary")
 		if s.legal.crimes_done == 0:
@@ -85,7 +85,7 @@ func test_failed_crime_can_end_in_arrest() -> void:
 	var arrested := 0
 	for seed_value in 40:
 		var s := _new_state(seed_value)
-		s.player.attributes["agility"] = 0
+		s.player.attributes["fitness"] = 0
 		s.player.attributes["perception"] = 0
 		crimes.commit(s, "burglary")
 		if Court.has_case(s):
@@ -98,7 +98,7 @@ func test_failed_crime_can_end_in_arrest() -> void:
 
 func test_violent_crime_can_become_murder() -> void:
 	var custom := Crimes.new()
-	custom.set_data({"crimes": [{"id": "brawl", "name": "Brawl", "attrs": ["strength"], "dc": 50,
+	custom.set_data({"crimes": [{"id": "brawl", "name": "Brawl", "attrs": ["fitness"], "dc": 50,
 		"payout": [0, 0], "heat": 10, "caught": 0.5, "sentence": [1, 2], "violent": true,
 		"murder_chance": 1.0, "success": "won", "escape": "ran", "murder": "oh no"}],
 		"murder": {"name": "Murder", "sentence": [15, 35]}})

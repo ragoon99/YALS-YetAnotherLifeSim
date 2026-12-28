@@ -38,6 +38,7 @@ const OPTION_ACTIONS := {
 	"vac": "vacation",
 	"paydebt": "pay_debt",
 	"borrow": "borrow",
+	"frugal": "frugal",
 	"mod": "mod",
 	"city": "move_city",
 	"visa": "emigrate",
@@ -123,6 +124,8 @@ static func actions(state: GameState, assets: Assets) -> Array[Dictionary]:
 		out.append({"id": "write_will", "label": TextFormat.line("Write my will")})
 	if money > 0 and not _debts(state, assets).is_empty():
 		out.append({"id": "pay_debt", "label": TextFormat.line("Pay down debt")})
+	if Abilities.has(state, "willpower") and _living_cost(state, assets) > 0:
+		out.append({"id": "frugal", "label": TextFormat.line("A frugal year")})
 	out.append_array(Relocation.actions(state))
 	return out
 
@@ -181,10 +184,20 @@ static func options(state: GameState, assets: Assets, action_id: String) -> Arra
 					TextFormat.money(state.home.value - state.home.mortgage),
 				]
 				out.append(_option("sell_home", label))
+		"frugal":
+			var on := Abilities.is_frugal(state)
+			var cost := _living_cost(state, assets)
+			if Abilities.has(state, "willpower") and cost > 0:
+				out.append(_option("frugal:" + ("off" if on else "on"),
+						TextFormat.line("Go back to normal") if on
+						else TextFormat.line("Live on half this year (saves %s)")
+						% TextFormat.money(cost - roundi(cost * Abilities.FRUGAL_SHARE))))
 		"renovate":
-			if _owns_home(state) and state.home.condition < 100 and money >= renovation_cost(state):
-				var cost := TextFormat.money(renovation_cost(state))
-				out.append(_option("renovate", TextFormat.line("Renovate for %s") % cost))
+			if _owns_home(state) and state.home.condition < 100 \
+					and state.player.can_pay(renovation_cost(state)):
+				var cost := renovation_cost(state)
+				out.append(_option("renovate", TextFormat.line("Renovate for %s") % TextFormat.money(cost)
+						if cost > 0 else TextFormat.line("Renovate it myself")))
 		"stop_renting":
 			if state.home != null and state.home.rented:
 				var label := "Move back in with my parents" \
@@ -346,6 +359,10 @@ static func prompt(state: GameState, assets: Assets, action_id: String) -> Strin
 						% TextFormat.money(renovation_cost(state))
 			return TextFormat.line(
 					"Fresh paint, new floors and a contractor who vanishes for weeks.")
+		"frugal":
+			return TextFormat.line("I'm living on half until my birthday. It's soup again.") \
+					if Abilities.is_frugal(state) else TextFormat.line(
+					"Food, clothes and bills at half the money, until my birthday. I'll enjoy it a bit less.")
 		"stop_renting":
 			return TextFormat.line("No more rent. No more privacy either.")
 		"buy_car":
@@ -399,6 +416,8 @@ static func do_option(state: GameState, assets: Assets, option_id: String) -> St
 			return _sell_home(state, assets)
 		"renovate":
 			return _renovate(state, assets)
+		"frugal":
+			return _set_frugal(state, parts[1] == "on")
 		"stop_renting":
 			return _stop_renting(state)
 		"car":
@@ -489,7 +508,7 @@ static func home_rent(state: GameState, def: Dictionary) -> int:
 
 
 static func renovation_cost(state: GameState) -> int:
-	return renovation_cost_of(state.home) if state.home != null else 0
+	return renovation_cost_of(state, state.home) if state.home != null else 0
 
 
 ## The player's best car: highest tier, then highest value. null without a car.
@@ -630,7 +649,8 @@ static func _rent(state: GameState, assets: Assets, home_id: String) -> String:
 ## Owning a home already, the new one is a rental property (tenants come at the year's end).
 static func _buy_home(state: GameState, assets: Assets, home_id: String, mortgage: bool,
 		hood: String) -> String:
-	var price := home_price(state, assets.home(home_id), assets.hood(hood))
+	var talk := Abilities.haggle(state, home_price(state, assets.home(home_id), assets.hood(hood)))
+	var price := int(talk["price"])
 	var home := Home.new()
 	home.def_id = home_id
 	home.hood = hood
@@ -661,7 +681,7 @@ static func _buy_home(state: GameState, assets: Assets, home_id: String, mortgag
 		) % [name, TextFormat.money(price)]
 	if rental:
 		text += " " + TextFormat.line("It's for renting out. Now I need tenants.")
-	return text
+	return _with_talk(text, talk)
 
 
 static func _sell_home(state: GameState, assets: Assets) -> String:
@@ -687,7 +707,8 @@ static func _stop_renting(state: GameState) -> String:
 
 static func _buy_car(state: GameState, assets: Assets, car_id: String, loan: bool) -> String:
 	var def := assets.car(car_id)
-	var price := int(def.get("price", 0))
+	var talk := Abilities.haggle(state, int(def.get("price", 0)))
+	var price := int(talk["price"])
 	var car := Car.new()
 	car.def_id = car_id
 	car.value = price
@@ -702,7 +723,26 @@ static func _buy_car(state: GameState, assets: Assets, car_id: String, loan: boo
 		state.player.money -= price
 	state.cars.append(car)
 	state.player.add_stat("happiness", int(def.get("happiness", 0)))
-	return TextFormat.line("I bought a %s. Vroom.") % assets.name_of("cars", car_id)
+	return _with_talk(TextFormat.line("I bought a %s. Vroom.") % assets.name_of("cars", car_id), talk)
+
+
+# How talking the price down went (see Abilities.haggle), after what I bought.
+static func _with_talk(text: String, talk: Dictionary) -> String:
+	return text if String(talk["text"]).is_empty() else "%s %s" % [text, talk["text"]]
+
+
+# Food, clothes and bills in a normal year, 0 while somebody else pays for them.
+static func _living_cost(state: GameState, assets: Assets) -> int:
+	var cost := -int(FinanceSystem.costs(state, assets).get("living", 0))
+	return roundi(cost / Abilities.FRUGAL_SHARE) if Abilities.is_frugal(state) else cost
+
+
+static func _set_frugal(state: GameState, on: bool) -> String:
+	if on:
+		state.player.flags[Abilities.FRUGAL] = true
+		return TextFormat.line("From today I live on half. I've said goodbye to the good cheese.")
+	state.player.flags.erase(Abilities.FRUGAL)
+	return TextFormat.line("I went back to normal. The good cheese forgave me at once.")
 
 
 static func _sell_car(state: GameState, assets: Assets, index: int) -> String:
@@ -877,11 +917,12 @@ static func _sheet_options(state: GameState, assets: Assets, asset_id: String) -
 			if rental and not home.tenant.is_empty() and home.rent_raise < MAX_RENT_RAISE:
 				out.append(_sheet_option("raise", asset_id, TextFormat.line("Raise the rent"),
 						TextFormat.line("+%d%% · they might move out") % RENT_RAISE, "bad"))
-			var cost := renovation_cost_of(home)
-			if home.condition < 100 and money >= cost:
+			var cost := renovation_cost_of(state, home)
+			if home.condition < 100 and state.player.can_pay(cost):
 				out.append(_sheet_option("renovate", asset_id,
 						TextFormat.line("Repair") if rental else TextFormat.line("Renovate"),
-						TextFormat.line("Like new · %s") % TextFormat.money(cost)))
+						TextFormat.line("Like new · %s") % (TextFormat.money(cost) if cost > 0
+						else TextFormat.line("free, I do it myself")), "" if cost > 0 else "good"))
 			var rate := FinanceSystem.refinance_rate(state, home)
 			var fee := FinanceSystem.refinance_fee(home)
 			if rate >= 0.0 and money >= fee:
@@ -1072,16 +1113,19 @@ static func _do_sheet(state: GameState, assets: Assets, verb: String, asset_id: 
 	return ""
 
 
-## What renovating a home costs: a share of its value.
-static func renovation_cost_of(home: Home) -> int:
-	return roundi(home.value * RENOVATE_SHARE)
+## What renovating a home costs: a share of its value, or nothing when I do it myself.
+static func renovation_cost_of(state: GameState, home: Home) -> int:
+	return 0 if Abilities.has(state, "fitness") else roundi(home.value * RENOVATE_SHARE)
 
 
 static func _renovate_home(state: GameState, assets: Assets, home: Home) -> String:
-	var cost := renovation_cost_of(home)
+	var cost := renovation_cost_of(state, home)
 	state.player.money -= cost
 	home.condition = 100
 	home.value = AssetSystem.value_of(state, assets, home)
+	if cost == 0:
+		return TextFormat.line("I fixed up my %s with my own two hands. One shelf is a bit lower, for character.") \
+				% assets.name_of("homes", home.def_id)
 	return TextFormat.line("I renovated my %s for %s. It looks brand new, and so does my debt.") \
 			% [assets.name_of("homes", home.def_id), TextFormat.money(cost)]
 

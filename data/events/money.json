@@ -11,7 +11,8 @@
 				{"label": "Negotiate", "check": {"attr": "charisma", "dc": 45},
 					"success": {"text": "I pointed out the mold in the bathroom. We agreed the mold counts as a discount.", "effects": [{"xp": "charisma", "amount": 3}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "My landlord listened carefully, then raised it a little more for my trouble.", "effects": [{"money": [-3000, -1200]}, {"stat": "happiness", "add": -4}]}},
-				{"label": "Pay up", "text": "I paid. Somewhere, a boat got slightly closer to existing.", "effects": [{"money": [-2000, -800]}, {"stat": "happiness", "add": -2}]}
+				{"label": "Pay up", "text": "I paid. Somewhere, a boat got slightly closer to existing.", "effects": [{"money": [-2000, -800]}, {"stat": "happiness", "add": -2}]},
+				{"label": "Talk about the boat", "opened_by": "charisma", "text": "We talked about the boat for three hours. The rent stays where it was. I'm on the crew now, and it leaves on Sundays at five.", "effects": [{"stat": "happiness", "add": -2}, {"stat": "health", "add": 2}, {"xp": "charisma", "amount": 3}]}
 			]
 		},
 		{
@@ -119,7 +120,7 @@
 			"text": "My parents announced that my old bedroom now has 'rent'. They printed a lease. It has clip art.",
 			"choices": [
 				{"label": "Negotiate chores instead", "check": {"attr": "charisma", "dc": 40},
-					"success": {"text": "I now pay in dishes and lawn mowing. It's a cash-free economy.", "effects": [{"xp": "charisma", "amount": 2}, {"xp": "endurance", "amount": 2}]},
+					"success": {"text": "I now pay in dishes and lawn mowing. It's a cash-free economy.", "effects": [{"xp": "charisma", "amount": 2}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "They countered with dishes, lawn mowing AND rent. Tough landlords.", "effects": [{"money": [-2400, -1200]}, {"stat": "happiness", "add": -3}]}},
 				{"label": "Pay the rent", "text": "I paid. My mother framed the first check and started a landlord newsletter.", "effects": [{"money": [-2400, -1200]}, {"stat": "happiness", "add": 1}]}
 			]
@@ -146,8 +147,8 @@
 			"weight": 6,
 			"text": "Someone ran a red light while I was singing along to the radio in the {car}.",
 			"choices": [
-				{"label": "Swerve!", "check": {"attr": "agility", "dc": 45},
-					"success": {"text": "I swerved like a stunt driver. Nobody saw it, which is the tragedy.", "effects": [{"car_condition": -5}, {"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 2}]},
+				{"label": "Swerve!", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "I swerved like a stunt driver. Nobody saw it, which is the tragedy.", "effects": [{"car_condition": -5}, {"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 2}]},
 					"fail": {"text": "Crunch. The other driver's insurer blamed my singing, and frankly so did I.", "effects": [{"car_condition": -30}, {"stat": "health", "add": -10}, {"money": [-2000, -500]}, {"stat": "happiness", "add": -4}]}},
 				{"label": "Brace for impact", "text": "Minor crash. Major paperwork. The form asked how the accident made me feel, then ignored the answer.", "effects": [{"car_condition": -20}, {"stat": "health", "add": -5}, {"money": [-1000, -300]}]}
 			]
@@ -179,7 +180,8 @@
 				{"label": "Plead my case", "check": {"attr": "charisma", "dc": 45},
 					"success": {"text": "I told a heartfelt story about the coffee. The officer tore up the ticket.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "The officer wrote a second ticket for 'performative running'.", "effects": [{"money": -150}, {"stat": "happiness", "add": -3}]}},
-				{"label": "Accept fate", "text": "I paid the ticket. The coffee was cold anyway.", "effects": [{"money": -75}]}
+				{"label": "Accept fate", "text": "I paid the ticket. The coffee was cold anyway.", "effects": [{"money": -75}]},
+				{"label": "Ask how the officer's day was", "opened_by": "charisma", "text": "Nobody had asked in nine years. I missed my appointment, but there's no ticket, and I'm invited to a wedding in June. I'll need a gift.", "effects": [{"money": -40}, {"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 3}]}
 			]
 		},
 		{
@@ -235,7 +237,8 @@
 				{"label": "Go all in", "chance": 0.35,
 					"success": {"text": "It worked! I will not shut up about it for a decade.", "effects": [{"investments": 0.25}, {"stat": "happiness", "add": 6}]},
 					"fail": {"text": "The company turned out to sell subscription umbrellas. It did not go well.", "effects": [{"investments": -0.25}, {"stat": "happiness", "add": -6}]}},
-				{"label": "Politely ignore it", "text": "I nodded and changed nothing, which beat most fund managers that year.", "effects": []}
+				{"label": "Politely ignore it", "text": "I nodded and changed nothing, which beat most fund managers that year.", "effects": []},
+				{"label": "Watch what they do with their own money", "opened_by": "perception", "text": "They told me to buy and sold theirs at lunch. I did what they did. We don't have lunch together anymore.", "effects": [{"investments": 0.05}, {"performance": -3}, {"xp": "perception", "amount": 3}]}
 			]
 		},
 		{
@@ -291,7 +294,8 @@
 				{"label": "Handle it myself", "check": {"attr": "logic", "dc": 50},
 					"success": {"text": "My receipts were immaculate. The auditor found I'd overpaid. They seemed disappointed.", "effects": [{"money": [300, 1500]}, {"xp": "logic", "amount": 4}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "My receipts were a shoebox of gum wrappers. I owe back taxes, plus a fine for the shoebox.", "effects": [{"money": [-8000, -2000]}, {"credit": -15}, {"stat": "happiness", "add": -8}]}},
-				{"label": "Hire an accountant", "text": "My accountant handled it and billed me in fifteen-minute increments of sighing.", "effects": [{"money": [-2000, -800]}]}
+				{"label": "Hire an accountant", "text": "My accountant handled it and billed me in fifteen-minute increments of sighing.", "effects": [{"money": [-2000, -800]}]},
+				{"label": "Explain the tax law to them", "opened_by": "logic", "text": "I explained paragraph 14 to the auditor. She wrote it down. It took four of my evenings, and now she calls when she's stuck.", "effects": [{"stat": "happiness", "add": -2}, {"credit": 5}, {"xp": "logic", "amount": 3}]}
 			]
 		},
 		{
@@ -361,7 +365,8 @@
 				{"label": "Close the app", "check": {"attr": "willpower", "dc": 40},
 					"success": {"text": "I closed the app. I stirred my own pot like a free person.", "effects": [{"xp": "willpower", "amount": 3}]},
 					"fail": {"text": "I closed the app, then reopened it and bought the pot, plus 'frequently bought together'.", "effects": [{"money": [-600, -150]}, {"stat": "happiness", "add": 2}]}},
-				{"label": "Add to cart", "text": "It arrived. It stirs. It also screams a little.", "effects": [{"money": [-300, -80]}, {"stat": "happiness", "add": 3}]}
+				{"label": "Add to cart", "text": "It arrived. It stirs. It also screams a little.", "effects": [{"money": [-300, -80]}, {"stat": "happiness", "add": 3}]},
+				{"label": "Delete every shop on my phone", "opened_by": "willpower", "text": "All of them, at once. My thumb still goes there at night, like a dog to an empty bowl. I miss the pot. I never had the pot.", "effects": [{"stat": "happiness", "add": -2}, {"money": 200}, {"xp": "willpower", "amount": 4}]}
 			]
 		},
 		{
@@ -496,7 +501,7 @@
 			"choices": [
 				{"label": "Sell it at a loss", "text": "I sold it to a man who also, I suspect, needed a coat rack.", "effects": [{"money": [-500, -200]}, {"stat": "happiness", "add": 1}]},
 				{"label": "Actually start rowing", "check": {"attr": "willpower", "dc": 50},
-					"success": {"text": "I rowed every morning. I'm not going anywhere, but I'm going there fast.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "health", "add": 3}, {"stat": "happiness", "add": 3}]},
+					"success": {"text": "I rowed every morning. I'm not going anywhere, but I'm going there fast.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "health", "add": 3}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "I rowed twice. It's a coat rack again, now with guilt.", "effects": [{"money": [-700, -500]}, {"stat": "happiness", "add": -3}]}}
 			]
 		},

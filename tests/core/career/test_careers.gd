@@ -66,8 +66,7 @@ func test_current_career_not_listed() -> void:
 
 func test_listings_sorted_by_fit_with_stars() -> void:
 	_set_attrs(30)
-	state.player.set_attr("strength", 90)
-	state.player.set_attr("agility", 90)
+	state.player.set_attr("fitness", 90)
 	var list := careers.listings(state)
 	assert_eq(list[0]["career"]["id"], "athlete")
 	for i in list.size() - 1:
@@ -274,7 +273,7 @@ func test_work_xp_goes_to_top_attributes() -> void:
 	assert_eq(CareerSystem.top_attributes(careers.get_career("software_engineer"), 2),
 			["logic", "creativity"] as Array[String])
 	assert_eq(CareerSystem.top_attributes(careers.get_career("athlete"), 2),
-			["agility", "strength"] as Array[String], "looks is a stat")
+			["fitness"] as Array[String], "looks is a stat")
 
 
 func _listed_ids() -> Array:

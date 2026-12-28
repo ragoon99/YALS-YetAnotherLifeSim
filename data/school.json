@@ -3,7 +3,7 @@
 		{"id": "drama", "name": "Drama club", "min_age": 8, "stages": ["primary", "secondary", "university"],
 			"attrs": {"creativity": 2, "charisma": 1}},
 		{"id": "sports", "name": "Sports team", "min_age": 8, "stages": ["primary", "secondary", "university"],
-			"attrs": {"strength": 2, "endurance": 1}},
+			"attrs": {"fitness": 2}},
 		{"id": "band", "name": "School band", "min_age": 8, "stages": ["primary", "secondary"],
 			"attrs": {"creativity": 2}},
 		{"id": "debate", "name": "Debate team", "min_age": 12, "stages": ["secondary", "university"],

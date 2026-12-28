@@ -23,9 +23,7 @@
 		{
 			"id": "jock",
 			"attrs": [
-				"strength",
-				"agility",
-				"endurance"
+				"fitness"
 			],
 			"tell": "They arrived in running shoes and asked if I lift.",
 			"loves": "bold",

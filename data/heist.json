@@ -43,7 +43,7 @@
 					"id": "vents",
 					"name": "Through the air vents",
 					"text": "Quiet, if I'm nimble.",
-					"attr": "agility"
+					"attr": "fitness"
 				},
 				{
 					"id": "insider",

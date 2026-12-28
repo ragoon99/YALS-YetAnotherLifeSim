@@ -200,8 +200,10 @@ static func note(state: GameState, text: String, kind := "positive") -> void:
 
 
 static func train(state: GameState, attr: String, xp: float) -> void:
+	var before := state.player.get_attr(attr)
 	Attributes.add_xp(state.player, attr, xp * Bonuses.xp_multiplier(state.bonuses))
-	note(state, TextFormat.line("%s up") % TextFormat.line(attr.capitalize()))
+	if state.player.get_attr(attr) == before:  # a whole point has a chip of its own
+		note(state, TextFormat.line("%s up") % TextFormat.line(attr.capitalize()))
 
 
 static func trains(attr: String) -> String:

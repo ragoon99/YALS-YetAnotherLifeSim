@@ -2277,6 +2277,44 @@ func test_continue_as_heir_and_family_tree() -> void:
 
 
 # Every visible label's text under node, one per line, in tree order.
+# What strong attributes open ----------------------------------------------------------------------
+
+func test_the_character_sheet_marks_sixty_and_seventy_five_and_says_what_i_can_do() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	for attr: String in LifeConst.ATTRIBUTES:
+		state.player.set_attr(attr, 40)
+	state.player.set_attr("logic", 78)
+	state.player.flags[Abilities.FLAG + "logic"] = true
+	main.call("_open_character")
+	var text := _texts(life)
+	for expected: String in ["Fitness", "What I can do", "Answers only I can give", "Speak for myself",
+			"Logic 78", "Next: ", "35 to go"]:
+		assert_string_contains(text, expected)
+	assert_false(text.contains("Strength"))
+	var bars := life.find_children("*", "ProgressBar", true, false).filter(
+			func(bar: Node) -> bool: return bar.get_child_count() == EventModal.MARKS.size())
+	assert_eq(bars.size(), LifeConst.ATTRIBUTES.size())
+
+
+func test_a_result_says_that_an_attribute_grew() -> void:
+	var main: Control = add_child_autofree(MAIN.instantiate())
+	var life := _start_life_without_pending(main)
+	var state := GameManager.session.state
+	state.player.age = 30
+	state.player.set_attr("fitness", 64)
+	state.pending_events.assign([{"id": "adult_couch_stairs", "target": 0}])
+	main.call("_start_year")
+	life.result_closed.emit()
+	var answers := _card(life).choices()
+	assert_eq(answers.size(), 3)
+	assert_string_contains(_texts(answers[-1]), "Fitness 64 · always works")
+	answers[-1].pressed.emit()
+	assert_string_contains(_texts(_card(life)), "Fitness +1")
+
+
 func _texts(node: Node) -> String:
 	var out := PackedStringArray()
 	for label: Label in node.find_children("*", "Label", true, false):

@@ -117,6 +117,7 @@ func test_nobody_to_invite_and_nobody_comes() -> void:
 		state.leisure.used_this_year.clear()
 		state.pending_events.clear()
 		asleep.closeness = 30
+		state.relations.assign([asleep])  # not who I met at the last one
 		if session.do_activity("party:dinner").begins_with("Nobody came."):
 			empty += 1
 			assert_false(state.leisure.extra.has("came"))

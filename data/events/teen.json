@@ -18,9 +18,9 @@
 			"when": "age >= 13 and age <= 17 and not has_flag('on_team') and in_school()",
 			"text": "Sports tryouts are this week. The coach has a whistle and something to prove.",
 			"choices": [
-				{"label": "Go all out", "check": {"attr": "endurance", "dc": 30},
-					"success": {"text": "I made the team! The coach yells at me now, which apparently means he cares.", "effects": [{"flag": "on_team"}, {"xp": "endurance", "amount": 4}, {"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 6}]},
-					"fail": {"text": "I passed out during warm-ups. Warm-ups!", "effects": [{"stat": "happiness", "add": -6}, {"xp": "endurance", "amount": 1}]}},
+				{"label": "Go all out", "check": {"attr": "fitness", "dc": 30},
+					"success": {"text": "I made the team! The coach yells at me now, which apparently means he cares.", "effects": [{"flag": "on_team"}, {"xp": "fitness", "amount": 7}, {"stat": "happiness", "add": 6}]},
+					"fail": {"text": "I passed out during warm-ups. Warm-ups!", "effects": [{"stat": "happiness", "add": -6}, {"xp": "fitness", "amount": 1}]}},
 				{"label": "Skip it", "text": "I watched from the bleachers and gave everyone a score.", "effects": [{"xp": "perception", "amount": 1}]}
 			]
 		},
@@ -31,7 +31,7 @@
 			"weight": 8,
 			"cooldown": 1,
 			"text": "Another season with the team. My legs have filed a complaint.",
-			"effects": [{"xp": "endurance", "amount": 3}, {"xp": "agility", "amount": 3}, {"stat": "health", "add": 2}]
+			"effects": [{"xp": "fitness", "amount": 6}, {"stat": "health", "add": 2}]
 		},
 		{
 			"id": "cheat_exam",
@@ -67,7 +67,7 @@
 			"once": true,
 			"text": "The local burger place is hiring teenagers who can survive a deep fryer.",
 			"choices": [
-				{"label": "Take the job", "text": "I smell like fries now. Permanently. But I'm rich (by teen standards).", "effects": [{"money": 900}, {"xp": "endurance", "amount": 2}, {"stat": "happiness", "add": -2}]},
+				{"label": "Take the job", "text": "I smell like fries now. Permanently. But I'm rich (by teen standards).", "effects": [{"money": 900}, {"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": -2}]},
 				{"label": "Focus on school", "text": "I chose knowledge over nuggets. The nuggets did not notice.", "effects": [{"stat": "smarts", "add": 2}]}
 			]
 		},
@@ -78,7 +78,7 @@
 			"once": true,
 			"weight": 8,
 			"text": "I grew four inches in one summer. My jeans are now shorts.",
-			"effects": [{"stat": "looks", "add": 3}, {"xp": "strength", "amount": 2}]
+			"effects": [{"stat": "looks", "add": 3}, {"xp": "fitness", "amount": 2}]
 		},
 		{
 			"id": "acne",
@@ -166,8 +166,8 @@
 			"text": "My {target_title} is teaching me to drive. Their hand hasn't left the dashboard in an hour.",
 			"choices": [
 				{"label": "Drive like a grandparent", "text": "We made it home alive and slightly closer. {target} needed a nap.", "effects": [{"closeness": 4}, {"xp": "perception", "amount": 2}]},
-				{"label": "Try a turn at speed in the empty lot", "check": {"attr": "agility", "dc": 30},
-					"success": {"text": "A perfect turn. {target} applauded with visible relief.", "effects": [{"xp": "agility", "amount": 2}, {"closeness": 2}, {"stat": "happiness", "add": 4}]},
+				{"label": "Try a turn at speed in the empty lot", "check": {"attr": "fitness", "dc": 30},
+					"success": {"text": "A perfect turn. {target} applauded with visible relief.", "effects": [{"xp": "fitness", "amount": 2}, {"closeness": 2}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "I hit the only shopping cart in the entire lot. {target} took the keys back.", "effects": [{"closeness": -4}, {"stat": "happiness", "add": -4}]}}
 			]
 		},
@@ -182,8 +182,8 @@
 				{"label": "Drive carefully", "check": {"attr": "perception", "dc": 30},
 					"success": {"text": "I passed! I'm now legally allowed to be bad at parallel parking.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "perception", "amount": 2}, {"flag": "has_license"}]},
 					"fail": {"text": "I failed for rolling through a stop sign. In my defense, it was a small stop sign.", "effects": [{"stat": "happiness", "add": -6}, {"flag": "failed_driving_test"}]}},
-				{"label": "Drive with confidence", "check": {"attr": "agility", "dc": 35},
-					"success": {"text": "I passed with flair. The examiner unclenched for the first time in years.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "agility", "amount": 2}, {"flag": "has_license"}]},
+				{"label": "Drive with confidence", "check": {"attr": "fitness", "dc": 35},
+					"success": {"text": "I passed with flair. The examiner unclenched for the first time in years.", "effects": [{"stat": "happiness", "add": 8}, {"xp": "fitness", "amount": 2}, {"flag": "has_license"}]},
 					"fail": {"text": "I hit a curb, a cone and the limits of the examiner's patience.", "effects": [{"stat": "happiness", "add": -7}, {"flag": "failed_driving_test"}]}}
 			]
 		},
@@ -212,7 +212,7 @@
 					"success": {"text": "{target} handed over the keys after a 40-minute safety lecture.", "effects": [{"stat": "happiness", "add": 6}, {"closeness": 3}]},
 					"fail": {"text": "{target} said no, then explained why for an hour.", "effects": [{"stat": "happiness", "add": -3}]}},
 				{"label": "Take it without asking", "chance": 0.5,
-					"success": {"text": "I returned the car before anyone noticed. The odometer is a problem for future me.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "agility", "amount": 1}]},
+					"success": {"text": "I returned the car before anyone noticed. The odometer is a problem for future me.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "fitness", "amount": 1}]},
 					"fail": {"text": "{target} was waiting in the driveway. I'm grounded until the next ice age.", "effects": [{"closeness": -10}, {"stat": "happiness", "add": -6}]}}
 			]
 		},
@@ -223,7 +223,7 @@
 			"weight": 8,
 			"text": "The grocery store needs someone to collect carts in the rain for minimum wage.",
 			"choices": [
-				{"label": "Take the shifts", "text": "I wrangled carts all weekend. I am one with the parking lot now.", "effects": [{"money": 150}, {"xp": "endurance", "amount": 2}, {"stat": "happiness", "add": -2}]},
+				{"label": "Take the shifts", "text": "I wrangled carts all weekend. I am one with the parking lot now.", "effects": [{"money": 150}, {"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": -2}]},
 				{"label": "Pass", "text": "My free time is worth more than minimum wage. Emotionally.", "effects": [{"stat": "happiness", "add": 1}]}
 			]
 		},
@@ -247,8 +247,8 @@
 			"once": true,
 			"text": "I could start a lawn-mowing business. My only capital is my parents' mower.",
 			"choices": [
-				{"label": "Go into business", "check": {"attr": "endurance", "dc": 25},
-					"success": {"text": "I mowed 12 lawns this summer. A capitalist with grass stains.", "effects": [{"money": 300}, {"xp": "endurance", "amount": 3}, {"xp": "strength", "amount": 1}]},
+				{"label": "Go into business", "check": {"attr": "fitness", "dc": 25},
+					"success": {"text": "I mowed 12 lawns this summer. A capitalist with grass stains.", "effects": [{"money": 300}, {"xp": "fitness", "amount": 4}]},
 					"fail": {"text": "I mowed one lawn and one flower bed. Bankrupt by July.", "effects": [{"money": 20}, {"stat": "happiness", "add": -3}]}},
 				{"label": "Not this summer", "text": "I spent the summer indoors. My body thanked me. My wallet did not.", "effects": [{"stat": "happiness", "add": 2}]}
 			]
@@ -262,7 +262,7 @@
 			"choices": [
 				{"label": "Go home on time", "text": "I came home at 9:59. {target} was suspicious of such perfect behavior.", "effects": [{"closeness": 5}, {"stat": "happiness", "add": -3}]},
 				{"label": "Stay out late", "chance": 0.5,
-					"success": {"text": "I snuck back in at 1 a.m. like a ninja. A tired, smelly ninja.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "agility", "amount": 2}]},
+					"success": {"text": "I snuck back in at 1 a.m. like a ninja. A tired, smelly ninja.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "{target} was sitting in the dark kitchen like a movie villain. Grounded.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": -6}]}}
 			]
 		},
@@ -346,7 +346,7 @@
 			"cooldown": 3,
 			"text": "Finals are tomorrow. I have 14 hours, three energy drinks and a dream.",
 			"choices": [
-				{"label": "Cram all night", "check": {"attr": "endurance", "dc": 30},
+				{"label": "Cram all night", "check": {"attr": "fitness", "dc": 30},
 					"success": {"text": "I absorbed a whole semester in one night. My brain is now full.", "effects": [{"grades": 4}, {"stat": "health", "add": -2}]},
 					"fail": {"text": "At 4 a.m. I read the same sentence for the 30th time. It still made no sense.", "effects": [{"grades": -2}, {"stat": "health", "add": -4}]}},
 				{"label": "Sleep and trust what I know", "chance": 0.5,
@@ -441,11 +441,11 @@
 			"when": "in_school() and age >= 13 and age <= 15",
 			"text": "Gym class is playing dodgeball. The teacher calls it 'character building'.",
 			"choices": [
-				{"label": "Go on offense", "check": {"attr": "strength", "dc": 30},
-					"success": {"text": "I eliminated half the class. I have become what I once feared.", "effects": [{"xp": "strength", "amount": 3}, {"stat": "happiness", "add": 4}]},
+				{"label": "Go on offense", "check": {"attr": "fitness", "dc": 30},
+					"success": {"text": "I eliminated half the class. I have become what I once feared.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "I threw, missed, and the ball came back at twice the speed.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": -3}]}},
-				{"label": "Dodge everything", "check": {"attr": "agility", "dc": 30},
-					"success": {"text": "Last one standing. Nobody could touch me, socially or physically.", "effects": [{"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 4}]},
+				{"label": "Dodge everything", "check": {"attr": "perception", "dc": 30},
+					"success": {"text": "Last one standing. Nobody could touch me, socially or physically.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 4}]},
 					"fail": {"text": "A ball hit me so hard my ancestors felt it.", "effects": [{"stat": "health", "add": -4}]}}
 			]
 		},
@@ -480,7 +480,7 @@
 			"weight": 6,
 			"text": "Someone at the party is handing out drinks. I am nowhere near the legal age.",
 			"choices": [
-				{"label": "Have one", "check": {"attr": "endurance", "dc": 35},
+				{"label": "Have one", "check": {"attr": "fitness", "dc": 35},
 					"success": {"text": "I had one drink and acted cool. Nobody could tell I hated it.", "effects": [{"stat": "happiness", "add": 3}, {"stat": "health", "add": -1}]},
 					"fail": {"text": "I threw up in a houseplant. The houseplant did not make it.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": -5}]}},
 				{"label": "Stick to soda", "text": "I remembered the whole night. Others were not so lucky, and I have photos.", "effects": [{"xp": "willpower", "amount": 2}, {"xp": "perception", "amount": 1}]}
@@ -520,10 +520,10 @@
 			"once": true,
 			"text": "I bought a used skateboard. The previous owner gave up for reasons I'm about to learn.",
 			"choices": [
-				{"label": "Learn a trick", "check": {"attr": "agility", "dc": 35},
-					"success": {"text": "I landed a kickflip. Three people saw it. All three were impressed.", "effects": [{"xp": "agility", "amount": 3}, {"stat": "happiness", "add": 6}, {"stat": "looks", "add": 1}]},
+				{"label": "Learn a trick", "check": {"attr": "fitness", "dc": 35},
+					"success": {"text": "I landed a kickflip. Three people saw it. All three were impressed.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 6}, {"stat": "looks", "add": 1}]},
 					"fail": {"text": "I landed on my face. The skateboard rolled into traffic and retired.", "effects": [{"stat": "health", "add": -5}, {"stat": "happiness", "add": -3}]}},
-				{"label": "Just ride it to school", "text": "It gets me to school five minutes faster. Practical, if not cool.", "effects": [{"xp": "agility", "amount": 1}, {"stat": "happiness", "add": 2}]}
+				{"label": "Just ride it to school", "text": "It gets me to school five minutes faster. Practical, if not cool.", "effects": [{"xp": "fitness", "amount": 1}, {"stat": "happiness", "add": 2}]}
 			]
 		},
 		{
@@ -534,7 +534,7 @@
 			"weight": 6,
 			"text": "My parents sent me to summer camp to 'connect with nature'. Nature is mostly mosquitoes.",
 			"choices": [
-				{"label": "Throw myself into it", "text": "I learned to paddle a canoe and live on marshmallows. A complete education.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "happiness", "add": 4}, {"stat": "health", "add": 1}]},
+				{"label": "Throw myself into it", "text": "I learned to paddle a canoe and live on marshmallows. A complete education.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": 4}, {"stat": "health", "add": 1}]},
 				{"label": "Count the days", "text": "I scratched a calendar into the cabin wall like a prisoner. Released after 14 days.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -4}]}
 			]
 		},
@@ -561,7 +561,7 @@
 			"once": true,
 			"text": "School requires community service hours. The animal shelter needs volunteers.",
 			"choices": [
-				{"label": "Volunteer at the shelter", "text": "I walked 30 dogs and fell in love with every one. My parents said no to all 30.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "endurance", "amount": 1}, {"xp": "charisma", "amount": 1}]},
+				{"label": "Volunteer at the shelter", "text": "I walked 30 dogs and fell in love with every one. My parents said no to all 30.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "fitness", "amount": 1}, {"xp": "charisma", "amount": 1}]},
 				{"label": "Forge the hours", "chance": 0.6,
 					"success": {"text": "Signed by 'Mrs. Volunteer Supervisor'. Nobody checked. Nobody ever checks.", "effects": [{"stat": "happiness", "add": 2}]},
 					"fail": {"text": "The school called the shelter. They'd never heard of 'Mrs. Supervisor'.", "effects": [{"grades": -3}, {"stat": "happiness", "add": -4}, {"flag": "cheater"}]}}

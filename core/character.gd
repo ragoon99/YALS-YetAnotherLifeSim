@@ -2,6 +2,9 @@ class_name LifeCharacter
 extends RefCounted
 ## A person: the player or an NPC. Plain data plus clamped stat/attribute setters.
 
+## What Fitness was made of up to 0.20.0.
+const BEFORE_FITNESS: Array[String] = ["strength", "agility", "endurance"]
+
 var id: int = 0
 var first_name: String = ""
 var last_name: String = ""
@@ -94,9 +97,9 @@ static func from_dict(d: Dictionary) -> LifeCharacter:
 	c.country = d.get("country", "")
 	c.money = int(d.get("money", 0))
 	c.stats.merge(DataLoader.int_values(d.get("stats", {})), true)
-	c.attributes.merge(DataLoader.int_values(d.get("attributes", {})), true)
-	c.potentials.merge(DataLoader.int_values(d.get("potentials", {})), true)
-	c.attr_progress.merge(DataLoader.int_values(d.get("attr_progress", {})), true)
+	c.attributes.merge(from_saved(d.get("attributes", {})), true)
+	c.potentials.merge(from_saved(d.get("potentials", {}), true), true)
+	c.attr_progress.merge(from_saved(d.get("attr_progress", {})), true)
 	var saved_traits: Array = d.get("traits", [])
 	for t: Variant in saved_traits:
 		c.traits.append(String(t))
@@ -105,3 +108,25 @@ static func from_dict(d: Dictionary) -> LifeCharacter:
 	c.look = Looks.from_dict(d.get("look", {}))  # empty in saves from before people had looks
 	c.outfit = Outfit.from_dict(d.get("outfit", {}))
 	return c
+
+
+## An attribute's name in a save, which may be from before Fitness.
+static func saved_name(attr: String) -> String:
+	return "fitness" if attr in BEFORE_FITNESS else attr
+
+
+## Saved values per attribute as whole numbers. The three that became Fitness turn into the best of
+## them, or into their average for potentials, where the best of three would be too kind.
+static func from_saved(saved: Dictionary, average := false) -> Dictionary:
+	var out := DataLoader.int_values(saved)
+	var old: Array[int] = []
+	for attr in BEFORE_FITNESS:
+		if out.has(attr):
+			old.append(int(out[attr]))
+			out.erase(attr)
+	if not old.is_empty() and not out.has("fitness"):
+		var total := 0
+		for value in old:
+			total += value
+		out["fitness"] = roundi(total / float(old.size())) if average else int(old.max())
+	return out

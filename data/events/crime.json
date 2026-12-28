@@ -11,7 +11,8 @@
 				{"label": "Play dumb", "check": {"attr": "charisma", "dc": 55},
 					"success": {"text": "I acted so confused he apologized for bothering me. Oscar-worthy.", "effects": [{"heat": -15}, {"xp": "charisma", "amount": 2}]},
 					"fail": {"text": "I said 'what crime?' before he mentioned a crime. He smiled and took out handcuffs.", "effects": [{"arrest": true}]}},
-				{"label": "Call a lawyer", "text": "I said 'lawyer' and nothing else. That one word cost me $2,000, but he left.", "effects": [{"money": -2000}, {"heat": -10}]}
+				{"label": "Call a lawyer", "text": "I said 'lawyer' and nothing else. That one word cost me $2,000, but he left.", "effects": [{"money": -2000}, {"heat": -10}]},
+				{"label": "Run for it", "opened_by": "fitness", "text": "I said “one moment” and left through the bathroom window. He was still holding his notepad four fences later. Now they really want to talk to me.", "effects": [{"heat": 15}, {"stat": "happiness", "add": 4}, {"xp": "fitness", "amount": 3}]}
 			]
 		},
 		{
@@ -36,10 +37,11 @@
 			"weight": 5,
 			"text": "A man in a ski mask demands my wallet. It's July.",
 			"choices": [
-				{"label": "Fight back", "check": {"attr": "strength", "dc": 55},
-					"success": {"text": "I knocked him down and he ran off. I kept my wallet and gained a story.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "strength", "amount": 2}]},
+				{"label": "Fight back", "check": {"attr": "fitness", "dc": 55},
+					"success": {"text": "I knocked him down and he ran off. I kept my wallet and gained a story.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "He took the wallet and my dignity. The dignity was worth more.", "effects": [{"money": [-400, -50], "under": {"18": [-30, -5]}}, {"stat": "health", "add": -8}]}},
-				{"label": "Hand it over", "text": "I handed it over. He thanked me and wished me a nice day. Customer service is everywhere now.", "effects": [{"money": [-300, -40], "under": {"18": [-20, -5]}}, {"stat": "happiness", "add": -3}]}
+				{"label": "Hand it over", "text": "I handed it over. He thanked me and wished me a nice day. Customer service is everywhere now.", "effects": [{"money": [-300, -40], "under": {"18": [-20, -5]}}, {"stat": "happiness", "add": -3}]},
+				{"label": "“Nice shoes, cousin Greg.”", "opened_by": "perception", "text": "He looked at his shoes, and then at me. He gave the wallet back and asked me not to tell Aunt Linda. Dinner at Christmas will be long.", "effects": [{"stat": "happiness", "add": 3}, {"xp": "perception", "amount": 3}, {"money": -20}]}
 			]
 		},
 		{
@@ -62,7 +64,7 @@
 			"weight": 6,
 			"text": "My friends dare me to steal a candy bar from the gas station. The clerk looks half asleep.",
 			"choices": [
-				{"label": "Do it", "check": {"attr": "agility", "dc": 40},
+				{"label": "Do it", "check": {"attr": "fitness", "dc": 40},
 					"success": {"text": "I walked out with the candy bar. It tasted like freedom and nougat.", "effects": [{"stat": "happiness", "add": 5}, {"heat": 5}]},
 					"fail": {"text": "The clerk was not asleep. He called my parents, which was worse than the police.", "effects": [{"stat": "happiness", "add": -6}, {"heat": 10}]}},
 				{"label": "Chicken out", "text": "I said I'm 'not hungry'. They called me a chicken for a week. Worth it.", "effects": [{"stat": "happiness", "add": -2}]}
@@ -77,7 +79,8 @@
 			"text": "The same gray van has been parked across the street for a week. It has a lot of antennas for a plumber.",
 			"choices": [
 				{"label": "Lay low for a while", "text": "I stayed home, paid cash and grew a beard. The van left eventually.", "effects": [{"heat": -15}, {"stat": "happiness", "add": -4}]},
-				{"label": "Wave at the van", "text": "I waved. The van did not wave back. I feel watched in a whole new way.", "effects": [{"heat": 5}, {"stat": "happiness", "add": 2}]}
+				{"label": "Wave at the van", "text": "I waved. The van did not wave back. I feel watched in a whole new way.", "effects": [{"heat": 5}, {"stat": "happiness", "add": 2}]},
+				{"label": "Read the number on the door", "opened_by": "perception", "text": "It's a real plumber. He's been lost for a week and was too proud to ask. I gave him directions, a sandwich and my pipes. He charged me for the pipes.", "effects": [{"money": -120, "under": {"18": [-25, -10]}}, {"stat": "happiness", "add": 6}, {"xp": "perception", "amount": 3}]}
 			]
 		},
 		{
@@ -88,8 +91,8 @@
 			"weight": 20,
 			"text": "A cop at the gas station is looking at me, then at a poster, then at me again.",
 			"choices": [
-				{"label": "Run", "check": {"attr": "agility", "dc": 55},
-					"success": {"text": "I ran through three backyards and a children's birthday party. I'm still free.", "effects": [{"heat": -5}, {"xp": "agility", "amount": 2}]},
+				{"label": "Run", "check": {"attr": "fitness", "dc": 55},
+					"success": {"text": "I ran through three backyards and a children's birthday party. I'm still free.", "effects": [{"heat": -5}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "I tripped over a garden gnome. He took a good look at my face.", "effects": [{"heat": 25}, {"stat": "health", "add": -5}]}},
 				{"label": "Act natural", "check": {"attr": "charisma", "dc": 50},
 					"success": {"text": "I paid for gas and complained about the weather. He went back to his donut.", "effects": [{"heat": -10}]},
@@ -128,7 +131,8 @@
 				{"label": "Take it seriously", "text": "I took notes, asked smart questions and convinced the room. Justice for the gnomes.", "effects": [{"xp": "logic", "amount": 2}, {"stat": "happiness", "add": 2}]},
 				{"label": "Try to get out of it", "check": {"attr": "charisma", "dc": 45},
 					"success": {"text": "I told the judge I have 'strong opinions about gnomes'. Dismissed.", "effects": [{"stat": "happiness", "add": 3}]},
-					"fail": {"text": "The judge saw right through me. The trial lasted three weeks.", "effects": [{"stat": "happiness", "add": -4}]}}
+					"fail": {"text": "The judge saw right through me. The trial lasted three weeks.", "effects": [{"stat": "happiness", "add": -4}]}},
+				{"label": "Find out who really did it", "opened_by": "logic", "text": "I asked one question about the wheelbarrow, and the witness went pale. The trial took a week longer. The gnomes are home.", "effects": [{"money": -150}, {"stat": "happiness", "add": 6}, {"xp": "logic", "amount": 3}]}
 			]
 		},
 		{
@@ -263,9 +267,10 @@
 			"text": "A man at the bar says I spilled his drink. I didn't, but he's decided the evening is about this now.",
 			"choices": [
 				{"label": "Buy him a drink", "text": "I bought him a drink. He told me about his divorce. I've made a friend I didn't want.", "effects": [{"money": -15}, {"stat": "happiness", "add": 1}]},
-				{"label": "Stand my ground", "check": {"attr": "strength", "dc": 55},
-					"success": {"text": "I stood up. He looked at me, then at his drink, and remembered it was full.", "effects": [{"xp": "strength", "amount": 2}, {"stat": "happiness", "add": 3}]},
-					"fail": {"text": "He threw the first punch. The bouncer threw me. The police took notes.", "effects": [{"stat": "health", "add": -8}, {"heat": 10}, {"stat": "happiness", "add": -4}]}}
+				{"label": "Stand my ground", "check": {"attr": "fitness", "dc": 55},
+					"success": {"text": "I stood up. He looked at me, then at his drink, and remembered it was full.", "effects": [{"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": 3}]},
+					"fail": {"text": "He threw the first punch. The bouncer threw me. The police took notes.", "effects": [{"stat": "health", "add": -8}, {"heat": 10}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Give a toast to his drink", "opened_by": "charisma", "text": "I raised my glass to the drink he almost lost. The whole bar stood up. He cried. I paid for all of them, so I should have picked a smaller bar.", "effects": [{"money": -120, "under": {"18": [-30, -15]}}, {"stat": "happiness", "add": 8}, {"xp": "charisma", "amount": 3}]}
 			]
 		},
 		{

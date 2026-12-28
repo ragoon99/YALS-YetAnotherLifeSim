@@ -23,10 +23,11 @@
 			"cooldown": 4,
 			"text": "A guy in the yard wants my spot on the bench press. And my shoes. And possibly my soul.",
 			"choices": [
-				{"label": "Stand my ground", "check": {"attr": "strength", "dc": 55},
-					"success": {"text": "I stood up and he sat down. Word got around. Nobody asks for my shoes now.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "strength", "amount": 2}, {"behavior": -5}]},
+				{"label": "Stand my ground", "check": {"attr": "fitness", "dc": 55},
+					"success": {"text": "I stood up and he sat down. Word got around. Nobody asks for my shoes now.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "fitness", "amount": 2}, {"behavior": -5}]},
 					"fail": {"text": "I stood my ground for about four seconds. The infirmary nurse knows my name now.", "effects": [{"stat": "health", "add": -12}, {"behavior": -5}]}},
-				{"label": "Give him the bench", "text": "I let him have the bench. My pride is sore, my face isn't.", "effects": [{"stat": "happiness", "add": -3}]}
+				{"label": "Give him the bench", "text": "I let him have the bench. My pride is sore, my face isn't.", "effects": [{"stat": "happiness", "add": -3}]},
+				{"label": "Make him my gym buddy", "opened_by": "charisma", "text": "I told him his form was beautiful. Nobody ever had. We train at six every morning now, and I'm not allowed to be tired.", "effects": [{"stat": "happiness", "add": 5}, {"stat": "health", "add": -2}, {"behavior": 2}, {"xp": "charisma", "amount": 3}]}
 			]
 		},
 		{
@@ -109,7 +110,7 @@
 			"once": true,
 			"text": "There's an opening in the prison kitchen. Pay is 40 cents an hour and unlimited access to beige food.",
 			"choices": [
-				{"label": "Take the job", "text": "I work in the kitchen now. I've made 9,000 grilled cheese sandwiches. I've seen things.", "effects": [{"behavior": 10}, {"money": 150}, {"xp": "endurance", "amount": 2}]},
+				{"label": "Take the job", "text": "I work in the kitchen now. I've made 9,000 grilled cheese sandwiches. I've seen things.", "effects": [{"behavior": 10}, {"money": 150}, {"xp": "fitness", "amount": 2}]},
 				{"label": "No thanks", "text": "I turned it down. I'm not built for industrial cheese.", "effects": []}
 			]
 		},
@@ -123,7 +124,8 @@
 				{"label": "Study it", "check": {"attr": "logic", "dc": 55},
 					"success": {"text": "I found an actual mistake in my paperwork. My lawyer was speechless. My sentence is shorter.", "effects": [{"xp": "logic", "amount": 3}, {"prison_time": -1}]},
 					"fail": {"text": "I read it cover to cover. I now know a lot of Latin and nothing useful.", "effects": [{"xp": "logic", "amount": 2}]}},
-				{"label": "Read a romance novel instead", "text": "I read a romance novel about a pirate who is also a duke. Ten out of ten.", "effects": [{"stat": "happiness", "add": 4}]}
+				{"label": "Read a romance novel instead", "text": "I read a romance novel about a pirate who is also a duke. Ten out of ten.", "effects": [{"stat": "happiness", "add": 4}]},
+				{"label": "Write everybody's letters to the court", "opened_by": "logic", "text": "I wrote letters for the whole wing. Two of them worked. I'm paid in noodles, and the guards don't like how popular I am.", "effects": [{"stat": "happiness", "add": 7}, {"behavior": -4}, {"xp": "logic", "amount": 3}]}
 			]
 		},
 		{

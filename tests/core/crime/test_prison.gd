@@ -56,7 +56,7 @@ func test_escape_success_makes_a_fugitive() -> void:
 	var caught := false
 	for seed_value in 40:
 		var s := _new_state(seed_value)
-		s.player.attributes["agility"] = 80
+		s.player.attributes["fitness"] = 80
 		s.player.attributes["logic"] = 80
 		s.legal.imprison(5)
 		Prison.act(s, "escape")

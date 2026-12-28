@@ -358,14 +358,14 @@
 				{
 					"label": "Play hard",
 					"check": {
-						"attr": "agility",
+						"attr": "fitness",
 						"dc": 45
 					},
 					"success": {
 						"text": "I scored the winning point and ran a victory lap nobody asked for.",
 						"effects": [
 							{
-								"xp": "agility",
+								"xp": "fitness",
 								"amount": 2
 							},
 							{
@@ -405,7 +405,7 @@
 				{
 					"label": "Take the black run",
 					"check": {
-						"attr": "agility",
+						"attr": "fitness",
 						"dc": 55
 					},
 					"success": {
@@ -419,7 +419,7 @@
 								"add": 8
 							},
 							{
-								"xp": "agility",
+								"xp": "fitness",
 								"amount": 2
 							}
 						]
@@ -466,7 +466,7 @@
 				{
 					"label": "Lift the couch",
 					"check": {
-						"attr": "strength",
+						"attr": "fitness",
 						"dc": 45
 					},
 					"success": {
@@ -477,7 +477,7 @@
 								"add": 3
 							},
 							{
-								"xp": "strength",
+								"xp": "fitness",
 								"amount": 1
 							}
 						]
@@ -535,7 +535,8 @@
 							"add": 3
 						}
 					]
-				}
+				},
+				{"label": "Work forty hours, and work all of them", "opened_by": "willpower", "text": "No phone, no chat, no lunch with a screen. I did in forty what they do in seventy. Nobody at work finds me fun now.", "effects": [{"performance": 8}, {"stat": "happiness", "add": -3}, {"xp": "willpower", "amount": 3}]}
 			]
 		},
 		{
@@ -584,7 +585,7 @@
 				{
 					"label": "Run it",
 					"check": {
-						"attr": "endurance",
+						"attr": "fitness",
 						"dc": 50
 					},
 					"success": {
@@ -602,7 +603,7 @@
 								"add": 2
 							},
 							{
-								"xp": "endurance",
+								"xp": "fitness",
 								"amount": 3
 							}
 						]
@@ -824,7 +825,7 @@
 				{
 					"label": "Walk across it carefully",
 					"check": {
-						"attr": "agility",
+						"attr": "fitness",
 						"dc": 40
 					},
 					"success": {
@@ -977,7 +978,7 @@
 					"text": "My muscles grew. So did my temper and some places I won't mention.",
 					"effects": [
 						{
-							"xp": "strength",
+							"xp": "fitness",
 							"amount": 4
 						},
 						{
@@ -995,7 +996,7 @@
 					"text": "I stuck to shakes. They taste like a chalk-flavored milkshake, but legal.",
 					"effects": [
 						{
-							"xp": "strength",
+							"xp": "fitness",
 							"amount": 1
 						}
 					]

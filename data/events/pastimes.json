@@ -38,7 +38,7 @@
 		]},
 		{"id": "party_guitar", "manual": true, "scene": "party", "open": "Follow the sound", "title": "{target} brought a guitar", "text": "{target} knows one song. {target} is looking for a chair.", "target": ["sibling", "child", "friend", "partner", "spouse", "classmate", "coworker", "boss", "mother", "father", "grandmother", "grandfather", "grandchild"], "choices": [
 			{"label": "Sing along", "icon": "act", "fact": "{target} +6", "text": "We sang it nine times. By the end it had harmonies, and a story about a horse.", "effects": [{"closeness": 6}, {"stat": "happiness", "add": 2}]},
-			{"label": "Make the guitar disappear", "icon": "closet", "fact": "Agility · there's room behind the washing machine", "check": {"attr": "agility", "dc": 38},
+			{"label": "Make the guitar disappear", "icon": "closet", "fact": "Fitness · there's room behind the washing machine", "check": {"attr": "fitness", "dc": 38},
 				"success": {"text": "{target} looked for it all evening and met everybody that way. A success for both of us.", "effects": [{"stat": "happiness", "add": 5}]},
 				"fail": {"text": "I was seen, with the guitar, halfway into the washing machine.", "effects": [{"closeness": -6}, {"stat": "happiness", "add": -2}]}}
 		]},
@@ -131,7 +131,7 @@
 		]},
 		{"id": "fortune_suitcase_other", "manual": true, "scene": "move", "open": "Go and help", "title": "She was right about the suitcase", "text": "{target} is moving far away. There are nine boxes, and one of them says 'us'.", "target": ["sibling", "child", "friend", "grandchild"], "target_age": [18, 120], "choices": [
 			{"label": "Carry the heavy one", "icon": "box", "fact": "{target} +12 · Happiness −3", "text": "I carried it down myself. Then we stood next to the car and talked about the car.", "effects": [{"set_life": "away", "value": true}, {"closeness": 12}, {"stat": "happiness", "add": -3}]},
-			{"label": "Hide in one of the boxes", "icon": "hide", "fact": "Agility · it says 'winter clothes'", "check": {"attr": "agility", "dc": 42},
+			{"label": "Hide in one of the boxes", "icon": "hide", "fact": "Fitness · it says 'winter clothes'", "check": {"attr": "fitness", "dc": 42},
 				"success": {"text": "I got as far as the first traffic light. {target} laughed, cried, and drove me home.", "effects": [{"set_life": "away", "value": true}, {"closeness": 16}, {"stat": "happiness", "add": 2}]},
 				"fail": {"text": "I got stuck. They had to cut me out, and I still said goodbye with tape on.", "effects": [{"set_life": "away", "value": true}, {"closeness": 6}, {"stat": "happiness", "add": -3}]}}
 		]},

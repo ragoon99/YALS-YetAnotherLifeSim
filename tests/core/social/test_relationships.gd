@@ -120,8 +120,8 @@ func test_people_make_grows_to_age() -> void:
 	var adult := people.make(state, "male", 30)
 	var baby := people.make(state, "male", 0)
 	assert_eq(adult.age, 30)
-	assert_gt(adult.get_attr("strength") + adult.get_attr("logic"),
-			baby.get_attr("strength") + baby.get_attr("logic"))
+	assert_gt(adult.get_attr("fitness") + adult.get_attr("logic"),
+			baby.get_attr("fitness") + baby.get_attr("logic"))
 	assert_ne(adult.id, baby.id)
 
 
@@ -161,6 +161,7 @@ func test_younger_siblings_can_be_born() -> void:
 
 func test_affair_discovery_can_end_marriage() -> void:
 	state.player.money = 1000
+	state.rng = LifeRng.new(1)
 	var spouse := _add("spouse", 30, 30, "male")
 	_add("affair", 28, 50)
 	for i in 50:

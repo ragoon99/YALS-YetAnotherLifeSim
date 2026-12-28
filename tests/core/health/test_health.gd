@@ -86,8 +86,8 @@ func test_onset_chance_modifiers() -> void:
 	assert_eq(ailments.onset_chance(state, def), 0.0, "too young")
 	state.player.age = 40
 	assert_almost_eq(ailments.onset_chance(state, def), 0.04, 0.0001)
-	def["attr"] = "endurance"
-	state.player.attributes["endurance"] = 100
+	def["attr"] = "fitness"
+	state.player.attributes["fitness"] = 100
 	assert_almost_eq(ailments.onset_chance(state, def), 0.02, 0.0001)
 	def.erase("attr")
 	def["mood"] = true

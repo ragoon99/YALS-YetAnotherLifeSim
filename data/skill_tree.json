@@ -6,23 +6,23 @@
 			"name": "Body",
 			"nodes": [
 				{"id": "body_sturdy", "name": "Sturdy Genes", "tier": 1, "requires": [],
-					"effects": {"potential": {"strength": 5, "endurance": 5}},
-					"description": "+5 Strength and Endurance potential. Your ancestors carried things."},
+					"effects": {"potential": {"fitness": 4}},
+					"description": "+4 Fitness potential. Your ancestors carried things."},
 				{"id": "body_nimble", "name": "Nimble Feet", "tier": 1, "requires": [],
-					"effects": {"potential": {"agility": 5}, "start_stat": {"health": 5}},
-					"description": "+5 Agility potential and +5 starting Health."},
+					"effects": {"start_stat": {"health": 10}},
+					"description": "+10 starting Health."},
 				{"id": "body_athlete", "name": "Athletic Lineage", "tier": 2, "requires": ["body_sturdy"],
-					"effects": {"potential": {"strength": 5, "agility": 5, "endurance": 5}},
-					"description": "+5 Strength, Agility and Endurance potential. Gym teachers weep with joy."},
+					"effects": {"potential": {"fitness": 6}},
+					"description": "+6 Fitness potential. Gym teachers weep with joy."},
 				{"id": "body_good_knees", "name": "Good Knees", "tier": 2, "requires": ["body_nimble"],
 					"effects": {"physical_decline": 0.25},
-					"description": "Physical attributes decline 25% slower with age."},
+					"description": "Fitness declines 25% slower with age."},
 				{"id": "body_ageless", "name": "Ageless", "tier": 3, "requires": ["body_athlete", "body_good_knees"],
 					"effects": {"physical_decline": 0.25, "longevity": 0.15, "start_stat": {"health": 5}},
-					"description": "Another 25% slower physical decline, 15% lower chance of dying of old age, +5 starting Health."},
+					"description": "Fitness declines another 25% slower, 15% lower chance of dying of old age, +5 starting Health."},
 				{"id": "body_iron", "name": "Iron Constitution", "tier": 4, "capstone": true, "requires": ["body_ageless"],
-					"effects": {"longevity": 0.25, "potential": {"strength": 5, "agility": 5, "endurance": 5}},
-					"description": "25% lower chance of dying of old age and +5 to every physical potential. Death has to book an appointment."}
+					"effects": {"longevity": 0.25, "potential": {"fitness": 5}},
+					"description": "25% lower chance of dying of old age and +5 Fitness potential. Death has to book an appointment."}
 			]
 		},
 		{

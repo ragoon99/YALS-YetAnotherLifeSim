@@ -150,7 +150,7 @@
 				{
 					"label": "Touch the dinosaur",
 					"check": {
-						"attr": "agility",
+						"attr": "fitness",
 						"dc": 25
 					},
 					"success": {
@@ -161,7 +161,7 @@
 								"add": 6
 							},
 							{
-								"xp": "agility",
+								"xp": "fitness",
 								"amount": 2
 							}
 						]
@@ -347,7 +347,7 @@
 						"text": "The forgery worked. I have a promising future in crime, or in calligraphy.",
 						"effects": [
 							{
-								"xp": "agility",
+								"xp": "fitness",
 								"amount": 2
 							},
 							{
@@ -442,7 +442,7 @@
 				{
 					"label": "Plan an escape",
 					"check": {
-						"attr": "agility",
+						"attr": "fitness",
 						"dc": 30
 					},
 					"success": {
@@ -453,7 +453,7 @@
 								"add": 5
 							},
 							{
-								"xp": "agility",
+								"xp": "fitness",
 								"amount": 2
 							}
 						]
@@ -512,7 +512,7 @@
 				{
 					"label": "Pull an all-nighter",
 					"check": {
-						"attr": "endurance",
+						"attr": "fitness",
 						"dc": 35
 					},
 					"success": {
@@ -522,7 +522,7 @@
 								"grades": 6
 							},
 							{
-								"xp": "endurance",
+								"xp": "fitness",
 								"amount": 2
 							},
 							{
@@ -583,7 +583,7 @@
 				{
 					"label": "Go all in",
 					"check": {
-						"attr": "endurance",
+						"attr": "fitness",
 						"dc": 35
 					},
 					"success": {

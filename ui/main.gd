@@ -610,7 +610,7 @@ func _on_hold_ended(from_age: int) -> void:
 			"stage": _stage_if_new(from_age, age),
 			"title": TextFormat.line("%d years passed · ages %d–%d")
 					% [age - from_age, from_age, age],
-			"chips": _changes_since(start),
+			"chips": _without_attributes(_changes_since(start)),
 			"moments": _moments(int(start["log"])),
 			"note": TextFormat.line("Holding stops early when an event needs an answer."),
 			"button": TextFormat.line("Continue at %d") % age,
@@ -629,7 +629,7 @@ func _show_stage_recap(before: Dictionary) -> void:
 		"age": age,
 		"stage": Skins.stage_name(Skins.for_age(age)),
 		"title": TextFormat.line("Your year at %d") % (age - 1),
-		"chips": _changes_since(before),
+		"chips": _without_attributes(_changes_since(before)),
 		"moments": _moments(int(before["log"])),
 		"note": "",
 		"button": TextFormat.line("Start age %d") % age,
@@ -666,10 +666,15 @@ func _moments(since: int) -> Array[Control]:
 
 # The biggest changes since a birthday, for the tag on the room.
 func _top_changes(before: Dictionary) -> Array[Dictionary]:
-	var chips := _changes_since(before)
+	var chips := _without_attributes(_changes_since(before))
 	chips.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return absi(int(a["change"])) > absi(int(b["change"])))
 	return chips.slice(0, TURNED_CHIPS)
+
+
+# For whole years: attributes grow in every one of them, above all a child's.
+static func _without_attributes(chips: Array[Dictionary]) -> Array[Dictionary]:
+	return chips.filter(func(c: Dictionary) -> bool: return not c.has("attribute"))
 
 
 ## An answer on the Life page's card: to a court case or this year's first event.
@@ -1223,7 +1228,7 @@ func _snapshot() -> Dictionary:
 			session.state.find_relation(_person_id) if _in_person_mode() else null)
 
 
-# Chips for stats and money that differ from a LifeSession.snapshot(), with the size of each
+# Chips for stats, attributes and money that differ from a LifeSession.snapshot(), with the size of each
 # change as "change" (money in steps that compare with stat points).
 func _changes_since(before: Dictionary) -> Array[Dictionary]:
 	var chips: Array[Dictionary] = []
@@ -1240,6 +1245,12 @@ static func _changes_between(before: Dictionary, after: Dictionary) -> Array[Dic
 		var change := int(after_stats[key]) - int(before_stats[key])
 		if change != 0:
 			chips.append(_chip(TextFormat.line(key.capitalize()), change, _signed(change)))
+	for key in LifeConst.ATTRIBUTES:
+		var grown := int(after["attributes"][key]) - int(before["attributes"][key])
+		if grown != 0:
+			var chip := _chip(Attributes.display_name(key), grown, _signed(grown))
+			chip["attribute"] = true
+			chips.append(chip)
 	var money := int(after["money"]) - int(before["money"])
 	if money != 0:
 		var amount := ("+" if money > 0 else "−") + TextFormat.money(absi(money))
@@ -1296,6 +1307,7 @@ func _open_character() -> void:
 		"facts": facts,
 		"stats": stats,
 		"attributes": attributes,
+		"can": Abilities.rows(state),
 	})
 
 
@@ -2569,7 +2581,7 @@ func _card_event() -> Dictionary:
 	if session.in_court() and not to_court:
 		var options: Array[Dictionary] = []
 		for o in session.court_options():
-			options.append({"label": o["label"], "hint": {}})
+			options.append({"label": o["label"], "hint": o.get("hint", {})})
 		return {"text": session.court_prompt(), "kicker": TextFormat.line("In court"),
 				"choices": options, "position": 1, "total": 1}
 	var event := {"position": _handled + 1,

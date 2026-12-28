@@ -140,6 +140,7 @@ func _audit_all(size_name: String) -> void:
 		life.hide_modal()
 		if world.player.age >= Money.MIN_AGE:
 			await _check_options(size_name, life, world)
+			await _check_abilities(size_name, life, world)
 	var recap_seen := false
 	var steps := 0
 	while _screen() is LifeScreen and steps < MAX_STEPS:
@@ -477,9 +478,12 @@ func _check_love(size_name: String, life: LifeScreen, state: GameState) -> void:
 	var id := who.person.id
 	for day in 5:  # another set of dates and another mood each
 		p.age = 45 + day
+		if day > 2:
+			p.flags[Abilities.FLAG + "creativity"] = true
 		desk.open(LoveDesk.DATE, id)
 		await _check(size_name, "Love, a date %d" % day)
 	p.age = 45
+	p.flags.erase(Abilities.FLAG + "creativity")
 	for def: Dictionary in state.love_data.data["dates"]:
 		desk.set("_thing", def["id"])
 		desk.call("_go_to", LoveDesk.SCENE, id)
@@ -566,6 +570,64 @@ func _check_love(size_name: String, life: LifeScreen, state: GameState) -> void:
 	state.home = before[3]
 	_main.call("_next_step")
 	_main.call("_refresh")
+
+
+# What strong attributes open: the answers, the card, my sheet and each ability in its place.
+func _check_abilities(size_name: String, life: LifeScreen, state: GameState) -> void:
+	var session: LifeSession = GameManager.session
+	var p := state.player
+	var before := p.to_dict()
+	var waiting := state.pending_events.duplicate()
+	var notices := session.notices.duplicate()
+	for attr: String in LifeConst.ATTRIBUTES:
+		p.set_attr(attr, 78)
+		p.flags.erase(Abilities.FLAG + attr)
+		p.flags.erase(Abilities.TOLD + attr)
+	life.show_tab(0, false)
+	for i in LifeConst.ATTRIBUTES.size():
+		state.pending_events.clear()
+		session.notices.assign([Abilities.on_year(state).merged(
+				{"target": 0, "before": session.snapshot(), "after": session.snapshot()})])
+		_main.call("_start_year")
+		_main.call("_refresh")
+		_main.call("_show_card")
+		await _check(size_name, "New ability %d" % i)
+		if i == 1:
+			life.character_requested.emit()
+			await _check(size_name, "Character sheet, two abilities")
+			life.hide_modal()
+	session.notices.clear()
+	life.character_requested.emit()
+	await _check(size_name, "Character sheet, all abilities")
+	life.hide_modal()
+	for ev in session.events.events:
+		var choices: Array = ev.get("choices", [])
+		if choices.is_empty() or not (choices[-1] as Dictionary).has("opened_by") or ev.has("target"):
+			continue
+		state.pending_events.assign([{"id": ev["id"], "target": 0}])
+		_main.call("_show_card")
+		await _check(size_name, "Extra answer, " + String(ev["id"]))
+	state.pending_events.clear()
+	var money := p.money
+	p.money = 10000000
+	state.crimes.open_case(state, "fraud")
+	_main.call("_show_card")
+	await _check(size_name, "In court, speaking for myself")
+	state.legal.case = {}
+	_main.call("_show_card")
+	life.show_tab(3, false)
+	life.money_action_selected.emit("frugal")
+	await _check(size_name, "A frugal year")
+	life.hide_modal()
+	life.show_tab(0, false)
+	p.money = money
+	p.flags = (before["flags"] as Dictionary).duplicate(true)
+	p.attributes.merge(before["attributes"] as Dictionary, true)
+	state.pending_events.assign(waiting)
+	session.notices.assign(notices)
+	_main.call("_start_year")
+	_main.call("_refresh")
+	_main.call("_show_card")
 
 
 func _lover(state: GameState, kind: String) -> Relationship:

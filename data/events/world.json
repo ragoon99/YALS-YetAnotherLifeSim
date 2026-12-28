@@ -9,7 +9,7 @@
 			"text": "I'm finally old enough to drink legally in {country}. My friends booked a table and a designated babysitter.",
 			"choices": [
 				{"label": "One drink, then home", "text": "I had one drink, said something wise, and went to bed at ten. A legend in my own mind.", "effects": [{"stat": "happiness", "add": 3}]},
-				{"label": "Celebrate properly", "check": {"attr": "endurance", "dc": 45},
+				{"label": "Celebrate properly", "check": {"attr": "fitness", "dc": 45},
 					"success": {"text": "I danced until sunrise and still made it to brunch. My liver sent a strongly worded memo.", "effects": [{"stat": "happiness", "add": 8}, {"stat": "health", "add": -2}]},
 					"fail": {"text": "I woke up in a fountain wearing someone else's jacket. The jacket was nicer than mine.", "effects": [{"stat": "happiness", "add": -2}, {"stat": "health", "add": -5}, {"money": [-300, -80], "under": {"18": [-40, -10]}}]}}
 			]
@@ -104,7 +104,7 @@
 			"text": "The trains are on strike again. So are the buses, the teachers and, as of this morning, my baker.",
 			"choices": [
 				{"label": "Join the protest", "text": "I marched, chanted and ate a sandwich someone handed me. I don't know what we wanted, but we deserved it.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 2}]},
-				{"label": "Walk to work", "text": "I walked 9 kilometers. My calves are now a protest of their own.", "effects": [{"xp": "endurance", "amount": 3}, {"stat": "happiness", "add": -2}]}
+				{"label": "Walk to work", "text": "I walked 9 kilometers. My calves are now a protest of their own.", "effects": [{"xp": "fitness", "amount": 3}, {"stat": "happiness", "add": -2}]}
 			]
 		},
 		{
@@ -141,8 +141,8 @@
 			"weight": 5,
 			"text": "There's a spider in my shoe. It's the size of my hand, and it's looking at me like I'm the intruder.",
 			"choices": [
-				{"label": "Evict it", "check": {"attr": "agility", "dc": 40},
-					"success": {"text": "I flung the shoe into the yard with one move. The spider has taken the shoe. I let it.", "effects": [{"xp": "agility", "amount": 2}, {"stat": "happiness", "add": 2}]},
+				{"label": "Evict it", "check": {"attr": "fitness", "dc": 40},
+					"success": {"text": "I flung the shoe into the yard with one move. The spider has taken the shoe. I let it.", "effects": [{"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": 2}]},
 					"fail": {"text": "The spider ran up my arm. I screamed so loud the neighbors called to check on me.", "effects": [{"stat": "happiness", "add": -4}]}},
 				{"label": "Buy new shoes", "text": "I bought new shoes. The spider kept the old ones. We have an understanding.", "effects": [{"money": -90, "under": {"18": [0, 0]}}]}
 			]
@@ -179,8 +179,8 @@
 			"weight": 5,
 			"text": "Carnival is here. The whole city is dancing, and my upstairs neighbor has been practicing drums since 6 AM.",
 			"choices": [
-				{"label": "Join a samba school", "check": {"attr": "agility", "dc": 45},
-					"success": {"text": "I danced down the avenue in feathers. Nobody has ever looked this good while sweating this much.", "effects": [{"stat": "happiness", "add": 9}, {"xp": "agility", "amount": 3}]},
+				{"label": "Join a samba school", "check": {"attr": "fitness", "dc": 45},
+					"success": {"text": "I danced down the avenue in feathers. Nobody has ever looked this good while sweating this much.", "effects": [{"stat": "happiness", "add": 9}, {"xp": "fitness", "amount": 3}]},
 					"fail": {"text": "I tripped over my own feathers on live TV. I'm famous now. Happily famous.", "effects": [{"stat": "happiness", "add": 2}, {"stat": "looks", "add": -1}]}},
 				{"label": "Hide at home", "text": "I hid at home with earplugs. The drums found me anyway. They always do.", "effects": [{"stat": "happiness", "add": -2}]}
 			]
@@ -321,7 +321,7 @@
 			"weight": 6,
 			"text": "My residence permit needs renewing. The immigration office opens at 9. The line opens at 5.",
 			"choices": [
-				{"label": "Queue at dawn", "check": {"attr": "endurance", "dc": 45},
+				{"label": "Queue at dawn", "check": {"attr": "fitness", "dc": 45},
 					"success": {"text": "I was fourth in line. The clerk stamped my papers with the weariness of a poet.", "effects": [{"money": -200}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "I fell asleep in line and woke up at the back of a different line.", "effects": [{"money": -400}, {"stat": "happiness", "add": -5}]}},
 				{"label": "Hire an agent", "text": "An agent handled it for $800. He knew the clerk's name, birthday and favorite pastry.", "effects": [{"money": -800}, {"stat": "happiness", "add": 1}]}
@@ -364,7 +364,7 @@
 			"weight": 6,
 			"text": "The locals insist I try the national drink. It's clear, it's homemade and it's legally a solvent.",
 			"choices": [
-				{"label": "Down it", "check": {"attr": "endurance", "dc": 50},
+				{"label": "Down it", "check": {"attr": "fitness", "dc": 50},
 					"success": {"text": "I didn't flinch. The whole bar cheered. I'm basically a citizen now.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "charisma", "amount": 2}]},
 					"fail": {"text": "I saw through time for a moment. Then I saw the floor, for a longer moment.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": -2}]}},
 				{"label": "Politely decline", "text": "I declined. The silence lasted until I bought a round of something else.", "effects": [{"money": -40}, {"stat": "happiness", "add": 1}]}

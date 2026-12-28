@@ -145,6 +145,7 @@ func _add_things_to_arrange(actions: Array[Dictionary]) -> void:
 		["cash_out", TextFormat.line("Loans and debt"), KindSheets.ACTIONS[AssetKinds.LOANS],
 				AssetKinds.LOANS],
 		["will", TextFormat.line("My will"), ["write_will"], ""],
+		["assets_pig", TextFormat.line("A frugal year"), ["frugal"], ""],
 		["plane", TextFormat.line("Go on vacation"), ["vacation"], ""],
 		["globe", TextFormat.line("Move away"), KindSheets.ACTIONS[AssetKinds.MOVE], AssetKinds.MOVE],
 	]
