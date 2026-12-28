@@ -22,6 +22,12 @@ const HEIR_YEARS_PER_LEVEL := 8
 const MIN_BIRTH_YEAR := 1950
 const MAX_NAME_LENGTH := 24
 
+## "siblings" when I didn't choose how many.
+const ANY := -1
+const MOST_SIBLINGS := 4
+## No more are born when I chose.
+const SIBLINGS_CHOSEN := "siblings_chosen"
+
 var people := People.new()
 var traits: Array[Dictionary] = []
 ## Birth country/city and name pools. Without it, lives have no country (default economy).
@@ -45,7 +51,8 @@ func load_countries(path: String) -> void:
 ## only with the "choose_country" / "choose_city" bonuses (Origins skills); otherwise, or when
 ## unknown, they are picked at random. "stork_place" [country, city] is a random pick made earlier (see
 ## pick_birthplace) so a custom life's rolled name fits where it is born; used when the
-## player can't choose the country.
+## player can't choose the country. With their skills "siblings" (how many) and "trait" (its id) count
+## too, and "last_hobby" {"hobby", "skill"} comes back (see LastLife).
 func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameState:
 	var state := GameState.new_life(seed_value, birth_year)
 	var rng := state.rng
@@ -80,6 +87,8 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	var parents := _add_parents(state)
 	p.potentials = Attributes.inherit(rng, parents[0].potentials, parents[1].potentials)
 	_assign_traits(state, Bonuses.whole(bonuses, "trait_slots"))
+	if Bonuses.flag(bonuses, "choose_trait"):
+		_add_trait(state, String(options.get("trait", "")))
 	var prodigy_attr := _apply_potential_bonuses(state)
 	Attributes.init_newborn(p)
 	if not prodigy_attr.is_empty():
@@ -87,7 +96,8 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	_add_grandparents(state, parents, seed_value)
 	for parent in parents:
 		state.dynasty.add_root(parent, _parent_kind(parent))
-	_add_older_siblings(state, parents)
+	_add_older_siblings(state, parents, int(options.get("siblings", ANY))
+			if Bonuses.flag(bonuses, "choose_siblings") else ANY)
 
 	p.set_stat("health", roundi(rng.gauss(85.0, 8.0)))
 	p.set_stat("happiness", roundi(rng.gauss(75.0, 10.0)))
@@ -95,6 +105,10 @@ func create(seed_value: int, birth_year: int, options: Dictionary = {}) -> GameS
 	p.set_stat("looks", roundi(rng.gauss(50.0, 18.0)))
 	for stat: String in LifeConst.BASIC_STATS:
 		p.add_stat(stat, roundi(Bonuses.nested(bonuses, "start_stat", stat)))
+	var soul: Dictionary = options.get("last_hobby", {})
+	if Bonuses.flag(bonuses, "old_soul") and not String(soul.get("hobby", "")).is_empty():
+		p.flags[LastLife.SOUL] = String(soul["hobby"])
+		p.flags[LastLife.SOUL_SKILL] = int(soul["skill"])
 	state.dynasty.family_name = p.last_name
 	state.log_entry(StoryText.format(state, "I was born as {name}."))
 	return state
@@ -269,14 +283,19 @@ func _add_grandparents(state: GameState, parents: Array[LifeCharacter], seed_val
 			state.add_relation(Relationship.create(gp, kind, rng.randi_range(45, 75), 0))
 
 
-func _add_older_siblings(state: GameState, parents: Array[LifeCharacter]) -> void:
+# chosen: how many, or ANY. All of them are there when I'm born.
+func _add_older_siblings(state: GameState, parents: Array[LifeCharacter], chosen := ANY) -> void:
 	var rng := state.rng
 	var mother := parents[0]
 	var max_age := mother.age - 18
-	var count := rng.weighted_index([50, 35, 15])
+	var count := rng.weighted_index([50, 35, 15]) if chosen == ANY else clampi(chosen, 0, MOST_SIBLINGS)
+	if chosen != ANY:
+		state.player.flags[SIBLINGS_CHOSEN] = true
+		max_age = maxi(max_age, count)
 	var age := 0
 	for i in count:
-		age += rng.randi_range(1, 5)
+		age += rng.randi_range(1, 5) if chosen == ANY \
+				else rng.randi_range(1, maxi(1, (max_age - age) / (count - i)))
 		if age > max_age:
 			break
 		var genes := Attributes.inherit(rng, mother.potentials, parents[1].potentials)
@@ -293,12 +312,23 @@ func _assign_traits(state: GameState, extra_slots: int = 0) -> void:
 	var count := (1 if rng.chance(0.6) else 2) + extra_slots
 	for i in mini(count, pool.size()):
 		var t: Dictionary = pool.pop_at(rng.randi_range(0, pool.size() - 1))
-		state.player.traits.append(t["id"])
-		var bias: Dictionary = t.get("potential", {})
-		for attr: String in bias:
-			state.player.potentials[attr] = clampi(
-					state.player.potentials[attr] + int(bias[attr]),
-					Attributes.POTENTIAL_MIN, Attributes.POTENTIAL_MAX)
+		_give_trait(state, t)
+
+
+# The one I chose, or a random one if I didn't or have it already.
+func _add_trait(state: GameState, id: String) -> void:
+	var pool := traits.filter(func(t: Dictionary) -> bool: return t["id"] not in state.player.traits)
+	var chosen := pool.filter(func(t: Dictionary) -> bool: return t["id"] == id)
+	if not pool.is_empty():
+		_give_trait(state, chosen[0] if not chosen.is_empty() else state.rng.pick(pool) as Dictionary)
+
+
+func _give_trait(state: GameState, t: Dictionary) -> void:
+	state.player.traits.append(t["id"])
+	var bias: Dictionary = t.get("potential", {})
+	for attr: String in bias:
+		state.player.potentials[attr] = clampi(state.player.potentials[attr] + int(bias[attr]),
+				Attributes.POTENTIAL_MIN, Attributes.POTENTIAL_MAX)
 
 
 # Adds the "potential" bonuses and applies "prodigy". Returns the prodigy attribute, or "".

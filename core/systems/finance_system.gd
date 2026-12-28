@@ -6,6 +6,9 @@ extends LifeSystem
 ## loan and living-situation rules the Money tab uses.
 
 const TAX_RATE := 0.2
+const TAX_FREE_YEARS := 10  # with Creative Accountant
+const OLD_MONEY_HOME := "tiny_house"
+const OLD_MONEY_HOOD := "old_town"
 const ADULT_AGE := 18
 const LIFESTYLE_BASE := 4000
 const LIFESTYLE_SHARE := 0.4
@@ -82,7 +85,10 @@ func on_year(state: GameState) -> void:
 	if f.bankrupt_years > 0:
 		f.bankrupt_years -= 1
 	_pay_trust_fund(state)
-	var net := net_salary(state.job.salary, tax_cut(state), Countries.tax_rate(state)) \
+	_give_home(state)
+	if is_tax_free(state, p.age) and state.job != null:
+		state.log_entry(TextFormat.line("My accountant looked at my taxes, then out of the window. There are none this year."))
+	var net := net_salary(state.job.salary, tax_cut(state), tax_rate(state)) \
 			if state.job != null else 0
 	var income := net_income(state)
 	var yearly := incomes(state, assets)
@@ -127,20 +133,20 @@ static func net_salary(gross: int, cut: float = 0.0, tax: float = TAX_RATE) -> i
 	return roundi(gross * (1.0 - maxf(tax - cut, 0.0)))
 
 
-## Net salary plus pension.
-static func net_income(state: GameState) -> int:
-	var net := net_salary(state.job.salary, tax_cut(state), Countries.tax_rate(state)) \
+## Net salary plus pension. ahead: years from now (see tax_rate).
+static func net_income(state: GameState, ahead := 0) -> int:
+	var net := net_salary(state.job.salary, tax_cut(state), tax_rate(state, ahead)) \
 			if state.job != null else 0
 	return net + (state.pension if state.retired else 0)
 
 
 ## What comes in on a birthday, by its part of the books (see Ledger). Taxes are below 0.
-static func incomes(state: GameState, asset_data: Assets) -> Dictionary:
+static func incomes(state: GameState, asset_data: Assets, ahead := 0) -> Dictionary:
 	var out := {"benefit": unemployment_benefit(state), "tenants": rental_income(state, asset_data),
 			"pension": state.pension if state.retired else 0}
 	if state.job != null:
 		out["salary"] = state.job.salary
-		out["tax"] = net_salary(state.job.salary, tax_cut(state), Countries.tax_rate(state)) \
+		out["tax"] = net_salary(state.job.salary, tax_cut(state), tax_rate(state, ahead)) \
 				- state.job.salary
 	return out
 
@@ -162,8 +168,8 @@ static func costs(state: GameState, asset_data: Assets) -> Dictionary:
 		out["car_costs"] = int(out.get("car_costs", 0)) - car_insurance(state, car) \
 				- service_plan_cost(state, car)
 	# Prison covers food and a bed.
-	if state.player.age >= ADULT_AGE and not state.education.in_school() \
-			and not state.legal.in_prison():
+	if state.player.age >= ADULT_AGE and not state.legal.in_prison() \
+			and (not state.education.in_school() or works_full_time(state)):
 		out["living"] = -lifestyle_cost(net_income(state), Countries.factor(state, "cost"))
 		if Abilities.is_frugal(state):
 			out["living"] = roundi(int(out["living"]) * Abilities.FRUGAL_SHARE)
@@ -173,9 +179,9 @@ static func costs(state: GameState, asset_data: Assets) -> Dictionary:
 ## What my next birthday changes if everything stays as it is.
 static func next_year(state: GameState, asset_data: Assets) -> int:
 	var total := 0
-	for part: int in incomes(state, asset_data).values() + costs(state, asset_data).values():
+	for part: int in incomes(state, asset_data, 1).values() + costs(state, asset_data).values():
 		total += part
-	var net := net_income(state) - (state.pension if state.retired else 0)
+	var net := net_income(state, 1) - (state.pension if state.retired else 0)
 	return total - debt_repayment(state, net) - loan_payments_due(state)
 
 
@@ -353,6 +359,21 @@ static func mortgage_rate_of(state: GameState, home: Home) -> float:
 
 static func tax_cut(state: GameState) -> float:
 	return Bonuses.number(state.bonuses, "tax_cut")
+
+
+## The country's rate, and none in every tenth year with Creative Accountant. ahead: for a later year.
+static func tax_rate(state: GameState, ahead := 0) -> float:
+	return 0.0 if is_tax_free(state, state.player.age + ahead) else Countries.tax_rate(state)
+
+
+static func is_tax_free(state: GameState, age: int) -> bool:
+	return age % TAX_FREE_YEARS == 0 and Perks.has(state, "creative_accountant")
+
+
+## A job beside my studies that pays for a life of its own (see the Scholar skill).
+static func works_full_time(state: GameState) -> bool:
+	return state.job != null and state.careers != null \
+			and not state.careers.get_career(state.job.career_id).get("part_time", false)
 
 
 static func rate_cut(state: GameState) -> float:
@@ -574,6 +595,44 @@ func _pay_trust_fund(state: GameState) -> void:
 			% TextFormat.money(fund))
 
 
+# Old Money: a home of my own at 18, beside the one I have if I own one.
+func _give_home(state: GameState) -> void:
+	if state.player.age != ADULT_AGE or not Perks.has(state, "old_money") or assets == null:
+		return
+	var home := Home.new()
+	home.def_id = OLD_MONEY_HOME
+	home.hood = OLD_MONEY_HOOD
+	home.value = Money.home_price(state, assets.home(home.def_id), assets.hood(home.hood))
+	home.last_value = home.value
+	if state.home != null and state.home.is_owned():
+		state.properties.append(home)
+	else:
+		state.home = home
+	Ledger.move(state, "trust", home.value)
+	state.log_with({"art": "home_tiny"}, TextFormat.line(
+			"Great-aunt Cordelia left me a tiny house for my birthday. She's fine, she just had one too many."))
+
+
+# Banker's Golf Buddy: half of what I owe, instead of going bankrupt.
+func _forget_half(state: GameState) -> void:
+	Perks.use(state, "golf_buddy")
+	var before := Estate.net_worth(state, assets)
+	var f := state.finances
+	state.debt /= 2
+	f.loan /= 2
+	for home in owned_homes(state):
+		home.mortgage /= 2
+	for car in state.cars:
+		car.loan /= 2
+	state.player.money = mini(state.player.money, 0) / 2 + maxi(state.player.money, 0)
+	f.missed_payments = 0
+	var forgotten := Estate.net_worth(state, assets) - before
+	Ledger.move(state, "bankrupt", forgotten)
+	Perks.tell(state, {"kicker": "The ninth hole", "perk": "golf_buddy", "art": "golf",
+			"text": TextFormat.line("I was about to go bankrupt. My banker missed a very short putt, looked at me, and forgot half of what I owe."),
+			"chip": TextFormat.line("Debts −%s") % TextFormat.money(forgotten)})
+
+
 func _miss_payment(state: GameState, income: int) -> void:
 	var f := state.finances
 	f.missed_payments += 1
@@ -588,6 +647,9 @@ func _miss_payment(state: GameState, income: int) -> void:
 						"The bank repossessed my %s while I watched from the window."
 				) % assets.name_of("cars", car.def_id))
 	if f.missed_payments < FORECLOSE_MISSED:
+		return
+	if Perks.is_ready(state, "golf_buddy"):
+		_forget_half(state)
 		return
 	for property: Home in state.properties.duplicate():
 		if property.mortgage > 0:

@@ -475,7 +475,8 @@ static func _apply_grad_school(state: GameState, careers: Careers, program_id: S
 			% careers.program_name(program_id)
 
 
-# Starts a degree; the first year's fee goes on the student debt. A full-time job ends.
+# Starts a degree; the first year's fee goes on the student debt. A full-time job ends, but not with
+# Scholar.
 static func _enroll(state: GameState, careers: Careers, stage: String, fee: int) -> void:
 	var e := state.education
 	e.stage = stage
@@ -483,7 +484,7 @@ static func _enroll(state: GameState, careers: Careers, stage: String, fee: int)
 	e.forget_studying()
 	state.debt += fee
 	Ledger.move(state, "study", -fee)
-	if state.job == null:
+	if state.job == null or Perks.has(state, "scholar"):
 		return
 	if not bool(careers.get_career(state.job.career_id).get("part_time", false)):
 		state.job = null
@@ -496,9 +497,23 @@ static func _apply_job(state: GameState, careers: Careers, career_id: String) ->
 		return ""
 	state.applications.append("job:" + career_id)
 	if not state.rng.chance(Careers.apply_chance(state, career)):
+		var friend := _best_friend(state)
+		if friend != null and Perks.is_ready(state, "networker"):
+			Perks.use(state, "networker")
+			return "%s %s" % [TextFormat.line("The %s job went to the manager's nephew. Then %s made one phone call.")
+					% [careers.career_name(career_id), friend.person.first_name],
+					start_job(state, careers, career_id)]
 		return TextFormat.line("The %s job went to the manager's nephew.") \
 				% careers.career_name(career_id)
 	return start_job(state, careers, career_id)
+
+
+static func _best_friend(state: GameState) -> Relationship:
+	var best: Relationship = null
+	for r in state.living(["friend"]):
+		if best == null or r.closeness > best.closeness:
+			best = r
+	return best
 
 
 ## Begins a job I already have the yes for.

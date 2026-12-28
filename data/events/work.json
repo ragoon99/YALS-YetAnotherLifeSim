@@ -333,7 +333,8 @@
 				{"label": "Make a run for the porch", "check": {"attr": "fitness", "dc": 45},
 					"success": {"text": "Package delivered, photo taken, dignity intact. The dog respects me now.", "effects": [{"performance": 6}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "The dog was friendly. Friendly enough to knock me into a hedge.", "effects": [{"performance": -2}, {"stat": "health", "add": -3}]}},
-				{"label": "Mark it 'recipient unavailable'", "text": "The recipient was available. The dog was too available.", "effects": [{"performance": -5}]}
+				{"label": "Mark it 'recipient unavailable'", "text": "The recipient was available. The dog was too available.", "effects": [{"performance": -5}]},
+				{"label": "Get out of its way", "opened_by": "nimble", "text": "It jumped, I stepped aside, and it went straight through the hedge. I left the package and a biscuit.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "fitness", "amount": 2}]}
 			]
 		},
 		{

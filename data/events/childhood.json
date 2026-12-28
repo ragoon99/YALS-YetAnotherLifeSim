@@ -53,7 +53,8 @@
 				{"label": "Sound it out confidently", "check": {"attr": "logic", "dc": 25},
 					"success": {"text": "I spelled it perfectly and got a trophy shaped like a bee.", "effects": [{"stat": "smarts", "add": 4}, {"stat": "happiness", "add": 6}]},
 					"fail": {"text": "I spelled it 'a-n-a-m-a-t-o-p-e-a'. The crowd made a noise that sounded like disappointment.", "effects": [{"stat": "happiness", "add": -5}]}},
-				{"label": "Fake a sneeze and leave", "text": "My sneeze performance was critically acclaimed.", "effects": [{"xp": "creativity", "amount": 2}]}
+				{"label": "Fake a sneeze and leave", "text": "My sneeze performance was critically acclaimed.", "effects": [{"xp": "creativity", "amount": 2}]},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "I asked why anybody would spell it like that. The judges looked it up, then started arguing. I got a trophy so that it would stop.", "effects": [{"stat": "smarts", "add": 3}, {"stat": "happiness", "add": 5}]}
 			]
 		},
 		{
@@ -99,7 +100,8 @@
 			"text": "My parents signed me up for piano lessons, to live out a dream they gave up on.",
 			"choices": [
 				{"label": "Practice every day", "text": "I can now play 'Chopsticks' at a professional level.", "effects": [{"xp": "creativity", "amount": 4}, {"xp": "willpower", "amount": 3}, {"flag": "plays_piano"}]},
-				{"label": "Hide under the bed during lessons", "text": "The piano teacher quit. I was declared the winner.", "effects": [{"stat": "happiness", "add": 3}]}
+				{"label": "Hide under the bed during lessons", "text": "The piano teacher quit. I was declared the winner.", "effects": [{"stat": "happiness", "add": 3}]},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "Why do I have to learn it if they wanted to? My parents looked at each other for a long time. They take the lessons now.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 2}]}
 			]
 		},
 		{
@@ -130,7 +132,8 @@
 				{"label": "Make a run for it", "check": {"attr": "fitness", "dc": 15},
 					"success": {"text": "I did two laps of the living room before capture. Freedom smells like shampoo.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "fitness", "amount": 2}]},
 					"fail": {"text": "I slipped on the bath mat and learned about physics the hard way.", "effects": [{"stat": "health", "add": -3}, {"stat": "happiness", "add": -2}]}},
-				{"label": "Negotiate for more bubbles", "text": "I traded my cooperation for extra bubbles. A born diplomat.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 2}]}
+				{"label": "Negotiate for more bubbles", "text": "I traded my cooperation for extra bubbles. A born diplomat.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 2}]},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "Why wash me if I'm dirty again tomorrow? Nobody had an answer. I was washed anyway, but with respect.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "logic", "amount": 2}]}
 			]
 		},
 		{
@@ -142,7 +145,8 @@
 				{"label": "Eat it", "text": "It tasted like a tiny sad tree. I grew stronger out of spite.", "effects": [{"stat": "health", "add": 2}, {"xp": "willpower", "amount": 2}]},
 				{"label": "Hide it somewhere clever", "check": {"attr": "perception", "dc": 20},
 					"success": {"text": "The broccoli vanished. The houseplant was an accessory after the fact.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "perception", "amount": 2}]},
-					"fail": {"text": "Weeks later, my mom found eleven florets in my sock drawer. Charges were filed.", "effects": [{"stat": "happiness", "add": -3}]}}
+					"fail": {"text": "Weeks later, my mom found eleven florets in my sock drawer. Charges were filed.", "effects": [{"stat": "happiness", "add": -3}]}},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "'It's healthy.' Why? 'It just is.' Why? After eleven of these my family ate the broccoli themselves, in silence.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "logic", "amount": 2}]}
 			]
 		},
 		{
@@ -203,7 +207,8 @@
 				{"label": "Go down headfirst", "chance": 0.5,
 					"success": {"text": "I slid down like a professional stuntman. Nobody saw. A private legend.", "effects": [{"xp": "fitness", "amount": 2}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "I met every step personally. I got a bump and a lot of attention.", "effects": [{"stat": "health", "add": -4}, {"stat": "happiness", "add": 1}]}},
-				{"label": "Scoot down on my butt", "text": "Slow, safe and undignified. The way of the wise.", "effects": [{"xp": "perception", "amount": 2}]}
+				{"label": "Scoot down on my butt", "text": "Slow, safe and undignified. The way of the wise.", "effects": [{"xp": "perception", "amount": 2}]},
+				{"label": "Land on my feet", "opened_by": "nimble", "text": "I tripped on the first step, ran down the other twelve and stopped in the kitchen. My parents clapped. I bowed.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "fitness", "amount": 2}]}
 			]
 		},
 		{
@@ -216,7 +221,8 @@
 				{"label": "Demand one more", "check": {"attr": "charisma", "dc": 20},
 					"success": {"text": "One more became three more. {target} fell asleep before I did.", "effects": [{"closeness": 5}, {"xp": "creativity", "amount": 1}]},
 					"fail": {"text": "{target} closed the book with the finality of a judge.", "effects": [{"stat": "happiness", "add": -2}]}},
-				{"label": "Make up my own ending", "text": "In my version the wolf opens a bakery. {target} called it an improvement.", "effects": [{"xp": "creativity", "amount": 3}, {"closeness": 3}]}
+				{"label": "Make up my own ending", "text": "In my version the wolf opens a bakery. {target} called it an improvement.", "effects": [{"xp": "creativity", "amount": 3}, {"closeness": 3}]},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "Why can the wolf talk? {target} thought about it until long after midnight. I slept very well.", "effects": [{"closeness": 4}, {"xp": "logic", "amount": 2}]}
 			]
 		},
 		{
@@ -268,7 +274,8 @@
 				{"label": "Make a friend", "check": {"attr": "charisma", "dc": 20},
 					"success": {"text": "I met a kid who also liked dinosaurs. We are now business partners.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "charisma", "amount": 2}]},
 					"fail": {"text": "I tried to make friends by roaring. It did not land.", "effects": [{"stat": "happiness", "add": -3}]}},
-				{"label": "Cling to my parent's leg", "text": "I had to be peeled off my parent's leg by two adults. Then I had a great day.", "effects": [{"stat": "happiness", "add": 2}, {"xp": "willpower", "amount": 1}]}
+				{"label": "Cling to my parent's leg", "text": "I had to be peeled off my parent's leg by two adults. Then I had a great day.", "effects": [{"stat": "happiness", "add": 2}, {"xp": "willpower", "amount": 1}]},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "Why thirteen years? The teacher counted on her fingers, went pale and gave me the good chair.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "logic", "amount": 2}]}
 			]
 		},
 		{
@@ -279,7 +286,8 @@
 			"text": "My first tooth fell out. I've heard rumors of a fairy running a cash-for-teeth program.",
 			"choices": [
 				{"label": "Put it under my pillow", "text": "I got $5. Somewhere, a fairy is running a completely unregulated tooth market.", "effects": [{"money": 5}, {"stat": "happiness", "add": 4}]},
-				{"label": "Keep it in a jar", "text": "I kept the tooth. I'm not selling body parts to someone I've never met.", "effects": [{"xp": "perception", "amount": 2}, {"xp": "logic", "amount": 1}]}
+				{"label": "Keep it in a jar", "text": "I kept the tooth. I'm not selling body parts to someone I've never met.", "effects": [{"xp": "perception", "amount": 2}, {"xp": "logic", "amount": 1}]},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "What does she do with all those teeth? Nobody would say. I was given $10 and told to go to sleep.", "effects": [{"money": 10}, {"xp": "perception", "amount": 3}]}
 			]
 		},
 		{
@@ -293,7 +301,8 @@
 				{"label": "Feed it every day", "text": "Bubbles lived for six years, longer than any of my parents' hobbies.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "happiness", "add": 3}]},
 				{"label": "Feed it when I remember", "chance": 0.5,
 					"success": {"text": "Bubbles survived on vibes alone. Tough fish.", "effects": [{"stat": "happiness", "add": 2}]},
-					"fail": {"text": "Bubbles went to live on 'a farm upstate'. Via the toilet.", "effects": [{"stat": "happiness", "add": -6}]}}
+					"fail": {"text": "Bubbles went to live on 'a farm upstate'. Via the toilet.", "effects": [{"stat": "happiness", "add": -6}]}},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "Why is he the one who has to live in a bowl? My parents couldn't say. Bubbles has a pond in the garden now.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "logic", "amount": 2}]}
 			]
 		},
 		{
@@ -373,7 +382,8 @@
 				{"label": "The dog ate it", "check": {"attr": "charisma", "dc": 30},
 					"success": {"text": "The teacher believed me. The dog took the fall with dignity.", "effects": [{"xp": "charisma", "amount": 2}, {"stat": "happiness", "add": 3}]},
 					"fail": {"text": "We don't own a dog. I had not thought this through.", "effects": [{"grades": -3}, {"stat": "happiness", "add": -3}]}},
-				{"label": "Admit it", "text": "I confessed. The teacher was so stunned by the honesty she gave me an extra day.", "effects": [{"grades": -1}, {"xp": "willpower", "amount": 2}]}
+				{"label": "Admit it", "text": "I confessed. The teacher was so stunned by the honesty she gave me an extra day.", "effects": [{"grades": -1}, {"xp": "willpower", "amount": 2}]},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "Why is it called homework if everybody does it on the bus? The teacher wrote that down and forgot to collect mine.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "charisma", "amount": 2}]}
 			]
 		},
 		{
@@ -399,7 +409,8 @@
 			"text": "A clown showed up at my birthday party. Nobody will admit to booking the clown.",
 			"choices": [
 				{"label": "Embrace the clown", "text": "The clown and I bonded. He has a philosophy degree and many regrets.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "charisma", "amount": 1}]},
-				{"label": "Hide under the table", "text": "I watched my own party from under the table. Great view of the clown's shoes.", "effects": [{"xp": "perception", "amount": 2}, {"stat": "happiness", "add": -1}]}
+				{"label": "Hide under the table", "text": "I watched my own party from under the table. Great view of the clown's shoes.", "effects": [{"xp": "perception", "amount": 2}, {"stat": "happiness", "add": -1}]},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "I asked the clown why. Just that. He sat down, told me everything and left without his nose.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "charisma", "amount": 3}]}
 			]
 		},
 		{
@@ -413,7 +424,8 @@
 				{"label": "Find my way back", "check": {"attr": "perception", "dc": 20},
 					"success": {"text": "I followed the sound of parental panic. Navigation skill unlocked.", "effects": [{"xp": "perception", "amount": 3}, {"stat": "happiness", "add": 2}]},
 					"fail": {"text": "I was announced over the store intercom, like a spill on aisle five.", "effects": [{"stat": "happiness", "add": -4}]}},
-				{"label": "Stay put and cry", "text": "A nice employee found me and gave me a sticker. Crying is a strategy.", "effects": [{"stat": "happiness", "add": 1}]}
+				{"label": "Stay put and cry", "text": "A nice employee found me and gave me a sticker. Crying is a strategy.", "effects": [{"stat": "happiness", "add": 1}]},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "I asked the man at the fish counter why fish never blink. We were still discussing it when my parents found me.", "effects": [{"stat": "happiness", "add": 3}, {"xp": "perception", "amount": 3}]}
 			]
 		},
 		{
@@ -526,7 +538,8 @@
 				{"label": "Make new friends fast", "check": {"attr": "charisma", "dc": 25},
 					"success": {"text": "New friends within a week. Turns out kids everywhere just want snacks.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "charisma", "amount": 3}]},
 					"fail": {"text": "I spent the first month talking to the new house. It didn't talk back.", "effects": [{"stat": "happiness", "add": -6}, {"xp": "creativity", "amount": 1}]}},
-				{"label": "Refuse to unpack in protest", "text": "I lived out of a box for a year as a protest. Nobody noticed.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -4}]}
+				{"label": "Refuse to unpack in protest", "text": "I lived out of a box for a year as a protest. Nobody noticed.", "effects": [{"xp": "willpower", "amount": 2}, {"stat": "happiness", "add": -4}]},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "Why can't the neighborhood move instead? My parents had never thought of that. The movers had, and they gave me a hat.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "creativity", "amount": 2}]}
 			]
 		},
 		{

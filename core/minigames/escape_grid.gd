@@ -44,6 +44,9 @@ static func build(state: GameState) -> Dictionary:
 				"walls": [] as Array[Vector2i], "guards": []}
 		yard["moves"] = shortest_escape(yard) + SPARE_MOVES
 	yard["preview"] = mini(p.get_attr("perception") / PERCEPTION_PER_STEP, MAX_PREVIEW)
+	if Perks.has(state, "houdini"):
+		for g: Dictionary in yard["guards"]:
+			yard["preview"] = maxi(yard["preview"], (g["route"] as Array).size())
 	return yard
 
 

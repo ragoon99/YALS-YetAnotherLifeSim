@@ -119,7 +119,7 @@ func _ready() -> void:
 	_details_scroll.get_v_scroll_bar().changed.connect(_update_fade)
 	# Wrapped text only knows its height once laid out, after the first fit.
 	for part: Control in [_person, _text, _chips, _note, _bond, _choices_box,
-			_again, _footer]:
+			_again, _footer, _details]:
 		part.minimum_size_changed.connect(_queue_fit)
 
 
@@ -456,6 +456,7 @@ func show_shop(shop: Dictionary, mode: int) -> void:
 	_details.add_child(ShopSheet.build(shop, mode, shop_picked.emit))
 	_details_scroll.scroll_vertical = 0
 	_details_scroll.show()
+	_details_share = SHOP_MAX_SHARE
 	_fit_details.call_deferred(SHOP_MAX_SHARE)
 
 
@@ -561,6 +562,7 @@ func show_character(info: Dictionary) -> void:
 			list.add_child(AssetRows.row(view, Callable()))
 		_details.add_child(can)
 	_details_scroll.show()
+	_details_share = DETAILS_MAX_SHARE  # measured again once the text has wrapped
 	_fit_details.call_deferred(DETAILS_MAX_SHARE)
 
 
@@ -887,7 +889,8 @@ func _fit_details(share: float) -> void:
 		most -= _back.get_combined_minimum_size().y
 	# On a short screen the buttons around it may leave less.
 	most = minf(most, _room_beside(_details_scroll))
-	_details_scroll.custom_minimum_size.y = minf(maxf(needed, least), most)
+	# Never below 0: _room_beside() counts on it.
+	_details_scroll.custom_minimum_size.y = maxf(minf(maxf(needed, least), most), 0.0)
 	_update_fade.call_deferred()  # the scroll bar says nothing when its range stays the same
 
 

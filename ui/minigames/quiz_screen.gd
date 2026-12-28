@@ -168,6 +168,18 @@ func _show_question() -> void:
 	_update_hint()
 	if _index > 0:
 		_slide_in(_paper)
+	_cross_out()
+
+
+# Photographic Memory: one wrong answer is crossed out already.
+func _cross_out() -> void:
+	var crossed := int((_questions[_index] as Dictionary).get("crossed", -1))
+	if crossed < 0:
+		return
+	_ruled_out.append(crossed)
+	await get_tree().process_frame  # the line goes through the words, which need a place first
+	if is_instance_valid(_paper) and not _answered:
+		_paper.rule_out(crossed)
 
 
 # The next sheet comes in from the right.

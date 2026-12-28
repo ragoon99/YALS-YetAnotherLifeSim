@@ -3,6 +3,34 @@
 	"contact": "ragoonigs@gmail.com",
 	"changelog": [
 		{
+			"id": "0.22.0",
+			"date": "December 2026",
+			"title": "Skills I notice",
+			"changes": [
+				{
+					"icon": "star",
+					"title": "48 skills that do something",
+					"text": "The skill tree is about what I can do now, not about small numbers. Skills I own stay mine, and a life in progress keeps the ones it began with."
+				},
+				{
+					"icon": "clock",
+					"title": "Once in a life",
+					"text": "Eight big skills work once: cheating death, a second try, half my debt forgotten. Tapping my name shows which ones I still have."
+				},
+				{
+					"icon": "chat",
+					"title": "More answers",
+					"text": "As a child I can ask “Why?” on 13 cards, and 11 others let me get out of the way in time."
+				},
+				{
+					"icon": "globe",
+					"title": "Before I'm born",
+					"text": "With the Origins skills I choose my brothers and sisters, bring something from my last life, or pick one of three families."
+				}
+			],
+			"fixed": ["My own sheet no longer opens too short when a card is on screen."]
+		},
+		{
 			"id": "0.21.0",
 			"date": "December 2026",
 			"title": "What I'm good at",

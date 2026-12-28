@@ -84,6 +84,8 @@ func available(state: GameState) -> Array[Dictionary]:
 
 
 static func success_chance(state: GameState, def: Dictionary) -> float:
+	if is_sure(state, def):
+		return 1.0
 	var attrs: Array = def.get("attrs", [])
 	var total := 0
 	for key: String in attrs:
@@ -91,6 +93,11 @@ static func success_chance(state: GameState, def: Dictionary) -> float:
 	var value := total / maxi(attrs.size(), 1)
 	var chance := Attributes.check_chance(value, int(def.get("dc", 50)))
 	return minf(chance + Bonuses.number(state.bonuses, "crime_success"), MAX_SUCCESS)
+
+
+## Small thefts ("small" in the data) never go wrong with Light Fingers.
+static func is_sure(state: GameState, def: Dictionary) -> bool:
+	return bool(def.get("small", false)) and Perks.has(state, "light_fingers")
 
 
 ## Payout in the current country.
@@ -103,7 +110,7 @@ static func payout(state: GameState, def: Dictionary) -> int:
 ## Attempts a crime. Success pays out and adds heat (and maybe a later arrest); a failure can
 ## end in arrest, which opens a court case (see Court). Violent crimes can turn into murder.
 ## mods (from a heist plan) add to "success", "heat", "caught", "murder" and multiply
-## "payout". Returns the result text.
+## "payout". Nobody finds out about my first one with Innocent Face. Returns the result text.
 func commit(state: GameState, crime_id: String, mods: Dictionary = {}) -> String:
 	var def := get_crime(crime_id)
 	var legal := state.legal
@@ -117,19 +124,26 @@ func commit(state: GameState, crime_id: String, mods: Dictionary = {}) -> String
 	var success := state.rng.chance(odds)
 	var murder_chance := float(def.get("murder_chance", 0.0)) + float(mods.get("murder", 0.0))
 	var heat := maxi(int(def.get("heat", 0)) + int(mods.get("heat", 0)), 0)
+	var unseen := Perks.is_ready(state, "innocent_face") and legal.crimes_done == 0
+	if unseen:
+		Perks.use(state, "innocent_face")
 	if state.rng.chance(murder_chance):
-		return _murder(state, def)
+		return _murder(state, def, unseen)
 	if success:
 		var amount := roundi(payout(state, def) * float(mods.get("payout", 1.0)))
 		p.money += amount
-		legal.add_heat(heat)
-		legal.add_unsolved(crime_id)
+		if not unseen and not is_sure(state, def):
+			legal.add_heat(heat)
+			legal.add_unsolved(crime_id)
 		legal.crimes_done += 1
 		if def.has("flag"):
 			p.flags[String(def["flag"])] = true
 		p.add_stat("happiness", 2)
 		var text := TextFormat.line(String(def.get("success", "")))
 		return text % TextFormat.money(amount) if "%s" in text else text
+	if unseen:
+		p.add_stat("happiness", -2)
+		return TextFormat.line(String(def.get("escape", "")))
 	legal.add_heat(heat / 2)
 	var caught := float(def.get("caught", 0.5)) + legal.heat / HEAT_CAUGHT_DIVISOR \
 			+ float(mods.get("caught", 0.0))
@@ -195,14 +209,15 @@ static func validate(data: Dictionary) -> Array[String]:
 	return problems
 
 
-func _murder(state: GameState, def: Dictionary) -> String:
+func _murder(state: GameState, def: Dictionary, unseen: bool) -> String:
 	var legal := state.legal
 	var text := TextFormat.line(String(def.get("murder", "")))
 	state.player.add_stat("happiness", -15)
-	if state.rng.chance(MURDER_CAUGHT):
-		return text + "\n" + arrest(state, MURDER)
-	legal.add_heat(MURDER_HEAT)
-	legal.add_unsolved(MURDER)
+	if not unseen:
+		if state.rng.chance(MURDER_CAUGHT):
+			return text + "\n" + arrest(state, MURDER)
+		legal.add_heat(MURDER_HEAT)
+		legal.add_unsolved(MURDER)
 	return text + "\n" + TextFormat.line("Somehow, nobody saw a thing. I'll carry it anyway.")
 
 

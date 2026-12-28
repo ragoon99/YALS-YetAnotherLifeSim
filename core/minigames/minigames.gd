@@ -117,6 +117,8 @@ static func _date_finish(state: GameState, data: Dictionary, result: Dictionary)
 				% person.first_name
 	var interest := Dating.interest_after(data, result.get("picks", []))
 	Attributes.add_xp(state.player, "charisma", Bonuses.xp_multiplier(state.bonuses))
+	if interest < Dating.SUCCESS and Perks.has(state, "winning_smile"):
+		return Activities.start_dating(state, person, 0)
 	if interest < Dating.SUCCESS:
 		state.player.add_stat("happiness", -4)
 		return TextFormat.line("%s said it was nice meeting me. It was not nice meeting me.") \
@@ -166,6 +168,9 @@ static func _exam_setup(state: GameState, quiz_data: Quiz, entrance: bool) -> Di
 		for score in Study.EXAM_QUESTIONS + 1:
 			reports.append(Study.report(state, score))
 		quiz["reports"] = reports
+	if Perks.has(state, "photographic_memory"):
+		for question: Dictionary in quiz["questions"]:
+			question["crossed"] = Quiz.wrong_answers(question)[0]
 	return quiz
 
 

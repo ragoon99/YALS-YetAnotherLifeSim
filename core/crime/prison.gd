@@ -1,7 +1,8 @@
 class_name Prison
 extends RefCounted
 ## What the player can do inside: behave, work out, study, join or leave a gang, ask for
-## parole (after half the sentence) and try to escape. Death row only allows appeals.
+## parole (after half the sentence, or at once with Short Memory) and try to escape. Death row only
+## allows appeals.
 ## Each action can be used once a year (Legal.used_this_year).
 
 const BEHAVE := 15
@@ -46,7 +47,8 @@ static func available(state: GameState) -> Array[Dictionary]:
 
 static func can_ask_parole(state: GameState) -> bool:
 	var legal := state.legal
-	return legal.prison_years > 0 and legal.served * 2 >= legal.sentence
+	return legal.prison_years > 0 \
+			and (legal.served * 2 >= legal.sentence or Perks.has(state, "short_memory"))
 
 
 static func parole_chance(state: GameState) -> float:
@@ -140,9 +142,7 @@ static func escaped(state: GameState) -> String:
 static func caught_escaping(state: GameState) -> String:
 	var legal := state.legal
 	var p := state.player
-	if state.rng.chance(ESCAPE_DEATH):
-		p.alive = false
-		p.flags["death_cause"] = "a failed prison escape"
+	if state.rng.chance(ESCAPE_DEATH) and Perks.die(state, "a failed prison escape"):
 		return TextFormat.line("The searchlight found me halfway over the wall.")
 	legal.prison_years += ESCAPE_FAIL_YEARS
 	legal.sentence += ESCAPE_FAIL_YEARS

@@ -2,6 +2,7 @@
 	"hobbies": [
 		{
 			"id": "guitar",
+			"field": "art",
 			"name": "guitar",
 			"start": "Learn the guitar",
 			"practice": "Practice guitar",
@@ -27,6 +28,7 @@
 		},
 		{
 			"id": "piano",
+			"field": "art",
 			"name": "piano",
 			"start": "Take piano lessons",
 			"practice": "Practice piano",
@@ -52,6 +54,7 @@
 		},
 		{
 			"id": "painting",
+			"field": "art",
 			"name": "painting",
 			"start": "Take up painting",
 			"practice": "Paint",
@@ -77,6 +80,7 @@
 		},
 		{
 			"id": "writing",
+			"field": "art",
 			"name": "writing",
 			"start": "Start writing a novel",
 			"practice": "Write",
@@ -150,6 +154,7 @@
 		},
 		{
 			"id": "soccer",
+			"field": "sport",
 			"name": "soccer",
 			"start": "Join a soccer team",
 			"practice": "Train with the team",
@@ -174,6 +179,7 @@
 		},
 		{
 			"id": "running",
+			"field": "sport",
 			"name": "running",
 			"start": "Start running",
 			"practice": "Train for races",
@@ -199,6 +205,7 @@
 		},
 		{
 			"id": "photography",
+			"field": "art",
 			"name": "photography",
 			"start": "Take up photography",
 			"practice": "Go shooting",
@@ -250,6 +257,7 @@
 		},
 		{
 			"id": "acting",
+			"field": "art",
 			"name": "acting",
 			"start": "Join a theater group",
 			"practice": "Rehearse",

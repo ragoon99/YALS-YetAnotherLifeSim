@@ -5,6 +5,8 @@ extends PanelContainer
 ## refilled; it never leaves the page, so the layout doesn't jump. A swipe only moves its words.
 
 signal choice_pressed(index: int)
+## I let the card pass by (see Perks.can_daydream).
+signal passed_by
 signal notice_acknowledged
 signal next_pressed
 
@@ -170,6 +172,12 @@ func show_event(event: Dictionary) -> void:
 				false, event.has("company") or event.has("scene"))  # compact, so the log under it stays in sight
 		button.pressed.connect(choice_pressed.emit.bind(i))
 		_body.add_child(button)
+	if event.get("can_pass", false):
+		var skip := _wide_button(TextFormat.line("Daydreamer: let this one pass by"))
+		skip.name = "PassButton"
+		skip.theme_type_variation = &"TextButton"
+		skip.pressed.connect(passed_by.emit)
+		_body.add_child(skip)
 
 
 ## Something that happened without asking: the same event without choices, plus "chips".

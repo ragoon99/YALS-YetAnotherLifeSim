@@ -286,10 +286,11 @@ static func make_friend(state: GameState, people: People) -> Relationship:
 
 
 ## Success uses the average of Charisma and Looks, plus a little fame. Dating while committed
-## creates an affair.
+## creates an affair. With Winning Smile it always goes well.
 static func _date(state: GameState, people: People, gender: String) -> String:
 	var p := state.player
-	if not state.rng.chance(Attributes.check_chance(Dating.appeal(state), DATE_CHECK_DC)):
+	if not Perks.has(state, "winning_smile") \
+			and not state.rng.chance(Attributes.check_chance(Dating.appeal(state), DATE_CHECK_DC)):
 		p.add_stat("happiness", -4)
 		return TextFormat.line("My date left during the appetizers. Rude, but efficient.")
 	return start_dating(state, make_date(state, people, gender), 0)

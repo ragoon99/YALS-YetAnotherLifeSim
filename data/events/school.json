@@ -53,7 +53,8 @@
 							"add": 2
 						}
 					]
-				}
+				},
+				{"label": "“Why?”", "opened_by": "curious_kid", "text": "Why do we have to show things? We talked about it until the bell. The teacher called it philosophy and nobody else got a turn.", "effects": [{"stat": "happiness", "add": 4}, {"xp": "logic", "amount": 3}]}
 			]
 		},
 		{

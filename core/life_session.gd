@@ -131,6 +131,8 @@ func current_event() -> Dictionary:
 	if not has_pending():
 		return {}
 	var pending := state.pending_events[0]
+	if pending.has(SecondChance.KEY):
+		return SecondChance.view(state, events.open_event(state, pending["id"]), pending, current_target())
 	return CompanyEvents.view(state, assets, pending) if pending.has("company") \
 			else Attic.view(state, assets) if pending.has("piece") \
 			else Pastimes.view(state, pending["pastime"]) if pending.has("pastime") \
@@ -170,9 +172,26 @@ func choose(choice_index: int) -> Dictionary:
 		result = state.moment_data.resolve(state, pending, choice_index)
 	else:
 		var ev := events.open_event(state, pending["id"])
-		result = Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
-				if ev.has("office") else Arrivals.resolve(state, people, ev, choice_index, target) \
-				if ev.has("arrival") else events.resolve(state, ev, choice_index, target)
+		var option := choice_index
+		choice_index = int(pending.get(SecondChance.KEY, choice_index))
+		if not (ev.has("office") or ev.has("arrival") or ev.has("scene") \
+				or ev.has("body") or pending.has(SecondChance.KEY)) \
+				and SecondChance.offers(state, ev["choices"][choice_index]):
+			var tried: Dictionary = ev["choices"][choice_index]
+			var works := state.rng.chance(EventEngine.success_chance(state, tried, target))
+			if not works:
+				pending[SecondChance.KEY] = choice_index
+				state.pending_events.push_front(pending)
+				state.log_about = {}
+				return {"asks_again": true, "text": "", "success": false, "rolled": true}
+			result = EventEngine.apply_choice(state, tried, true, target)
+		elif pending.has(SecondChance.KEY):
+			result = SecondChance.resolve(state, ev["choices"][choice_index], option, target)
+		else:
+			result = Advancement.resolve_event(state, people, ev["office"], choice_index, target) \
+					if ev.has("office") \
+					else Arrivals.resolve(state, people, ev, choice_index, target) \
+					if ev.has("arrival") else events.resolve(state, ev, choice_index, target)
 		GiftSystem.on_answer(state, pending["id"], choice_index, target, result["text"])
 		var choice: Dictionary = ev.get("choices", [])[choice_index]
 		if choice.has("starts") and result["success"]:
@@ -549,7 +568,12 @@ func money_prompt(action_id: String) -> String:
 
 func do_money_option(option_id: String) -> String:
 	_begin(Ledger.of_money(option_id))
+	var lived := [state.country, state.city]
 	var text := Money.do_option(state, assets, option_id)
+	if lived != [state.country, state.city] and Perks.has(state, "firm_handshake"):
+		var friend := Activities.make_friend(state, people)
+		text += " " + TextFormat.line("%s from next door helped with the boxes, and stayed for dinner. We're friends now.") \
+				% friend.person.first_name
 	if not text.is_empty():
 		var parts := option_id.split(":")
 		state.log_with({"thing": parts[1]} if parts[0] in ["buy", "car", "item"] else {}, text)
@@ -589,6 +613,7 @@ func _advance() -> Array[String]:
 	assert(not has_pending() and not in_court(), "resolve pending events before aging up")
 	var auto_texts: Array[String] = []
 	notices.clear()
+	state.perk_news.clear()
 	if state.slots.enabled:
 		var year_over := Slots.end_season(state, auto_texts)
 		for text in auto_texts:
@@ -604,6 +629,8 @@ func _advance() -> Array[String]:
 	state.peak_net_worth = maxi(state.peak_net_worth, net_worth())
 	if is_over():
 		return auto_texts
+	Perks.lose_record(state)
+	auto_texts.append_array(_tell_perks())
 	state.mark_year()
 	Stocks.invest_yearly(state, assets)
 	Ledger.settle(state, "shares")
@@ -668,6 +695,7 @@ func _advance() -> Array[String]:
 			})
 			if is_over():
 				break
+	auto_texts.append_array(_tell_perks())
 	if not is_over():
 		state.pending_events.assign((big["ask"] as Array[Dictionary]) + state.pending_events)
 	return auto_texts
@@ -714,6 +742,32 @@ func _tell_bust(bust: Dictionary) -> String:
 	}})
 
 
+# The cards of what my skills did (see Perks.tell).
+func _tell_perks() -> Array[String]:
+	var texts: Array[String] = []
+	for news in state.perk_news:
+		texts.append(news["text"])
+		notices.append(news.merged({"target": 0, "before": snapshot(null), "after": snapshot(null)}))
+	state.perk_news.clear()
+	return texts
+
+
+## Whether I can let the card I'm looking at pass by, with Daydreamer: only this year's events, not a
+## call from the office or something big.
+func can_daydream() -> bool:
+	return has_pending() and not in_court() and Perks.can_daydream(state) \
+			and state.pending_events[0].keys().all(func(key: String) -> bool:
+				return key in ["id", "target"]) \
+			and not current_event().has("office") and not current_event().has("arrival")
+
+
+## Returns what to say about it.
+func daydream() -> String:
+	assert(can_daydream(), "no card to let pass by")
+	state.pending_events.pop_front()
+	return Perks.daydream(state)
+
+
 # The picture for what's logged about an event (see GameState.life_log).
 static func _about(target: Relationship, art: String) -> Dictionary:
 	var out := {}
@@ -755,6 +809,7 @@ func _seed_new_people() -> void:
 # (e.g. a work event queued in the same year as a choice that got me fired).
 func _drop_stale_pending() -> void:
 	_cover_child()
+	_tell_perks()
 	state.stamp_deaths()
 	_seed_new_people()
 	state.pending_events.assign(state.pending_events.filter(func(p: Dictionary) -> bool:

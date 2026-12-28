@@ -12,6 +12,7 @@ const LAWYER_DEFENSE: Array[float] = [0.0, 0.2, 0.4]
 ## Speaking for myself (see Abilities) is as good as this lawyer.
 const MYSELF := "self"
 const MYSELF_TIER := 2
+const FAMILY := "family"
 const BASE_CONVICTION := 0.75
 const MURDER_CONVICTION := 0.85
 const MIN_CONVICTION := 0.05
@@ -53,7 +54,7 @@ static func prompt(state: GameState) -> String:
 
 
 ## [{"id", "label", "hint"?}]: plead guilty, or go to trial with each lawyer the player can afford, or
-## speaking for myself.
+## speaking for myself, or once in a life have the family lawyer make it go away.
 static func options(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [
 		{"id": "court:guilty", "label": TextFormat.line("Plead guilty for a lighter sentence")},
@@ -73,6 +74,9 @@ static func options(state: GameState) -> Array[Dictionary]:
 		out.append({"id": "court:" + MYSELF, "label": TextFormat.line("Speak for myself"), "hint": {
 			"text": "%s %d · %s" % [Attributes.display_name("logic"), state.player.get_attr("logic"),
 			TextFormat.line("as good as a top lawyer, and free")], "mood": "good"}})
+	if Perks.is_ready(state, "family_lawyer"):
+		out.append({"id": "court:" + FAMILY, "label": TextFormat.line("Call the family lawyer"),
+				"hint": Perks.once_hint("family_lawyer")})
 	return out
 
 
@@ -91,13 +95,17 @@ static func conviction_chance(state: GameState, tier: int) -> float:
 	return clampf(chance, MIN_CONVICTION, MAX_CONVICTION)
 
 
-## Option ids: "court:guilty", "court:<lawyer tier>" or "court:self". Returns the verdict text.
+## Option ids: "court:guilty", "court:<lawyer tier>", "court:self" or "court:family". Returns the verdict text.
 static func resolve(state: GameState, option_id: String) -> String:
 	var choice := option_id.trim_prefix("court:")
 	var crime_id := case_crime(state)
 	if choice == "guilty":
 		state.legal.case = {}
 		return _convict(state, crime_id, true)
+	if choice == FAMILY:
+		Perks.use(state, "family_lawyer")
+		state.legal.case = {}
+		return TextFormat.line("The family lawyer made one phone call and ate a sandwich. The case was dropped before lunch.")
 	var tier := MYSELF_TIER if choice == MYSELF else LAWYERS.find(choice)
 	assert(tier >= 0, "Court: unknown option " + option_id)
 	# Fee and odds depend on the open case, so read them before closing it.
@@ -197,7 +205,7 @@ static func go_inside(state: GameState, lost: Array[Dictionary]) -> void:
 				TextFormat.line("The door closed behind me. It only has a handle on the other side."),
 				about)
 	for r in state.living(["partner", "spouse", "affair"]):
-		if state.rng.chance(BREAKUP_CHANCE):
+		if state.rng.chance(BREAKUP_CHANCE) and not Perks.comes_back(state, r):
 			_leaves_me(state, r)
 
 

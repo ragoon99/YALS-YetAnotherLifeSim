@@ -71,7 +71,11 @@ static func _branches(profile: Profile, tree: SkillTree,
 				"state": state,
 				"reason": reason,
 			})
-		out.append({"name": TextFormat.line(String(branch.get("name", ""))), "nodes": nodes})
+		var count := func(state: String) -> int:
+			return nodes.filter(func(n: Dictionary) -> bool: return n["state"] == state).size()
+		out.append({"id": branch["id"], "name": TextFormat.line(String(branch.get("name", ""))),
+				"icon": branch.get("icon", ""), "about": TextFormat.line(String(branch.get("about", ""))),
+				"nodes": nodes, "owned": count.call("owned"), "ready": count.call("available")})
 	return out
 
 

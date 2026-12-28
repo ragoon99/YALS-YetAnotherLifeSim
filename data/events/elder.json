@@ -194,7 +194,8 @@
 					"success": {"text": "I did every exercise. My physio calls me 'the comeback kid'. I am not a kid.", "effects": [{"xp": "willpower", "amount": 3}, {"stat": "health", "add": 4}]},
 					"fail": {"text": "I skipped the exercises. My hip files formal complaints every morning.", "effects": [{"stat": "health", "add": -6}, {"stat": "happiness", "add": -3}]}},
 				{"label": "Get a fancy cane", "text": "My cane has a carved duck handle. I've never looked more distinguished.", "effects": [{"money": -60}, {"stat": "health", "add": 2}, {"stat": "happiness", "add": 2}]},
-				{"label": "Throw out the rug", "text": "The rug is gone. I won. I sweep the floor in victory.", "effects": [{"stat": "happiness", "add": 3}]}
+				{"label": "Throw out the rug", "text": "The rug is gone. I won. I sweep the floor in victory.", "effects": [{"stat": "happiness", "add": 3}]},
+				{"label": "Turn it into a dance step", "opened_by": "nimble", "text": "I slipped, spun around once and landed on my feet with my arms out. The rug has lost, and it knows.", "effects": [{"stat": "happiness", "add": 6}, {"xp": "fitness", "amount": 2}]}
 			]
 		},
 		{

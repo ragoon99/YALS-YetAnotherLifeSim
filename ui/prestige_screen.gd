@@ -1,7 +1,7 @@
 class_name PrestigeScreen
 extends PanelContainer
-## Milestones, the skill tree and ribbons. Shows PrestigeView data; buying and resetting go up
-## as signals after the player confirms.
+## Milestones, the skill tree (a row for each branch, which opens as a sheet) and ribbons. Shows
+## PrestigeView data; buying and resetting go up as signals after the player confirms.
 
 signal back_requested
 signal unlock_requested(node_id: String)
@@ -24,6 +24,7 @@ const TIER_COLORS := {
 
 # What the confirm dialog will do: a node id, or "" for a reset.
 var _pending_unlock := ""
+var _branch: BottomSheet  # the open one
 
 @onready var _title: Label = %Title
 @onready var _balance: Label = %Balance
@@ -48,11 +49,15 @@ func _ready() -> void:
 	show_tab(TREE)
 
 
-## Closes the question on screen; false when there is none.
+## Closes the question or the branch on screen; false when there is none.
 func close_dialog() -> bool:
-	var open := _confirm.visible
-	_confirm.hide()
-	return open
+	if _confirm.visible:
+		_confirm.hide()
+		return true
+	if _branch != null:
+		_close_branch()
+		return true
+	return false
 
 
 func show_tab(index: int) -> void:
@@ -72,17 +77,19 @@ func show_view(view: Dictionary) -> void:
 		_milestone_list.add_child(_milestone_row(m))
 	_clear(_tree_list)
 	var branches: Array[Dictionary] = view["branches"]
-	var any_owned := false
+	var owned := 0
+	var ready := 0
 	for branch in branches:
-		if _tree_list.get_child_count() > 0:
-			_tree_list.add_child(_gap(18))
-		_tree_list.add_child(UiKit.section(branch["name"]))
-		_tree_list.add_child(_gap(6))
-		var nodes: Array[Dictionary] = branch["nodes"]
-		for node in nodes:
-			_tree_list.add_child(_node_button(node))
-			any_owned = any_owned or node["state"] == "owned"
-	_reset.disabled = not any_owned
+		owned += int(branch["owned"])
+		ready += int(branch["ready"])
+	_tree_list.add_child(UiKit.label(TextFormat.line("You can buy 1 of these skills now.") if ready == 1
+			else TextFormat.line("You can buy %d of these skills now.") % ready, &"Small", true))
+	_tree_list.add_child(_gap(8))
+	for branch in branches:
+		_tree_list.add_child(_branch_row(branch))
+		if _branch != null and _branch.name == "Branch_" + String(branch["id"]):
+			_fill_branch(branch)
+	_reset.disabled = owned == 0
 	_clear(_ribbon_list)
 	var ribbons: Array = view.get("ribbons", [])
 	for r: Dictionary in ribbons:
@@ -195,6 +202,39 @@ func _node_button(node: Dictionary) -> Button:
 	button.pressed.connect(_ask_unlock.bind(String(node["id"]), String(node["name"]),
 			String(node["cost"]), String(node["description"])))
 	return button
+
+
+# One row for a branch, which opens as a sheet.
+func _branch_row(branch: Dictionary) -> Button:
+	var nodes: Array[Dictionary] = branch["nodes"]
+	return AssetRows.row({"id": branch["id"], "icon": branch["icon"], "name": branch["name"],
+			"sub": branch["about"], "warn": "", "change": "", "trend": 0,
+			"value": TextFormat.line("%d of %d") % [branch["owned"], nodes.size()],
+			"note": TextFormat.line("%d to buy") % branch["ready"] if int(branch["ready"]) > 0 else ""},
+			open_branch.bind(branch))
+
+
+func open_branch(branch: Dictionary) -> void:
+	_close_branch()
+	_branch = BottomSheet.new(branch["name"], "", TextFormat.line("Done"))
+	_branch.name = "Branch_" + String(branch["id"])
+	_branch.top_level = true  # over the whole display
+	_branch.closed.connect(_close_branch)
+	_fill_branch(branch)
+	add_child(_branch)
+	move_child(_confirm, -1)  # its question comes on top
+
+
+func _fill_branch(branch: Dictionary) -> void:
+	_clear(_branch.list)
+	for node: Dictionary in branch["nodes"]:
+		_branch.list.add_child(_node_button(node))
+
+
+func _close_branch() -> void:
+	if _branch != null:
+		_branch.queue_free()
+		_branch = null
 
 
 func _ask_unlock(node_id: String, node_name: String, cost: String, description: String) -> void:

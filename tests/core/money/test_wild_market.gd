@@ -366,6 +366,8 @@ func test_the_market_lists_crazes_and_newcomers() -> void:
 	assert_true(world[-1]["new"])
 	var view := Stocks.company_view(state, assets, "paint")
 	assert_eq(view["story"], "A tin was sold at an auction. It was empty.")
+	assert_has(view, "facts")
+	assert_does_not_have(view, "pays")
 	market.wild_of("paint")["burst"] = state.year
 	view = Stocks.company_view(state, assets, "paint")
 	assert_eq(view["sub"], "An old craze")

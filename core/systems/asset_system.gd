@@ -155,9 +155,7 @@ func _roll_crash(state: GameState) -> void:
 	if not car.insured:
 		car.add_condition(CRASH_CONDITION)
 	p.add_stat("health", -state.rng.randi_range(CRASH_HEALTH_MIN, CRASH_HEALTH_MAX))
-	if state.rng.chance(CRASH_FATAL_CHANCE):
-		p.alive = false
-		p.flags["death_cause"] = "a car crash"
+	if state.rng.chance(CRASH_FATAL_CHANCE) and Perks.die(state, "a car crash"):
 		state.log_entry(
 				TextFormat.line("I crashed my %s. I didn't walk away from this one.") % name)
 		return
@@ -227,6 +225,8 @@ func _roll_tenants(state: GameState) -> void:
 				home.tenant = tenant_name(state, people)
 				state.log_entry(TextFormat.line("New tenants moved into my %s: the %s family.")
 						% [name, home.tenant])
+			continue
+		if Perks.has(state, "born_landlord"):
 			continue
 		var roll := state.rng.randf()
 		if roll < TENANT_LEAVE_CHANCE:

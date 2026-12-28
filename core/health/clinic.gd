@@ -238,6 +238,8 @@ static func _treat(state: GameState, id: String, treatment_id: String, bonus := 
 	var text := ""
 	var chance := Ailments.treatment_chance(state, treatment, id, bonus)
 	health.helpers.erase(id)
+	if Ailments.quits_at_once(state, id):
+		Perks.use(state, "cold_turkey")
 	if state.rng.chance(chance):
 		if treatment.get("result") == "cure":
 			ailments.cure(state, id)
@@ -310,11 +312,12 @@ static func _surgery(state: GameState, kind: String) -> String:
 	state.health.spent += cost
 	state.health.surgeries += 1
 	state.health.used_this_year.append("surgery")
+	var goes_wrong := false
 	if state.rng.chance(float(def["death"])):
-		p.alive = false
-		p.flags["death_cause"] = "a botched makeover"
-		return TextFormat.line("I never woke up from the anesthesia. I looked fantastic, though.")
-	if state.rng.chance(float(def["botch"])):
+		if Perks.die(state, "a botched makeover"):
+			return TextFormat.line("I never woke up from the anesthesia. I looked fantastic, though.")
+		goes_wrong = true
+	if goes_wrong or state.rng.chance(float(def["botch"])):
 		p.add_stat("looks", int(def["botch_looks"]))
 		p.add_stat("happiness", -10)
 		return TextFormat.line("The surgery went wrong. My face now looks permanently surprised.")

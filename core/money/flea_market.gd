@@ -8,6 +8,7 @@ const THINGS := 5
 const PRICE_MIN := 0.05  # of what such a thing is usually worth
 const PRICE_MAX := 0.13
 const LEAST := 5
+const LUCKY := 3.0  # how special the one is that Lucky Find puts here
 const YOUNG_MOST := 1500  # what the dearest thing a child finds here is usually worth
 
 
@@ -33,6 +34,9 @@ static func fill(state: GameState, assets: Assets) -> void:
 		var usual := float(data.piece(id)["value"]) * c.levels(data.piece(id)["kind"])[-1]
 		thing["paid"] = maxi(LEAST, Auction.rounded(usual * c.between(PRICE_MIN, PRICE_MAX)))
 		c.box.append(thing)
+	if not c.box.is_empty() and Perks.has(state, "lucky_find"):
+		(c.choose(c.box) as Dictionary).merge({"fake": false, "luck": LUCKY,
+				"condition": Collection.Condition.MINT}, true)
 
 
 ## A child may find more here than the dealer sells to one: it's cheap, and may well be a copy.

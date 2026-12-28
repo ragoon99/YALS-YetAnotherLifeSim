@@ -24,6 +24,7 @@ func on_year(state: GameState) -> void:
 		PetMoments.on_grown_up(state)
 	for pet: Dictionary in leisure.pets.duplicate():
 		_age_pet(state, pet)
+	LastLife.remember_hobby(state, hobbies)
 	for id: String in leisure.hobbies:
 		if state.job != null and state.job.career_id == String(hobbies.get_def(id).get("pro", "")):
 			leisure.last_practice[id] = state.player.age

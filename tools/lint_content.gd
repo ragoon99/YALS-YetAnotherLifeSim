@@ -237,6 +237,8 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 		return
 	if ev.has("effects"):
 		_err(where, "has both 'effects' and 'choices'; put effects inside the choices")
+	if ev.has("perk") and ev["perk"] not in Bonuses.FLAG_KEYS:
+		_err(where, "unknown perk '%s'" % ev["perk"])
 	if ev.has("meet") and String((ev["meet"] as Dictionary).get("from", "")).is_empty():
 		_err(where, "'meet' needs a 'from'")
 	for i in choices.size():
@@ -249,12 +251,12 @@ func _lint_event(where: String, ev: Dictionary) -> void:
 			_lint_extra_answer(choice_where, ev, i)
 
 
-# An answer only a strong attribute opens (see EventEngine and Abilities): the last of a plain card.
+# An answer only a strong attribute or a skill opens (see EventEngine, Abilities and Perks): the last of a plain card.
 func _lint_extra_answer(where: String, ev: Dictionary, index: int) -> void:
 	var choices: Array = ev["choices"]
 	var choice: Dictionary = choices[index]
-	if choice["opened_by"] not in LifeConst.ATTRIBUTES:
-		_err(where, "opened by an unknown attribute '%s'" % choice["opened_by"])
+	if choice["opened_by"] not in LifeConst.ATTRIBUTES and not Perks.ANSWERS.has(choice["opened_by"]):
+		_err(where, "opened by an unknown attribute or skill '%s'" % choice["opened_by"])
 	if index != choices.size() - 1 or index == 0:
 		_err(where, "an answer with 'opened_by' must be the last one, after one that's always open")
 	if choice.has("check") or choice.has("chance"):
@@ -716,6 +718,8 @@ func _lint_traits() -> void:
 		for attr: String in bias:
 			if attr not in LifeConst.ATTRIBUTES:
 				_err("traits.json:%s" % t.get("id", "?"), "unknown attribute '%s'" % attr)
+		if not ResourceLoader.exists(Icons.ART_DIR % t.get("icon", "")):
+			_err("traits.json:%s" % t.get("id", "?"), "no picture for its icon")
 
 
 func _lint_names() -> void:

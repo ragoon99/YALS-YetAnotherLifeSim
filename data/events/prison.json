@@ -17,6 +17,7 @@
 		},
 		{
 			"id": "prison_yard_challenge",
+			"fight": true,
 			"art": "gym",
 			"prison": true,
 			"when": "not death_row()",
@@ -29,6 +30,17 @@
 				{"label": "Give him the bench", "text": "I let him have the bench. My pride is sore, my face isn't.", "effects": [{"stat": "happiness", "add": -3}]},
 				{"label": "Make him my gym buddy", "opened_by": "charisma", "text": "I told him his form was beautiful. Nobody ever had. We train at six every morning now, and I'm not allowed to be tired.", "effects": [{"stat": "happiness", "add": 5}, {"stat": "health", "add": -2}, {"behavior": 2}, {"xp": "charisma", "amount": 3}]}
 			]
+		},
+		{
+			"id": "prison_saved_seat",
+			"art": "chairs",
+			"prison": true,
+			"perk": "prison_royalty",
+			"when": "not death_row()",
+			"once": true,
+			"weight": 60,
+			"text": "I walked into the cafeteria and it went quiet. Somebody wiped a chair for me. Somebody else had saved me the good pudding. I don't know what they've heard, and I'm not asking.",
+			"effects": [{"stat": "happiness", "add": 8}, {"behavior": 5}]
 		},
 		{
 			"id": "prison_riot",
@@ -44,7 +56,8 @@
 					"fail": {"text": "I hid in the wrong cell. Its owner was not pleased.", "effects": [{"stat": "health", "add": -10}]}},
 				{"label": "Join in", "chance": 0.5,
 					"success": {"text": "I threw a tray, yelled about civil rights and blended back in. Nobody saw a thing.", "effects": [{"stat": "happiness", "add": 6}]},
-					"fail": {"text": "A camera caught me throwing the tray. Six months added for 'tray-related violence'.", "effects": [{"prison_time": 1}, {"behavior": -20}]}}
+					"fail": {"text": "A camera caught me throwing the tray. Six months added for 'tray-related violence'.", "effects": [{"prison_time": 1}, {"behavior": -20}]}},
+				{"label": "Be somewhere else", "opened_by": "nimble", "text": "A tray flew left, a mattress flew right and I walked between them to the library. It was lovely and quiet.", "effects": [{"stat": "happiness", "add": 5}, {"behavior": 5}]}
 			]
 		},
 		{

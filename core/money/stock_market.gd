@@ -8,6 +8,7 @@ const YEARS := 5  # closing prices kept, this year's included
 const STORIES := 3
 ## What a story does to next year's price. It's right more often than not.
 const STORY_TRUE := 0.65
+const WHISPER_MOVE := 0.04  # the least it moves then
 const STORY_MOVE := 0.1
 const STORY_WRONG := -0.06
 ## The whole market's yearly mood, felt by a company through its "sway".
@@ -50,6 +51,8 @@ var secret: Dictionary = {}
 var secret_age := -100  # when I last heard one
 ## Which wild things may come next (see WildMarket).
 var wild: Dictionary = {}
+## What Friends in High Places told me about next year: {"company", "good"}, {} for nothing.
+var whisper: Dictionary = {}
 var _tales: LifeRng  # luck of the stories, tips and jobs, apart from the prices'
 ## Id -> {"price": float, "past": closing prices, oldest first, this year's last,
 ## "shares": int, "cost": what those cost, "back": year it returns (0 = trading),
@@ -456,6 +459,7 @@ func to_dict() -> Dictionary:
 		"tip_age": tip_age,
 		"vote_age": vote_age,
 		"wild": wild.duplicate(),
+		"whisper": whisper.duplicate(),
 		"secret": secret.duplicate(),
 		"secret_age": secret_age,
 		"tales": _tales.to_dict() if _tales != null else {},
@@ -490,6 +494,9 @@ static func from_dict(d: Dictionary) -> StockMarket:
 	var saved_wild: Dictionary = d.get("wild", {})
 	for key: String in saved_wild:
 		m.wild[key] = String(saved_wild[key]) if key.begins_with("last") else int(saved_wild[key])
+	var heard: Dictionary = d.get("whisper", {})
+	if not heard.is_empty():
+		m.whisper = {"company": String(heard["company"]), "good": bool(heard["good"])}
 	m.tip = _tip_from(d.get("tip", {}))
 	var saved: Dictionary = d.get("companies", {})
 	for id: String in saved:
@@ -629,7 +636,8 @@ func _move_prices(data: Companies, shift: float, year: int, can_fail: bool,
 		else:
 			_move_price(def, shift, mood, bonus, shock)
 		if can_fail and data.list.has(def) \
-				and (secret.get("company", "") != id or secret.has("percent")) and _goes_under(def):
+				and (secret.get("company", "") != id or secret.has("percent")) \
+				and not (whisper.get("company", "") == id and whisper["good"]) and _goes_under(def):
 			if shares(id) > 0:
 				# What they were worth when I last looked, before the fall.
 				var closes := past(id)
@@ -681,7 +689,20 @@ func _move_price(def: Dictionary, shift: float, mood: float, bonus: float,
 		crash = 0.0
 	if def.has("pull"):
 		move = exp(move + float(def["pull"]) * log(float(def["price"]) / float(c["price"]))) - 1.0
+	if whisper.get("company", "") == def["id"]:
+		move = maxf(absf(move), WHISPER_MOVE) * (1.0 if whisper["good"] else -1.0)
+		crash = 0.0
 	_close(c, float(c["price"]) * (1.0 + maxf(move, MIN_MOVE)) * (1.0 + crash))
+
+
+## A friend in a high place tells me which way one of my shares goes next year; it does.
+func hear(data: Companies) -> void:
+	var mine := owned().filter(func(id: String) -> bool:
+		return not data.is_coin(id) and not data.is_craze(id) and is_trading(id) \
+				and not (_companies[id] as Dictionary).has("wild"))
+	whisper = {}
+	if not mine.is_empty():
+		whisper = {"company": String(choose(mine)), "good": chance(0.5)}
 
 
 # A new closing price, rounded a little so a saved one loads back exactly.

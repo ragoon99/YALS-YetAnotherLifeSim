@@ -76,6 +76,7 @@ static func check_milestones(state: GameState, moment: String) -> Array[Dictiona
 	if moment == "death":
 		ribbons.award(state, profile)
 		profile.lives_played += 1
+		profile.last_life = LastLife.of(state)
 		profile.best_score = maxi(profile.best_score, LifeSummary.score(state.player))
 	if not earned.is_empty() or moment == "death":
 		_save()

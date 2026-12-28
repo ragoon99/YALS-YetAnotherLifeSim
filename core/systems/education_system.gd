@@ -83,6 +83,11 @@ static func tuition(state: GameState, base: int) -> int:
 	return roundi(base * Countries.factor(state, "tuition"))
 
 
+## How long a degree takes me: a year less with Bookworm.
+static func degree_years(state: GameState, years: int) -> int:
+	return maxi(1, years - 1) if Perks.has(state, "bookworm") else years
+
+
 func _finish_school_year(state: GameState) -> void:
 	var e := state.education
 	e.grades = next_grades(state)
@@ -105,11 +110,12 @@ func _finish_school_year(state: GameState) -> void:
 				_finish_secondary(state)
 		"university":
 			var major := careers.get_major(e.major)
-			_advance_degree(state, BACHELOR_YEARS, "bachelor",
+			_advance_degree(state, degree_years(state, BACHELOR_YEARS), "bachelor",
 					Study.bachelor_fee(state, int(major.get("tuition", 0))))
 		"grad_school":
 			var program := careers.get_program(e.program)
-			_advance_degree(state, int(program.get("years", 3)), String(program.get("degree", "")),
+			_advance_degree(state, degree_years(state, int(program.get("years", 3))),
+					String(program.get("degree", "")),
 					tuition(state, int(program.get("tuition", 0))))
 
 

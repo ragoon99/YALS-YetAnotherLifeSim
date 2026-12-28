@@ -282,7 +282,8 @@
 				{"label": "Wait it out", "text": "Twenty minutes later it wandered off. I apologized anyway. It's the law, basically.", "effects": [{"stat": "happiness", "add": 1}, {"xp": "willpower", "amount": 1}]},
 				{"label": "Honk", "chance": 0.5,
 					"success": {"text": "The moose left, offended. Three drivers behind me apologized on my behalf.", "effects": [{"stat": "happiness", "add": 2}]},
-					"fail": {"text": "The moose took the honk personally. So did the hood of the {car}.", "effects": [{"car_condition": -20}, {"stat": "happiness", "add": -4}]}}
+					"fail": {"text": "The moose took the honk personally. So did the hood of the {car}.", "effects": [{"car_condition": -20}, {"stat": "happiness", "add": -4}]}},
+				{"label": "Drive around it, politely", "opened_by": "nimble", "text": "It lowered its head. I was already past it, on two wheels, saying sorry. It nodded.", "effects": [{"stat": "happiness", "add": 5}, {"xp": "fitness", "amount": 1}]}
 			]
 		},
 		{
