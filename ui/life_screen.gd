@@ -703,13 +703,17 @@ func _show_log_rows() -> void:
 		shown += 1
 		if group == null or age != group_age:
 			row = TimelineRow.new()
-			group = UiKit.vbox(3)
+			row.gap = LifeLog.YEAR_GAP
+			var year := UiKit.vbox(LifeLog.HEAD_GAP)
+			group = UiKit.vbox(LifeLog.LINE_GAP)
+			row.entries = group
 			group_age = age
 			if not now:
 				row.mark = TimelineRow.Mark.DOT
 				row.dot_color = LifeLog.tone(_state.year_score(age))
-				group.add_child(UiKit.label(TextFormat.line("Age %d") % age, &"LogAge"))
-			row.add_child(group)
+				year.add_child(UiKit.label(TextFormat.line("Age %d") % age, &"LogAge"))
+			year.add_child(group)
+			row.add_child(year)
 			_feed.add_child(row)
 		group.add_child(_log_line(entry, now))
 

@@ -14,6 +14,7 @@ const RING_WIDTH := 3.5
 const DOT_RADIUS := 5.0
 const HALO := 3.0
 const INDENT := 24
+const ENTRY_RADIUS := 2.5
 
 @export var mark := Mark.NONE
 ## Design px under the content.
@@ -28,6 +29,11 @@ var quiet := false:
 var ends := false
 ## A DOT's colour.
 var dot_color := Color.WHITE
+## A list inside the content: each of its lines gets a small dot on the rail. Null for none.
+var entries: VBoxContainer = null:
+	set(value):
+		entries = value
+		entries.sort_children.connect(queue_redraw)
 
 
 func _init() -> void:
@@ -57,3 +63,22 @@ func _draw() -> void:
 		Mark.DOT:
 			draw_circle(middle, (DOT_RADIUS + HALO) * k, Palette.bg, true, -1.0, true)
 			draw_circle(middle, DOT_RADIUS * k, dot_color, true, -1.0, true)
+	if entries != null:
+		draw_entry_dots(self, entries, middle.x)
+
+
+## A small dot at x beside the first line of text of every row in the list. News has its icon.
+static func draw_entry_dots(on: Control, list: Container, x: float) -> void:
+	var k := Palette.SCALE
+	var to_local := on.get_global_transform().affine_inverse()
+	for row: Control in list.get_children():
+		if row.has_meta(&"no_dot"):
+			continue
+		var text := row.find_children("*", "Label", true, false)[0] as Label
+		var box := text.get_parent() as Control
+		if not box.item_rect_changed.is_connected(on.queue_redraw):  # it can settle after the list
+			box.item_rect_changed.connect(on.queue_redraw)
+		var top := to_local * text.global_position
+		var at := Vector2(x, top.y + text.get_line_height() / 2.0)
+		on.draw_circle(at, (ENTRY_RADIUS + HALO) * k, Palette.bg, true, -1.0, true)
+		on.draw_circle(at, ENTRY_RADIUS * k, Palette.control, true, -1.0, true)
