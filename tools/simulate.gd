@@ -651,22 +651,43 @@ func _health_turn(session: LifeSession) -> void:
 		session.do_activity("health:surgery:touch_up")
 
 
-## Practices favorite hobbies (taking them up when old enough), competes when it can, and
-## sometimes gets a pet, plays with it and takes it to the vet when it's unwell.
+## Takes up favorite hobbies when old enough, works on something most of the time, enters contests,
+## sells or gives away some of what it made, and sometimes gets a pet, plays with it and takes it to the vet when it's unwell.
 func _leisure_turn(session: LifeSession, favorites: Array[String]) -> void:
 	var state := session.state
 	var rng := state.rng
 	var ids := session.activities().map(func(a: Dictionary) -> String: return a["id"])
 	if "hobbies" in ids:
-		var options := session.activity_options("hobbies").map(
-				func(o: Dictionary) -> String: return o["id"])
 		for id in favorites:
-			for prefix: String in ["hobby:start:", "hobby:practice:"]:
-				if prefix + id in options and rng.chance(0.6):
-					session.do_activity(prefix + id)
-			if "hobby:compete:" + id in options and rng.chance(0.5):
-				session.do_activity("hobby:compete:" + id)
+			_hobby_turn(session, id)
+		for thing: Dictionary in state.leisure.made.duplicate():
+			if String(thing["state"]).is_empty() and int(thing["price"]) > 0 and rng.chance(0.1):
+				session.do_activity("hobby:sell:%d" % thing["id"])
 	_pet_turn(session)
+
+
+func _hobby_turn(session: LifeSession, id: String) -> void:
+	var state := session.state
+	var rng := state.rng
+	var options := session.activity_options("hobbies").map(
+			func(o: Dictionary) -> String: return o["id"])
+	if "hobby:start:" + id in options and rng.chance(0.6):
+		session.do_activity("hobby:start:" + id)
+	if not state.leisure.hobbies.has(id) or not state.hobby_data.goes_on(state, id):
+		return
+	var open := Projects.choices(state, id).filter(
+			func(c: Dictionary) -> bool: return not c["off"])
+	for contest: Dictionary in open.filter(func(c: Dictionary) -> bool: return c["contest"]):
+		if rng.chance(0.5):
+			session.do_activity(contest["id"])
+	open = open.filter(func(c: Dictionary) -> bool: return not c["contest"])
+	if state.leisure.works.has(id) or open.is_empty() or not rng.chance(0.6):
+		return
+	var work: Dictionary = rng.pick(open)
+	var option := String(work["id"])
+	if work["who"]:
+		option += ":%d" % (rng.pick(Projects.takers(state, id, option.get_slice(":", 3))) as Dictionary)["id"]
+	session.do_activity(option)
 
 
 # Like somebody who cares, most of the time.

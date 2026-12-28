@@ -40,6 +40,7 @@ const NEWS_MAX_SHARE := 0.68
 const MARKET_MAX_SHARE := 0.75
 const COMPANY_MAX_SHARE := 0.88
 const COLLECTION_MAX_SHARE := 0.72
+const LIST_MAX_SHARE := 0.68
 # Scrolled to within this (px) of the end, the life log adds older years.
 const LOG_MORE_THRESHOLD := 600
 ## The whole sheet stays under this share of the screen; its choices scroll past it.
@@ -502,6 +503,27 @@ func show_collection(sheet: Dictionary) -> void:
 	_choices.add_child(row)
 
 
+## Rows that scroll under a title. sheet: {"title", "sub", "body", "goes_back": it says Back, not Done,
+## "on_end": what that does, "favorite"?: [activity id, called when it changes], for the star below}.
+func show_list(sheet: Dictionary) -> void:
+	show_event("", [])
+	_text.hide()
+	_title_row(sheet["title"], false, sheet["sub"])
+	var end := _person.find_child("Done", true, false) as Button
+	end.pressed.disconnect(outside_pressed.emit)
+	end.pressed.connect(sheet["on_end"] as Callable)
+	if sheet["goes_back"]:
+		end.name = "BackButton"
+		end.text = TextFormat.line("Back")
+	_show_body(sheet["body"] as Control, LIST_MAX_SHARE)
+	if sheet.has("favorite"):
+		_fade_details = false  # it would cover the button
+		var line := _person.find_child("SheetPrompt", true, false) as Label
+		_choices.add_child(FunSheets.favorite(sheet["favorite"][0], sheet["favorite"][1],
+				func(on: bool) -> void: line.text = FunSheets.now_on_top() if on else sheet["sub"]))
+		_choices.show()
+
+
 ## A sheet of the Assets page (see KindSheets). highest: gives the y it may reach up to.
 func show_kind(sheet: Dictionary, highest: Callable) -> void:
 	show_event("", [])
@@ -832,7 +854,7 @@ func _section_grid(title: String) -> GridContainer:
 
 
 # The sheet's name with Done beside it. is_tight: close to the handle and to what's below.
-func _title_row(text: String, is_tight := false) -> void:
+func _title_row(text: String, is_tight := false, sub := "") -> void:
 	UiKit.clear(_person)
 	var edges := MarginContainer.new()
 	edges.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -841,16 +863,16 @@ func _title_row(text: String, is_tight := false) -> void:
 		edges.add_theme_constant_override("margin_top", -Palette.px(BACK_TIGHT))
 		edges.add_theme_constant_override("margin_bottom", -Palette.px(BACK_TIGHT))
 	var row := UiKit.hbox(12)
-	var title := UiKit.label(text, &"StatValue", true)
-	title.name = "SheetTitle"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(title)
+	var words := CollectionSheets.sheet_title(text, sub)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(words)
 	var done := Button.new()
 	done.name = "Done"
 	done.theme_type_variation = &"TextButton"
 	done.text = TextFormat.line("Done")
 	done.custom_minimum_size = Vector2(Palette.px(48), Palette.px(48))
+	done.size_flags_vertical = Control.SIZE_SHRINK_CENTER if sub.is_empty() else Control.SIZE_SHRINK_BEGIN
 	done.pressed.connect(outside_pressed.emit)
 	row.add_child(done)
 	edges.add_child(row)

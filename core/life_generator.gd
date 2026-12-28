@@ -154,7 +154,9 @@ func create_heir(old: GameState, heir_id: int, options: Dictionary = {}) -> Game
 	for pet in old.leisure.mine():
 		s.leisure.pets.append(pet.duplicate(true))
 	s.leisure.collars = old.leisure.collars.duplicate(true)
-	GiftBox.pass_down(old, s, TextFormat.line("Mom" if old.player.gender == "female" else "Dad"))
+	var called := TextFormat.line("Mom" if old.player.gender == "female" else "Dad")
+	GiftBox.pass_down(old, s, called)
+	Projects.pass_down(old, s, called)
 	s.leisure.next_pet_id = old.leisure.next_pet_id
 	var careers: Careers = options.get("careers", null)
 	if careers != null:

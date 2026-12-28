@@ -3,8 +3,8 @@ extends RefCounted
 ## The quieter half of the Activities page (data/pastimes.json): Party, Volunteer, OddJobs,
 ## QuietTime, TimeCapsule and Fortune. Holds their data and passes every call to the right one.
 ## What only shows up later comes as a pending event: one from data/events/pastimes.json, or one made
-## from my life, whose pending entry has a "pastime": "job:<career>", "diary", "capsule" or
-## one of PetMoments.
+## from my life, whose pending entry has a "pastime": "job:<career>", "diary", "capsule",
+## one of PetMoments or one of Projects.CARDS.
 
 const PATH := "res://data/pastimes.json"
 ## Option ids start with these.
@@ -146,6 +146,8 @@ static func queue(state: GameState, what: String) -> void:
 
 
 static func is_valid(state: GameState, what: String) -> bool:
+	if what.get_slice(":", 0) in Projects.CARDS:
+		return Projects.is_valid(state, what)
 	if state.pastime_data == null or state.legal.in_prison():
 		return false
 	match what.get_slice(":", 0):
@@ -164,6 +166,8 @@ static func is_valid(state: GameState, what: String) -> bool:
 ## and filled in). "body" has the parts between the title and the choices (see PastimeSheets.parts),
 ## and a choice with "main" is one big button. Changes nothing.
 static func view(state: GameState, what: String) -> Dictionary:
+	if what.get_slice(":", 0) in Projects.CARDS:
+		return Projects.view(state, what)
 	match what.get_slice(":", 0):
 		PetMoments.GOODBYE, PetMoments.GROWN_UP:
 			return PetMoments.view(state, what)
@@ -177,18 +181,24 @@ static func view(state: GameState, what: String) -> Dictionary:
 ## Returns EventEngine.resolve's result, maybe with "body" for the sheet.
 static func resolve(state: GameState, what: String, choice_index: int) -> Dictionary:
 	var result := {}
-	match what.get_slice(":", 0):
-		PetMoments.GOODBYE, PetMoments.GROWN_UP:
-			result = PetMoments.resolve(state, what, choice_index)
-		"job":
-			result = OddJobs.resolve(state, what.get_slice(":", 1), choice_index)
-		"diary":
-			result = QuietTime.resolve(state, choice_index)
-		_:
-			result = TimeCapsule.resolve(state, choice_index)
+	if what.get_slice(":", 0) in Projects.CARDS:
+		result = Projects.resolve(state, what, choice_index)
+	else:
+		result = _resolve(state, what, choice_index)
 	state.log_entry(result["text"])
 	result.merge({"success": true, "rolled": false})
 	return result
+
+
+static func _resolve(state: GameState, what: String, choice_index: int) -> Dictionary:
+	match what.get_slice(":", 0):
+		PetMoments.GOODBYE, PetMoments.GROWN_UP:
+			return PetMoments.resolve(state, what, choice_index)
+		"job":
+			return OddJobs.resolve(state, what.get_slice(":", 1), choice_index)
+		"diary":
+			return QuietTime.resolve(state, choice_index)
+	return TimeCapsule.resolve(state, choice_index)
 
 
 # Shared ---------------------------------------------------------------------------------------

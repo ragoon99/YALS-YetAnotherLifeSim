@@ -141,7 +141,7 @@
 		{
 			"id": "maestro",
 			"name": "Maestro",
-			"description": "Reached 90 skill in a hobby.",
+			"description": "Mastered a hobby.",
 			"when": "max_hobby() >= 90"
 		},
 		{

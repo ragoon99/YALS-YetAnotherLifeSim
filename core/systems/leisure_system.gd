@@ -1,8 +1,8 @@
 class_name LeisureSystem
 extends LifeSystem
 ## Yearly pet and hobby changes: pets age, cost upkeep, cheer the player up when close, get
-## sick and eventually die; unpracticed hobbies rust,
-## unless one is my job.
+## sick and eventually die; the hobbies on the go go on (Hobbies) and
+## the others rust.
 
 var pets: Pets
 var hobbies: Hobbies
@@ -24,10 +24,9 @@ func on_year(state: GameState) -> void:
 		PetMoments.on_grown_up(state)
 	for pet: Dictionary in leisure.pets.duplicate():
 		_age_pet(state, pet)
+	hobbies.on_year(state)
 	LastLife.remember_hobby(state, hobbies)
 	for id: String in leisure.hobbies:
-		if state.job != null and state.job.career_id == String(hobbies.get_def(id).get("pro", "")):
-			leisure.last_practice[id] = state.player.age
 		var last := int(leisure.last_practice.get(id, state.player.age))
 		if state.player.age - last > Hobbies.RUST_AFTER:
 			leisure.add_skill(id, -Hobbies.RUST)

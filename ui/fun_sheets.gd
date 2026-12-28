@@ -78,6 +78,23 @@ static func add_favorite(sheet: Dictionary, activity_id: String, changed: Callab
 			button.queue_free()
 		sheet["buttons"] = [] as Array[Control]
 	var row := UiKit.hbox(8)
+	var thought := (sheet["header"] as Control).find_child("SheetPrompt", true, false) as Label
+	var line := thought.text
+	var star := favorite(activity_id, changed, func(on: bool) -> void:
+		thought.custom_minimum_size.y = maxf(thought.custom_minimum_size.y, thought.size.y)
+		thought.text = now_on_top() if on else line)
+	for button: Button in [star, close]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(button)
+	sheet["footer"] = row
+
+
+static func now_on_top() -> String:
+	return TextFormat.line("Now it's at the top of my Activities.")
+
+
+## The Favorite button alone. told: also called after a tap, with whether it's one now.
+static func favorite(activity_id: String, changed: Callable, told := Callable()) -> Button:
 	var star := Button.new()
 	star.name = "Favorite"
 	star.theme_type_variation = &"TextButton"
@@ -95,26 +112,20 @@ static func add_favorite(sheet: Dictionary, activity_id: String, changed: Callab
 	both.add_child(UiKit.label(TextFormat.line("Favorite"), &"FavoriteText"))
 	middle.add_child(both)
 	star.add_child(middle)
-	var thought := (sheet["header"] as Control).find_child("SheetPrompt", true, false) as Label
-	var line := thought.text
 	var show := func(on: bool) -> void:
 		star.set_pressed_no_signal(on)
 		icon.texture = Icons.art("star") if on else Icons.named("star")
 		icon.self_modulate = Color.WHITE if on else Palette.accent_text
 		star.accessibility_name = TextFormat.line("Remove from my favorites") if on \
 				else TextFormat.line("Add to my favorites")
-		thought.text = TextFormat.line("Now it's at the top of my Activities.") if on else line
 	show.call(activity_id in Settings.favorites)
-	thought.text = line
 	star.toggled.connect(func(on: bool) -> void:
-		thought.custom_minimum_size.y = maxf(thought.custom_minimum_size.y, thought.size.y)
 		Settings.set_favorite(activity_id, on)
 		show.call(on)
+		if told.is_valid():
+			told.call(on)
 		changed.call())
-	for button: Button in [star, close]:
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(button)
-	sheet["footer"] = row
+	return star
 
 
 # Who's coming ---------------------------------------------------------------------------------

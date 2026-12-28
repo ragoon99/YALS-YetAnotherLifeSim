@@ -77,6 +77,10 @@ static func upper_first(text: String) -> String:
 	return text.left(1).to_upper() + text.substr(1)
 
 
+static func lower_first(text: String) -> String:
+	return text.left(1).to_lower() + text.substr(1)
+
+
 ## 1234567, "$" -> "$1,234,567".
 static func with_symbol(amount: int, symbol: String) -> String:
 	var digits := str(absi(amount))

@@ -307,20 +307,7 @@ func _check_options(size_name: String, life: LifeScreen, state: GameState) -> vo
 	state.slots.enabled = true
 	await _check_actions(size_name, life, 2, GameManager.session.activities())
 	state.slots.enabled = false
-	life.activity_selected.emit("hobbies")
-	_main.call("_on_hobby_option", "hobby:practice:cooking")
-	await _check(size_name, "Hobbies after practicing at %d" % _age())
-	for id: String in state.hobby_data.defs.map(func(def: Dictionary) -> String: return def["id"]):
-		state.leisure.hobbies[id] = 71.0
-		state.leisure.last_practice[id] = state.player.age
-	for page: String in ["", "photography", "painting"]:
-		_main.call("_open_hobbies", page)
-		await _check(size_name, "Hobbies, all of them " + page)
-	(_modal().find_child("GoPro", true, false) as Button).pressed.emit()
-	await _check(size_name, "Hobbies, going pro")
-	state.leisure.hobbies = {"cooking": 34.0}
-	_main.call("_open_hobbies", HobbySheet.NEW)
-	await _check(size_name, "Hobbies, a new one")
+	await _check_hobbies(size_name, state)
 	life.hide_modal()
 	await _check_pets(size_name, life, state)
 	await _check_gifts(size_name, life, state)
@@ -702,6 +689,35 @@ func _lover(state: GameState, kind: String) -> Relationship:
 	person.gender = "female"
 	person.age = 45
 	return state.add_relation(Relationship.create(person, kind, 82, 30))
+
+
+func _check_hobbies(size_name: String, state: GameState) -> void:
+	state.leisure.on_the_go = ["cooking"]
+	for def: Dictionary in state.hobby_data.defs:
+		if not state.leisure.hobbies.has(def["id"]):
+			state.leisure.take_up(def["id"], 71.0, state.player.age)
+			Projects.meet_teacher(state, def["id"])
+	state.leisure.on_the_go = ["painting", "photography"]
+	var person := state.living()[0].person.id
+	for i in 3:
+		state.hobby_data.do_option(state, "hobby:work:painting:portrait:%d" % person)
+		state.leisure.works["painting"]["over"] = Projects.FLOP if i == 0 else Projects.MADE
+		Projects.resolve(state, Projects.FLOP + ":painting" if i == 0 else Projects.MADE + ":painting", 0)
+	state.hobby_data.do_option(state, "hobby:work:photography:everybody")
+	state.pending_events.clear()
+	_main.call("_open_hobbies")
+	await _check(size_name, "Hobbies, all of them")
+	var desk: HobbyDesk = _main.get("_sheets")
+	for steps: Array in [["hobby_of:photography", "work"], ["hobby_of:painting", "work", "who:portrait"],
+			["hobby_of:painting", "pro"], ["hobby_of:chess", "hobby:resume:chess"], ["made", "thing:1"]]:
+		for step: String in steps:
+			desk.call("_pick", step)
+			await _check(size_name, "Hobbies, " + step)
+		for step: String in steps:
+			desk.go_back()
+	state.leisure.hobbies = {"cooking": 34.0}
+	desk.call("_pick", HobbySheet.NEW)
+	await _check(size_name, "Hobbies, a new one")
 
 
 # Everything about pets, with long names: the People and Assets tabs, their sheets and their cards.
